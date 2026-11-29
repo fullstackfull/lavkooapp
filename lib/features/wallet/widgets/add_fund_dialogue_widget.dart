@@ -99,7 +99,10 @@ class AddFundDialogueWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(
-                                          hintText: getTranslated('amount_hint_example', context) ?? 'Ex 150',
+                                          hintText: getTranslated(
+                                                  'amount_hint_example',
+                                                  context) ??
+                                              'Ex 150',
                                           hintStyle: textRegular.copyWith(
                                               fontSize:
                                                   Dimensions.fontSizeDefault,

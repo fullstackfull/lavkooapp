@@ -203,7 +203,8 @@ class ConfigModel {
     digitalProductSetting = json['digital_product_setting'];
     if (json['system_default_currency'] != null) {
       try {
-        systemDefaultCurrency = int.parse(json['system_default_currency'].toString());
+        systemDefaultCurrency =
+            int.parse(json['system_default_currency'].toString());
       } catch (e) {
         systemDefaultCurrency = json['system_default_currency'];
       }
@@ -589,7 +590,7 @@ class CurrencyList {
     name = json['name'];
     symbol = json['symbol'];
     code = json['code'];
-    
+
     // Fix for Syrian Pound symbol displaying as "ل." from backend
     if (code?.toUpperCase() == 'SYP') {
       symbol = 'ل.س';
