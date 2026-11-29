@@ -38,54 +38,57 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
               ? getTranslated('ADDRESS_LIST', context)
               : getTranslated('SHIPPING_ADDRESS_LIST', context)),
       body: SafeArea(child: Consumer<AddressController>(
-    builder: (context, locationProvider, child) {
-      return locationProvider.addressList != null
-          ? locationProvider.addressList!.isNotEmpty
-          ? ListView.builder(
-        // ⬇️ شيلنا NeverScrollableScrollPhysics و shrinkWrap
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault),
-        itemCount: locationProvider.addressList?.length,
-        itemBuilder: (context, index) {
-          return InkWell(
-              onTap: () {
-                Provider.of<CheckoutController>(context, listen: false)
-                    .setAddressIndex(index);
-                Navigator.pop(context);
-              },
-              child: Container(
-                  margin: const EdgeInsets.only(
-                      top: Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Theme.of(context).highlightColor,
-                      border: index ==
-                          Provider.of<CheckoutController>(context)
-                              .addressIndex
-                          ? Border.all(
-                          width: 2,
-                          color: Theme.of(context).primaryColor)
-                          : null),
-                  child: AddressTypeWidget(
-                      address:
-                      locationProvider.addressList?[index])));
+        builder: (context, locationProvider, child) {
+          return locationProvider.addressList != null
+              ? locationProvider.addressList!.isNotEmpty
+                  ? ListView.builder(
+                      // ⬇️ شيلنا NeverScrollableScrollPhysics و shrinkWrap
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: Dimensions.paddingSizeDefault),
+                      itemCount: locationProvider.addressList?.length,
+                      itemBuilder: (context, index) {
+                        return InkWell(
+                            onTap: () {
+                              Provider.of<CheckoutController>(context,
+                                      listen: false)
+                                  .setAddressIndex(index);
+                              Navigator.pop(context);
+                            },
+                            child: Container(
+                                margin: const EdgeInsets.only(
+                                    top: Dimensions.paddingSizeSmall),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: Theme.of(context).highlightColor,
+                                    border: index ==
+                                            Provider.of<CheckoutController>(
+                                                    context)
+                                                .addressIndex
+                                        ? Border.all(
+                                            width: 2,
+                                            color:
+                                                Theme.of(context).primaryColor)
+                                        : null),
+                                child: AddressTypeWidget(
+                                    address:
+                                        locationProvider.addressList?[index])));
+                      },
+                    )
+                  : Padding(
+                      padding: EdgeInsets.only(
+                          top: MediaQuery.of(context).size.height / 3),
+                      child: Center(
+                          child: Container(
+                              alignment: Alignment.center,
+                              margin: const EdgeInsets.only(
+                                  bottom: Dimensions.paddingSizeLarge),
+                              child: const NoInternetOrDataScreenWidget(
+                                  isNoInternet: false,
+                                  message: 'no_address_found',
+                                  icon: Images.noAddress))))
+              : const AddressShimmerWidget();
         },
-      )
-          : Padding(
-          padding: EdgeInsets.only(
-              top: MediaQuery.of(context).size.height / 3),
-          child: Center(
-              child: Container(
-                  alignment: Alignment.center,
-                  margin: const EdgeInsets.only(
-                      bottom: Dimensions.paddingSizeLarge),
-                  child: const NoInternetOrDataScreenWidget(
-                      isNoInternet: false,
-                      message: 'no_address_found',
-                      icon: Images.noAddress))))
-          : const AddressShimmerWidget();
-    },
-    )),
+      )),
     );
   }
 }
