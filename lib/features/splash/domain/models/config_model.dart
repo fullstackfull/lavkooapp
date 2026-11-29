@@ -1,4 +1,6 @@
 import 'package:syriapharmacy/data/model/image_full_url.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/storefront/storefront_gateways.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
 
@@ -68,7 +70,13 @@ class ConfigModel {
   /// the app could not say what an order is about to earn -- the one loyalty number a customer sees before they buy rather than after. A
   /// shop too old to send it leaves this null, and a screen that reads null says nothing, which is what every screen does today.
   double? loyaltyPointEarnRate;
+
+  /// The GLOBAL gateway list, exactly as `payment_methods` has always carried it. Screens read [offeredPaymentMethods] instead.
   List<PaymentMethods>? paymentMethods;
+
+  /// The gateways the storefront this config was asked for may offer (J-09.4), or null when the shop is too old to answer the question.
+  List<PaymentMethods>? storefrontPaymentMethods;
+
   OfflinePayment? offlinePayment;
   String? paymentMethodImagePath;
   String? refEarningStatus;
@@ -160,6 +168,7 @@ class ConfigModel {
     this.loyaltyPointEarnRate,
     this.loyaltyPointMinimumPoint,
     this.paymentMethods,
+    this.storefrontPaymentMethods,
     this.offlinePayment,
     this.paymentMethodImagePath,
     this.refEarningStatus,
@@ -203,7 +212,8 @@ class ConfigModel {
     digitalProductSetting = json['digital_product_setting'];
     if (json['system_default_currency'] != null) {
       try {
-        systemDefaultCurrency = int.parse(json['system_default_currency'].toString());
+        systemDefaultCurrency =
+            int.parse(json['system_default_currency'].toString());
       } catch (e) {
         systemDefaultCurrency = json['system_default_currency'];
       }
@@ -335,6 +345,14 @@ class ConfigModel {
         paymentMethods!.add(PaymentMethods.fromJson(v));
       });
     }
+    // An absent key and an empty list are different answers: the first is a shop that cannot answer the question and leaves the global
+    // list standing, the second is a market with no gateway a payment could go through. See [StorefrontGateways].
+    if (json['storefront_payment_methods'] != null) {
+      storefrontPaymentMethods = <PaymentMethods>[];
+      json['storefront_payment_methods'].forEach((v) {
+        storefrontPaymentMethods!.add(PaymentMethods.fromJson(v));
+      });
+    }
     offlinePayment = json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
         : null;
@@ -453,6 +471,20 @@ class ConfigModel {
         ? MetaAppTracking.fromJson(json['meta_app_tracking'])
         : null;
   }
+
+  /// The gateways the screens may offer: the storefront's own where the server answered them, and the global list everywhere else
+  /// (J-09.4). Every screen that offers a gateway reads THIS and not [paymentMethods], and `storefront_payment_methods_test` fails for a
+  /// file that reads the global list directly -- because the checkout keeps the customer's choice as an INDEX into the list it drew, so
+  /// one screen reading the narrowed list while another read the global one would start a payment through the wrong gateway.
+  List<PaymentMethods>? get offeredPaymentMethods => gateways.offered;
+
+  /// The rule, so a screen can also ask whether this market offers no gateway at all.
+  StorefrontGateways<PaymentMethods> get gateways =>
+      StorefrontGateways<PaymentMethods>(
+        storefrontsEnabled: StorefrontConfig.enabled,
+        global: paymentMethods,
+        ofTheStorefront: storefrontPaymentMethods,
+      );
 }
 
 class BaseUrls {
@@ -589,7 +621,7 @@ class CurrencyList {
     name = json['name'];
     symbol = json['symbol'];
     code = json['code'];
-    
+
     // Fix for Syrian Pound symbol displaying as "ل." from backend
     if (code?.toUpperCase() == 'SYP') {
       symbol = 'ل.س';

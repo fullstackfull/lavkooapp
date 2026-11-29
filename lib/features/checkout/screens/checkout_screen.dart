@@ -52,16 +52,16 @@ class CheckoutScreen extends StatefulWidget {
 
   const CheckoutScreen(
       {super.key,
-        required this.cartList,
-        this.fromProductDetails = false,
-        required this.discount,
-        required this.tax,
-        required this.totalOrderAmount,
-        required this.shippingFee,
-        this.sellerId,
-        this.onlyDigital = false,
-        required this.quantity,
-        required this.hasPhysical});
+      required this.cartList,
+      this.fromProductDetails = false,
+      required this.discount,
+      required this.tax,
+      required this.totalOrderAmount,
+      required this.shippingFee,
+      this.sellerId,
+      this.onlyDigital = false,
+      required this.quantity,
+      required this.hasPhysical});
 
   @override
   CheckoutScreenState createState() => CheckoutScreenState();
@@ -69,7 +69,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class CheckoutScreenState extends State<CheckoutScreen> {
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey =
-  GlobalKey<ScaffoldMessengerState>();
+      GlobalKey<ScaffoldMessengerState>();
   final TextEditingController _controller = TextEditingController();
   final GlobalKey<FormState> passwordFormKey = GlobalKey<FormState>();
 
@@ -82,7 +82,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
   SplashController splashController =
-  Provider.of<SplashController>(Get.context!, listen: false);
+      Provider.of<SplashController>(Get.context!, listen: false);
 
   @override
   void initState() {
@@ -118,8 +118,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     _billingAddress = Provider.of<SplashController>(Get.context!, listen: false)
-        .configModel!
-        .billingInputByCustomer ==
+            .configModel!
+            .billingInputByCustomer ==
         1;
     Provider.of<CheckoutController>(context, listen: false).clearData();
 
@@ -135,210 +135,220 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       resizeToAvoidBottomInset: true,
       key: _scaffoldKey,
       bottomNavigationBar:
-      Consumer<AddressController>(builder: (context, locationProvider, _) {
+          Consumer<AddressController>(builder: (context, locationProvider, _) {
         return Consumer<CheckoutController>(
             builder: (context, orderProvider, child) {
-              return Consumer<CouponController>(
-                  builder: (context, couponProvider, _) {
-                    if (splashController.configModel?.systemTaxIncludeStatus != 1) {
-                      _tax = CartHelper().calculateVatTax(
-                          Provider.of<CartController>(context, listen: false).cartList);
-                    }
-                    return Consumer<CartController>(
-                        builder: (context, cartProvider, _) {
-                          return Consumer<ProfileController>(
-                              builder: (context, profileProvider, _) {
-                                final CheckoutSaleGate saleGate =
-                                    Provider.of<StorefrontController>(context)
-                                        .saleGate;
-                                return orderProvider.isLoading
-                                    ? const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                          width: 30,
-                                          height: 30,
-                                          child: CircularProgressIndicator())
-                                    ])
-                                    : Container(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    Dimensions.paddingSizeDefault,
-                                    Dimensions.paddingSizeDefault,
-                                    Dimensions.paddingSizeDefault,
-                                    Dimensions.paddingSizeLarge,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).cardColor,
-                                    borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(24)),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.05),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, -5),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (saleGate.showsBrowseOnlyNotice) ...[
-                                        const StorefrontBrowseOnlyNotice(),
-                                        const SizedBox(
-                                            height: Dimensions.paddingSizeSmall),
-                                      ],
-                                      const CheckoutConditionCheckBox(),
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                                      //// الزر تبع المتابعة بالحجز ====================
-                                      CustomButton(
-                                        onTap: !saleGate.permits(
-                                            otherwiseEnabled:
-                                            !orderProvider.isLoading &&
-                                                orderProvider.isAcceptTerms)
-                                            ? null
-                                            : () async {
-                                          if (orderProvider.addressIndex == null &&
-                                              widget.hasPhysical) {
-                                            RouterHelper.getSavedAddressListRoute(
-                                                fromGuest:
+          return Consumer<CouponController>(
+              builder: (context, couponProvider, _) {
+            if (splashController.configModel?.systemTaxIncludeStatus != 1) {
+              _tax = CartHelper().calculateVatTax(
+                  Provider.of<CartController>(context, listen: false).cartList);
+            }
+            return Consumer<CartController>(
+                builder: (context, cartProvider, _) {
+              return Consumer<ProfileController>(
+                  builder: (context, profileProvider, _) {
+                final CheckoutSaleGate saleGate =
+                    Provider.of<StorefrontController>(context).saleGate;
+                return orderProvider.isLoading
+                    ? const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                            SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: CircularProgressIndicator())
+                          ])
+                    : Container(
+                        padding: const EdgeInsets.fromLTRB(
+                          Dimensions.paddingSizeDefault,
+                          Dimensions.paddingSizeDefault,
+                          Dimensions.paddingSizeDefault,
+                          Dimensions.paddingSizeLarge,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(24)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 20,
+                              offset: const Offset(0, -5),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (saleGate.showsBrowseOnlyNotice) ...[
+                              const StorefrontBrowseOnlyNotice(),
+                              const SizedBox(
+                                  height: Dimensions.paddingSizeSmall),
+                            ],
+                            const CheckoutConditionCheckBox(),
+                            const SizedBox(height: Dimensions.paddingSizeSmall),
+                            //// الزر تبع المتابعة بالحجز ====================
+                            CustomButton(
+                              onTap: !saleGate.permits(
+                                      otherwiseEnabled:
+                                          !orderProvider.isLoading &&
+                                              orderProvider.isAcceptTerms)
+                                  ? null
+                                  : () async {
+                                      if (orderProvider.addressIndex == null &&
+                                          widget.hasPhysical) {
+                                        RouterHelper.getSavedAddressListRoute(
+                                            fromGuest:
                                                 !Provider.of<AuthController>(
-                                                    context,
-                                                    listen: false)
+                                                        context,
+                                                        listen: false)
                                                     .isLoggedIn());
-                                            showCustomSnackBarWidget(
-                                                getTranslated(
-                                                    'select_a_shipping_address',
-                                                    context),
-                                                Get.context!,
-                                                snackBarType: SnackBarType.warning);
-                                          } else if ((orderProvider
-                                              .billingAddressIndex ==
+                                        showCustomSnackBarWidget(
+                                            getTranslated(
+                                                'select_a_shipping_address',
+                                                context),
+                                            Get.context!,
+                                            snackBarType: SnackBarType.warning);
+                                      } else if (orderProvider
+                                              .deliveryAddressRefusal !=
+                                          null) {
+                                        // The order is not attempted to an address this storefront cannot be sent a parcel at (J-14).
+                                        // The server refuses it anyway; stopping it here is what tells the customer which address is the
+                                        // problem instead of letting the refusal arrive after the payment method and the coupon.
+                                        showCustomSnackBarWidget(
+                                            orderProvider
+                                                .deliveryAddressRefusal,
+                                            Get.context!,
+                                            snackBarType: SnackBarType.error);
+                                      } else if ((orderProvider
+                                                  .billingAddressIndex ==
                                               null &&
-                                              !widget.hasPhysical &&
-                                              !_billingAddress)) {
-                                            showCustomSnackBarWidget(
-                                                getTranslated(
-                                                    'you_cant_place_order_of_digital_product_without_billing_address',
-                                                    context),
-                                                Get.context!,
-                                                snackBarType: SnackBarType.warning);
-                                          } else if ((orderProvider
-                                              .billingAddressIndex ==
-                                              null &&
+                                          !widget.hasPhysical &&
+                                          !_billingAddress)) {
+                                        showCustomSnackBarWidget(
+                                            getTranslated(
+                                                'you_cant_place_order_of_digital_product_without_billing_address',
+                                                context),
+                                            Get.context!,
+                                            snackBarType: SnackBarType.warning);
+                                      } else if ((orderProvider
+                                                      .billingAddressIndex ==
+                                                  null &&
                                               !widget.hasPhysical &&
                                               !orderProvider.sameAsBilling &&
                                               _billingAddress) ||
-                                              (orderProvider.billingAddressIndex ==
+                                          (orderProvider.billingAddressIndex ==
                                                   null &&
-                                                  _billingAddress &&
-                                                  !orderProvider.sameAsBilling)) {
-                                            RouterHelper
-                                                .getSavedBillingAddressListRoute(
+                                              _billingAddress &&
+                                              !orderProvider.sameAsBilling)) {
+                                        RouterHelper
+                                            .getSavedBillingAddressListRoute(
                                                 fromGuest: !Provider.of<
-                                                    AuthController>(
-                                                    context,
-                                                    listen: false)
+                                                            AuthController>(
+                                                        context,
+                                                        listen: false)
                                                     .isLoggedIn());
-                                            showCustomSnackBarWidget(
-                                                getTranslated(
-                                                    'select_a_billing_address',
-                                                    context),
-                                                Get.context!,
-                                                snackBarType: SnackBarType.warning);
-                                          } else {
-                                            if (!orderProvider
+                                        showCustomSnackBarWidget(
+                                            getTranslated(
+                                                'select_a_billing_address',
+                                                context),
+                                            Get.context!,
+                                            snackBarType: SnackBarType.warning);
+                                      } else {
+                                        if (!orderProvider
                                                 .isCheckCreateAccount ||
-                                                (orderProvider
+                                            (orderProvider
                                                     .isCheckCreateAccount &&
-                                                    (passwordFormKey.currentState
+                                                (passwordFormKey.currentState
                                                         ?.validate() ??
-                                                        false))) {
-                                              String orderNote = orderProvider
-                                                  .orderNoteController.text
-                                                  .trim();
-                                              String couponCode =
+                                                    false))) {
+                                          String orderNote = orderProvider
+                                              .orderNoteController.text
+                                              .trim();
+                                          String couponCode =
                                               couponProvider.discount != null &&
-                                                  couponProvider.discount !=
-                                                      0
+                                                      couponProvider.discount !=
+                                                          0
                                                   ? couponProvider.couponCode
                                                   : '';
-                                              String couponCodeAmount =
+                                          String couponCodeAmount =
                                               couponProvider.discount != null &&
-                                                  couponProvider.discount !=
-                                                      0
+                                                      couponProvider.discount !=
+                                                          0
                                                   ? couponProvider.discount
-                                                  .toString()
+                                                      .toString()
                                                   : '0';
 
-                                              String addressId =
+                                          String addressId =
                                               orderProvider.addressIndex != null
                                                   ? locationProvider
-                                                  .addressList![
-                                              orderProvider
-                                                  .addressIndex!]
-                                                  .id
-                                                  .toString()
+                                                      .addressList![
+                                                          orderProvider
+                                                              .addressIndex!]
+                                                      .id
+                                                      .toString()
                                                   : '';
 
-                                              String billingAddressId =
+                                          String billingAddressId =
                                               (_billingAddress)
                                                   ? !orderProvider.sameAsBilling
-                                                  ? locationProvider
-                                                  .addressList![
-                                              orderProvider
-                                                  .billingAddressIndex!]
-                                                  .id
-                                                  .toString()
-                                                  : locationProvider
-                                                  .addressList![
-                                              orderProvider
-                                                  .addressIndex!]
-                                                  .id
-                                                  .toString()
+                                                      ? locationProvider
+                                                          .addressList![
+                                                              orderProvider
+                                                                  .billingAddressIndex!]
+                                                          .id
+                                                          .toString()
+                                                      : locationProvider
+                                                          .addressList![
+                                                              orderProvider
+                                                                  .addressIndex!]
+                                                          .id
+                                                          .toString()
                                                   : '';
 
-                                              if (orderProvider
+                                          if (orderProvider
                                                   .paymentMethodIndex !=
-                                                  -1) {
-                                                orderProvider.digitalPaymentPlaceOrder(
-                                                    orderNote: orderNote,
-                                                    customerId: Provider.of<
-                                                        AuthController>(
-                                                        context,
-                                                        listen: false)
+                                              -1) {
+                                            orderProvider.digitalPaymentPlaceOrder(
+                                                orderNote: orderNote,
+                                                customerId: Provider.of<
+                                                                AuthController>(
+                                                            context,
+                                                            listen: false)
                                                         .isLoggedIn()
-                                                        ? profileProvider
+                                                    ? profileProvider
                                                         .userInfoModel?.id
                                                         .toString()
-                                                        : Provider.of<
-                                                        AuthController>(
-                                                        context,
-                                                        listen: false)
+                                                    : Provider.of<
+                                                                AuthController>(
+                                                            context,
+                                                            listen: false)
                                                         .getGuestToken(),
-                                                    addressId: addressId,
-                                                    billingAddressId:
+                                                addressId: addressId,
+                                                billingAddressId:
                                                     billingAddressId,
-                                                    couponCode: couponCode,
-                                                    couponDiscount:
+                                                couponCode: couponCode,
+                                                couponDiscount:
                                                     couponCodeAmount,
-                                                    paymentMethod: orderProvider
-                                                        .selectedDigitalPaymentMethodName);
-                                              } else if (orderProvider
+                                                paymentMethod: orderProvider
+                                                    .selectedDigitalPaymentMethodName);
+                                          } else if (orderProvider
                                                   .isCODChecked &&
-                                                  !widget.onlyDigital) {
-                                                orderProvider.placeOrder(
-                                                    callback: _callback,
-                                                    addressID: addressId,
-                                                    couponCode: couponCode,
-                                                    couponAmount: couponCodeAmount,
-                                                    billingAddressId:
+                                              !widget.onlyDigital) {
+                                            orderProvider.placeOrder(
+                                                callback: _callback,
+                                                addressID: addressId,
+                                                couponCode: couponCode,
+                                                couponAmount: couponCodeAmount,
+                                                billingAddressId:
                                                     billingAddressId,
-                                                    orderNote: orderNote);
-                                              } else if (orderProvider
-                                                  .isOfflineChecked) {
-                                                // Navigator.of(context).push(MaterialPageRoute(builder: (_)=> OfflinePaymentScreen(payableAmount: _order + widget.shippingFee - widget.discount - (_referralDiscount ?? 0) - _couponDiscount! + _tax, callback: _callback)));
-                                                RouterHelper
-                                                    .getOfflinePaymentScreen(
+                                                orderNote: orderNote);
+                                          } else if (orderProvider
+                                              .isOfflineChecked) {
+                                            // Navigator.of(context).push(MaterialPageRoute(builder: (_)=> OfflinePaymentScreen(payableAmount: _order + widget.shippingFee - widget.discount - (_referralDiscount ?? 0) - _couponDiscount! + _tax, callback: _callback)));
+                                            RouterHelper
+                                                .getOfflinePaymentScreen(
                                                     payableAmount: (_order +
                                                         widget.shippingFee -
                                                         widget.discount -
@@ -347,371 +357,371 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                         _couponDiscount! +
                                                         _tax),
                                                     callback: _callback);
-                                              } else if (orderProvider
-                                                  .isWalletChecked) {
-                                                showAnimatedDialog(
-                                                    context,
-                                                    WalletPaymentWidget(
-                                                        currentBalance:
+                                          } else if (orderProvider
+                                              .isWalletChecked) {
+                                            showAnimatedDialog(
+                                                context,
+                                                WalletPaymentWidget(
+                                                    currentBalance:
                                                         profileProvider
-                                                            .balance ??
+                                                                .balance ??
                                                             0,
-                                                        orderAmount: _order +
-                                                            widget.shippingFee -
-                                                            widget.discount -
-                                                            (_referralDiscount ??
-                                                                0) -
-                                                            _couponDiscount! +
-                                                            _tax,
-                                                        onTap: () {
-                                                          if (profileProvider
+                                                    orderAmount: _order +
+                                                        widget.shippingFee -
+                                                        widget.discount -
+                                                        (_referralDiscount ??
+                                                            0) -
+                                                        _couponDiscount! +
+                                                        _tax,
+                                                    onTap: () {
+                                                      if (profileProvider
                                                               .balance! <
-                                                              (_order +
-                                                                  widget
-                                                                      .shippingFee -
-                                                                  widget.discount -
-                                                                  (_referralDiscount ??
-                                                                      0) -
-                                                                  _couponDiscount! +
-                                                                  _tax)) {
-                                                            showCustomSnackBarWidget(
-                                                                getTranslated(
-                                                                    'insufficient_balance',
-                                                                    context),
-                                                                context,
-                                                                snackBarType:
+                                                          (_order +
+                                                              widget
+                                                                  .shippingFee -
+                                                              widget.discount -
+                                                              (_referralDiscount ??
+                                                                  0) -
+                                                              _couponDiscount! +
+                                                              _tax)) {
+                                                        showCustomSnackBarWidget(
+                                                            getTranslated(
+                                                                'insufficient_balance',
+                                                                context),
+                                                            context,
+                                                            snackBarType:
                                                                 SnackBarType
                                                                     .warning);
-                                                          } else {
-                                                            Navigator.pop(context);
-                                                            orderProvider.placeOrder(
-                                                                callback: _callback,
-                                                                wallet: true,
-                                                                addressID:
+                                                      } else {
+                                                        Navigator.pop(context);
+                                                        orderProvider.placeOrder(
+                                                            callback: _callback,
+                                                            wallet: true,
+                                                            addressID:
                                                                 addressId,
-                                                                couponCode:
+                                                            couponCode:
                                                                 couponCode,
-                                                                couponAmount:
+                                                            couponAmount:
                                                                 couponCodeAmount,
-                                                                billingAddressId:
+                                                            billingAddressId:
                                                                 billingAddressId,
-                                                                orderNote:
+                                                            orderNote:
                                                                 orderNote);
-                                                          }
-                                                        }),
-                                                    dismissible: false,
-                                                    willFlip: true);
-                                              } else {
-                                                showModalBottomSheet(
-                                                  context: context,
-                                                  isScrollControlled: true,
-                                                  backgroundColor:
+                                                      }
+                                                    }),
+                                                dismissible: false,
+                                                willFlip: true);
+                                          } else {
+                                            showModalBottomSheet(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              backgroundColor:
                                                   Colors.transparent,
-                                                  builder: (c) {
-                                                    return PaymentMethodBottomSheetWidget(
-                                                        onlyDigital:
+                                              builder: (c) {
+                                                return PaymentMethodBottomSheetWidget(
+                                                    onlyDigital:
                                                         widget.onlyDigital);
-                                                  },
-                                                );
-                                              }
-                                            }
+                                              },
+                                            );
                                           }
-                                        },
-                                        buttonText:
-                                        '${getTranslated('proceed', context)}',
-                                      )
-                                    ],
-                                  ),
-                                );
-                              });
-                        });
-                  });
+                                        }
+                                      }
+                                    },
+                              buttonText:
+                                  '${getTranslated('proceed', context)}',
+                            )
+                          ],
+                        ),
+                      );
+              });
             });
+          });
+        });
       }),
       appBar: CustomAppBar(title: getTranslated('checkout', context)),
       body: Consumer<AuthController>(builder: (context, authProvider, _) {
         return Consumer<CheckoutController>(
             builder: (context, orderProvider, _) {
-              return Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.all(0),
-                      children: [
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                              bottom: Dimensions.paddingSizeDefault),
-                          child: ShippingDetailsWidget(
-                            hasPhysical: widget.hasPhysical,
-                            billingAddress: _billingAddress,
-                            passwordFormKey: passwordFormKey,
-                          ),
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.all(0),
+                  children: [
+                    SizedBox(height: Dimensions.paddingSizeSmall),
+                    Padding(
+                      padding: const EdgeInsets.only(
+                          bottom: Dimensions.paddingSizeDefault),
+                      child: ShippingDetailsWidget(
+                        hasPhysical: widget.hasPhysical,
+                        billingAddress: _billingAddress,
+                        passwordFormKey: passwordFormKey,
+                      ),
+                    ),
+                    if (Provider.of<AuthController>(context, listen: false)
+                        .isLoggedIn())
+                      Padding(
+                        padding: const EdgeInsets.only(
+                            bottom: Dimensions.paddingSizeSmall),
+                        child: CouponApplyWidget(
+                          couponController: _controller,
+                          orderAmount: _order,
                         ),
-                        if (Provider.of<AuthController>(context, listen: false)
-                            .isLoggedIn())
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 0),
+                      child:
+                          ChoosePaymentWidget(onlyDigital: widget.onlyDigital),
+                    ),
+                    SizedBox(height: Dimensions.paddingSizeSmall),
+                    Container(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: Dimensions.paddingSizeDefault,
+                          vertical: Dimensions.paddingSizeExtraSmall),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                            color: Theme.of(context)
+                                .primaryColor
+                                .withValues(alpha: 0.08),
+                            width: 1.2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5),
+                          )
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Padding(
-                            padding: const EdgeInsets.only(
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: CouponApplyWidget(
-                              couponController: _controller,
-                              orderAmount: _order,
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeDefault),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.08),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(Icons.receipt_long_rounded,
+                                      color: Theme.of(context).primaryColor,
+                                      size: 20),
+                                ),
+                                const SizedBox(
+                                    width: Dimensions.paddingSizeSmall),
+                                Text(
+                                  getTranslated('order_summary', context) ?? '',
+                                  style: textBold.copyWith(
+                                    fontSize: Dimensions.fontSizeLarge,
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge
+                                        ?.color,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 0),
-                          child:
-                          ChoosePaymentWidget(onlyDigital: widget.onlyDigital),
-                        ),
-                        SizedBox(height: Dimensions.paddingSizeSmall),
-                        Container(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault,
-                              vertical: Dimensions.paddingSizeExtraSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0.08),
-                                width: 1.2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 15,
-                                offset: const Offset(0, 5),
-                              )
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeDefault),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: 0.08),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(Icons.receipt_long_rounded,
-                                          color: Theme.of(context).primaryColor,
-                                          size: 20),
-                                    ),
-                                    const SizedBox(
-                                        width: Dimensions.paddingSizeSmall),
-                                    Text(
-                                      getTranslated('order_summary', context) ?? '',
-                                      style: textBold.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Divider(height: 1, thickness: 0.5),
-                              Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeDefault),
-                                child: Consumer<CheckoutController>(
-                                  builder: (context, checkoutController, child) {
-                                    _couponDiscount =
-                                        Provider.of<CouponController>(context)
+                          const Divider(height: 1, thickness: 0.5),
+                          Padding(
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeDefault),
+                            child: Consumer<CheckoutController>(
+                              builder: (context, checkoutController, child) {
+                                _couponDiscount =
+                                    Provider.of<CouponController>(context)
                                             .discount ??
-                                            0;
-                                    _referralDiscount =
-                                        Provider.of<CheckoutController>(context)
+                                        0;
+                                _referralDiscount =
+                                    Provider.of<CheckoutController>(context)
                                             .referralAmount
                                             ?.amount ??
-                                            0;
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        widget.quantity > 1
-                                            ? AmountWidget(
-                                          title:
-                                          '${getTranslated('sub_total', context)} ${' (${widget.quantity} ${getTranslated('items', context)}) '}',
-                                          amount: PriceConverter.convertPrice(
-                                              context, _order),
-                                        )
-                                            : AmountWidget(
-                                          title:
-                                          '${getTranslated('sub_total', context)} ${'(${widget.quantity} ${getTranslated('item', context)})'}',
-                                          amount: PriceConverter.convertPrice(
-                                              context, _order),
-                                        ),
-                                        AmountWidget(
-                                          title: getTranslated(
-                                              'shipping_fee', context),
-                                          amount: PriceConverter.convertPrice(
-                                              context, widget.shippingFee),
-                                        ),
-                                        // What the shop quotes for customs duty, right after the shipping it is charged beside (H1-09).
-                                        // Nothing at all for a basket that crosses no border, and nothing a shop with duty off: the
-                                        // controller leaves it null and this draws no row.
-                                        const CustomsDutyAmountWidget(),
-                                        AmountWidget(
-                                          title: getTranslated('discount', context),
-                                          amount: PriceConverter.convertPrice(
-                                              context, widget.discount),
-                                        ),
-                                        AmountWidget(
-                                          title: getTranslated(
-                                              'coupon_voucher', context),
-                                          amount: PriceConverter.convertPrice(
-                                              context, _couponDiscount),
-                                        ),
-                                        if (splashController.configModel
-                                            ?.systemTaxIncludeStatus !=
-                                            1)
-                                          AmountWidget(
-                                            title: getTranslated('tax', context),
-                                            amount: PriceConverter.convertPrice(
-                                                context, _tax),
-                                          ),
-                                        if ((_referralDiscount ?? 0) > 0)
-                                          AmountWidget(
-                                            title: getTranslated(
-                                                'referral_discount', context),
-                                            amount: PriceConverter.convertPrice(
-                                                context, _referralDiscount),
-                                          ),
-                                        const Divider(
-                                            height: Dimensions.paddingSizeDefault,
-                                            thickness: 0.5),
-                                        Container(
-                                          padding: const EdgeInsets.all(
-                                              Dimensions.paddingSizeSmall),
-                                          decoration: BoxDecoration(
-                                            color: Theme.of(context)
-                                                .primaryColor
-                                                .withValues(alpha: 0.05),
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(
-                                                color: Theme.of(context)
-                                                    .primaryColor
-                                                    .withValues(alpha: 0.1),
-                                                width: 1),
-                                          ),
-                                          child: AmountWidget(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            isTitleBlack: true,
-                                            title:
-                                            '${getTranslated('total_payable', context)} ${Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 1 ? getTranslated('inc_vat_tax', context) : ''} ',
-                                            amount: PriceConverter.convertPrice(
-                                              context,
-                                              (_order +
-                                                  widget.shippingFee -
-                                                  (_referralDiscount ?? 0) -
-                                                  widget.discount -
-                                                  _couponDiscount! +
-                                                  _tax),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                            .animate()
-                            .fadeIn(duration: 350.ms)
-                            .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
-                        Container(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault,
-                              vertical: Dimensions.paddingSizeExtraSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0.08),
-                                width: 1.2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 15,
-                                offset: const Offset(0, 5),
-                              )
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeDefault),
-                                child: Row(
+                                        0;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    widget.quantity > 1
+                                        ? AmountWidget(
+                                            title:
+                                                '${getTranslated('sub_total', context)} ${' (${widget.quantity} ${getTranslated('items', context)}) '}',
+                                            amount: PriceConverter.convertPrice(
+                                                context, _order),
+                                          )
+                                        : AmountWidget(
+                                            title:
+                                                '${getTranslated('sub_total', context)} ${'(${widget.quantity} ${getTranslated('item', context)})'}',
+                                            amount: PriceConverter.convertPrice(
+                                                context, _order),
+                                          ),
+                                    AmountWidget(
+                                      title: getTranslated(
+                                          'shipping_fee', context),
+                                      amount: PriceConverter.convertPrice(
+                                          context, widget.shippingFee),
+                                    ),
+                                    // What the shop quotes for customs duty, right after the shipping it is charged beside (H1-09).
+                                    // Nothing at all for a basket that crosses no border, and nothing a shop with duty off: the
+                                    // controller leaves it null and this draws no row.
+                                    const CustomsDutyAmountWidget(),
+                                    AmountWidget(
+                                      title: getTranslated('discount', context),
+                                      amount: PriceConverter.convertPrice(
+                                          context, widget.discount),
+                                    ),
+                                    AmountWidget(
+                                      title: getTranslated(
+                                          'coupon_voucher', context),
+                                      amount: PriceConverter.convertPrice(
+                                          context, _couponDiscount),
+                                    ),
+                                    if (splashController.configModel
+                                            ?.systemTaxIncludeStatus !=
+                                        1)
+                                      AmountWidget(
+                                        title: getTranslated('tax', context),
+                                        amount: PriceConverter.convertPrice(
+                                            context, _tax),
+                                      ),
+                                    if ((_referralDiscount ?? 0) > 0)
+                                      AmountWidget(
+                                        title: getTranslated(
+                                            'referral_discount', context),
+                                        amount: PriceConverter.convertPrice(
+                                            context, _referralDiscount),
+                                      ),
+                                    const Divider(
+                                        height: Dimensions.paddingSizeDefault,
+                                        thickness: 0.5),
                                     Container(
-                                      padding: const EdgeInsets.all(8),
+                                      padding: const EdgeInsets.all(
+                                          Dimensions.paddingSizeSmall),
                                       decoration: BoxDecoration(
                                         color: Theme.of(context)
                                             .primaryColor
-                                            .withValues(alpha: 0.08),
-                                        shape: BoxShape.circle,
+                                            .withValues(alpha: 0.05),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                            color: Theme.of(context)
+                                                .primaryColor
+                                                .withValues(alpha: 0.1),
+                                            width: 1),
                                       ),
-                                      child: Icon(Icons.note_alt_outlined,
-                                          color: Theme.of(context).primaryColor,
-                                          size: 20),
-                                    ),
-                                    const SizedBox(
-                                        width: Dimensions.paddingSizeSmall),
-                                    Text(
-                                      '${getTranslated('order_note', context)}',
-                                      style: textBold.copyWith(
+                                      child: AmountWidget(
                                         fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color,
+                                        isTitleBlack: true,
+                                        title:
+                                            '${getTranslated('total_payable', context)} ${Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 1 ? getTranslated('inc_vat_tax', context) : ''} ',
+                                        amount: PriceConverter.convertPrice(
+                                          context,
+                                          (_order +
+                                              widget.shippingFee -
+                                              (_referralDiscount ?? 0) -
+                                              widget.discount -
+                                              _couponDiscount! +
+                                              _tax),
+                                        ),
                                       ),
                                     ),
                                   ],
-                                ),
-                              ),
-                              const Divider(height: 1, thickness: 0.5),
-                              Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeDefault),
-                                child: CustomTextFieldWidget(
-                                  hintText: getTranslated('enter_note', context),
-                                  inputType: TextInputType.multiline,
-                                  inputAction: TextInputAction.done,
-                                  maxLines: 3,
-                                  focusNode: _orderNoteNode,
-                                  controller: orderProvider.orderNoteController,
-                                ),
-                              ),
-                            ],
+                                );
+                              },
+                            ),
                           ),
-                        )
-                            .animate()
-                            .fadeIn(duration: 350.ms)
-                            .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
-                        SizedBox(height: Dimensions.paddingSizeDefault),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            });
+                        ],
+                      ),
+                    )
+                        .animate()
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
+                    Container(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: Dimensions.paddingSizeDefault,
+                          vertical: Dimensions.paddingSizeExtraSmall),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                            color: Theme.of(context)
+                                .primaryColor
+                                .withValues(alpha: 0.08),
+                            width: 1.2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5),
+                          )
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeDefault),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.08),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(Icons.note_alt_outlined,
+                                      color: Theme.of(context).primaryColor,
+                                      size: 20),
+                                ),
+                                const SizedBox(
+                                    width: Dimensions.paddingSizeSmall),
+                                Text(
+                                  '${getTranslated('order_note', context)}',
+                                  style: textBold.copyWith(
+                                    fontSize: Dimensions.fontSizeLarge,
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge
+                                        ?.color,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Divider(height: 1, thickness: 0.5),
+                          Padding(
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeDefault),
+                            child: CustomTextFieldWidget(
+                              hintText: getTranslated('enter_note', context),
+                              inputType: TextInputType.multiline,
+                              inputAction: TextInputAction.done,
+                              maxLines: 3,
+                              focusNode: _orderNoteNode,
+                              controller: orderProvider.orderNoteController,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                        .animate()
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
+                    SizedBox(height: Dimensions.paddingSizeDefault),
+                  ],
+                ),
+              ),
+            ],
+          );
+        });
       }),
     );
   }
@@ -725,20 +735,25 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       if (orderId != null) {
         MetaTrackingService().logPurchase(
           orderId: orderId,
-          amount: widget.totalOrderAmount + widget.shippingFee - widget.discount + widget.tax,
+          amount: widget.totalOrderAmount +
+              widget.shippingFee -
+              widget.discount +
+              widget.tax,
           currency: PriceConverter.analyticsCurrencyCode(context),
-          items: widget.cartList.map((cart) => {
-            'product_id': cart.productId?.toString(),
-            'product_name': cart.name,
-            'quantity': cart.quantity,
-            'price': cart.price,
-          }).toList(),
+          items: widget.cartList
+              .map((cart) => {
+                    'product_id': cart.productId?.toString(),
+                    'product_name': cart.name,
+                    'quantity': cart.quantity,
+                    'price': cart.price,
+                  })
+              .toList(),
         );
       }
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         bool isLoggedIn =
-        Provider.of<AuthController>(context, listen: false).isLoggedIn();
+            Provider.of<AuthController>(context, listen: false).isLoggedIn();
 
         if (isLoggedIn && orderId != null) {
           RouterHelper.getOrderScreenRoute(
@@ -765,7 +780,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
                   borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(20)),
+                      const BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 child: OrderPlaceBottomSheetWidget(
                   orderID: orderID,
