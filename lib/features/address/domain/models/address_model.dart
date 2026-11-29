@@ -1,3 +1,5 @@
+import 'package:syriapharmacy/features/address/address_delivery_eligibility.dart';
+
 /// A saved address.
 ///
 /// It carries the free-text fields it always carried AND, for a Saudi address
@@ -15,6 +17,11 @@
 /// All four are null on an address that has none, and a null is left out of the
 /// body rather than sent as one: a server that cannot store these must see the
 /// request it has always seen.
+///
+/// It also carries what the server says about DELIVERING to it -- `storefront_can_deliver` and
+/// the reason when it cannot. Those are answers ABOUT the address and are never sent back in a
+/// save body, for the same reason the structured nulls are left out: the request the server has
+/// always seen is the request it must keep seeing. [eligibility] is the one reader of them.
 class AddressModel {
   int? id;
   String? contactPersonName;
@@ -40,6 +47,12 @@ class AddressModel {
   int? cityId;
   String? district;
   String? nationalAddress;
+
+  /// Whether the storefront the customer is on may be sent a parcel here, and the reason when it may not: what the server answers per
+  /// address once the cross-border engine is on (J-14). Null means the server answered nothing, which is not a refusal -- see
+  /// [AddressDeliveryEligibility], the one place that reads them.
+  bool? storefrontCanDeliver;
+  String? storefrontDeliveryRefusal;
   AddressModel({
     this.id,
     this.contactPersonName,
@@ -83,6 +96,10 @@ class AddressModel {
     cityId = _identifier(json['city_id']);
     district = _text(json['district']);
     nationalAddress = _text(json['national_address']);
+    storefrontCanDeliver = json['storefront_can_deliver'] is bool
+        ? json['storefront_can_deliver'] as bool
+        : null;
+    storefrontDeliveryRefusal = _text(json['storefront_delivery_refusal']);
   }
 
   Map<String, dynamic> toJson() {
@@ -109,8 +126,14 @@ class AddressModel {
     if (cityId != null) data['city_id'] = cityId;
     if (district != null) data['district'] = district;
     if (nationalAddress != null) data['national_address'] = nationalAddress;
+    // `storefront_can_deliver` and its reason are deliberately absent: they are the server's answer about this address, not a field the
+    // app owns, and a save body that carried them would be asking the server to store its own judgement.
     return data;
   }
+
+  /// Whether this storefront may be sent a parcel here, as one rule rather than as two loose fields.
+  AddressDeliveryEligibility get eligibility =>
+      AddressDeliveryEligibility(storefrontCanDeliver: storefrontCanDeliver);
 
   /// An id as the server writes it, whether as a number or as text. Nought, a
   /// negative and anything that is not a number are no id: an address that kept

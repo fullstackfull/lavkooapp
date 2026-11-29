@@ -461,12 +461,33 @@ class CheckoutController with ChangeNotifier {
 
   /// Asks about the address at [index] of the customer's own list, which is the list the checkout screen reads.
   void _askWhatTheDutyComesTo(int index) {
+    getCustomsDuty(_savedAddressAt(index)?.id?.toString());
+  }
+
+  /// The address at [index] of the customer's own list, or null when there is none there.
+  AddressModel? _savedAddressAt(int? index) {
     final List<AddressModel>? addresses =
         Provider.of<AddressController>(Get.context!, listen: false).addressList;
-    final bool exists =
-        addresses != null && index >= 0 && index < addresses.length;
 
-    getCustomsDuty(exists ? addresses[index].id?.toString() : null);
+    return addresses != null &&
+            index != null &&
+            index >= 0 &&
+            index < addresses.length
+        ? addresses[index]
+        : null;
+  }
+
+  /// Why this order cannot be placed to the address chosen for it, or null when there is no such reason (J-14).
+  ///
+  /// The sentence is the SERVER's, already in the customer's language, and it is the same sentence the checkout refuses the order with --
+  /// so a customer stopped here reads what they would have read at the end. Null while the cross-border engine is off, when the server
+  /// answers nothing about any address: this can only stop an order and can never let one through.
+  String? get deliveryAddressRefusal {
+    final AddressModel? chosen = _savedAddressAt(_addressIndex);
+
+    return chosen?.eligibility.refuses == true
+        ? chosen?.storefrontDeliveryRefusal
+        : null;
   }
 
   // ============================================================

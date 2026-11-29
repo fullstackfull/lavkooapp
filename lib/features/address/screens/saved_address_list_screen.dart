@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/widgets/address_shimmer.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -47,8 +49,22 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
                           horizontal: Dimensions.paddingSizeDefault),
                       itemCount: locationProvider.addressList?.length,
                       itemBuilder: (context, index) {
+                        final AddressModel? address =
+                            locationProvider.addressList?[index];
+
                         return InkWell(
                             onTap: () {
+                              // An address this storefront cannot be sent a parcel at is not chosen for the order (J-14). The server
+                              // refuses it at the till anyway; refusing the choice here is what stops a customer filling in a payment
+                              // method and a coupon first and being told at the end. It can only take the choice away: with the
+                              // cross-border engine off the server answers nothing and nothing is refused.
+                              if (address?.eligibility.refuses == true) {
+                                showCustomSnackBarWidget(
+                                    address?.storefrontDeliveryRefusal, context,
+                                    snackBarType: SnackBarType.error);
+                                return;
+                              }
+
                               Provider.of<CheckoutController>(context,
                                       listen: false)
                                   .setAddressIndex(index);
@@ -69,9 +85,7 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
                                             color:
                                                 Theme.of(context).primaryColor)
                                         : null),
-                                child: AddressTypeWidget(
-                                    address:
-                                        locationProvider.addressList?[index])));
+                                child: AddressTypeWidget(address: address)));
                       },
                     )
                   : Padding(

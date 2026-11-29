@@ -210,6 +210,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                                 context),
                                             Get.context!,
                                             snackBarType: SnackBarType.warning);
+                                      } else if (orderProvider
+                                              .deliveryAddressRefusal !=
+                                          null) {
+                                        // The order is not attempted to an address this storefront cannot be sent a parcel at (J-14).
+                                        // The server refuses it anyway; stopping it here is what tells the customer which address is the
+                                        // problem instead of letting the refusal arrive after the payment method and the coupon.
+                                        showCustomSnackBarWidget(
+                                            orderProvider
+                                                .deliveryAddressRefusal,
+                                            Get.context!,
+                                            snackBarType: SnackBarType.error);
                                       } else if ((orderProvider
                                                   .billingAddressIndex ==
                                               null &&
