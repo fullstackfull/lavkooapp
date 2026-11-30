@@ -447,6 +447,14 @@ jobs:
           flutter test test/theme_draft_preview_test.dart
           flutter test --dart-define=GCC_THEME_PREVIEW_ENABLED=true test/theme_draft_preview_test.dart
 
+      # J-15 criterion 3: the rule that a cached answer is never shown to another storefront, asked of EVERY endpoint the client
+      # caches rather than of one of them, and with the list read out of the client's own source. The legal pages are the reason:
+      # a terms page cached for Saudi Arabia and shown in Kuwait is a legal document in the wrong country.
+      - name: J-15.3 every endpoint the app caches is cached per storefront, the legal pages among them
+        run: |
+          flutter test test/storefront_cacheable_endpoints_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_cacheable_endpoints_test.dart
+
   # J-18: the whole project is analyzed and no finding may be added. The job above analyzes only the files a branch changes, so a finding added
   # anywhere else went unseen: 255 findings were recorded as the state of the app on 2026-11-18. The number is in tool/analyze_baseline.txt; the
   # job fails when the analyzer finds more than that, or any error, and says how many it found so that a fix can lower the number on purpose.
