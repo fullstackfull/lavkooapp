@@ -486,6 +486,15 @@ jobs:
       # J-12 criterion 2. The token the server mints when a social login lands on an e-mail that already has an account is a
       # credential with one job, and two ways of being wrong: sent when the server gave none, the server is asked to join accounts on
       # a token it never issued; sent twice, a credential meant for one decision is available for a second.
+      # J-06 criteria 5 and 6. The server decides what to send by asking this build what it can draw, so if the question stops being
+      # asked -- or is asked with a list that does not match the renderers that are registered -- it either sends a section nothing can
+      # draw or withholds one the build could have drawn, and both are a blank space on a shop's home screen. The registry's own test
+      # ran in no CI job at all, which was this criterion's recorded evidence, so it is named here too.
+      - name: J-06.5/J-06.6 the theme request says what this build can draw, and the build draws the app's payload only
+        run: |
+          flutter test test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+
       - name: J-12.2 the temporary token is sent once, and only when the server gave one
         run: |
           flutter test test/temporary_token_is_sent_once_and_only_when_given_test.dart
