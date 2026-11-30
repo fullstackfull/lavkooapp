@@ -483,6 +483,14 @@ jobs:
       # J-02 criterion 5 and J-04 criterion 5: what the app does for the customer once the switch itself has succeeded. The chooser test
       # pumps the sheet with a stub callback; these two drive the callback the app passes and the reload the controller performs -- the
       # real router on the app's own navigator key, and the real navigator key mounted so Get.context answers.
+      # J-12 criterion 2. The token the server mints when a social login lands on an e-mail that already has an account is a
+      # credential with one job, and two ways of being wrong: sent when the server gave none, the server is asked to join accounts on
+      # a token it never issued; sent twice, a credential meant for one decision is available for a second.
+      - name: J-12.2 the temporary token is sent once, and only when the server gave one
+        run: |
+          flutter test test/temporary_token_is_sent_once_and_only_when_given_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/temporary_token_is_sent_once_and_only_when_given_test.dart
+
       - name: J-02.5/J-04.5 after a switch the customer lands on home and the shop's config is asked for again
         run: |
           flutter test test/storefront_switch_lands_on_the_home_route_test.dart test/storefront_switch_asks_for_the_shop_config_again_test.dart
