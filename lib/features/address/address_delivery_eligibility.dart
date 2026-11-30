@@ -26,7 +26,8 @@ class AddressDeliveryEligibility {
 
   /// Whether an action that would order to this address may go ahead. [otherwiseEnabled] is what the caller decided on its own: this can
   /// take permission away and can never give it, the same contract {@link CheckoutSaleGate.permits} has.
-  bool permits({required bool otherwiseEnabled}) => otherwiseEnabled && !refuses;
+  bool permits({required bool otherwiseEnabled}) =>
+      otherwiseEnabled && !refuses;
 
   /// The language key for what to tell the customer, or null when there is nothing to tell them.
   ///

@@ -40,7 +40,8 @@ abstract final class DigitalFileAddress {
   ///
   /// Everything else is a bucket, a CDN, a public storage address on the same host, a scheme the app was not built for, or another host
   /// altogether, and carries no identity of ours.
-  static bool isOurAuthenticatedRoute(String? answered, {required String baseUrl}) {
+  static bool isOurAuthenticatedRoute(String? answered,
+      {required String baseUrl}) {
     final String? address = of(answered);
     if (address == null) {
       return false;
