@@ -455,6 +455,14 @@ jobs:
           flutter test test/storefront_cacheable_endpoints_test.dart
           flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_cacheable_endpoints_test.dart
 
+      # J-12 criterion 2 and J-13 criterion 1: one account for every storefront, and an order history that holds them all. Both were
+      # CODED on a reading of the source; the day somebody scopes the token by market to "keep the countries apart", a customer who
+      # switches market is signed out and their history empties. The market travels in the header, never in the account or the route.
+      - name: J-12.2/J-13.1 one account and one order history for every storefront
+        run: |
+          flutter test test/one_account_for_every_storefront_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/one_account_for_every_storefront_test.dart
+
   # J-18: the whole project is analyzed and no finding may be added. The job above analyzes only the files a branch changes, so a finding added
   # anywhere else went unseen: 255 findings were recorded as the state of the app on 2026-11-18. The number is in tool/analyze_baseline.txt; the
   # job fails when the analyzer finds more than that, or any error, and says how many it found so that a fix can lower the number on purpose.
