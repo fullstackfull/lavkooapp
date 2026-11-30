@@ -73,10 +73,14 @@ void main() {
     });
 
     test('is written by one file, which is not where the market is kept', () {
+      // The constant itself is declared in app_constants.dart, which does not name it through `AppConstants`; the files that USE it
+      // are the two below, and the one that writes it is the auth repository.
+      expect(filesWithCode('userLoginToken = '), <String>{
+        'lib/utill/app_constants.dart',
+      });
       expect(filesWithCode('AppConstants.userLoginToken'), <String>{
         'lib/data/datasource/remote/dio/dio_client.dart',
         'lib/features/auth/domain/repositories/auth_repository.dart',
-        'lib/utill/app_constants.dart',
       });
       expect(
           filesWithCode('AppConstants.storefrontCountry'),
