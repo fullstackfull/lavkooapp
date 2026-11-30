@@ -96,8 +96,7 @@ void main() {
   /// What the app does when the customer changes market: the choice is stored, and the client is
   /// told to rebuild its headers from it.
   Future<void> switchTo(String storefrontCode) async {
-    await preferences.setString(
-        AppConstants.storefrontCountry, storefrontCode);
+    await preferences.setString(AppConstants.storefrontCountry, storefrontCode);
     dioClient.updateHeader(null, null);
   }
 
