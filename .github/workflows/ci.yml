@@ -463,6 +463,23 @@ jobs:
           flutter test test/one_account_for_every_storefront_test.dart
           flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/one_account_for_every_storefront_test.dart
 
+      # J-17 criteria 1 and 2: update_gate_test pins the RULE, and nothing pinned the splash screen's USE of it. The criterion is about
+      # the order -- a build below the published minimum is sent to the update screen before maintenance and before login -- and the
+      # order is the thing a later branch inserted above the gate would silently take away. Run in both settings of the flag because
+      # the routing chain is shared: the storefront refresh hangs off the same callback.
+      - name: J-17.1/J-17.2 an old build goes to the update screen before maintenance and before login
+        run: |
+          flutter test test/splash_sends_an_old_build_to_the_update_screen_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/splash_sends_an_old_build_to_the_update_screen_test.dart
+
+      # J-16 criterion 5. The theme half of this was pinned; the cache half was a reading of setLanguage, and it is the half with a real
+      # failure mode behind it -- one method along in the same class deletes ONE market's rows, and a language switch that called it
+      # would leave every other market cached in the language just left, served before the network answered.
+      - name: J-16.5 a language switch clears every market's cached answers, not the standing one's
+        run: |
+          flutter test test/language_switch_clears_every_cached_answer_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/language_switch_clears_every_cached_answer_test.dart
+
   # J-18: the whole project is analyzed and no finding may be added. The job above analyzes only the files a branch changes, so a finding added
   # anywhere else went unseen: 255 findings were recorded as the state of the app on 2026-11-18. The number is in tool/analyze_baseline.txt; the
   # job fails when the analyzer finds more than that, or any error, and says how many it found so that a fix can lower the number on purpose.
