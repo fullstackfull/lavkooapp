@@ -165,6 +165,7 @@ import 'package:syriapharmacy/features/storefront/domain/repositories/storefront
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service.dart';
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
+import 'package:syriapharmacy/features/storefront/stale_storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/support/domain/repositories/support_ticket_repository.dart';
@@ -375,6 +376,9 @@ Future<void> init() async {
   sl.registerFactory(() => StorefrontController(
         storefrontServiceInterface: sl(),
         storefrontChoice: StorefrontChoice(sl()),
+        // I2-10.6: a choice the server has stopped listing is forgotten right after its answer is stored, and the market it was is kept
+        // for a screen to tell the customer once. Inert while storefronts ship dark.
+        staleChoice: StaleStorefrontChoice(sl()),
       ));
 
   //interface
