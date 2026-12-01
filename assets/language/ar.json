@@ -3278,5 +3278,6 @@
   "address_district": "الحي",
   "national_address": "العنوان الوطني",
   "national_address_hint": "الرمز المختصر للعنوان الوطني",
-  "address_catalog_choice_required": "اختر واحدًا"
+  "address_catalog_choice_required": "اختر واحدًا",
+  "market": "السوق"
 }

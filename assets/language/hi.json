@@ -1021,5 +1021,6 @@
   "payment_successful": "Payment successful",
   "your_payment_successful": "Your payment was completed successfully.",
   "payment_session_expired": "The payment session expired",
-  "earned_on_every_order": "हर ऑर्डर का, अंकों के रूप में अर्जित"
+  "earned_on_every_order": "हर ऑर्डर का, अंकों के रूप में अर्जित",
+  "market": "बाज़ार"
 }

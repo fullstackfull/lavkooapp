@@ -330,6 +330,16 @@ jobs:
       - name: J-05.3 every toStringAsFixed is accounted for and none writes a cart, checkout, order, wallet or coupon amount
         run: flutter test test/money_formatter_inventory_test.dart
 
+      # A2-08: a customer narrows their own order history to one market, which the website has been able to do since
+      # the market columns landed and the app could not. Both passes, because the filter is offered only once the
+      # orders name a market and with storefronts off they name none -- the dark pass is the claim that today's screen
+      # is unchanged.
+      - name: A2-08 a customer can narrow their own order history to one market
+        if: always()
+        run: |
+          flutter test test/order_history_market_filter_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_history_market_filter_test.dart
+
       # The customer half of the answer contract the seller app has had since K-V1.3. A step of its own, beside the
       # whole-suite run, because what it guards is a change in ANOTHER repository: it is red when the SERVER moved a
       # key this app reads, not when this app changed, which is the whole point of it.
