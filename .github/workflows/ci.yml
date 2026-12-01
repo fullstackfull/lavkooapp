@@ -330,6 +330,13 @@ jobs:
       - name: J-05.3 every toStringAsFixed is accounted for and none writes a cart, checkout, order, wallet or coupon amount
         run: flutter test test/money_formatter_inventory_test.dart
 
+      # The customer half of the answer contract the seller app has had since K-V1.3. A step of its own, beside the
+      # whole-suite run, because what it guards is a change in ANOTHER repository: it is red when the SERVER moved a
+      # key this app reads, not when this app changed, which is the whole point of it.
+      - name: Test that a change to a customer v1 answer cannot pass unnoticed by the app
+        if: always()
+        run: flutter test test/customer_v1_answer_shapes_test.dart
+
       - name: J-05.3 the cart, the checkout, the wallet and the coupon card write every amount through the one formatter, read off the built screens
         run: |
           flutter test test/screen_money_test.dart
