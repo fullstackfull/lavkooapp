@@ -25,6 +25,14 @@ class StorefrontCountry {
   /// that is not usable.
   final String? redirectTo;
 
+  /// The languages this market presents, as the server answers them (`languages`), lower-cased locale codes in the order it gave. Empty
+  /// where the answer named none, which is every market while the platform's own list is what every market presents (I1-16).
+  final List<String> languages;
+
+  /// The language this market writes in by default (`default_language`), which is what a customer moving to it is given when the language
+  /// they were reading is not one this market presents. Null where the answer names none.
+  final String? defaultLanguage;
+
   const StorefrontCountry({
     required this.code,
     required this.path,
@@ -35,6 +43,8 @@ class StorefrontCountry {
     this.stopMessage,
     this.stopUntil,
     this.redirectTo,
+    this.languages = const <String>[],
+    this.defaultLanguage,
   });
 
   static const String browseOnlyMode = 'browse_only';
@@ -159,6 +169,8 @@ class StorefrontCountry {
       redirectTo: destination != null && _countryCodePattern.hasMatch(destination)
           ? destination
           : null,
+      languages: _languages(entry['languages']),
+      defaultLanguage: _language(entry['default_language']),
     );
   }
 
@@ -188,6 +200,37 @@ class StorefrontCountry {
     return storefronts;
   }
 
+  /// Whether this market presents [language], compared the way the server answers them: a locale code, case and padding ignored.
+  bool presents(String language) {
+    final String wanted = language.trim().toLowerCase();
+
+    return wanted.isNotEmpty && languages.contains(wanted);
+  }
+
+  /// The languages a market answers, read as the server writes them: a list of locale codes. Anything else gives an empty list, so an
+  /// answer this app cannot read never looks like a market that presents nothing.
+  static List<String> _languages(Object? value) {
+    if (value is! List) {
+      return const <String>[];
+    }
+
+    final List<String> languages = <String>[];
+    for (final Object? entry in value) {
+      final String? language = _language(entry);
+      if (language != null && !languages.contains(language)) {
+        languages.add(language);
+      }
+    }
+
+    return List<String>.unmodifiable(languages);
+  }
+
+  static String? _language(Object? value) {
+    final String? text = _text(value)?.toLowerCase();
+
+    return text == null || text.isEmpty ? null : text;
+  }
+
   /// The shape [tryParse] reads, so a stored list is read back by the code that reads the server's answer.
   Map<String, Object> toJson() => <String, Object>{
         'country': code,
@@ -199,6 +242,8 @@ class StorefrontCountry {
         if (stopMessage != null) 'stop_message': stopMessage!,
         if (stopUntil != null) 'stop_until': stopUntil!,
         if (redirectTo != null) 'redirect_to': redirectTo!,
+        if (languages.isNotEmpty) 'languages': languages,
+        if (defaultLanguage != null) 'default_language': defaultLanguage!,
       };
 
   /// What an answer says its default storefront is: the two-letter code of its `default_country`; the empty code when it carries the key but
