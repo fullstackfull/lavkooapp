@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/checkout/checkout_attempt_key.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
@@ -60,13 +61,11 @@ class CheckoutController with ChangeNotifier {
   /// unresolved, so a retry carries the same key and a server that honours it answers with the first
   /// attempt's order instead of creating another. It is cleared once the outcome is known either
   /// way, which is what makes the customer's next, deliberate order a new one.
-  String? _attemptKey;
-  int _attemptCounter = 0;
+  final CheckoutAttemptKey _attempt = CheckoutAttemptKey();
 
-  String _beginAttempt() => _attemptKey ??=
-      'app-${DateTime.now().microsecondsSinceEpoch}-${_attemptCounter++}';
+  String _beginAttempt() => _attempt.begin();
 
-  void _endAttempt() => _attemptKey = null;
+  void _endAttempt() => _attempt.end();
 
   int _paymentMethodIndex = -1;
 
