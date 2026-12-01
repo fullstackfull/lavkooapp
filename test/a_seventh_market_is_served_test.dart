@@ -32,7 +32,8 @@ void main() {
         reason:
             'the chooser offered it, the customer chose it and the server lists it: reverting to the default silently is the defect');
     expect(resolved.currency, 'JOD',
-        reason: "the server's entry carries the market's money; a constant this build does not have cannot");
+        reason:
+            "the server's entry carries the market's money; a constant this build does not have cannot");
   });
 
   test("the server's entry wins over the build's constant for the same code",

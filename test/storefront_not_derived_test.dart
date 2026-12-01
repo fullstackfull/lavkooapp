@@ -119,10 +119,14 @@ void main() {
       expect(filesWithCode('AppConstants.storefrontCountry'), <String>{
         'lib/features/storefront/storefront_config.dart',
         'lib/features/storefront/storefront_choice.dart',
+        // Reads the stored choice to notice that the shop has STOPPED serving it, and forgets it then (A1-20). It is a
+        // reader of the stored choice and never of the device, which is what this guard is about.
+        'lib/features/storefront/stale_storefront_choice.dart',
       });
       expect(filesWithCode('StorefrontConfig.resolve('), <String>{
         'lib/features/storefront/storefront_choice.dart',
         'lib/data/datasource/remote/dio/dio_client.dart',
+        'lib/features/storefront/stale_storefront_choice.dart',
       });
     });
   });

@@ -290,4 +290,34 @@ class StorefrontCountry {
 
     return withoutLeadingSlashes.isEmpty ? null : '/$withoutLeadingSlashes';
   }
+
+  /// Everything this app knows about the storefront, as one string: the key [operator ==] and [hashCode] compare.
+  ///
+  /// A signature rather than a field-by-field comparison because the fields grow -- `languages` and `default_language` were added after
+  /// this class was written -- and a comparison that forgets a new field is a comparison that says two different storefronts are the same.
+  String get _signature => <String>[
+        code,
+        path,
+        currency,
+        '$sellable',
+        '$isDefault',
+        '$stopMode',
+        '$stopMessage',
+        '$stopUntil',
+        '$redirectTo',
+        '$defaultLanguage',
+        languages.join(','),
+      ].join('|');
+
+  /// Two storefronts are the same storefront when every answer about them is the same (A1-20).
+  ///
+  /// A VALUE and not an identity: the same market reaches this app both as a built-in constant and as an entry the server listed, and the
+  /// two must compare equal when they say the same thing. Without this, a market the server lists is "not" the market the build knows --
+  /// which is exactly what happened to the resolved storefront once the server's list was read before the constants.
+  @override
+  bool operator ==(Object other) =>
+      other is StorefrontCountry && other._signature == _signature;
+
+  @override
+  int get hashCode => _signature.hashCode;
 }

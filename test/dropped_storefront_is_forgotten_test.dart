@@ -26,13 +26,14 @@ void main() {
 
   /// The shape the device stores, which is the shape the server answers and `StoredStorefronts` writes: a `storefronts` list of entries
   /// keyed `country`, `path`, `currency`, `sellable`, with `default_country` naming the fallback.
-  String answerListing(List<String> codes) =>
-      '{"default_country":"SA","storefronts":[' +
-      codes
-          .map((String code) =>
-              '{"country":"$code","path":"/${code.toLowerCase()}","currency":"${code == 'SA' ? 'SAR' : 'KWD'}","sellable":true}')
-          .join(',') +
-      ']}';
+  String answerListing(List<String> codes) {
+    final String entries = codes
+        .map((String code) =>
+            '{"country":"$code","path":"/${code.toLowerCase()}","currency":"${code == 'SA' ? 'SAR' : 'KWD'}","sellable":true}')
+        .join(',');
+
+    return '{"default_country":"SA","storefronts":[$entries]}';
+  }
 
   test('a choice the server still lists is left alone', () async {
     final SharedPreferences preferences = await deviceWhere(
@@ -91,5 +92,7 @@ void main() {
         reason: 'this build ships with storefronts off');
     expect(StaleStorefrontChoice(preferences).theDroppedChoice(), isNull);
     expect(preferences.getString(AppConstants.storefrontCountry), 'KW');
-  });
+    // Only a build with storefronts OFF can say what the off state does, and the whole suite is run twice -- once with
+    // GCC_STOREFRONTS_ENABLED=true -- so this case belongs to the dark run and is skipped in the lit one.
+  }, skip: StorefrontConfig.enabled);
 }
