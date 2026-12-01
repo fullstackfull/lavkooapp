@@ -38,8 +38,8 @@ void main() {
       jsonDecode(File('${shapes.path}/MANIFEST.json').readAsStringSync())
           as Map<String, dynamic>;
   final Map<String, dynamic> expected = jsonDecode(
-          File('test/fixtures/customer_v1_expected_keys.json')
-              .readAsStringSync()) as Map<String, dynamic>;
+      File('test/fixtures/customer_v1_expected_keys.json')
+          .readAsStringSync()) as Map<String, dynamic>;
 
   final List<String> recorded = shapes
       .listSync()
@@ -59,7 +59,8 @@ void main() {
               'a shape added or removed by hand here: re-run tool/sync_customer_v1_shapes.sh against a lavkoo checkout');
     });
 
-    test('says which backend commit it came from, so a stale copy can be recognised',
+    test(
+        'says which backend commit it came from, so a stale copy can be recognised',
         () {
       final String source =
           File('${shapes.path}/SOURCE.txt').readAsStringSync();
@@ -69,7 +70,8 @@ void main() {
       expect(commit, isNotNull,
           reason: 'SOURCE.txt must name the backend commit: $source');
       expect(source, contains('copied files:   ${recorded.length}'),
-          reason: 'SOURCE.txt counts a different number of files than are here');
+          reason:
+              'SOURCE.txt counts a different number of files than are here');
     });
 
     test('is not empty, and every file names the endpoint it belongs to', () {
@@ -114,9 +116,10 @@ void main() {
             jsonDecode(File('${shapes.path}/$file').readAsStringSync())
                 as Map<String, dynamic>;
         final List<String> now = _pathsOf(shape['shape'])..sort();
-        final List<String> then =
-            ((expected[endpoint] as List<dynamic>).cast<String>().toList())
-              ..sort();
+        final List<String> then = ((expected[endpoint] as List<dynamic>)
+            .cast<String>()
+            .toList())
+          ..sort();
 
         expect(now, then,
             reason:
