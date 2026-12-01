@@ -126,7 +126,6 @@ void main() {
       expect(filesWithCode('StorefrontConfig.resolve('), <String>{
         'lib/features/storefront/storefront_choice.dart',
         'lib/data/datasource/remote/dio/dio_client.dart',
-        'lib/features/storefront/stale_storefront_choice.dart',
       });
     });
   });
