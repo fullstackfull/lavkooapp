@@ -1,4 +1,10 @@
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'dart:io';
@@ -79,6 +85,39 @@ class ProfileScreenState extends State<ProfileScreen> {
         : asked.answer(ticked);
   }
 
+  /// Files the choice this screen just saved in the device's own append-only store, and re-applies the topics if the push answer moved.
+  ///
+  /// Keyed by CHANNEL rather than by the server's field name, because the device's store is keyed by channel and the two vocabularies
+  /// meet here: `MarketingConsentBlock` knows which field the server named for each channel, and nothing else in the app has to.
+  Future<void> _recordTheAnswerOnThisDeviceToo() async {
+    final Set<String>? ticked = _marketingChoice;
+    final MarketingConsentBlock? asked =
+        Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.marketingConsent;
+
+    if (ticked == null || asked == null) {
+      return;
+    }
+
+    // Everything that needs the context is read BEFORE the first await: the store is reached through an async call, and a widget's
+    // context is not safe to use once one has run.
+    final String market =
+        Provider.of<StorefrontController>(context, listen: false).current.code;
+    final StorefrontTopicSubscriber topics =
+        di.sl<StorefrontTopicSubscriber>();
+
+    await MarketingConsentAnswer.recordAll(
+      store: MarketingConsentStore(await SharedPreferences.getInstance()),
+      topics: topics,
+      market: market,
+      byChannel: <String, bool>{
+        for (final String channel in asked.channels)
+          channel: ticked.contains(channel),
+      },
+    );
+  }
+
   void _choose() async {
     final pickedFile = await picker.pickImage(
         source: ImageSource.gallery,
@@ -155,8 +194,13 @@ class ProfileScreenState extends State<ProfileScreen> {
         // "none ticked" then would withdraw a grant the customer never touched.
         marketingConsent: _marketingAnswer(),
       )
-          .then((response) {
+          .then((response) async {
         if (response.isSuccess) {
+          // The device's OWN record of the same answer, through the one writer the consent sheet uses. The device store is what decides
+          // whether this device is on a market's marketing topic (`StorefrontTopicSubscriber` reads it), so a push grant given here that
+          // reached only the server would be a grant the device never acted on -- the person says yes and no push arrives.
+          await _recordTheAnswerOnThisDeviceToo();
+
           if (context.mounted) {
             Provider.of<ProfileController>(Get.context!, listen: false)
                 .getUserInfo(Get.context!);
