@@ -2,5 +2,5 @@ The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_cus
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
 backend branch: gcc/r12-integration
-backend commit: 908b697a0db480fa3ff8a1582d5c7618ec45f972
+backend commit: fb5ac2ace1b4cd845608ef75f42355b141be2110
 copied files:   12

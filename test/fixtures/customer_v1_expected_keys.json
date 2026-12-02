@@ -1,6 +1,26 @@
 {
   "address-list": [
-    "[]: empty"
+    "[].address: string",
+    "[].address_type: string",
+    "[].city: string",
+    "[].city_id: null",
+    "[].contact_person_name: string",
+    "[].country: string",
+    "[].created_at: string",
+    "[].customer_id: string",
+    "[].district: null",
+    "[].email: string",
+    "[].id: int",
+    "[].is_billing: bool",
+    "[].is_guest: bool",
+    "[].latitude: string",
+    "[].longitude: string",
+    "[].national_address: null",
+    "[].phone: string",
+    "[].region_id: null",
+    "[].state: null",
+    "[].updated_at: string",
+    "[].zip: string"
   ],
   "cart": [
     "[].applied_tax: int",
@@ -304,13 +324,44 @@
     "wallet_balance: null"
   ],
   "loyalty-list": [
-    "errors.[].code: string",
-    "errors.[].message: string"
+    "end_date: null",
+    "filter_by: null",
+    "limit: int",
+    "loyalty_point_list.[].balance: int",
+    "loyalty_point_list.[].created_at: string",
+    "loyalty_point_list.[].credit: int",
+    "loyalty_point_list.[].debit: int",
+    "loyalty_point_list.[].id: int",
+    "loyalty_point_list.[].reference: string",
+    "loyalty_point_list.[].transaction_id: string",
+    "loyalty_point_list.[].transaction_type: string",
+    "loyalty_point_list.[].updated_at: string",
+    "loyalty_point_list.[].user_id: int",
+    "offset: int",
+    "start_date: null",
+    "total_loyalty_point: null",
+    "total_size: int",
+    "transaction_types.[]: empty"
   ],
   "notifications": [
     "limit: int",
     "new_notification: int",
-    "notification.[]: empty",
+    "notification.[].created_at: string",
+    "notification.[].description: string",
+    "notification.[].id: int",
+    "notification.[].image: null",
+    "notification.[].image_full_url.key: null",
+    "notification.[].image_full_url.path: null",
+    "notification.[].image_full_url.status: int",
+    "notification.[].notification_count: int",
+    "notification.[].notification_seen_by: null",
+    "notification.[].sent_by: string",
+    "notification.[].sent_to: string",
+    "notification.[].status: int",
+    "notification.[].storage.[]: empty",
+    "notification.[].storefront_countries: null",
+    "notification.[].title: string",
+    "notification.[].updated_at: string",
     "offset: int",
     "total_size: int"
   ],
@@ -774,7 +825,25 @@
     "storefronts.[].state: string"
   ],
   "wallet-list": [
-    "errors.[].code: string",
-    "errors.[].message: string"
+    "end_date: null",
+    "filter_by: null",
+    "limit: int",
+    "offset: int",
+    "start_date: null",
+    "total_size: int",
+    "total_wallet_balance: null",
+    "transaction_types.[]: empty",
+    "wallet_transaction_list.[].admin_bonus: int",
+    "wallet_transaction_list.[].balance: int",
+    "wallet_transaction_list.[].created_at: string",
+    "wallet_transaction_list.[].credit: int",
+    "wallet_transaction_list.[].debit: int",
+    "wallet_transaction_list.[].id: int",
+    "wallet_transaction_list.[].payment_method: string",
+    "wallet_transaction_list.[].reference: string",
+    "wallet_transaction_list.[].transaction_id: string",
+    "wallet_transaction_list.[].transaction_type: string",
+    "wallet_transaction_list.[].updated_at: string",
+    "wallet_transaction_list.[].user_id: int"
   ]
 }
