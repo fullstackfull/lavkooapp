@@ -647,9 +647,13 @@ jobs:
             echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
             git fetch --no-tags --quiet origin main
             base="$(git rev-parse FETCH_HEAD)"
+            fellback=true
           fi
           echo "Reading the change from ${base} to $(git rev-parse HEAD)."
           echo "base=${base}" >> "$GITHUB_OUTPUT"
+          # Whether that base is the change's OWN base or a fallback. A reader of this job has to know, because a file
+          # that is new against a FALLBACK base is not necessarily new to the change.
+          echo "fellback=${fellback:-false}" >> "$GITHUB_OUTPUT"
 
       # A file this change TOUCHED but did not make unformatted does not fail the job.
       #
@@ -660,11 +664,19 @@ jobs:
       # that gets switched off, which is the one thing this job must not become.
       #
       # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
-      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, or the file is new,
-      # the job fails as before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
+      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, the job fails as
+      # before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
+      #
+      # THAT REPAIR WAS HALF OF IT, and the other half is this (2026-12-02). A file that does not EXIST at the base was being counted as
+      # this change's own new file -- right when the base is the change's base, wrong when the base is the FALLBACK, because then
+      # everything this line added since main looks new. Measured here on run 46771703527, the first push of `gcc/r12-customer-app`: six
+      # files of earlier rounds failed the gate beside the one the change really had added. So a file absent at a FALLBACK base is
+      # reported like an inherited one, and absent at a REAL base still fails: a new unformatted file in an ordinary push is exactly what
+      # this job is for. The seller app carries the same repair.
       - name: Verify formatting of changed Dart files
         run: |
           base="${{ steps.range.outputs.base }}"
+          fellback="${{ steps.range.outputs.fellback }}"
           changed="$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.dart')"
           if [ -z "$changed" ]; then
             echo "This change touches no Dart file."
@@ -686,12 +698,15 @@ jobs:
                 inherited="${inherited} ${file}"
               fi
               rm -f "$before"
+            elif [ "$fellback" = "true" ]; then
+              # Absent at a FALLBACK base, so it may be this line's rather than this change's: reported, not failed.
+              inherited="${inherited} ${file}"
             else
               added="${added} ${file}"
             fi
           done
           if [ -n "$inherited" ]; then
-            echo "Already unformatted before this change, so this job does not fail on them (and does not hide them either):"
+            echo "Already unformatted before this change, or absent at the fallback base, so this job does not fail on them (and does not hide them either):"
             for file in $inherited; do echo "  $file"; done
           fi
           if [ -n "$added" ]; then
