@@ -3,6 +3,8 @@ import 'package:syriapharmacy/features/checkout/checkout_attempt_key.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -209,6 +211,15 @@ class CheckoutController with ChangeNotifier {
 
     final String attemptKey = _beginAttempt();
 
+    // The legal texts this checkout showed, named by the PAGE it rendered, so the server can record what the customer agreed to (GCC-11,
+    // J-15). Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim
+    // can never name a document the screen did not show. Null adds no parameter at all, so a shop that requires no acceptance, which is
+    // every shop today, sends the request it sends now.
+    final String? acceptedDocuments = LegalDocumentsShown.requestField(
+      Provider.of<SplashController>(Get.context!, listen: false).defaultBusinessPages,
+      accepted: _isAcceptTerms,
+    );
+
     notifyListeners();
 
     ApiResponseModel apiResponse;
@@ -232,6 +243,7 @@ class CheckoutController with ChangeNotifier {
             _isCheckCreateAccount,
             passwordController.text.trim(),
             attemptKey,
+            acceptedDocuments: acceptedDocuments,
           )
 
         // ========================================================
@@ -249,6 +261,7 @@ class CheckoutController with ChangeNotifier {
                 _isCheckCreateAccount,
                 passwordController.text.trim(),
                 attemptKey,
+                acceptedDocuments: acceptedDocuments,
               )
 
             // ====================================================
@@ -272,6 +285,7 @@ class CheckoutController with ChangeNotifier {
                 currentCurrencyCode:
                     PriceConverter.currencyCodeToSend(Get.context!),
                 idempotencyKey: attemptKey,
+                acceptedDocuments: acceptedDocuments,
               );
 
     // ============================================================
