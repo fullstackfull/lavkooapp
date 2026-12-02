@@ -37,11 +37,13 @@ class ProfileRepository implements ProfileRepositoryInterface {
 
   @override
   Future<http.StreamedResponse> updateProfile(
-      ProfileModel userInfoModel, String pass, File? file, String token) async {
+      ProfileModel userInfoModel, String pass, File? file, String token,
+      {Map<String, String> marketingConsent = const <String, String>{}}) async {
     http.MultipartRequest request = http.MultipartRequest('POST',
         Uri.parse('${AppConstants.baseUrl}${AppConstants.updateProfileUri}'));
     request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
-    request.headers.addAll(dioClient?.storefrontHeaders ?? const <String, String>{});
+    request.headers
+        .addAll(dioClient?.storefrontHeaders ?? const <String, String>{});
     if (file != null) {
       request.files.add(http.MultipartFile(
           'image', file.readAsBytes().asStream(), file.lengthSync(),
@@ -66,6 +68,10 @@ class ProfileRepository implements ProfileRepositoryInterface {
         'email': userInfoModel.email!
       });
     }
+    // The marketing choice of the account page, keyed by the FIELD NAMES THE SERVER NAMED (A2-13). Empty for every shop that asks
+    // nothing, which is every shop today, so this request is byte for byte the one it is now. `0` for an unticked channel rather than
+    // an absent field, because on this screen unticking is a WITHDRAWAL the customer has just decided and silence is not.
+    fields.addAll(marketingConsent);
     request.fields.addAll(fields);
     if (kDebugMode) {
       print('========>${fields.toString()}');

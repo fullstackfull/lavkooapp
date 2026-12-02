@@ -3223,5 +3223,10 @@
   "national_address": "National Address",
   "national_address_hint": "Short national address code",
   "address_catalog_choice_required": "Choose one",
-  "market": "Market"
+  "market": "Market",
+  "marketing_consent_ask": "Would you like to hear about offers and news?",
+  "marketing_consent_email": "By email",
+  "marketing_consent_sms": "By SMS",
+  "marketing_consent_whatsapp": "On WhatsApp",
+  "marketing_consent_push": "By app notification"
 }

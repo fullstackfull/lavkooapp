@@ -3279,5 +3279,10 @@
   "national_address": "العنوان الوطني",
   "national_address_hint": "الرمز المختصر للعنوان الوطني",
   "address_catalog_choice_required": "اختر واحدًا",
-  "market": "السوق"
+  "market": "السوق",
+  "marketing_consent_ask": "هل ترغب في معرفة العروض والأخبار؟",
+  "marketing_consent_email": "عبر البريد الإلكتروني",
+  "marketing_consent_sms": "عبر الرسائل النصية",
+  "marketing_consent_whatsapp": "عبر واتساب",
+  "marketing_consent_push": "عبر إشعارات التطبيق"
 }

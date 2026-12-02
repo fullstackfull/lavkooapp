@@ -6,5 +6,6 @@ abstract class ProfileServiceInterface {
   Future<dynamic> getProfileInfo();
   Future<dynamic> delete(int id);
   Future<dynamic> updateProfile(
-      ProfileModel userInfoModel, String pass, File? file, String token);
+      ProfileModel userInfoModel, String pass, File? file, String token,
+      {Map<String, String> marketingConsent = const <String, String>{}});
 }

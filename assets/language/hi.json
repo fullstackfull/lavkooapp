@@ -1022,5 +1022,10 @@
   "your_payment_successful": "Your payment was completed successfully.",
   "payment_session_expired": "The payment session expired",
   "earned_on_every_order": "हर ऑर्डर का, अंकों के रूप में अर्जित",
-  "market": "बाज़ार"
+  "market": "बाज़ार",
+  "marketing_consent_ask": "Would you like to hear about offers and news?",
+  "marketing_consent_email": "By email",
+  "marketing_consent_sms": "By SMS",
+  "marketing_consent_whatsapp": "On WhatsApp",
+  "marketing_consent_push": "By app notification"
 }

@@ -1,3 +1,6 @@
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
+import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -43,8 +46,38 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   File? file;
   final picker = ImagePicker();
+
+  /// The marketing channels this customer HOLDS, as the profile answer says, and then whatever they tick here (A2-13).
+  ///
+  /// Null until the answer has been read once, so a save before it arrives sends nothing rather than sending "none ticked" and
+  /// withdrawing a grant the customer never touched -- on this screen an unticked box is a WITHDRAWAL, which is exactly why it must not
+  /// be guessed.
+  Set<String>? _marketingChoice;
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey =
       GlobalKey<ScaffoldMessengerState>();
+
+  /// The channels to show ticked: what the customer has just ticked here, or -- until they touch a box -- what the profile answer says
+  /// they HOLD.
+  Set<String> _marketingChoiceOf(ProfileController profile) =>
+      _marketingChoice ??
+      profile.userInfoModel?.marketingConsentHeld ??
+      const <String>{};
+
+  /// The fields to post, or nothing at all.
+  ///
+  /// Nothing when the shop asks nothing, and nothing until the customer has touched a box: on this screen an unticked box is a
+  /// WITHDRAWAL, so posting "none ticked" before they have decided would withdraw a grant they never touched.
+  Map<String, String> _marketingAnswer() {
+    final Set<String>? ticked = _marketingChoice;
+    final MarketingConsentBlock? asked =
+        Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.marketingConsent;
+
+    return ticked == null || asked == null
+        ? const <String, String>{}
+        : asked.answer(ticked);
+  }
 
   void _choose() async {
     final pickedFile = await picker.pickImage(
@@ -118,6 +151,9 @@ class ProfileScreenState extends State<ProfileScreen> {
         pass,
         file,
         Provider.of<AuthController>(context, listen: false).getUserToken(),
+        // The fields the SERVER named, and nothing at all when the shop asks nothing or the answer has not been read yet: sending
+        // "none ticked" then would withdraw a grant the customer never touched.
+        marketingConsent: _marketingAnswer(),
       )
           .then((response) {
         if (response.isSuccess) {
@@ -334,6 +370,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
+
+                // What the shop asks about marketing, ticked from what this customer HOLDS, and NOTHING when the shop asks nothing --
+                // which is every shop today, so this screen is unchanged until an operator switches the question on (A2-13).
+                MarketingConsentBoxes(
+                  block: Provider.of<SplashController>(context, listen: false)
+                      .configModel
+                      ?.marketingConsent,
+                  ticked: _marketingChoiceOf(profile),
+                  onChanged: (Set<String> ticked) =>
+                      setState(() => _marketingChoice = ticked),
+                ),
+
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: Dimensions.marginSizeLarge,

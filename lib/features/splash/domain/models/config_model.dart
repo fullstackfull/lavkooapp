@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/data/model/image_full_url.dart';
+import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_gateways.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
@@ -40,6 +41,13 @@ class ConfigModel {
   /// null means the app writes money exactly as it did before: the global [currencySymbolPosition], the mark of [currencyList] and the
   /// decimals of its own table. Nothing here changes what the default storefront prints.
   StorefrontMoneyBlock? storefrontMoney;
+
+  /// What the shop says to ask the customer about marketing, and what to call the answer (A2-13): the purpose, the channels, and the
+  /// field name per channel.
+  ///
+  /// Null for every shop that does not send it — which is every shop with the consent gate or the forms switch off — and null means no
+  /// box is drawn anywhere and nothing is posted, so the registration and account screens are exactly what they are today.
+  MarketingConsentBlock? marketingConsent;
   String? businessMode;
   bool? maintenanceMode;
   List<Language>? language;
@@ -143,6 +151,7 @@ class ConfigModel {
     this.currencyList,
     this.currencySymbolPosition,
     this.storefrontMoney,
+    this.marketingConsent,
     this.businessMode,
     this.maintenanceMode,
     this.language,
@@ -280,6 +289,8 @@ class ConfigModel {
     }
     currencySymbolPosition = json['currency_symbol_position'];
     storefrontMoney = StorefrontMoneyBlock.fromJson(json['storefront_money']);
+    marketingConsent =
+        MarketingConsentBlock.fromJson(json['marketing_consent']);
     businessMode = json['business_mode'];
     // maintenanceMode = json['maintenance_mode'];
     if (json['language'] != null) {
