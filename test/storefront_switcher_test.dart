@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -510,6 +512,33 @@ void main() {
       // With no language to keep, the market's own default is the only answer there is -- so a caller that defaulted this seam to null
       // would move every customer on every switch. That is why the switcher skips the step when the seam is absent instead.
       expect(log, contains('language moved to en_US'));
+    });
+
+    // The step is SKIPPED when either seam is missing, which is right -- a default reader would move a customer the caller never
+    // offered to move -- and it also means the app's one construction site can leave the step out and nothing anywhere goes red.
+    // So that site is read. A structural pin, the convention this repository already uses for `main.dart`
+    // (`storefront_cache_inventory_test` reads it the same way), and it says only that the two seams are passed: what they then do
+    // is every case above. What is NOT reachable from here is `LocalizationController.setLanguage` itself, which needs `Get.context`
+    // for the auth and theme controllers of the tree.
+    test('the app\'s one construction site wires both seams', () {
+      final String main = File('lib/main.dart').readAsStringSync();
+
+      expect(
+          RegExp(r'return StorefrontSwitcher\([\s\S]*?'
+                  r'theLanguageTheyAreReading: \(\) =>\s*localization\.locale\.languageCode,[\s\S]*?'
+                  r'moveTheLanguageTo: localization\.setLanguage,')
+              .hasMatch(main),
+          isTrue,
+          reason:
+              'both seams, or the switcher skips the step and every case above goes on passing over a caller that asks nothing');
+      expect(
+          RegExp(r'final LocalizationController localization =\s*'
+                  r'Provider\.of<LocalizationController>\(context, listen: false\);')
+              .hasMatch(main),
+          isTrue,
+          reason:
+              'the controller of the TREE and not the locator\'s: setLanguage reaches into the tree for the auth and theme '
+              'controllers, so the instance the screens are built on is the only one that can do it');
     });
 
     test(
