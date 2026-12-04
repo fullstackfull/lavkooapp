@@ -5,8 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_browse_only_notice.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
+
+import 'app_screen_harness.dart';
 
 Map<String, dynamic> _languageFile(String code) =>
     json.decode(File('assets/language/$code.json').readAsStringSync())
@@ -42,33 +48,53 @@ class _FileLocalizationsDelegate
 /// The notice the cart and the checkout show while a storefront is browse-only. It is a plain card, so what is worth checking is that
 /// it says what the language files say, in both shipped languages, and that it fits a narrow screen at a large text size.
 void main() {
+  /// A controller that has asked nobody and therefore has no entry for the market the customer is on, which is the state these cases are
+  /// about: the notice falls back to the app's own sentence. It is here because the notice now READS the server
+  /// (`StorefrontController.currentEntry?.stopMessage`, d:376), so a build of it needs one above it in a lit build -- without this the
+  /// seven cases below pass with storefronts dark and throw `ProviderNotFoundException` with them lit. What they assert is unchanged.
+  /// `storefront_browse_only_notice_says_what_the_server_says_test.dart` is where a server that HAS said something is driven.
+  Future<StorefrontController> withNothingAnswered() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+
+    return StorefrontController(
+      storefrontServiceInterface: NoStorefrontServer(),
+      storefrontChoice: StorefrontChoice(preferences, enabled: true),
+    );
+  }
+
   Future<void> pumpNotice(
     WidgetTester tester, {
     required Locale locale,
     double width = 320,
     double textScale = 1.0,
   }) async {
+    final StorefrontController controller = await withNothingAnswered();
+
     await tester.pumpWidget(
-      MaterialApp(
-        locale: locale,
-        supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          _FileLocalizationsDelegate(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: MediaQuery(
-          data: MediaQueryData(
-            size: Size(width, 640),
-            textScaler: TextScaler.linear(textScale),
-          ),
-          child: Scaffold(
-            body: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: SizedBox(
-                width: width,
-                child: const Column(children: [StorefrontBrowseOnlyNotice()]),
+      ChangeNotifierProvider<StorefrontController>.value(
+        value: controller,
+        child: MaterialApp(
+          locale: locale,
+          supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            _FileLocalizationsDelegate(),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 640),
+              textScaler: TextScaler.linear(textScale),
+            ),
+            child: Scaffold(
+              body: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: width,
+                  child: const Column(children: [StorefrontBrowseOnlyNotice()]),
+                ),
               ),
             ),
           ),
@@ -153,11 +179,15 @@ void main() {
     });
 
     testWidgets('takes the margin its screen asks for', (tester) async {
+      // `enabled: false` because this case is about GEOMETRY and is pumped bare, with no provider and no translations above it. The
+      // margin is the Container's and does not depend on which sentence is inside it, which is what the cases above measure with a
+      // controller in place. Without the flag the widget would look for `StorefrontController` in a lit build and throw here.
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
             body: Column(children: [
-              StorefrontBrowseOnlyNotice(margin: EdgeInsets.all(16)),
+              StorefrontBrowseOnlyNotice(
+                  margin: EdgeInsets.all(16), enabled: false),
             ]),
           ),
         ),
