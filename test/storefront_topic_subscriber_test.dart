@@ -92,7 +92,7 @@ void main() {
     test('the device joins the current storefront\'s topic', () async {
       await subscriberOn(StorefrontCountry.kuwait, enabled: true).apply();
 
-      expect(joined, <String>['sixvalley_kw']);
+      expect(joined, <String>['sixvalley_KW']);
     });
 
     test('and leaves the global topic, which is where it was before the update', () async {
@@ -104,12 +104,12 @@ void main() {
     test('and leaves every other market\'s topic', () async {
       await subscriberOn(StorefrontCountry.kuwait, enabled: true).apply();
 
-      expect(left, contains('sixvalley_sa'));
-      expect(left, contains('sixvalley_ae'));
-      expect(left, contains('sixvalley_qa'));
-      expect(left, contains('sixvalley_bh'));
-      expect(left, contains('sixvalley_om'));
-      expect(left, isNot(contains('sixvalley_kw')));
+      expect(left, contains('sixvalley_SA'));
+      expect(left, contains('sixvalley_AE'));
+      expect(left, contains('sixvalley_QA'));
+      expect(left, contains('sixvalley_BH'));
+      expect(left, contains('sixvalley_OM'));
+      expect(left, isNot(contains('sixvalley_KW')));
     });
 
     test('a switch leaves the storefront the customer left and joins the one they chose', () async {
@@ -117,9 +117,9 @@ void main() {
           .onStorefrontChanged(
               moveFrom(StorefrontCountry.saudiArabia, StorefrontCountry.kuwait));
 
-      expect(joined, <String>['sixvalley_kw']);
-      expect(left, contains('sixvalley_sa'));
-      expect(left, isNot(contains('sixvalley_kw')));
+      expect(joined, <String>['sixvalley_KW']);
+      expect(left, contains('sixvalley_SA'));
+      expect(left, isNot(contains('sixvalley_KW')));
     });
 
     test('the switch is judged by the storefront the change names, not by the one the subscriber would resolve', () async {
@@ -129,9 +129,9 @@ void main() {
           .onStorefrontChanged(
               moveFrom(StorefrontCountry.kuwait, StorefrontCountry.qatar));
 
-      expect(joined, <String>['sixvalley_qa']);
-      expect(left, contains('sixvalley_kw'));
-      expect(left, contains('sixvalley_sa'));
+      expect(joined, <String>['sixvalley_QA']);
+      expect(left, contains('sixvalley_KW'));
+      expect(left, contains('sixvalley_SA'));
     });
 
     test('a market the server has opened since this app was built is left as well', () async {
@@ -143,7 +143,7 @@ void main() {
         ],
       ).apply();
 
-      expect(left, contains('sixvalley_eg'));
+      expect(left, contains('sixvalley_EG'));
     });
 
     test('signing out leaves every marketing topic and joins none', () async {
@@ -151,10 +151,10 @@ void main() {
           .leaveEverything();
 
       expect(joined, isEmpty);
-      expect(left, contains('sixvalley_kw'));
+      expect(left, contains('sixvalley_KW'));
       expect(left, contains(AppConstants.topic));
       for (final StorefrontCountry storefront in StorefrontCountry.all) {
-        expect(left, contains('sixvalley_${storefront.code.toLowerCase()}'),
+        expect(left, contains('sixvalley_${storefront.code}'),
             reason: storefront.code);
       }
     });
@@ -165,7 +165,7 @@ void main() {
           .apply();
 
       expect(joined, isEmpty);
-      expect(left, contains('sixvalley_kw'));
+      expect(left, contains('sixvalley_KW'));
       expect(left, contains(AppConstants.topic));
     });
 
@@ -185,11 +185,11 @@ void main() {
       await subscriber.onStorefrontChanged(
           moveFrom(StorefrontCountry.saudiArabia, StorefrontCountry.kuwait));
 
-      expect(calls.last, 'join sixvalley_kw');
-      expect(calls.indexOf('leave sixvalley_sa'),
-          lessThan(calls.indexOf('join sixvalley_kw')));
+      expect(calls.last, 'join sixvalley_KW');
+      expect(calls.indexOf('leave sixvalley_SA'),
+          lessThan(calls.indexOf('join sixvalley_KW')));
       expect(calls.indexOf('leave ${AppConstants.topic}'),
-          lessThan(calls.indexOf('join sixvalley_kw')));
+          lessThan(calls.indexOf('join sixvalley_KW')));
     });
 
     test('a topic call that fails does not stop the rest', () async {
@@ -217,7 +217,7 @@ void main() {
           subscriberOn(StorefrontCountry.kuwait, enabled: true);
 
       expect(off.wanted, <String>{AppConstants.topic});
-      expect(on.wanted, <String>{'sixvalley_kw'});
+      expect(on.wanted, <String>{'sixvalley_KW'});
     });
   });
   /// THE OBJECT THE APP ITSELF BUILDS, not one a test wired by hand.
@@ -274,7 +274,7 @@ void main() {
       expect(
         StorefrontTopicSubscriber.forDevice(preferences).wanted,
         StorefrontConfig.enabled
-            ? <String>{'sixvalley_kw'}
+            ? <String>{'sixvalley_KW'}
             : <String>{AppConstants.topic},
         reason:
             'a forDevice that did not follow the build flag would, in the build that ships, take every install off the one topic the backend publishes to',

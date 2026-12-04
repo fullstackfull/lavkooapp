@@ -104,7 +104,7 @@ void main() {
       byChannel: const <String, bool>{'push': true},
     );
 
-    expect(joined, contains('sixvalley_kw'));
+    expect(joined, contains('sixvalley_KW'));
   });
 
   test('withdrawing on the account page takes the device off it again',
@@ -123,8 +123,8 @@ void main() {
         market: 'KW',
         byChannel: const <String, bool>{'push': false});
 
-    expect(left, contains('sixvalley_kw'));
-    expect(joined, isNot(contains('sixvalley_kw')));
+    expect(left, contains('sixvalley_KW'));
+    expect(joined, isNot(contains('sixvalley_KW')));
   });
 
   test(

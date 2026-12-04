@@ -299,11 +299,11 @@ void main() {
       await tester.tap(switchFor(MarketingConsent.channelPush));
       await tester.pumpAndSettle();
 
-      expect(joined, <String>['sixvalley_kw'],
+      expect(joined, <String>['sixvalley_KW'],
           reason:
               'these are the calls the sheet made through the subscriber it was given, not a set a test rebuilt afterwards');
-      expect(left, isNot(contains('sixvalley_kw')));
-      expect(left, contains('sixvalley_sa'));
+      expect(left, isNot(contains('sixvalley_KW')));
+      expect(left, contains('sixvalley_SA'));
       expect(left, contains(AppConstants.topic));
     });
 
@@ -313,7 +313,7 @@ void main() {
       await tester.tap(switchFor(MarketingConsent.channelPush));
       await tester.pumpAndSettle();
 
-      expect((await whatTheNextStartWouldDo()).joined, <String>['sixvalley_kw']);
+      expect((await whatTheNextStartWouldDo()).joined, <String>['sixvalley_KW']);
     });
 
     testWidgets('after the person changes their mind, THE SHEET ITSELF takes the device off it again',
@@ -328,7 +328,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(joined, isEmpty);
-      expect(left, contains('sixvalley_kw'));
+      expect(left, contains('sixvalley_KW'));
       expect((await whatTheNextStartWouldDo()).joined, isEmpty);
     });
 
