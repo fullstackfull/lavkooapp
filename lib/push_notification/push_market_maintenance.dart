@@ -58,7 +58,8 @@ class PushMarketMaintenance {
       await controller.refresh();
     } catch (error) {
       if (kDebugMode) {
-        debugPrint('[push] the market state was not re-asked: ${error.runtimeType}');
+        debugPrint(
+            '[push] the market state was not re-asked: ${error.runtimeType}');
       }
     }
   }
@@ -72,7 +73,8 @@ class PushMarketMaintenance {
       return Provider.of<StorefrontController>(context, listen: false);
     } catch (error) {
       if (kDebugMode) {
-        debugPrint('[push] no StorefrontController to re-ask the market with: ${error.runtimeType}');
+        debugPrint(
+            '[push] no StorefrontController to re-ask the market with: ${error.runtimeType}');
       }
 
       return null;
