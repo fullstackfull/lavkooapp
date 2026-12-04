@@ -215,6 +215,45 @@ void main() {
     });
   });
 
+  // The criterion's first clause. A behaviour test of it would have to build the splash, which loads the shop config, decides the
+  // update gate and routes four ways; `splash_sends_an_old_build_to_the_update_screen_test` and `push_topic_inventory_test` both read
+  // that file's source for the same reason, so this follows them. It is a STRUCTURAL pin and says no more than that the call is
+  // there, behind the flag, on both paths that start the app -- what the call then does is the behaviour above.
+  group('the two paths that start the app ask', () {
+    String sourceOf(String path) => File(path).readAsStringSync();
+
+    test('the splash asks once the shop config has loaded', () {
+      final String splash =
+          sourceOf('lib/features/splash/screens/splash_screen.dart');
+
+      expect(
+          RegExp(r'if \(isSuccess\) \{\s*_refreshStorefronts\(\);')
+              .hasMatch(splash),
+          isTrue,
+          reason:
+              'the ask hangs off the config load answering yes: before that there is no storefront to ask about');
+      expect(
+          RegExp(r'void _refreshStorefronts\(\) \{[\s\S]*?'
+                  r'if \(!StorefrontConfig\.enabled \|\| appContext == null\) \{[\s\S]*?'
+                  r'Provider\.of<StorefrontSwitcher>\([\s\S]*?\)\s*\.followTheServersList\(\)')
+              .hasMatch(splash),
+          isTrue,
+          reason:
+              'the ask is the switcher\'s, behind the build flag and a context: a build with storefronts off asks nothing');
+    });
+
+    test('a launch from a link asks too, because it can skip the splash', () {
+      expect(
+          RegExp(r'if \(StorefrontConfig\.enabled\) \{\s*unawaited\(\s*'
+                  r'Provider\.of<StorefrontSwitcher>\([\s\S]*?\)\.followTheServersList\(\),')
+              .hasMatch(sourceOf('lib/main.dart')),
+          isTrue,
+          reason:
+              'main.dart loads the config itself for a launch from a link and may never reach the splash, so the ask is in both '
+              'places and behind the same flag');
+    });
+  });
+
   group('a storefront change', () {
     test('asks the server again, over the real client', () async {
       final _Chain chain = await _chainAnswering(_theRecordedBody);
