@@ -22,19 +22,31 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 class StorefrontTopics {
   const StorefrontTopics._();
 
-  /// `sixvalley_kw`: the global topic's own name, then the storefront's ISO code in lower case. The prefix is the existing topic rather
-  /// than a new word, so a backend reading the app's topics sees the same family it already publishes to.
+  /// `sixvalley_KW`: the global topic's own name, then the storefront's ISO code, in the case the code is already in. The prefix is the
+  /// existing topic rather than a new word, so a backend reading the app's topics sees the same family it already publishes to.
+  ///
+  /// THE CASE IS NOT A STYLE CHOICE, it is the contract, and this line was the one place in the platform that broke it. An FCM topic name
+  /// is matched against `[a-zA-Z0-9-_.~%]+`, which admits both cases, so `sixvalley_KW` and `sixvalley_kw` are two different topics and
+  /// nothing folds them together: a publisher and a subscriber that disagree send messages to a topic with no listeners, accepted by FCM
+  /// and reported as sent. Every other builder on the platform appends the ISO code as it stands, which is upper case --
+  /// `StorefrontPushTopics::ofMarket()` on the backend does `strtoupper(trim(...))` for all three of its families, and the seller app's
+  /// `SellerPushTopics.maintenanceOf()` appends `MarketScope.countryCode`, which is `'SA'`. This app lower-cased it, and so subscribed to
+  /// `sixvalley_kw` while the backend published to `sixvalley_KW`. Corrected here rather than on the backend because lower-casing there
+  /// would have broken the seller-maintenance pair, which agrees today in upper case on both sides.
+  ///
+  /// `StorefrontCountry.code` is already trimmed and upper-cased by `tryParse`, whatever case the server answered in; the calls below
+  /// state that contract rather than relying on it, exactly as the backend's own builder does.
   ///
   /// EVERY MARKET GETS A SUFFIX, SAUDI ARABIA INCLUDED, and that is a decision the backend has to agree to. The backend's own tracker
   /// item for the naming (I1-05, IN PROGRESS, nothing built) proposes instead that bare `sixvalley` stay as Saudi Arabia's topic. It
   /// cannot: every install that exists, in every market, is already subscribed to `sixvalley`, so the day the backend began treating that
   /// topic as Saudi Arabia's audience, Saudi marketing would go to every device in all six markets — the exact leak this feature exists
   /// to stop. Keeping `sixvalley` as the legacy global topic, which this app LEAVES when storefronts are on, and giving Saudi Arabia
-  /// `sixvalley_sa` like everyone else, is what makes the markets disjoint.
+  /// `sixvalley_SA` like everyone else, is what makes the markets disjoint.
   ///
   /// It is one line, in one place, so the other decision costs one line if the owner takes it.
   static String of(StorefrontCountry storefront) =>
-      '${AppConstants.topic}_${storefront.code.trim().toLowerCase()}';
+      '${AppConstants.topic}_${storefront.code.trim().toUpperCase()}';
 
   /// The topics a device on [storefront] should be subscribed to, and the complete set: anything not in it is unsubscribed.
   ///

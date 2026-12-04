@@ -9,6 +9,35 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 /// [StorefrontTopics.forStorefront] takes the build flag as a parameter, so BOTH answers are measured in one run and the file does not
 /// depend on how the build was made. What it does not cover is who calls it: that is storefront_topic_subscriber_test.dart.
 void main() {
+  // I1-04 / A1-17. The topic string is a CONTRACT with two other codebases, and the case is part of it: an FCM topic name is matched
+  // against `[a-zA-Z0-9-_.~%]+`, which admits both cases, so a publisher and a subscriber that disagree on it send to a topic with no
+  // listeners -- accepted, delivered nowhere, reported as sent. This group asserts the CONVENTION rather than a literal, so that the
+  // pair cannot drift apart again by someone writing a new literal in the other case.
+  group('the name is the convention the backend and the seller app also build', () {
+    test('the suffix is the ISO code exactly as the code stands, which is upper case', () {
+      for (final StorefrontCountry storefront in StorefrontCountry.all) {
+        expect(StorefrontTopics.of(storefront), '${AppConstants.topic}_${storefront.code}',
+            reason: 'the suffix must be ${storefront.code}, not ${storefront.code.toLowerCase()}');
+        expect(storefront.code, storefront.code.toUpperCase(), reason: 'a built-in code is upper case');
+      }
+    });
+
+    test('a server answering in lower case still gives the upper-case topic, as the backend trims and upper-cases too', () {
+      final StorefrontCountry? parsed = StorefrontCountry.tryParse(
+          <String, Object?>{'country': ' kw ', 'currency': 'kwd'});
+
+      expect(parsed?.code, 'KW');
+      expect(StorefrontTopics.of(parsed!), 'sixvalley_KW');
+    });
+
+    test('and it is the whole set a lit build subscribes to, so the subscriber cannot use another spelling', () {
+      expect(
+        StorefrontTopics.forStorefront(StorefrontCountry.kuwait, enabled: true),
+        <String>{'sixvalley_KW'},
+      );
+    });
+  });
+
   group('with storefronts off, the set is the one global topic and nothing else', () {
     test('on Saudi Arabia, the storefront the app serves today', () {
       expect(
@@ -51,7 +80,7 @@ void main() {
       expect(
         StorefrontTopics.forStorefront(StorefrontCountry.kuwait,
             enabled: true),
-        <String>{'sixvalley_kw'},
+        <String>{'sixvalley_KW'},
       );
     });
 
@@ -74,12 +103,12 @@ void main() {
       expect(
         topics,
         <String>{
-          'sixvalley_sa',
-          'sixvalley_ae',
-          'sixvalley_kw',
-          'sixvalley_qa',
-          'sixvalley_bh',
-          'sixvalley_om',
+          'sixvalley_SA',
+          'sixvalley_AE',
+          'sixvalley_KW',
+          'sixvalley_QA',
+          'sixvalley_BH',
+          'sixvalley_OM',
         },
       );
     });
@@ -89,7 +118,7 @@ void main() {
       // market, is already on `sixvalley`: were it read as Saudi Arabia's audience, Saudi marketing would reach all six markets at once.
       // This is the decision, pinned so that changing it is a visible change and not a drift.
       expect(StorefrontTopics.of(StorefrontCountry.saudiArabia),
-          'sixvalley_sa');
+          'sixvalley_SA');
       expect(StorefrontTopics.of(StorefrontCountry.saudiArabia),
           isNot(AppConstants.topic));
       expect(
@@ -103,7 +132,7 @@ void main() {
       expect(
         StorefrontTopics.of(const StorefrontCountry(
             code: 'EG', path: '/eg', currency: 'EGP')),
-        'sixvalley_eg',
+        'sixvalley_EG',
       );
     });
 
@@ -148,7 +177,7 @@ void main() {
             const StorefrontCountry(code: 'EG', path: '/eg', currency: 'EGP'),
           ],
         ),
-        contains('sixvalley_eg'),
+        contains('sixvalley_EG'),
       );
     });
   });
