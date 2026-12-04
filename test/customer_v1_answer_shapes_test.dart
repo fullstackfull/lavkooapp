@@ -150,7 +150,10 @@ void main() {
 
       test('${binding.screen}: ${binding.model.split('/').last}', () {
         final Set<String> answered = answeredBy(binding);
-        final List<String> read = RegExp(r"""json\[['"]([^'"]+)['"]\]""")
+        final RegExp readsAKey =
+            RegExp('(?:${binding.readsFrom.map(RegExp.escape).join('|')})'
+                r"""\[['"]([^'"]+)['"]\]""");
+        final List<String> read = readsAKey
             .allMatches(File(binding.model).readAsStringSync())
             .map((RegExpMatch match) => match.group(1)!)
             .toSet()
@@ -199,6 +202,7 @@ class _Binding {
     required this.endpoints,
     required this.noRowOfThatKindReason,
     required this.noRowOfThatKind,
+    this.readsFrom = const <String>['json'],
   });
 
   final String screen;
@@ -206,6 +210,12 @@ class _Binding {
   final List<String> endpoints;
   final String noRowOfThatKindReason;
   final List<String> noRowOfThatKind;
+
+  /// The names this model's own code gives the map it takes keys out of. `json` is the convention of every generated model of this
+  /// app and so the default; a model written by hand names the map after what it is reading, and its keys are then read out of
+  /// those names instead -- a binding that leaves this at the default for such a model finds no key at all, which the first case
+  /// below refuses rather than passes.
+  final List<String> readsFrom;
 }
 
 const List<_Binding> _bindings = <_Binding>[
@@ -288,6 +298,24 @@ const List<_Binding> _bindings = <_Binding>[
     noRowOfThatKindReason:
         'the two keys of a SEEN record, which only a customer who has opened a notification has',
     noRowOfThatKind: <String>['notification_id', 'user_id'],
+  ),
+  _Binding(
+    screen: 'the markets the app may offer',
+    model: 'lib/features/storefront/domain/models/storefront_country.dart',
+    endpoints: <String>['storefronts'],
+    // Not `json`: this model was written by hand, and it names the answer `body` and one of its entries `entry`.
+    readsFrom: <String>['entry', 'body'],
+    noRowOfThatKindReason:
+        'the four keys of a PAUSED market. StorefrontListing::lifecycleOf answers `state` alone unless the state is `paused`, and '
+        'then adds stop_mode, stop_message, stop_until and redirect_to; no market of the recorded world is paused, so the four '
+        'have nothing to be carried by. What the app does with them is pinned by storefront_list_parsing_test and '
+        'storefront_maintenance_screen_test',
+    noRowOfThatKind: <String>[
+      'redirect_to',
+      'stop_message',
+      'stop_mode',
+      'stop_until',
+    ],
   ),
   _Binding(
     screen: 'the address book',
