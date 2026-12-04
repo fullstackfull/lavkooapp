@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -50,10 +51,14 @@ void main() {
   late List<String> log;
   late SharedPreferences preferences;
 
+  /// [languageStep] wires the two language seams, with [reading] as the language the customer is on. Left out, the switcher is built
+  /// without them, which is what every case above this group measures and what the five other construction sites in the suite do.
   Future<StorefrontSwitcher> switcher({
     bool enabled = true,
     Map<String, Object> stored = const <String, Object>{},
     List<StorefrontCountry>? listed,
+    bool languageStep = false,
+    String? reading,
   }) async {
     SharedPreferences.setMockInitialValues(stored);
     preferences = await SharedPreferences.getInstance();
@@ -69,6 +74,11 @@ void main() {
       applyHeaders: () => log.add(
           'headers rebuilt, choice then ${preferences.getString(AppConstants.storefrontCountry)}'),
       changeNotifier: _RecordingNotifier(log),
+      theLanguageTheyAreReading: languageStep ? () => reading : null,
+      moveTheLanguageTo: languageStep
+          ? (Locale language) async => log.add(
+              'language moved to ${language.languageCode}_${language.countryCode}')
+          : null,
     );
   }
 
@@ -363,6 +373,169 @@ void main() {
 
       expect(await subject.followTheServersList(), StorefrontSwitch.unchanged);
       expect(log, isEmpty);
+    });
+  });
+
+  /// I1-16, the half that was missing: `MarketLanguageChoice` has answered which language a market leaves the customer on since round 10,
+  /// and until 2026-12-04 nothing in `lib/` or `test/` called it -- so a customer reading Arabic who switched to a market that presents
+  /// only English stayed on a language that market does not present. The caller is here, in the one place both a customer's own choice and
+  /// the server's list pass through, and it adds the one question the choice object cannot answer: whether this build ships the language.
+  group('the language the market leaves the customer on (I1-16)', () {
+    StorefrontCountry kuwaitPresenting(List<String> languages,
+            {String? defaultLanguage}) =>
+        StorefrontCountry(
+          code: 'KW',
+          path: '/kw',
+          currency: 'KWD',
+          languages: languages,
+          defaultLanguage: defaultLanguage,
+        );
+
+    test(
+        'moves them to the market\'s language, after the headers and BEFORE the listeners are told',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: 'en');
+
+      final StorefrontSwitch result = await subject
+          .switchTo(kuwaitPresenting(<String>['ar'], defaultLanguage: 'ar'));
+
+      expect(result, StorefrontSwitch.switched);
+      // The order is the point: `storefrontChanged` refetches what the old market held, and a refetch that went out before the language
+      // moved would come back in the language the customer is leaving and be thrown away again.
+      expect(log, <String>[
+        'server asked, choice then KW',
+        'headers rebuilt, choice then KW',
+        'language moved to ar_SA',
+        'listeners told SA -> KW',
+      ]);
+    });
+
+    test(
+        'and the locale it moves to carries a country code, which the device store dereferences',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: 'ar');
+
+      await subject
+          .switchTo(kuwaitPresenting(<String>['en'], defaultLanguage: 'en'));
+
+      // `LocalizationController._saveLanguage` writes `locale.countryCode!`, so a locale built without one crashes the switch rather
+      // than moving the language. The pair is the one `AppConstants.languages` carries for that language, which is what the language
+      // sheet builds too.
+      expect(log.last, 'listeners told SA -> KW');
+      expect(log, contains('language moved to en_US'));
+    });
+
+    test('keeps the language they are reading where the new market presents it',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: 'ar');
+
+      await subject.switchTo(
+          kuwaitPresenting(<String>['ar', 'en'], defaultLanguage: 'en'));
+
+      expect(log, isNot(contains(startsWith('language moved'))),
+          reason:
+              'keeping it means changing nothing: a customer reading a language the market presents is not moved to its default');
+    });
+
+    test(
+        'moves nobody to a language this build ships no strings for, which the market cannot know',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: 'en');
+
+      await subject.switchTo(
+          kuwaitPresenting(<String>['tr'], defaultLanguage: 'tr'));
+
+      // The market presents Turkish and the customer reads a language it does not present, so the choice object answers 'tr' -- and
+      // this build has no Turkish strings, so moving them would leave them reading the KEYS. `AppConstants.languages` is the whole
+      // answer, and it holds Arabic and English.
+      expect(log, isNot(contains(startsWith('language moved'))));
+      expect(log.last, 'listeners told SA -> KW',
+          reason: 'the switch itself still happens: an untranslatable language is not a failed switch');
+    });
+
+    test(
+        'moves nobody for a market that presents no list, which is every market today',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: 'en');
+
+      await subject.switchTo(StorefrontCountry.kuwait);
+
+      expect(log, isNot(contains(startsWith('language moved'))),
+          reason:
+              'the server answers no per-market languages yet, so the whole step is dormant in the build that ships');
+    });
+
+    test('moves nobody when the switch itself changed nothing', () async {
+      final StorefrontSwitcher subject = await switcher(
+        languageStep: true,
+        reading: 'en',
+        stored: <String, Object>{AppConstants.storefrontCountry: 'KW'},
+      );
+
+      final StorefrontSwitch result = await subject
+          .switchTo(kuwaitPresenting(<String>['ar'], defaultLanguage: 'ar'));
+
+      expect(result, StorefrontSwitch.unchanged);
+      expect(log, isEmpty);
+    });
+
+    test('a caller that wires no language step switches exactly as before',
+        () async {
+      final StorefrontSwitcher subject = await switcher();
+
+      await subject
+          .switchTo(kuwaitPresenting(<String>['ar'], defaultLanguage: 'ar'));
+
+      expect(log, <String>[
+        'server asked, choice then KW',
+        'headers rebuilt, choice then KW',
+        'listeners told SA -> KW',
+      ]);
+    });
+
+    test(
+        'but a wired step whose reader answers nothing is NOT the same as no step',
+        () async {
+      final StorefrontSwitcher subject =
+          await switcher(languageStep: true, reading: null);
+
+      await subject.switchTo(
+          kuwaitPresenting(<String>['ar', 'en'], defaultLanguage: 'en'));
+
+      // With no language to keep, the market's own default is the only answer there is -- so a caller that defaulted this seam to null
+      // would move every customer on every switch. That is why the switcher skips the step when the seam is absent instead.
+      expect(log, contains('language moved to en_US'));
+    });
+
+    test(
+        'the server\'s own list moves the language too, because both paths go through one funnel',
+        () async {
+      final StorefrontSwitcher subject = await switcher(
+        languageStep: true,
+        reading: 'en',
+        stored: <String, Object>{AppConstants.storefrontCountry: 'KW'},
+        // Kuwait is not in the list, so the customer is moved to the market the answer names its default -- and that market presents
+        // only Arabic. A customer moved by the shop rather than by their own choice is the case this half exists for: nobody chose to
+        // leave a market that presents the language they were reading.
+        listed: <StorefrontCountry>[
+          const StorefrontCountry(
+            code: 'SA',
+            path: '/sa',
+            currency: 'SAR',
+            isDefault: true,
+            languages: <String>['ar'],
+            defaultLanguage: 'ar',
+          ),
+        ],
+      );
+
+      expect(await subject.followTheServersList(), StorefrontSwitch.switched);
+      expect(log, contains('language moved to ar_SA'));
     });
   });
 }

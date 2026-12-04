@@ -246,14 +246,27 @@ Future<void> main() async {
         ),
         // What the storefront chooser does with a choice: it uses the controller above, so the screens that listen to it hear the choice.
         Provider<StorefrontSwitcher>(
-          create: (context) => StorefrontSwitcher(
-            storefrontController: Provider.of<StorefrontController>(
-              context,
-              listen: false,
-            ),
-            applyHeaders: () => di.sl<DioClient>().updateHeader(null, null),
-            changeNotifier: di.sl<StorefrontChangeNotifier>(),
-          ),
+          create: (context) {
+            // The localisation controller of the TREE, not the locator's: `setLanguage` reaches into the tree for the auth and theme
+            // controllers, so the instance the screens are built on is the only one that can do it. Resolved once here rather than in
+            // the callbacks, which outlive this build.
+            final LocalizationController localization =
+                Provider.of<LocalizationController>(context, listen: false);
+
+            return StorefrontSwitcher(
+              storefrontController: Provider.of<StorefrontController>(
+                context,
+                listen: false,
+              ),
+              applyHeaders: () => di.sl<DioClient>().updateHeader(null, null),
+              changeNotifier: di.sl<StorefrontChangeNotifier>(),
+              // I1-16: a market that does not present the language the customer is reading moves them to one it does. Dormant until a
+              // server answers per-market languages, and the switcher refuses any language this build ships no strings for.
+              theLanguageTheyAreReading: () =>
+                  localization.locale.languageCode,
+              moveTheLanguageTo: localization.setLanguage,
+            );
+          },
         ),
       ],
       child: MyApp(body: body, route: path),

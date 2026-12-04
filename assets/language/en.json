@@ -228,6 +228,8 @@
   "storefront_orders_available": "Orders available",
   "storefront_browse_only_label": "Browse only, orders are not open yet",
   "storefront_switch_failed": "Could not change the country. Try again.",
+  "storefront_dropped_title": "That store has closed",
+  "storefront_dropped_body": "The {closed} store is no longer open. You are now shopping in {open}, which has its own products, prices and cart.",
   "storefront_name_sa": "Saudi Arabia",
   "storefront_name_ae": "United Arab Emirates",
   "storefront_name_kw": "Kuwait",
