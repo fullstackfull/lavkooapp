@@ -47,8 +47,7 @@ void main() {
   }) async {
     SharedPreferences.setMockInitialValues(
         <String, Object>{AppConstants.storefrontCountry: chosen});
-    final SharedPreferences preferences =
-        await SharedPreferences.getInstance();
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
 
     final StorefrontController controller = StorefrontController(
       storefrontServiceInterface: _ServerThatListed(preferences, listed),
@@ -102,7 +101,8 @@ void main() {
         reason: 'the notice draws its child unchanged');
   });
 
-  testWidgets('names the market the server made its default, not always Saudi Arabia',
+  testWidgets(
+      'names the market the server made its default, not always Saudi Arabia',
       (WidgetTester tester) async {
     final StorefrontController controller = await askedTheServer(
       chosen: 'KW',
@@ -131,7 +131,8 @@ void main() {
 
     expect(find.text(words('en', 'storefront_dropped_title')), findsNothing);
     expect(controller.droppedStorefront, isNull,
-        reason: 'the drop is acknowledged, which is what stops it being said again on the next rebuild');
+        reason:
+            'the drop is acknowledged, which is what stops it being said again on the next rebuild');
 
     // The real next rebuild: the app asks the server again. The choice is already cleared from the device, so there is nothing to drop
     // a second time and nothing to say.
@@ -158,7 +159,8 @@ void main() {
     expect(find.text('the home screen'), findsOneWidget);
   });
 
-  testWidgets('says nothing when the storefront machinery is off, because nothing was dropped',
+  testWidgets(
+      'says nothing when the storefront machinery is off, because nothing was dropped',
       (WidgetTester tester) async {
     final StorefrontController controller = await askedTheServer(
       chosen: 'KW',
@@ -169,7 +171,8 @@ void main() {
     await pump(tester, controller);
 
     expect(find.byType(AlertDialog), findsNothing,
-        reason: 'nothing is read, cleared or reported with the flag off, so there is nothing to tell');
+        reason:
+            'nothing is read, cleared or reported with the flag off, so there is nothing to tell');
   });
 
   testWidgets(
@@ -200,12 +203,14 @@ void main() {
             .readAsStringSync();
 
     expect(dashboard, contains('DroppedStorefrontNotice('),
-        reason: 'the dashboard is where the customer is when the splash has moved them');
+        reason:
+            'the dashboard is where the customer is when the splash has moved them');
     expect(
       RegExp(r'body:\s*DroppedStorefrontNotice\(\s*child:\s*IndexedStack\(')
           .hasMatch(dashboard),
       isTrue,
-      reason: 'it wraps the screens rather than replacing them, so the layout is the one it was',
+      reason:
+          'it wraps the screens rather than replacing them, so the layout is the one it was',
     );
   });
 }

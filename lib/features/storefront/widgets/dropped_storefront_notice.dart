@@ -89,8 +89,10 @@ class _DroppedStorefrontNoticeState extends State<DroppedStorefrontNotice> {
             (getTranslated('storefront_dropped_body', dialogContext) ?? '')
                 .replaceAll('{closed}',
                     StorefrontChooserSheet.nameOf(dialogContext, dropped.code))
-                .replaceAll('{open}',
-                    StorefrontChooserSheet.nameOf(dialogContext, movedTo.code))),
+                .replaceAll(
+                    '{open}',
+                    StorefrontChooserSheet.nameOf(
+                        dialogContext, movedTo.code))),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
