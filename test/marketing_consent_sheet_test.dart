@@ -293,30 +293,39 @@ void main() {
       expect(left, isEmpty);
     });
 
-    testWidgets('agreeing puts the device on this market\'s topic and no other, and THE SHEET ITSELF does it',
+    testWidgets('agreeing puts the device on this market\'s marketing topic, beside the maintenance topic consent does not govern, and on no other market\'s anything, and THE SHEET ITSELF does it',
         (WidgetTester tester) async {
       await openSheet(tester);
       await tester.tap(switchFor(MarketingConsent.channelPush));
       await tester.pumpAndSettle();
 
-      expect(joined, <String>['sixvalley_KW'],
+      expect(
+          joined, <String>['sixvalley_KW', 'maintenance_mode_start_user_app_KW'],
           reason:
-              'these are the calls the sheet made through the subscriber it was given, not a set a test rebuilt afterwards');
+              'these are the calls the sheet made through the subscriber it was given, not a set a test rebuilt afterwards. The second of '
+              'them is NOT this sheet\'s to grant or withhold -- a customer who declines marketing is still told the shop they are looking '
+              'at is closed -- and one apply() settles both families, so both wire names are pinned here rather than one');
       expect(left, isNot(contains('sixvalley_KW')));
+      expect(left, isNot(contains('maintenance_mode_start_user_app_KW')));
       expect(left, contains('sixvalley_SA'));
+      expect(left, contains('maintenance_mode_start_user_app_SA'),
+          reason:
+              'market isolation holds for the new family too: a Kuwaiti customer is taken off Saudi Arabia\'s maintenance topic, or they '
+              'would be told about a shop they cannot buy from');
       expect(left, contains(AppConstants.topic));
     });
 
-    testWidgets('and a start after it would ask for the same topic, so the answer outlives the sheet',
+    testWidgets('and a start after it would ask for the same two topics, so the answer outlives the sheet',
         (WidgetTester tester) async {
       await openSheet(tester);
       await tester.tap(switchFor(MarketingConsent.channelPush));
       await tester.pumpAndSettle();
 
-      expect((await whatTheNextStartWouldDo()).joined, <String>['sixvalley_KW']);
+      expect((await whatTheNextStartWouldDo()).joined,
+          <String>['sixvalley_KW', 'maintenance_mode_start_user_app_KW']);
     });
 
-    testWidgets('after the person changes their mind, THE SHEET ITSELF takes the device off it again',
+    testWidgets('after the person changes their mind, THE SHEET ITSELF takes the device off it again, and leaves the maintenance topic where it was',
         (WidgetTester tester) async {
       await openSheet(tester);
       await tester.tap(switchFor(MarketingConsent.channelPush));
@@ -327,9 +336,17 @@ void main() {
       await tester.tap(switchFor(MarketingConsent.channelPush));
       await tester.pumpAndSettle();
 
-      expect(joined, isEmpty);
+      expect(joined, <String>['maintenance_mode_start_user_app_KW'],
+          reason:
+              'withdrawing joins no MARKETING topic. The maintenance topic is asked for again because one apply() settles both families, '
+              'and it is the only thing a withdrawal may still ask for');
       expect(left, contains('sixvalley_KW'));
-      expect((await whatTheNextStartWouldDo()).joined, isEmpty);
+      expect(left, isNot(contains('maintenance_mode_start_user_app_KW')),
+          reason:
+              'A person who turns marketing off has not asked to stop being told the shop is closed. This is the clause that reddens the '
+              'day somebody makes the maintenance topic answer to consent');
+      expect((await whatTheNextStartWouldDo()).joined,
+          <String>['maintenance_mode_start_user_app_KW']);
     });
 
     testWidgets('agreeing to e-mail asks the topics nothing at all: a channel the device\'s subscription does not carry',
@@ -340,8 +357,11 @@ void main() {
 
       expect(joined, isEmpty);
       expect(left, isEmpty);
-      expect((await whatTheNextStartWouldDo()).joined, isEmpty,
-          reason: 'an e-mail answer is not a push answer');
+      expect((await whatTheNextStartWouldDo()).joined,
+          <String>['maintenance_mode_start_user_app_KW'],
+          reason:
+              'an e-mail answer is not a push answer: it puts the device on no marketing topic at all. What a start asks for beside it was '
+              'never the e-mail answer\'s to give or withhold');
     });
 
     testWidgets('the switch moves as soon as the answer is recorded, not after Firebase has answered about every topic',
