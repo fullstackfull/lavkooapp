@@ -19,6 +19,12 @@ import 'package:syriapharmacy/push_notification/storefront_topics.dart';
 /// and a build that ships with the flag off must not start making calls it never made. Signing out of such a build unsubscribes nothing,
 /// as before.
 ///
+/// IT CARRIES TWO FAMILIES, and they are not governed by the same things. The marketing topics need the person's permission and are left
+/// when they sign out. The market's MAINTENANCE topic needs no permission and survives signing out, because a customer who declined
+/// marketing, or who has just signed out, still has to be told that the shop they are looking at is closed. The platform-wide
+/// `maintenance_mode_start_user_app` is never left by any of this: the splash controller subscribes it at every start, as always, and the
+/// backend still publishes platform-wide maintenance to it.
+///
 /// A topic call that fails is logged and the rest still run. The alternative is worse: a refused topic would otherwise fail the login
 /// that registered the token, or stop the storefront switch half-done with the device on two markets' audiences at once. The next
 /// [apply] puts it right, and [apply] runs at every start.
@@ -76,12 +82,18 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// The storefronts build flag, a parameter so one run can test both answers.
   final bool enabled;
 
-  /// The topics this device should be on now, for the storefront it is on.
-  Set<String> get wanted => StorefrontTopics.forStorefront(
-        currentStorefront(),
-        enabled: enabled,
-        marketingAllowed: pushMarketingAllowed(currentStorefront()),
-      );
+  /// The topics this device should be on now, for the storefront it is on: its marketing set and its operational set together.
+  Set<String> get wanted => _wantedFor(currentStorefront());
+
+  /// Both families for one storefront. They are asked separately because only the marketing half is governed by consent.
+  Set<String> _wantedFor(StorefrontCountry storefront) => <String>{
+        ...StorefrontTopics.forStorefront(
+          storefront,
+          enabled: enabled,
+          marketingAllowed: pushMarketingAllowed(storefront),
+        ),
+        ...StorefrontTopics.operationalFor(storefront, enabled: enabled),
+      };
 
   /// Subscribes what the current storefront wants and leaves everything else. Called when the device token is registered.
   Future<void> apply() => _settle(wanted);
@@ -90,15 +102,16 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// one's are joined. [StorefrontChangeNotifier] calls this only while storefronts are on.
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) =>
-      _settle(StorefrontTopics.forStorefront(
-        change.current,
-        enabled: enabled,
-        marketingAllowed: pushMarketingAllowed(change.current),
-      ));
+      _settle(_wantedFor(change.current));
 
-  /// A customer who has signed out: the device leaves every marketing topic, so it stops receiving the market's marketing once nobody is
+  /// A customer who has signed out: the device leaves every MARKETING topic, so it stops receiving the market's marketing once nobody is
   /// signed in on it. A build with storefronts off leaves nothing, as before.
-  Future<void> leaveEverything() => _settle(const <String>{});
+  ///
+  /// **The market's maintenance topic is kept**, which is why this settles on the operational set rather than on nothing. A signed-out
+  /// customer still browses the shop, and a market closing for maintenance is not news that waits for a login: a device that left it at
+  /// sign-out would show a working storefront that is shut. Marketing is the thing a signed-out device has no business receiving.
+  Future<void> leaveEverything() =>
+      _settle(StorefrontTopics.operationalFor(currentStorefront(), enabled: enabled));
 
   /// Leaves every topic this app could have put the device on except [target], and then joins [target].
   ///
