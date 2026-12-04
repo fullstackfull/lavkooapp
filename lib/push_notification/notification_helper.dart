@@ -18,6 +18,7 @@ import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
+import 'package:syriapharmacy/push_notification/push_market_maintenance.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:path_provider/path_provider.dart';
@@ -122,6 +123,16 @@ class NotificationHelper {
       }
 
       if (message.data['type'] == 'maintenance_mode') {
+        // A market paused in maintenance does not set the platform flag the rest of this branch reads, so the server is re-asked which
+        // markets are stopped BEFORE that read: the dashboard watches the controller and swaps in the market's own maintenance screen.
+        // It comes first because `initConfig` below is not inside a try here, and a customer must be told their shop is shut even if
+        // the platform config read fails. Null, and no suspension at all, in a build with storefronts off.
+        final Future<void>? reaskingTheMarket =
+            PushMarketMaintenance.reaskTheServer(Get.context);
+        if (reaskingTheMarket != null) {
+          await reaskingTheMarket;
+        }
+
         final SplashController splashProvider =
             Provider.of<SplashController>(Get.context!, listen: false);
         await splashProvider.initConfig(Get.context!, null, null);
@@ -228,6 +239,16 @@ class NotificationHelper {
       } catch (_) {}
 
       if (message.data['type'] == 'maintenance_mode') {
+        // A market paused in maintenance does not set the platform flag the rest of this branch reads, so the server is re-asked which
+        // markets are stopped BEFORE that read: the dashboard watches the controller and swaps in the market's own maintenance screen.
+        // It comes first because `initConfig` below is not inside a try here, and a customer must be told their shop is shut even if
+        // the platform config read fails. Null, and no suspension at all, in a build with storefronts off.
+        final Future<void>? reaskingTheMarket =
+            PushMarketMaintenance.reaskTheServer(Get.context);
+        if (reaskingTheMarket != null) {
+          await reaskingTheMarket;
+        }
+
         final SplashController splashProvider =
             Provider.of<SplashController>(Get.context!, listen: false);
         await splashProvider.initConfig(Get.context!, null, null);

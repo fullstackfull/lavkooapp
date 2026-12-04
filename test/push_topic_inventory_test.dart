@@ -112,6 +112,21 @@ void main() {
       expect(settleThenRoute.allMatches(helper).length, 2);
     });
 
+    /// A MAINTENANCE PUSH IS THE ONE MESSAGE THAT CHANGES WHAT THE WHOLE SCREEN MAY SHOW, and the branch that handles it reads the
+    /// PLATFORM flag, which a single market's maintenance does not set. The re-ask has to be in BOTH branches -- the foreground handler
+    /// and the tap handler -- because either can be the first to hear that a market closed, and a branch that did not re-ask would leave
+    /// that customer browsing a shut shop until they next restarted the app.
+    test('re-asks which markets are stopped in both maintenance branches, before reading the platform flag', () {
+      final String helper =
+          codeOf('lib/push_notification/notification_helper.dart');
+      final RegExp reaskThenReadThePlatform = RegExp(
+          r'PushMarketMaintenance\.reaskTheServer\(Get\.context\);\s*if \(reaskingTheMarket != null\) \{\s*await reaskingTheMarket;\s*\}\s*final SplashController');
+
+      expect(reaskThenReadThePlatform.allMatches(helper).length, 2,
+          reason:
+              'the per-market maintenance topic is subscribed, so a message on it that changed nothing would be a subscription that tells the customer nothing');
+    });
+
     test('reads the storefront of a message once, for every kind of message', () {
       expect(
         codeOf('lib/push_notification/notification_helper.dart'),
