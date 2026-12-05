@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/order_details/domain/models/track_order_d
 import 'package:syriapharmacy/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/helper/digital_file_address.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -175,16 +176,6 @@ class OrderDetailsController with ChangeNotifier {
     notifyListeners();
   }
 
-  void downloadFile(String url, String dir) async {
-    await FlutterDownloader.enqueue(
-      url: url,
-      savedDir: dir,
-      showNotification: true,
-      saveInPublicStorage: true,
-      openFileFromNotification: true,
-    );
-  }
-
   bool searching = false;
   Future<ApiResponseModel> trackOrder(
       {String? orderId, String? phoneNumber, bool isUpdate = true}) async {
@@ -275,6 +266,28 @@ class OrderDetailsController with ChangeNotifier {
     }
     notifyListeners();
     return apiResponse;
+  }
+
+  /// What a fetch of [url] has to carry, and what it must not: {@see DigitalFileAddress}. Both download paths ask the same question of
+  /// the same rule, so the queued Android download and the iOS fetch cannot disagree about where this app's credential goes.
+  Map<String, String> _headersOfADownload(String url) =>
+      DigitalFileAddress.headersFor(url,
+          baseUrl: AppConstants.baseUrl, token: _ownToken());
+
+  /// [url] with a guest's basket identity added where that is the only identity there is, and untouched everywhere else.
+  String _addressOfADownload(String url) =>
+      DigitalFileAddress.addressFor(url,
+          baseUrl: AppConstants.baseUrl,
+          token: _ownToken(),
+          guestId: Provider.of<AuthController>(Get.context!, listen: false)
+              .getGuestToken()) ??
+      url;
+
+  String? _ownToken() {
+    final String token =
+        Provider.of<AuthController>(Get.context!, listen: false).getUserToken();
+
+    return token.trim().isEmpty ? null : token;
   }
 
   void productDownload(
@@ -373,10 +386,14 @@ class OrderDetailsController with ChangeNotifier {
             Get.context!,
             snackBarType: SnackBarType.warning);
       } else {
+        // The same identity the iOS fetch carries, for the same reason: with DIGITAL_FILES_PRIVATE on, this address is this app's own
+        // authenticated route and a download queued with no headers comes back 401. The downloader runs the request itself, outside the
+        // app's HTTP client, so it has to be told -- and DigitalFileAddress gives it nothing for a public address.
         task = await FlutterDownloader.enqueue(
-          url: url,
+          url: _addressOfADownload(url),
           savedDir: downloadDirectory.path,
           fileName: fileName,
+          headers: _headersOfADownload(url),
           showNotification: true,
           saveInPublicStorage: true,
           openFileFromNotification: true,

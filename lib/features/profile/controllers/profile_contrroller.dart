@@ -98,14 +98,16 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     return apiResponse;
   }
 
-  Future<ResponseModel> updateUserInfo(ProfileModel updateUserModel,
-      String pass, File? file, String token) async {
+  Future<ResponseModel> updateUserInfo(
+      ProfileModel updateUserModel, String pass, File? file, String token,
+      {Map<String, String> marketingConsent = const <String, String>{}}) async {
     _isLoading = true;
     notifyListeners();
 
     ResponseModel responseModel;
     http.StreamedResponse response = await profileServiceInterface!
-        .updateProfile(updateUserModel, pass, file, token);
+        .updateProfile(updateUserModel, pass, file, token,
+            marketingConsent: marketingConsent);
     _isLoading = false;
     if (response.statusCode == 200) {
       Map map = jsonDecode(await response.stream.bytesToString());

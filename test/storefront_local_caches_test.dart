@@ -97,7 +97,8 @@ class _FakeOrderService implements OrderServiceInterface {
       () async => ApiResponseModel.withError('x');
 
   @override
-  Future<dynamic> getOrderList(int offset, String status, {String? type}) =>
+  Future<dynamic> getOrderList(int offset, String status,
+          {String? type, String? market}) =>
       orders();
 
   @override

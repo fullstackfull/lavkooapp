@@ -17,6 +17,19 @@ class StorefrontConfig {
     }
 
     final String normalizedCode = storedCode.trim().toUpperCase();
+
+    // THE SERVER'S LIST FIRST, the build's constants second (A1-20). The app used to resolve a stored choice against its own six
+    // constants alone, so a market the shop opened that this build had never heard of was listed by the chooser, chosen, stored -- and
+    // then silently not served, because `all` did not contain it. The server's own entry carries that market's currency and how it is
+    // stopped, which is more than a constant can say about a market added after the build; the constants stay as the floor for a device
+    // that has never been online.
+    for (final StorefrontCountry listed
+        in StoredStorefronts(sharedPreferences).read()) {
+      if (listed.code == normalizedCode) {
+        return listed;
+      }
+    }
+
     return StorefrontCountry.all.firstWhere(
       (storefront) => storefront.code == normalizedCode,
       orElse: () => _fallbackFor(sharedPreferences),

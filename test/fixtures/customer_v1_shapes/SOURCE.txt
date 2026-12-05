@@ -1,0 +1,6 @@
+The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_customer_v1_shapes.sh.
+Do not edit them here: edit the answer, re-record them there, and run the script again.
+
+backend branch: gcc/r12-integration
+backend commit: fb5ac2ace1b4cd845608ef75f42355b141be2110
+copied files:   12

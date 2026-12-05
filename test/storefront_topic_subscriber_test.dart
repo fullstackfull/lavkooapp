@@ -13,6 +13,11 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 /// J-11 criteria 1 and 2: the marketing topics are scoped by storefront, and a switch or a sign-out leaves the storefront the device is
 /// no longer on while it joins the one it is.
 ///
+/// SINCE 2026-12-04 IT SETTLES TWO FAMILIES, and the difference between them is most of what this file now measures. The marketing
+/// topics need the person's permission and are left when they sign out. The market's maintenance topic -- the customer half of a pair the
+/// backend had only ever told sellers about -- needs no permission and SURVIVES signing out, because a customer who declined marketing,
+/// or who has just signed out, still has to be told that the shop they are looking at is closed.
+///
 /// Every call Firebase would be asked to make is recorded instead, so what is measured is the SET of topics joined and the SET left, not
 /// a plugin. The build flag is a parameter of the subscriber, so both answers are measured in one run.
 ///
@@ -46,6 +51,12 @@ void main() {
   StorefrontChange moveFrom(
           StorefrontCountry previous, StorefrontCountry current) =>
       StorefrontChange(previous: previous, current: current, signedIn: true);
+
+  /// What a lit build joins for one market: its marketing topic and its maintenance topic, in the order the subscriber settles them.
+  List<String> bothFamiliesOf(String code) => <String>[
+        'sixvalley_$code',
+        '${AppConstants.maintenanceModeTopic}_$code',
+      ];
 
   group('with storefronts off: exactly what the app did before', () {
     test('the device token registration subscribes sixvalley and nothing else', () async {
@@ -89,10 +100,10 @@ void main() {
   });
 
   group('with storefronts on', () {
-    test('the device joins the current storefront\'s topic', () async {
+    test('the device joins the current storefront\'s marketing topic and its maintenance topic', () async {
       await subscriberOn(StorefrontCountry.kuwait, enabled: true).apply();
 
-      expect(joined, <String>['sixvalley_kw']);
+      expect(joined, bothFamiliesOf('KW'));
     });
 
     test('and leaves the global topic, which is where it was before the update', () async {
@@ -104,12 +115,44 @@ void main() {
     test('and leaves every other market\'s topic', () async {
       await subscriberOn(StorefrontCountry.kuwait, enabled: true).apply();
 
-      expect(left, contains('sixvalley_sa'));
-      expect(left, contains('sixvalley_ae'));
-      expect(left, contains('sixvalley_qa'));
-      expect(left, contains('sixvalley_bh'));
-      expect(left, contains('sixvalley_om'));
-      expect(left, isNot(contains('sixvalley_kw')));
+      expect(left, contains('sixvalley_SA'));
+      expect(left, contains('sixvalley_AE'));
+      expect(left, contains('sixvalley_QA'));
+      expect(left, contains('sixvalley_BH'));
+      expect(left, contains('sixvalley_OM'));
+      expect(left, isNot(contains('sixvalley_KW')));
+    });
+
+    test('and every other market\'s MAINTENANCE topic, so a device does not accumulate the closures of every market it has visited', () async {
+      await subscriberOn(StorefrontCountry.kuwait, enabled: true).apply();
+
+      for (final StorefrontCountry storefront in StorefrontCountry.all) {
+        final String topic =
+            '${AppConstants.maintenanceModeTopic}_${storefront.code}';
+
+        if (storefront.code == 'KW') {
+          expect(left, isNot(contains(topic)));
+          continue;
+        }
+
+        expect(left, contains(topic), reason: storefront.code);
+      }
+    });
+
+    test('and NEVER the platform-wide maintenance topic, whatever it is told to do', () async {
+      // The one maintenance notice that has always worked: the splash controller subscribes it at every start, the backend still
+      // publishes platform-wide maintenance to it, and a build older than the market topics has nothing else. Leaving it would silence
+      // the lot. Asserted across all three entry points, because each settles its own set.
+      final StorefrontTopicSubscriber subscriber =
+          subscriberOn(StorefrontCountry.kuwait, enabled: true);
+
+      await subscriber.apply();
+      await subscriber.leaveEverything();
+      await subscriber.onStorefrontChanged(
+          moveFrom(StorefrontCountry.kuwait, StorefrontCountry.qatar));
+
+      expect(left, isNot(contains(AppConstants.maintenanceModeTopic)));
+      expect(left, isNotEmpty);
     });
 
     test('a switch leaves the storefront the customer left and joins the one they chose', () async {
@@ -117,9 +160,10 @@ void main() {
           .onStorefrontChanged(
               moveFrom(StorefrontCountry.saudiArabia, StorefrontCountry.kuwait));
 
-      expect(joined, <String>['sixvalley_kw']);
-      expect(left, contains('sixvalley_sa'));
-      expect(left, isNot(contains('sixvalley_kw')));
+      expect(joined, bothFamiliesOf('KW'));
+      expect(left, contains('sixvalley_SA'));
+      expect(left, contains('${AppConstants.maintenanceModeTopic}_SA'));
+      expect(left, isNot(contains('sixvalley_KW')));
     });
 
     test('the switch is judged by the storefront the change names, not by the one the subscriber would resolve', () async {
@@ -129,9 +173,10 @@ void main() {
           .onStorefrontChanged(
               moveFrom(StorefrontCountry.kuwait, StorefrontCountry.qatar));
 
-      expect(joined, <String>['sixvalley_qa']);
-      expect(left, contains('sixvalley_kw'));
-      expect(left, contains('sixvalley_sa'));
+      expect(joined, bothFamiliesOf('QA'));
+      expect(left, contains('sixvalley_KW'));
+      expect(left, contains('sixvalley_SA'));
+      expect(left, contains('${AppConstants.maintenanceModeTopic}_KW'));
     });
 
     test('a market the server has opened since this app was built is left as well', () async {
@@ -143,29 +188,55 @@ void main() {
         ],
       ).apply();
 
-      expect(left, contains('sixvalley_eg'));
+      expect(left, contains('sixvalley_EG'));
     });
 
-    test('signing out leaves every marketing topic and joins none', () async {
+    test('signing out leaves every MARKETING topic, this market\'s included', () async {
       await subscriberOn(StorefrontCountry.kuwait, enabled: true)
           .leaveEverything();
 
-      expect(joined, isEmpty);
-      expect(left, contains('sixvalley_kw'));
+      expect(left, contains('sixvalley_KW'));
       expect(left, contains(AppConstants.topic));
       for (final StorefrontCountry storefront in StorefrontCountry.all) {
-        expect(left, contains('sixvalley_${storefront.code.toLowerCase()}'),
+        expect(left, contains('sixvalley_${storefront.code}'),
             reason: storefront.code);
       }
     });
 
-    test('a person who has not agreed joins nothing, and is taken off everything', () async {
+    test('BUT KEEPS THIS MARKET\'S MAINTENANCE TOPIC: a closed shop is not news that waits for a login', () async {
+      // A signed-out customer still browses. A device that left this topic at sign-out would show them a working storefront that is shut,
+      // which is the defect this pair was built to close -- only moved from "nobody is told" to "nobody signed out is told".
+      await subscriberOn(StorefrontCountry.kuwait, enabled: true)
+          .leaveEverything();
+
+      expect(joined, <String>['${AppConstants.maintenanceModeTopic}_KW']);
+      expect(left,
+          isNot(contains('${AppConstants.maintenanceModeTopic}_KW')));
+    });
+
+    test('and signing out still leaves the maintenance topic of every OTHER market', () async {
+      await subscriberOn(StorefrontCountry.kuwait, enabled: true)
+          .leaveEverything();
+
+      for (final StorefrontCountry storefront in StorefrontCountry.all) {
+        if (storefront.code == 'KW') {
+          continue;
+        }
+
+        expect(left,
+            contains('${AppConstants.maintenanceModeTopic}_${storefront.code}'),
+            reason: storefront.code);
+      }
+    });
+
+    test('a person who has not agreed joins no MARKETING topic, and is still told when their market closes', () async {
+      // Consent governs marketing and nothing else. Refusing a shop's offers is not refusing to be told the shop is shut.
       await subscriberOn(StorefrontCountry.kuwait,
               enabled: true, marketingAllowed: false)
           .apply();
 
-      expect(joined, isEmpty);
-      expect(left, contains('sixvalley_kw'));
+      expect(joined, <String>['${AppConstants.maintenanceModeTopic}_KW']);
+      expect(left, contains('sixvalley_KW'));
       expect(left, contains(AppConstants.topic));
     });
 
@@ -185,11 +256,25 @@ void main() {
       await subscriber.onStorefrontChanged(
           moveFrom(StorefrontCountry.saudiArabia, StorefrontCountry.kuwait));
 
-      expect(calls.last, 'join sixvalley_kw');
-      expect(calls.indexOf('leave sixvalley_sa'),
-          lessThan(calls.indexOf('join sixvalley_kw')));
-      expect(calls.indexOf('leave ${AppConstants.topic}'),
-          lessThan(calls.indexOf('join sixvalley_kw')));
+      // Asserted as "every leave precedes every join" rather than against one index, so neither family can slip in front of the leaving
+      // as the sets grow.
+      final int lastLeave =
+          calls.lastIndexWhere((String call) => call.startsWith('leave '));
+      final int firstJoin =
+          calls.indexWhere((String call) => call.startsWith('join '));
+
+      expect(lastLeave, lessThan(firstJoin), reason: calls.join(', '));
+      expect(
+        calls.where((String call) => call.startsWith('join ')).toList(),
+        <String>[
+          'join sixvalley_KW',
+          'join ${AppConstants.maintenanceModeTopic}_KW',
+        ],
+      );
+      expect(calls, contains('leave sixvalley_SA'));
+      expect(calls, contains('leave ${AppConstants.topic}'));
+      expect(calls,
+          contains('leave ${AppConstants.maintenanceModeTopic}_SA'));
     });
 
     test('a topic call that fails does not stop the rest', () async {
@@ -217,7 +302,10 @@ void main() {
           subscriberOn(StorefrontCountry.kuwait, enabled: true);
 
       expect(off.wanted, <String>{AppConstants.topic});
-      expect(on.wanted, <String>{'sixvalley_kw'});
+      expect(on.wanted, <String>{
+        'sixvalley_KW',
+        '${AppConstants.maintenanceModeTopic}_KW',
+      });
     });
   });
   /// THE OBJECT THE APP ITSELF BUILDS, not one a test wired by hand.
@@ -274,7 +362,10 @@ void main() {
       expect(
         StorefrontTopicSubscriber.forDevice(preferences).wanted,
         StorefrontConfig.enabled
-            ? <String>{'sixvalley_kw'}
+            ? <String>{
+                'sixvalley_KW',
+                '${AppConstants.maintenanceModeTopic}_KW',
+              }
             : <String>{AppConstants.topic},
         reason:
             'a forDevice that did not follow the build flag would, in the build that ships, take every install off the one topic the backend publishes to',
@@ -320,15 +411,17 @@ void main() {
       );
     });
 
-    test('a person who has answered nothing is on no marketing topic in a build with storefronts on, and on the global one in a build with them off',
+    test('a person who has answered nothing is on no marketing topic in a build with storefronts on, only this market\'s maintenance topic, and on the global one in a build with them off',
         () async {
       await deviceOnKuwait();
 
       expect(
         StorefrontTopicSubscriber.forDevice(preferences).wanted,
         StorefrontConfig.enabled
-            ? const <String>{}
+            ? <String>{'${AppConstants.maintenanceModeTopic}_KW'}
             : <String>{AppConstants.topic},
+        reason:
+            'an unanswered consent means no marketing, not silence about the market closing',
       );
     });
 

@@ -330,6 +330,23 @@ jobs:
       - name: J-05.3 every toStringAsFixed is accounted for and none writes a cart, checkout, order, wallet or coupon amount
         run: flutter test test/money_formatter_inventory_test.dart
 
+      # A2-08: a customer narrows their own order history to one market, which the website has been able to do since
+      # the market columns landed and the app could not. Both passes, because the filter is offered only once the
+      # orders name a market and with storefronts off they name none -- the dark pass is the claim that today's screen
+      # is unchanged.
+      - name: A2-08 a customer can narrow their own order history to one market
+        if: always()
+        run: |
+          flutter test test/order_history_market_filter_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_history_market_filter_test.dart
+
+      # The customer half of the answer contract the seller app has had since K-V1.3. A step of its own, beside the
+      # whole-suite run, because what it guards is a change in ANOTHER repository: it is red when the SERVER moved a
+      # key this app reads, not when this app changed, which is the whole point of it.
+      - name: Test that a change to a customer v1 answer cannot pass unnoticed by the app
+        if: always()
+        run: flutter test test/customer_v1_answer_shapes_test.dart
+
       - name: J-05.3 the cart, the checkout, the wallet and the coupon card write every amount through the one formatter, read off the built screens
         run: |
           flutter test test/screen_money_test.dart
@@ -447,6 +464,64 @@ jobs:
           flutter test test/theme_draft_preview_test.dart
           flutter test --dart-define=GCC_THEME_PREVIEW_ENABLED=true test/theme_draft_preview_test.dart
 
+      # J-15 criterion 3: the rule that a cached answer is never shown to another storefront, asked of EVERY endpoint the client
+      # caches rather than of one of them, and with the list read out of the client's own source. The legal pages are the reason:
+      # a terms page cached for Saudi Arabia and shown in Kuwait is a legal document in the wrong country.
+      - name: J-15.3 every endpoint the app caches is cached per storefront, the legal pages among them
+        run: |
+          flutter test test/storefront_cacheable_endpoints_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_cacheable_endpoints_test.dart
+
+      # J-12 criterion 2 and J-13 criterion 1: one account for every storefront, and an order history that holds them all. Both were
+      # CODED on a reading of the source; the day somebody scopes the token by market to "keep the countries apart", a customer who
+      # switches market is signed out and their history empties. The market travels in the header, never in the account or the route.
+      - name: J-12.2/J-13.1 one account and one order history for every storefront
+        run: |
+          flutter test test/one_account_for_every_storefront_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/one_account_for_every_storefront_test.dart
+
+      # J-17 criteria 1 and 2: update_gate_test pins the RULE, and nothing pinned the splash screen's USE of it. The criterion is about
+      # the order -- a build below the published minimum is sent to the update screen before maintenance and before login -- and the
+      # order is the thing a later branch inserted above the gate would silently take away. Run in both settings of the flag because
+      # the routing chain is shared: the storefront refresh hangs off the same callback.
+      - name: J-17.1/J-17.2 an old build goes to the update screen before maintenance and before login
+        run: |
+          flutter test test/splash_sends_an_old_build_to_the_update_screen_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/splash_sends_an_old_build_to_the_update_screen_test.dart
+
+      # J-16 criterion 5. The theme half of this was pinned; the cache half was a reading of setLanguage, and it is the half with a real
+      # failure mode behind it -- one method along in the same class deletes ONE market's rows, and a language switch that called it
+      # would leave every other market cached in the language just left, served before the network answered.
+      - name: J-16.5 a language switch clears every market's cached answers, not the standing one's
+        run: |
+          flutter test test/language_switch_clears_every_cached_answer_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/language_switch_clears_every_cached_answer_test.dart
+
+      # J-02 criterion 5 and J-04 criterion 5: what the app does for the customer once the switch itself has succeeded. The chooser test
+      # pumps the sheet with a stub callback; these two drive the callback the app passes and the reload the controller performs -- the
+      # real router on the app's own navigator key, and the real navigator key mounted so Get.context answers.
+      # J-12 criterion 2. The token the server mints when a social login lands on an e-mail that already has an account is a
+      # credential with one job, and two ways of being wrong: sent when the server gave none, the server is asked to join accounts on
+      # a token it never issued; sent twice, a credential meant for one decision is available for a second.
+      # J-06 criteria 5 and 6. The server decides what to send by asking this build what it can draw, so if the question stops being
+      # asked -- or is asked with a list that does not match the renderers that are registered -- it either sends a section nothing can
+      # draw or withholds one the build could have drawn, and both are a blank space on a shop's home screen. The registry's own test
+      # ran in no CI job at all, which was this criterion's recorded evidence, so it is named here too.
+      - name: J-06.5/J-06.6 the theme request says what this build can draw, and the build draws the app's payload only
+        run: |
+          flutter test test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+
+      - name: J-12.2 the temporary token is sent once, and only when the server gave one
+        run: |
+          flutter test test/temporary_token_is_sent_once_and_only_when_given_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/temporary_token_is_sent_once_and_only_when_given_test.dart
+
+      - name: J-02.5/J-04.5 after a switch the customer lands on home and the shop's config is asked for again
+        run: |
+          flutter test test/storefront_switch_lands_on_the_home_route_test.dart test/storefront_switch_asks_for_the_shop_config_again_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_switch_lands_on_the_home_route_test.dart test/storefront_switch_asks_for_the_shop_config_again_test.dart
+
   # J-18: the whole project is analyzed and no finding may be added. The job above analyzes only the files a branch changes, so a finding added
   # anywhere else went unseen: 255 findings were recorded as the state of the app on 2026-11-18. The number is in tool/analyze_baseline.txt; the
   # job fails when the analyzer finds more than that, or any error, and says how many it found so that a fix can lower the number on purpose.
@@ -535,3 +610,153 @@ jobs:
           # The reporter's last progress line is the verdict ("+582 ~23 -2: Some tests failed."); a failed test is a progress line that ends in [E].
           echo "storefronts ${{ matrix.storefronts }}: $(grep -E '^\+[0-9]+' suite.txt | tail -n 1)"
           grep -E '^\+[0-9]+ .* \[E\]$' suite.txt | sed -E 's/^\+[0-9]+ (~[0-9]+ )?-[0-9]+: //' | sort -u | sed 's/^/  failed: /' || true
+
+  # M-457. The recorded state of this repository was that it had NO .github directory at all and so no CI of any kind. That is no longer
+  # true -- the three jobs above run on every pull request -- but two of the checks the criterion asks for were still missing, and each
+  # gets a job of its own here rather than a step inside a job whose shape is pinned by a test.
+  #
+  # Formatting. `dart format` was not run anywhere in this repository, in any job, on any ref. It reads the Dart files THIS change adds or
+  # edits, and it fails the job. Scoped to the change on purpose: the app's existing source has never been formatted in CI, so reading all
+  # of it would make every pull request red for drift nobody here introduced, and a red that nobody can act on gets switched off.
+  formatting:
+    name: Changed Dart files are formatted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Needed to know which files the change touched.
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Same pinned toolchain as the other jobs and as the seller app. Bump them together.
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            fellback=true
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          # Whether that base is the change's OWN base or a fallback. A reader of this job has to know, because a file
+          # that is new against a FALLBACK base is not necessarily new to the change.
+          echo "fellback=${fellback:-false}" >> "$GITHUB_OUTPUT"
+
+      # A file this change TOUCHED but did not make unformatted does not fail the job.
+      #
+      # Why: when the event names no base this clone has -- the first push of any branch -- the step above falls back to origin/main, and
+      # a `gcc/**` branch has diverged from main by everything its line has done since. So the first push of every new branch was read
+      # against main and went red on EIGHT files it had not touched (lib/features/address/*, lib/features/deep_link/*, and two tests),
+      # then green on the second push once `github.event.before` existed. A red that nobody can act on, on every new branch, is a red
+      # that gets switched off, which is the one thing this job must not become.
+      #
+      # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
+      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, the job fails as
+      # before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
+      #
+      # THAT REPAIR WAS HALF OF IT, and the other half is this (2026-12-02). A file that does not EXIST at the base was being counted as
+      # this change's own new file -- right when the base is the change's base, wrong when the base is the FALLBACK, because then
+      # everything this line added since main looks new. Measured here on run 46771703527, the first push of `gcc/r12-customer-app`: six
+      # files of earlier rounds failed the gate beside the one the change really had added. So a file absent at a FALLBACK base is
+      # reported like an inherited one, and absent at a REAL base still fails: a new unformatted file in an ordinary push is exactly what
+      # this job is for. The seller app carries the same repair.
+      #
+      # AND A THIRD THING, which neither half above says and which a reader of a red run needs: the same commit is judged by two
+      # different bases depending on the event. On a `push` the base is `github.event.before`, the branch's own previous head, and the
+      # question is what THIS push did. On a `pull_request` it is `github.event.pull_request.base.sha`, which is main, so for a
+      # long-lived `gcc/**` branch the question silently becomes what the whole BRANCH did -- and `fellback` is false there, because the
+      # event did name a base, so the branch's own new files take the `added` arm and fail. Measured in the seller app on 2026-12-05:
+      # four push runs green and two pull_request runs red on the same tree, with nothing regressed between them.
+      #
+      # It is left AS IT IS. Narrowing the pull_request base to the branch's merge-base would make the two events agree and would also
+      # stop the gate reading anything introduced before the latest push, which is the drift it exists to catch. The remedy for a red
+      # pull_request run is to FORMAT the files it names, not to change what it reads.
+      - name: Verify formatting of changed Dart files
+        run: |
+          base="${{ steps.range.outputs.base }}"
+          fellback="${{ steps.range.outputs.fellback }}"
+          changed="$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.dart')"
+          if [ -z "$changed" ]; then
+            echo "This change touches no Dart file."
+            exit 0
+          fi
+          echo "$changed"
+          added=""
+          inherited=""
+          for file in $changed; do
+            if dart format --output=none --set-exit-if-changed "$file" >/dev/null 2>&1; then
+              continue
+            fi
+            if git cat-file -e "${base}:${file}" 2>/dev/null; then
+              before="$(mktemp -t beforeXXXXXX.dart)"
+              git show "${base}:${file}" > "$before"
+              if dart format --output=none --set-exit-if-changed "$before" >/dev/null 2>&1; then
+                added="${added} ${file}"
+              else
+                inherited="${inherited} ${file}"
+              fi
+              rm -f "$before"
+            elif [ "$fellback" = "true" ]; then
+              # Absent at a FALLBACK base, so it may be this line's rather than this change's: reported, not failed.
+              inherited="${inherited} ${file}"
+            else
+              added="${added} ${file}"
+            fi
+          done
+          if [ -n "$inherited" ]; then
+            echo "Already unformatted before this change, or absent at the fallback base, so this job does not fail on them (and does not hide them either):"
+            for file in $inherited; do echo "  $file"; done
+          fi
+          if [ -n "$added" ]; then
+            echo "These files are unformatted and this change made them so:"
+            for file in $added; do echo "  $file"; done
+            # shellcheck disable=SC2086
+            dart format --output=none --set-exit-if-changed $added
+            exit 1
+          fi
+          echo "Every Dart file this change adds or edits is formatted."
+
+  # M-457, the half the criterion is actually about: the backend refuses a pull request that adds a secret or personal data, and this
+  # repository refused nothing of the kind. A customer app carries the Firebase and push configuration and the fixtures a developer types
+  # a real telephone number into, so the material this reads for is material this repository handles.
+  leak-guard:
+    name: No secret or personal data added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The scanner reads the change commit by commit as well as whole, because a secret added and taken out again
+          # in the same branch is still in the pushed history. A shallow clone cannot answer that.
+          fetch-depth: 0
+
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+
+      # PHP because the scanner is the backend's reviewed and tested one, ported rather than rewritten; the runner has it already,
+      # so this adds no toolchain. It prints where it found something and which rule, never the text it matched.
+      - name: Scan what this change adds
+        run: php .github/scripts/leak-guard.php --base="${{ steps.range.outputs.base }}"

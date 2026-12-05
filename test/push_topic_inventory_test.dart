@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// J-11 criteria 1 and 2, the WIRING: every place in the app that puts a device on a Firebase topic or takes it off one, accounted for,
 /// and the three places that ask the one subscriber.
@@ -112,6 +113,21 @@ void main() {
       expect(settleThenRoute.allMatches(helper).length, 2);
     });
 
+    /// A MAINTENANCE PUSH IS THE ONE MESSAGE THAT CHANGES WHAT THE WHOLE SCREEN MAY SHOW, and the branch that handles it reads the
+    /// PLATFORM flag, which a single market's maintenance does not set. The re-ask has to be in BOTH branches -- the foreground handler
+    /// and the tap handler -- because either can be the first to hear that a market closed, and a branch that did not re-ask would leave
+    /// that customer browsing a shut shop until they next restarted the app.
+    test('re-asks which markets are stopped in both maintenance branches, before reading the platform flag', () {
+      final String helper =
+          codeOf('lib/push_notification/notification_helper.dart');
+      final RegExp reaskThenReadThePlatform = RegExp(
+          r'PushMarketMaintenance\.reaskTheServer\(Get\.context\);\s*if \(reaskingTheMarket != null\) \{\s*await reaskingTheMarket;\s*\}\s*final SplashController');
+
+      expect(reaskThenReadThePlatform.allMatches(helper).length, 2,
+          reason:
+              'the per-market maintenance topic is subscribed, so a message on it that changed nothing would be a subscription that tells the customer nothing');
+    });
+
     test('reads the storefront of a message once, for every kind of message', () {
       expect(
         codeOf('lib/push_notification/notification_helper.dart'),
@@ -137,6 +153,49 @@ void main() {
       expect(settleThenRoute.allMatches(splash).length, 2,
           reason:
               'main hands a cold-start push to the splash screen, which routes it in two branches; a branch that did not settle first would open the order under the wrong market');
+    });
+  });
+
+  /// The two operational beacons the splash screen joins, as STRINGS.
+  ///
+  /// Every other topic in this app is either built by a rule both repositories share (the storefront set) or named by the server in its
+  /// own answer (the restock topics). These two are written out once on each side and compared nowhere: the backend publishes
+  /// `maintenance_mode_start_user_app` from `app/Http/Controllers/Admin/Settings/BusinessSettingsController.php` and
+  /// `theme_updates_user_app` from `ThemeSyncBeacon::TOPIC`, and this app subscribes to whatever its own constants happen to hold.
+  ///
+  /// Renaming one here is silent in the worst way. Firebase accepts a subscription to any name, the build keeps working, this suite stays
+  /// green — and the device never hears a maintenance notice or a theme publish again. Nothing fails; a feature just stops.
+  ///
+  /// So both ends are written down: the backend's `EveryTopicHasAPublisherAndASubscriberTest` pins the same two strings from its side, and
+  /// reconciles every topic it publishes with who hears it. A contract one side can change alone is not one.
+  group('the two startup beacons', () {
+    test('are the names the backend publishes to', () {
+      expect(
+          AppConstants.maintenanceModeTopic, 'maintenance_mode_start_user_app',
+          reason:
+              'the platform maintenance beacon. The backend publishes this exact string when the customer-app maintenance switch changes; a device on any other name is told nothing when the shop stops');
+      expect(AppConstants.themeUpdatesTopic, 'theme_updates_user_app',
+          reason:
+              'the theme-publish beacon (ThemeSyncBeacon::TOPIC on the backend). A device on any other name re-syncs on its next resume instead of in seconds, and nothing reports it');
+    });
+
+    test('are what the splash screen subscribes to, and it subscribes to nothing else',
+        () {
+      final String splashController =
+          codeOf('lib/features/splash/controllers/splash_controller.dart');
+      final RegExp subscribed = RegExp(r'subscribeToTopic\(\s*([^)]+?)\s*\)');
+
+      expect(
+          subscribed
+              .allMatches(splashController)
+              .map((RegExpMatch match) => match.group(1))
+              .toList(),
+          <String>[
+            'AppConstants.maintenanceModeTopic',
+            'AppConstants.themeUpdatesTopic'
+          ],
+          reason:
+              'the startup subscriptions are the two operational beacons, in the constants the case above pins. A third name here is a topic nobody has reconciled with a publisher, and a missing one is a beacon this device stopped hearing');
     });
   });
 }

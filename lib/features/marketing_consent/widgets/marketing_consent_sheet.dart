@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent.dart';
-import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
@@ -72,26 +72,24 @@ class _MarketingConsentSheetState extends State<MarketingConsentSheet> {
       );
 
   Future<void> _answer(String channel, bool granted) async {
-    await _store.record(MarketingConsentDecision(
-      market: _market,
-      channel: channel,
-      purpose: MarketingConsent.purposeBroadcast,
-      decision: granted
-          ? MarketingConsent.decisionGranted
-          : MarketingConsent.decisionWithdrawn,
-      answeredAt: DateTime.now().toUtc(),
-    ));
-
+    // `MarketingConsentAnswer` is the one writer, shared with the boxes the server asks for at registration and on the account page: the
+    // device's own store is what decides whether this device is on a market's marketing topic, and two writers with one reader is how a
+    // person agrees to push on one screen and stays off the topic anyway.
+    //
     // The switch moves as soon as the answer is recorded. The topics follow after: a build with storefronts on asks Firebase to leave half
     // a dozen topics and join one, and a switch that waited for all of that would sit under the finger showing the old answer for as long
     // as the network took.
-    if (mounted) {
-      setState(() {});
-    }
-
-    if (channel == MarketingConsent.channelPush) {
-      await widget.topics.apply();
-    }
+    await MarketingConsentAnswer.recordAll(
+      store: _store,
+      topics: widget.topics,
+      market: _market,
+      byChannel: <String, bool>{channel: granted},
+      onRecorded: () {
+        if (mounted) {
+          setState(() {});
+        }
+      },
+    );
   }
 
   @override

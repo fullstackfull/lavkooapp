@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/widgets/order_shimmer_widget.dart';
+import 'package:syriapharmacy/features/order/widgets/order_market_filter_widget.dart';
 import 'package:syriapharmacy/features/order/widgets/order_type_button_widget.dart';
 import 'package:syriapharmacy/features/order/widgets/order_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -107,6 +108,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                 text: getTranslated('CANCELED', context),
                                 index: 2)
                           ])),
+                      // Renders nothing unless this customer has orders in more than one market, which is every
+                      // customer while storefronts are off: the screen is unchanged until there is something to choose.
+                      const OrderMarketFilterWidget(),
                       Expanded(
                           child: orderController.orderModel != null
                               ? (orderController.orderModel!.orders != null &&

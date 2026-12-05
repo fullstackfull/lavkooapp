@@ -2,6 +2,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/domain/models/register_model.dart';
 import 'package:syriapharmacy/features/auth/widgets/condition_check_box_widget.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -51,6 +52,10 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
   RegisterModel register = RegisterModel();
   final GlobalKey<FormState> signUpFormKey = GlobalKey<FormState>();
+
+  /// The marketing channels the customer has ticked on this form (A2-13). EMPTY until they tick one: a box this app ticked for them
+  /// would record a decision they did not make. The shop may ask nothing at all, in which case no box is drawn and this stays empty.
+  Set<String> _marketingChoice = <String>{};
 
   Future<void> route(bool isRoute, String? token, String? tempToken,
       String? errorMessage) async {
@@ -292,6 +297,15 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
                 const SizedBox(height: Dimensions.paddingSizeLarge),
                 const ConditionCheckBox(),
+
+                // What the shop asks about marketing, and NOTHING when it asks nothing -- which is every shop today, so this form is
+                // unchanged until an operator switches the question on (A2-13).
+                MarketingConsentBoxes(
+                  block: config?.marketingConsent,
+                  ticked: _marketingChoice,
+                  onChanged: (Set<String> ticked) =>
+                      setState(() => _marketingChoice = ticked),
+                ),
                 const SizedBox(height: 24),
 
                 CustomButton(
@@ -313,6 +327,11 @@ class SignUpWidgetState extends State<SignUpWidget> {
                             register.phone = phoneNumber;
                             register.password = password;
                             register.referCode = _referController.text.trim();
+                            // The fields the SERVER named, which is the whole reason the config block carries them: a name this app
+                            // invented would be a box the customer answered and nobody read.
+                            register.marketingConsent = config?.marketingConsent
+                                    ?.answer(_marketingChoice) ??
+                                const <String, String>{};
                             authProvider.registration(register, route, config!,
                                 widget.fromPage, widget.onLoginSuccess);
                           }

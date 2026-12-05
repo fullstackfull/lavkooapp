@@ -144,7 +144,7 @@ class _FakeProfileService implements ProfileServiceInterface {
   Future<dynamic> delete(int id) async => throw UnimplementedError();
 
   @override
-  Future<dynamic> updateProfile(ProfileModel userInfoModel, String pass, File? file, String token) async => throw UnimplementedError();
+  Future<dynamic> updateProfile(ProfileModel userInfoModel, String pass, File? file, String token, {Map<String, String> marketingConsent = const <String, String>{}}) async => throw UnimplementedError();
 }
 
 /// E-04 criterion 3: a customer who moves to another storefront is never shown the wallet or the points of the one they left. What is held is

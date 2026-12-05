@@ -3212,5 +3212,21 @@
   "marketing_channel_whatsapp": "WhatsApp",
   "marketing_channel_push": "App notifications",
   "earned_on_every_order": "of every order, earned as points",
-  "customs_duty": "Customs duty"
+  "customs_duty": "Customs duty",
+  "deep_link_other_market_title": "This link is for another store",
+  "deep_link_other_market_body": "This link opens a page of the {store} store, which has its own products, prices and cart. Open it there, or stay where you are?",
+  "deep_link_open_there": "Open there",
+  "deep_link_stay_here": "Stay here",
+  "address_region": "Region",
+  "address_city_from_catalog": "City",
+  "address_district": "District",
+  "national_address": "National Address",
+  "national_address_hint": "Short national address code",
+  "address_catalog_choice_required": "Choose one",
+  "market": "Market",
+  "marketing_consent_ask": "Would you like to hear about offers and news?",
+  "marketing_consent_email": "By email",
+  "marketing_consent_sms": "By SMS",
+  "marketing_consent_whatsapp": "On WhatsApp",
+  "marketing_consent_push": "By app notification"
 }
