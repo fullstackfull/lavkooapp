@@ -227,6 +227,8 @@
   "storefront_orders_available": "الطلبات متاحة",
   "storefront_browse_only_label": "للتصفح فقط، الطلبات غير متاحة بعد",
   "storefront_switch_failed": "تعذر تغيير الدولة. حاول مرة أخرى.",
+  "storefront_dropped_title": "أُغلق ذلك المتجر",
+  "storefront_dropped_body": "لم يعد متجر {closed} متاحًا. أنت الآن تتسوّق في متجر {open}، وله منتجاته وأسعاره وسلته الخاصة.",
   "storefront_name_sa": "المملكة العربية السعودية",
   "storefront_name_ae": "الإمارات العربية المتحدة",
   "storefront_name_kw": "الكويت",

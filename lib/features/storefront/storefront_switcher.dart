@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
+import 'package:syriapharmacy/features/storefront/market_language_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 
 enum StorefrontSwitch {
   /// The customer is on another storefront — the one they chose, or the one the server's list moved them to — and everything that held the
@@ -24,6 +27,9 @@ class StorefrontSwitcher {
     required this.storefrontController,
     required this.applyHeaders,
     required this.changeNotifier,
+    this.theLanguageTheyAreReading,
+    this.moveTheLanguageTo,
+    this.languageChoice = const MarketLanguageChoice(),
   });
 
   final StorefrontController storefrontController;
@@ -32,6 +38,20 @@ class StorefrontSwitcher {
   final void Function() applyHeaders;
 
   final StorefrontChangeNotifier changeNotifier;
+
+  /// The language the customer is reading now, as a locale code, and how to move the app to another one (I1-16).
+  ///
+  /// Two seams rather than a controller, for the reason `applyHeaders` is one: this decides WHICH language a market leaves the customer
+  /// on and nothing else, and a test can drive both ends without a localisation state, a device store or a BuildContext.
+  ///
+  /// **Both are optional, and the step is SKIPPED rather than defaulted when either is missing.** A default reader answering null is not
+  /// the same as no language step: `MarketLanguageChoice` answers a market's own default for a customer reading nothing, so defaulting
+  /// would move a customer the caller never offered to move.
+  final String? Function()? theLanguageTheyAreReading;
+
+  final Future<void> Function(Locale language)? moveTheLanguageTo;
+
+  final MarketLanguageChoice languageChoice;
 
   /// The reloads run on in the background: what the customer sees meanwhile is what the controllers dropped to, never the storefront
   /// they left.
@@ -105,10 +125,58 @@ class StorefrontSwitcher {
     }
 
     applyHeaders();
+    // Before the reloads, not after: `storefrontChanged` refetches what the old storefront held, and a refetch that goes out in the
+    // language the customer is leaving would have to be thrown away again. The language move is awaited for the same reason.
+    await _settleTheLanguageFor(storefront);
     unawaited(
         changeNotifier.storefrontChanged(previous: from, current: storefront));
 
     return StorefrontSwitch.switched;
+  }
+
+  /// Moves the app's language when the market the customer has arrived on does not present the one they are reading (I1-16).
+  ///
+  /// `MarketLanguageChoice` answers which language the MARKET leaves them on; what this adds is the one thing only the app knows -- a
+  /// language the market presents is no use if this build ships no strings for it, and a customer moved to one would read the keys
+  /// instead of the words. So a market's answer is taken only when `AppConstants.languages` carries it, and that entry's own country code
+  /// completes the locale, because the stored pair is what `LocalizationController` reads back at the next start.
+  ///
+  /// `AppConstants.languages` is the right authority and not a near-enough one: `AppLocalization`'s own delegate answers `isSupported`
+  /// from that same list, so a locale this refuses is a locale Flutter would refuse to localise anyway. It holds Arabic and English, which
+  /// is why `assets/language/bn.json`, `es.json` and `hi.json` are never loaded by this build.
+  ///
+  /// Nothing happens for a market that presents no list, which is every market until a server answers one, so this is dormant today.
+  Future<void> _settleTheLanguageFor(StorefrontCountry market) async {
+    final String? Function()? reading = theLanguageTheyAreReading;
+    final Future<void> Function(Locale)? move = moveTheLanguageTo;
+
+    if (reading == null || move == null) {
+      return;
+    }
+
+    final String? wanted =
+        languageChoice.languageFor(market: market, reading: reading());
+    if (wanted == null) {
+      return;
+    }
+
+    final Locale? shipped = _theLocaleThisBuildShipsFor(wanted);
+    if (shipped == null) {
+      return;
+    }
+
+    await move(shipped);
+  }
+
+  /// The locale this build ships for [languageCode], or null when it ships none.
+  static Locale? _theLocaleThisBuildShipsFor(String languageCode) {
+    for (final language in AppConstants.languages) {
+      if (language.languageCode?.toLowerCase() == languageCode.toLowerCase()) {
+        return Locale(language.languageCode!, language.countryCode);
+      }
+    }
+
+    return null;
   }
 
   static StorefrontCountry? _listedAs(
