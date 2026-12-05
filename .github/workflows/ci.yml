@@ -673,6 +673,17 @@ jobs:
       # files of earlier rounds failed the gate beside the one the change really had added. So a file absent at a FALLBACK base is
       # reported like an inherited one, and absent at a REAL base still fails: a new unformatted file in an ordinary push is exactly what
       # this job is for. The seller app carries the same repair.
+      #
+      # AND A THIRD THING, which neither half above says and which a reader of a red run needs: the same commit is judged by two
+      # different bases depending on the event. On a `push` the base is `github.event.before`, the branch's own previous head, and the
+      # question is what THIS push did. On a `pull_request` it is `github.event.pull_request.base.sha`, which is main, so for a
+      # long-lived `gcc/**` branch the question silently becomes what the whole BRANCH did -- and `fellback` is false there, because the
+      # event did name a base, so the branch's own new files take the `added` arm and fail. Measured in the seller app on 2026-12-05:
+      # four push runs green and two pull_request runs red on the same tree, with nothing regressed between them.
+      #
+      # It is left AS IT IS. Narrowing the pull_request base to the branch's merge-base would make the two events agree and would also
+      # stop the gate reading anything introduced before the latest push, which is the drift it exists to catch. The remedy for a red
+      # pull_request run is to FORMAT the files it names, not to change what it reads.
       - name: Verify formatting of changed Dart files
         run: |
           base="${{ steps.range.outputs.base }}"
