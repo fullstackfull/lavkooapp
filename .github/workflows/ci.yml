@@ -9,7 +9,11 @@ on:
   # be merged, so the base filter is gone.
   pull_request:
   push:
-    branches: ['gcc/**']
+    # `main` is here because it was NOT, and that is how a red gate on `main` stayed invisible: every job of this
+    # workflow ran on `gcc/**` pushes and on pull requests, so the branch the apps are released from was the one
+    # branch nobody measured -- the format gate was red on it for six files and no run said so. `claude/**` is the
+    # branch an agent develops on, verified like any other. The seller app's workflow already names all three.
+    branches: [main, 'claude/**', 'gcc/**']
   # So a run can be asked for on a branch without pushing an empty commit to get
   # one.
   workflow_dispatch:

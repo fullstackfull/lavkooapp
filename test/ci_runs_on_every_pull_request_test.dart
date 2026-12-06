@@ -46,4 +46,20 @@ void main() {
             'pushes stay filtered on purpose: every branch of every working tree would otherwise run the whole suite twice');
     expect(bodyOf('push'), contains('gcc/'));
   });
+
+  /// The branch this app is released from was the one branch the filter left out, and that is not a gap you
+  /// notice by reading it: it is a gap you notice when a gate has been red on `main` for days and no run ever
+  /// said so. The format gate was, for six files. A branch nobody measures is a branch nobody can trust.
+  test('and a push to main is answered, because main is what is released', () {
+    expect(bodyOf('push'), contains('main'),
+        reason:
+            'every job here ran on gcc/** pushes and on pull requests, so main -- the branch the store builds '
+            'come from -- was never measured, and its red format gate was invisible');
+  });
+
+  test('and so is a push to the branch an agent develops on', () {
+    expect(bodyOf('push'), contains('claude/'),
+        reason:
+            'work pushed to a claude/** branch is verified like any other before it reaches a pull request');
+  });
 }
