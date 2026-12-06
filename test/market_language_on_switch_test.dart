@@ -29,7 +29,8 @@ void main() {
         reading: 'en',
       ),
       isNull,
-      reason: 'keeping it means changing nothing, which is what a customer notices if it is got wrong',
+      reason:
+          'keeping it means changing nothing, which is what a customer notices if it is got wrong',
     );
   });
 
@@ -44,7 +45,8 @@ void main() {
     );
   });
 
-  test('a market that presents a list but names no default gives its first', () {
+  test('a market that presents a list but names no default gives its first',
+      () {
     expect(
       choice.languageFor(
         market: market(code: 'KW', languages: <String>['en', 'ar']),
@@ -71,7 +73,9 @@ void main() {
       expect(
         choice.languageFor(
           market: market(
-              code: 'KW', languages: <String>['ar', 'en'], defaultLanguage: 'en'),
+              code: 'KW',
+              languages: <String>['ar', 'en'],
+              defaultLanguage: 'en'),
           reading: null,
         ),
         'en',
@@ -92,7 +96,9 @@ void main() {
       expect(
         choice.languageFor(
           market: market(
-              code: 'KW', languages: <String>['en', 'ar'], defaultLanguage: 'tr'),
+              code: 'KW',
+              languages: <String>['en', 'ar'],
+              defaultLanguage: 'tr'),
           reading: null,
         ),
         isNull,
@@ -131,6 +137,7 @@ void main() {
     expect(readBack?.languages, <String>['ar', 'en']);
     expect(readBack?.defaultLanguage, 'ar');
     expect(readBack?.presents('AR'), isTrue,
-        reason: 'the server answers locale codes; case is not a different language');
+        reason:
+            'the server answers locale codes; case is not a different language');
   });
 }
