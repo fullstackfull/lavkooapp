@@ -78,7 +78,8 @@ class StaleStorefrontChoice {
 
   /// The storefront the customer is moved to once the dropped one is forgotten: the one the server named its default, as
   /// `StorefrontConfig.resolve()` will answer on the next read.
-  StorefrontCountry theStorefrontTheyMoveTo() => StorefrontCountry.fallbackAmong(
+  StorefrontCountry theStorefrontTheyMoveTo() =>
+      StorefrontCountry.fallbackAmong(
         StoredStorefronts(_preferences).read(),
       );
 }
