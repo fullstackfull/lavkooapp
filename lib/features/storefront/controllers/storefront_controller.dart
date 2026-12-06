@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/storefront/checkout_sale_gate.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
+import 'package:syriapharmacy/features/storefront/stale_storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 
@@ -19,7 +20,32 @@ class StorefrontController extends ChangeNotifier {
     required this.storefrontServiceInterface,
     required this.storefrontChoice,
     this.answerWait = const Duration(seconds: 5),
+    this.staleChoice,
   });
+
+  /// Reads the stored choice against the server's own last answer and forgets one the shop no longer serves (I2-10.6). Null where the
+  /// caller gave none, which is every build with storefronts off and every test that does not care.
+  final StaleStorefrontChoice? staleChoice;
+
+  /// The market the customer was moved off because the server stopped listing it, once, for a screen to tell them about. Cleared by
+  /// [acknowledgeTheDroppedStorefront] when it has been said.
+  StorefrontCountry? get droppedStorefront => _droppedStorefront;
+
+  StorefrontCountry? _droppedStorefront;
+
+  /// The storefront they are on now, after the drop. Null when nothing was dropped.
+  StorefrontCountry? get storefrontTheyMovedTo => _droppedStorefront == null
+      ? null
+      : staleChoice?.theStorefrontTheyMoveTo();
+
+  void acknowledgeTheDroppedStorefront() {
+    if (_droppedStorefront == null) {
+      return;
+    }
+
+    _droppedStorefront = null;
+    notifyListeners();
+  }
 
   final StorefrontServiceInterface storefrontServiceInterface;
   final StorefrontChoice storefrontChoice;
@@ -79,6 +105,9 @@ class StorefrontController extends ChangeNotifier {
       final bool refreshed =
           await storefrontServiceInterface.refreshStorefronts();
       if (refreshed) {
+        // The list is current exactly here, so this is where a choice the shop has stopped serving can be told from a request that
+        // failed (I2-10.6). A failed refresh changes nothing, which is what keeps a bad network from throwing away a choice.
+        await _forgetAStorefrontTheShopNoLongerServes();
         notifyListeners();
       }
     } catch (error) {
@@ -96,5 +125,23 @@ class StorefrontController extends ChangeNotifier {
     }
 
     return saved;
+  }
+
+  /// Forgets a stored choice the server no longer lists and remembers which market it was, so a screen can tell the customer once. Does
+  /// nothing while storefronts are off, when no `StaleStorefrontChoice` was given, when nothing is stored, and when the server has never
+  /// answered -- an empty list is not a statement that a market has closed.
+  Future<void> _forgetAStorefrontTheShopNoLongerServes() async {
+    final StaleStorefrontChoice? stale = staleChoice;
+
+    if (stale == null || !storefrontChoice.enabled) {
+      return;
+    }
+
+    final StorefrontCountry? dropped =
+        await stale.forgetIfTheServerNoLongerListsIt();
+
+    if (dropped != null) {
+      _droppedStorefront = dropped;
+    }
   }
 }

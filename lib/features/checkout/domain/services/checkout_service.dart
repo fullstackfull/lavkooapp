@@ -18,6 +18,7 @@ class CheckoutService implements CheckoutServiceInterface {
     double? cashChangeAmount,
     String? currentCurrencyCode,
     String? idempotencyKey,
+    String? acceptedDocuments,
   }) async {
     return await checkoutRepositoryInterface.cashOnDeliveryPlaceOrder(
       addressID: addressID,
@@ -28,6 +29,7 @@ class CheckoutService implements CheckoutServiceInterface {
       isCheckCreateAccount: isCheckCreateAccount,
       password: password,
       cashChangeAmount: cashChangeAmount,
+      acceptedDocuments: acceptedDocuments,
       currentCurrencyCode: currentCurrencyCode,
       idempotencyKey: idempotencyKey,
     );
@@ -80,7 +82,8 @@ class CheckoutService implements CheckoutServiceInterface {
       String? paymentNote,
       bool? isCheckCreateAccount,
       String? password,
-      String? idempotencyKey) async {
+      String? idempotencyKey,
+      {String? acceptedDocuments}) async {
     return await checkoutRepositoryInterface.offlinePaymentPlaceOrder(
         addressID,
         couponCode,
@@ -94,7 +97,8 @@ class CheckoutService implements CheckoutServiceInterface {
         paymentNote,
         isCheckCreateAccount,
         password,
-        idempotencyKey);
+        idempotencyKey,
+        acceptedDocuments: acceptedDocuments);
   }
 
   @override
@@ -106,7 +110,8 @@ class CheckoutService implements CheckoutServiceInterface {
       String? orderNote,
       bool? isCheckCreateAccount,
       String? password,
-      String? idempotencyKey) async {
+      String? idempotencyKey,
+      {String? acceptedDocuments}) async {
     return await checkoutRepositoryInterface.walletPaymentPlaceOrder(
         addressID,
         couponCode,
@@ -115,7 +120,8 @@ class CheckoutService implements CheckoutServiceInterface {
         orderNote,
         isCheckCreateAccount,
         password,
-        idempotencyKey);
+        idempotencyKey,
+        acceptedDocuments: acceptedDocuments);
   }
 
   @override

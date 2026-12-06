@@ -1,6 +1,6 @@
-abstract class OrderServiceInterface{
-
-  Future<dynamic> getOrderList(int offset, String status, {String? type});
+abstract class OrderServiceInterface {
+  Future<dynamic> getOrderList(int offset, String status,
+      {String? type, String? market});
 
   Future<dynamic> getTrackingInfo(String orderID);
 

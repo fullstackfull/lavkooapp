@@ -11,8 +11,16 @@ class OrderCountryName {
   static String? of(BuildContext context, OrderMarket? market) {
     final String? country = market?.countryToShow();
 
-    return country == null
-        ? null
-        : StorefrontChooserSheet.nameOf(context, country);
+    return country == null ? null : ofCode(context, country);
   }
+
+  /// The same name for a country the screen already holds the CODE of, which is what a history's market filter offers
+  /// (A2-08): its name in the language of the app, or the code itself when the app has no name for it.
+  ///
+  /// It is here rather than in the order feature on purpose. `existing_orders_not_gated_test` refuses any source under
+  /// `lib/features/order/` that names `Storefront` -- the guard that keeps a customer's own order history from ever
+  /// being held back by the selling gate -- and naming a country means asking the chooser. So the asking lives on this
+  /// side of that line, exactly as [of] already does for the order widget.
+  static String ofCode(BuildContext context, String country) =>
+      StorefrontChooserSheet.nameOf(context, country);
 }

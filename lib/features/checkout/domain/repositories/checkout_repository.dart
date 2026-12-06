@@ -27,6 +27,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     double? cashChangeAmount,
     String? currentCurrencyCode,
     String? idempotencyKey,
+    String? acceptedDocuments,
   }) async {
     try {
       // Build query parameters map
@@ -45,6 +46,12 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'bring_change_amount': cashChangeAmount,
         'current_currency_code': currentCurrencyCode,
       };
+
+      // The legal texts this checkout showed, so the server can record what the customer agreed to (GCC-11, J-15). Absent unless the
+      // customer accepted and the shop has such pages, so a request this app sends today is unchanged.
+      if (acceptedDocuments != null && acceptedDocuments.isNotEmpty) {
+        queryParams['accepted_documents'] = acceptedDocuments;
+      }
 
       // Nothing of this map is logged. It carries the guest-checkout password in the clear, and
       // debugPrint reaches logcat/oslog in a release build, where any process with log access can
@@ -95,7 +102,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       String? paymentNote,
       bool? isCheckCreateAccount,
       String? password,
-      String? idempotencyKey) async {
+      String? idempotencyKey,
+      {String? acceptedDocuments}) async {
     try {
       Map<String?, String> fields = {};
       Map<String?, String> info = {};
@@ -124,6 +132,9 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'is_check_create_account': isCheckAccount.toString(),
         'password': password ?? '',
       });
+      if (acceptedDocuments != null && acceptedDocuments.isNotEmpty) {
+        fields['accepted_documents'] = acceptedDocuments;
+      }
       Response response = await dioClient!.post(AppConstants.offlinePayment,
           data: fields, options: _attempt(idempotencyKey));
       return ApiResponseModel.withSuccess(response);
@@ -142,11 +153,12 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       String? orderNote,
       bool? isCheckCreateAccount,
       String? password,
-      String? idempotencyKey) async {
+      String? idempotencyKey,
+      {String? acceptedDocuments}) async {
     int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
     try {
       final response = await dioClient!.get(
-        '${AppConstants.walletPayment}?address_id=$addressID&coupon_code=$couponCode&coupon_discount=$couponDiscountAmount&billing_address_id=$billingAddressId&order_note=$orderNote&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}&is_guest=${Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn() ? 0 : 1}&is_check_create_account=$isCheckAccount&password=$password',
+        '${AppConstants.walletPayment}?address_id=$addressID&coupon_code=$couponCode&coupon_discount=$couponDiscountAmount&billing_address_id=$billingAddressId&order_note=$orderNote&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}&is_guest=${Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn() ? 0 : 1}&is_check_create_account=$isCheckAccount&password=$password${(acceptedDocuments == null || acceptedDocuments.isEmpty) ? '' : '&accepted_documents=${Uri.encodeQueryComponent(acceptedDocuments)}'}',
         options: _attempt(idempotencyKey),
       );
       return ApiResponseModel.withSuccess(response);
