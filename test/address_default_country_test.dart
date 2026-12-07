@@ -95,8 +95,7 @@ void main() {
     }
   });
 
-  test('the two rules the scan is built from read the line they are given',
-      () {
+  test('the two rules the scan is built from read the line they are given', () {
     const String restored = "  String zip = '', country = 'IN';";
 
     expect(isComment(restored), isFalse);
@@ -105,8 +104,8 @@ void main() {
             'to see it, or the scan over the feature is a loop that can never '
             'report anything');
 
-    expect(isComment("  // the template left country = 'IN' on this line"),
-        isTrue,
+    expect(
+        isComment("  // the template left country = 'IN' on this line"), isTrue,
         reason: 'a comment naming a code is not code naming one, and a scan '
             'that read comments would fail on its own explanation');
   });

@@ -739,7 +739,11 @@ jobs:
             # still decides, `diff` cannot pass anything (its exit status is discarded), and the `exit 1` does not depend on either.
             for file in $added; do
               echo "--- ${file}, as the formatter would write it:"
-              dart format --output=show "$file" > "${RUNNER_TEMP}/formatted.dart" 2>/dev/null || true
+              # `--output=show` writes its own "Formatted 1 file" summary to stdout as well, which would otherwise land in the file being
+              # compared and show up as a spurious added line at the end of every diff. Dropped by pattern rather than by a flag, because
+              # the flag that suppresses it has not always been there.
+              dart format --output=show "$file" 2>/dev/null \
+                | sed -E '/^(Formatted|Unchanged|Changed) /d' > "${RUNNER_TEMP}/formatted.dart" || true
               diff -u "$file" "${RUNNER_TEMP}/formatted.dart" || true
             done
             # shellcheck disable=SC2086
