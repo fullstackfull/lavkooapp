@@ -733,6 +733,15 @@ jobs:
           if [ -n "$added" ]; then
             echo "These files are unformatted and this change made them so:"
             for file in $added; do echo "  $file"; done
+            # The CHANGE the formatter would make, and not only the fact that it would make one. The work of this repository is done in
+            # containers that have no Dart toolchain, where "unformatted" on its own costs a round trip through this job to find out WHAT --
+            # and the answer is usually two re-wrapped lines. The gate itself is untouched: the `dart format --set-exit-if-changed` below
+            # still decides, `diff` cannot pass anything (its exit status is discarded), and the `exit 1` does not depend on either.
+            for file in $added; do
+              echo "--- ${file}, as the formatter would write it:"
+              dart format --output=show "$file" > "${RUNNER_TEMP}/formatted.dart" 2>/dev/null || true
+              diff -u "$file" "${RUNNER_TEMP}/formatted.dart" || true
+            done
             # shellcheck disable=SC2086
             dart format --output=none --set-exit-if-changed $added
             exit 1
