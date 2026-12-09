@@ -1,0 +1,71 @@
+{
+    "why": "Every file added by a branch still ahead of main, so \"no work is lost\" can be measured for the branches no pull request covered.",
+    "files_are": "path => the indices into \"branches\" of the branches that added it, comma-joined so one path is one line. Every one of them has to be in the working tree, and not empty.",
+    "removed_deliberately_are": "path => the commit that removed it and what that commit said. These stay absent; a re-introduction is a change to make deliberately.",
+    "measured": "2026-12-09 00:05 UTC",
+    "tree": "lavkooapp",
+    "measured_against": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8 (origin/main)",
+    "branches_ahead": 7,
+    "paths_added": 6,
+    "paths_added_and_absent_from_the_tree": [],
+    "branches": [
+        {
+            "branch": "origin/gcc/j-09-storefront-payment-methods",
+            "head": "0e4a3872fd81672b784618835595c46772ec6a9a",
+            "merge_base": "525da8ede32c04da0c78cc739d06468f6feb50bd",
+            "commits_ahead": 4,
+            "files_added": 1
+        },
+        {
+            "branch": "origin/gcc/j-14-address-default-country",
+            "head": "ced676332820251211308c8be7fe2415b81ee6c3",
+            "merge_base": "525da8ede32c04da0c78cc739d06468f6feb50bd",
+            "commits_ahead": 3,
+            "files_added": 1
+        },
+        {
+            "branch": "origin/gcc/r15-customer-template-country",
+            "head": "c779455b931cba76834895e1d92b75be9a2aa23c",
+            "merge_base": "92ebd6deede8326f1c1935dac2e79f7d2c5bb298",
+            "commits_ahead": 3,
+            "files_added": 1
+        },
+        {
+            "branch": "origin/gcc/r19-customer-scan-refuses",
+            "head": "a2e7e5bf6ce9d606a8b11c606f88ce65c9a69e1f",
+            "merge_base": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8",
+            "commits_ahead": 3,
+            "files_added": 4
+        },
+        {
+            "branch": "origin/gcc/r17-customer-v1-shapes",
+            "head": "bec46da1e7950d25192f948b15bf8b588de529d9",
+            "merge_base": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8",
+            "commits_ahead": 2,
+            "files_added": 0
+        },
+        {
+            "branch": "origin/claude/adoring-davinci-xtmecg",
+            "head": "306574614b66f9e09fed062b576098ed2f3c5b24",
+            "merge_base": "34594214fe56b15ac83e78d3524b4a792ae4497b",
+            "commits_ahead": 1,
+            "files_added": 0
+        },
+        {
+            "branch": "origin/claude/app-main-is-built",
+            "head": "8dbb56aa6b8ab476c2a3446e204899a84d9d2a28",
+            "merge_base": "0ef7f9c8cdea8953a59e753d91c51210fa592978",
+            "commits_ahead": 1,
+            "files_added": 0
+        }
+    ],
+    "files": {
+        ".github/scripts/leak-guard-selftest.php": "3",
+        "test/address_default_country_test.dart": "1,2",
+        "test/claude_md_points_to_the_charter_first_test.dart": "3",
+        "test/closed_pull_request_files.json": "3",
+        "test/no_work_of_a_closed_pull_request_has_left_the_tree_test.dart": "3",
+        "test/storefront_payment_methods_test.dart": "0"
+    },
+    "removed_deliberately": []
+}
