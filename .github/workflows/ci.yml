@@ -783,3 +783,14 @@ jobs:
       # so this adds no toolchain. It prints where it found something and which rule, never the text it matched.
       - name: Scan what this change adds
         run: php .github/scripts/leak-guard.php --base="${{ steps.range.outputs.base }}"
+
+      # A green scan only ever says THIS change added nothing. Whether the scanner would refuse anything was proved by hand, off this
+      # repository, which is not evidence a reader here can check -- and planting a secret-shaped string on the remote to get a red run
+      # would put it in the history for good. So the refusals are planted at run time, in throwaway repositories this step creates and
+      # deletes, and the real scanner is driven over them as a process. Twenty cases: thirteen that must be refused, including each of
+      # the six markets' mobile shapes and a secret added and taken out again inside one range, and seven shapes that must stay quiet.
+      # The script is byte-identical to the seller app's copy, as the scanner it drives is. It runs AFTER the scan above, so a real
+      # finding is reported first, and it needs no network and no secret.
+      - name: The scan refuses what it must, proved on throwaway repositories
+        if: always()
+        run: php .github/scripts/leak-guard-selftest.php
