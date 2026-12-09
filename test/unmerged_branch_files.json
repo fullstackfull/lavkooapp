@@ -2,11 +2,11 @@
     "why": "Every file added by a branch still ahead of main, so \"no work is lost\" can be measured for the branches no pull request covered.",
     "files_are": "path => the indices into \"branches\" of the branches that added it, comma-joined so one path is one line. Every one of them has to be in the working tree, and not empty.",
     "removed_deliberately_are": "path => the commit that removed it and what that commit said. These stay absent; a re-introduction is a change to make deliberately.",
-    "measured": "2026-12-09 00:05 UTC",
+    "measured": "2026-12-09 00:56 UTC",
     "tree": "lavkooapp",
     "measured_against": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8 (origin/main)",
     "branches_ahead": 7,
-    "paths_added": 6,
+    "paths_added": 8,
     "paths_added_and_absent_from_the_tree": [],
     "branches": [
         {
@@ -15,6 +15,13 @@
             "merge_base": "525da8ede32c04da0c78cc739d06468f6feb50bd",
             "commits_ahead": 4,
             "files_added": 1
+        },
+        {
+            "branch": "origin/gcc/r19-customer-scan-refuses",
+            "head": "dca4203afc28b234d30a0b88a092f9894772765f",
+            "merge_base": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8",
+            "commits_ahead": 4,
+            "files_added": 6
         },
         {
             "branch": "origin/gcc/j-14-address-default-country",
@@ -29,13 +36,6 @@
             "merge_base": "92ebd6deede8326f1c1935dac2e79f7d2c5bb298",
             "commits_ahead": 3,
             "files_added": 1
-        },
-        {
-            "branch": "origin/gcc/r19-customer-scan-refuses",
-            "head": "a2e7e5bf6ce9d606a8b11c606f88ce65c9a69e1f",
-            "merge_base": "aa2cbc872a033664b7ba445cbe4127f8f9dbdcc8",
-            "commits_ahead": 3,
-            "files_added": 4
         },
         {
             "branch": "origin/gcc/r17-customer-v1-shapes",
@@ -60,12 +60,14 @@
         }
     ],
     "files": {
-        ".github/scripts/leak-guard-selftest.php": "3",
-        "test/address_default_country_test.dart": "1,2",
-        "test/claude_md_points_to_the_charter_first_test.dart": "3",
-        "test/closed_pull_request_files.json": "3",
-        "test/no_work_of_a_closed_pull_request_has_left_the_tree_test.dart": "3",
-        "test/storefront_payment_methods_test.dart": "0"
+        ".github/scripts/leak-guard-selftest.php": "1",
+        "test/address_default_country_test.dart": "2,3",
+        "test/claude_md_points_to_the_charter_first_test.dart": "1",
+        "test/closed_pull_request_files.json": "1",
+        "test/no_work_of_a_closed_pull_request_has_left_the_tree_test.dart": "1",
+        "test/no_work_of_an_unmerged_branch_has_left_the_tree_test.dart": "1",
+        "test/storefront_payment_methods_test.dart": "0",
+        "test/unmerged_branch_files.json": "1"
     },
-    "removed_deliberately": []
+    "removed_deliberately": {}
 }

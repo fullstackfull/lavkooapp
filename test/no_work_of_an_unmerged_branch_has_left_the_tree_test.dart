@@ -47,6 +47,9 @@ void main() {
       'a path recorded as deliberately removed is back in the tree';
   const String removedWithoutACommit =
       'a path is absent and the record names no commit that removed it';
+  const String removalsAreMalformed =
+      'the recorded removals are neither a set of them nor an empty one, so '
+      'this guard cannot read them: re-collect the record';
 
   Map<String, dynamic> read() {
     final File file = File(record);
@@ -110,8 +113,13 @@ void main() {
 
   test('a path removed deliberately stays removed and says by what', () {
     final dynamic section = read()['removed_deliberately'];
+    final bool noneWereRemoved = section is List<dynamic> && section.isEmpty;
+
+    expect(noneWereRemoved || section is Map<String, dynamic>, isTrue,
+        reason: removalsAreMalformed);
+
     final Map<String, dynamic> removed =
-        (section as Map<String, dynamic>?) ?? <String, dynamic>{};
+        section is Map<String, dynamic> ? section : <String, dynamic>{};
 
     removed.forEach((String path, dynamic removal) {
       final Map<String, dynamic> by = removal as Map<String, dynamic>;

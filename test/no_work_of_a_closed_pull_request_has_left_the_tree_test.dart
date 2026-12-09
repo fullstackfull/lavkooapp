@@ -93,9 +93,11 @@ void main() {
           reason: '$path is recorded without the pull request that added it');
 
       for (final dynamic number in added) {
-        expect(number as int, greaterThan(0),
+        final int pull = number as int;
+
+        expect(pull, greaterThan(0),
             reason: '$path names $number as a pull request');
-        pulls.add(number as int);
+        pulls.add(pull);
       }
     });
 
