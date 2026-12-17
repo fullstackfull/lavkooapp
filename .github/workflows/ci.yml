@@ -9,7 +9,11 @@ on:
   # be merged, so the base filter is gone.
   pull_request:
   push:
-    branches: ['gcc/**']
+    # `main` is here because it was NOT, and that is how a red gate on `main` stayed invisible: every job of this
+    # workflow ran on `gcc/**` pushes and on pull requests, so the branch the apps are released from was the one
+    # branch nobody measured -- the format gate was red on it for six files and no run said so. `claude/**` is the
+    # branch an agent develops on, verified like any other. The seller app's workflow already names all three.
+    branches: [main, 'claude/**', 'gcc/**']
   # So a run can be asked for on a branch without pushing an empty commit to get
   # one.
   workflow_dispatch:
@@ -321,6 +325,12 @@ jobs:
         run: |
           flutter test test/address_catalog_test.dart
           flutter test --dart-define=GCC_UNIFIED_ADDRESS=true test/address_catalog_test.dart
+
+      # J-14: no country code is written into the address feature. The template this application was built from left `country = 'IN'` in the
+      # address form, dead but present, and the allowed set is read from StorefrontCountry rather than typed here, so a market added there is
+      # allowed the same day. It is a source scan and does not depend on the build flag, so it runs once.
+      - name: J-14 no country is written into the address feature, and the markets it allows are the application's own
+        run: flutter test test/address_default_country_test.dart
 
       # J-05 criterion 3: the cart, the checkout, the wallet and the coupon surfaces are BUILT and the exact words they write are read off
       # them — the currency mark, the number and the decimals of the currency. The inventory of every use of toStringAsFixed, and of every
@@ -723,6 +733,19 @@ jobs:
           if [ -n "$added" ]; then
             echo "These files are unformatted and this change made them so:"
             for file in $added; do echo "  $file"; done
+            # The CHANGE the formatter would make, and not only the fact that it would make one. The work of this repository is done in
+            # containers that have no Dart toolchain, where "unformatted" on its own costs a round trip through this job to find out WHAT --
+            # and the answer is usually two re-wrapped lines. The gate itself is untouched: the `dart format --set-exit-if-changed` below
+            # still decides, `diff` cannot pass anything (its exit status is discarded), and the `exit 1` does not depend on either.
+            for file in $added; do
+              echo "--- ${file}, as the formatter would write it:"
+              # `--output=show` writes its own "Formatted 1 file" summary to stdout as well, which would otherwise land in the file being
+              # compared and show up as a spurious added line at the end of every diff. Dropped by pattern rather than by a flag, because
+              # the flag that suppresses it has not always been there.
+              dart format --output=show "$file" 2>/dev/null \
+                | sed -E '/^(Formatted|Unchanged|Changed) /d' > "${RUNNER_TEMP}/formatted.dart" || true
+              diff -u "$file" "${RUNNER_TEMP}/formatted.dart" || true
+            done
             # shellcheck disable=SC2086
             dart format --output=none --set-exit-if-changed $added
             exit 1
@@ -760,3 +783,14 @@ jobs:
       # so this adds no toolchain. It prints where it found something and which rule, never the text it matched.
       - name: Scan what this change adds
         run: php .github/scripts/leak-guard.php --base="${{ steps.range.outputs.base }}"
+
+      # A green scan only ever says THIS change added nothing. Whether the scanner would refuse anything was proved by hand, off this
+      # repository, which is not evidence a reader here can check -- and planting a secret-shaped string on the remote to get a red run
+      # would put it in the history for good. So the refusals are planted at run time, in throwaway repositories this step creates and
+      # deletes, and the real scanner is driven over them as a process. Twenty cases: thirteen that must be refused, including each of
+      # the six markets' mobile shapes and a secret added and taken out again inside one range, and seven shapes that must stay quiet.
+      # The script is byte-identical to the seller app's copy, as the scanner it drives is. It runs AFTER the scan above, so a real
+      # finding is reported first, and it needs no network and no secret.
+      - name: The scan refuses what it must, proved on throwaway repositories
+        if: always()
+        run: php .github/scripts/leak-guard-selftest.php
