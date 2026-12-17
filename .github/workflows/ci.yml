@@ -471,6 +471,15 @@ jobs:
       - name: M-1388 CLAUDE.md names the charter before the instruction it supersedes
         run: flutter test test/claude_md_points_to_the_charter_first_test.dart
 
+      # SEC-E16-01, the highest-rated item of the Discovery-02 security register: `lib/main.dart` installed an `HttpOverrides` whose
+      # `badCertificateCallback` returned true for every host, so the app accepted any certificate anyone cared to make and every session,
+      # token, address and payment conversation travelled through whoever was in the middle. The override is gone and this scan reads all of
+      # `lib` and refuses it coming back. The P0 closure map records the id as FIXED-TEST-NOT-YET-RUN for one reason only: the file runs
+      # inside the whole suite, which reports with `--reporter failures-only`, so a passing case is never named and no run could be cited.
+      # This step is what lets a green run say the guard executed. It reads the tree and not the build, so it runs once.
+      - name: SEC-E16-01 nothing in lib accepts a certificate that failed verification
+        run: flutter test test/https_certificates_are_verified_test.dart
+
       # J-V1 criterion 2: the app sends a signed preview token, renders the draft the server
       # answers, and never keeps one. Nothing here reads the storefronts flag; what IS a
       # compile-time constant is whether the build accepts a preview token at all, so the file is
