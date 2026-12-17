@@ -463,6 +463,14 @@ jobs:
       - name: J-17.4 the update screen offers a store page when the shop configures no link
         run: flutter test test/update_target_test.dart
 
+      # M-1388: all three CLAUDE.md files name the standing delegation and the charter before the DISCOVERY-ONLY paragraph each still
+      # carries further down as preserved history, so a session that read the superseded paragraph first would do no work at all. The file
+      # already runs inside the whole suite, but that job reports with `--reporter failures-only`, so a passing case is never named and the
+      # criterion had no readable evidence from this repository. The seller app names its two cases in `analyze-and-test`; this step is the
+      # customer app's equivalent. It reads a document and not the build, so it runs once.
+      - name: M-1388 CLAUDE.md names the charter before the instruction it supersedes
+        run: flutter test test/claude_md_points_to_the_charter_first_test.dart
+
       # J-V1 criterion 2: the app sends a signed preview token, renders the draft the server
       # answers, and never keeps one. Nothing here reads the storefronts flag; what IS a
       # compile-time constant is whether the build accepts a preview token at all, so the file is
