@@ -6,26 +6,30 @@ import 'package:syriapharmacy/utill/images.dart';
 class AppConstants {
   static const String appName = 'LAVKOO';
   static const String slogan = 'Pharmacy Marketplace';
-  /// What the app reports as its version — and, deliberately, NOT the version in pubspec.yaml.
+  /// What the app reports as its version, and it is the version in pubspec.yaml.
   ///
-  /// pubspec says `3.0.6+48`. This says `16.2.1`, which is the marketplace template's own numbering
-  /// and a version no build of this app has ever had. That is wrong in three places at once: the
-  /// shop's Monitoring groups crashes and traffic by it, `X-App-Version` carries it on every
-  /// request, and the "Version" line in More shows it to the customer.
+  /// This is read in four places: the splash force-update gate (`UpdateGate.isRequired`, in
+  /// lib/utill/update_gate.dart, which compares it against the minimum the shop publishes),
+  /// `X-App-Version` on every request, the shop's Monitoring, which groups crashes and traffic
+  /// by it, and the "Version" line in More.
   ///
-  /// It cannot simply be corrected, and the reason is worth reading before touching it. The live
-  /// shop publishes `user_app_version_control` = **14.1 with status 1** for both platforms (read
-  /// from /api/v1/config on 2026-11-11), and `UpdateGate.isRequired` (lib/utill/update_gate.dart,
-  /// which the splash screen calls) demands an update whenever that floor is higher than this
-  /// constant. Set this to the true `3.0.6` and 14.1 > 3.0.6, so EVERY build is held at the update
-  /// screen — and the config ships `link: ""`, so there is nowhere for the customer to go. The
-  /// wrong number is what currently keeps the app past its own update gate.
+  /// **It said `16.2.1` while pubspec said `3.0.6+48`, and until 2026-12-17 that gap was on
+  /// purpose.** The shop publishes `user_app_version_control` = 14.1 with the switch on for both
+  /// platforms — seeded by `fullstackfull/lavkoo` `app/Traits/UpdateClass.php:292`, and read from
+  /// /api/v1/config on 2026-11-11 — and the gate demands an update whenever that floor is higher
+  /// than this constant. 14.1 is higher than 3.0.6, and the config ships `link: ""`, so a build
+  /// reporting its real version was held at the update screen with nowhere to go. Reporting the
+  /// template's `16.2.1` was what kept the app past its own gate: a number no build had ever had.
   ///
-  /// So the two must move together, and which way is the owner's call:
-  ///   * lower the shop's floor to at most the app's real version, then set this to `3.0.6`; or
-  ///   * renumber the app at or above 14.1 in pubspec.yaml and set this to match.
-  /// Either closes it. Changing this line alone bricks every build, which is why
-  /// test/release_version_test.dart refuses a value below the live floor.
+  /// The two ways out were to lower the shop's floor to the app's real version, or to renumber the
+  /// app at or above 14.1 and report that. The owner settled it on 2026-11-23, recorded in
+  /// `fullstackfull/lavkoo` `docs/gcc/DECISIONS.md`: the shipped version is raised to meet the
+  /// published minimum, and the minimum is never lowered to clear the lock. So pubspec now declares
+  /// `16.2.1+49` and this constant is the truth rather than a way round the gate.
+  ///
+  /// Keep them equal. `test/release_version_test.dart` fails the build if this drops below the
+  /// floor the shop publishes OR stops matching pubspec, which is the drift that hid the lock-out
+  /// for as long as it did. Raise both together, in pubspec.yaml and here.
   static const String appVersion = '16.2.1';
 
   ///Flutter SDK 3.41.9
