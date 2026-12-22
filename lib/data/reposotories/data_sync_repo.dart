@@ -43,6 +43,11 @@ class DataSyncRepo implements DataSyncRepoInterface {
     }
   }
 
+  /// The headers a row says it was asked for with. What proves a guest is not among them: a row outlives the guest.
+  Map<String, dynamic> _headersToFile() => <String, dynamic>{
+        ...?dioClient.dio?.options.headers,
+      }..remove(AppConstants.guestSecretHeader);
+
   String _getLangAwareUri(String uri) {
     final lang = sharedPreferences?.getString(AppConstants.languageCode) ?? 'en';
     return '$uri#$lang';
@@ -61,7 +66,7 @@ class DataSyncRepo implements DataSyncRepoInterface {
     // Prepare the cache data
     final cacheData = CacheResponseCompanion(
       endPoint: Value(cacheKey),
-      header: Value(jsonEncode(dioClient.dio?.options.headers)),
+      header: Value(jsonEncode(_headersToFile())),
       response: Value(jsonEncode(response.data)),
       isSuccess: Value(response.statusCode == 200),
     );

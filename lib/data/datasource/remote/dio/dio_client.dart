@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/api_cache_key.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/own_guest_interceptor.dart';
 import 'package:syriapharmacy/features/storefront/storefront_cache_key.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
@@ -18,6 +19,9 @@ class DioClient {
   final LoggingInterceptor loggingInterceptor;
   final SharedPreferences sharedPreferences;
 
+  /// Has the shop make a guest of this installation. It is handed in, for the sign-in code keeps the answer and is built on this client.
+  final Future<dynamic> Function()? becomeAGuest;
+
   Dio? dio;
   String? token;
   String? countryCode;
@@ -27,6 +31,7 @@ class DioClient {
     Dio? dioC, {
     required this.loggingInterceptor,
     required this.sharedPreferences,
+    this.becomeAGuest,
   }) {
     token = sharedPreferences.getString(AppConstants.userLoginToken);
     countryCode = sharedPreferences.getString(AppConstants.countryCode) ??
@@ -47,7 +52,8 @@ class DioClient {
       ..options.receiveTimeout = const Duration(seconds: 60)
       ..httpClientAdapter
       ..options.headers = _headers();
-    dio!.interceptors.add(loggingInterceptor);
+    dio!.interceptors.addAll(
+        <Interceptor>[OwnGuestInterceptor(client: this), loggingInterceptor]);
     StorefrontScope.publish(_cacheStorefront);
   }
 
@@ -76,18 +82,38 @@ class DioClient {
         'X-App-Version': AppConstants.appVersion,
         'X-Client-Id': _clientId,
         AppConstants.langKey: _language,
-        if (StorefrontConfig.enabled)
-          AppConstants.storefrontHeader:
-              StorefrontConfig.resolve(sharedPreferences).code,
+        ...uploadHeaders,
       };
 
   /// What a request that does not go through Dio (a multipart upload of a photo, a review, a refund, a ticket or a chat message) has to
-  /// carry for the storefront the customer is on: `X-Storefront`, and only while storefronts are on. The rest of the headers are the upload's own.
-  Map<String, String> get storefrontHeaders => <String, String>{
+  /// carry as well: `X-Storefront` for the storefront the customer is on, and only while storefronts are on, and the secret of the guest
+  /// this installation is, and only while it holds one. The rest of the headers are the upload's own.
+  Map<String, String> get uploadHeaders => <String, String>{
         if (StorefrontConfig.enabled)
           AppConstants.storefrontHeader:
               StorefrontConfig.resolve(sharedPreferences).code,
+        ...guestHeaders,
       };
+
+  /// What proves that this installation is the guest it names. Nothing, for one whose guest came from a server or in a release that knew no
+  /// secrets.
+  Map<String, String> get guestHeaders {
+    final String? secret =
+        sharedPreferences.getString(AppConstants.guestSecret);
+
+    return <String, String>{
+      if (secret != null) AppConstants.guestSecretHeader: secret,
+    };
+  }
+
+  /// The guest this installation is, by the name its requests go under or, once the app has let go of that, by the cart it left behind: a
+  /// shopper whose sign-in still waits for a code has only the second.
+  String? get guestId =>
+      sharedPreferences.getString(AppConstants.guestId) ??
+      sharedPreferences.getString(AppConstants.guestCartId);
+
+  bool get isSignedIn =>
+      sharedPreferences.containsKey(AppConstants.userLoginToken);
 
   late final String _clientId;
 

@@ -93,11 +93,6 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  Future<void> saveGuestId(String id) {
-    return authRepoInterface.saveGuestId(id);
-  }
-
-  @override
   Future<void> saveUserEmailAndPassword(String userLogData) {
     return authRepoInterface.saveUserEmailAndPassword(userLogData);
   }
@@ -225,8 +220,8 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  Future<void> saveGuestCartId(String id) {
-    return authRepoInterface.saveGuestCartId(id);
+  Future<void> forgetGuestCart(String? joinedCartId) {
+    return authRepoInterface.forgetGuestCart(joinedCartId);
   }
 
   @override

@@ -39,8 +39,6 @@ abstract class AuthRepoInterface<T> implements RepositoryInterface {
 
   Future<ApiResponseModel> forgetPassword(String identity, String yout);
 
-  Future<void> saveGuestId(String id);
-
   Future<ApiResponseModel> sendOtpToEmail(String email, String token);
 
   Future<ApiResponseModel> resendEmailOtp(String email, String token);
@@ -94,7 +92,7 @@ abstract class AuthRepoInterface<T> implements RepositoryInterface {
 
   String getAppleLoginEmail();
 
-  Future<void> saveGuestCartId(String id);
+  Future<void> forgetGuestCart(String? joinedCartId);
 
   String? getGuestCartId();
 }

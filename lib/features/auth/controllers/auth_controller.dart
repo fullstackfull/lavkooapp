@@ -1239,13 +1239,7 @@ class AuthController with ChangeNotifier {
 
   Future<void> getGuestIdUrl() async {
     ApiResponseModel apiResponse = await authServiceInterface.getGuestId();
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      authServiceInterface
-          .saveGuestId(apiResponse.response!.data['guest_id'].toString());
-      authServiceInterface
-          .saveGuestCartId(apiResponse.response!.data['guest_id'].toString());
-    } else {
+    if (apiResponse.response?.statusCode != 200) {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
@@ -1297,6 +1291,10 @@ class AuthController with ChangeNotifier {
 
   String? getGuestCartId() {
     return authServiceInterface.getGuestCartId();
+  }
+
+  Future<void> forgetGuestCart(String? joinedCartId) {
+    return authServiceInterface.forgetGuestCart(joinedCartId);
   }
 
   void navigateToHome(String? fromPage, VoidCallback? onLoginSuccess) {

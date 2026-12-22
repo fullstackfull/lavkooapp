@@ -36,8 +36,6 @@ abstract class AuthServiceInterface{
 
   Future<dynamic> forgetPassword(String identity, String type);
 
-  Future<void> saveGuestId(String id);
-
   Future<dynamic> sendOtpToEmail(String email, String token);
 
   Future<dynamic> resendEmailOtp(String email, String token);
@@ -78,7 +76,7 @@ abstract class AuthServiceInterface{
 
   String getAppleLoginEmail();
 
-  Future<void> saveGuestCartId(String id);
+  Future<void> forgetGuestCart(String? joinedCartId);
 
   String? getGuestCartId();
 
