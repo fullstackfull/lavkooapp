@@ -21,8 +21,10 @@ class ProfileService implements ProfileServiceInterface {
 
   @override
   Future updateProfile(
-      ProfileModel userInfoModel, String pass, File? file, String token) async {
+      ProfileModel userInfoModel, String pass, File? file, String token,
+      {Map<String, String> marketingConsent = const <String, String>{}}) async {
     return await profileRepositoryInterface.updateProfile(
-        userInfoModel, pass, file, token);
+        userInfoModel, pass, file, token,
+        marketingConsent: marketingConsent);
   }
 }

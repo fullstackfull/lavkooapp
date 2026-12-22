@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/offline_payment/domain/models/offline_pay
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
@@ -199,13 +200,15 @@ class OrderPaymentMethodBottomSheetWidgetState
                                         changeAmountTextController),
 
                                 if ((configModel?.digitalPayment ?? false) &&
-                                    (configModel?.paymentMethods?.isNotEmpty ??
+                                    (configModel?.offeredPaymentMethods
+                                            ?.isNotEmpty ??
                                         false) &&
                                     !checkoutController.isCODChecked)
                                   SizedBox(height: Dimensions.paddingSizeSmall),
 
                                 if ((configModel?.digitalPayment ?? false) &&
-                                    (configModel?.paymentMethods?.isNotEmpty ??
+                                    (configModel?.offeredPaymentMethods
+                                            ?.isNotEmpty ??
                                         false))
                                   Container(
                                     padding: const EdgeInsets.all(
@@ -225,7 +228,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                                       children: [
                                         if ((configModel?.digitalPayment ??
                                                 false) &&
-                                            (configModel?.paymentMethods
+                                            (configModel?.offeredPaymentMethods
                                                     ?.isNotEmpty ??
                                                 false))
                                           Padding(
@@ -252,7 +255,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                                           ),
                                         if ((configModel?.digitalPayment ??
                                                 false) &&
-                                            (configModel?.paymentMethods
+                                            (configModel?.offeredPaymentMethods
                                                     ?.isNotEmpty ??
                                                 false))
                                           Consumer<SplashController>(builder:
@@ -261,7 +264,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                                               padding: EdgeInsets.zero,
                                               itemCount: configProvider
                                                       .configModel
-                                                      ?.paymentMethods
+                                                      ?.offeredPaymentMethods
                                                       ?.length ??
                                                   0,
                                               shrinkWrap: true,
@@ -273,14 +276,15 @@ class OrderPaymentMethodBottomSheetWidgetState
                                                   padding: 0,
                                                   icon:
                                                       '${configProvider.configModel?.paymentMethodImagePath}/'
-                                                      '${configProvider.configModel?.paymentMethods?[index].additionalDatas?.gatewayImage ?? ''}',
+                                                      '${configProvider.configModel?.offeredPaymentMethods?[index].additionalDatas?.gatewayImage ?? ''}',
                                                   name: configProvider
                                                       .configModel!
-                                                      .paymentMethods![index]
+                                                      .offeredPaymentMethods![
+                                                          index]
                                                       .keyName!,
                                                   title: configProvider
                                                           .configModel!
-                                                          .paymentMethods![
+                                                          .offeredPaymentMethods![
                                                               index]
                                                           .additionalDatas
                                                           ?.gatewayTitle ??
@@ -300,7 +304,8 @@ class OrderPaymentMethodBottomSheetWidgetState
                                   ),
 
                                 if ((configModel?.digitalPayment ?? false) &&
-                                    (configModel?.paymentMethods?.isNotEmpty ??
+                                    (configModel?.offeredPaymentMethods
+                                            ?.isNotEmpty ??
                                         false))
                                   SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -597,7 +602,7 @@ bool _isPaymentMethodsAvailable(
   bool isWalletOn = configModel?.walletStatus == 1 &&
       Provider.of<AuthController>(context, listen: false).isLoggedIn();
   bool isOnlinePaymentMethodsOn =
-      configModel?.paymentMethods?.isNotEmpty ?? false;
+      configModel?.offeredPaymentMethods?.isNotEmpty ?? false;
   bool isOfflinePaymentMethodsOn = offlineMethods?.isNotEmpty ?? false;
 
   return isCashOnDeliveryOn ||
@@ -746,7 +751,7 @@ class _ChangeAmountWidgetState extends State<ChangeAmountWidget>
                                           ?.color),
                                 ),
                                 Text(
-                                  ' (${splashController.myCurrency?.symbol ?? ''})',
+                                  ' (${PriceConverter.currencySymbolToShow(context) ?? ''})',
                                   style: titilliumSemiBold.copyWith(
                                       color: Theme.of(context)
                                           .textTheme

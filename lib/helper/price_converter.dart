@@ -1,8 +1,158 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/features/storefront/domain/models/order_market.dart';
+import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
+import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/storefront/storefront_money.dart';
 
 class PriceConverter {
+  /// The storefront the customer is on when it trades in its own currency (GCC-05, J-05); null while storefronts are off and on the default
+  /// storefront, which keep the platform's money (and the currency the customer chose in the settings).
+  static StorefrontCountry? _storefrontOfOwnCurrency(BuildContext context) {
+    if (!StorefrontConfig.enabled) {
+      return null;
+    }
+
+    final StorefrontCountry storefront =
+        Provider.of<StorefrontController>(context, listen: false).current;
+
+    return StorefrontMoney.writesPricesOf(storefront, enabled: true)
+        ? storefront
+        : null;
+  }
+
+  /// The mark of [currencyCode] in the server's currency list, or null when the server sent none.
+  static String? _symbolOf(ConfigModel? configModel, String currencyCode) {
+    for (final CurrencyList currency
+        in configModel?.currencyList ?? const <CurrencyList>[]) {
+      if (currency.code == currencyCode) {
+        return currency.symbol;
+      }
+    }
+
+    return null;
+  }
+
+  /// The money the server named for this request, when it is the money of [currencyCode] (GCC-05, B-03).
+  ///
+  /// The block names the currency of the REQUEST, and an amount is not always in it: the amounts of an order are written in the currency
+  /// the order was sold in (J-13.1), which is another market's money whenever the customer has moved since. So the currency is checked
+  /// before the block is used, or this market's decimals and mark would be put on another market's money.
+  ///
+  /// Null when the shop sent no block, which is every shop that has storefronts off and the default storefront of every shop: the mark of
+  /// the currency list, the global symbol position and this app's own decimals then stand, exactly as before.
+  static StorefrontMoneyBlock? _moneyNamedFor(
+      ConfigModel? configModel, String currencyCode) {
+    final StorefrontMoneyBlock? named = configModel?.storefrontMoney;
+
+    return named != null && named.isMoneyOf(currencyCode) ? named : null;
+  }
+
+  /// The currency code of the storefront the customer is on when that storefront trades in its own currency, else null: the code the
+  /// customer chose in the settings applies (`SplashController.myCurrency`), as it always has.
+  static String? ownCurrencyCode(BuildContext context) =>
+      _storefrontOfOwnCurrency(context)?.currency;
+
+  /// The mark of that currency: the one the server named for this market's money, else the symbol of the server's currency list, else the
+  /// currency code. Null when the customer is not on a storefront that trades in its own currency.
+  static String? ownCurrencySymbol(BuildContext context) {
+    final StorefrontCountry? storefront = _storefrontOfOwnCurrency(context);
+    if (storefront == null) {
+      return null;
+    }
+
+    final ConfigModel? configModel =
+        Provider.of<SplashController>(context, listen: false).configModel;
+    final String? symbol =
+        _moneyNamedFor(configModel, storefront.currency)?.symbol ??
+            _symbolOf(configModel, storefront.currency);
+
+    return symbol == null || symbol.trim().isEmpty
+        ? storefront.currency
+        : symbol;
+  }
+
+  /// The currency code to send with an order, a payment or an analytics event: the storefront's own currency when it has one, else the
+  /// currency the customer chose in the settings (which may be null before the config arrives).
+  static String? currencyCodeToSend(BuildContext context) =>
+      ownCurrencyCode(context) ??
+      Provider.of<SplashController>(context, listen: false).myCurrency?.code;
+
+  /// The mark to write beside an amount the customer types or reads outside the price helpers: the storefront's own, else the one of
+  /// the currency chosen in the settings (null before the config arrives).
+  static String? currencySymbolToShow(BuildContext context) =>
+      ownCurrencySymbol(context) ??
+      Provider.of<SplashController>(context, listen: false).myCurrency?.symbol;
+
+  /// The currency code an analytics event is attributed in (J-05, GCC-05).
+  ///
+  /// An event names a currency beside a number, so the wrong code is not a cosmetic error: a basket of 12.500 dinars reported as 12.500
+  /// Syrian pounds is a different amount of money, and every conversion of every market was being counted in one currency none of them
+  /// trades in. So the code is the storefront's own when that storefront has one, the code the customer chose in the settings otherwise,
+  /// and the last resort below only when neither is known yet.
+  ///
+  /// The context is nullable because these calls are made from controllers that run after an await, where `Get.context` can be gone; a
+  /// missing context used to be a crash at the bang (`Get.context!`) in an analytics line, which is the least deserving place in the app
+  /// to lose a session over.
+  static String analyticsCurrencyCode(BuildContext? context) =>
+      (context == null ? null : currencyCodeToSend(context)) ??
+      _currencyBeforeAnythingIsKnown;
+
+  /// What an event is attributed in before the app knows anything at all -- no context, or the config has not arrived.
+  ///
+  /// While storefronts are on it is the default storefront's currency, which is the money of the market the app opens on. While they are
+  /// off it stays the code the app has always sent, so the default build reports exactly what it reports today; changing that code is a
+  /// finance decision and not this one's.
+  static String get _currencyBeforeAnythingIsKnown => StorefrontConfig.enabled
+      ? StorefrontCountry.defaultCountry.currency
+      : _platformCurrencyOfTheOriginalShop;
+
+  static const String _platformCurrencyOfTheOriginalShop = 'SYP';
+
+  /// The price written in the currency of the storefront the customer is on, when that storefront trades in its own currency
+  /// (GCC-05, J-05); null while storefronts are off and on the default storefront, which keep the platform's money below.
+  static String? _priceOfOwnCurrency(BuildContext context, double? price,
+      {bool withSymbol = true}) {
+    final StorefrontCountry? storefront = _storefrontOfOwnCurrency(context);
+    if (storefront == null) {
+      return null;
+    }
+
+    if (!withSymbol) {
+      final ConfigModel? configModel =
+          Provider.of<SplashController>(context, listen: false).configModel;
+
+      return StorefrontMoney.formatWithoutSymbol(price,
+          currencyCode: storefront.currency,
+          decimals:
+              _moneyNamedFor(configModel, storefront.currency)?.decimals);
+    }
+
+    return _priceIn(context, price, currencyCode: storefront.currency);
+  }
+
+  /// The price written in [currencyCode]: the decimals, the mark and the side the server named for this market's money, and, for each of the
+  /// three the server named none, the decimals of that currency, the mark of the server's currency list (the code when it sent none) and the
+  /// side the global config says — which is what every shop that sends no money block answers, so nothing moves for one that does not.
+  static String _priceIn(BuildContext context, double? price,
+      {required String currencyCode}) {
+    final ConfigModel? configModel =
+        Provider.of<SplashController>(context, listen: false).configModel;
+    final StorefrontMoneyBlock? named =
+        _moneyNamedFor(configModel, currencyCode);
+
+    return StorefrontMoney.format(price,
+        currencyCode: currencyCode,
+        symbol: named?.symbol ?? _symbolOf(configModel, currencyCode),
+        symbolOnRight: named?.symbolOnRight ??
+            configModel?.currencySymbolPosition == 'right',
+        decimals: named?.decimals);
+  }
+
   // static String convertPrice(BuildContext context, double? price,
   //     {double? discount, String? discountType}) {
   //   if (discount != null && discountType != null) {
@@ -47,6 +197,15 @@ class PriceConverter {
         price = price! - ((discount / 100) * price);
       }
     }
+
+    return _priceOfOwnCurrency(context, price) ??
+        _priceOfThePlatform(context, price);
+  }
+
+  /// The price written the way the platform has always written one: the currency the customer chose in the settings, at the rate of the
+  /// server's currency list, with its mark on the side the config says. The money of the default storefront, and of every storefront while
+  /// storefronts are off.
+  static String _priceOfThePlatform(BuildContext context, double? price) {
     final splashController =
     Provider.of<SplashController>(context, listen: false);
     final isNewMode = false; // splashController.isNewPricingMode; (Temporarily disabled)
@@ -84,6 +243,51 @@ class PriceConverter {
       return price.toString();
     }
   }
+
+  /// An amount of an order, written in the currency the order was sold in when the order says it was sold on a storefront with its own currency
+  /// (GCC-05, J-13.1): the amount as it is stored, with the decimals of that currency, whatever storefront the customer is on now and whatever
+  /// currency they chose in the settings.
+  ///
+  /// An order of the default storefront keeps the platform's money, as every price of that storefront does, for a customer who is on it. For a
+  /// customer who is on a storefront with its own currency the money of that storefront is not the order's, so the amounts are written in the
+  /// currency the order records for them, and, when it records none the app can read, the way the platform writes an amount — which converts at
+  /// the rate of the currency the customer chose, as it always has, rather than putting a number beside a currency it is not in.
+  ///
+  /// An order that names no storefront at all, and every build with storefronts off, is written by [convertPrice] exactly as it always was.
+  static String convertOrderPrice(BuildContext context, double? price,
+      {required OrderMarket? market}) {
+    final String? currencyCode = market?.currencyToWrite();
+    if (currencyCode != null) {
+      return _priceIn(context, price, currencyCode: currencyCode);
+    }
+
+    if (!_notTheMoneyOfTheStorefront(context, market: market)) {
+      return convertPrice(context, price);
+    }
+
+    final String? recorded = market?.currencyOfItsAmounts();
+
+    return recorded != null
+        ? _priceIn(context, price, currencyCode: recorded)
+        : _priceOfThePlatform(context, price);
+  }
+
+  /// Whether the money of the storefront the customer is on is not the money the amounts of the order are in, while that storefront trades in
+  /// its own currency: the order says it was sold on another storefront, or it records a rate that is not the one its amounts are stored at, so
+  /// the app cannot read them as that storefront's money. Writing them in it would put a number beside a currency it is not in.
+  static bool _notTheMoneyOfTheStorefront(BuildContext context,
+      {required OrderMarket? market}) {
+    final StorefrontCountry? storefront = _storefrontOfOwnCurrency(context);
+    if (market == null || storefront == null) {
+      return false;
+    }
+
+    final String? country = market.country;
+
+    return (country != null && country != storefront.code) ||
+        market.recordsAnotherRate();
+  }
+
   static double? convertWithDiscount(BuildContext context, double? price,
       double? discount, String? discountType) {
     if (discountType == 'amount' || discountType == 'flat') {
@@ -116,6 +320,11 @@ class PriceConverter {
   }
 
   static String getUnitCurrency(BuildContext context, double? price) {
+    final String? ownCurrencyPrice = _priceOfOwnCurrency(context, price);
+    if (ownCurrencyPrice != null) {
+      return ownCurrencyPrice;
+    }
+
     final splashController =
         Provider.of<SplashController>(context, listen: false);
     final isNewMode = false; // splashController.isNewPricingMode; (Temporarily disabled)
@@ -146,6 +355,12 @@ class PriceConverter {
         price = price! - ((discount / 100) * price);
       }
     }
+    final String? ownCurrencyPrice =
+        _priceOfOwnCurrency(context, price, withSymbol: false);
+    if (ownCurrencyPrice != null) {
+      return ownCurrencyPrice;
+    }
+
     final splashProvider =
         Provider.of<SplashController>(context, listen: false);
     final isNewMode = false; // splashProvider.isNewPricingMode; (Temporarily disabled)

@@ -6,26 +6,30 @@ import 'package:syriapharmacy/utill/images.dart';
 class AppConstants {
   static const String appName = 'LAVKOO';
   static const String slogan = 'Pharmacy Marketplace';
-  /// What the app reports as its version — and, deliberately, NOT the version in pubspec.yaml.
+  /// What the app reports as its version, and it is the version in pubspec.yaml.
   ///
-  /// pubspec says `3.0.6+48`. This says `16.2.1`, which is the marketplace template's own numbering
-  /// and a version no build of this app has ever had. That is wrong in three places at once: the
-  /// shop's Monitoring groups crashes and traffic by it, `X-App-Version` carries it on every
-  /// request, and the "Version" line in More shows it to the customer.
+  /// This is read in four places: the splash force-update gate (`UpdateGate.isRequired`, in
+  /// lib/utill/update_gate.dart, which compares it against the minimum the shop publishes),
+  /// `X-App-Version` on every request, the shop's Monitoring, which groups crashes and traffic
+  /// by it, and the "Version" line in More.
   ///
-  /// It cannot simply be corrected, and the reason is worth reading before touching it. The live
-  /// shop publishes `user_app_version_control` = **14.1 with status 1** for both platforms (read
-  /// from /api/v1/config on 2026-11-11), and `_updateIsRequired` in splash_screen.dart demands an
-  /// update whenever that floor is higher than this constant. Set this to the true `3.0.6` and
-  /// 14.1 > 3.0.6, so EVERY build is held at the update screen — and the config ships `link: ""`,
-  /// so there is nowhere for the customer to go. The wrong number is what currently keeps the app
-  /// past its own update gate.
+  /// **It said `16.2.1` while pubspec said `3.0.6+48`, and until 2026-12-17 that gap was on
+  /// purpose.** The shop publishes `user_app_version_control` = 14.1 with the switch on for both
+  /// platforms — seeded by `fullstackfull/lavkoo` `app/Traits/UpdateClass.php:292`, and read from
+  /// /api/v1/config on 2026-11-11 — and the gate demands an update whenever that floor is higher
+  /// than this constant. 14.1 is higher than 3.0.6, and the config ships `link: ""`, so a build
+  /// reporting its real version was held at the update screen with nowhere to go. Reporting the
+  /// template's `16.2.1` was what kept the app past its own gate: a number no build had ever had.
   ///
-  /// So the two must move together, and which way is the owner's call:
-  ///   * lower the shop's floor to at most the app's real version, then set this to `3.0.6`; or
-  ///   * renumber the app at or above 14.1 in pubspec.yaml and set this to match.
-  /// Either closes it. Changing this line alone bricks every build, which is why
-  /// test/release_version_test.dart refuses a value below the live floor.
+  /// The two ways out were to lower the shop's floor to the app's real version, or to renumber the
+  /// app at or above 14.1 and report that. The owner settled it on 2026-11-23, recorded in
+  /// `fullstackfull/lavkoo` `docs/gcc/DECISIONS.md`: the shipped version is raised to meet the
+  /// published minimum, and the minimum is never lowered to clear the lock. So pubspec now declares
+  /// `16.2.1+49` and this constant is the truth rather than a way round the gate.
+  ///
+  /// Keep them equal. `test/release_version_test.dart` fails the build if this drops below the
+  /// floor the shop publishes OR stops matching pubspec, which is the drift that hid the lock-out
+  /// for as long as it did. Raise both together, in pubspec.yaml and here.
   static const String appVersion = '16.2.1';
 
   ///Flutter SDK 3.41.9
@@ -37,6 +41,12 @@ class AppConstants {
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
 
   static const String baseUrl = 'https://lavkoo.com';
+
+  /// The id the Android build ships under, recorded here because nothing in the Dart sources can read it from the build itself: it is
+  /// `applicationId` in android/app/build.gradle.kts and `package` in android/app/src/main/AndroidManifest.xml, and the same string is
+  /// `BUNDLE_ID` in ios/Runner/GoogleService-Info.plist. Google Play addresses an app by it, so it is how the app names its own page on the
+  /// store. Changing this line renames nothing — it only stops matching the build, which test/update_target_test.dart refuses.
+  static const String androidApplicationId = 'com.lavkoo.app';
 
   static const String googleServerClientId =
       '225848042220-6bpr48i5cvs6sbtff1dunn3s3v07odl3.apps.googleusercontent.com';
@@ -71,6 +81,10 @@ class AppConstants {
   /// What only the app can see. The web reports the same events from its own beacon; in the app a
   /// banner tap is not a navigation the server could ever observe.
   static const String analyticsEventsUri = '/api/v1/analytics/events';
+
+  /// The storefronts the shop serves, each with the currency it sells in and whether it may sell yet. Public, and asked only while GCC
+  /// storefronts are on in this build.
+  static const String storefrontsUri = '/api/v1/storefronts';
 
   static const String pendingCrashCount = 'pending_crash_count';
 
@@ -219,6 +233,14 @@ class AppConstants {
   static const String submitDeliveryManReview =
       '/api/v1/customer/order/deliveryman-review/update?order_id=';
   static const String mergeGuestCart = '/api/v1/cart/get-merge-guest-cart';
+
+  /// What the customer is told about customs duty before they pay (H1-09). Answers null for a basket that crosses no border, which is
+  /// every basket a one-country shop takes, so a shop that has not opened a second market shows no line.
+  static const String customsDutyUri = '/api/v1/cart/customs-duty';
+
+  /// The central address catalogue (J-14): the regions and the cities an address is built from, by their ids.
+  static const String addressRegionsUri = '/api/v1/address/regions';
+  static const String addressCitiesUri = '/api/v1/address/cities';
   static const String orderDetailsTrack =
       '/api/v1/order/track-order-details?order_id=';
 
@@ -302,6 +324,14 @@ class AppConstants {
   static const String guestMode = 'guest_mode';
   static const String currency = 'currency';
   static const String langKey = 'lang';
+  static const String storefrontCountry = 'gcc_storefront_country';
+
+  /// Every marketing consent decision this device has recorded, as a JSON list in the shape the backend's
+  /// `customer_marketing_consents` row holds, and how many of them a server has been told about.
+  static const String marketingConsents = 'gcc_marketing_consents';
+  static const String marketingConsentsSent = 'gcc_marketing_consents_sent';
+  static const String storefrontHeader = 'X-Storefront';
+  static const String storefrontList = 'gcc_storefront_list';
   static const String intro = 'intro';
   static const String userLogData = 'user_log_data';
   static const pi = 3.14;

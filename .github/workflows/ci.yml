@@ -1,0 +1,813 @@
+name: CI
+
+on:
+  # EVERY pull request, whatever branch it is based on. This used to read
+  # `branches: [main]`, and the work of this repository is stacked -- a pull
+  # request based on another pull request's branch matched nothing, so it got a
+  # run only if its head happened to be pushed to a gcc/** branch, and #4 got no
+  # run at all. The run that says something is the one on the change as it will
+  # be merged, so the base filter is gone.
+  pull_request:
+  push:
+    # `main` is here because it was NOT, and that is how a red gate on `main` stayed invisible: every job of this
+    # workflow ran on `gcc/**` pushes and on pull requests, so the branch the apps are released from was the one
+    # branch nobody measured -- the format gate was red on it for six files and no run said so. `claude/**` is the
+    # branch an agent develops on, verified like any other. The seller app's workflow already names all three.
+    branches: [main, 'claude/**', 'gcc/**']
+  # So a run can be asked for on a branch without pushing an empty commit to get
+  # one.
+  workflow_dispatch:
+
+jobs:
+  storefront-header:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Same pinned toolchain as the seller app. Bump both together.
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Scoped to the files this branch adds or changes. The rest of the app is
+      # not yet analyzed in CI, so pre-existing findings elsewhere do not fail
+      # this job. `flutter analyze` treats warnings as fatal; infos are opted out.
+      - name: Analyze changed files
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/features/storefront
+          lib/data/datasource/remote/dio/dio_client.dart
+          lib/utill/app_constants.dart
+          test/storefront_config_test.dart
+          test/dio_storefront_header_test.dart
+          test/storefront_choice_test.dart
+          lib/data/datasource/remote/exception/api_error_handler.dart
+          lib/di_container.dart
+          lib/features/checkout/controllers/checkout_controller.dart
+          lib/features/checkout/screens/checkout_screen.dart
+          lib/features/splash/screens/splash_screen.dart
+          lib/utill/update_gate.dart
+          test/release_version_test.dart
+          test/update_gate_test.dart
+          lib/utill/update_target.dart
+          lib/features/update/screen/update_screen.dart
+          test/update_target_test.dart
+          lib/features/wallet/controllers/wallet_controller.dart
+          lib/features/loyaltyPoint/controllers/loyalty_point_controller.dart
+          lib/main.dart
+          lib/data/datasource/remote/dio/api_cache_key.dart
+          test/api_cache_key_test.dart
+          test/api_error_handler_storefront_test.dart
+          test/shipping_refusal_test.dart
+          test/customs_duty_test.dart
+          lib/features/shipping/shipping_refusal.dart
+          lib/features/shipping/customs_duty.dart
+          lib/features/checkout/widgets/customs_duty_amount_widget.dart
+          test/checkout_sale_gate_test.dart
+          test/dio_cache_storefront_test.dart
+          test/price_converter_storefront_test.dart
+          test/storefront_money_test.dart
+          test/storefront_currency_sites_test.dart
+          lib/features/order_details/controllers/order_details_controller.dart
+          lib/features/wallet/widgets/add_fund_dialogue_widget.dart
+          test/storefront_browse_only_notice_test.dart
+          test/storefront_can_sell_test.dart
+          test/storefront_controller_test.dart
+          test/storefront_list_parsing_test.dart
+          test/storefront_repository_test.dart
+          test/storefront_service_test.dart
+          test/stored_storefronts_test.dart
+          lib/data/local/cache_response.dart
+          lib/data/reposotories/data_sync_repo.dart
+          lib/features/banner/controllers/banner_controller.dart
+          lib/features/brand/controllers/brand_controller.dart
+          lib/features/cart/controllers/cart_controller.dart
+          lib/features/category/controllers/category_controller.dart
+          lib/features/compare/controllers/compare_controller.dart
+          lib/features/coupon/controllers/coupon_controller.dart
+          lib/features/deal/controllers/featured_deal_controller.dart
+          lib/features/deal/controllers/flash_deal_controller.dart
+          lib/features/dynamic_theme/controllers/dynamic_theme_controller.dart
+          lib/features/dynamic_theme/domain/repositories/dynamic_theme_repository.dart
+          lib/features/order/controllers/order_controller.dart
+          lib/features/product/controllers/product_controller.dart
+          lib/features/product/controllers/seller_product_controller.dart
+          lib/features/product_details/controllers/product_details_controller.dart
+          lib/features/restock/controllers/restock_controller.dart
+          lib/features/search_product/controllers/search_product_controller.dart
+          lib/features/setting/screens/settings_screen.dart
+          lib/features/shipping/controllers/shipping_controller.dart
+          lib/features/shop/controllers/shop_controller.dart
+          lib/features/splash/controllers/splash_controller.dart
+          lib/features/wishlist/controllers/wishlist_controller.dart
+          lib/helper/data_sync_helper.dart
+          lib/helper/db_helper.dart
+          test/cache_response_storefront_test.dart
+          test/dio_cache_key_order_test.dart
+          test/dio_storefront_namespace_test.dart
+          test/storefront_availability_test.dart
+          test/storefront_cache_inventory_test.dart
+          test/storefront_cart_reload_test.dart
+          test/storefront_catalogue_reload_test.dart
+          test/storefront_change_notifier_test.dart
+          test/storefront_chooser_sheet_test.dart
+          test/storefront_maintenance_screen_test.dart
+          test/storefront_maintenance_dashboard_test.dart
+          test/storefront_controllers_registered_test.dart
+          test/storefront_local_caches_test.dart
+          test/storefront_scope_test.dart
+          test/storefront_switcher_test.dart
+          test/storefront_multipart_headers_test.dart
+          test/storefront_theme_reload_test.dart
+          test/storefront_wallet_reload_test.dart
+          test/storefront_legal_texts_reload_test.dart
+          test/app_screen_harness.dart
+          test/browse_only_screens_test.dart
+          test/screen_money_test.dart
+          test/coupon_dropped_on_storefront_change_test.dart
+          test/due_payment_and_reorder_measured_test.dart
+          lib/push_notification/storefront_topics.dart
+          lib/push_notification/storefront_topic_subscriber.dart
+          lib/push_notification/push_storefront_target.dart
+          lib/push_notification/notification_helper.dart
+          lib/push_notification/models/notification_body.dart
+          lib/features/marketing_consent
+          lib/features/auth/domain/repositories/auth_repository.dart
+          test/storefront_topics_test.dart
+          test/storefront_topic_subscriber_test.dart
+          test/push_storefront_target_test.dart
+          test/push_storefront_notification_test.dart
+          test/marketing_consent_store_test.dart
+          test/marketing_consent_sheet_test.dart
+          test/push_topic_inventory_test.dart
+          test/analytics_currency_test.dart
+          test/storefront_money_block_test.dart
+          lib/features/dynamic_theme/theme_preview.dart
+          lib/features/dynamic_theme/widgets/theme_draft_notice.dart
+          test/theme_draft_preview_test.dart
+          lib/data/services/deep_link_resolver.dart
+          test/deep_link_resolver_test.dart
+          test/ci_runs_on_every_pull_request_test.dart
+
+      # price_converter.dart carries findings of its own from before this work (a
+      # commented-out writer kept for reference, and two catch clauses that do not
+      # read their exception), so it cannot join the list above. It is analyzed for
+      # errors only, which is what a wrong name or argument in the accessors this
+      # branch added to it would be. The whole-project job analyzes it as well.
+      # config_model.dart is the shop's whole config answer and carries findings of
+      # its own from long before this work, so it cannot join the strict list either.
+      # theme_schema.dart and dynamic_home_view.dart carry findings of their own
+      # from before this work as well, so they are analyzed for errors only, which
+      # is what a wrong name or argument in the lines added to them would be.
+      - name: Analyze the price helper, the config model and the theme page for errors only
+        run: >
+          flutter analyze --no-fatal-warnings --no-fatal-infos
+          lib/helper/price_converter.dart
+          lib/features/splash/domain/models/config_model.dart
+          lib/features/dynamic_theme/domain/models/theme_schema.dart
+          lib/features/dynamic_theme/screens/dynamic_home_view.dart
+
+      # cart_screen.dart already carries two analyzer warnings of its own (two
+      # unused locals), so it cannot join the list above. It is analyzed for
+      # errors only, which is what a wrong name or argument in the lines this
+      # branch added to it would be. Remove this step once those warnings are
+      # fixed and add the file to the list above.
+      - name: Analyze the cart screen for errors only
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos lib/features/cart/screens/cart_screen.dart
+
+      # dashboard_screen.dart carries an analyzer warning of its own (an unused import), so it cannot join the list above either; it is analyzed for errors only,
+      # which is what a wrong name in the lines this branch added to it would be.
+      - name: Analyze the dashboard screen for errors only
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos lib/features/dashboard/screens/dashboard_screen.dart
+
+      # The five repositories that build an upload were not analyzed in CI before. They are analyzed for errors only, which is what a wrong
+      # name or type in the line this branch added to each would be.
+      - name: Analyze the upload repositories for errors only
+        run: >
+          flutter analyze --no-fatal-warnings --no-fatal-infos
+          lib/features/chat/domain/repositories/chat_repository.dart
+          lib/features/profile/domain/repositories/profile_repository.dart
+          lib/features/refund/domain/repositories/refund_repository.dart
+          lib/features/review/domain/repositories/review_repository.dart
+          lib/features/support/domain/repositories/support_ticket_repository.dart
+
+      # localization_keys_test.dart is not new, but this branch adds translation
+      # keys it checks. storefront_controller_test.dart has one test, and
+      # dio_cache_storefront_test.dart a group of them, that run only in a build
+      # made with GCC_STOREFRONTS_ENABLED=true; they are skipped here, as the flag
+      # is off by default, and run in the next step. The tests of the storefront
+      # caches and the change of storefront do not depend on the build flag: they
+      # set the storefront the way the HTTP client does, so both settings run
+      # here. The local database ones run over SQLite in memory, which needs
+      # libsqlite3 on the runner.
+      - name: Test storefront
+        run: >
+          flutter test
+          test/price_converter_storefront_test.dart
+          test/storefront_money_test.dart
+          test/storefront_currency_sites_test.dart
+          test/storefront_config_test.dart
+          test/dio_storefront_header_test.dart
+          test/storefront_choice_test.dart
+          test/api_error_handler_storefront_test.dart
+          test/shipping_refusal_test.dart
+          test/customs_duty_test.dart
+          test/checkout_sale_gate_test.dart
+          test/loyalty_earn_rate_from_config_test.dart
+          test/localization_keys_test.dart
+          test/storefront_browse_only_notice_test.dart
+          test/storefront_can_sell_test.dart
+          test/storefront_controller_test.dart
+          test/storefront_list_parsing_test.dart
+          test/storefront_repository_test.dart
+          test/storefront_service_test.dart
+          test/stored_storefronts_test.dart
+          test/api_cache_key_test.dart
+          test/dio_cache_storefront_test.dart
+          test/dynamic_theme_controller_test.dart
+          test/cache_response_storefront_test.dart
+          test/dio_cache_key_order_test.dart
+          test/dio_storefront_namespace_test.dart
+          test/storefront_availability_test.dart
+          test/storefront_cache_inventory_test.dart
+          test/storefront_cart_reload_test.dart
+          test/storefront_catalogue_reload_test.dart
+          test/storefront_change_notifier_test.dart
+          test/storefront_chooser_sheet_test.dart
+          test/storefront_maintenance_screen_test.dart
+          test/storefront_maintenance_dashboard_test.dart
+          test/storefront_controllers_registered_test.dart
+          test/storefront_local_caches_test.dart
+          test/storefront_scope_test.dart
+          test/storefront_switcher_test.dart
+          test/storefront_multipart_headers_test.dart
+          test/storefront_theme_reload_test.dart
+          test/storefront_wallet_reload_test.dart
+          test/storefront_legal_texts_reload_test.dart
+          test/release_version_test.dart
+          test/update_gate_test.dart
+          test/storefront_topics_test.dart
+          test/storefront_topic_subscriber_test.dart
+          test/marketing_consent_store_test.dart
+          test/push_topic_inventory_test.dart
+          test/analytics_currency_test.dart
+          test/storefront_money_block_test.dart
+          test/deep_link_resolver_test.dart
+          test/ci_runs_on_every_pull_request_test.dart
+
+      # The groups that run only with the flag on, and everything new that has to
+      # hold in both settings. deep_link_resolver_test.dart is here as well although
+      # it names the storefront switch itself for its new cases: the cases that were
+      # already there call the reader with the build's own default, and they have to
+      # answer the same in a build that knows about markets.
+      - name: Test storefront with storefronts on
+        run: >
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true
+          test/price_converter_storefront_test.dart
+          test/dio_cache_storefront_test.dart
+          test/storefront_controller_test.dart
+          test/cache_response_storefront_test.dart
+          test/dio_cache_key_order_test.dart
+          test/dio_storefront_namespace_test.dart
+          test/storefront_availability_test.dart
+          test/storefront_cart_reload_test.dart
+          test/storefront_catalogue_reload_test.dart
+          test/storefront_change_notifier_test.dart
+          test/storefront_chooser_sheet_test.dart
+          test/storefront_maintenance_screen_test.dart
+          test/storefront_maintenance_dashboard_test.dart
+          test/storefront_controllers_registered_test.dart
+          test/storefront_local_caches_test.dart
+          test/storefront_scope_test.dart
+          test/storefront_switcher_test.dart
+          test/storefront_multipart_headers_test.dart
+          test/storefront_theme_reload_test.dart
+          test/storefront_wallet_reload_test.dart
+          test/storefront_legal_texts_reload_test.dart
+          test/storefront_topics_test.dart
+          test/storefront_topic_subscriber_test.dart
+          test/marketing_consent_store_test.dart
+          test/push_topic_inventory_test.dart
+          test/analytics_currency_test.dart
+          test/storefront_money_block_test.dart
+          test/deep_link_resolver_test.dart
+          test/ci_runs_on_every_pull_request_test.dart
+
+      # The pins of the criteria below are tests of the source or of a controller, and say in their own file what each one covers and what it does
+      # not. A test that needs a storefront to be browse-only runs in both settings of the build flag, because the flag is a compile-time
+      # constant: the groups that need it are skipped in the build without it, and the groups that say what that build does are skipped in the
+      # build with it.
+
+      # J-01 criterion 3: nothing derives the storefront from the IP address, the language or region of the device, or the position.
+      - name: J-01.3 the storefront is never derived from the IP address, the device locale or the position
+        run: |
+          flutter test test/storefront_not_derived_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_not_derived_test.dart
+
+      # J-01 criterion 4: the storefront the app falls back to is the one the server's list names its default, and Saudi Arabia while it names
+      # none. The parse, the stored list and the move all take the flag as a parameter, so the file holds in both settings of the build flag
+      # and is run in both.
+      - name: J-01.4 the fallback storefront is the default the server's list names
+        run: |
+          flutter test test/storefront_server_default_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_server_default_test.dart
+
+      # J-14: the central address catalogue, whose rule is that IDS ARE THE KEYS AND NAMES NEVER ARE -- a courier's coverage, a warehouse
+      # and a marketplace are each mapped to a city by its id. The file is run in both settings of the build flag: with it off the switch is
+      # asserted off and the repository makes no request, and with it on the readers are the same readers, so a row with no usable id is
+      # dropped either way rather than offered to a customer and matched by nothing afterwards.
+      - name: J-14 the address catalogue is read by id, and ships dark
+        run: |
+          flutter test test/address_catalog_test.dart
+          flutter test --dart-define=GCC_UNIFIED_ADDRESS=true test/address_catalog_test.dart
+
+      # J-14: no country code is written into the address feature. The template this application was built from left `country = 'IN'` in the
+      # address form, dead but present, and the allowed set is read from StorefrontCountry rather than typed here, so a market added there is
+      # allowed the same day. It is a source scan and does not depend on the build flag, so it runs once.
+      - name: J-14 no country is written into the address feature, and the markets it allows are the application's own
+        run: flutter test test/address_default_country_test.dart
+
+      # J-05 criterion 3: the cart, the checkout, the wallet and the coupon surfaces are BUILT and the exact words they write are read off
+      # them — the currency mark, the number and the decimals of the currency. The inventory of every use of toStringAsFixed, and of every
+      # other way of writing a number with decimals anywhere in lib, runs beside it: the scan says nothing new was added without being
+      # looked at, and the screens say what a customer actually reads. The screens run in both builds, because the flag decides whether an
+      # amount is the storefront's money or the platform's; the scan reads the sources and does not depend on the flag.
+      - name: J-05.3 every toStringAsFixed is accounted for and none writes a cart, checkout, order, wallet or coupon amount
+        run: flutter test test/money_formatter_inventory_test.dart
+
+      # A2-08: a customer narrows their own order history to one market, which the website has been able to do since
+      # the market columns landed and the app could not. Both passes, because the filter is offered only once the
+      # orders name a market and with storefronts off they name none -- the dark pass is the claim that today's screen
+      # is unchanged.
+      - name: A2-08 a customer can narrow their own order history to one market
+        if: always()
+        run: |
+          flutter test test/order_history_market_filter_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_history_market_filter_test.dart
+
+      # The customer half of the answer contract the seller app has had since K-V1.3. A step of its own, beside the
+      # whole-suite run, because what it guards is a change in ANOTHER repository: it is red when the SERVER moved a
+      # key this app reads, not when this app changed, which is the whole point of it.
+      - name: Test that a change to a customer v1 answer cannot pass unnoticed by the app
+        if: always()
+        run: flutter test test/customer_v1_answer_shapes_test.dart
+
+      - name: J-05.3 the cart, the checkout, the wallet and the coupon card write every amount through the one formatter, read off the built screens
+        run: |
+          flutter test test/screen_money_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/screen_money_test.dart
+
+      # J-09 criterion 1: no order, payment or wallet top-up request leaves the app on a browse-only storefront. The controllers that start
+      # one are started by hand over recording stand-ins.
+      - name: J-09.1 no order, payment or wallet top-up request leaves the app on a browse-only storefront
+        run: |
+          flutter test test/storefront_payment_guard_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_payment_guard_test.dart
+
+      # I2-10 criterion 5 and I2-13 criterion 1, the screens: the app's own CartScreen and CheckoutScreen are BUILT through its provider
+      # tree and what they draw is read out of it — the words of the notice in both languages, the colour the cart paints its Checkout
+      # button, whether the checkout's Confirm Order button can be pressed at all, and what a press answers with. The gate the screens read
+      # takes whether storefronts are on as a parameter, so both builds are read, and the last group is the dormancy proof: with
+      # storefronts off a customer stored on a storefront the server calls not sellable sees the screens exactly as they are today.
+      - name: I2-10.5 and I2-13.1 the built cart and checkout show the notice and offer no order on a browse-only storefront
+        run: |
+          flutter test test/browse_only_screens_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/browse_only_screens_test.dart
+
+      # B-16 criterion 5: a customer with a coupon applied loses it, and the coupon lists with it, when they move to another storefront —
+      # read off the coupon card the checkout shows and the sheet it opens, with the coupon applied the way a customer applies one.
+      - name: B-16.5 the built coupon card drops the applied coupon and the coupon lists when the storefront changes
+        run: |
+          flutter test test/coupon_dropped_on_storefront_change_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/coupon_dropped_on_storefront_change_test.dart
+
+      # J-11 criterion 3: a push about an order opens the order by its id on any storefront, a browse-only one included.
+      - name: J-11.3 an order push opens the order by its id on any storefront
+        run: |
+          flutter test test/order_push_routing_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_push_routing_test.dart
+
+      # J-11 criteria 1 and 2: the marketing topics are scoped by storefront, and a switch or a sign-out leaves the market the device is no
+      # longer on. The topic set and the subscriber both take the build flag as a parameter, so those two files measure BOTH answers in one
+      # run and are listed with the rest above; they are run here as well, in a real build of each setting, because the criteria are theirs.
+      # With the flag OFF the subscription is exactly {sixvalley} and not one unsubscribe call is made: that is the case that protects every
+      # install that exists, because the backend still publishes every marketing broadcast to that one topic (tracker I1-05, not built).
+      - name: J-11.1/J-11.2 the marketing topics are the storefront's, and a switch or a sign-out leaves the market the device left
+        run: |
+          flutter test test/storefront_topics_test.dart test/storefront_topic_subscriber_test.dart test/push_topic_inventory_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_topics_test.dart test/storefront_topic_subscriber_test.dart test/push_topic_inventory_test.dart
+
+      # J-11 criterion 3, the storefront half: a push carries its storefront and the tap opens the order, the wallet or the product in that
+      # storefront's context. The routing is driven through the real notification helper, and the move through the real storefront switcher.
+      # The group that asserts a push naming NO storefront is unchanged runs in both settings, because that is every push the backend sends
+      # today and it has to hold in both.
+      - name: J-11.3 a push opens in the storefront it names, and one that names none is routed as it always was
+        run: |
+          flutter test test/push_storefront_target_test.dart test/push_storefront_notification_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/push_storefront_target_test.dart test/push_storefront_notification_test.dart
+
+      # J-11 criterion 4: marketing consent is captured per market, channel and purpose on the real screen, and the push path respects it.
+      # The sheet does not read the build flag, so it runs in both; what the flag decides is whether the settings row is there at all, and
+      # that is asserted in both settings.
+      - name: J-11.4 marketing consent is captured per scope and the topics follow it
+        run: |
+          flutter test test/marketing_consent_store_test.dart test/marketing_consent_sheet_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/marketing_consent_store_test.dart test/marketing_consent_sheet_test.dart
+
+      # J-13 criterion 2: the sale gate is asked by what starts a sale and by nothing that serves an order the customer already has.
+      - name: J-13.2 the details, tracking, refund, support and chat of an existing order are not gated
+        run: |
+          flutter test test/existing_orders_not_gated_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/existing_orders_not_gated_test.dart
+
+      # J-13 criterion 2, the five paths that are deliberately left open and are named one by one: the four ways of paying what is still
+      # due on an order the customer already has, and ordering the same things again. This is a measurement, not a gate — a guard added to
+      # any of them fails it, which is what makes the decision deliberate rather than forgotten. Q-40 (order again) is still the owner's.
+      - name: J-13.2 the due payment of an existing order, and ordering it again, reach the server on a browse-only storefront
+        run: |
+          flutter test test/due_payment_and_reorder_measured_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/due_payment_and_reorder_measured_test.dart
+
+      # J-13 criterion 1: an order is written in the currency it was sold in, and says the storefront it was sold on. The model reads three keys
+      # the server writes on an order and the rules read the flag as a parameter, so that test does not depend on the build; the money and the
+      # screens are tested in both settings, because the flag is a compile-time constant.
+      - name: J-13.1 an order carries what it was sold in, and an order that says nothing is read as before
+        run: flutter test test/order_market_test.dart
+
+      - name: J-13.1 an amount of an order is written in the currency of the order, with its decimals and no conversion
+        run: |
+          flutter test test/order_price_converter_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_price_converter_test.dart
+
+      - name: J-13.1 the list item, the billing summary, the lines and the order again card write the currency and the country of the order
+        run: |
+          flutter test test/order_screens_currency_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/order_screens_currency_test.dart
+
+      - name: J-13.1 every amount the screens of an order write is accounted for, in the currency of the order or with the reason it is not
+        run: flutter test test/order_amounts_inventory_test.dart
+
+      # I1-16 criterion 5 (the app's half): Arabic is written right to left and English left to right.
+      - name: I1-16.5 Arabic reads right to left and English left to right in the app
+        run: flutter test test/localization_direction_test.dart
+
+      # J-17 criterion 4: the update screen offers a target that works when the shop configures no link, which is what the live shop
+      # publishes. The button is run on the real screen, on both platforms, with the launcher answering through the plugin's own channel; the
+      # store it falls back to is built from the id the build carries, and the test holds that id to the Android build, the manifest and the
+      # iOS Firebase settings. Nothing here reads the storefronts flag, so the file runs once.
+      - name: J-17.4 the update screen offers a store page when the shop configures no link
+        run: flutter test test/update_target_test.dart
+
+      # M-1388: all three CLAUDE.md files name the standing delegation and the charter before the DISCOVERY-ONLY paragraph each still
+      # carries further down as preserved history, so a session that read the superseded paragraph first would do no work at all. The file
+      # already runs inside the whole suite, but that job reports with `--reporter failures-only`, so a passing case is never named and the
+      # criterion had no readable evidence from this repository. The seller app names its two cases in `analyze-and-test`; this step is the
+      # customer app's equivalent. It reads a document and not the build, so it runs once.
+      - name: M-1388 CLAUDE.md names the charter before the instruction it supersedes
+        run: flutter test test/claude_md_points_to_the_charter_first_test.dart
+
+      # SEC-E16-01, the highest-rated item of the Discovery-02 security register: `lib/main.dart` installed an `HttpOverrides` whose
+      # `badCertificateCallback` returned true for every host, so the app accepted any certificate anyone cared to make and every session,
+      # token, address and payment conversation travelled through whoever was in the middle. The override is gone and this scan reads all of
+      # `lib` and refuses it coming back. The P0 closure map records the id as FIXED-TEST-NOT-YET-RUN for one reason only: the file runs
+      # inside the whole suite, which reports with `--reporter failures-only`, so a passing case is never named and no run could be cited.
+      # This step is what lets a green run say the guard executed. It reads the tree and not the build, so it runs once.
+      - name: SEC-E16-01 nothing in lib accepts a certificate that failed verification
+        run: flutter test test/https_certificates_are_verified_test.dart
+
+      # J-V1 criterion 2: the app sends a signed preview token, renders the draft the server
+      # answers, and never keeps one. Nothing here reads the storefronts flag; what IS a
+      # compile-time constant is whether the build accepts a preview token at all, so the file is
+      # run in both settings of THAT flag. The one group that asserts the constant names which
+      # build it is talking about and skips in the other; every other group drives the switch
+      # through the `enabled` parameter, so both answers are exercised by either run.
+      - name: J-V1.2 the app asks for a draft theme, renders it, and never keeps one
+        run: |
+          flutter test test/theme_draft_preview_test.dart
+          flutter test --dart-define=GCC_THEME_PREVIEW_ENABLED=true test/theme_draft_preview_test.dart
+
+      # J-15 criterion 3: the rule that a cached answer is never shown to another storefront, asked of EVERY endpoint the client
+      # caches rather than of one of them, and with the list read out of the client's own source. The legal pages are the reason:
+      # a terms page cached for Saudi Arabia and shown in Kuwait is a legal document in the wrong country.
+      - name: J-15.3 every endpoint the app caches is cached per storefront, the legal pages among them
+        run: |
+          flutter test test/storefront_cacheable_endpoints_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_cacheable_endpoints_test.dart
+
+      # J-12 criterion 2 and J-13 criterion 1: one account for every storefront, and an order history that holds them all. Both were
+      # CODED on a reading of the source; the day somebody scopes the token by market to "keep the countries apart", a customer who
+      # switches market is signed out and their history empties. The market travels in the header, never in the account or the route.
+      - name: J-12.2/J-13.1 one account and one order history for every storefront
+        run: |
+          flutter test test/one_account_for_every_storefront_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/one_account_for_every_storefront_test.dart
+
+      # J-17 criteria 1 and 2: update_gate_test pins the RULE, and nothing pinned the splash screen's USE of it. The criterion is about
+      # the order -- a build below the published minimum is sent to the update screen before maintenance and before login -- and the
+      # order is the thing a later branch inserted above the gate would silently take away. Run in both settings of the flag because
+      # the routing chain is shared: the storefront refresh hangs off the same callback.
+      - name: J-17.1/J-17.2 an old build goes to the update screen before maintenance and before login
+        run: |
+          flutter test test/splash_sends_an_old_build_to_the_update_screen_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/splash_sends_an_old_build_to_the_update_screen_test.dart
+
+      # J-16 criterion 5. The theme half of this was pinned; the cache half was a reading of setLanguage, and it is the half with a real
+      # failure mode behind it -- one method along in the same class deletes ONE market's rows, and a language switch that called it
+      # would leave every other market cached in the language just left, served before the network answered.
+      - name: J-16.5 a language switch clears every market's cached answers, not the standing one's
+        run: |
+          flutter test test/language_switch_clears_every_cached_answer_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/language_switch_clears_every_cached_answer_test.dart
+
+      # J-02 criterion 5 and J-04 criterion 5: what the app does for the customer once the switch itself has succeeded. The chooser test
+      # pumps the sheet with a stub callback; these two drive the callback the app passes and the reload the controller performs -- the
+      # real router on the app's own navigator key, and the real navigator key mounted so Get.context answers.
+      # J-12 criterion 2. The token the server mints when a social login lands on an e-mail that already has an account is a
+      # credential with one job, and two ways of being wrong: sent when the server gave none, the server is asked to join accounts on
+      # a token it never issued; sent twice, a credential meant for one decision is available for a second.
+      # J-06 criteria 5 and 6. The server decides what to send by asking this build what it can draw, so if the question stops being
+      # asked -- or is asked with a list that does not match the renderers that are registered -- it either sends a section nothing can
+      # draw or withholds one the build could have drawn, and both are a blank space on a shop's home screen. The registry's own test
+      # ran in no CI job at all, which was this criterion's recorded evidence, so it is named here too.
+      - name: J-06.5/J-06.6 the theme request says what this build can draw, and the build draws the app's payload only
+        run: |
+          flutter test test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/the_theme_request_says_what_this_build_can_draw_test.dart test/dynamic_theme_registry_test.dart
+
+      - name: J-12.2 the temporary token is sent once, and only when the server gave one
+        run: |
+          flutter test test/temporary_token_is_sent_once_and_only_when_given_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/temporary_token_is_sent_once_and_only_when_given_test.dart
+
+      - name: J-02.5/J-04.5 after a switch the customer lands on home and the shop's config is asked for again
+        run: |
+          flutter test test/storefront_switch_lands_on_the_home_route_test.dart test/storefront_switch_asks_for_the_shop_config_again_test.dart
+          flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/storefront_switch_lands_on_the_home_route_test.dart test/storefront_switch_asks_for_the_shop_config_again_test.dart
+
+  # J-18: the whole project is analyzed and no finding may be added. The job above analyzes only the files a branch changes, so a finding added
+  # anywhere else went unseen: 255 findings were recorded as the state of the app on 2026-11-18. The number is in tool/analyze_baseline.txt; the
+  # job fails when the analyzer finds more than that, or any error, and says how many it found so that a fix can lower the number on purpose.
+  analyze-whole-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze the whole project, no finding added
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1 || true
+          grep -nE 'issues? found|No issues' analyze.txt || true
+          found=$(grep -oE '[0-9]+ issues? found' analyze.txt | tail -n 1 | grep -oE '^[0-9]+' || true)
+          found=${found:-0}
+          errors=$(grep -cE '^\s*error • ' analyze.txt || true)
+          recorded=$(tr -d '[:space:]' < tool/analyze_baseline.txt)
+          echo "The analyzer found $found findings ($errors errors); the recorded state is $recorded."
+          # The findings themselves, not only how many: a job that says "the analyzer reports errors" and prints none leaves the next
+          # person to guess, and an error is a thing somebody has to read to fix. Errors in full, then the newest findings of any kind.
+          echo "--- errors ---"
+          grep -E '^\s*error • ' analyze.txt || echo "(none)"
+          echo "--- every finding ---"
+          grep -E '^\s*(error|warning|info) • ' analyze.txt | head -n 300 || true
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::The analyzer reports errors."
+            exit 1
+          fi
+          if [ "$found" -gt "$recorded" ]; then
+            echo "::error::$((found - recorded)) finding(s) were added to the $recorded recorded in tool/analyze_baseline.txt. Fix them; lowering the number is welcome, raising it needs a reason."
+            exit 1
+          fi
+
+  # J-18: the whole suite, with storefronts off and with them on. The first job above runs the tests that this work touches, so a test anywhere
+  # else could fail unseen. The two settings run as independent jobs of a matrix with fail-fast off, so a failure in one does not hide the other:
+  # the run with storefronts off is the app as it ships today (two layout overflows that failed in it are fixed in the widgets), and the run with
+  # them on is the build that turns them on (the cases that assert the build without the flag are skipped in it, and the render matrix gives its
+  # host the storefront controller that a price needs). Each run lists only what failed, and both must be green.
+  test-whole-suite:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        storefronts: ['off', 'on']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: The whole suite, storefronts ${{ matrix.storefronts }}
+        run: |
+          status=0
+          if [ "${{ matrix.storefronts }}" = "on" ]; then
+            flutter test --reporter failures-only --dart-define=GCC_STOREFRONTS_ENABLED=true > suite.txt 2>&1 || status=$?
+          else
+            flutter test --reporter failures-only > suite.txt 2>&1 || status=$?
+          fi
+          echo "---- storefronts ${{ matrix.storefronts }}: the end of the report"
+          tail -n 160 suite.txt
+          exit "$status"
+
+      - name: What failed, in detail
+        if: failure()
+        run: |
+          # The first exceptions the framework caught, each with the lines that say what it was: a failed test prints only the last of many, and the first one is the cause.
+          grep -nE -A6 'EXCEPTION CAUGHT' suite.txt | cut -c1-230 | head -n 400 || true
+
+      - name: What failed
+        if: always()
+        run: |
+          # The reporter's last progress line is the verdict ("+582 ~23 -2: Some tests failed."); a failed test is a progress line that ends in [E].
+          echo "storefronts ${{ matrix.storefronts }}: $(grep -E '^\+[0-9]+' suite.txt | tail -n 1)"
+          grep -E '^\+[0-9]+ .* \[E\]$' suite.txt | sed -E 's/^\+[0-9]+ (~[0-9]+ )?-[0-9]+: //' | sort -u | sed 's/^/  failed: /' || true
+
+  # M-457. The recorded state of this repository was that it had NO .github directory at all and so no CI of any kind. That is no longer
+  # true -- the three jobs above run on every pull request -- but two of the checks the criterion asks for were still missing, and each
+  # gets a job of its own here rather than a step inside a job whose shape is pinned by a test.
+  #
+  # Formatting. `dart format` was not run anywhere in this repository, in any job, on any ref. It reads the Dart files THIS change adds or
+  # edits, and it fails the job. Scoped to the change on purpose: the app's existing source has never been formatted in CI, so reading all
+  # of it would make every pull request red for drift nobody here introduced, and a red that nobody can act on gets switched off.
+  formatting:
+    name: Changed Dart files are formatted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Needed to know which files the change touched.
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Same pinned toolchain as the other jobs and as the seller app. Bump them together.
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            fellback=true
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          # Whether that base is the change's OWN base or a fallback. A reader of this job has to know, because a file
+          # that is new against a FALLBACK base is not necessarily new to the change.
+          echo "fellback=${fellback:-false}" >> "$GITHUB_OUTPUT"
+
+      # A file this change TOUCHED but did not make unformatted does not fail the job.
+      #
+      # Why: when the event names no base this clone has -- the first push of any branch -- the step above falls back to origin/main, and
+      # a `gcc/**` branch has diverged from main by everything its line has done since. So the first push of every new branch was read
+      # against main and went red on EIGHT files it had not touched (lib/features/address/*, lib/features/deep_link/*, and two tests),
+      # then green on the second push once `github.event.before` existed. A red that nobody can act on, on every new branch, is a red
+      # that gets switched off, which is the one thing this job must not become.
+      #
+      # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
+      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, the job fails as
+      # before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
+      #
+      # THAT REPAIR WAS HALF OF IT, and the other half is this (2026-12-02). A file that does not EXIST at the base was being counted as
+      # this change's own new file -- right when the base is the change's base, wrong when the base is the FALLBACK, because then
+      # everything this line added since main looks new. Measured here on run 46771703527, the first push of `gcc/r12-customer-app`: six
+      # files of earlier rounds failed the gate beside the one the change really had added. So a file absent at a FALLBACK base is
+      # reported like an inherited one, and absent at a REAL base still fails: a new unformatted file in an ordinary push is exactly what
+      # this job is for. The seller app carries the same repair.
+      #
+      # AND A THIRD THING, which neither half above says and which a reader of a red run needs: the same commit is judged by two
+      # different bases depending on the event. On a `push` the base is `github.event.before`, the branch's own previous head, and the
+      # question is what THIS push did. On a `pull_request` it is `github.event.pull_request.base.sha`, which is main, so for a
+      # long-lived `gcc/**` branch the question silently becomes what the whole BRANCH did -- and `fellback` is false there, because the
+      # event did name a base, so the branch's own new files take the `added` arm and fail. Measured in the seller app on 2026-12-05:
+      # four push runs green and two pull_request runs red on the same tree, with nothing regressed between them.
+      #
+      # It is left AS IT IS. Narrowing the pull_request base to the branch's merge-base would make the two events agree and would also
+      # stop the gate reading anything introduced before the latest push, which is the drift it exists to catch. The remedy for a red
+      # pull_request run is to FORMAT the files it names, not to change what it reads.
+      - name: Verify formatting of changed Dart files
+        run: |
+          base="${{ steps.range.outputs.base }}"
+          fellback="${{ steps.range.outputs.fellback }}"
+          changed="$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.dart')"
+          if [ -z "$changed" ]; then
+            echo "This change touches no Dart file."
+            exit 0
+          fi
+          echo "$changed"
+          added=""
+          inherited=""
+          for file in $changed; do
+            if dart format --output=none --set-exit-if-changed "$file" >/dev/null 2>&1; then
+              continue
+            fi
+            if git cat-file -e "${base}:${file}" 2>/dev/null; then
+              before="$(mktemp -t beforeXXXXXX.dart)"
+              git show "${base}:${file}" > "$before"
+              if dart format --output=none --set-exit-if-changed "$before" >/dev/null 2>&1; then
+                added="${added} ${file}"
+              else
+                inherited="${inherited} ${file}"
+              fi
+              rm -f "$before"
+            elif [ "$fellback" = "true" ]; then
+              # Absent at a FALLBACK base, so it may be this line's rather than this change's: reported, not failed.
+              inherited="${inherited} ${file}"
+            else
+              added="${added} ${file}"
+            fi
+          done
+          if [ -n "$inherited" ]; then
+            echo "Already unformatted before this change, or absent at the fallback base, so this job does not fail on them (and does not hide them either):"
+            for file in $inherited; do echo "  $file"; done
+          fi
+          if [ -n "$added" ]; then
+            echo "These files are unformatted and this change made them so:"
+            for file in $added; do echo "  $file"; done
+            # The CHANGE the formatter would make, and not only the fact that it would make one. The work of this repository is done in
+            # containers that have no Dart toolchain, where "unformatted" on its own costs a round trip through this job to find out WHAT --
+            # and the answer is usually two re-wrapped lines. The gate itself is untouched: the `dart format --set-exit-if-changed` below
+            # still decides, `diff` cannot pass anything (its exit status is discarded), and the `exit 1` does not depend on either.
+            for file in $added; do
+              echo "--- ${file}, as the formatter would write it:"
+              # `--output=show` writes its own "Formatted 1 file" summary to stdout as well, which would otherwise land in the file being
+              # compared and show up as a spurious added line at the end of every diff. Dropped by pattern rather than by a flag, because
+              # the flag that suppresses it has not always been there.
+              dart format --output=show "$file" 2>/dev/null \
+                | sed -E '/^(Formatted|Unchanged|Changed) /d' > "${RUNNER_TEMP}/formatted.dart" || true
+              diff -u "$file" "${RUNNER_TEMP}/formatted.dart" || true
+            done
+            # shellcheck disable=SC2086
+            dart format --output=none --set-exit-if-changed $added
+            exit 1
+          fi
+          echo "Every Dart file this change adds or edits is formatted."
+
+  # M-457, the half the criterion is actually about: the backend refuses a pull request that adds a secret or personal data, and this
+  # repository refused nothing of the kind. A customer app carries the Firebase and push configuration and the fixtures a developer types
+  # a real telephone number into, so the material this reads for is material this repository handles.
+  leak-guard:
+    name: No secret or personal data added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The scanner reads the change commit by commit as well as whole, because a secret added and taken out again
+          # in the same branch is still in the pushed history. A shallow clone cannot answer that.
+          fetch-depth: 0
+
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+
+      # PHP because the scanner is the backend's reviewed and tested one, ported rather than rewritten; the runner has it already,
+      # so this adds no toolchain. It prints where it found something and which rule, never the text it matched.
+      - name: Scan what this change adds
+        run: php .github/scripts/leak-guard.php --base="${{ steps.range.outputs.base }}"
+
+      # A green scan only ever says THIS change added nothing. Whether the scanner would refuse anything was proved by hand, off this
+      # repository, which is not evidence a reader here can check -- and planting a secret-shaped string on the remote to get a red run
+      # would put it in the history for good. So the refusals are planted at run time, in throwaway repositories this step creates and
+      # deletes, and the real scanner is driven over them as a process. Twenty cases: thirteen that must be refused, including each of
+      # the six markets' mobile shapes and a secret added and taken out again inside one range, and seven shapes that must stay quiet.
+      # The script is byte-identical to the seller app's copy, as the scanner it drives is. It runs AFTER the scan above, so a real
+      # finding is reported first, and it needs no network and no secret.
+      - name: The scan refuses what it must, proved on throwaway repositories
+        if: always()
+        run: php .github/scripts/leak-guard-selftest.php

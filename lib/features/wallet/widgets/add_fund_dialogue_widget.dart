@@ -99,7 +99,10 @@ class AddFundDialogueWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(
-                                          hintText: getTranslated('amount_hint_example', context) ?? 'Ex 150',
+                                          hintText: getTranslated(
+                                                  'amount_hint_example',
+                                                  context) ??
+                                              'Ex 150',
                                           hintStyle: textRegular.copyWith(
                                               fontSize:
                                                   Dimensions.fontSizeDefault,
@@ -112,8 +115,9 @@ class AddFundDialogueWidget extends StatelessWidget {
                                                 right: Dimensions
                                                     .paddingSizeEight),
                                             child: Text(
-                                              configProvider
-                                                      .myCurrency?.symbol ??
+                                              PriceConverter
+                                                      .currencySymbolToShow(
+                                                          context) ??
                                                   '\$',
                                               style: textRegular.copyWith(
                                                   fontSize: Dimensions
@@ -226,8 +230,10 @@ class AddFundDialogueWidget extends StatelessWidget {
                                       builder: (context, configProvider, _) {
                                         return ListView.builder(
                                           padding: EdgeInsets.zero,
-                                          itemCount: configProvider.configModel
-                                                  ?.paymentMethods?.length ??
+                                          itemCount: configProvider
+                                                  .configModel
+                                                  ?.offeredPaymentMethods
+                                                  ?.length ??
                                               0,
                                           shrinkWrap: true,
                                           physics:
@@ -235,7 +241,7 @@ class AddFundDialogueWidget extends StatelessWidget {
                                           itemBuilder: (context, index) {
                                             final method = configProvider
                                                 .configModel!
-                                                .paymentMethods![index];
+                                                .offeredPaymentMethods![index];
                                             return CustomCheckBoxWidget(
                                               index: index,
                                               icon:
@@ -267,8 +273,10 @@ class AddFundDialogueWidget extends StatelessWidget {
                                       digitalPaymentProvider
                                           .setDigitalPaymentMethodName(
                                               0,
-                                              configProvider.configModel!
-                                                  .paymentMethods![0].keyName!);
+                                              configProvider
+                                                  .configModel!
+                                                  .offeredPaymentMethods![0]
+                                                  .keyName!);
                                     }
                                     if (inputAmountController.text
                                         .trim()

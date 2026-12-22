@@ -4,6 +4,10 @@ import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/features/storefront/widgets/dropped_storefront_notice.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/storefront/widgets/storefront_maintenance_screen.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
@@ -131,6 +135,12 @@ class DashBoardScreenState extends State<DashBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // A storefront the server has put in maintenance is not browsed: the customer is told, and can leave for another (J-08).
+    if (StorefrontConfig.enabled &&
+        context.watch<StorefrontController>().inMaintenance) {
+      return const StorefrontMaintenanceScreen();
+    }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
@@ -180,11 +190,16 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             child: Scaffold(
               key: _scaffoldKey,
               extendBody: false,
-              body: IndexedStack(
-                index: _pageIndex,
-                children: _screens
-                    .map((s) => PageStorage(bucket: bucket, child: s.screen))
-                    .toList(),
+              // A customer whose chosen market the shop has closed was moved to another one during the splash, and nobody has told them
+              // (I2-10.6). The notice draws its child unchanged and says so once, from here because here is where the customer is: the
+              // screen that made the move is replaced a moment later.
+              body: DroppedStorefrontNotice(
+                child: IndexedStack(
+                  index: _pageIndex,
+                  children: _screens
+                      .map((s) => PageStorage(bucket: bucket, child: s.screen))
+                      .toList(),
+                ),
               ),
               bottomNavigationBar: _IosGlassNavBar(
                 currentIndex: _pageIndex,

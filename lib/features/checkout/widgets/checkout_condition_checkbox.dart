@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -113,9 +114,9 @@ class CheckoutConditionCheckBox extends StatelessWidget {
                     ),
                   ),
                   const TextSpan(text: ', '),
-                  if (getPageBySlug('refund-policy',
-                          splashController.defaultBusinessPages) !=
-                      null)
+                  // The one list the request also carries (`LegalDocumentsShown`), so the claim an order makes can never name a
+                  // document this screen did not show, and a document added here is claimed without anybody remembering to.
+                  if (LegalDocumentsShown.of(splashController.defaultBusinessPages).contains('refund-policy'))
                     WidgetSpan(
                       alignment: PlaceholderAlignment.baseline,
                       baseline: TextBaseline.alphabetic,

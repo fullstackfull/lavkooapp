@@ -1,3 +1,12 @@
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
+import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -43,8 +52,71 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   File? file;
   final picker = ImagePicker();
+
+  /// The marketing channels this customer HOLDS, as the profile answer says, and then whatever they tick here (A2-13).
+  ///
+  /// Null until the answer has been read once, so a save before it arrives sends nothing rather than sending "none ticked" and
+  /// withdrawing a grant the customer never touched -- on this screen an unticked box is a WITHDRAWAL, which is exactly why it must not
+  /// be guessed.
+  Set<String>? _marketingChoice;
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey =
       GlobalKey<ScaffoldMessengerState>();
+
+  /// The channels to show ticked: what the customer has just ticked here, or -- until they touch a box -- what the profile answer says
+  /// they HOLD.
+  Set<String> _marketingChoiceOf(ProfileController profile) =>
+      _marketingChoice ??
+      profile.userInfoModel?.marketingConsentHeld ??
+      const <String>{};
+
+  /// The fields to post, or nothing at all.
+  ///
+  /// Nothing when the shop asks nothing, and nothing until the customer has touched a box: on this screen an unticked box is a
+  /// WITHDRAWAL, so posting "none ticked" before they have decided would withdraw a grant they never touched.
+  Map<String, String> _marketingAnswer() {
+    final Set<String>? ticked = _marketingChoice;
+    final MarketingConsentBlock? asked =
+        Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.marketingConsent;
+
+    return ticked == null || asked == null
+        ? const <String, String>{}
+        : asked.answer(ticked);
+  }
+
+  /// Files the choice this screen just saved in the device's own append-only store, and re-applies the topics if the push answer moved.
+  ///
+  /// Keyed by CHANNEL rather than by the server's field name, because the device's store is keyed by channel and the two vocabularies
+  /// meet here: `MarketingConsentBlock` knows which field the server named for each channel, and nothing else in the app has to.
+  Future<void> _recordTheAnswerOnThisDeviceToo() async {
+    final Set<String>? ticked = _marketingChoice;
+    final MarketingConsentBlock? asked =
+        Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.marketingConsent;
+
+    if (ticked == null || asked == null) {
+      return;
+    }
+
+    // Everything that needs the context is read BEFORE the first await: the store is reached through an async call, and a widget's
+    // context is not safe to use once one has run.
+    final String market =
+        Provider.of<StorefrontController>(context, listen: false).current.code;
+    final StorefrontTopicSubscriber topics =
+        di.sl<StorefrontTopicSubscriber>();
+
+    await MarketingConsentAnswer.recordAll(
+      store: MarketingConsentStore(await SharedPreferences.getInstance()),
+      topics: topics,
+      market: market,
+      byChannel: <String, bool>{
+        for (final String channel in asked.channels)
+          channel: ticked.contains(channel),
+      },
+    );
+  }
 
   void _choose() async {
     final pickedFile = await picker.pickImage(
@@ -118,9 +190,17 @@ class ProfileScreenState extends State<ProfileScreen> {
         pass,
         file,
         Provider.of<AuthController>(context, listen: false).getUserToken(),
+        // The fields the SERVER named, and nothing at all when the shop asks nothing or the answer has not been read yet: sending
+        // "none ticked" then would withdraw a grant the customer never touched.
+        marketingConsent: _marketingAnswer(),
       )
-          .then((response) {
+          .then((response) async {
         if (response.isSuccess) {
+          // The device's OWN record of the same answer, through the one writer the consent sheet uses. The device store is what decides
+          // whether this device is on a market's marketing topic (`StorefrontTopicSubscriber` reads it), so a push grant given here that
+          // reached only the server would be a grant the device never acted on -- the person says yes and no push arrives.
+          await _recordTheAnswerOnThisDeviceToo();
+
           if (context.mounted) {
             Provider.of<ProfileController>(Get.context!, listen: false)
                 .getUserInfo(Get.context!);
@@ -334,6 +414,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
+
+                // What the shop asks about marketing, ticked from what this customer HOLDS, and NOTHING when the shop asks nothing --
+                // which is every shop today, so this screen is unchanged until an operator switches the question on (A2-13).
+                MarketingConsentBoxes(
+                  block: Provider.of<SplashController>(context, listen: false)
+                      .configModel
+                      ?.marketingConsent,
+                  ticked: _marketingChoiceOf(profile),
+                  onChanged: (Set<String> ticked) =>
+                      setState(() => _marketingChoice = ticked),
+                ),
+
                 Container(
                   margin: const EdgeInsets.symmetric(
                     horizontal: Dimensions.marginSizeLarge,

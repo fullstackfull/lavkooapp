@@ -6,5 +6,6 @@ import 'package:syriapharmacy/interface/repo_interface.dart';
 abstract class ProfileRepositoryInterface implements RepositoryInterface {
   Future<dynamic> getProfileInfo();
   Future<dynamic> updateProfile(
-      ProfileModel userInfoModel, String pass, File? file, String token);
+      ProfileModel userInfoModel, String pass, File? file, String token,
+      {Map<String, String> marketingConsent = const <String, String>{}});
 }

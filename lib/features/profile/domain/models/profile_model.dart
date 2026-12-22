@@ -1,6 +1,16 @@
+import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 
 class ProfileModel {
+  /// The marketing channels this customer HOLDS a grant for, as `GET api/v1/customer/info` answers them (A2-13).
+  ///
+  /// Empty for every shop that sends no such key, which is every shop with the consent gate or the forms switch off -- and empty is also
+  /// what a customer who has granted nothing holds, which is why the account page asks the CONFIG whether to draw boxes at all rather
+  /// than reading anything into this being empty.
+  ///
+  /// The HELD state and not the last decision: the server answers false for a channel granted and then withdrawn.
+  Set<String> marketingConsentHeld = const <String>{};
+
   int? id;
   String? name;
   String? method;
@@ -86,6 +96,8 @@ class ProfileModel {
 
     emailVerificationToken = json['email_verification_token'];
     isPhoneVerified = json['is_phone_verified'];
+    marketingConsentHeld =
+        MarketingConsentBlock.heldFromJson(json['marketing_consent']);
   }
 
   Map<String, dynamic> toJson() {

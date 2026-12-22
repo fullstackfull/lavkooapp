@@ -2,7 +2,26 @@ name: syriapharmacy
 description: A new Flutter setup application for starting a project.
 
 publish_to: 'none'
-version: 3.0.6+48
+
+# The version the app REPORTS is AppConstants.appVersion, and it has to equal the
+# one declared here: the splash force-update gate compares that constant against
+# the minimum the shop publishes in user_app_version_control (Admin -> Business
+# Settings -> App Settings). test/release_version_test.dart fails the build if the
+# two drift apart or if the constant drops below that minimum.
+#
+# The backend seeds the minimum as 14.1, with the gate ON and an EMPTY link, in
+# fullstackfull/lavkoo app/Traits/UpdateClass.php:292. So a fresh install of the
+# platform publishes 14.1 and every build below it is held at the update screen
+# with nothing to tap. 3.0.6 did not clear it -- 3 is older than 14 -- which is
+# why this declared 3.0.6+48 while the app reported 16.2.1 and was waved through
+# on a number no build of it had ever had. 16.2.1 is now declared, so the version
+# the app reports is the version it ships.
+#
+# The build number only ever goes up: 48 is the highest this repository has
+# declared, and what Google Play and App Store Connect actually hold is UNREAD
+# (the open item axis-k:317 of the tracker). Confirm it there before any
+# submission.
+version: 16.2.1+49
 environment:
   sdk: ^3.6.2
 

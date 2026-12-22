@@ -1,0 +1,247 @@
+{
+    "why": "Every file a closed, unmerged pull request of fullstackfull/lavkooapp added. The owner's standing requirement is that no work is lost; this is the list that makes it checkable. Written by docs/gcc/tools/collect_closed_pull_request_files.php, which needs the gh CLI and network and so is run by hand; never edited by hand.",
+    "files_are": "path => the pull requests that added it. The guard requires each to be in the tree and not empty.",
+    "absent_are": "A recorded path deliberately removed since, with the reason. The guard requires each to STAY absent.",
+    "measured": "2026-12-08",
+    "repository": "fullstackfull/lavkooapp",
+    "measured_against": "7bffd13cb38a471759246506617a22f9520dee18",
+    "closed_unmerged_pull_requests": 28,
+    "pull_requests_that_added_a_file": 20,
+    "absent": {},
+    "files": {
+        "lib/data/datasource/remote/dio/api_cache_key.dart": [
+            6
+        ],
+        "lib/features/storefront/checkout_sale_gate.dart": [
+            5
+        ],
+        "lib/features/storefront/controllers/storefront_controller.dart": [
+            5
+        ],
+        "lib/features/storefront/domain/models/order_market.dart": [
+            20
+        ],
+        "lib/features/storefront/domain/repositories/storefront_repository.dart": [
+            5
+        ],
+        "lib/features/storefront/domain/repositories/storefront_repository_interface.dart": [
+            5
+        ],
+        "lib/features/storefront/domain/services/storefront_service.dart": [
+            5
+        ],
+        "lib/features/storefront/domain/services/storefront_service_interface.dart": [
+            5
+        ],
+        "lib/features/storefront/order_country_name.dart": [
+            20
+        ],
+        "lib/features/storefront/stored_storefronts.dart": [
+            5
+        ],
+        "lib/features/storefront/storefront_cache_key.dart": [
+            7
+        ],
+        "lib/features/storefront/storefront_change_notifier.dart": [
+            7
+        ],
+        "lib/features/storefront/storefront_choice.dart": [
+            2
+        ],
+        "lib/features/storefront/storefront_money.dart": [
+            8
+        ],
+        "lib/features/storefront/storefront_refusal.dart": [
+            5
+        ],
+        "lib/features/storefront/storefront_scope.dart": [
+            7
+        ],
+        "lib/features/storefront/storefront_switcher.dart": [
+            7
+        ],
+        "lib/features/storefront/widgets/dropped_storefront_notice.dart": [
+            24
+        ],
+        "lib/features/storefront/widgets/storefront_browse_only_notice.dart": [
+            5
+        ],
+        "lib/features/storefront/widgets/storefront_chooser_sheet.dart": [
+            7
+        ],
+        "lib/features/storefront/widgets/storefront_maintenance_screen.dart": [
+            17
+        ],
+        "lib/features/storefront/widgets/storefront_settings_entry.dart": [
+            7
+        ],
+        "lib/push_notification/push_market_maintenance.dart": [
+            28
+        ],
+        "lib/utill/update_gate.dart": [
+            14
+        ],
+        "lib/utill/update_target.dart": [
+            21
+        ],
+        "test/api_cache_key_test.dart": [
+            6
+        ],
+        "test/api_error_handler_storefront_test.dart": [
+            5
+        ],
+        "test/cache_response_storefront_test.dart": [
+            7
+        ],
+        "test/checkout_sale_gate_test.dart": [
+            5
+        ],
+        "test/dio_cache_key_order_test.dart": [
+            7
+        ],
+        "test/dio_cache_storefront_test.dart": [
+            6
+        ],
+        "test/dio_storefront_namespace_test.dart": [
+            7
+        ],
+        "test/dropped_storefront_notice_test.dart": [
+            24
+        ],
+        "test/existing_orders_not_gated_test.dart": [
+            19
+        ],
+        "test/fixtures/storefront_money_kw_config.json": [
+            29
+        ],
+        "test/localization_direction_test.dart": [
+            19
+        ],
+        "test/money_formatter_inventory_test.dart": [
+            19
+        ],
+        "test/order_amounts_inventory_test.dart": [
+            20
+        ],
+        "test/order_market_test.dart": [
+            20
+        ],
+        "test/order_price_converter_test.dart": [
+            20
+        ],
+        "test/order_push_routing_test.dart": [
+            19
+        ],
+        "test/order_screens_currency_test.dart": [
+            20
+        ],
+        "test/price_converter_storefront_test.dart": [
+            8
+        ],
+        "test/release_version_test.dart": [
+            14
+        ],
+        "test/stored_storefronts_test.dart": [
+            5
+        ],
+        "test/storefront_availability_test.dart": [
+            7
+        ],
+        "test/storefront_browse_only_notice_says_what_the_server_says_test.dart": [
+            26
+        ],
+        "test/storefront_browse_only_notice_test.dart": [
+            5
+        ],
+        "test/storefront_cache_inventory_test.dart": [
+            7
+        ],
+        "test/storefront_can_sell_test.dart": [
+            5
+        ],
+        "test/storefront_cart_reload_test.dart": [
+            7
+        ],
+        "test/storefront_catalogue_reload_test.dart": [
+            7
+        ],
+        "test/storefront_change_notifier_test.dart": [
+            7
+        ],
+        "test/storefront_choice_test.dart": [
+            2
+        ],
+        "test/storefront_chooser_sheet_test.dart": [
+            7
+        ],
+        "test/storefront_controller_test.dart": [
+            5
+        ],
+        "test/storefront_controllers_registered_test.dart": [
+            7
+        ],
+        "test/storefront_currency_sites_test.dart": [
+            9
+        ],
+        "test/storefront_list_parsing_test.dart": [
+            5
+        ],
+        "test/storefront_list_refresh_over_the_recorded_answer_test.dart": [
+            25
+        ],
+        "test/storefront_local_caches_test.dart": [
+            7
+        ],
+        "test/storefront_maintenance_dashboard_test.dart": [
+            17
+        ],
+        "test/storefront_maintenance_screen_test.dart": [
+            17
+        ],
+        "test/storefront_money_contract_test.dart": [
+            29
+        ],
+        "test/storefront_money_test.dart": [
+            8
+        ],
+        "test/storefront_multipart_headers_test.dart": [
+            11
+        ],
+        "test/storefront_not_derived_test.dart": [
+            19
+        ],
+        "test/storefront_payment_guard_test.dart": [
+            19
+        ],
+        "test/storefront_repository_test.dart": [
+            5
+        ],
+        "test/storefront_scope_test.dart": [
+            7
+        ],
+        "test/storefront_server_default_test.dart": [
+            22
+        ],
+        "test/storefront_service_test.dart": [
+            5
+        ],
+        "test/storefront_switcher_test.dart": [
+            7
+        ],
+        "test/storefront_theme_reload_test.dart": [
+            7
+        ],
+        "test/storefront_wallet_reload_test.dart": [
+            18
+        ],
+        "test/update_gate_test.dart": [
+            14
+        ],
+        "test/update_target_test.dart": [
+            21
+        ],
+        "tool/analyze_baseline.txt": [
+            13
+        ]
+    }
+}

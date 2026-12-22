@@ -5,6 +5,7 @@ import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/order/domain/services/order_service_interface.dart';
+import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -13,16 +14,68 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 
 class OrderController with ChangeNotifier {
   final OrderServiceInterface orderServiceInterface;
-  OrderController({required this.orderServiceInterface});
+
+  /// The database the delivered orders are kept in: the app's one, unless a test hands in another.
+  final AppDatabase? localDatabase;
+
+  OrderController({required this.orderServiceInterface, this.localDatabase});
+
+  AppDatabase get _database => localDatabase ?? database;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   OrderModel? orderModel;
   OrderModel? deliveredOrderModel;
+
+  /// The market the customer is filtering their history by, or null for every market.
+  ///
+  /// Null is not "the market I am on": a history narrowed to the storefront the app happens to be serving would hide a
+  /// customer's own past the moment they switched, and the website's rule -- which this follows -- is that with nothing
+  /// picked the history is every market, exactly as it has always been.
+  String? _pickedMarket;
+  String? get pickedMarket => _pickedMarket;
+
+  /// Every market this customer has orders in, as the UNFILTERED history answered them.
+  ///
+  /// Remembered rather than recomputed from the list in hand, because the list in hand is the FILTERED one once a market
+  /// is picked, and a chooser that read it would offer one market and lose the way back. Empty while storefronts are
+  /// off, because the orders then name no market at all (`OrderMarket.countryToShow`), which is what keeps today's
+  /// screen exactly as it is.
+  final Set<String> _marketsOfTheirOrders = <String>{};
+
+  /// The markets to offer, in order, or none: a filter is worth offering only to a customer who has bought in more than
+  /// one, which is the rule the website's own history page applies.
+  List<String> get marketsToOffer {
+    if (_marketsOfTheirOrders.length < 2) {
+      return <String>[];
+    }
+
+    final List<String> markets = _marketsOfTheirOrders.toList()..sort();
+
+    return markets;
+  }
+
+  /// Picks a market, or every market with null, and reads the history again from its first page.
+  Future<void> pickMarket(String? market, {String? type}) async {
+    if (_pickedMarket == market) {
+      return;
+    }
+
+    _pickedMarket = market;
+    notifyListeners();
+
+    await getOrderList(1, selectedType, type: type, refresh: true);
+  }
+
   Future<void> getOrderList(int offset, String status,
       {String? type, bool refresh = false}) async {
-    var localData = await database.getCacheResponseById(AppConstants.orderUri);
+    // The orders a customer sees are read and kept for the storefront they are on now; if they choose another while an answer is on its
+    // way, that answer is neither shown nor kept.
+    final String? storefront = StorefrontScope.current;
+
+    var localData = await _database.getCacheResponseById(AppConstants.orderUri);
+    if (!StorefrontScope.isCurrent(storefront)) return;
 
     if (type == 'reorder') {
       if (localData != null) {
@@ -39,17 +92,20 @@ class OrderController with ChangeNotifier {
       }
     }
 
-    ApiResponseModel apiResponse =
-    await orderServiceInterface.getOrderList(offset, status, type: type);
+    ApiResponseModel apiResponse = await orderServiceInterface
+        .getOrderList(offset, status, type: type, market: _pickedMarket);
+    if (!StorefrontScope.isCurrent(storefront)) return;
+
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       if (offset == 1) {
         orderModel = OrderModel.fromJson(apiResponse.response?.data);
+        _rememberTheMarketsOf(orderModel);
         if (type == 'reorder') {
           deliveredOrderModel = OrderModel.fromJson(apiResponse.response?.data);
 
           if (localData != null) {
-            await database.updateCacheResponse(
+            await _database.updateCacheResponse(
                 AppConstants.orderUri,
                 CacheResponseCompanion(
                   endPoint: const Value(AppConstants.orderUri),
@@ -57,7 +113,7 @@ class OrderController with ChangeNotifier {
                   response: Value(jsonEncode(apiResponse.response!.data)),
                 ));
           } else {
-            await database.insertCacheResponse(
+            await _database.insertCacheResponse(
               CacheResponseCompanion(
                 endPoint: const Value(AppConstants.orderUri),
                 header: Value(jsonEncode(apiResponse.response!.headers.map)),
@@ -69,6 +125,7 @@ class OrderController with ChangeNotifier {
       } else {
         orderModel!.orders!
             .addAll(OrderModel.fromJson(apiResponse.response?.data).orders!);
+        _rememberTheMarketsOf(orderModel);
         orderModel!.offset =
             OrderModel.fromJson(apiResponse.response?.data).offset;
         orderModel!.totalSize =
@@ -78,6 +135,25 @@ class OrderController with ChangeNotifier {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
+  }
+
+  /// Adds the markets an answer names to the ones this customer is known to have orders in.
+  ///
+  /// It only ever ADDS, and that is the whole rule. A chooser built from the page in hand would offer one market the
+  /// moment a market was picked -- a narrowed page names one market by construction -- and the customer would have no
+  /// way back to the others. So every market any answer has named is kept, and a market can only enter the set because
+  /// the server named it.
+  ///
+  /// The market of each order is read through `countryToShow`, which answers nothing while storefronts are off, so the
+  /// set stays empty on today's platform and no chooser is offered at all.
+  void _rememberTheMarketsOf(OrderModel? model) {
+    for (final Orders order in model?.orders ?? <Orders>[]) {
+      final String? market = order.market?.countryToShow();
+
+      if (market != null) {
+        _marketsOfTheirOrders.add(market);
+      }
+    }
   }
 
   int _orderTypeIndex = 0;
@@ -122,7 +198,7 @@ class OrderController with ChangeNotifier {
     notifyListeners();
 
     ApiResponseModel apiResponse =
-    await orderServiceInterface.getTrackingInfo(orderID);
+        await orderServiceInterface.getTrackingInfo(orderID);
 
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200 &&
@@ -139,7 +215,7 @@ class OrderController with ChangeNotifier {
       BuildContext context, int? orderId) async {
     _isLoading = true;
     ApiResponseModel apiResponse =
-    await orderServiceInterface.cancelOrder(orderId);
+        await orderServiceInterface.cancelOrder(orderId);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _isLoading = false;

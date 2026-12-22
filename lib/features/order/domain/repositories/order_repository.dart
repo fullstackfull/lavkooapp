@@ -14,10 +14,13 @@ class OrderRepository implements OrderRepositoryInterface {
 
   @override
   Future<ApiResponseModel> getOrderList(int offset, String status,
-      {String? type}) async {
+      {String? type, String? market}) async {
     try {
+      // `storefront` is the market the CUSTOMER picked in their history, and it is sent only when they
+      // picked one: the server narrows to it (OrderMarketReading::narrowToPickedMarket) and, with
+      // nothing sent, answers the history it has always answered -- every market's orders.
       final response = await dioClient!.get(
-          '${AppConstants.orderUri}$offset&status=$status${type != null ? '&type=$type' : ''}');
+          '${AppConstants.orderUri}$offset&status=$status${type != null ? '&type=$type' : ''}${market != null ? '&storefront=$market' : ''}');
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

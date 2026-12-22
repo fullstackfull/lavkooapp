@@ -1,9 +1,18 @@
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/checkout/checkout_attempt_key.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
-import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
+import 'package:syriapharmacy/features/shipping/customs_duty.dart';
+import 'package:syriapharmacy/features/shipping/shipping_refusal.dart';
+import 'package:syriapharmacy/features/storefront/storefront_refusal.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -54,13 +63,11 @@ class CheckoutController with ChangeNotifier {
   /// unresolved, so a retry carries the same key and a server that honours it answers with the first
   /// attempt's order instead of creating another. It is cleared once the outcome is known either
   /// way, which is what makes the customer's next, deliberate order a new one.
-  String? _attemptKey;
-  int _attemptCounter = 0;
+  final CheckoutAttemptKey _attempt = CheckoutAttemptKey();
 
-  String _beginAttempt() => _attemptKey ??=
-  'app-${DateTime.now().microsecondsSinceEpoch}-${_attemptCounter++}';
+  String _beginAttempt() => _attempt.begin();
 
-  void _endAttempt() => _attemptKey = null;
+  void _endAttempt() => _attempt.end();
 
   int _paymentMethodIndex = -1;
 
@@ -121,20 +128,39 @@ class CheckoutController with ChangeNotifier {
   // TEXT CONTROLLERS
   // ============================================================
 
-  final TextEditingController orderNoteController =
-  TextEditingController();
+  final TextEditingController orderNoteController = TextEditingController();
 
-  final TextEditingController passwordController =
-  TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   final TextEditingController confirmPasswordController =
-  TextEditingController();
+      TextEditingController();
 
   List<String> inputValueList = [];
 
   // ============================================================
   // PLACE ORDER
   // ============================================================
+
+  CustomsDuty? _customsDuty;
+
+  /// What the shop quotes for customs duty on this basket (H1-09). Null when there is nothing to say, which is every basket that crosses
+  /// no border, and then the screen draws no line: a line about duty on an order that never approaches a border is noise.
+  CustomsDuty? get customsDuty => _customsDuty;
+
+  /// Asks the shop what the duty on this basket comes to, for the address the customer is checking out with.
+  ///
+  /// A failure leaves it null and says nothing. The refusal that stops an order on a route nobody can quote is the server's to make at
+  /// placement -- it already makes it -- so a quote that could not be fetched must not become a second, softer refusal here.
+  Future<void> getCustomsDuty(String? addressId) async {
+    final ApiResponseModel apiResponse =
+        await checkoutServiceInterface.customsDuty(addressId);
+
+    _customsDuty = apiResponse.response?.statusCode == 200
+        ? CustomsDuty.fromBody(apiResponse.response?.data)
+        : null;
+
+    notifyListeners();
+  }
 
   Future<void> placeOrder({
     required Function callback,
@@ -150,6 +176,18 @@ class CheckoutController with ChangeNotifier {
     bool isfOffline = false,
     bool wallet = false,
   }) async {
+    // A storefront that may not sell yet never reaches the server: the refusal is shown from here, before the attempt starts. The
+    // callback gets it as it gets any failure that is not a confirmed order.
+    if (!StorefrontController.maySellIn(Get.context)) {
+      callback(
+        false,
+        getTranslated('storefront_browse_only_notice', Get.context!) ?? '',
+        '',
+        false,
+      );
+      return;
+    }
+
     // ============================================================
     // IMPORTANT:
     // Billing Address must always be the same as Delivery Address.
@@ -162,7 +200,7 @@ class CheckoutController with ChangeNotifier {
     }
 
     for (TextEditingController textEditingController
-    in inputFieldControllerList) {
+        in inputFieldControllerList) {
       inputValueList.add(
         textEditingController.text.trim(),
       );
@@ -173,6 +211,15 @@ class CheckoutController with ChangeNotifier {
 
     final String attemptKey = _beginAttempt();
 
+    // The legal texts this checkout showed, named by the PAGE it rendered, so the server can record what the customer agreed to (GCC-11,
+    // J-15). Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim
+    // can never name a document the screen did not show. Null adds no parameter at all, so a shop that requires no acceptance, which is
+    // every shop today, sends the request it sends now.
+    final String? acceptedDocuments = LegalDocumentsShown.requestField(
+      Provider.of<SplashController>(Get.context!, listen: false).defaultBusinessPages,
+      accepted: _isAcceptTerms,
+    );
+
     notifyListeners();
 
     ApiResponseModel apiResponse;
@@ -182,69 +229,64 @@ class CheckoutController with ChangeNotifier {
     // ============================================================
 
     isfOffline
-        ? apiResponse =
-    await checkoutServiceInterface.offlinePaymentPlaceOrder(
-      addressID,
-      couponCode,
-      couponAmount,
-      billingAddressId,
-      orderNote,
-      keyList,
-      inputValueList,
-      offlineMethodSelectedId,
-      offlineMethodSelectedName,
-      paymentNote,
-      _isCheckCreateAccount,
-      passwordController.text.trim(),
-      attemptKey,
-    )
+        ? apiResponse = await checkoutServiceInterface.offlinePaymentPlaceOrder(
+            addressID,
+            couponCode,
+            couponAmount,
+            billingAddressId,
+            orderNote,
+            keyList,
+            inputValueList,
+            offlineMethodSelectedId,
+            offlineMethodSelectedName,
+            paymentNote,
+            _isCheckCreateAccount,
+            passwordController.text.trim(),
+            attemptKey,
+            acceptedDocuments: acceptedDocuments,
+          )
 
-    // ========================================================
-    // WALLET PAYMENT
-    // ========================================================
+        // ========================================================
+        // WALLET PAYMENT
+        // ========================================================
 
         : wallet
-        ? apiResponse =
-    await checkoutServiceInterface.walletPaymentPlaceOrder(
-      addressID,
-      couponCode,
-      couponAmount,
-      billingAddressId,
-      orderNote,
-      _isCheckCreateAccount,
-      passwordController.text.trim(),
-      attemptKey,
-    )
+            ? apiResponse =
+                await checkoutServiceInterface.walletPaymentPlaceOrder(
+                addressID,
+                couponCode,
+                couponAmount,
+                billingAddressId,
+                orderNote,
+                _isCheckCreateAccount,
+                passwordController.text.trim(),
+                attemptKey,
+                acceptedDocuments: acceptedDocuments,
+              )
 
-    // ====================================================
-    // CASH ON DELIVERY
-    // ====================================================
+            // ====================================================
+            // CASH ON DELIVERY
+            // ====================================================
 
-        : apiResponse =
-    await checkoutServiceInterface
-        .cashOnDeliveryPlaceOrder(
-      addressID: addressID,
-      couponCode: couponCode,
-      couponDiscountAmount: couponAmount,
+            : apiResponse =
+                await checkoutServiceInterface.cashOnDeliveryPlaceOrder(
+                addressID: addressID,
+                couponCode: couponCode,
+                couponDiscountAmount: couponAmount,
 
-      // IMPORTANT:
-      // Billing = Delivery
-      billingAddressId: billingAddressId,
+                // IMPORTANT:
+                // Billing = Delivery
+                billingAddressId: billingAddressId,
 
-      orderNote: orderNote,
-      isCheckCreateAccount:
-      _isCheckCreateAccount,
-      password:
-      passwordController.text.trim(),
-      cashChangeAmount:
-      _cashChangesAmount,
-      currentCurrencyCode:
-      Provider.of<SplashController>(
-        Get.context!,
-        listen: false,
-      ).myCurrency?.code,
-      idempotencyKey: attemptKey,
-    );
+                orderNote: orderNote,
+                isCheckCreateAccount: _isCheckCreateAccount,
+                password: passwordController.text.trim(),
+                cashChangeAmount: _cashChangesAmount,
+                currentCurrencyCode:
+                    PriceConverter.currencyCodeToSend(Get.context!),
+                idempotencyKey: attemptKey,
+                acceptedDocuments: acceptedDocuments,
+              );
 
     // ============================================================
     // ORDER SUCCESS
@@ -282,14 +324,12 @@ class CheckoutController with ChangeNotifier {
       ).isLoggedIn()) {
         // true/false from the API, 1/0 from some builds, and absent on a refusal. Assigning that
         // last case to a non-nullable bool threw, which left a guest on a dead checkout screen.
-        final dynamic newUser =
-        apiResponse.response!.data['new_user'];
+        final dynamic newUser = apiResponse.response!.data['new_user'];
 
         _newUser = newUser == true || newUser == 1 || newUser == '1';
       }
 
-      String message =
-      apiResponse.response!.data.toString();
+      String message = apiResponse.response!.data.toString();
 
       // ✅ Meta Tracking: Initiate Checkout event
       // This should be called when user proceeds to checkout/payment
@@ -297,10 +337,7 @@ class CheckoutController with ChangeNotifier {
       // In a real implementation, this should be called when user clicks "Proceed to Checkout"
       MetaTrackingService().logInitiateCheckout(
         value: 0.0, // You might want to calculate the actual total value
-        currency: Provider.of<SplashController>(
-          Get.context!,
-          listen: false,
-        ).myCurrency?.code ?? 'SYP',
+        currency: PriceConverter.analyticsCurrencyCode(Get.context),
         numItems: 1, // You might want to calculate the actual number of items
       );
 
@@ -379,6 +416,10 @@ class CheckoutController with ChangeNotifier {
     final dynamic body = apiResponse.response?.data;
     if (body is! Map) return null;
 
+    // A basket refused for where it is going carries every reason, each already in the customer's language.
+    final String? shipping = ShippingRefusal.messageOf(body);
+    if (shipping != null) return shipping;
+
     final dynamic errors = body['errors'];
     if (errors is List && errors.isNotEmpty) {
       final dynamic first = errors.first;
@@ -392,15 +433,12 @@ class CheckoutController with ChangeNotifier {
   }
 
   String? extractId(String idsString) {
-    String cleaned =
-    idsString.replaceAll(
+    String cleaned = idsString.replaceAll(
       RegExp(r'[\[\]\s]'),
       '',
     );
 
-    return cleaned.isNotEmpty
-        ? cleaned
-        : null;
+    return cleaned.isNotEmpty ? cleaned : null;
   }
 
   String? getFirstOrderId(String idsString) {
@@ -408,14 +446,9 @@ class CheckoutController with ChangeNotifier {
       return null;
     }
 
-    List<String> ids = idsString
-        .split(',')
-        .map((e) => e.trim())
-        .toList();
+    List<String> ids = idsString.split(',').map((e) => e.trim()).toList();
 
-    return ids.isNotEmpty
-        ? ids.first
-        : null;
+    return ids.isNotEmpty ? ids.first : null;
   }
 
   // ============================================================
@@ -433,6 +466,41 @@ class CheckoutController with ChangeNotifier {
     sameAsBilling = true;
 
     notifyListeners();
+
+    // The duty depends on where the order is going, so it is asked when that is chosen rather than when the screen opens -- which is also
+    // the only moment at which there is an address to ask about (H1-09).
+    _askWhatTheDutyComesTo(index);
+  }
+
+  /// Asks about the address at [index] of the customer's own list, which is the list the checkout screen reads.
+  void _askWhatTheDutyComesTo(int index) {
+    getCustomsDuty(_savedAddressAt(index)?.id?.toString());
+  }
+
+  /// The address at [index] of the customer's own list, or null when there is none there.
+  AddressModel? _savedAddressAt(int? index) {
+    final List<AddressModel>? addresses =
+        Provider.of<AddressController>(Get.context!, listen: false).addressList;
+
+    return addresses != null &&
+            index != null &&
+            index >= 0 &&
+            index < addresses.length
+        ? addresses[index]
+        : null;
+  }
+
+  /// Why this order cannot be placed to the address chosen for it, or null when there is no such reason (J-14).
+  ///
+  /// The sentence is the SERVER's, already in the customer's language, and it is the same sentence the checkout refuses the order with --
+  /// so a customer stopped here reads what they would have read at the end. Null while the cross-border engine is off, when the server
+  /// answers nothing about any address: this can only stop an order and can never let one through.
+  String? get deliveryAddressRefusal {
+    final AddressModel? chosen = _savedAddressAt(_addressIndex);
+
+    return chosen?.eligibility.refuses == true
+        ? chosen?.storefrontDeliveryRefusal
+        : null;
   }
 
   // ============================================================
@@ -525,9 +593,9 @@ class CheckoutController with ChangeNotifier {
   bool isWalletChecked = false;
 
   void setOfflineChecked(
-      String type, {
-        bool notify = true,
-      }) {
+    String type, {
+    bool notify = true,
+  }) {
     if (type == 'offline') {
       isOfflineChecked = !isOfflineChecked;
 
@@ -568,9 +636,9 @@ class CheckoutController with ChangeNotifier {
   String selectedDigitalPaymentMethodName = '';
 
   void setDigitalPaymentMethodName(
-      int index,
-      String name,
-      ) {
+    int index,
+    String name,
+  ) {
     _paymentMethodIndex = index;
 
     selectedDigitalPaymentMethodName = name;
@@ -589,9 +657,9 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void digitalOnly(
-      bool value, {
-        bool isUpdate = false,
-      }) {
+    bool value, {
+    bool isUpdate = false,
+  }) {
     _onlyDigital = value;
 
     if (isUpdate) {
@@ -607,17 +675,15 @@ class CheckoutController with ChangeNotifier {
 
   Future<ApiResponseModel> getOfflinePaymentList() async {
     ApiResponseModel apiResponse =
-    await checkoutServiceInterface
-        .offlinePaymentList();
+        await checkoutServiceInterface.offlinePaymentList();
 
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       offlineMethodSelectedIndex = 0;
 
-      offlinePaymentModel =
-          OfflinePaymentModel.fromJson(
-            apiResponse.response?.data,
-          );
+      offlinePaymentModel = OfflinePaymentModel.fromJson(
+        apiResponse.response?.data,
+      );
     } else {
       ApiChecker.checkApi(apiResponse);
     }
@@ -631,8 +697,7 @@ class CheckoutController with ChangeNotifier {
   // OFFLINE PAYMENT FIELDS
   // ============================================================
 
-  List<TextEditingController>
-  inputFieldControllerList = [];
+  List<TextEditingController> inputFieldControllerList = [];
 
   List<String?> keyList = [];
 
@@ -647,9 +712,9 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void setOfflinePaymentMethodSelectedIndex(
-      int index, {
-        bool notify = true,
-      }) {
+    int index, {
+    bool notify = true,
+  }) {
     keyList = [];
 
     inputFieldControllerList = [];
@@ -658,46 +723,30 @@ class CheckoutController with ChangeNotifier {
 
     if (offlinePaymentModel != null &&
         offlinePaymentModel!.offlineMethods != null &&
-        offlinePaymentModel!
-            .offlineMethods!
-            .isNotEmpty) {
+        offlinePaymentModel!.offlineMethods!.isNotEmpty) {
       offlineMethodSelectedId =
-      offlinePaymentModel!
-          .offlineMethods![
-      offlineMethodSelectedIndex]
-          .id!;
+          offlinePaymentModel!.offlineMethods![offlineMethodSelectedIndex].id!;
 
-      offlineMethodSelectedName =
-      offlinePaymentModel!
-          .offlineMethods![
-      offlineMethodSelectedIndex]
-          .methodName!;
+      offlineMethodSelectedName = offlinePaymentModel!
+          .offlineMethods![offlineMethodSelectedIndex].methodName!;
     }
 
     if (offlinePaymentModel!.offlineMethods != null &&
+        offlinePaymentModel!.offlineMethods!.isNotEmpty &&
         offlinePaymentModel!
-            .offlineMethods!
-            .isNotEmpty &&
-        offlinePaymentModel!
-            .offlineMethods![index]
-            .methodInformations!
-            .isNotEmpty) {
+            .offlineMethods![index].methodInformations!.isNotEmpty) {
       for (int i = 0;
-      i <
-          offlinePaymentModel!
-              .offlineMethods![index]
-              .methodInformations!
-              .length;
-      i++) {
+          i <
+              offlinePaymentModel!
+                  .offlineMethods![index].methodInformations!.length;
+          i++) {
         inputFieldControllerList.add(
           TextEditingController(),
         );
 
         keyList.add(
           offlinePaymentModel!
-              .offlineMethods![index]
-              .methodInformations![i]
-              .customerInput,
+              .offlineMethods![index].methodInformations![i].customerInput,
         );
       }
     }
@@ -720,6 +769,20 @@ class CheckoutController with ChangeNotifier {
     String? couponDiscount,
     String? paymentMethod,
   }) async {
+    // A storefront that may not sell yet never reaches the server: no payment is started.
+    if (!StorefrontController.maySellIn(Get.context)) {
+      final String browseOnlyNotice =
+          getTranslated('storefront_browse_only_notice', Get.context!) ?? '';
+
+      showCustomSnackBarWidget(
+        browseOnlyNotice,
+        Get.context!,
+        snackBarType: SnackBarType.warning,
+      );
+
+      return ApiResponseModel.withError(browseOnlyNotice);
+    }
+
     // ============================================================
     // Billing = Delivery
     // ============================================================
@@ -733,8 +796,7 @@ class CheckoutController with ChangeNotifier {
     notifyListeners();
 
     ApiResponseModel apiResponse =
-    await checkoutServiceInterface
-        .digitalPaymentPlaceOrder(
+        await checkoutServiceInterface.digitalPaymentPlaceOrder(
       orderNote,
       customerId,
       addressId,
@@ -745,6 +807,9 @@ class CheckoutController with ChangeNotifier {
       _isCheckCreateAccount,
       passwordController.text.trim(),
     );
+
+    final String? storefrontRefusal =
+        StorefrontRefusal.messageOf(apiResponse.response?.data);
 
     if (apiResponse.response != null &&
         apiResponse.response?.statusCode == 200) {
@@ -760,10 +825,7 @@ class CheckoutController with ChangeNotifier {
       // ✅ Meta Tracking: Initiate Checkout event for digital payment
       MetaTrackingService().logInitiateCheckout(
         value: 0.0, // You might want to calculate the actual total value
-        currency: Provider.of<SplashController>(
-          Get.context!,
-          listen: false,
-        ).myCurrency?.code ?? 'SYP',
+        currency: PriceConverter.analyticsCurrencyCode(Get.context),
         numItems: 1, // You might want to calculate the actual number of items
       );
 
@@ -771,14 +833,11 @@ class CheckoutController with ChangeNotifier {
       // For digital payments, the purchase event should be called after successful payment redirect
 
       RouterHelper.getDigitalPaymentScreenRoute(
-        url: apiResponse.response
-            ?.data['redirect_link'] ??
-            '',
+        url: apiResponse.response?.data['redirect_link'] ?? '',
         fromWallet: false,
         action: RouteAction.pushReplacement,
       );
-    } else if (apiResponse.error ==
-        'Already registered ') {
+    } else if (apiResponse.error == 'Already registered ') {
       _isLoading = false;
 
       showCustomSnackBarWidget(
@@ -787,8 +846,17 @@ class CheckoutController with ChangeNotifier {
           Get.context!,
         ),
         Get.context!,
-        snackBarType:
-        SnackBarType.warning,
+        snackBarType: SnackBarType.warning,
+      );
+    } else if (storefrontRefusal != null) {
+      // The server refused to start a payment in a storefront that may not sell yet. Its message is shown as it is, because it is already
+      // in the customer's language, and it is never mistaken for a gateway that is not configured.
+      _isLoading = false;
+
+      showCustomSnackBarWidget(
+        storefrontRefusal,
+        Get.context!,
+        snackBarType: SnackBarType.warning,
       );
     } else if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 403) {
@@ -800,8 +868,7 @@ class CheckoutController with ChangeNotifier {
           Get.context!,
         ),
         Get.context!,
-        snackBarType:
-        SnackBarType.error,
+        snackBarType: SnackBarType.error,
       );
     } else {
       _isLoading = false;
@@ -812,8 +879,7 @@ class CheckoutController with ChangeNotifier {
           Get.context!,
         ),
         Get.context!,
-        snackBarType:
-        SnackBarType.error,
+        snackBarType: SnackBarType.error,
       );
     }
 
@@ -866,9 +932,9 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void setIsCheckCreateAccount(
-      bool isCheck, {
-        bool update = true,
-      }) {
+    bool isCheck, {
+    bool update = true,
+  }) {
     _isCheckCreateAccount = isCheck;
 
     if (update) {
@@ -887,8 +953,8 @@ class CheckoutController with ChangeNotifier {
   }
 
   void onChangeCashChangesAmount(
-      double? amount,
-      ) {
+    double? amount,
+  ) {
     _cashChangesAmount = amount;
   }
 
@@ -897,18 +963,16 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   Future<ApiResponseModel> getReferralAmount(
-      String? amount,
-      ) async {
+    String? amount,
+  ) async {
     ApiResponseModel apiResponse =
-    await checkoutServiceInterface
-        .getReferralAmount(amount);
+        await checkoutServiceInterface.getReferralAmount(amount);
 
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _referralAmount =
-          ReferralAmount.fromJson(
-            apiResponse.response.data,
-          );
+      _referralAmount = ReferralAmount.fromJson(
+        apiResponse.response.data,
+      );
     } else {
       ApiChecker.checkApi(apiResponse);
     }
