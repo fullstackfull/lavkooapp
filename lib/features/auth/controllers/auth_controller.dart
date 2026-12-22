@@ -1292,12 +1292,14 @@ class AuthController with ChangeNotifier {
   }
 
   void navigateToHome(String? fromPage, VoidCallback? onLoginSuccess) {
+    notifyListeners(); // <-- جديد
     if (fromPage != null) {
       if (fromPage.startsWith('/dashboard')) {
         final uri = Uri.parse(fromPage);
         final pageParam = uri.queryParameters['page'];
         RouterHelper.getDashboardRoute(
-            action: RouteAction.pushReplacement, page: pageParam ?? 'home');
+            action: RouteAction.pushNamedAndRemoveUntil, // كان pushReplacement
+            page: pageParam ?? 'home');
       } else if (onLoginSuccess != null) {
         if (Navigator.of(Get.context!).canPop()) {
           GoRouter.of(Get.context!).pop();

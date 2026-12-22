@@ -29,16 +29,29 @@ class _WishListScreenState extends State<WishListScreen> {
       TextEditingController();
   final DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
 
+  bool _wasLoggedIn = false;
+
   @override
   void initState() {
     super.initState();
-    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
+    _wasLoggedIn =
+        Provider.of<AuthController>(context, listen: false).isLoggedIn();
+    if (_wasLoggedIn) {
       Provider.of<WishListController>(context, listen: false).getWishList('');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn = context.watch<AuthController>().isLoggedIn();
+    if (isLoggedIn && !_wasLoggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Provider.of<WishListController>(context, listen: false).getWishList('');
+        }
+      });
+    }
+    _wasLoggedIn = isLoggedIn;
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -159,15 +172,18 @@ class _WishListScreenState extends State<WishListScreen> {
           }),
 
           Expanded(
-              child: !Provider.of<AuthController>(context, listen: false)
-                      .isLoggedIn()
+              child: !isLoggedIn
                   ? NotLoggedInWidget(
-                      fromPage: RouterHelper.wishListScreen,
-                      onLoginSuccess: () {
-                        RouterHelper.getWishListRoute(
-                            action: RouteAction.pushReplacement);
-                      },
-                    )
+                fromPage: widget.fromDashboard
+                    ? '${RouterHelper.dashboardScreen}?page=wishlist'
+                    : RouterHelper.wishListScreen,
+                onLoginSuccess: widget.fromDashboard
+                    ? null
+                    : () {
+                  RouterHelper.getWishListRoute(
+                      action: RouteAction.pushReplacement);
+                },
+              )
                   : Consumer<WishListController>(
                       builder: (context, wishListProvider, child) {
                       return wishListProvider.wishList != null
@@ -177,6 +193,7 @@ class _WishListScreenState extends State<WishListScreen> {
                                       await wishListProvider.getWishList(
                                           searchTextEditingController.text),
                                   child: ListView.builder(
+                                    physics: const AlwaysScrollableScrollPhysics(),
                                     padding: EdgeInsets.zero,
                                     itemCount:
                                         wishListProvider.wishList!.length,
@@ -187,14 +204,27 @@ class _WishListScreenState extends State<WishListScreen> {
                                                 index: index)
                                             .animateListEntrance(index),
                                   ))
-                              : NoInternetOrDataScreenWidget(
-                                  isNoInternet: false,
-                                  message: searchTextEditingController.text
-                                          .trim()
-                                          .isNotEmpty
-                                      ? 'no_product_found'
-                                      : 'no_wishlist_product',
-                                  icon: Images.noWishlist)
+                              : RefreshIndicator(
+                        onRefresh: () async => await wishListProvider
+                            .getWishList(searchTextEditingController.text),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: SizedBox(
+                              height: constraints.maxHeight,
+                              child: NoInternetOrDataScreenWidget(
+                                isNoInternet: false,
+                                message: searchTextEditingController.text
+                                    .trim()
+                                    .isNotEmpty
+                                    ? 'no_product_found'
+                                    : 'no_wishlist_product',
+                                icon: Images.noWishlist,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
                           : const WishListShimmer();
                     })),
         ]),
