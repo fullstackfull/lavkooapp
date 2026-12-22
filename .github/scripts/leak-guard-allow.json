@@ -1,0 +1,10 @@
+{
+  "allow": [
+    {
+      "rule": "credential-literal",
+      "path": "lib/utill/app_constants.dart",
+      "line": 322,
+      "reason": "The NAME of the preference a guest's secret is stored under, in one line beside the names of the other preferences. The secret itself is made by the shop for each guest and is written in no source file."
+    }
+  ]
+}
