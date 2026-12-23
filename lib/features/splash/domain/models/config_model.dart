@@ -345,7 +345,13 @@ class ConfigModel {
     minimumOrderLimit = json['minimum_order_limit'];
     walletStatus = json['wallet_status'];
     loyaltyPointStatus = json['loyalty_point_status'];
-    if (json['loyalty_point_exchange_rate'] != null) {
+    // The rate as the shop divides by it, from a shop that sends it: the older key is a whole number, and 162.5 points for a dinar read as
+    // 162 would promise more than the wallet is given.
+    final double? exactPointRate = double.tryParse(
+        json['loyalty_point_exact_exchange_rate']?.toString() ?? '');
+    if (exactPointRate != null) {
+      loyaltyPointExchangeRate = exactPointRate;
+    } else if (json['loyalty_point_exchange_rate'] != null) {
       loyaltyPointExchangeRate =
           double.parse(json['loyalty_point_exchange_rate'].toString());
     } else {

@@ -354,6 +354,27 @@ class PriceConverter {
     return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1)} %' : convertPrice(context, discount)}';
   }
 
+  /// What [points] become in the wallet, at the rate the shop sent: how many points it asks for one unit of money.
+  ///
+  /// A storefront that trades in its own currency asks them for one unit of THAT currency, and its wallet is kept in it, so there is nothing
+  /// to convert (E-49, J-427). Everywhere else the unit is the platform's, written through the exchange rate of the currency chosen in the
+  /// settings, as it always was. A shop that has not said what a point is worth promises nothing.
+  static double worthOfPoints(BuildContext context, double points,
+      {required double? pointsPerUnit}) {
+    if (pointsPerUnit == null || pointsPerUnit <= 0) {
+      return 0;
+    }
+
+    final double unit = ownCurrencyCode(context) == null
+        ? Provider.of<SplashController>(context, listen: false)
+                .myCurrency
+                ?.exchangeRate ??
+            1
+        : 1;
+
+    return points / (pointsPerUnit / unit);
+  }
+
   static String getUnitCurrency(BuildContext context, double? price) {
     final String? ownCurrencyPrice = _priceOfOwnCurrency(context, price);
     if (ownCurrencyPrice != null) {
