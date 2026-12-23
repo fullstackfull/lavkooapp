@@ -346,11 +346,18 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   Future<ApiResponseModel> registerWithOtp(String name,
-      {String? email, required String phone}) async {
+      {String? email,
+      required String phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     try {
       Response response = await dioClient!.post(
         AppConstants.registerWithOtp,
-        data: {"name": name, "email": email, "phone": phone},
+        data: {
+          "name": name,
+          "email": email,
+          "phone": phone,
+          ...marketingConsent,
+        },
       );
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
@@ -360,11 +367,18 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   Future<ApiResponseModel> registerWithSocialMedia(String name,
-      {required String email, String? phone}) async {
+      {required String email,
+      String? phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     try {
       Response response = await dioClient!.post(
         AppConstants.registerWithSocialMedia,
-        data: {"name": name, "email": email, "phone": phone},
+        data: {
+          "name": name,
+          "email": email,
+          "phone": phone,
+          ...marketingConsent,
+        },
       );
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

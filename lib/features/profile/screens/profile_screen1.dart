@@ -5,20 +5,28 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
+import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 
@@ -52,6 +60,50 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
 
   File? file;
   final picker = ImagePicker();
+
+  /// The marketing channels ticked on this screen, and null until the customer touches a box: what is shown until then is what the
+  /// profile answer says they HOLD. On this screen an unticked box is a WITHDRAWAL, so an answer nobody gave is never sent.
+  Set<String>? _marketingChoice;
+
+  MarketingConsentBlock? get _asked =>
+      Provider.of<SplashController>(Get.context!, listen: false)
+          .configModel
+          ?.marketingConsent;
+
+  /// The fields to post, or nothing at all: nothing when the shop asks nothing, and nothing until the customer has touched a box.
+  Map<String, String> _marketingAnswer() {
+    final Set<String>? ticked = _marketingChoice;
+
+    return ticked == null
+        ? const <String, String>{}
+        : _asked?.answer(ticked) ?? const <String, String>{};
+  }
+
+  /// The device's OWN record of the answer just saved, through the one writer the consent sheet uses: the device store decides whether
+  /// this device is on a market's marketing topic, so a push grant that reached only the server would be one the device never acts on.
+  /// Keyed by CHANNEL and not by the server's field name, because the device's store is.
+  Future<void> _recordTheAnswerOnThisDeviceToo() async {
+    final Set<String>? ticked = _marketingChoice;
+    final MarketingConsentBlock? asked = _asked;
+    if (ticked == null || asked == null) {
+      return;
+    }
+
+    final String market =
+        Provider.of<StorefrontController>(Get.context!, listen: false)
+            .current
+            .code;
+
+    await MarketingConsentAnswer.recordAll(
+      store: MarketingConsentStore(await SharedPreferences.getInstance()),
+      topics: di.sl<StorefrontTopicSubscriber>(),
+      market: market,
+      byChannel: <String, bool>{
+        for (final String channel in asked.channels)
+          channel: ticked.contains(channel),
+      },
+    );
+  }
 
   void _choose() async {
     final pickedFile = await ImageValidationHelper.validateAndPickImage(
@@ -92,6 +144,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                 .email ==
             _emailController.text &&
         file == null &&
+        _marketingChoice == null &&
         _passwordController.text.isEmpty &&
         _confirmPasswordController.text.isEmpty) {
       showCustomSnackBarWidget(
@@ -138,15 +191,20 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         pass,
         file,
         Provider.of<AuthController>(context, listen: false).getUserToken(),
+        marketingConsent: _marketingAnswer(),
       )
-          .then((response) {
+          .then((response) async {
         if (response.isSuccess) {
+          await _recordTheAnswerOnThisDeviceToo();
           Provider.of<ProfileController>(Get.context!, listen: false)
               .getUserInfo(Get.context!);
           showCustomSnackBarWidget(
               getTranslated('profile_info_updated_successfully', Get.context!),
               Get.context!,
               snackBarType: SnackBarType.success);
+          if (!mounted) {
+            return;
+          }
           _passwordController.clear();
           _confirmPasswordController.clear();
           setState(() {});
@@ -595,6 +653,18 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                             ],
                           ).animateSectionEntrance(index: 2),
                           const SizedBox(height: 30),
+
+                          // What the shop asks about marketing, and nothing when it asks nothing. It redraws itself alone: a redraw of the
+                          // whole screen writes the saved name and number over what the customer is typing.
+                          StatefulBuilder(
+                            builder: (context, redraw) => MarketingConsentBoxes(
+                              block: config?.marketingConsent,
+                              ticked: _marketingChoice ??
+                                  profile.userInfoModel!.marketingConsentHeld,
+                              onChanged: (Set<String> ticked) =>
+                                  redraw(() => _marketingChoice = ticked),
+                            ),
+                          ),
 
                           // Redesigned Bottom Update Button (inside scroll)
                           !profile.isLoading

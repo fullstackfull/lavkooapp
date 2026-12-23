@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
 import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/number_checker_helper.dart';
 import 'package:syriapharmacy/helper/responsive_helper.dart';
@@ -40,6 +41,9 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
   TextEditingController? _nameController;
   TextEditingController? _phoneNumberController;
   String? countryCode;
+
+  /// The marketing channels the customer has ticked on this form. Empty until they tick one, as on the sign-up form.
+  Set<String> _marketingChoice = <String>{};
 
   @override
   void initState() {
@@ -183,7 +187,14 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                 const SizedBox(
                                     height: Dimensions.paddingSizeLarge),
 
-                                //const SizedBox(height: 30),
+                                // What the shop asks about marketing, and nothing when it asks nothing: an account made here is asked what the
+                                // sign-up form asks.
+                                MarketingConsentBoxes(
+                                  block: configModel.marketingConsent,
+                                  ticked: _marketingChoice,
+                                  onChanged: (Set<String> ticked) => setState(
+                                      () => _marketingChoice = ticked),
+                                ),
 
                                 Consumer<AuthController>(
                                     builder: (context, authProvider, child) {
@@ -200,6 +211,12 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                           _emailController!.text.trim();
                                       String phone =
                                           _phoneNumberController!.text.trim();
+
+                                      final Map<String, String>
+                                          marketingConsent = configModel
+                                                  .marketingConsent
+                                                  ?.answer(_marketingChoice) ??
+                                              const <String, String>{};
 
                                       if (_nameController!.text.isEmpty) {
                                         showCustomSnackBarWidget(
@@ -219,7 +236,9 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                           authProvider
                                               .registerWithOtp(name,
                                                   email: email,
-                                                  phone: widget.userInput)
+                                                  phone: widget.userInput,
+                                                  marketingConsent:
+                                                      marketingConsent)
                                               .then((value) {
                                             if (value.isSuccess) {
                                               if (authProvider
@@ -255,7 +274,9 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                           authProvider
                                               .registerWithSocialMedia(name,
                                                   email: widget.userInput,
-                                                  phone: phone)
+                                                  phone: phone,
+                                                  marketingConsent:
+                                                      marketingConsent)
                                               .then((value) {
                                             final (responseModel, tempToken) =
                                                 value;

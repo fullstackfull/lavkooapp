@@ -166,15 +166,21 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  Future registerWithOtp(String name, {String? email, required String phone}) {
-    return authRepoInterface.registerWithOtp(name, email: email, phone: phone);
+  Future registerWithOtp(String name,
+      {String? email,
+      required String phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) {
+    return authRepoInterface.registerWithOtp(name,
+        email: email, phone: phone, marketingConsent: marketingConsent);
   }
 
   @override
   Future registerWithSocialMedia(String name,
-      {required String email, String? phone}) {
+      {required String email,
+      String? phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) {
     return authRepoInterface.registerWithSocialMedia(name,
-        email: email, phone: phone);
+        email: email, phone: phone, marketingConsent: marketingConsent);
   }
 
   @override

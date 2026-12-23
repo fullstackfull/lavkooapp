@@ -40,6 +40,9 @@ class MarketingConsent {
   /// consent screen is an account page, and there is deliberately no fifth name invented for it.
   static const String sourceAccountPage = 'account_page';
 
+  /// Every door that makes an account: the sign-up form, the completion forms and a checkout that opens one.
+  static const String sourceRegistration = 'registration';
+
   /// Whether a customer who has recorded no answer at all may be sent marketing on a channel.
   ///
   /// The app's floor is [optIn]: a device subscribes to no marketing topic until a person has said yes. The backend's rule is a

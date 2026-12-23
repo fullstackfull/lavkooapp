@@ -19,6 +19,7 @@ class CheckoutService implements CheckoutServiceInterface {
     String? currentCurrencyCode,
     String? idempotencyKey,
     String? acceptedDocuments,
+    Map<String, String> marketingConsent = const <String, String>{},
   }) async {
     return await checkoutRepositoryInterface.cashOnDeliveryPlaceOrder(
       addressID: addressID,
@@ -30,6 +31,7 @@ class CheckoutService implements CheckoutServiceInterface {
       password: password,
       cashChangeAmount: cashChangeAmount,
       acceptedDocuments: acceptedDocuments,
+      marketingConsent: marketingConsent,
       currentCurrencyCode: currentCurrencyCode,
       idempotencyKey: idempotencyKey,
     );
@@ -45,7 +47,8 @@ class CheckoutService implements CheckoutServiceInterface {
       String? couponDiscount,
       String? paymentMethod,
       bool? isCheckCreateAccount,
-      String? password) async {
+      String? password,
+      {Map<String, String> marketingConsent = const <String, String>{}}) async {
     return await checkoutRepositoryInterface.digitalPaymentPlaceOrder(
         orderNote,
         customerId,
@@ -55,7 +58,8 @@ class CheckoutService implements CheckoutServiceInterface {
         couponDiscount,
         paymentMethod,
         isCheckCreateAccount,
-        password);
+        password,
+        marketingConsent: marketingConsent);
   }
 
   @override
@@ -83,7 +87,8 @@ class CheckoutService implements CheckoutServiceInterface {
       bool? isCheckCreateAccount,
       String? password,
       String? idempotencyKey,
-      {String? acceptedDocuments}) async {
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     return await checkoutRepositoryInterface.offlinePaymentPlaceOrder(
         addressID,
         couponCode,
@@ -98,7 +103,8 @@ class CheckoutService implements CheckoutServiceInterface {
         isCheckCreateAccount,
         password,
         idempotencyKey,
-        acceptedDocuments: acceptedDocuments);
+        acceptedDocuments: acceptedDocuments,
+        marketingConsent: marketingConsent);
   }
 
   @override

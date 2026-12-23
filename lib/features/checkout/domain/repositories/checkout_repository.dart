@@ -28,6 +28,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     String? currentCurrencyCode,
     String? idempotencyKey,
     String? acceptedDocuments,
+    Map<String, String> marketingConsent = const <String, String>{},
   }) async {
     try {
       // Build query parameters map
@@ -45,6 +46,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'password': password,
         'bring_change_amount': cashChangeAmount,
         'current_currency_code': currentCurrencyCode,
+        ...marketingConsent,
       };
 
       // The legal texts this checkout showed, so the server can record what the customer agreed to (GCC-11, J-15). Absent unless the
@@ -103,7 +105,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       bool? isCheckCreateAccount,
       String? password,
       String? idempotencyKey,
-      {String? acceptedDocuments}) async {
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     try {
       Map<String?, String> fields = {};
       Map<String?, String> info = {};
@@ -131,6 +134,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
             : '1',
         'is_check_create_account': isCheckAccount.toString(),
         'password': password ?? '',
+        ...marketingConsent,
       });
       if (acceptedDocuments != null && acceptedDocuments.isNotEmpty) {
         fields['accepted_documents'] = acceptedDocuments;
@@ -189,7 +193,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       String? couponDiscount,
       String? paymentMethod,
       bool? isCheckCreateAccount,
-      String? password) async {
+      String? password,
+      {Map<String, String> marketingConsent = const <String, String>{}}) async {
     try {
       int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
       final response =
@@ -210,6 +215,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
             .isLoggedIn(),
         'is_check_create_account': isCheckAccount.toString(),
         'password': password,
+        ...marketingConsent,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

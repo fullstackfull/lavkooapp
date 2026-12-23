@@ -12,15 +12,16 @@ abstract class CheckoutServiceInterface{
     String? currentCurrencyCode,
     String? idempotencyKey,
     String? acceptedDocuments,
+    Map<String, String> marketingConsent,
   });
 
   Future<dynamic> customsDuty(String? addressId);
 
-  Future<dynamic> offlinePaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, String? idempotencyKey, {String? acceptedDocuments});
+  Future<dynamic> offlinePaymentPlaceOrder(String? addressID, String? couponCode, String? couponDiscountAmount, String? billingAddressId, String? orderNote, List <String?> typeKey, List<String> typeValue, int? id, String name, String? paymentNote,bool? isCheckCreateAccount, String? password, String? idempotencyKey, {String? acceptedDocuments, Map<String, String> marketingConsent});
 
   Future<dynamic> walletPaymentPlaceOrder(String? addressID, String? couponCode,String? couponDiscountAmount, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password, String? idempotencyKey, {String? acceptedDocuments});
 
-  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password);
+  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password, {Map<String, String> marketingConsent});
 
   Future<dynamic> offlinePaymentList();
 

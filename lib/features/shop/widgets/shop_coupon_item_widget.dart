@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/features/coupon/domain/models/coupon_item_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -151,18 +150,16 @@ class _ShopCouponItemState extends State<ShopCouponItem> {
                                       padding: const EdgeInsets.symmetric(
                                           vertical: Dimensions
                                               .paddingSizeExtraExtraSmall),
-                                      child: CustomDirectionalityWidget(
-                                        child: Text(
-                                          '${getTranslated('minimum_purchase_amount', context)} ${PriceConverter.convertPrice(context, widget.coupons.minPurchase)}',
-                                          style: textRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeExtraSmall,
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color),
-                                          textAlign: TextAlign.left,
-                                        ),
+                                      // The sentence follows the language of the app; the amount alone is held left to right.
+                                      child: Text(
+                                        '${getTranslated('minimum_purchase_amount', context)} \u2066${PriceConverter.convertPrice(context, widget.coupons.minPurchase)}\u2069',
+                                        style: textRegular.copyWith(
+                                            fontSize:
+                                                Dimensions.fontSizeExtraSmall,
+                                            color: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge
+                                                ?.color),
                                       ),
                                     ),
                                   ],

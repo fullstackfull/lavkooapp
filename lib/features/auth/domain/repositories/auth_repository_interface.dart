@@ -69,10 +69,14 @@ abstract class AuthRepoInterface<T> implements RepositoryInterface {
       required bool isForgetPassword});
 
   Future<ApiResponseModel> registerWithOtp(String name,
-      {String? email, required String phone});
+      {String? email,
+      required String phone,
+      Map<String, String> marketingConsent});
 
   Future<ApiResponseModel> registerWithSocialMedia(String name,
-      {required String email, String? phone});
+      {required String email,
+      String? phone,
+      Map<String, String> marketingConsent});
 
   Future<ApiResponseModel> verifyToken(String email, String token);
 

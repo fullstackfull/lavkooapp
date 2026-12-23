@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/auth/domain/models/social_login_model.dar
 import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/auth/domain/services/auth_service_interface.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -233,6 +234,11 @@ class AuthController with ChangeNotifier {
         token = map["token"];
       }
       message = map["message"];
+
+      if ((token ?? '').isNotEmpty || (tempToken ?? '').isNotEmpty) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            register.marketingConsent);
+      }
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
@@ -768,12 +774,15 @@ class AuthController with ChangeNotifier {
   }
 
   Future<ResponseModel> registerWithOtp(String name,
-      {String? email, required String phone}) async {
+      {String? email,
+      required String phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     _isPhoneNumberVerificationButtonLoading = true;
     _loginErrorMessage = '';
     notifyListeners();
     ApiResponseModel apiResponse = await authServiceInterface
-        .registerWithOtp(name, email: email, phone: phone);
+        .registerWithOtp(name,
+            email: email, phone: phone, marketingConsent: marketingConsent);
     ResponseModel responseModel;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
@@ -783,6 +792,8 @@ class AuthController with ChangeNotifier {
         token = map["token"];
       }
       if (token != null) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            marketingConsent);
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
         await authServiceInterface.updateDeviceToken();
@@ -842,12 +853,15 @@ class AuthController with ChangeNotifier {
   }
 
   Future<(ResponseModel, String?)> registerWithSocialMedia(String name,
-      {required String email, String? phone}) async {
+      {required String email,
+      String? phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     _isPhoneNumberVerificationButtonLoading = true;
     _loginErrorMessage = '';
     notifyListeners();
     ApiResponseModel apiResponse = await authServiceInterface
-        .registerWithSocialMedia(name, email: email, phone: phone);
+        .registerWithSocialMedia(name,
+            email: email, phone: phone, marketingConsent: marketingConsent);
     ResponseModel responseModel;
     String? token;
     String? tempToken;
@@ -860,6 +874,11 @@ class AuthController with ChangeNotifier {
       }
       if (map.containsKey('temp_token')) {
         tempToken = map["temp_token"];
+      }
+
+      if (token != null || tempToken != null) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            marketingConsent);
       }
 
       if (token != null) {
