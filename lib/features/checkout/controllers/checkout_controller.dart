@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/storefront/controllers/storefront_control
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/shipping/customs_duty.dart';
+import 'package:syriapharmacy/features/shipping/order_tax.dart';
 import 'package:syriapharmacy/features/shipping/shipping_refusal.dart';
 import 'package:syriapharmacy/features/storefront/storefront_refusal.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
@@ -156,6 +157,11 @@ class CheckoutController with ChangeNotifier {
   /// no border, and then the screen draws no line: a line about duty on an order that never approaches a border is noise.
   CustomsDuty? get customsDuty => _customsDuty;
 
+  OrderTax? _orderTax;
+
+  /// The tax that is in the total of a basket that crosses a border, by its name (H-189). Null for every other basket.
+  OrderTax? get orderTax => _orderTax;
+
   /// Asks the shop what the duty on this basket comes to, for the address the customer is checking out with.
   ///
   /// A failure leaves it null and says nothing. The refusal that stops an order on a route nobody can quote is the server's to make at
@@ -166,6 +172,9 @@ class CheckoutController with ChangeNotifier {
 
     _customsDuty = apiResponse.response?.statusCode == 200
         ? CustomsDuty.fromBody(apiResponse.response?.data)
+        : null;
+    _orderTax = apiResponse.response?.statusCode == 200
+        ? OrderTax.fromBody(apiResponse.response?.data)
         : null;
 
     notifyListeners();
