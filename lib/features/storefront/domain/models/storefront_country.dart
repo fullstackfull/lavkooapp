@@ -47,6 +47,11 @@ class StorefrontCountry {
     this.defaultLanguage,
   });
 
+  /// A market this app knows by its code alone: the shop served it once, has taken it off its list, and it was opened after this build.
+  /// It names what was closed and nothing is sold in it, so it has no money.
+  StorefrontCountry.closed(String code)
+      : this(code: code, path: '/${code.toLowerCase()}', currency: '');
+
   static const String browseOnlyMode = 'browse_only';
   static const String maintenanceMode = 'maintenance';
   static const String redirectMode = 'redirect';
