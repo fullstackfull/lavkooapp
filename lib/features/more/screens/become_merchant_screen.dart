@@ -96,7 +96,7 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
 
     final String websiteUrl = 'https://lavkoo.com/vendor/auth/registration/index';
     final String androidUrl = config?.vendorAppVersionControl?.forAndroid?.link ??
-        'https://play.google.com/store/apps/details?id=com.syriapharmacy.vendor';
+        'https://play.google.com/store/apps/details?id=com.lavkoocosmeticsmanager.app';
     final String iosUrl = config?.vendorAppVersionControl?.forIos?.link ?? '';
     final String androidPackage = 'com.lavkoocosmeticsmanager.app';
     final String appScheme = 'lavkooseller://';
@@ -181,7 +181,7 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                             const SizedBox(height: 18),
                             Text(
                               getTranslated('become_merchant_desc', context) ??
-                                  'Join the largest beauty and pharmacy platform in Syria and expand your sales today.',
+                                  'Open your shop with us and sell beauty and pharmacy products on a platform made for the six Gulf countries.',
                               style: textRegular.copyWith(
                                 fontSize: 15,
                                 height: 1.6,

@@ -337,7 +337,7 @@ class NotificationHelper {
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
       '6valley',
-      '6valley',
+      AppConstants.appName,
       playSound: true,
       importance: Importance.max,
       priority: Priority.max,
@@ -370,7 +370,7 @@ class NotificationHelper {
     AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
       '6valley',
-      '6valley',
+      AppConstants.appName,
       importance: Importance.max,
       styleInformation: bigTextStyleInformation,
       priority: Priority.max,
@@ -411,7 +411,7 @@ class NotificationHelper {
     final AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
       '6valley',
-      '6valley',
+      AppConstants.appName,
       largeIcon: FilePathAndroidBitmap(largeIconPath),
       priority: Priority.max,
       playSound: true,
