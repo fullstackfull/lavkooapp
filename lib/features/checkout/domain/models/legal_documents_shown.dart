@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
+import 'package:syriapharmacy/features/splash/domain/models/legal_text_shown.dart';
 
 /// The legal documents the checkout actually puts in front of the customer (GCC-11, J-15).
 ///
@@ -15,6 +18,10 @@ import 'package:syriapharmacy/features/splash/domain/models/business_pages_model
 /// **One list, read twice.** `CheckoutConditionCheckBox` draws a link per document and this is what it draws them from, so the claim the
 /// request carries cannot name a document the screen did not show, and a document added to the screen is in the claim without anybody
 /// remembering to add it.
+///
+/// **And the VERSION of each, when the page says it (J-329).** A text can be republished between the screen and the order, so an answer that
+/// names the type, the version, the storefront and the language of the text it shows ([BusinessPageModel.legalText]) is sent back as it came:
+/// the server then records the text the customer read and not the one that replaced it. A server that names none is sent the names alone.
 class LegalDocumentsShown {
   const LegalDocumentsShown._();
 
@@ -37,8 +44,9 @@ class LegalDocumentsShown {
             .where((String slug) => _published(slug, pages)),
       ];
 
-  /// What the placement request carries, or null when the customer has not accepted: the server reads one comma-separated string or a
-  /// list, and a GET sends a string. Null rather than an empty string, so an unaccepted checkout adds no parameter at all and the request
+  /// What every placement request carries, whichever way the order is paid, or null when the customer has not accepted: one string, because
+  /// two of the four requests are a GET. It is the list of the texts as JSON when the pages name their versions, and the names of the pages
+  /// with commas between when they do not. Null rather than an empty string, so an unaccepted checkout adds no parameter at all and the request
   /// is byte for byte the one this app sends today.
   static String? requestField(List<BusinessPageModel>? pages,
       {required bool accepted}) {
@@ -47,6 +55,15 @@ class LegalDocumentsShown {
     }
 
     final List<String> shown = of(pages);
+    final List<LegalTextShown> versions = (pages ?? <BusinessPageModel>[])
+        .where((BusinessPageModel page) => shown.contains(page.slug))
+        .map((BusinessPageModel page) => page.legalText)
+        .nonNulls
+        .toList();
+
+    if (versions.isNotEmpty) {
+      return jsonEncode(versions);
+    }
 
     return shown.isEmpty ? null : shown.join(',');
   }

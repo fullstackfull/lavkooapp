@@ -194,7 +194,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       String? paymentMethod,
       bool? isCheckCreateAccount,
       String? password,
-      {Map<String, String> marketingConsent = const <String, String>{}}) async {
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     try {
       int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
       final response =
@@ -216,6 +217,9 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'is_check_create_account': isCheckAccount.toString(),
         'password': password,
         ...marketingConsent,
+        // The order is made when the money arrives, so what was accepted has to start with the payment.
+        if (acceptedDocuments != null && acceptedDocuments.isNotEmpty)
+          'accepted_documents': acceptedDocuments,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

@@ -48,7 +48,8 @@ class CheckoutService implements CheckoutServiceInterface {
       String? paymentMethod,
       bool? isCheckCreateAccount,
       String? password,
-      {Map<String, String> marketingConsent = const <String, String>{}}) async {
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     return await checkoutRepositoryInterface.digitalPaymentPlaceOrder(
         orderNote,
         customerId,
@@ -59,6 +60,7 @@ class CheckoutService implements CheckoutServiceInterface {
         paymentMethod,
         isCheckCreateAccount,
         password,
+        acceptedDocuments: acceptedDocuments,
         marketingConsent: marketingConsent);
   }
 

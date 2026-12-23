@@ -19,17 +19,12 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 13,
       use: _Use.formatter,
       reason:
-          'the formatter itself: prices with the decimals of the config, discounts in per cent and the short form of a count'),
+          'the formatter itself: prices with the decimals the server names for the currency or with those of the config, the rounding of an amount of an order the app worked out, discounts in per cent and the short form of a count'),
   'lib/features/storefront/storefront_money.dart': _Looked(
       count: 1,
       use: _Use.formatter,
       reason:
           'the decimals of a storefront\'s own currency; PriceConverter calls it'),
-  'lib/features/order_details/widgets/order_amount_calculation.dart': _Looked(
-      count: 1,
-      use: _Use.rounding,
-      reason:
-          'rounds the total of a POS order to two decimals, whatever the currency, before the change is worked out; PriceConverter.convertPrice writes the change'),
   'lib/common/basewidget/product_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,

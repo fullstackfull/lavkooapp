@@ -57,7 +57,7 @@ abstract class CheckoutRepositoryInterface implements RepositoryInterface {
       String? paymentMethod,
       bool? isCheckCreateAccount,
       String? password,
-      {Map<String, String> marketingConsent});
+      {String? acceptedDocuments, Map<String, String> marketingConsent});
 
   Future<dynamic> offlinePaymentList();
 

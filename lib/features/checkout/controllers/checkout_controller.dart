@@ -222,14 +222,7 @@ class CheckoutController with ChangeNotifier {
     final Map<String, String> marketingAnswer = _marketingAnswer();
     _answerAwaitingItsAccount = const <String, String>{};
 
-    // The legal texts this checkout showed, named by the PAGE it rendered, so the server can record what the customer agreed to (GCC-11,
-    // J-15). Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim
-    // can never name a document the screen did not show. Null adds no parameter at all, so a shop that requires no acceptance, which is
-    // every shop today, sends the request it sends now.
-    final String? acceptedDocuments = LegalDocumentsShown.requestField(
-      Provider.of<SplashController>(Get.context!, listen: false).defaultBusinessPages,
-      accepted: _isAcceptTerms,
-    );
+    final String? acceptedDocuments = _acceptedDocuments();
 
     notifyListeners();
 
@@ -775,6 +768,15 @@ class CheckoutController with ChangeNotifier {
     }
   }
 
+  /// The legal texts this checkout showed, so the server can record what the customer agreed to (GCC-11, J-15), the same for all four ways of
+  /// paying. Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim can
+  /// never name a document the screen did not show. Null adds no parameter to a request.
+  String? _acceptedDocuments() => LegalDocumentsShown.requestField(
+        Provider.of<SplashController>(Get.context!, listen: false)
+            .defaultBusinessPages,
+        accepted: _isAcceptTerms,
+      );
+
   // ============================================================
   // DIGITAL PAYMENT PLACE ORDER
   // ============================================================
@@ -828,6 +830,7 @@ class CheckoutController with ChangeNotifier {
       paymentMethod,
       _isCheckCreateAccount,
       passwordController.text.trim(),
+      acceptedDocuments: _acceptedDocuments(),
       marketingConsent: marketingAnswer,
     );
 

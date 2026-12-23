@@ -278,14 +278,16 @@ class OrderAmountCalculation extends StatelessWidget {
                           amount: _price(
                               context,
                               orderProvider.orders!.paidAmount! -
-                                  double.parse((itemTotalAmount +
+                                  PriceConverter.workedOutOrderAmount(
+                                      context,
+                                      itemTotalAmount +
                                           shippingCost -
                                           eeDiscount! -
                                           orderProvider
                                               .orders!.discountAmount! -
                                           discount +
-                                          tax)
-                                      .toStringAsFixed(2)))),
+                                          tax,
+                                      market: orderProvider.orders!.market))),
                   ]))
         ],
       ),

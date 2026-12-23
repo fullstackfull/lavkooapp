@@ -231,10 +231,8 @@ class PriceConverter {
           splashController.myCurrency!.exchangeRate! *
           (1 / splashController.usdCurrency!.exchangeRate!);
 
-      final String formattedPrice = finalPrice
-          .toStringAsFixed(0)
-          .replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
+      final String formattedPrice =
+          _numberOfThePlatform(splashController, finalPrice, unnamed: 0);
 
       return '${inRight ? '' : splashController.myCurrency!.symbol}'
           '$formattedPrice'
@@ -242,6 +240,43 @@ class PriceConverter {
     } catch (e) {
       return price.toString();
     }
+  }
+
+  /// The decimals the server named for the currency the customer chose in the settings, which is the one these prices are printed in; null for
+  /// every shop that names none, and then each writer below keeps the number of decimals it has always used (B-03, J-109).
+  static int? _decimalsOfThePlatform(SplashController splashController) =>
+      splashController.configModel?.currencyDecimals
+          .of(splashController.myCurrency?.code);
+
+  /// [amount], already in the currency it is printed in, with a comma between thousands: the decimals of that currency, or [unnamed] of them
+  /// when the server names none.
+  static String _numberOfThePlatform(
+      SplashController splashController, double amount,
+      {required int unnamed}) {
+    final int? decimals = _decimalsOfThePlatform(splashController);
+
+    return decimals == null
+        ? amount.toStringAsFixed(unnamed).replaceAllMapped(
+            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')
+        : StorefrontMoney.formatWithoutSymbol(amount,
+            currencyCode: splashController.myCurrency?.code ?? '',
+            decimals: decimals);
+  }
+
+  /// An amount of an order the app worked out itself, on its way to [convertOrderPrice]: rounded to two decimals, as it always was, where the
+  /// amount is then written in whole numbers, and left as it is where it is written with the decimals of its currency, because two would cut
+  /// the third decimal of a dinar.
+  static double workedOutOrderAmount(BuildContext context, double amount,
+      {required OrderMarket? market}) {
+    final bool writtenWithItsDecimals = market?.currencyToWrite() != null ||
+        _storefrontOfOwnCurrency(context) != null ||
+        _decimalsOfThePlatform(
+                Provider.of<SplashController>(context, listen: false)) !=
+            null;
+
+    return writtenWithItsDecimals
+        ? amount
+        : double.parse(amount.toStringAsFixed(2));
   }
 
   /// An amount of an order, written in the currency the order was sold in when the order says it was sold on a storefront with its own currency
@@ -342,7 +377,7 @@ class PriceConverter {
     bool inRight = configModel.currencySymbolPosition == 'right';
 
     return '${inRight ? '' : splashController.myCurrency!.symbol}'
-        '${(singleCurrency ? price : price!)!.toStringAsFixed(configModel.decimalPointSettings ?? 1).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}'
+        '${_numberOfThePlatform(splashController, (singleCurrency ? price : price!)!, unnamed: configModel.decimalPointSettings ?? 1)}'
         '${inRight ? splashController.myCurrency!.symbol : ''}';
   }
 
@@ -383,7 +418,9 @@ class PriceConverter {
             : price! *
                 splashProvider.myCurrency!.exchangeRate! *
                 (1 / splashProvider.usdCurrency!.exchangeRate!))!
-        .toStringAsFixed(configModel.decimalPointSettings ?? 1);
+        .toStringAsFixed(_decimalsOfThePlatform(splashProvider) ??
+            configModel.decimalPointSettings ??
+            1);
   }
 
   static String longToShortPrice(double amount,
