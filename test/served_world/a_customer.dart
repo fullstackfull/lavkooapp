@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/main.dart' as app;
+
+/// Somebody holding the app: they read what it says, in its own language, and touch it. Time is real, so everything is waited for.
+class ACustomer {
+  ACustomer(this.tester);
+
+  final WidgetTester tester;
+
+  /// The app's own words for [key], in the language it is in.
+  String words(String key) =>
+      getTranslated(key, app.navigatorKey.currentContext!)!;
+
+  Future<void> wait([int milliseconds = 300]) async {
+    for (int past = 0; past < milliseconds; past += 100) {
+      await tester.pump(const Duration(milliseconds: 100));
+      _letAMessageOverAnOpeningPagePass();
+    }
+  }
+
+  /// The app says that a sign-in succeeded and opens the home page in the same moment. Two nested pages then carry one message for an instant,
+  /// which a debug build reports and a released one does not look at. Everything else that is thrown fails the walk.
+  void _letAMessageOverAnOpeningPagePass() {
+    final Object? thrown = tester.takeException();
+    if (thrown != null && !'$thrown'.contains('<SnackBar Hero tag')) {
+      throw thrown;
+    }
+  }
+
+  /// Waits until [wanted] is on screen. Says what was there instead when it never comes.
+  Future<Finder> see(Finder wanted, {int seconds = 40}) async {
+    final Stopwatch watch = Stopwatch()..start();
+    while (wanted.evaluate().isEmpty) {
+      if (watch.elapsed.inSeconds >= seconds) {
+        fail(
+            'Not on screen after $seconds seconds: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
+      }
+      await wait(100);
+    }
+    return wanted;
+  }
+
+  /// Waits until the app has nothing more to say at the foot of the screen. A page opened over such a message is refused by a debug build.
+  Future<void> hearItOut({int seconds = 40}) async {
+    final Stopwatch watch = Stopwatch()..start();
+    while (find.byType(SnackBar).evaluate().isNotEmpty) {
+      if (watch.elapsed.inSeconds >= seconds) {
+        fail('Still said after $seconds seconds: ${whatIsWritten.join(' | ')}');
+      }
+      await wait(100);
+    }
+  }
+
+  Future<void> tap(Finder wanted) async {
+    await see(wanted);
+    await hearItOut();
+    await wait();
+    final Finder one = wanted.last;
+    await tester.ensureVisible(one);
+    await wait();
+    await tester.tap(one, warnIfMissed: false);
+    await wait();
+  }
+
+  Future<void> write(Finder field, String text) async {
+    await see(field);
+    await tester.ensureVisible(field.first);
+    await tester.enterText(field.first, text);
+    await wait();
+  }
+
+  Iterable<String> get whatIsWritten => find
+      .byType(Text)
+      .evaluate()
+      .map((Element text) => (text.widget as Text).data)
+      .whereType<String>();
+}

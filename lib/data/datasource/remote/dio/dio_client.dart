@@ -42,9 +42,6 @@ class DioClient {
     // morning, and experiment bucketing wobbled with them. Minted once, kept for the install's
     // life, carries nothing about the person.
     _clientId = sharedPreferences.getString(AppConstants.analyticsClientId) ?? _mintClientId();
-    if (kDebugMode) {
-      print("NNNN $token");
-    }
     dio = dioC ?? Dio();
     dio
       ?..options.baseUrl = baseUrl

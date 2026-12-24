@@ -40,7 +40,9 @@ class AppConstants {
   static const int imageQuality = 100;
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
 
-  static const String baseUrl = 'https://lavkoo.com';
+  /// The shop's address. A build names another only to be walked through against a server of the tests: `--dart-define=SHOP_ADDRESS=…`.
+  static const String baseUrl =
+      String.fromEnvironment('SHOP_ADDRESS', defaultValue: 'https://lavkoo.com');
 
   /// The id the Android build ships under, recorded here because nothing in the Dart sources can read it from the build itself: it is
   /// `applicationId` in android/app/build.gradle.kts and `package` in android/app/src/main/AndroidManifest.xml, and the same string is
