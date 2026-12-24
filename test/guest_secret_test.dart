@@ -194,7 +194,7 @@ void main() {
     expect(preferences.containsKey(AppConstants.guestCartId), isFalse);
     expect(preferences.containsKey(AppConstants.guestSecret), isFalse);
     expect(client.dio!.options.headers,
-        isNot(contains(AppConstants.guestSecretHeader)));
+        isNot(contains(AppConstants.guestProofHeader)));
   }
 
   group('the shop makes a guest of the installation', () {
@@ -298,7 +298,7 @@ void main() {
           (await database.getAllCacheResponses()).single;
       expect(row.header, contains('X-App-Version'));
       expect(row.header, isNot(contains(shop.secrets['57']!)));
-      expect(row.header, isNot(contains(AppConstants.guestSecretHeader)));
+      expect(row.header, isNot(contains(AppConstants.guestProofHeader)));
     });
   });
 
@@ -678,7 +678,7 @@ void main() {
       });
 
       expect(preferences.getString(AppConstants.guestId), '57');
-      expect(client.uploadHeaders[AppConstants.guestSecretHeader],
+      expect(client.uploadHeaders[AppConstants.guestProofHeader],
           shop.secrets['57']);
 
       await tester.runAsync(repository.clearSharedData);

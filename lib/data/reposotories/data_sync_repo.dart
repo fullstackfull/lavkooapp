@@ -46,7 +46,7 @@ class DataSyncRepo implements DataSyncRepoInterface {
   /// The headers a row says it was asked for with. What proves a guest is not among them: a row outlives the guest.
   Map<String, dynamic> _headersToFile() => <String, dynamic>{
         ...?dioClient.dio?.options.headers,
-      }..remove(AppConstants.guestSecretHeader);
+      }..remove(AppConstants.guestProofHeader);
 
   String _getLangAwareUri(String uri) {
     final lang = sharedPreferences?.getString(AppConstants.languageCode) ?? 'en';

@@ -86,12 +86,12 @@ class OwnGuestInterceptor extends Interceptor {
     return client.dio!.fetch<dynamic>(refused);
   }
 
-  String? get _ownSecret => client.guestHeaders[AppConstants.guestSecretHeader];
+  String? get _ownSecret => client.guestHeaders[AppConstants.guestProofHeader];
 
   /// Whether the shop turned away the guest this installation is now, and not one it was when the request was written.
   bool _isRefusedAsOurselves(RequestOptions refused) =>
       _guestNamedBy(refused) == client.guestId &&
-      refused.headers[AppConstants.guestSecretHeader] == _ownSecret;
+      refused.headers[AppConstants.guestProofHeader] == _ownSecret;
 
   /// The refusal stands when the shop makes no guest who can prove itself.
   Future<void> _becomeAnotherGuest(DioException refusal) async {

@@ -69,7 +69,7 @@ void main() {
           everyElement(equals(AppConstants.storefrontHeader)));
       expect(guest.uploadHeaders, <String, String>{
         ...customer.uploadHeaders,
-        AppConstants.guestSecretHeader: 'made up for the test',
+        AppConstants.guestProofHeader: 'made up for the test',
       });
     });
   });

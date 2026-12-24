@@ -99,7 +99,7 @@ class DioClient {
         sharedPreferences.getString(AppConstants.guestSecret);
 
     return <String, String>{
-      if (secret != null) AppConstants.guestSecretHeader: secret,
+      if (secret != null) AppConstants.guestProofHeader: secret,
     };
   }
 

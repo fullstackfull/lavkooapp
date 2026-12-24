@@ -321,7 +321,7 @@ class AppConstants {
 
   /// The secret the shop gave a guest beside its id, and the one header it is sent back in.
   static const String guestSecret = 'guest_secret';
-  static const String guestSecretHeader = 'X-Guest-Secret';
+  static const String guestProofHeader = 'X-Guest-Secret';
   static const String user = 'user';
   static const String userEmail = 'user_email';
   static const String userPassword = 'user_password';
