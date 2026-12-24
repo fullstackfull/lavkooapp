@@ -1,5 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/services/cart_service_interface.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
@@ -272,9 +273,13 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
   }
 
   Future<void> mergeGuestCart() async {
+    final AuthController auth =
+        Provider.of<AuthController>(Get.context!, listen: false);
+    final String? guestCartId = auth.getGuestCartId();
     ApiResponseModel apiResponse = await cartServiceInterface!.mergeGuestCart();
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      await auth.forgetGuestCart(guestCartId);
     } else {
       ApiChecker.checkApi(apiResponse);
     }

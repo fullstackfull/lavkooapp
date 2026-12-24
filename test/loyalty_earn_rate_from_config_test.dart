@@ -47,6 +47,18 @@ void main() {
     });
   });
 
+  group('how many points the shop asks for one unit of money', () {
+    test('is the exact figure where the shop sends it, and not its whole number', () {
+      final ConfigModel config = configFrom(<String, dynamic>{'loyalty_point_exchange_rate': 162, 'loyalty_point_exact_exchange_rate': 162.5});
+
+      expect(config.loyaltyPointExchangeRate, 162.5);
+    });
+
+    test('is the whole number of a shop that does not, or has typed none', () {
+      expect(configFrom(<String, dynamic>{'loyalty_point_exact_exchange_rate': null}).loyaltyPointExchangeRate, 100);
+    });
+  });
+
   /// The config response is the shop's and not ours, so a response that leaves things out has to leave the app usable rather than
   /// unopenable. Every list in the constructor is read behind a guard except one, which this holds in place.
   group('a config response that leaves things out', () {

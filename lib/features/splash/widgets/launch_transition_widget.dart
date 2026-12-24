@@ -83,7 +83,7 @@ class _LaunchTransitionWidgetState extends State<LaunchTransitionWidget>
   late final AnimationController _handover;
   late final AnimationController _breathe;
 
-  final DateTime _startedAt = DateTime.now();
+  bool _minimumPassed = false;
   bool _ready = false;
   bool _handoverStarted = false;
   bool _finished = false;
@@ -114,6 +114,11 @@ class _LaunchTransitionWidgetState extends State<LaunchTransitionWidget>
       }
     });
 
+    // A timer and not the device's clock, which a phone may set forward or back while the app is opening.
+    Future.delayed(const Duration(milliseconds: _T.minimumOnScreen), () {
+      _minimumPassed = true;
+      _maybeHandover();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) => _begin());
     _listenForReady();
   }
@@ -149,14 +154,7 @@ class _LaunchTransitionWidgetState extends State<LaunchTransitionWidget>
   /// has passed — from wherever the butterfly happens to be. It is never
   /// skipped: it is the thing that prevents the cut into Home.
   void _maybeHandover() {
-    if (!_ready || _handoverStarted || !mounted) return;
-
-    final int elapsed = DateTime.now().difference(_startedAt).inMilliseconds;
-    final int remaining = _T.minimumOnScreen - elapsed;
-    if (remaining > 0) {
-      Future.delayed(Duration(milliseconds: remaining), _maybeHandover);
-      return;
-    }
+    if (!_ready || !_minimumPassed || _handoverStarted || !mounted) return;
 
     _handoverStarted = true;
     _fastStart = _reveal.value < _T.sparkleStart;

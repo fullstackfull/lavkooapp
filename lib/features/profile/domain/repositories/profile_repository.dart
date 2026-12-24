@@ -43,7 +43,7 @@ class ProfileRepository implements ProfileRepositoryInterface {
         Uri.parse('${AppConstants.baseUrl}${AppConstants.updateProfileUri}'));
     request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
     request.headers
-        .addAll(dioClient?.storefrontHeaders ?? const <String, String>{});
+        .addAll(dioClient?.uploadHeaders ?? const <String, String>{});
     if (file != null) {
       request.files.add(http.MultipartFile(
           'image', file.readAsBytes().asStream(), file.lengthSync(),

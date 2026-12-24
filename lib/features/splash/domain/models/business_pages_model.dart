@@ -1,3 +1,5 @@
+import 'package:syriapharmacy/features/splash/domain/models/legal_text_shown.dart';
+
 class BusinessPageModel {
   int? id;
   String? title;
@@ -10,6 +12,9 @@ class BusinessPageModel {
   BannerFullUrl? bannerFullUrl;
   Banner? banner;
 
+  /// Which legal text the page shows, and which version of it. Null for a page that stands for none and for a server that does not say.
+  LegalTextShown? legalText;
+
   BusinessPageModel(
       {this.id,
         this.title,
@@ -20,7 +25,8 @@ class BusinessPageModel {
         this.createdAt,
         this.updatedAt,
         this.bannerFullUrl,
-        this.banner});
+        this.banner,
+        this.legalText});
 
   BusinessPageModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -36,6 +42,7 @@ class BusinessPageModel {
         : null;
     banner =
     json['banner'] != null ? Banner.fromJson(json['banner']) : null;
+    legalText = LegalTextShown.fromJson(json['legal_text']);
   }
 
   Map<String, dynamic> toJson() {
@@ -53,6 +60,9 @@ class BusinessPageModel {
     }
     if (banner != null) {
       data['banner'] = banner!.toJson();
+    }
+    if (legalText != null) {
+      data['legal_text'] = legalText!.toJson();
     }
     return data;
   }

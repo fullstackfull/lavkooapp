@@ -63,7 +63,7 @@ class StorefrontMoneyBlock {
     return StorefrontMoneyBlock(
       currency: currency,
       symbol: _text(json['symbol']),
-      decimals: _decimals(json['decimals']),
+      decimals: decimalsIn(json['decimals']),
       symbolOnRight: _side(json['symbol_position']),
     );
   }
@@ -79,7 +79,7 @@ class StorefrontMoneyBlock {
   }
 
   /// A count of decimals, written as a number or as a number in text, that a currency could really have. Everything else is null.
-  static int? _decimals(Object? value) {
+  static int? decimalsIn(Object? value) {
     final int? decimals =
         value is int ? value : int.tryParse('${value ?? ''}'.trim());
 

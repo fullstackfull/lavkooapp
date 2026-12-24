@@ -27,7 +27,7 @@ class SupportTicketRepository implements SupportTicketRepositoryInterface {
       'Authorization':
           'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'
     });
-    request.headers.addAll(dioClient?.storefrontHeaders ?? const <String, String>{});
+    request.headers.addAll(dioClient?.uploadHeaders ?? const <String, String>{});
     for (int i = 0; i < file.length; i++) {
       Uint8List list = await file[i]!.readAsBytes();
       var part = http.MultipartFile(
@@ -80,7 +80,7 @@ class SupportTicketRepository implements SupportTicketRepositoryInterface {
       'Authorization':
           'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'
     });
-    request.headers.addAll(dioClient?.storefrontHeaders ?? const <String, String>{});
+    request.headers.addAll(dioClient?.uploadHeaders ?? const <String, String>{});
     for (int i = 0; i < file.length; i++) {
       Uint8List list = await file[i]!.readAsBytes();
       var part = http.MultipartFile(

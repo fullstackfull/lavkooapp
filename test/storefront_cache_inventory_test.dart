@@ -136,6 +136,8 @@ void main() {
           'not storefront data: the id a guest\'s carts are asked for with; the server keeps the cart per storefront',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestId':
           'not storefront data: a guest\'s id, the same at every storefront',
+      'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestSecret':
+          'not storefront data: what proves that this install is that guest, at every storefront',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.userLogData':
           'not storefront data: the sign-in',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.userLoginToken':

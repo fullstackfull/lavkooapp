@@ -91,14 +91,10 @@ class _LoyaltyPointConverterDialogueWidgetState
                               onChanged: (value) {
                                 if (value.isNotEmpty) {
                                   setState(() {
-                                    convertPointAmount = double.parse(value) /
-                                        ((exchangeRate ?? 0) /
-                                            (Provider.of<SplashController>(
-                                                        context,
-                                                        listen: false)
-                                                    .myCurrency!
-                                                    .exchangeRate ??
-                                                1));
+                                    convertPointAmount =
+                                        PriceConverter.worthOfPoints(
+                                            context, double.parse(value),
+                                            pointsPerUnit: exchangeRate);
                                   });
                                 } else {
                                   convertPointAmount = 0;
@@ -153,7 +149,7 @@ class _LoyaltyPointConverterDialogueWidgetState
                                   Theme.of(context).textTheme.bodyLarge?.color,
                               text:
                                   '${exchangeRate ?? 0}  ${getTranslated('note_point_two', context)} '
-                                  '${PriceConverter.getUnitCurrency(context, ((exchangeRate ?? 0) / ((exchangeRate ?? 0) / (Provider.of<SplashController>(context, listen: false).myCurrency!.exchangeRate ?? 1))))}'),
+                                  '${PriceConverter.getUnitCurrency(context, PriceConverter.worthOfPoints(context, exchangeRate ?? 0, pointsPerUnit: exchangeRate))}'),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
                           PointWithTextWidget(
                               pointColor:

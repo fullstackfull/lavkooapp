@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// A link the shop has already turned into a screen.
@@ -47,15 +48,15 @@ class ResolvedDeepLink {
 
   bool get isCampaign => attribution['campaign_code'] != null;
 
-  /// A storefront's own code, as the storefront list writes it, or null for anything that is not
-  /// one of the six markets. Read from the server's answer and from a path segment alike, so one
-  /// vocabulary decides both.
-  static String? _storefrontCode(Object? value) {
+  static final RegExp _countryCode = RegExp(r'^[A-Z]{2}$');
+
+  /// The market the shop's own answer names. Any country code is one: the shop knows its markets
+  /// better than this build does, and `DeepLinkStorefrontTarget` still moves nobody to a market
+  /// that is not on the list the shop answered with.
+  static String? _named(Object? value) {
     final String code = value is String ? value.trim().toUpperCase() : '';
 
-    return StorefrontCountry.all.any((storefront) => storefront.code == code)
-        ? code
-        : null;
+    return _countryCode.hasMatch(code) ? code : null;
   }
 
   factory ResolvedDeepLink.fromJson(Map<String, dynamic> json) {
@@ -68,7 +69,7 @@ class ResolvedDeepLink {
       // The shop does not send this yet (`config/deeplinks.php` publishes unprefixed paths only).
       // Read anyway, so that the day it does, the app reads the market from the side that resolved
       // the link rather than from a path it parsed itself.
-      storefront: _storefrontCode(json['storefront']),
+      storefront: _named(json['storefront']),
       subjectId: subject is Map ? int.tryParse('${subject['id']}') : null,
       subjectName: subject is Map ? subject['name']?.toString() : null,
       webUrl: json['web_url']?.toString(),
@@ -112,7 +113,8 @@ class DeepLinkResolver {
       // Falls through to the local reading below.
     }
 
-    return readLocally(uri);
+    return readLocally(uri,
+        markets: StoredStorefronts(dioClient.sharedPreferences).read());
   }
 
   /// The offline reading of a link: the published paths, and nothing invented.
@@ -121,8 +123,12 @@ class DeepLinkResolver {
   /// switch, the way `OrderMarket` already takes it. While it is off a market's path is not a path
   /// this app knows, exactly as before: `/ae/product/x` is left to the browser rather than silently
   /// opening a product under whatever market the customer is on.
+  ///
+  /// [markets] is the list the shop last answered with, and it alone says which paths are markets.
+  /// The six of the build stand in for it on a device the shop has never answered.
   static ResolvedDeepLink readLocally(Uri uri,
-      {bool storefronts = StorefrontConfig.enabled}) {
+      {bool storefronts = StorefrontConfig.enabled,
+      List<StorefrontCountry> markets = const <StorefrontCountry>[]}) {
     final segments =
     uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
 
@@ -131,7 +137,7 @@ class DeepLinkResolver {
     // unprefixed one is, so one reading serves both and a prefixed link can never mean something a
     // bare link does not.
     final String? storefront =
-        storefronts && segments.isNotEmpty ? ResolvedDeepLink._storefrontCode(segments.first) : null;
+        storefronts && segments.isNotEmpty ? _marketAt(segments.first, markets) : null;
     if (storefront != null) {
       segments.removeAt(0);
     }
@@ -169,5 +175,14 @@ class DeepLinkResolver {
       _ => ResolvedDeepLink(
           target: 'web', webUrl: uri.toString(), storefront: storefront),
     };
+  }
+
+  static String? _marketAt(String segment, List<StorefrontCountry> markets) {
+    final String path = '/${segment.toLowerCase()}';
+
+    return (markets.isEmpty ? StorefrontCountry.all : markets)
+        .where((storefront) => storefront.path.toLowerCase() == path)
+        .firstOrNull
+        ?.code;
   }
 }

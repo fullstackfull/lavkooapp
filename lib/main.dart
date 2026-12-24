@@ -118,7 +118,9 @@ Future<void> main() async {
     );
   }
 
-  await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+  if (!FlutterDownloader.initialized) {
+    await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+  }
   await di.init();
   // Initialize Meta Tracking Service
   await MetaTrackingService().initialize(dioClient: di.sl<DioClient>());

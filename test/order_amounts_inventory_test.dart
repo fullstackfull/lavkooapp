@@ -16,10 +16,13 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'the amount of the order on the list item, whether it is the amount the server sent or the one worked out for a POS order',
   ),
   'lib/features/order_details/widgets/order_amount_calculation.dart': (
-    writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['orderProvider.orders!.market'],
+    writers: <String, int>{'convertOrderPrice': 1, 'workedOutOrderAmount': 1},
+    markets: <String>[
+      'orderProvider.orders!.market',
+      'orderProvider.orders!.market',
+    ],
     reason:
-        'every amount of the billing summary, through the one helper of the widget',
+        'every amount of the billing summary, through the one helper of the widget; the total the change of a POS order is worked out from is rounded for the money of the order, and is written by that helper',
   ),
   'lib/features/order_details/widgets/order_details_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 2},

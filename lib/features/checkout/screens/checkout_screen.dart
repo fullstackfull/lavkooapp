@@ -32,6 +32,7 @@ import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/choose_payment_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/customs_duty_amount_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/order_tax_note_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/wallet_payment_widget.dart';
 import 'package:provider/provider.dart';
@@ -590,6 +591,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                         amount: PriceConverter.convertPrice(
                                             context, _tax),
                                       ),
+                                    // The name of that tax, on an order that crosses a border; the controller holds null for every other one (H-189).
+                                    const OrderTaxNoteWidget(),
                                     if ((_referralDiscount ?? 0) > 0)
                                       AmountWidget(
                                         title: getTranslated(

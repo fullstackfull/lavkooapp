@@ -40,7 +40,9 @@ class AppConstants {
   static const int imageQuality = 100;
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
 
-  static const String baseUrl = 'https://lavkoo.com';
+  /// The shop's address. A build names another only to be walked through against a server of the tests: `--dart-define=SHOP_ADDRESS=…`.
+  static const String baseUrl =
+      String.fromEnvironment('SHOP_ADDRESS', defaultValue: 'https://lavkoo.com');
 
   /// The id the Android build ships under, recorded here because nothing in the Dart sources can read it from the build itself: it is
   /// `applicationId` in android/app/build.gradle.kts and `package` in android/app/src/main/AndroidManifest.xml, and the same string is
@@ -253,7 +255,9 @@ class AppConstants {
   static const String distanceMatrixUri = '/api/v1/mapapi/distance-api';
   static const String chatWithDeliveryMan = '/api/v1/mapapi/distance-api';
 
-  static const String getGuestIdUri = '/api/v1/get-guest-id';
+  /// `keeps_a_secret` tells the shop that this release can hold a secret beside the guest's id. A server that knows nothing of secrets
+  /// reads past it and answers the id alone.
+  static const String getGuestIdUri = '/api/v1/get-guest-id?keeps_a_secret=1';
   static const String mostDemandedProduct =
       '/api/v1/products/most-demanded-product?guest_id=1';
   static const String shopAgainFromRecentStore =
@@ -314,6 +318,10 @@ class AppConstants {
   static const String analyticsClientId = 'analytics_client_id';
   static const String userLoginToken = 'user_login_token';
   static const String guestId = 'guestId';
+
+  /// The secret the shop gave a guest beside its id, and the one header it is sent back in.
+  static const String guestSecret = 'guest_secret';
+  static const String guestProofHeader = 'X-Guest-Secret';
   static const String user = 'user';
   static const String userEmail = 'user_email';
   static const String userPassword = 'user_password';

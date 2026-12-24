@@ -4,6 +4,7 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -11,6 +12,7 @@ import 'package:syriapharmacy/features/storefront/controllers/storefront_control
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/shipping/customs_duty.dart';
+import 'package:syriapharmacy/features/shipping/order_tax.dart';
 import 'package:syriapharmacy/features/shipping/shipping_refusal.dart';
 import 'package:syriapharmacy/features/storefront/storefront_refusal.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
@@ -52,6 +54,12 @@ class CheckoutController with ChangeNotifier {
   bool _isCheckCreateAccount = false;
   bool _newUser = false;
 
+  /// The marketing channels ticked beside the account this checkout opens. Nothing is ticked for the customer.
+  Set<String> _marketingChoice = const <String>{};
+
+  /// The answer that left with a payment. Its account is opened when the payment is settled, which is after this screen has let go of it.
+  Map<String, String> _answerAwaitingItsAccount = const <String, String>{};
+
   /// One key for one checkout attempt, kept across retries of that attempt.
   ///
   /// The server commits the order and then talks to the courier in the same request — up to 30
@@ -84,6 +92,8 @@ class CheckoutController with ChangeNotifier {
   int get paymentMethodIndex => _paymentMethodIndex;
 
   bool get isCheckCreateAccount => _isCheckCreateAccount;
+
+  Set<String> get marketingChoice => _marketingChoice;
 
   // ============================================================
   // CHANGE AMOUNT
@@ -147,6 +157,11 @@ class CheckoutController with ChangeNotifier {
   /// no border, and then the screen draws no line: a line about duty on an order that never approaches a border is noise.
   CustomsDuty? get customsDuty => _customsDuty;
 
+  OrderTax? _orderTax;
+
+  /// The tax that is in the total of a basket that crosses a border, by its name (H-189). Null for every other basket.
+  OrderTax? get orderTax => _orderTax;
+
   /// Asks the shop what the duty on this basket comes to, for the address the customer is checking out with.
   ///
   /// A failure leaves it null and says nothing. The refusal that stops an order on a route nobody can quote is the server's to make at
@@ -157,6 +172,9 @@ class CheckoutController with ChangeNotifier {
 
     _customsDuty = apiResponse.response?.statusCode == 200
         ? CustomsDuty.fromBody(apiResponse.response?.data)
+        : null;
+    _orderTax = apiResponse.response?.statusCode == 200
+        ? OrderTax.fromBody(apiResponse.response?.data)
         : null;
 
     notifyListeners();
@@ -210,15 +228,10 @@ class CheckoutController with ChangeNotifier {
     _newUser = false;
 
     final String attemptKey = _beginAttempt();
+    final Map<String, String> marketingAnswer = _marketingAnswer();
+    _answerAwaitingItsAccount = const <String, String>{};
 
-    // The legal texts this checkout showed, named by the PAGE it rendered, so the server can record what the customer agreed to (GCC-11,
-    // J-15). Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim
-    // can never name a document the screen did not show. Null adds no parameter at all, so a shop that requires no acceptance, which is
-    // every shop today, sends the request it sends now.
-    final String? acceptedDocuments = LegalDocumentsShown.requestField(
-      Provider.of<SplashController>(Get.context!, listen: false).defaultBusinessPages,
-      accepted: _isAcceptTerms,
-    );
+    final String? acceptedDocuments = _acceptedDocuments();
 
     notifyListeners();
 
@@ -244,6 +257,7 @@ class CheckoutController with ChangeNotifier {
             passwordController.text.trim(),
             attemptKey,
             acceptedDocuments: acceptedDocuments,
+            marketingConsent: marketingAnswer,
           )
 
         // ========================================================
@@ -286,6 +300,7 @@ class CheckoutController with ChangeNotifier {
                     PriceConverter.currencyCodeToSend(Get.context!),
                 idempotencyKey: attemptKey,
                 acceptedDocuments: acceptedDocuments,
+                marketingConsent: marketingAnswer,
               );
 
     // ============================================================
@@ -308,6 +323,7 @@ class CheckoutController with ChangeNotifier {
         apiResponse.response!.statusCode == 200 &&
         placedOrderIds != null) {
       _isCheckCreateAccount = false;
+      _marketingChoice = const <String>{};
 
       _isLoading = false;
 
@@ -327,6 +343,11 @@ class CheckoutController with ChangeNotifier {
         final dynamic newUser = apiResponse.response!.data['new_user'];
 
         _newUser = newUser == true || newUser == 1 || newUser == '1';
+
+        if (_newUser) {
+          await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+              marketingAnswer);
+        }
       }
 
       String message = apiResponse.response!.data.toString();
@@ -756,6 +777,15 @@ class CheckoutController with ChangeNotifier {
     }
   }
 
+  /// The legal texts this checkout showed, so the server can record what the customer agreed to (GCC-11, J-15), the same for all four ways of
+  /// paying. Null unless the terms box is ticked, and the list is the one `CheckoutConditionCheckBox` draws its links from -- so a claim can
+  /// never name a document the screen did not show. Null adds no parameter to a request.
+  String? _acceptedDocuments() => LegalDocumentsShown.requestField(
+        Provider.of<SplashController>(Get.context!, listen: false)
+            .defaultBusinessPages,
+        accepted: _isAcceptTerms,
+      );
+
   // ============================================================
   // DIGITAL PAYMENT PLACE ORDER
   // ============================================================
@@ -795,6 +825,9 @@ class CheckoutController with ChangeNotifier {
 
     notifyListeners();
 
+    final Map<String, String> marketingAnswer = _marketingAnswer();
+    _answerAwaitingItsAccount = const <String, String>{};
+
     ApiResponseModel apiResponse =
         await checkoutServiceInterface.digitalPaymentPlaceOrder(
       orderNote,
@@ -806,6 +839,8 @@ class CheckoutController with ChangeNotifier {
       paymentMethod,
       _isCheckCreateAccount,
       passwordController.text.trim(),
+      acceptedDocuments: _acceptedDocuments(),
+      marketingConsent: marketingAnswer,
     );
 
     final String? storefrontRefusal =
@@ -813,6 +848,8 @@ class CheckoutController with ChangeNotifier {
 
     if (apiResponse.response != null &&
         apiResponse.response?.statusCode == 200) {
+      _answerAwaitingItsAccount = marketingAnswer;
+
       _addressIndex = null;
 
       _billingAddressIndex = null;
@@ -924,6 +961,8 @@ class CheckoutController with ChangeNotifier {
 
     _isCheckCreateAccount = false;
 
+    _marketingChoice = const <String>{};
+
     _cashChangesAmount = null;
   }
 
@@ -940,6 +979,29 @@ class CheckoutController with ChangeNotifier {
     if (update) {
       notifyListeners();
     }
+  }
+
+  void setMarketingChoice(Set<String> ticked) {
+    _marketingChoice = ticked;
+
+    notifyListeners();
+  }
+
+  /// The fields to send beside the account to open, and none when no account is asked for or the shop asks nothing.
+  Map<String, String> _marketingAnswer() => _isCheckCreateAccount
+      ? Provider.of<SplashController>(Get.context!, listen: false)
+              .configModel
+              ?.marketingConsent
+              ?.answer(_marketingChoice) ??
+          const <String, String>{}
+      : const <String, String>{};
+
+  /// The payment is settled and its account is open, so this device keeps the answer that left with it. An answer is kept once.
+  Future<void> recordTheAnswerOfTheAccountThePaymentOpened() async {
+    final Map<String, String> answer = _answerAwaitingItsAccount;
+    _answerAwaitingItsAccount = const <String, String>{};
+
+    await MarketingConsentAnswer.recordTheAnswerOfANewAccount(answer);
   }
 
   // ============================================================

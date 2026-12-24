@@ -249,6 +249,52 @@ void main() {
   /// B-03, J-05: the shop sends the money of the market it answered for (`storefront_money` of `StorefrontCurrency::apiMoney`), and the app
   /// writes with THAT rather than with its own copy of the decimals. The cases above all run with no block and are the proof that a shop
   /// which sends none is written exactly as before; the cases below are what a block changes.
+  /// E-49, J-427: 100 points at 50 for a dinar are two dinars, which is what the wallet is given and what the website says.
+  group('what points are worth', () {
+    testWidgets('one unit of the storefront\'s own money for the rate',
+        (WidgetTester tester) async {
+      _tester = tester;
+      final BuildContext context = await _contextOn(
+          storefrontCode: 'KW',
+          config: _configWith(position: 'right'),
+          chosenCurrency: _saudiRiyal);
+
+      final double worth =
+          PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 50);
+
+      expect(worth, 2);
+      expect(PriceConverter.getUnitCurrency(context, worth), '2.000 KD');
+    }, skip: !StorefrontConfig.enabled);
+
+    testWidgets('through the rate of the currency chosen, as always, elsewhere',
+        (WidgetTester tester) async {
+      _tester = tester;
+      final BuildContext context = await _contextOn(
+          storefrontCode: 'SA',
+          config: _configWith(),
+          chosenCurrency: _saudiRiyal);
+
+      expect(PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 100),
+          3.75);
+    });
+
+    testWidgets('nothing while the shop has not said',
+        (WidgetTester tester) async {
+      _tester = tester;
+      final BuildContext context = await _contextOn(
+          storefrontCode: 'SA',
+          config: _configWith(),
+          chosenCurrency: _saudiRiyal);
+
+      expect(
+          <double>[
+            PriceConverter.worthOfPoints(context, 100, pointsPerUnit: null),
+            PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 0),
+          ],
+          <double>[0, 0]);
+    });
+  });
+
   group('the money the shop names for the market', () {
     testWidgets('writes the decimals the shop writes, not the ones in the app table',
         (WidgetTester tester) async {

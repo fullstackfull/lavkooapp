@@ -214,7 +214,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => Connectivity());
   sl.registerLazySingleton(() => NetworkInfo(sl()));
   sl.registerLazySingleton(() => DioClient(AppConstants.baseUrl, sl(),
-      loggingInterceptor: sl(), sharedPreferences: sl()));
+      loggingInterceptor: sl(),
+      sharedPreferences: sl(),
+      becomeAGuest: () => sl<AuthServiceInterface>().getGuestId()));
 
   // What a change of storefront clears and whom it tells: the controllers below join it when they are built.
   sl.registerLazySingleton(() => StorefrontChangeNotifier(

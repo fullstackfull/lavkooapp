@@ -99,7 +99,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                     .configModel!
                     .countryCode!)
             .name ??
-        'Bangladesh';
+        '';
     Provider.of<AddressController>(context, listen: false).getAddressType();
     Provider.of<AddressController>(context, listen: false)
         .getRestrictedDeliveryCountryList();

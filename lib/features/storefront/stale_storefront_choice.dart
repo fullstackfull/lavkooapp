@@ -72,7 +72,7 @@ class StaleStorefrontChoice {
 
     return StorefrontCountry.all.firstWhere(
       (StorefrontCountry storefront) => storefront.code == code,
-      orElse: () => StorefrontCountry.defaultCountry,
+      orElse: () => StorefrontCountry.closed(code),
     );
   }
 

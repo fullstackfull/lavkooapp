@@ -250,6 +250,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       return;
     }
 
+    _keepTheAnswerOfTheNewAccount();
+
     if (isLoggedIn && status.orderIds.isNotEmpty) {
       RouterHelper.getOrderScreenRoute(
         isBackButtonExist: true,
@@ -268,6 +270,12 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       descKey: 'your_order_placed',
     );
   }
+
+  /// The payment opened the account the checkout asked for, and this device keeps the marketing answer given beside it. A checkout that
+  /// asked for no account left no answer, so this keeps nothing for it.
+  void _keepTheAnswerOfTheNewAccount() =>
+      unawaited(Provider.of<CheckoutController>(context, listen: false)
+          .recordTheAnswerOfTheAccountThePaymentOpened());
 
   /// A wallet top-up that the server has confirmed.
   ///
@@ -412,6 +420,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
         _onWalletFunded();
         return;
       }
+
+      if (isNewUser) _keepTheAnswerOfTheNewAccount();
 
       if (widget.orderId.trim().isNotEmpty && orderIds == null) {
         RouterHelper.getOrderDetailsScreenRoute(

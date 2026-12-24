@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/auth/domain/models/social_login_model.dar
 import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/auth/domain/services/auth_service_interface.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -138,7 +139,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
                 .getCurrentLanguage() ??
@@ -159,7 +160,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
                 .getCurrentLanguage() ??
@@ -234,9 +235,14 @@ class AuthController with ChangeNotifier {
       }
       message = map["message"];
 
+      if ((token ?? '').isNotEmpty || (tempToken ?? '').isNotEmpty) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            register.marketingConsent);
+      }
+
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         navigateToHome(fromPage, onLoginSuccess);
         // ✅ Meta Tracking: Registration event
         MetaTrackingService().logCompleteRegistration(
@@ -357,7 +363,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         // ✅ Meta Tracking: Login event
         MetaTrackingService().logLogin(
           loginMethod: type ?? 'email', // 'email', 'phone', 'facebook', 'google', 'apple'
@@ -683,7 +689,7 @@ class AuthController with ChangeNotifier {
         apiResponse.response!.statusCode == 200) {
       String token = apiResponse.response!.data["token"];
       await authServiceInterface.saveUserToken(token);
-      await authServiceInterface.updateDeviceToken();
+      unawaited(authServiceInterface.updateDeviceToken());
       // final ProfileProvider profileProvider = Provider.of<ProfileProvider>(Get.context!, listen: false);
       // profileProvider.getUserInfo(true);
       responseModel =
@@ -747,7 +753,7 @@ class AuthController with ChangeNotifier {
         }
         if (token != null) {
           await authServiceInterface.saveUserToken(token);
-          await authServiceInterface.updateDeviceToken();
+          unawaited(authServiceInterface.updateDeviceToken());
           navigateToHome(toNavigateScreen, onLoginSuccess);
         } else if (tempToken != null) {
           RouterHelper.getOtpRegistrationRoute(
@@ -768,12 +774,15 @@ class AuthController with ChangeNotifier {
   }
 
   Future<ResponseModel> registerWithOtp(String name,
-      {String? email, required String phone}) async {
+      {String? email,
+      required String phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     _isPhoneNumberVerificationButtonLoading = true;
     _loginErrorMessage = '';
     notifyListeners();
     ApiResponseModel apiResponse = await authServiceInterface
-        .registerWithOtp(name, email: email, phone: phone);
+        .registerWithOtp(name,
+            email: email, phone: phone, marketingConsent: marketingConsent);
     ResponseModel responseModel;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
@@ -783,9 +792,11 @@ class AuthController with ChangeNotifier {
         token = map["token"];
       }
       if (token != null) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            marketingConsent);
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
       }
       responseModel = ResponseModel('verification', token != null);
     } else {
@@ -825,7 +836,7 @@ class AuthController with ChangeNotifier {
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('verification', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('verification', true);
@@ -842,12 +853,15 @@ class AuthController with ChangeNotifier {
   }
 
   Future<(ResponseModel, String?)> registerWithSocialMedia(String name,
-      {required String email, String? phone}) async {
+      {required String email,
+      String? phone,
+      Map<String, String> marketingConsent = const <String, String>{}}) async {
     _isPhoneNumberVerificationButtonLoading = true;
     _loginErrorMessage = '';
     notifyListeners();
     ApiResponseModel apiResponse = await authServiceInterface
-        .registerWithSocialMedia(name, email: email, phone: phone);
+        .registerWithSocialMedia(name,
+            email: email, phone: phone, marketingConsent: marketingConsent);
     ResponseModel responseModel;
     String? token;
     String? tempToken;
@@ -862,10 +876,15 @@ class AuthController with ChangeNotifier {
         tempToken = map["temp_token"];
       }
 
+      if (token != null || tempToken != null) {
+        await MarketingConsentAnswer.recordTheAnswerOfANewAccount(
+            marketingConsent);
+      }
+
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('verification', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('verification', true);
@@ -965,7 +984,7 @@ class AuthController with ChangeNotifier {
           ResponseModel(apiResponse.response!.data["message"], true);
       String token = apiResponse.response!.data["token"];
       await authServiceInterface.saveUserToken(token);
-      await authServiceInterface.updateDeviceToken();
+      unawaited(authServiceInterface.updateDeviceToken());
     } else {
       _verificationMsg = ApiChecker.getError(apiResponse).errors![0].message;
       showCustomSnackBarWidget(_verificationMsg, Get.context!,
@@ -1219,7 +1238,7 @@ class AuthController with ChangeNotifier {
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('token', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('tempToken', true);
@@ -1239,13 +1258,7 @@ class AuthController with ChangeNotifier {
 
   Future<void> getGuestIdUrl() async {
     ApiResponseModel apiResponse = await authServiceInterface.getGuestId();
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      authServiceInterface
-          .saveGuestId(apiResponse.response!.data['guest_id'].toString());
-      authServiceInterface
-          .saveGuestCartId(apiResponse.response!.data['guest_id'].toString());
-    } else {
+    if (apiResponse.response?.statusCode != 200) {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
@@ -1297,6 +1310,10 @@ class AuthController with ChangeNotifier {
 
   String? getGuestCartId() {
     return authServiceInterface.getGuestCartId();
+  }
+
+  Future<void> forgetGuestCart(String? joinedCartId) {
+    return authServiceInterface.forgetGuestCart(joinedCartId);
   }
 
   void navigateToHome(String? fromPage, VoidCallback? onLoginSuccess) {

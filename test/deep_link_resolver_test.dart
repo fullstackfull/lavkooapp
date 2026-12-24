@@ -195,7 +195,12 @@ void main() {
           isNull);
       expect(
           ResolvedDeepLink.fromJson(
-                  const {'target': 'product', 'storefront': 'ZZ'}).storefront,
+                  const {'target': 'product', 'storefront': 'JO'}).storefront,
+          'JO',
+          reason: 'the shop names its own markets, one this build was not made for among them');
+      expect(
+          ResolvedDeepLink.fromJson(
+                  const {'target': 'product', 'storefront': 'Jordan'}).storefront,
           isNull);
     });
   });

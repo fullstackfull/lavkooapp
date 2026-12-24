@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -101,6 +103,14 @@ class CreateAccountWidget extends StatelessWidget {
                                   value,
                                   checkoutController.passwordController.text
                                       .trim()),
+                        ),
+                        MarketingConsentBoxes(
+                          block: Provider.of<SplashController>(context,
+                                  listen: false)
+                              .configModel
+                              ?.marketingConsent,
+                          ticked: checkoutController.marketingChoice,
+                          onChanged: checkoutController.setMarketingChoice,
                         ),
                       ],
                     ))

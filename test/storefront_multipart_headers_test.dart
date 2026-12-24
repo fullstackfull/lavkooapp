@@ -12,15 +12,18 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 /// so did not carry the `X-Storefront` header the rest of the app's requests carry: the server read it as the default storefront. The
 /// client now hands such an upload the header for the storefront the customer is on, and a source scan fails for an upload that does not
 /// ask for it. The test runs in both settings of the build flag and says what each must answer.
+///
+/// d:360: the secret of the guest this installation is travels the same way, while it holds one.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<DioClient> clientOn(String? storefront) async {
+  Future<DioClient> clientOn(String? storefront, {String? guestSecret}) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       AppConstants.userLoginToken: 'token',
       AppConstants.analyticsClientId: 'test-client-id',
       AppConstants.languageCode: 'en',
       if (storefront != null) AppConstants.storefrontCountry: storefront,
+      if (guestSecret != null) AppConstants.guestSecret: guestSecret,
     });
 
     return DioClient(
@@ -37,10 +40,10 @@ void main() {
       final DioClient client = await clientOn('AE');
 
       if (StorefrontConfig.enabled) {
-        expect(client.storefrontHeaders,
+        expect(client.uploadHeaders,
             <String, String>{AppConstants.storefrontHeader: 'AE'});
       } else {
-        expect(client.storefrontHeaders, isEmpty);
+        expect(client.uploadHeaders, isEmpty);
       }
     });
 
@@ -49,19 +52,25 @@ void main() {
       final DioClient client = await clientOn(null);
 
       if (StorefrontConfig.enabled) {
-        expect(client.storefrontHeaders,
+        expect(client.uploadHeaders,
             <String, String>{AppConstants.storefrontHeader: 'SA'});
       } else {
-        expect(client.storefrontHeaders, isEmpty);
+        expect(client.uploadHeaders, isEmpty);
       }
     });
 
-    test('are the storefront header and nothing else: the token and the language stay the upload\'s own',
+    test('are the storefront\'s, a guest\'s secret and nothing else: the token and the language stay the upload\'s own',
         () async {
-      final DioClient client = await clientOn('KW');
+      final DioClient customer = await clientOn('KW');
+      final DioClient guest =
+          await clientOn('KW', guestSecret: 'made up for the test');
 
-      expect(client.storefrontHeaders.keys,
+      expect(customer.uploadHeaders.keys,
           everyElement(equals(AppConstants.storefrontHeader)));
+      expect(guest.uploadHeaders, <String, String>{
+        ...customer.uploadHeaders,
+        AppConstants.guestProofHeader: 'made up for the test',
+      });
     });
   });
 
@@ -81,8 +90,9 @@ void main() {
           .toList();
       final int built =
           code.where((String line) => line.contains('MultipartRequest(')).length;
-      final int asked =
-          code.where((String line) => line.contains('.storefrontHeaders')).length;
+      final int asked = code
+          .where((String line) => line.contains(RegExp(r'dioClient\??\.uploadHeaders')))
+          .length;
 
       uploads += built;
       if (built != asked) {
@@ -96,6 +106,6 @@ void main() {
     expect(uncovered, isEmpty,
         reason:
             'an upload that does not carry X-Storefront is read by the server as the default storefront; add '
-            'request.headers.addAll(dioClient.storefrontHeaders) after its Authorization header');
+            'request.headers.addAll(dioClient.uploadHeaders) after its Authorization header');
   });
 }

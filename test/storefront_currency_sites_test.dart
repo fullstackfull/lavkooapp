@@ -16,8 +16,6 @@ void main() {
         'the wallet top-up: the storefront currency first, the choice as it always was otherwise',
     'lib/features/setting/screens/settings_screen.dart':
         'the settings row that shows the name of the choice (the choice is not offered on a storefront with its own currency)',
-    'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
-        'the points to wallet conversion shows its rate through the exchange rate of the choice: loyalty per market is a later step (GCC-15)',
   };
 
   test('only the listed files read the currency chosen in the settings', () {

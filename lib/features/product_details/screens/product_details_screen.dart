@@ -881,7 +881,9 @@ class _ProductDetailsState extends State<ProductDetails> {
                   product: details.productDetailsModel,
                   cartDetailsKey: cartDetailsKey,
                   onAddToCart: () {
-                    if (runAddToCartAnimation != null) {
+                    // A product without a picture has nothing to fly to the cart.
+                    if (runAddToCartAnimation != null &&
+                        productImageKey.currentContext != null) {
                       runAddToCartAnimation!(productImageKey);
                     }
                   },

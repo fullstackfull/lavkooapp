@@ -10,6 +10,8 @@ abstract class AuthServiceInterface{
 
   Future<dynamic> getGuestId();
 
+  /// Tells the server where this phone's notices go. A sign-in does not wait for it: a phone without Google's services is answered after ten
+  /// seconds or not at all. It throws nothing.
   Future<dynamic> updateDeviceToken();
 
   String getUserToken();
@@ -36,8 +38,6 @@ abstract class AuthServiceInterface{
 
   Future<dynamic> forgetPassword(String identity, String type);
 
-  Future<void> saveGuestId(String id);
-
   Future<dynamic> sendOtpToEmail(String email, String token);
 
   Future<dynamic> resendEmailOtp(String email, String token);
@@ -62,9 +62,9 @@ abstract class AuthServiceInterface{
 
   Future<dynamic> firebaseAuthVerify({required String phoneNumber, required String session, required String otp, required bool isForgetPassword});
 
-  Future<dynamic> registerWithOtp(String name, {String? email, required String phone});
+  Future<dynamic> registerWithOtp(String name, {String? email, required String phone, Map<String, String> marketingConsent});
 
-  Future<dynamic> registerWithSocialMedia(String name, {required String email,String? phone});
+  Future<dynamic> registerWithSocialMedia(String name, {required String email, String? phone, Map<String, String> marketingConsent});
 
   Future<dynamic> verifyToken(String email, String token);
 
@@ -78,7 +78,7 @@ abstract class AuthServiceInterface{
 
   String getAppleLoginEmail();
 
-  Future<void> saveGuestCartId(String id);
+  Future<void> forgetGuestCart(String? joinedCartId);
 
   String? getGuestCartId();
 

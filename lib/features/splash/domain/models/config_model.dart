@@ -2,6 +2,7 @@ import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_gateways.dart';
+import 'package:syriapharmacy/features/storefront/domain/models/currency_decimals.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
 
@@ -41,6 +42,10 @@ class ConfigModel {
   /// null means the app writes money exactly as it did before: the global [currencySymbolPosition], the mark of [currencyList] and the
   /// decimals of its own table. Nothing here changes what the default storefront prints.
   StorefrontMoneyBlock? storefrontMoney;
+
+  /// The decimals of each currency of [currencyList], where the prices are the platform's money. [CurrencyDecimals.none] for every shop that
+  /// does not send them, and the app then writes those prices in whole numbers, as it always has.
+  CurrencyDecimals currencyDecimals = CurrencyDecimals.none;
 
   /// What the shop says to ask the customer about marketing, and what to call the answer (A2-13): the purpose, the channels, and the
   /// field name per channel.
@@ -151,6 +156,7 @@ class ConfigModel {
     this.currencyList,
     this.currencySymbolPosition,
     this.storefrontMoney,
+    this.currencyDecimals = CurrencyDecimals.none,
     this.marketingConsent,
     this.businessMode,
     this.maintenanceMode,
@@ -289,6 +295,7 @@ class ConfigModel {
     }
     currencySymbolPosition = json['currency_symbol_position'];
     storefrontMoney = StorefrontMoneyBlock.fromJson(json['storefront_money']);
+    currencyDecimals = CurrencyDecimals.fromJson(json['currency_decimals']);
     marketingConsent =
         MarketingConsentBlock.fromJson(json['marketing_consent']);
     businessMode = json['business_mode'];
@@ -338,7 +345,13 @@ class ConfigModel {
     minimumOrderLimit = json['minimum_order_limit'];
     walletStatus = json['wallet_status'];
     loyaltyPointStatus = json['loyalty_point_status'];
-    if (json['loyalty_point_exchange_rate'] != null) {
+    // The rate as the shop divides by it, from a shop that sends it: the older key is a whole number, and 162.5 points for a dinar read as
+    // 162 would promise more than the wallet is given.
+    final double? exactPointRate = double.tryParse(
+        json['loyalty_point_exact_exchange_rate']?.toString() ?? '');
+    if (exactPointRate != null) {
+      loyaltyPointExchangeRate = exactPointRate;
+    } else if (json['loyalty_point_exchange_rate'] != null) {
       loyaltyPointExchangeRate =
           double.parse(json['loyalty_point_exchange_rate'].toString());
     } else {

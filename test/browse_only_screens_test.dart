@@ -1,8 +1,15 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/domain/services/address_service_interface.dart';
@@ -13,6 +20,8 @@ import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/cart/domain/services/cart_service_interface.dart';
 import 'package:syriapharmacy/features/cart/screens/cart_screen.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:syriapharmacy/features/checkout/domain/services/checkout_service.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
 import 'package:syriapharmacy/features/checkout/screens/checkout_screen.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
@@ -23,6 +32,8 @@ import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.
 import 'package:syriapharmacy/features/shipping/domain/services/shipping_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
+import 'package:syriapharmacy/features/storefront/storefront_refusal.dart';
 import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_browse_only_notice.dart';
 
@@ -32,8 +43,8 @@ import 'app_screen_harness.dart';
 /// Emirates once it has.
 const StorefrontCountry _browseOnlyEmirates = StorefrontCountry(
     code: 'AE', path: '/ae', currency: 'AED', sellable: false);
-const StorefrontCountry _sellingEmirates = StorefrontCountry(
-    code: 'AE', path: '/ae', currency: 'AED', sellable: true);
+const StorefrontCountry _sellingEmirates =
+    StorefrontCountry(code: 'AE', path: '/ae', currency: 'AED', sellable: true);
 
 /// Saudi Arabia as the server would mark it if it stopped selling. The flag-off group lists it so that the dormancy it proves does not
 /// rest on the default storefront's own `sellable` default: with storefronts off the customer is Saudi whatever they chose, and the
@@ -116,6 +127,43 @@ class _SignedIn implements AuthServiceInterface {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+/// A server that refuses every order: a placement is answered as the storefront gate answers one, with 422 and its own sentence.
+class _RefusingServer implements HttpClientAdapter {
+  _RefusingServer(this.message);
+
+  final String message;
+  final List<String> placements = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options,
+      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    final String path = options.uri.path;
+    final bool isPlacement =
+        path.contains('order/') || path.contains('digital-payment');
+    if (isPlacement) {
+      placements.add(path);
+    }
+
+    return ResponseBody.fromString(
+      isPlacement
+          ? jsonEncode(<String, String>{
+              'code': StorefrontRefusal.code,
+              'message': message,
+            })
+          : path.contains('referral')
+              ? jsonEncode(<String, Object>{'amount': 0})
+              : '[]',
+      isPlacement ? 422 : 200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 /// One row of the cart, as the server answers it: two of a ten-riyal product, nothing discounted.
 Map<String, dynamic> _cartRow() => <String, dynamic>{
       'id': 1,
@@ -180,6 +228,28 @@ List<SingleChildWidget> _checkoutProviders(CheckoutController checkout) =>
           value: ProfileController(profileServiceInterface: _Profile())),
     ];
 
+/// The shop's config with a gateway to pay by card through, which the checkout names once the customer has chosen it.
+ConfigModel _configWithOneGateway() {
+  final List<PaymentMethods> gateways = <PaymentMethods>[
+    PaymentMethods(
+        keyName: 'gateway',
+        additionalDatas: AdditionalDatas(gatewayTitle: 'Gateway')),
+  ];
+
+  return shopConfig()
+    ..paymentMethods = gateways
+    ..storefrontPaymentMethods = gateways;
+}
+
+const CheckoutScreen _checkoutOfOneRow = CheckoutScreen(
+    cartList: <CartModel>[],
+    discount: 0,
+    tax: 0,
+    totalOrderAmount: 20,
+    shippingFee: 0,
+    quantity: 2,
+    hasPhysical: true);
+
 /// The colour the cart paints its Checkout button in: the shop's own colour while a sale may start, the disabled colour while it
 /// may not. It is read off the box the real screen built, not off the source.
 Color _cartCheckoutButtonColour(WidgetTester tester) {
@@ -214,14 +284,13 @@ Future<void> _customerIsReadyToOrder(
 ///   flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/browse_only_screens_test.dart
 ///
 /// What this does not cover: the screens were not run on a device, and only one width and one text size are looked at (the notice's own
-/// widget is looked at narrow and large by storefront_browse_only_notice_test.dart). Nothing here says what the server does with a
-/// request that reaches it anyway; that is the backend's own gate.
+/// widget is looked at narrow and large by storefront_browse_only_notice_test.dart). The refusing server of the last group answers as the
+/// backend's gate does; that the backend does answer so is its own suite's to prove.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final String notice = words('en', 'storefront_browse_only_notice');
-  final String noticeInArabic =
-      words('ar', 'storefront_browse_only_notice');
+  final String noticeInArabic = words('ar', 'storefront_browse_only_notice');
 
   group('the cart screen, built, on a storefront that may not sell', () {
     testWidgets('shows the notice in the words of the language file',
@@ -260,8 +329,7 @@ void main() {
           storefrontsEnabled: true,
           providers: _cartProviders(_cartWithOneRow()));
 
-      final ThemeData theme =
-          Theme.of(tester.element(find.byType(CartScreen)));
+      final ThemeData theme = Theme.of(tester.element(find.byType(CartScreen)));
 
       expect(_cartCheckoutButtonColour(tester), theme.disabledColor);
       expect(_cartCheckoutButtonColour(tester), isNot(theme.primaryColor));
@@ -315,8 +383,7 @@ void main() {
           storefrontsEnabled: true,
           providers: _cartProviders(_cartWithOneRow()));
 
-      final ThemeData theme =
-          Theme.of(tester.element(find.byType(CartScreen)));
+      final ThemeData theme = Theme.of(tester.element(find.byType(CartScreen)));
 
       expect(find.byType(StorefrontBrowseOnlyNotice), findsNothing);
       expect(find.text(notice), findsNothing);
@@ -351,8 +418,8 @@ void main() {
       expect(checkout.addressIndex, 0);
       expect(
           tester
-              .widget<CustomButton>(find.widgetWithText(
-                  CustomButton, words('en', 'proceed')))
+              .widget<CustomButton>(
+                  find.widgetWithText(CustomButton, words('en', 'proceed')))
               .onTap,
           isNull);
     });
@@ -405,8 +472,8 @@ void main() {
       expect(find.text(notice), findsNothing);
       expect(
           tester
-              .widget<CustomButton>(find.widgetWithText(
-                  CustomButton, words('en', 'proceed')))
+              .widget<CustomButton>(
+                  find.widgetWithText(CustomButton, words('en', 'proceed')))
               .onTap,
           isNotNull);
     });
@@ -443,8 +510,8 @@ void main() {
         // customer presses it: the controller reads that answer, not the one the button was drawn from.
         await StoredStorefronts(harness.preferences)
             .save(const <StorefrontCountry>[_browseOnlyEmirates]);
-        final Finder button = find.widgetWithText(
-            CustomButton, words(language, 'proceed'));
+        final Finder button =
+            find.widgetWithText(CustomButton, words(language, 'proceed'));
 
         expect(tester.widget<CustomButton>(button).onTap, isNotNull);
 
@@ -461,6 +528,135 @@ void main() {
     }
   });
 
+  // Whoever stops a market writes the reason in the panel, and the server sends it with the list of storefronts. The customer reads that
+  // sentence on both screens, not the app's own standing notice. A build with storefronts off shows no notice at all: the last group.
+  group('a storefront that stopped selling for a reason the server gave', () {
+    const Map<String, String> reasons = <String, String>{
+      'en': 'The Emirates store is open for browsing until our licence renews.',
+      'ar': 'متجر الإمارات متاح للتصفح فقط حتى تجديد الترخيص.',
+    };
+
+    for (final MapEntry<String, String> reason in reasons.entries) {
+      final StorefrontCountry stopped = StorefrontCountry(
+          code: 'AE',
+          path: '/ae',
+          currency: 'AED',
+          sellable: false,
+          stopMode: StorefrontCountry.browseOnlyMode,
+          stopMessage: reason.value);
+
+      testWidgets('the cart shows that reason in ${reason.key}',
+          (WidgetTester tester) async {
+        await ScreenHarness.open(tester,
+            screen: const CartScreen(),
+            customerOn: 'AE',
+            listed: <StorefrontCountry>[stopped],
+            storefrontsEnabled: true,
+            locale: Locale(reason.key),
+            providers: _cartProviders(_cartWithOneRow()));
+
+        expect(find.text(reason.value), findsOneWidget);
+        expect(find.text(words(reason.key, 'storefront_browse_only_notice')),
+            findsNothing);
+      });
+
+      testWidgets('the checkout shows that reason in ${reason.key}',
+          (WidgetTester tester) async {
+        final CheckoutController checkout =
+            CheckoutController(checkoutServiceInterface: _Checkout());
+        await ScreenHarness.open(tester,
+            screen: _checkoutOfOneRow,
+            customerOn: 'AE',
+            listed: <StorefrontCountry>[stopped],
+            storefrontsEnabled: true,
+            locale: Locale(reason.key),
+            providers: _checkoutProviders(checkout));
+        await _customerIsReadyToOrder(tester, checkout);
+
+        expect(find.text(reason.value), findsOneWidget);
+        expect(find.text(words(reason.key, 'storefront_browse_only_notice')),
+            findsNothing);
+        expect(
+            tester
+                .widget<CustomButton>(find.widgetWithText(
+                    CustomButton, words(reason.key, 'proceed')))
+                .onTap,
+            isNull);
+      });
+    }
+  }, skip: !StorefrontConfig.enabled);
+
+  // The app can hold an answer older than the server's, so an order can still be sent to a market that has just stopped. Here it is sent
+  // for real, through the button, the controller and the client, and the server itself refuses it.
+  group('an order the server refuses because the storefront may not sell', () {
+    const Map<String, String> refusals = <String, String>{
+      'en': 'This storefront is not open for checkout yet.',
+      'ar': 'هذا المتجر غير متاح للشراء حتى الآن.',
+    };
+    final Map<String, void Function(CheckoutController)> methods =
+        <String, void Function(CheckoutController)>{
+      'cash on delivery': (CheckoutController checkout) =>
+          checkout.setOfflineChecked('cod'),
+      'a card': (CheckoutController checkout) =>
+          checkout.setDigitalPaymentMethodName(0, 'gateway'),
+    };
+
+    for (final MapEntry<String, String> refusal in refusals.entries) {
+      methods
+          .forEach((String method, void Function(CheckoutController) choose) {
+        testWidgets(
+            'paid by $method, shows the server\'s sentence in ${refusal.key} and stops waiting',
+            (WidgetTester tester) async {
+          SharedPreferences.setMockInitialValues(<String, Object>{});
+          final _RefusingServer server = _RefusingServer(refusal.value);
+          final CheckoutController checkout = CheckoutController(
+              checkoutServiceInterface: CheckoutService(
+                  checkoutRepositoryInterface: CheckoutRepository(
+                      dioClient: DioClient(
+            'https://shop.test',
+            Dio()..httpClientAdapter = server,
+            loggingInterceptor: LoggingInterceptor(),
+            sharedPreferences: await SharedPreferences.getInstance(),
+          ))));
+
+          await tester.runAsync(() async {
+            await ScreenHarness.open(tester,
+                screen: _checkoutOfOneRow,
+                customerOn: 'AE',
+                listed: const <StorefrontCountry>[_sellingEmirates],
+                storefrontsEnabled: true,
+                config: _configWithOneGateway(),
+                locale: Locale(refusal.key),
+                providers: _checkoutProviders(checkout));
+            await _customerIsReadyToOrder(tester, checkout);
+            choose(checkout);
+            await tester.pump();
+
+            await tester.tap(find.widgetWithText(
+                CustomButton, words(refusal.key, 'proceed')));
+            await tester.pump();
+            for (int waited = 0;
+                waited < 100 &&
+                    (server.placements.isEmpty || checkout.isLoading);
+                waited++) {
+              await Future<void>.delayed(const Duration(milliseconds: 100));
+            }
+          });
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(server.placements, hasLength(1));
+          expect(find.text(refusal.value), findsOneWidget);
+          expect(checkout.isLoading, isFalse);
+
+          // The message takes itself down on a timer of its own.
+          await tester.pump(const Duration(seconds: 3));
+          await tester.pump(const Duration(seconds: 1));
+        });
+      });
+    }
+  });
+
   group('the screens of a build with storefronts off', () {
     testWidgets(
         'the cart shows no notice and Checkout is live, whatever the server said about the storefront the customer is on',
@@ -474,8 +670,7 @@ void main() {
           ],
           providers: _cartProviders(_cartWithOneRow()));
 
-      final ThemeData theme =
-          Theme.of(tester.element(find.byType(CartScreen)));
+      final ThemeData theme = Theme.of(tester.element(find.byType(CartScreen)));
 
       expect(find.byType(StorefrontBrowseOnlyNotice), findsNothing);
       expect(find.text(notice), findsNothing);
@@ -509,8 +704,8 @@ void main() {
       expect(find.text(notice), findsNothing);
       expect(
           tester
-              .widget<CustomButton>(find.widgetWithText(
-                  CustomButton, words('en', 'proceed')))
+              .widget<CustomButton>(
+                  find.widgetWithText(CustomButton, words('en', 'proceed')))
               .onTap,
           isNotNull);
     });

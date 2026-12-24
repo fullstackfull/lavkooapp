@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/shipping/domain/models/shipping_method_model.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -242,6 +243,17 @@ class ShippingMethodBottomSheetWidgetState
                                                   buttonText:
                                                       '${getTranslated('select', context)}',
                                                   onTap: () {
+                                                    if (selectedIndex < 0) {
+                                                      showCustomSnackBarWidget(
+                                                          getTranslated(
+                                                              'select_shipping_method',
+                                                              context),
+                                                          context,
+                                                          snackBarType:
+                                                              SnackBarType
+                                                                  .warning);
+                                                      return;
+                                                    }
                                                     Provider.of<ShippingController>(
                                                             context,
                                                             listen: false)
