@@ -62,6 +62,19 @@ void main() {
       expect(await database.getCacheResponseById('/api/v1/config'), isNull);
     });
 
+    test(
+        'two answers to one question, each written by a caller that found no row, leave one row holding the later',
+        () async {
+      expect(await database.getCacheResponseById('/api/v1/config'), isNull);
+      expect(await database.getCacheResponseById('/api/v1/config'), isNull);
+
+      await database.insertCacheResponse(_row('/api/v1/config', 'first'));
+      await database.insertCacheResponse(_row('/api/v1/config', 'second'));
+
+      expect((await database.getAllCacheResponses()).map((row) => row.response),
+          ['second']);
+    });
+
     test('a prefix deletes every row that starts with it', () async {
       await database
           .insertCacheResponse(_row('/api/v1/theme/home::home', 'home'));

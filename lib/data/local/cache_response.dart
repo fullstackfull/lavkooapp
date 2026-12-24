@@ -41,14 +41,15 @@ class AppDatabase extends _$AppDatabase {
           ? entry.copyWith(endPoint: Value(_rowKey(entry.endPoint.value)))
           : entry;
 
+  /// Files [entry]. Its callers look for a row first, and two of them can both find none: the first launch asks for the config twice at
+  /// once. The later answer then replaces the earlier, instead of the second write throwing and taking the start of the app with it.
   Future<int> insertCacheResponse(CacheResponseCompanion entry) async {
-    // final existing = await (select(cacheResponse)..where((tbl) => tbl.endPoint.equals(entry.endPoint as String))).getSingleOrNull();
-    // if (existing == null) {
-    //   return await into(cacheResponse).insert(entry);
-    // } else {
-    //   await update(cacheResponse).replace(entry);
-    // }
-    return await into(cacheResponse).insert(_filed(entry));
+    final CacheResponseCompanion filed = _filed(entry);
+    return await into(cacheResponse).insert(
+      filed,
+      onConflict:
+          DoUpdate((_) => filed, target: <Column>[cacheResponse.endPoint]),
+    );
   }
 
 
