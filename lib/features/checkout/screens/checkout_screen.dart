@@ -81,6 +81,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   double? _couponDiscount;
   double? _referralDiscount;
 
+  double get _payableAmount =>
+      _order +
+      widget.shippingFee -
+      (_referralDiscount ?? 0) -
+      widget.discount -
+      (_couponDiscount ?? 0) +
+      _tax;
+
   DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
   SplashController splashController =
       Provider.of<SplashController>(Get.context!, listen: false);
@@ -421,7 +429,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                               builder: (c) {
                                                 return PaymentMethodBottomSheetWidget(
                                                     onlyDigital:
-                                                        widget.onlyDigital);
+                                                        widget.onlyDigital,
+                                                    payableAmount:
+                                                        _payableAmount);
                                               },
                                             );
                                           }
@@ -472,8 +482,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 0),
-                      child:
-                          ChoosePaymentWidget(onlyDigital: widget.onlyDigital),
+                      child: ChoosePaymentWidget(
+                          onlyDigital: widget.onlyDigital,
+                          payableAmount: () => _payableAmount),
                     ),
                     SizedBox(height: Dimensions.paddingSizeSmall),
                     Container(
@@ -624,12 +635,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                             '${getTranslated('total_payable', context)} ${Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 1 ? getTranslated('inc_vat_tax', context) : ''} ',
                                         amount: PriceConverter.convertPrice(
                                           context,
-                                          (_order +
-                                              widget.shippingFee -
-                                              (_referralDiscount ?? 0) -
-                                              widget.discount -
-                                              _couponDiscount! +
-                                              _tax),
+                                          _payableAmount,
                                         ),
                                       ),
                                     ),

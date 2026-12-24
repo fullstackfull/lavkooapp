@@ -4,6 +4,7 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/widgets/change_amount_widget.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
@@ -18,9 +19,13 @@ import 'package:provider/provider.dart';
 
 class PaymentMethodBottomSheetWidget extends StatefulWidget {
   final bool onlyDigital;
+
+  /// What the order comes to, in the money the app's prices are in: a way of paying later is for orders of certain amounts alone.
+  final double payableAmount;
   const PaymentMethodBottomSheetWidget({
     super.key,
     required this.onlyDigital,
+    required this.payableAmount,
   });
   @override
   PaymentMethodBottomSheetWidgetState createState() =>
@@ -48,10 +53,27 @@ class PaymentMethodBottomSheetWidgetState
     super.initState();
   }
 
+  /// The places in [ConfigModel.checkoutPaymentMethods] of what this order may be paid with: every gateway, and of the ways of paying later the
+  /// ones that take an order of this amount. Places, because the choice is kept as one.
+  List<int> _offeredForThisOrder(ConfigModel? configModel) {
+    final List<PaymentMethods> methods =
+        configModel?.checkoutPaymentMethods ?? const <PaymentMethods>[];
+
+    return <int>[
+      for (final (int place, PaymentMethods method) in methods.indexed)
+        if (method is! PayLaterMethod ||
+            method.takes(PriceConverter.amountIn(context, widget.payableAmount,
+                currencyCode: method.currency)))
+          place,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final ConfigModel? configModel =
         Provider.of<SplashController>(context, listen: false).configModel;
+    final bool isOnlineOffered = (configModel?.digitalPayment ?? false) &&
+        _offeredForThisOrder(configModel).isNotEmpty;
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -127,7 +149,9 @@ class PaymentMethodBottomSheetWidgetState
                     _isPaymentMethodsAvailable(
                             Get.context!,
                             checkoutController
-                                .offlinePaymentModel?.offlineMethods)
+                                .offlinePaymentModel?.offlineMethods,
+                            isOnlinePaymentMethodsOn:
+                                _offeredForThisOrder(configModel).isNotEmpty)
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
@@ -189,17 +213,11 @@ class PaymentMethodBottomSheetWidgetState
                                   changeAmountTextController:
                                       changeAmountTextController),
 
-                              if ((configModel?.digitalPayment ?? false) &&
-                                  (configModel
-                                          ?.offeredPaymentMethods?.isNotEmpty ??
-                                      false) &&
+                              if (isOnlineOffered &&
                                   !checkoutController.isCODChecked)
                                 SizedBox(height: Dimensions.paddingSizeSmall),
 
-                              if ((configModel?.digitalPayment ?? false) &&
-                                  (configModel
-                                          ?.offeredPaymentMethods?.isNotEmpty ??
-                                      false))
+                              if (isOnlineOffered)
                                 Container(
                                   padding: const EdgeInsets.all(
                                       Dimensions.paddingSizeDefault),
@@ -216,11 +234,7 @@ class PaymentMethodBottomSheetWidgetState
                                   ),
                                   child: Column(
                                     children: [
-                                      if ((configModel?.digitalPayment ??
-                                              false) &&
-                                          (configModel?.offeredPaymentMethods
-                                                  ?.isNotEmpty ??
-                                              false))
+                                      if (isOnlineOffered)
                                         Padding(
                                           padding: const EdgeInsets.only(
                                               bottom:
@@ -241,40 +255,33 @@ class PaymentMethodBottomSheetWidgetState
                                             ],
                                           ),
                                         ),
-                                      if ((configModel?.digitalPayment ??
-                                              false) &&
-                                          (configModel?.offeredPaymentMethods
-                                                  ?.isNotEmpty ??
-                                              false))
+                                      if (isOnlineOffered)
                                         Consumer<SplashController>(builder:
                                             (context, configProvider, _) {
+                                          final ConfigModel? config =
+                                              configProvider.configModel;
+                                          final List<int> offered =
+                                              _offeredForThisOrder(config);
+
                                           return ListView.separated(
                                             padding: EdgeInsets.zero,
-                                            itemCount: configProvider
-                                                    .configModel
-                                                    ?.offeredPaymentMethods
-                                                    ?.length ??
-                                                0,
+                                            itemCount: offered.length,
                                             shrinkWrap: true,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
-                                            itemBuilder: (context, index) {
+                                            itemBuilder: (context, row) {
+                                              final PaymentMethods method =
+                                                  config!.checkoutPaymentMethods[
+                                                      offered[row]];
+
                                               return CustomCheckBoxWidget(
-                                                index: index,
+                                                index: offered[row],
                                                 padding: 0,
                                                 icon:
-                                                    '${configProvider.configModel?.paymentMethodImagePath}/'
-                                                    '${configProvider.configModel?.offeredPaymentMethods?[index].additionalDatas?.gatewayImage ?? ''}',
-                                                name: configProvider
-                                                    .configModel!
-                                                    .offeredPaymentMethods![
-                                                        index]
-                                                    .keyName!,
-                                                title: configProvider
-                                                        .configModel!
-                                                        .offeredPaymentMethods![
-                                                            index]
-                                                        .additionalDatas
+                                                    '${config.paymentMethodImagePath}/'
+                                                    '${method.additionalDatas?.gatewayImage ?? ''}',
+                                                name: method.keyName!,
+                                                title: method.additionalDatas
                                                         ?.gatewayTitle ??
                                                     '',
                                               );
@@ -290,10 +297,7 @@ class PaymentMethodBottomSheetWidgetState
                                   ),
                                 ),
 
-                              if ((configModel?.digitalPayment ?? false) &&
-                                  (configModel
-                                          ?.offeredPaymentMethods?.isNotEmpty ??
-                                      false))
+                              if (isOnlineOffered)
                                 SizedBox(height: Dimensions.paddingSizeSmall),
 
                               if (configModel?.offlinePayment != null &&
@@ -502,15 +506,14 @@ class PaymentMethodBottomSheetWidgetState
 }
 
 bool _isPaymentMethodsAvailable(
-    BuildContext context, List<OfflineMethods>? offlineMethods) {
+    BuildContext context, List<OfflineMethods>? offlineMethods,
+    {required bool isOnlinePaymentMethodsOn}) {
   final ConfigModel? configModel =
       Provider.of<SplashController>(context, listen: false).configModel;
 
   bool isCashOnDeliveryOn = configModel?.cashOnDelivery ?? false;
   bool isWalletOn = configModel?.walletStatus == 1 &&
       Provider.of<AuthController>(context, listen: false).isLoggedIn();
-  bool isOnlinePaymentMethodsOn =
-      configModel?.offeredPaymentMethods?.isNotEmpty ?? false;
   bool isOfflinePaymentMethodsOn = offlineMethods?.isNotEmpty ?? false;
 
   return isCashOnDeliveryOn ||

@@ -40,6 +40,9 @@ Map<String, dynamic> _configOf(String market) => <String, dynamic>{
       'storefront_payment_methods': <Map<String, dynamic>>[
         <String, dynamic>{'key_name': 'gateway_of_$market'},
       ],
+      'storefront_pay_later_methods': <Map<String, dynamic>>[
+        <String, dynamic>{'key_name': 'pay_later_of_$market'},
+      ],
     };
 
 /// A shop that answers the config of whichever market is standing when it is asked, and counts the askings.
@@ -162,6 +165,23 @@ void main() {
         'gateway_of_AE',
         reason:
             'the checkout would still offer the gateways of the market the customer left');
+  });
+
+  /// The checkout asks for the ways of paying alone as it opens, so an operator who switched one off since the config was kept is obeyed.
+  testWidgets('the checkout re-reads every way of paying as it opens',
+      (WidgetTester tester) async {
+    await mountTheApp(tester);
+    StorefrontScope.publish('AE');
+    await controller.onStorefrontChanged(_toTheEmirates);
+    await tester.pumpAndSettle();
+
+    StorefrontScope.publish('KW');
+    await controller.refreshPaymentMethods();
+
+    expect(
+        controller.configModel?.checkoutPaymentMethods
+            .map((method) => method.keyName),
+        <String>['gateway_of_KW', 'pay_later_of_KW']);
   });
 
   testWidgets(

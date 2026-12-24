@@ -16,10 +16,10 @@ class _Looked {
 
 const Map<String, _Looked> _looked = <String, _Looked>{
   'lib/helper/price_converter.dart': _Looked(
-      count: 13,
+      count: 14,
       use: _Use.formatter,
       reason:
-          'the formatter itself: prices with the decimals the server names for the currency or with those of the config, the rounding of an amount of an order the app worked out, discounts in per cent and the short form of a count'),
+          'the formatter itself: prices with the decimals the server names for the currency or with those of the config, the rounding of an amount of an order the app worked out, the total of an order compared with what a way of paying later takes, discounts in per cent and the short form of a count'),
   'lib/features/storefront/storefront_money.dart': _Looked(
       count: 1,
       use: _Use.formatter,
@@ -231,8 +231,7 @@ void main() {
     test('are written by no other way of writing a number with decimals', () {
       final Set<String> found = <String>{
         for (final MapEntry<String, String> source in sources.entries)
-          if (isOfTheFiveFeatures(source.key) &&
-              _otherWaysIn(source.value) > 0)
+          if (isOfTheFiveFeatures(source.key) && _otherWaysIn(source.value) > 0)
             source.key,
       };
 

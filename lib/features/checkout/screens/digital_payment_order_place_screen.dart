@@ -128,6 +128,10 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     // failed" to someone who has in fact paid.
     if (_isMyFatoorah) return false;
 
+    // Where a provider of paying later sends the customer back, whatever was decided. The provider may add words of its own to that address, and
+    // none of them is the outcome: the server asks the provider first, and says it with the address this matcher is for.
+    if (url.contains('/payment/bnpl/')) return false;
+
     return ((url.contains('success') && url.contains('token')) ||
         url.contains('fail') ||
         url.contains('cancel')) &&

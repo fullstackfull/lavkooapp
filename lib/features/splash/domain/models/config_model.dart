@@ -90,6 +90,10 @@ class ConfigModel {
   /// The gateways the storefront this config was asked for may offer (J-09.4), or null when the shop is too old to answer the question.
   List<PaymentMethods>? storefrontPaymentMethods;
 
+  /// How an order of the storefront the customer is on may be paid later (D2-09); null when the server sent no such key, which is every shop
+  /// that has paying later switched off. The checkout alone reads it, through [checkoutPaymentMethods].
+  List<PayLaterMethod>? storefrontPayLaterMethods;
+
   OfflinePayment? offlinePayment;
   String? paymentMethodImagePath;
   String? refEarningStatus;
@@ -184,6 +188,7 @@ class ConfigModel {
     this.loyaltyPointMinimumPoint,
     this.paymentMethods,
     this.storefrontPaymentMethods,
+    this.storefrontPayLaterMethods,
     this.offlinePayment,
     this.paymentMethodImagePath,
     this.refEarningStatus,
@@ -377,6 +382,12 @@ class ConfigModel {
         storefrontPaymentMethods!.add(PaymentMethods.fromJson(v));
       });
     }
+    if (json['storefront_pay_later_methods'] != null) {
+      storefrontPayLaterMethods = <PayLaterMethod>[];
+      json['storefront_pay_later_methods'].forEach((v) {
+        storefrontPayLaterMethods!.add(PayLaterMethod.fromJson(v));
+      });
+    }
     offlinePayment = json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
         : null;
@@ -509,6 +520,16 @@ class ConfigModel {
         global: paymentMethods,
         ofTheStorefront: storefrontPaymentMethods,
       );
+
+  /// What an ORDER may be paid with: the gateways above, and after them the ways of paying it later. A wallet top-up and what is left to pay of
+  /// an edited order read [offeredPaymentMethods], because neither may be paid later.
+  ///
+  /// The checkout keeps the customer's choice as an index into this list, so it is one list whatever the order comes to; the sheet that offers
+  /// it leaves out the ways the order is too small or too large for ([PayLaterMethod.takes]).
+  List<PaymentMethods> get checkoutPaymentMethods => <PaymentMethods>[
+        ...?offeredPaymentMethods,
+        ...?storefrontPayLaterMethods,
+      ];
 }
 
 class BaseUrls {
@@ -742,6 +763,28 @@ class PaymentMethods {
         ? AdditionalDatas.fromJson(json['additional_datas'])
         : null;
   }
+}
+
+/// A way of paying later the market offers, and the orders its provider takes it for: from [minimum] to [maximum] of [currency] (D2-09).
+class PayLaterMethod extends PaymentMethods {
+  final String currency;
+  final double? minimum;
+  final double? maximum;
+
+  PayLaterMethod.fromJson(super.json)
+      : currency = '${json['currency'] ?? ''}',
+        minimum = double.tryParse('${json['minimum']}'),
+        maximum = double.tryParse('${json['maximum']}'),
+        super.fromJson();
+
+  /// Whether an order that comes to [amount] in [currency] may be paid with it. Not when the app cannot say what the order comes to in that
+  /// currency, and not when the server named no two amounts: such a start would be refused.
+  bool takes(double? amount) =>
+      amount != null &&
+      minimum != null &&
+      maximum != null &&
+      amount >= minimum! &&
+      amount <= maximum!;
 }
 
 class AdditionalDatas {
