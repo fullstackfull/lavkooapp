@@ -42,16 +42,20 @@ class ACustomer {
     return wanted;
   }
 
-  /// Waits until the app has nothing more to say at the foot of the screen. A page opened over such a message is refused by a debug build.
-  Future<void> hearItOut({int seconds = 40}) async {
+  /// Waits until [unwanted] is gone from the screen.
+  Future<void> seeTheEndOf(Finder unwanted, {int seconds = 40}) async {
     final Stopwatch watch = Stopwatch()..start();
-    while (find.byType(SnackBar).evaluate().isNotEmpty) {
+    while (unwanted.evaluate().isNotEmpty) {
       if (watch.elapsed.inSeconds >= seconds) {
-        fail('Still said after $seconds seconds: ${whatIsWritten.join(' | ')}');
+        fail(
+            'Still on screen after $seconds seconds: $unwanted\nWhat is: ${whatIsWritten.join(' | ')}');
       }
       await wait(100);
     }
   }
+
+  /// Waits until the app has nothing more to say at the foot of the screen. A page opened over such a message is refused by a debug build.
+  Future<void> hearItOut() => seeTheEndOf(find.byType(SnackBar));
 
   Future<void> tap(Finder wanted) async {
     await see(wanted);

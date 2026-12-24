@@ -139,7 +139,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
                 .getCurrentLanguage() ??
@@ -160,7 +160,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
                 .getCurrentLanguage() ??
@@ -242,7 +242,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         navigateToHome(fromPage, onLoginSuccess);
         // ✅ Meta Tracking: Registration event
         MetaTrackingService().logCompleteRegistration(
@@ -363,7 +363,7 @@ class AuthController with ChangeNotifier {
 
       if (token != null && token.isNotEmpty) {
         authServiceInterface.saveUserToken(token);
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         // ✅ Meta Tracking: Login event
         MetaTrackingService().logLogin(
           loginMethod: type ?? 'email', // 'email', 'phone', 'facebook', 'google', 'apple'
@@ -689,7 +689,7 @@ class AuthController with ChangeNotifier {
         apiResponse.response!.statusCode == 200) {
       String token = apiResponse.response!.data["token"];
       await authServiceInterface.saveUserToken(token);
-      await authServiceInterface.updateDeviceToken();
+      unawaited(authServiceInterface.updateDeviceToken());
       // final ProfileProvider profileProvider = Provider.of<ProfileProvider>(Get.context!, listen: false);
       // profileProvider.getUserInfo(true);
       responseModel =
@@ -753,7 +753,7 @@ class AuthController with ChangeNotifier {
         }
         if (token != null) {
           await authServiceInterface.saveUserToken(token);
-          await authServiceInterface.updateDeviceToken();
+          unawaited(authServiceInterface.updateDeviceToken());
           navigateToHome(toNavigateScreen, onLoginSuccess);
         } else if (tempToken != null) {
           RouterHelper.getOtpRegistrationRoute(
@@ -796,7 +796,7 @@ class AuthController with ChangeNotifier {
             marketingConsent);
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
       }
       responseModel = ResponseModel('verification', token != null);
     } else {
@@ -836,7 +836,7 @@ class AuthController with ChangeNotifier {
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('verification', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('verification', true);
@@ -884,7 +884,7 @@ class AuthController with ChangeNotifier {
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('verification', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('verification', true);
@@ -984,7 +984,7 @@ class AuthController with ChangeNotifier {
           ResponseModel(apiResponse.response!.data["message"], true);
       String token = apiResponse.response!.data["token"];
       await authServiceInterface.saveUserToken(token);
-      await authServiceInterface.updateDeviceToken();
+      unawaited(authServiceInterface.updateDeviceToken());
     } else {
       _verificationMsg = ApiChecker.getError(apiResponse).errors![0].message;
       showCustomSnackBarWidget(_verificationMsg, Get.context!,
@@ -1238,7 +1238,7 @@ class AuthController with ChangeNotifier {
       if (token != null) {
         await authServiceInterface.saveUserToken(token);
         // نرسل FCM token للسيرفر بعد تسجيل الدخول حتى تصل الإشعارات لهذا الحساب
-        await authServiceInterface.updateDeviceToken();
+        unawaited(authServiceInterface.updateDeviceToken());
         responseModel = ResponseModel('token', true);
       } else if (tempToken != null) {
         responseModel = ResponseModel('tempToken', true);

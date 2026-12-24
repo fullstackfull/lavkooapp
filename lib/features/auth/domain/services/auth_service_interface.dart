@@ -10,6 +10,8 @@ abstract class AuthServiceInterface{
 
   Future<dynamic> getGuestId();
 
+  /// Tells the server where this phone's notices go. A sign-in does not wait for it: a phone without Google's services is answered after ten
+  /// seconds or not at all. It throws nothing.
   Future<dynamic> updateDeviceToken();
 
   String getUserToken();

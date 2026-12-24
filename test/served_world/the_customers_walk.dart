@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/address/screens/saved_address_list_screen.dart';
+import 'package:syriapharmacy/features/auth/screens/login_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/dashboard/screens/dashboard_screen.dart';
@@ -38,6 +39,8 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
   await customer.write(find.byType(TextField).at(0), _email);
   await customer.write(find.byType(TextField).at(1), _password);
   await customer.tap(find.text(customer.words('login')));
+  // The address stands in the field it was typed into as well, so the sign-in is over when its page is.
+  await customer.seeTheEndOf(find.byType(LoginScreen));
   await customer.see(find.text(_email));
 
   await _putInTheCart(customer);
