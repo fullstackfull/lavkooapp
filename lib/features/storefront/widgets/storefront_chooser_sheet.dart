@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -117,9 +118,10 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Dimensions.paddingSizeDefault),
-        ),
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(
+                LavkooLook.maybeOf(context)?.shape.radiusCard ??
+                    Dimensions.paddingSizeDefault)),
       ),
       child: SafeArea(
         top: false,
@@ -242,7 +244,7 @@ class _StorefrontOption extends StatelessWidget {
           ),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius:
+              borderRadius: LavkooLook.maybeOf(context)?.innerCorners ??
                   BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
               color: selected
                   ? primaryColor.withValues(alpha: .1)

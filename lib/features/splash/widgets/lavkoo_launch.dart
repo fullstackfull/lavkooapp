@@ -8,6 +8,9 @@ import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 ///
 /// It takes over from the platform's own launch screen on the same colour, waits for the app and
 /// never for itself: once the page is ready and the logo has been readable for a moment, it goes.
+///
+/// Without [appReady] it stays: that is the wait for the shop's settings, before there is any page
+/// to open. The logo that has arrived there is standing already when the next one takes over.
 class LavkooLaunch extends StatefulWidget {
   const LavkooLaunch({super.key, this.appReady, this.onFinished});
 
@@ -31,9 +34,14 @@ class _LavkooLaunchState extends State<LavkooLaunch>
   bool _isReadable = false;
   bool _isReady = false;
 
+  static double _shown = 0;
+
   @override
   void initState() {
     super.initState();
+    _arrival
+      ..value = _shown
+      ..addListener(() => _shown = _arrival.value);
     _leaving.addStatusListener((status) {
       if (status == AnimationStatus.completed) widget.onFinished?.call();
     });
@@ -49,12 +57,13 @@ class _LavkooLaunchState extends State<LavkooLaunch>
     super.didChangeDependencies();
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       _arrival.value = 1;
-    } else if (_arrival.isDismissed) {
+    } else if (!_arrival.isCompleted && !_arrival.isAnimating) {
       _arrival.forward();
     }
   }
 
   Future<void> _listen() async {
+    if (widget.appReady == null) return;
     await widget.appReady;
     if (!mounted) return;
     _isReady = true;

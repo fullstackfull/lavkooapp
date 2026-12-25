@@ -412,6 +412,7 @@ class SplashWidget extends StatelessWidget {
     // A branded surface: the device's dark-mode choice does not apply here.
     // The animated layer lives in the root overlay, so it can outlive this
     // route and finish over the screen that replaces it.
+    if (WornLook.look != null) return const LavkooLaunch();
     return const ColoredBox(color: Color(0xFF063523));
   }
 }

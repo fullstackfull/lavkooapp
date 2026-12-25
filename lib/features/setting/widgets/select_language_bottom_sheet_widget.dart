@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -45,8 +46,8 @@ class _SelectLanguageBottomSheetWidgetState
           padding: const EdgeInsets.only(bottom: 40, top: 15),
           decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
-              borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(Dimensions.paddingSizeDefault))),
+              borderRadius: BorderRadius.vertical(
+ top: Radius.circular(LavkooLook.maybeOf(context)?.shape.radiusCard ?? Dimensions.paddingSizeDefault))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
                 width: 40,
@@ -88,8 +89,7 @@ class _SelectLanguageBottomSheetWidgetState
                               Dimensions.paddingSizeSmall),
                           child: Container(
                               decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraSmall),
+                                  borderRadius: LavkooLook.maybeOf(context)?.innerCorners ?? BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
                                   color: selectedIndex == index
                                       ? Theme.of(context)
                                           .primaryColor
