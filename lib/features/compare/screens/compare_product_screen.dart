@@ -82,7 +82,7 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
                           ],
                         ]),
                   ),
-                  const SizedBox(height: 18),
+                  if (kept.isNotEmpty) ...[                  const SizedBox(height: 18),
                   _Row('price', [
                     for (final column in columns)
                       switch (column.$1) {
@@ -131,6 +131,7 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
                         final product => _Stars(product),
                       },
                   ]),
+                  ],
                 ]),
           ),
         ),

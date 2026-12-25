@@ -1,10 +1,12 @@
 {
+  "address does slideY": "How things come in is the theme's motion now, not an animation of this page's own.",
   "address says label_us": "A caption over the choice of home, office or other, which carries its own words now.",
   "address says usa": "An example country in the address field; the field says what to write there instead.",
   "auth says continue_with_facebook": "The button for Facebook stood behind a condition that is never true, so nobody ever saw it.",
   "banner says check_now": "The button of the banner of the fashion template's own home; one home, drawn by the published theme, takes its place.",
   "cart says choose_shipping": "The row is named choose_shipping_method and opens the same choice.",
   "checkout does fadeIn": "How things come in is the theme's motion now, not an animation of this page's own.",
+  "checkout does slideY": "How things come in is the theme's motion now, not an animation of this page's own.",
   "checkout says add": "The coupon row leads to the same sheet by a chevron instead of the word.",
   "checkout says click_one_of_the_option_below": "A hint over the ways to pay, each of which is a row to press.",
   "checkout says invoice": "The button that opens the invoice after an order is named by what it does; the invoice opens as before.",

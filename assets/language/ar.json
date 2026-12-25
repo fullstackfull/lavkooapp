@@ -449,10 +449,10 @@
   "for": "ل",
   "code": "الرمز",
   "how_it_works": "كيف يعمل؟",
-  "invite_your_friends": "دعوة أصدقائك والشركات",
-  "they_register": "يقومون بالتسجيل",
-  "with_special_offer": "مع عرض خاص",
-  "you_made_your_earning": "لقد حققت مكاسبك!",
+  "invite_your_friends": "ادعُ أصدقاءك",
+  "they_register": "يسجّلون في",
+  "with_special_offer": "بعرض خاص",
+  "you_made_your_earning": "تصلك مكافأتك",
   "copy_your_code": "انسخ الرمز الخاص بك وشاركه مع أصدقائك",
   "your_personal_code": "الرمز الشخصي الخاص بك",
   "referral_code_copied": "تم نسخ رمز الإحالة",
@@ -2805,5 +2805,7 @@
   "a_code_will_be_sent": "نرسل إليك رمزًا في رسالة قصيرة",
   "start_shopping": "ابدأ التسوق",
   "compare_add": "أضف منتجًا للمقارنة",
-  "share_the_code": "شارك الرمز"
+  "share_the_code": "شارك الرمز",
+  "use_current_location": "استخدم موقعي الحالي",
+  "previous": "السابق"
 }

@@ -491,24 +491,21 @@ class _Courier extends StatelessWidget {
                 '${getTranslated(review != null ? 'update_review' : 'review', context)}',
             onTap: () {
               context.read<ReviewController>().removeData();
-              showDialog(
-                context: context,
-                builder: (_) => Dialog(
-                  insetPadding: EdgeInsets.zero,
+              showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  child: DeliveryManReviewDialogWidget(
-                    deliverymanAssignedAt: order.deliverymanAssignedAt,
-                    existingDeliveryManReview: review,
-                    deliveryMan: courier,
-                    orderId: order.id.toString(),
-                    callback: () => showCustomSnackBarWidget(
-                        getTranslated(
-                            'review_submitted_successfully', context)!,
-                        context,
-                        snackBarType: SnackBarType.success),
-                  ),
-                ),
-              );
+                  builder: (_) => DeliveryManReviewDialogWidget(
+                        deliverymanAssignedAt: order.deliverymanAssignedAt,
+                        existingDeliveryManReview: review,
+                        deliveryMan: courier,
+                        orderId: order.id.toString(),
+                        callback: () => showCustomSnackBarWidget(
+                            getTranslated(
+                                'review_submitted_successfully', context)!,
+                            context,
+                            snackBarType: SnackBarType.success),
+                      ));
             },
           ),
         ],

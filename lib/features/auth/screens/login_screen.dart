@@ -207,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     DoorWay(
                       go:
-                          '${getTranslated('forget_password', context)!}${isLtr ? '?' : '؟'}',
+                          '${getTranslated('forget_password', context)!.replaceAll(RegExp('[?؟]'), '').trim()}${isLtr ? '?' : '؟'}',
                       isAlone: true,
                       onTap: () {
                         RouterHelper.getForgetPasswordScreenRoute();

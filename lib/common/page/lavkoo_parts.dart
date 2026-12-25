@@ -67,7 +67,14 @@ class LavkooPanel extends StatelessWidget {
                                     fontSize: 16, color: palette.text)),
                           ),
                         ),
-                        if (trailing != null) trailing!,
+                        if (trailing case final trailing?)
+                          ConstrainedBox(
+                            // The title keeps more than half of the row.
+                            constraints: BoxConstraints(
+                                maxWidth:
+                                    MediaQuery.sizeOf(context).width * .4),
+                            child: trailing,
+                          ),
                       ]),
                     ),
                     SizedBox(height: padding == EdgeInsets.zero ? 6 : 14),

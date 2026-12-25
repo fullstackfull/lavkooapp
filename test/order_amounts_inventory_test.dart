@@ -71,7 +71,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   ),
   'lib/features/review/widgets/review_dialog_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 1},
-    markets: <String>['widget.orderDetailsModel.order?.market'],
+    markets: <String>['orderDetailsModel.order?.market'],
     reason:
         'the price of the line the customer is reviewing, the same line the details screen they came from writes; the badge on it writes the discount of its product, an amount in the platform\'s money, and is not changed',
   ),

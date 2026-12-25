@@ -60,8 +60,7 @@ class _FilterPartState extends State<FilterPart> {
               onPressed: () => setState(() => _isOpen = !_isOpen),
               child: Text(
                   getTranslated(_isOpen ? 'see_less' : 'see_more', context)!,
-                  style:
-                      textBold.copyWith(fontSize: 14, color: palette.accent)),
+                  style: textBold.copyWith(fontSize: 14, color: palette.text)),
             ),
           ),
       ]),
@@ -220,7 +219,7 @@ class FilterReset extends StatelessWidget {
       onPressed: onTap,
       icon: Icon(Icons.restart_alt_rounded, size: 20, color: palette.accent),
       label: Text(getTranslated('reset', context)!,
-          style: textBold.copyWith(fontSize: 14, color: palette.accent)),
+          style: textBold.copyWith(fontSize: 14, color: palette.text)),
     );
   }
 }

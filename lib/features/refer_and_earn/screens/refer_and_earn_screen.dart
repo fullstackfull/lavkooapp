@@ -121,7 +121,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                 label: Text(
                     getTranslated(_isCopied ? 'copied' : 'copy', context)!,
                     style:
-                        textBold.copyWith(fontSize: 15, color: palette.accent)),
+                        textBold.copyWith(fontSize: 15, color: palette.text)),
               ),
             ]),
           ),

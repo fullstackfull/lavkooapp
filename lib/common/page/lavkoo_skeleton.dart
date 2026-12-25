@@ -11,6 +11,9 @@ class LavkooSkeleton extends StatelessWidget {
       this.hasPicture = true,
       this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 14)});
 
+  /// What the two lines and the space between them take, with the hairline around the panel.
+  static const double _lines = 40;
+
   final int count;
   final double height;
   final bool hasPicture;
@@ -31,7 +34,9 @@ class LavkooSkeleton extends StatelessWidget {
               Container(
                 height: height,
                 margin: EdgeInsets.only(bottom: at < count - 1 ? 14 : 0),
-                padding: const EdgeInsets.all(16),
+                // A low row keeps room for its two lines.
+                padding:
+                    EdgeInsets.all(((height - _lines) / 2).clamp(0.0, 16.0)),
                 decoration: look.card.copyWith(boxShadow: const []),
                 child: LookShimmer(
                   baseColor: palette.surfaceAlt,

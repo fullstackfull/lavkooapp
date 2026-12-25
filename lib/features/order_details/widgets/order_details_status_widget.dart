@@ -120,16 +120,10 @@ void showBottomSheet() {
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
-      return Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: RefundProductBottomSheetWidget(
-          title: '',
-          description: '',
-          orderID: '',
-        ),
+      return RefundProductBottomSheetWidget(
+        title: '',
+        description: '',
+        orderID: '',
       );
     },
   );

@@ -2749,5 +2749,7 @@
   "a_code_will_be_sent": "We send you a code in a text message",
   "start_shopping": "Start shopping",
   "compare_add": "Add a product to compare",
-  "share_the_code": "Share the code"
+  "share_the_code": "Share the code",
+  "use_current_location": "Use my current location",
+  "previous": "Previous"
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -10,7 +12,6 @@ import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_she
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// WHERE THE PERSON SAYS YES OR NO TO MARKETING, for the market they are shopping in and for one channel at a time.
 ///
@@ -94,86 +95,31 @@ class _MarketingConsentSheetState extends State<MarketingConsentSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final Color? textColor = Theme.of(context).textTheme.bodyLarge?.color;
+    final palette = LavkooLook.of(context).palette;
 
-    return Container(
-      padding: const EdgeInsets.only(
-        top: Dimensions.paddingSizeDefault,
-        bottom: Dimensions.paddingSizeLarge,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Dimensions.paddingSizeDefault),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: .5),
-                borderRadius: BorderRadius.circular(20),
-              ),
+    return LavkooSheet(
+      title: getTranslated('marketing_consent', context) ?? '',
+      note: '${getTranslated('marketing_consent_hint', context) ?? ''} '
+          '${StorefrontChooserSheet.nameOf(context, _market)}',
+      // The rows are a ListTile each, and a ListTile paints its ink on the nearest Material: without one of their own it would be under
+      // the colour of the sheet.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          for (final MapEntry<String, String> channel
+              in MarketingConsentSheet.channelNameKeys.entries)
+            SwitchListTile(
+              key: ValueKey<String>('marketing_consent_${channel.key}'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              value: _allows(channel.key),
+              activeThumbColor: palette.onPrimary,
+              activeTrackColor: palette.primary,
+              title: Text(getTranslated(channel.value, context) ?? channel.key,
+                  style: textMedium.copyWith(
+                      fontSize: 15.5, color: palette.text)),
+              onChanged: (bool granted) => _answer(channel.key, granted),
             ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                getTranslated('marketing_consent', context) ?? '',
-                textAlign: TextAlign.center,
-                style: textBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: textColor,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimensions.paddingSizeDefault,
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeDefault,
-                Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                '${getTranslated('marketing_consent_hint', context) ?? ''} '
-                '${StorefrontChooserSheet.nameOf(context, _market)}',
-                textAlign: TextAlign.center,
-                style: textRegular.copyWith(color: textColor),
-              ),
-            ),
-            // The rows are a ListTile each, and a ListTile paints its ink on the nearest Material. The sheet's own background is a
-            // decorated box, which would hide it, so the rows get a transparent Material of their own: the splash is then visible over
-            // the sheet's colour instead of under it.
-            Material(
-              type: MaterialType.transparency,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  for (final MapEntry<String, String> channel
-                      in MarketingConsentSheet.channelNameKeys.entries)
-                    SwitchListTile(
-                      key: ValueKey<String>(
-                          'marketing_consent_${channel.key}'),
-                      value: _allows(channel.key),
-                      title: Text(
-                        getTranslated(channel.value, context) ?? channel.key,
-                        style: textRegular.copyWith(color: textColor),
-                      ),
-                      onChanged: (bool granted) =>
-                          _answer(channel.key, granted),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        ]),
       ),
     );
   }

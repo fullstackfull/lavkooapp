@@ -54,19 +54,16 @@ class _ReviewButtonWidgetState extends State<ReviewButtonWidget> {
       await orders.setOrderReviewExpanded(widget.index, false);
     }
     Provider.of<ReviewController>(Get.context!, listen: false).removeData();
-    showDialog(
-      context: Get.context!,
-      builder: (_) => Dialog(
-        insetPadding: EdgeInsets.zero,
+    showModalBottomSheet(
+        context: Get.context!,
+        isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        child: ReviewDialog(
+        builder: (_) => ReviewDialog(
             productID: widget.orderDetailsModel.productDetails!.id.toString(),
             orderId: widget.orderId,
             callback: widget.callback,
             orderDetailsModel: widget.orderDetailsModel,
-            orderType: widget.orderType),
-      ),
-    );
+            orderType: widget.orderType));
   }
 
   @override
