@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -68,8 +69,9 @@ class ResetPasswordScreenState extends State<ResetPasswordScreen> {
               const SizedBox(height: Dimensions.paddingSizeOverLarge),
               Padding(
                 padding: const EdgeInsets.all(50),
-                child: Image.asset(Images.logoWithNameImage,
-                    height: 50, width: 140),
+                child: LavkooPageLogo(
+                    classic: Image.asset(Images.logoWithNameImage,
+                        height: 50, width: 140)),
               ),
               Padding(
                   padding: const EdgeInsets.all(Dimensions.marginSizeLarge),

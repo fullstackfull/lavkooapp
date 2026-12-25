@@ -1,3 +1,5 @@
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'dart:ui';
@@ -213,12 +215,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Image.asset(
+                                    LavkooPageLogo(classic: Image.asset(
                                       Images.logoSplash,
                                       height: 175,
                                       width: 350,
                                       fit: BoxFit.contain,
-                                    ).animateSectionEntrance(index: 0),
+                                    )).animateSectionEntrance(index: 0),
                               const SizedBox(height: 8),
                                     Container(
                                       width: width > 700 ? 500 : width,
@@ -274,8 +276,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                               context) ??
                                                           'Login',
                                                       style: TextStyle(
-                                                        fontFamily:
-                                                            'IBM_Plex_Sans_Arabic',
+                                                        fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                                                         fontSize: 28,
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -294,8 +295,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                                   context) ??
                                                               'Good to see you back!',
                                                           style: TextStyle(
-                                                            fontFamily:
-                                                                'IBM_Plex_Sans_Arabic',
+                                                            fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'), fontFamilyFallback: WornLook.familyFallback,
                                                             fontSize: 14,
                                                             color: Theme.of(
                                                                     context)

@@ -1,6 +1,8 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
@@ -127,7 +129,8 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                             child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Directionality(
+                                  LavkooPageLogo(
+                                      classic: const Directionality(
                                     textDirection: TextDirection.ltr,
                                     child: CustomAssetImageWidget(
                                       Images.logoWithNameImage,
@@ -135,7 +138,7 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                                       height: 140,
                                       fit: BoxFit.scaleDown,
                                     ),
-                                  ),
+                                  )),
                                   SizedBox(height: size.height * 0.1),
                                   Row(children: [
                                     Expanded(child: Container()),
@@ -175,7 +178,11 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                                                       width: 18,
                                                       height: 18,
                                                       decoration: BoxDecoration(
-                                                          color: Colors.white,
+                                                          color: WornLook.color(
+                                                              Colors.white,
+                                                              (palette) =>
+                                                                  palette
+                                                                      .surface),
                                                           border: Border.all(
                                                               color: Theme.of(
                                                                       context)

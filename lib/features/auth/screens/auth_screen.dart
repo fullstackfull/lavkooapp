@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -131,12 +133,13 @@ class _AuthScreenState extends State<AuthScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Image.asset(
+                              LavkooPageLogo(
+                                  classic: Image.asset(
                                 Images.logoSplash,
                                 height: 175,
                                 width: 350,
                                 fit: BoxFit.contain,
-                              ).animateSectionEntrance(index: 0),
+                              )).animateSectionEntrance(index: 0),
                               const SizedBox(height: 8),
                               Container(
                                 width: width > 700 ? 500 : width,
@@ -186,8 +189,10 @@ class _AuthScreenState extends State<AuthScreen>
                                             getTranslated('sign_up', context) ??
                                                 'Sign Up',
                                             style: TextStyle(
-                                              fontFamily:
-                                                  'IBM_Plex_Sans_Arabic',
+                                              fontFamily: WornLook.family(
+                                                  'IBM_Plex_Sans_Arabic'),
+                                              fontFamilyFallback:
+                                                  WornLook.familyFallback,
                                               fontSize: 28,
                                               fontWeight: FontWeight.bold,
                                               color: Theme.of(context)
@@ -205,8 +210,10 @@ class _AuthScreenState extends State<AuthScreen>
                                                         context) ??
                                                     'Create an account to continue',
                                                 style: TextStyle(
-                                                  fontFamily:
-                                                      'IBM_Plex_Sans_Arabic',
+                                                  fontFamily: WornLook.family(
+                                                      'IBM_Plex_Sans_Arabic'),
+                                                  fontFamilyFallback:
+                                                      WornLook.familyFallback,
                                                   fontSize: 14,
                                                   color: Theme.of(context)
                                                       .hintColor,

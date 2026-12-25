@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
 import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
@@ -164,7 +165,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           borderRadius: BorderRadius.circular(10),
                           selectedColor: ColorHelper.darken(
                               Theme.of(context).colorScheme.secondary, 0.2),
-                          selectedFillColor: Colors.white,
+                          selectedFillColor: WornLook.color(
+                              Colors.white, (palette) => palette.surface),
                           inactiveFillColor: Theme.of(context).cardColor,
                           inactiveColor: ColorHelper.darken(
                               Theme.of(context).colorScheme.secondary, 0.2),

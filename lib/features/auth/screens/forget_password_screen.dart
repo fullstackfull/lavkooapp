@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -71,8 +72,8 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                       Center(
                           child: Padding(
                               padding: const EdgeInsets.all(50),
-                              child: Image.asset(Images.logoWithNameImage,
-                                  height: 150, width: 150))),
+                              child: LavkooPageLogo(classic: Image.asset(Images.logoWithNameImage,
+                                  height: 150, width: 150)))),
                       Text(getTranslated('forget_password', context)!,
                           textAlign: TextAlign.center,
                           style: textBold.copyWith(

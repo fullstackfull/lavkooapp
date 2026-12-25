@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
@@ -115,7 +116,7 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                 ? size.height * 0.05
                                 : size.height * 0.08,
                           ),
-                          const Directionality(
+                          LavkooPageLogo(classic: const Directionality(
                             textDirection: TextDirection.ltr,
                             child: CustomAssetImageWidget(
                               Images.logoSplash,
@@ -123,7 +124,7 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                               height: 175,
                               fit: BoxFit.scaleDown,
                             ),
-                          ),
+                          )),
                           const SizedBox(height: 30),
                           Padding(
                             padding: const EdgeInsets.symmetric(

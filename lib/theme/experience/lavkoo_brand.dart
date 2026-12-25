@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 /// The approved mark, green on a pale ground and ivory on a dark one, never any other colour and
 /// never turned round for a page read from the right. The shop's own logo takes its place where the
@@ -57,6 +58,28 @@ class LavkooBrand extends StatelessWidget {
               placeholder: (_, __) => approved,
               errorWidget: (_, __, ___) => approved,
             ),
+    );
+  }
+}
+
+/// The logo at the head of a page: the approved one on a page that wears a look, in the colour its
+/// ground asks for, and [classic] on any other.
+class LavkooPageLogo extends StatelessWidget {
+  const LavkooPageLogo({super.key, required this.classic, this.height = 56});
+
+  final Widget classic;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+    if (look == null) return classic;
+
+    return Padding(
+      padding: EdgeInsets.all(height * LavkooBrand.clearSpace),
+      child: Center(
+          heightFactor: 1,
+          child: LavkooBrand(height: height, onDark: look.isDark)),
     );
   }
 }

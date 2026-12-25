@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -96,8 +97,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ? Padding(
                     padding: const EdgeInsets.only(
                         left: Dimensions.paddingSizeDefault),
-                    child:
-                        SizedBox(child: Image.asset(Images.logoWithNameImage)),
+                    child: SizedBox(
+                        child: LavkooPageLogo(
+                            height: 22,
+                            classic: Image.asset(Images.logoWithNameImage))),
                   )
                 : Builder(
                     builder: (context) {
