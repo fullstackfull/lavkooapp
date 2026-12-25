@@ -9,13 +9,17 @@ class CustomImageWidget extends StatelessWidget {
   final double? width;
   final BoxFit? fit;
   final String? placeholder;
+
+  /// What stands in its place until it is loaded, instead of [placeholder].
+  final Widget? meanwhile;
   const CustomImageWidget(
       {super.key,
         required this.image,
         this.height,
         this.width,
         this.fit = BoxFit.cover,
-        this.placeholder = Images.placeholder});
+        this.placeholder = Images.placeholder,
+        this.meanwhile});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,8 @@ class CustomImageWidget extends StatelessWidget {
       return _placeholder(context, fit ?? BoxFit.cover);
     }
     return CachedNetworkImage(
-      placeholder: (context, _) => _placeholder(context, BoxFit.cover),
+      placeholder: (context, _) =>
+          meanwhile ?? _placeholder(context, BoxFit.cover),
       imageUrl: url,
       fit: fit ?? BoxFit.cover,
       height: height,

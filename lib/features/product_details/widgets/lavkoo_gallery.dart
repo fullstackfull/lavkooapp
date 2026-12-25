@@ -15,6 +15,7 @@ class LavkooGallery extends StatefulWidget {
     required this.look,
     required this.heroTag,
     required this.photos,
+    this.arrivedAs,
     this.photoKey,
     this.current = 0,
     this.onTurn,
@@ -26,6 +27,10 @@ class LavkooGallery extends StatefulWidget {
   final LavkooLook look;
   final String heroTag;
   final List<String> photos;
+
+  /// The photo that travelled here, which stands until the first of [photos] is loaded: they are not
+  /// always the same file.
+  final String? arrivedAs;
 
   /// Marks the first photo, for the picture that flies to the basket.
   final Key? photoKey;
@@ -94,6 +99,15 @@ class _LavkooGalleryState extends State<LavkooGallery> {
                         width: width,
                         height: width,
                         fit: BoxFit.contain,
+                        meanwhile: index == 0 &&
+                                (widget.arrivedAs?.isNotEmpty ?? false)
+                            ? CustomImageWidget(
+                                image: widget.arrivedAs!,
+                                width: width,
+                                height: width,
+                                fit: BoxFit.contain,
+                              )
+                            : null,
                       );
                       return index == 0
                           ? KeyedSubtree(

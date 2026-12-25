@@ -218,7 +218,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                                         productModel:
                                             details.productDetailsModel,
                                         fromFlashDeals: widget.fromFlashDeals,
-                                        heroTag: widget.heroTag),
+                                        heroTag: widget.heroTag,
+                                        arrivedAs: widget.image),
                                 if (widget.fromFlashDeals)
                                   Consumer<FlashDealController>(
                                           builder:

@@ -26,12 +26,14 @@ class ProductImageWidget extends StatelessWidget {
   final bool fromFlashDeals;
   final GlobalKey? productImageKey;
   final String? heroTag;
+  final String? arrivedAs;
   ProductImageWidget(
       {super.key,
       required this.productModel,
       required this.fromFlashDeals,
       this.productImageKey,
-      this.heroTag});
+      this.heroTag,
+      this.arrivedAs});
 
   final PageController _controller = PageController();
   @override
@@ -328,6 +330,7 @@ class ProductImageWidget extends StatelessWidget {
       look: look,
       heroTag: heroTag ?? 'product-image-${productModel!.id}',
       photoKey: productImageKey,
+      arrivedAs: arrivedAs,
       photos: [for (final photo in photos) '${photo.path}'],
       current: productController.imageSliderIndex ?? 0,
       onTurn: productController.setImageSliderSelectedIndex,
