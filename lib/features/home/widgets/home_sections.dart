@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/order/widgets/order_again_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
@@ -382,13 +383,11 @@ class HomeDealOfTheDay extends StatelessWidget {
                         style: tajawalBlack.copyWith(
                             fontSize: 21, color: palette.primary)),
                     if ((discount ?? 0) > 0)
-                      Text(
+                      CrossedOutText(
                           PriceConverter.convertPrice(
                               context, product.unitPrice),
                           style: textRegular.copyWith(
-                              fontSize: 14,
-                              color: palette.mutedText,
-                              decoration: TextDecoration.lineThrough)),
+                              fontSize: 14, color: palette.mutedText)),
                   ]),
               const SizedBox(height: 14),
               CustomButton(

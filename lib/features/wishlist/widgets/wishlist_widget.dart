@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
@@ -109,14 +110,12 @@ class WishListWidget extends StatelessWidget {
                       ),
                       if (hasDiscount && product?.unitPrice != null)
                         CustomDirectionalityWidget(
-                          child: Text(
+                          child: CrossedOutText(
                               PriceConverter.convertPrice(
                                   context, product?.unitPrice),
                               style: textRegular.copyWith(
                                   fontSize: 13,
-                                  color: palette.mutedText,
-                                  decoration: TextDecoration.lineThrough,
-                                  decorationColor: palette.mutedText)),
+                                  color: palette.mutedText)),
                         ),
                     ]),
               ),

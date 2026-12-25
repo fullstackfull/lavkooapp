@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -92,13 +93,12 @@ class RestockListItemWidget extends StatelessWidget {
                       style:
                           textBold.copyWith(fontSize: 16, color: palette.text)),
                   if (hasDiscount)
-                    Text(
+                    CrossedOutText(
                         PriceConverter.convertPrice(
                             context, product?.unitPrice),
                         style: textRegular.copyWith(
                             fontSize: 13,
-                            color: palette.mutedText,
-                            decoration: TextDecoration.lineThrough)),
+                            color: palette.mutedText)),
                 ]),
           ]),
         ),

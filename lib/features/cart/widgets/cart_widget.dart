@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -181,14 +182,12 @@ class CartWidget extends StatelessWidget {
                                       ? palette.mutedText
                                       : palette.primary)),
                           if (item.discount! > 0)
-                            Text(
+                            CrossedOutText(
                                 PriceConverter.convertPrice(
                                     context, item.price),
                                 style: textRegular.copyWith(
                                     fontSize: 12.5,
-                                    color: palette.mutedText,
-                                    decoration: TextDecoration.lineThrough,
-                                    decorationColor: palette.mutedText)),
+                                    color: palette.mutedText)),
                         ]),
                     const SizedBox(height: 8),
                     Row(children: [

@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
@@ -43,14 +44,11 @@ class ProductPrice extends StatelessWidget {
           ),
           if (isLess) ...[
             CustomDirectionalityWidget(
-              child: Text(
+              child: CrossedOutText(
                   '${before(range.start)}'
                   '${range.end != null ? ' - ${before(range.end)}' : ''}',
                   style: textRegular.copyWith(
-                      fontSize: size * .55 + 1,
-                      color: palette.mutedText,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: palette.mutedText)),
+                      fontSize: size * .55 + 1, color: palette.mutedText)),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

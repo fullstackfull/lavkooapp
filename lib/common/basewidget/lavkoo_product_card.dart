@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -255,15 +256,13 @@ class LavkooProductCard extends StatelessWidget {
               ? null
               : Row(children: [
                   Flexible(
-                    child: Text(oldPrice!,
+                    child: CrossedOutText(oldPrice!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textRegular.copyWith(
                             fontSize: 11.5,
                             height: 1.3,
-                            color: palette.mutedText,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: palette.mutedText)),
+                            color: palette.mutedText)),
                   ),
                   if (saving != null && isRow)
                     Padding(
