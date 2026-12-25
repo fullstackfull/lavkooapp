@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:provider/provider.dart';
@@ -20,256 +17,57 @@ class ChoosePaymentWidget extends StatelessWidget {
   const ChoosePaymentWidget(
       {super.key, required this.onlyDigital, required this.payableAmount});
 
-  @override
   Widget build(BuildContext context) {
-    return Consumer<CheckoutController>(builder: (context, orderProvider, _) {
-      return Consumer<SplashController>(builder: (context, configProvider, _) {
-        final bool hasPaymentSelected = orderProvider.isCODChecked ||
-            orderProvider.isOfflineChecked ||
-            orderProvider.isWalletChecked ||
-            (orderProvider.paymentMethodIndex != -1);
+    final palette = LavkooLook.of(context).palette;
+    void choose() => showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => PaymentMethodBottomSheetWidget(
+            onlyDigital: onlyDigital, payableAmount: payableAmount()));
 
-        return Container(
-          margin: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeExtraSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              )
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: 0.08),
-                              shape: BoxShape.circle,
-                            ),
-                            child: SizedBox.square(
-                              dimension: 20,
-                              child: CustomAssetImageWidget(
-                                Images.paymentMethodSelectIcon,
-                                height: 20,
-                                width: 20,
-                                color: Theme.of(context).primaryColor,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Text(
-                            '${getTranslated('payment_method', context)}',
-                            style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    InkWell(
-                      onTap: () => showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (c) => PaymentMethodBottomSheetWidget(
-                            onlyDigital: onlyDigital,
-                            payableAmount: payableAmount()),
-                      ),
-                      borderRadius: BorderRadius.circular(30),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.08),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Image.asset(Images.edit,
-                            scale: 3, color: Theme.of(context).primaryColor),
-                      ),
-                    ),
-                  ],
+    return Consumer2<CheckoutController, SplashController>(
+        builder: (context, checkout, splash, _) {
+      final config = splash.configModel;
+      final gateway = checkout.paymentMethodIndex != -1
+          ? config!.checkoutPaymentMethods[checkout.paymentMethodIndex]
+          : null;
+      final (icon, title) = checkout.isCODChecked
+          ? (Icons.payments_outlined, 'cash_on_delivery')
+          : checkout.isOfflineChecked
+              ? (Icons.receipt_long_outlined, 'offline_payment')
+              : checkout.isWalletChecked
+                  ? (Icons.account_balance_wallet_outlined, 'wallet_payment')
+                  : (Icons.add_circle_outline_rounded, 'add_payment_method');
+      final isChosen = gateway != null ||
+          checkout.isCODChecked ||
+          checkout.isOfflineChecked ||
+          checkout.isWalletChecked;
+
+      return LavkooPanel(
+        title: getTranslated('payment_method', context),
+        padding: EdgeInsets.zero,
+        child: LavkooRow(
+          icon: gateway == null ? icon : null,
+          picture: gateway == null
+              ? null
+              : Container(
+                  color: Colors.white,
+                  child: CustomImageWidget(
+                      image:
+                          '${config?.paymentMethodImagePath}/${gateway.additionalDatas?.gatewayImage ?? ''}',
+                      fit: BoxFit.contain),
                 ),
-              ),
-              const Divider(height: 1, thickness: 0.5),
-              if (hasPaymentSelected)
-                Container(
-                  margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.03),
-                    border: Border.all(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.05),
-                        width: 1.2),
-                  ),
-                  child: (orderProvider.paymentMethodIndex != -1)
-                      ? Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                    color:
-                                        Colors.black.withValues(alpha: 0.05)),
-                              ),
-                              width: 50,
-                              height: 35,
-                              child: CustomImageWidget(
-                                image:
-                                    '${configProvider.configModel?.paymentMethodImagePath}/${configProvider.configModel!.checkoutPaymentMethods[orderProvider.paymentMethodIndex].additionalDatas!.gatewayImage ?? ''}',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(
-                              child: Text(
-                                configProvider
-                                        .configModel!
-                                        .checkoutPaymentMethods[
-                                            orderProvider.paymentMethodIndex]
-                                        .additionalDatas!
-                                        .gatewayTitle ??
-                                    '',
-                                style: textBold.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                orderProvider.isWalletChecked
-                                    ? Icons.account_balance_wallet_outlined
-                                    : orderProvider.isOfflineChecked
-                                        ? Icons.receipt_long_outlined
-                                        : Icons.payments_outlined,
-                                color: Theme.of(context).primaryColor,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(
-                              child: Text(
-                                orderProvider.isCODChecked
-                                    ? (getTranslated(
-                                            'cash_on_delivery', context) ??
-                                        '')
-                                    : orderProvider.isOfflineChecked
-                                        ? (getTranslated(
-                                                'offline_payment', context) ??
-                                            '')
-                                        : orderProvider.isWalletChecked
-                                            ? (getTranslated('wallet_payment',
-                                                    context) ??
-                                                '')
-                                            : '',
-                                style: textBold.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color),
-                              ),
-                            ),
-                          ],
-                        ),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: InkWell(
-                    onTap: () => showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (c) => PaymentMethodBottomSheetWidget(
-                          onlyDigital: onlyDigital,
-                          payableAmount: payableAmount()),
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding:
-                          const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.02),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.25),
-                          width: 1.5,
-                          style: BorderStyle.solid,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.add_circle_outline_rounded,
-                              color: Theme.of(context).primaryColor, size: 24),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Text(
-                            getTranslated('add_payment_method', context) ?? '',
-                            style: textBold.copyWith(
-                              color: Theme.of(context).primaryColor,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        )
-            .animateEntrance()
-            .fadeIn(duration: 350.ms)
-            .slideX(begin: 0.05, end: 0, curve: Curves.easeOutQuad);
-      });
+          title: gateway?.additionalDatas?.gatewayTitle ??
+              getTranslated(title, context)!,
+          trailing: isChosen
+              ? Text(getTranslated('change', context)!,
+                  style:
+                      textBold.copyWith(fontSize: 13.5, color: palette.primary))
+              : null,
+          onTap: choose,
+        ),
+      );
     });
   }
 }

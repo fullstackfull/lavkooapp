@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
@@ -45,23 +45,24 @@ class CartQuantityButton extends StatelessWidget {
             cartProvider.removeFromCartAPI(cartModel!.id, index);
           }
         },
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isDelete
-                ? Theme.of(context).colorScheme.error.withValues(alpha: 0.08)
-                : Colors.transparent,
-          ),
-          child: Icon(
-            isIncrement
-                ? CupertinoIcons.add
-                : (isDelete ? CupertinoIcons.trash : CupertinoIcons.minus),
-            color: isDelete
-                ? Theme.of(context).colorScheme.error
-                : Theme.of(context).primaryColor,
-            size: 14,
+        customBorder: const CircleBorder(),
+        child: Semantics(
+          button: true,
+          label: getTranslated(
+              isIncrement ? 'more_of_it' : (isDelete ? 'delete' : 'less_of_it'),
+              context),
+          child: SizedBox.square(
+            dimension: 44,
+            child: Icon(
+                isIncrement
+                    ? Icons.add_rounded
+                    : isDelete
+                        ? Icons.delete_outline_rounded
+                        : Icons.remove_rounded,
+                color: isDelete
+                    ? LavkooLook.of(context).palette.error
+                    : LavkooLook.of(context).palette.primary,
+                size: 20),
           ),
         ),
       );
