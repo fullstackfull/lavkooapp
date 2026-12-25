@@ -204,7 +204,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         : SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.only(
-                                top: MediaQuery.of(context).padding.top + (widget.showBackButton ? 0 : 0),
+                                top: MediaQuery.of(context).padding.top +
+                                    (widget.showBackButton ? 0 : 0),
                                 bottom:
                                     MediaQuery.of(context).padding.bottom + 10,
                                 left: Dimensions.paddingSizeLarge,
@@ -214,8 +215,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const LavkooPageLogo().animateSectionEntrance(index: 0),
-                              const SizedBox(height: 8),
+                                    const LavkooPageLogo()
+                                        .animateSectionEntrance(index: 0),
+                                    const SizedBox(height: 8),
                                     Container(
                                       width: width > 700 ? 500 : width,
                                       padding: const EdgeInsets.all(
@@ -270,7 +272,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                                               context) ??
                                                           'Login',
                                                       style: TextStyle(
-                                                        fontFamily: WornLook.family,
+                                                        fontFamily:
+                                                            WornLook.family,
                                                         fontSize: 28,
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -283,20 +286,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     const SizedBox(height: 6),
                                                     Row(
                                                       children: [
-                                                        Text(
+                                                        Flexible(child: Text(
                                                           getTranslated(
                                                                   'welcome_back',
                                                                   context) ??
                                                               'Good to see you back!',
                                                           style: TextStyle(
-                                                            fontFamily: WornLook.family, fontFamilyFallback: WornLook.familyFallback,
+                                                            fontFamily:
+                                                                WornLook.family,
+                                                            fontFamilyFallback:
+                                                                WornLook
+                                                                    .familyFallback,
                                                             fontSize: 14,
                                                             color: Theme.of(
                                                                     context)
                                                                 .hintColor,
                                                           ),
-                                                        ),
-                                                        const SizedBox(
+                                                        )),
+const SizedBox(
                                                             width: 6),
                                                         Icon(
                                                             Icons
@@ -407,79 +414,85 @@ class _LoginScreenState extends State<LoginScreen> {
                                               const SizedBox(height: 20),
 
                                               // for remember me section
-                                              Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
+                                              Wrap(
+                                                  alignment: WrapAlignment
+                                                      .spaceBetween,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.center,
+                                                  runSpacing: Dimensions
+                                                      .paddingSizeSmall,
                                                   children: [
                                                     InkWell(
                                                       onTap: () => authProvider
                                                           .toggleRememberMe(),
-                                                      child: Row(children: [
-                                                        Container(
-                                                          width: 18,
-                                                          height: 18,
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: authProvider
-                                                                    .isActiveRememberMe
-                                                                ? Theme.of(
-                                                                        context)
-                                                                    .primaryColor
-                                                                : Theme.of(
-                                                                        context)
-                                                                    .cardColor,
-                                                            border: Border.all(
-                                                              color: authProvider.isActiveRememberMe
-                                                                  ? Theme.of(
-                                                                          context)
-                                                                      .primaryColor
-                                                                  : Theme.of(
-                                                                          context)
-                                                                      .primaryColor
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.3),
-                                                              width: 1.5,
-                                                            ),
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        5),
-                                                          ),
-                                                          child: authProvider
-                                                                  .isActiveRememberMe
-                                                              ? const Icon(
-                                                                  Icons
-                                                                      .done_rounded,
-                                                                  color: Colors
-                                                                      .white,
-                                                                  size: 13)
-                                                              : const SizedBox
-                                                                  .shrink(),
-                                                        ),
-                                                        const SizedBox(
-                                                            width: Dimensions
-                                                                .paddingSizeSmall),
-                                                        Text(
-                                                          getTranslated(
-                                                              'remember',
-                                                              context)!,
-                                                          style: Theme.of(
-                                                                  context)
-                                                              .textTheme
-                                                              .displayMedium!
-                                                              .copyWith(
-                                                                fontSize: Dimensions
-                                                                    .fontSizeSmall,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .textTheme
-                                                                    .bodyLarge
-                                                                    ?.color,
+                                                      child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Container(
+                                                              width: 18,
+                                                              height: 18,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: authProvider.isActiveRememberMe
+                                                                    ? Theme.of(
+                                                                            context)
+                                                                        .primaryColor
+                                                                    : Theme.of(
+                                                                            context)
+                                                                        .cardColor,
+                                                                border:
+                                                                    Border.all(
+                                                                  color: authProvider.isActiveRememberMe
+                                                                      ? Theme.of(
+                                                                              context)
+                                                                          .primaryColor
+                                                                      : Theme.of(
+                                                                              context)
+                                                                          .primaryColor
+                                                                          .withValues(
+                                                                              alpha: 0.3),
+                                                                  width: 1.5,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            5),
                                                               ),
-                                                        ),
-                                                      ]),
+                                                              child: authProvider
+                                                                      .isActiveRememberMe
+                                                                  ? const Icon(
+                                                                      Icons
+                                                                          .done_rounded,
+                                                                      color: Colors
+                                                                          .white,
+                                                                      size: 13)
+                                                                  : const SizedBox
+                                                                      .shrink(),
+                                                            ),
+                                                            const SizedBox(
+                                                                width: Dimensions
+                                                                    .paddingSizeSmall),
+                                                            Text(
+                                                              getTranslated(
+                                                                  'remember',
+                                                                  context)!,
+                                                              style: Theme.of(
+                                                                      context)
+                                                                  .textTheme
+                                                                  .displayMedium!
+                                                                  .copyWith(
+                                                                    fontSize:
+                                                                        Dimensions
+                                                                            .fontSizeSmall,
+                                                                    color: Theme.of(
+                                                                            context)
+                                                                        .textTheme
+                                                                        .bodyLarge
+                                                                        ?.color,
+                                                                  ),
+                                                            ),
+                                                          ]),
                                                     ),
                                                     InkWell(
                                                       onTap: () {
@@ -653,7 +666,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                                           Navigator.of(
                                                                   Get.context!)
                                                               .pop();
-                                                          HomePage.loadData(false);
+                                                          HomePage.loadData(
+                                                              false);
                                                         }
                                                         authProvider.navigateToHome(
                                                             widget.fromPage,
@@ -856,9 +870,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         .paddingSizeLarge),
                                               ],
 
-                                              Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
+                                              Wrap(
+                                                  alignment:
+                                                      WrapAlignment.center,
                                                   children: [
                                                     Text(
                                                       getTranslated(

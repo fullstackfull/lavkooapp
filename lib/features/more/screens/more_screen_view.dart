@@ -488,17 +488,17 @@ class _MoreScreenState extends State<MoreScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: Dimensions.paddingSizeDefault,
                                 vertical: Dimensions.paddingSizeSmall),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.08),
+                            child: Material(
+                              color: Theme.of(context)
+                                  .primaryColor
+                                  .withOpacity(0.08),
+                              clipBehavior: Clip.antiAlias,
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
+                                side: BorderSide(
                                   color: Theme.of(context)
                                       .primaryColor
                                       .withOpacity(0.15),
-                                  width: 1,
                                 ),
                               ),
                               child: ListTile(
@@ -532,17 +532,17 @@ class _MoreScreenState extends State<MoreScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: Dimensions.paddingSizeDefault,
                                 vertical: Dimensions.paddingSizeSmall),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.08),
+                            child: Material(
+                              color: Theme.of(context)
+                                  .primaryColor
+                                  .withOpacity(0.08),
+                              clipBehavior: Clip.antiAlias,
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
+                                side: BorderSide(
                                   color: Theme.of(context)
                                       .primaryColor
                                       .withOpacity(0.15),
-                                  width: 1,
                                 ),
                               ),
                               child: ListTile(

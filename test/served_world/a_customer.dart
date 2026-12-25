@@ -61,11 +61,19 @@ class ACustomer {
     await see(wanted);
     await hearItOut();
     await wait();
+    await see(wanted);
     final Finder one = wanted.last;
     await tester.ensureVisible(one);
     await wait();
     await tester.tap(one, warnIfMissed: false);
     await wait();
+  }
+
+  /// The phone's own way back.
+  Future<void> goBack() async {
+    await hearItOut();
+    await tester.binding.handlePopRoute();
+    await wait(1000);
   }
 
   Future<void> write(Finder field, String text) async {
