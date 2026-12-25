@@ -23,6 +23,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_shop_header.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -363,7 +364,7 @@ class _RailState extends State<_Rail> {
   }
 
   void _goOn() {
-    if (!mounted || !_scroll.hasClients) return;
+    if (!mounted || !_scroll.hasClients || !WhileInSight.of(context)) return;
     final place = _scroll.position;
     // A customer who is looking through the row themselves is not hurried along.
     if (place.isScrollingNotifier.value) return;
@@ -510,7 +511,8 @@ class _CarouselState extends State<_Carousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SectionPart(
-            child: CarouselSlider.builder(
+            child: WhileInSight(
+                builder: (context) => CarouselSlider.builder(
           itemCount: products.length,
           itemBuilder: (context, index, _) => Padding(
             padding: const EdgeInsets.symmetric(
@@ -527,6 +529,7 @@ class _CarouselState extends State<_Carousel> {
             enlargeFactor: 0.18,
             autoPlay: settings.flag('autoplay', false) &&
                 products.length > 1 &&
+                TickerMode.valuesOf(context).enabled &&
                 LavkooMotion.of(context).allowsAutoplay,
             autoPlayInterval: Duration(
               milliseconds: settings.integer('interval', 4000).clamp(2000, 20000),
@@ -535,7 +538,7 @@ class _CarouselState extends State<_Carousel> {
             onPageChanged:
                 showDots ? (index, _) => setState(() => _slide = index) : null,
           ),
-        )),
+        ))),
         if (showDots) ...[
           const SizedBox(height: Dimensions.paddingSizeSmall),
           ThemeCarouselDots(count: products.length, activeIndex: _slide),

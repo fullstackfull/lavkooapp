@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:video_player/video_player.dart';
@@ -83,12 +84,7 @@ class _ThemeFilmState extends State<ThemeFilm> {
 
   void _look() {
     if (!mounted) return;
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    final top = box.localToGlobal(Offset.zero).dy;
-    _isInSight = top < MediaQuery.sizeOf(context).height &&
-        top + box.size.height > 0 &&
-        TickerMode.valuesOf(context).enabled;
+    _isInSight = WhileInSight.of(context);
     _follow();
   }
 

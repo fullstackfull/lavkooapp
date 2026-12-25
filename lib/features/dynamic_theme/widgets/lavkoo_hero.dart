@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -59,7 +60,9 @@ class _LavkooHeroState extends State<LavkooHero> {
   int _slide = 0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => WhileInSight(builder: _hero);
+
+  Widget _hero(BuildContext context) {
     final look = widget.look;
     final settings = widget.section.settings;
     final cards = widget.section.cards!;

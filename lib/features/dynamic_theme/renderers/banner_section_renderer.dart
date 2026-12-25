@@ -16,10 +16,12 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -88,7 +90,8 @@ class BannerSectionRenderer extends SectionRenderer {
 
     final Widget body = switch (bannerLayoutFor(section.type, section.variant,
         display: section.settings.string('display'))) {
-      BannerLayout.carousel => _Carousel(section: section, cards: cards),
+      BannerLayout.carousel => WhileInSight(
+          builder: (_) => _Carousel(section: section, cards: cards)),
       BannerLayout.strip => _Strip(section: section, cards: cards),
       BannerLayout.mosaic => _Mosaic(section: section, cards: cards),
       BannerLayout.split => _Splits(section: section, cards: cards),
@@ -335,7 +338,10 @@ class _CarouselState extends State<_Carousel> {
                 // Edge to edge, like the storefront's hero. Peeking at the next slide cost every
                 // slide about 8% of the screen and made the main banner look inset on a phone.
                 viewportFraction: 1,
-                autoPlay: settings.flag('autoplay', true) && cards.length > 1,
+                autoPlay: settings.flag('autoplay', true) &&
+                    cards.length > 1 &&
+                    TickerMode.valuesOf(context).enabled &&
+                    LavkooMotion.of(context).allowsAutoplay,
                 autoPlayInterval: Duration(
                   milliseconds: settings.integer('interval', 5000).clamp(2000, 20000),
                 ),

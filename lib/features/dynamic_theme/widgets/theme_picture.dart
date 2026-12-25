@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
@@ -94,7 +95,8 @@ class _PictureFramesState extends State<PictureFrames> {
   }
 
   void _next() {
-    if (mounted) setState(() => _frame = (_frame + 1) % widget.images.length);
+    if (!mounted || !WhileInSight.of(context)) return;
+    setState(() => _frame = (_frame + 1) % widget.images.length);
   }
 
   @override
