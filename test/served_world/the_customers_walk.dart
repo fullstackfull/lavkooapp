@@ -41,6 +41,8 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
   await putInTheCart(customer);
   await checkOut(customer, by: 'PayTabs');
   await customer.see(find.textContaining('#100002'));
+  // The thanks for the order name it before the list under them has been told of it.
+  await customer.see(find.text(customer.words('confirmed')));
   expect(find.text('275.00 AED'), findsNWidgets(2));
   expect(find.text(customer.words('confirmed')), findsOneWidget,
       reason: 'the card is paid');
