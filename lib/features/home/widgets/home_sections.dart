@@ -352,7 +352,8 @@ class HomeDealOfTheDay extends StatelessWidget {
                   const Icon(Icons.star_rounded,
                       size: 18, color: BrandColors.star),
                   const SizedBox(width: 4),
-                  Text('${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
+                  Text(
+                      '${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
                       style: textMedium.copyWith(
                           fontSize: 13, color: palette.mutedText)),
                 ]),

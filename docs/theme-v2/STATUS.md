@@ -11,7 +11,7 @@ By the owner's decision Signature Glass is the only look of the app. There is no
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
 - `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, as it stood on the server's branch on
-  25 December, on top of `6c3e4fdf1`. A test compares every group,
+  25 December, at `0795af1a7`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -204,7 +204,7 @@ Only a real phone can close these, on Android and on iOS:
 
 On iOS the app was built and never run: no walk was taken on a simulator or a phone. There is no signed build of either system; nothing was sent to a store.
 
-And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 447 rows, all awaiting a native reader.
+And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 475 rows, all awaiting a native reader.
 
 ## Known limits
 

@@ -108,14 +108,14 @@ class LavkooPage extends StatelessWidget {
       bottomNavigationBar: bottom,
       body: StripsOverTheScreen(
         child: onRefresh == null
-          ? page
-          : RefreshIndicator(
-              onRefresh: onRefresh!,
-              edgeOffset: MediaQuery.paddingOf(context).top + 60,
-              color: LavkooLook.of(context).palette.onPrimary,
-              backgroundColor: LavkooLook.of(context).palette.primary,
-              child: page,
-            ),
+            ? page
+            : RefreshIndicator(
+                onRefresh: onRefresh!,
+                edgeOffset: MediaQuery.paddingOf(context).top + 60,
+                color: LavkooLook.of(context).palette.onPrimary,
+                backgroundColor: LavkooLook.of(context).palette.primary,
+                child: page,
+              ),
       ),
     );
   }
@@ -168,8 +168,7 @@ class _Header extends SliverPersistentHeaderDelegate {
     final isUnder = overlaps || shrink > _name;
     final strength = isUnder ? 1.0 : gathered;
     final isPlain = heading == ScreenHeading.plain;
-    final isCapsule =
-        !isPlain && look.components.header == LookHeader.capsule;
+    final isCapsule = !isPlain && look.components.header == LookHeader.capsule;
     final inset = isCapsule ? 8.0 * strength : 0.0;
     final ends = 16.0 + actions.length * 48;
     final starts = leading == null ? 20.0 : 68.0;

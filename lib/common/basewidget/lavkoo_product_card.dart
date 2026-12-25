@@ -102,9 +102,10 @@ class LavkooProductCard extends StatelessWidget {
     final photoCorners = switch (style) {
       LookProductCard.minimal => look.cardCorners,
       LookProductCard.signature ||
-      LookProductCard.framed => BorderRadius.vertical(
-          top: Radius.circular(
-              (look.shape.radiusCard - 1).clamp(0, double.infinity))),
+      LookProductCard.framed =>
+        BorderRadius.vertical(
+            top: Radius.circular(
+                (look.shape.radiusCard - 1).clamp(0, double.infinity))),
     };
     final picture = _photo(context, photoCorners);
 

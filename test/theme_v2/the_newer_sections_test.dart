@@ -62,10 +62,9 @@ void main() {
   test('they are the ones the server keeps for apps of this generation', () {
     for (final MapEntry(key: engine, value: newer) in _byGeneration.entries) {
       expect(
-          types.where(
-              (type) =>
-                  type != _aScreenItself &&
-                  components['sections'][type]['engine'] == engine),
+          types.where((type) =>
+              type != _aScreenItself &&
+              components['sections'][type]['engine'] == engine),
           unorderedEquals(newer));
       expect(ThemeCapabilities.components, containsAll(newer));
     }
@@ -84,8 +83,8 @@ void main() {
           ('en', Brightness.light, 2.0),
           ('en', Brightness.dark, 1.0),
         ]) {
-          final drawn = await draw(tester,
-              aSection(type, settings: {..._atOnce, ...settings}),
+          final drawn = await draw(
+              tester, aSection(type, settings: {..._atOnce, ...settings}),
               look: lookOf(const {}, brightness),
               language: language,
               textScale: letters);

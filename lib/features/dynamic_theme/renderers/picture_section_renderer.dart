@@ -138,8 +138,8 @@ class _VideoBanner extends StatelessWidget {
     final hasFilm = ThemeFilm.addressOf(video) != null;
     final framing = PictureFraming.chosen([settings]);
     final still = ThemePicture(settings: settings);
-    final button = ThemeButton.of(context, settings,
-        usual: 'discover', isOnPicture: true);
+    final button =
+        ThemeButton.of(context, settings, usual: 'discover', isOnPicture: true);
     final hasWords = section.title != null ||
         section.subtitle != null ||
         section.eyebrow != null;
@@ -249,8 +249,7 @@ class _BrandStory extends StatelessWidget {
     final isOver = section.variant == 'over' && hasPicture;
     final logo = settings.flag('logo', true) ? brand.string('image') : null;
     // The logo says whose story it is; without one the name does.
-    final title =
-        section.title ?? (logo == null ? brand.string('name') : null);
+    final title = section.title ?? (logo == null ? brand.string('name') : null);
     final button = ThemeButton.of(
       context,
       settings,
@@ -607,8 +606,7 @@ class _TheLook extends StatelessWidget {
       if (product == null || at.length != 2) continue;
 
       yield Positioned(
-        left: (size.width * (isTurned ? 100 - at[0] : at[0]) / 100 -
-                _point / 2)
+        left: (size.width * (isTurned ? 100 - at[0] : at[0]) / 100 - _point / 2)
             .clamp(0, math.max(0, size.width - _point)),
         top: (size.height * at[1] / 100 - _point / 2)
             .clamp(0, math.max(0, size.height - _point)),

@@ -439,12 +439,11 @@ class _TextColumn extends StatelessWidget {
           width: double.infinity,
           decoration: look.card,
           clipBehavior: Clip.antiAlias,
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (picture != null) picture,
-                Padding(padding: const EdgeInsets.all(20), child: words),
-              ]),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (picture != null) picture,
+            Padding(padding: const EdgeInsets.all(20), child: words),
+          ]),
         ),
       'line' => Container(
           width: double.infinity,

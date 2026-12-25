@@ -220,9 +220,8 @@ class _LavkooHeroState extends State<LavkooHero> {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: isImmersive || isFullscreen
-              ? 0
-              : SectionEdge.of(context, 12)),
+          horizontal:
+              isImmersive || isFullscreen ? 0 : SectionEdge.of(context, 12)),
       child: DecoratedBox(
         decoration:
             BoxDecoration(borderRadius: corners, boxShadow: look.cardShadow),
