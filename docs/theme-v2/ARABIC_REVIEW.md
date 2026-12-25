@@ -1,8 +1,8 @@
 # Arabic words of the customer app: before and after
 
-379 words and sentences of `assets/language/ar.json` were rewritten in this round, all of them on screens a customer meets while shopping. They were written by the assistant that did this work. **No human reader has approved them yet.** Every row waits for one; the last column is where that reader writes "yes" or the better word.
+401 words and sentences of `assets/language/ar.json` were rewritten, 379 in the first round and 22 with the redesigned pages, all of them on screens a customer meets while shopping. They were written by the assistant that did this work. **No human reader has approved them yet.** Every row waits for one; the last column is where that reader writes "yes" or the better word.
 
-Nothing else in the file moved: no key was added or removed, and the other languages are untouched. `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
+No key was removed. 29 keys are new and stand in a table of their own at the end. The other languages kept their words, but for one misspelling in English ("Order Summery"). `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
 
 ## Read these first
 
@@ -417,3 +417,61 @@ The website's list for this round (`docs/theme-v2/ARABIC_REVIEW.md` in the serve
 | `messages_contact` | Messages | الرسائل والتواصل | الرسائل | awaiting |
 | `offers_discounts` | Offers | العروض والخصومات | العروض | awaiting |
 | `shoppe_user` | Shoppe User | مستخدم Shoppe | مستخدم لافكو | awaiting |
+| `order_note` | Additional Note | ملاحظة إضافية | ملاحظة على الطلب | awaiting |
+| `enter_note` | Enter note | أدخل الملاحظة | اكتب ملاحظتك للمتجر | awaiting |
+| `delivery-man` | Delivery Man | رجل التسليم | المندوب | awaiting |
+| `invite_your_friends` | Invite your friends & businesses | دعوة أصدقائك والشركات | ادعُ أصدقاءك | awaiting |
+| `they_register` | They register | يقومون بالتسجيل | يسجّلون في | awaiting |
+| `with_special_offer` | with special offer | مع عرض خاص | بعرض خاص | awaiting |
+| `you_made_your_earning` | You made your earning ! | لقد حققت مكاسبك! | تصلك مكافأتك | awaiting |
+| `fast_and_secure` | (Faster & secure way to pay bill) | (طريقة أسرع وآمنة لدفع الفاتورة) | دفع إلكتروني سريع وآمن | awaiting |
+| `enter_point_amount` | Enter Point Amount | أدخل مبلغ النقطة | أدخل عدد النقاط | awaiting |
+| `convert_point_to_wallet_money` | Convert point to wallet money | تحويل النقطة إلى أموال المحفظة | تحويل النقاط إلى رصيد في المحفظة | awaiting |
+| `add_fund_form_secured_digital_payment_gateways` | Add fund Form secured Digital payment gateways | إضافة نموذج صندوق بوابات الدفع الرقمية المضمونة | أدخل المبلغ واختر طريقة الدفع. | awaiting |
+| `add_fund` | Add fund | أضف الصندوق | إضافة رصيد | awaiting |
+| `add_money_via_online` | Add money via online | أضف المال عبر الإنترنت | طريقة الدفع | awaiting |
+| `skip` | Skip | يتخطى | تخطّي | awaiting |
+| `create_account_with` | Create an account with the above info. | قم بإنشاء حساب بالمعلومات المذكورة أعلاه. | أنشئ لي حسابًا بهذه البيانات | awaiting |
+| `in_stock` | in Stock | في الأوراق المالية | متوفر | awaiting |
+| `sent_attachment` | Send Attachment | إرسال المرفق | مرفق | awaiting |
+| `clear_filter` | Clear Filter | مرشح واضح | مسح التصفية | awaiting |
+| `earn_by` | Earn by | كسب من قبل | مصدر الحركة | awaiting |
+| `no_vendor_found` | No Vendor Found | لم يتم العثور على بائع | لا محادثات مع المتاجر بعد | awaiting |
+| `no_deliveryman_found` | No Deliveryman Found | لم يتم العثور على تسليم | لا محادثات مع المندوبين بعد | awaiting |
+| `change_request` | Change Request | طلب تعديل | طلب باقٍ نقدي | awaiting |
+
+## Words that are new
+
+The redesigned pages needed them. Each was written in English and in Arabic at once.
+
+| Key | English | Arabic | Human reader |
+|---|---|---|---|
+| `tab_search` | Search | بحث | awaiting |
+| `motion_setting` | Movement in the app | الحركة في التطبيق | awaiting |
+| `motion_as_theme` | As the shop chooses | كما يختار المتجر | awaiting |
+| `motion_off` | Off | بدون حركة | awaiting |
+| `motion_subtle` | Subtle | خفيفة | awaiting |
+| `motion_elegant` | Elegant | أنيقة | awaiting |
+| `motion_enhanced` | Enhanced | معززة | awaiting |
+| `admin_bonus` | Bonus from the shop | مكافأة من المتجر | awaiting |
+| `items_one` | 1 item | منتج واحد | awaiting |
+| `items_two` | 2 items | منتجان | awaiting |
+| `items_few` | %s items | %s منتجات | awaiting |
+| `items_many` | %s items | %s منتجًا | awaiting |
+| `address_home` | Home | المنزل | awaiting |
+| `address_office` | Work | العمل | awaiting |
+| `who_receives_it` | Who receives it? | من يستلم الطلب؟ | awaiting |
+| `delivery_address_hint` | Area, street, building | الحي، الشارع، رقم المبنى | awaiting |
+| `not_read_yet` | Not read yet | غير مقروء | awaiting |
+| `sort_and_filter` | Sort and filter | الترتيب والتصفية | awaiting |
+| `no_product_found_here` | Try another word, or browse another category. | جرّب كلمة أخرى، أو تصفّح قسمًا آخر. | awaiting |
+| `more_of_it` | Increase quantity | زيادة الكمية | awaiting |
+| `less_of_it` | Decrease quantity | تقليل الكمية | awaiting |
+| `coupon_takes_off` | (-%s off) | (خصم %s) | awaiting |
+| `choose_from_gallery` | Choose a picture from the gallery | اختر صورة من المعرض | awaiting |
+| `a_code_will_be_sent` | We send you a code in a text message | نرسل إليك رمزًا في رسالة قصيرة | awaiting |
+| `start_shopping` | Start shopping | ابدأ التسوق | awaiting |
+| `compare_add` | Add a product to compare | أضف منتجًا للمقارنة | awaiting |
+| `share_the_code` | Share the code | شارك الرمز | awaiting |
+| `use_current_location` | Use my current location | استخدم موقعي الحالي | awaiting |
+| `previous` | Previous | السابق | awaiting |

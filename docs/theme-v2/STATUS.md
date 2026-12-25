@@ -10,7 +10,7 @@ By the owner's decision Signature Glass is the only look of the app. There is no
 - A theme's answer without `tokens.experience`, an unknown engine or preset, an older server, and a first start without a network are all drawn in the look the
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
-- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `bd2817f77`. A test compares every group,
+- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `1eab24713`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -27,58 +27,111 @@ the IBM Plex fonts (1.6 MB) and an unused animation.
 | Theme | Light and dark `ThemeData` from the palettes. Tajawal for Arabic, Montserrat (OFL, licence shipped) for Latin |
 | Glass | `LavkooGlass`: live blur for the first `max_live_layers` on screen, the same pane without blur after that. Solid when glass is off, for high contrast, and after slow frames. Never on a product card |
 | Motion | `LavkooMotion`: the phone's reduced motion, then the shopper's choice in Settings, then the theme. Loops stop off screen and in the background |
+| Pages | `lib/common/page`: one page with a large name that gathers into the header, one panel, one row, one sheet, one question before a deed, steps, balances, chips, skeletons, one notice for "nothing here". 49 files of the features are built from it |
 | Hero | `layout.hero_height_mobile` (30 to 80 % of the screen), `image_fit` and `focal_point` of a section or of one picture |
 | Accessibility | Contrast of the palette is tested in light and dark. Targets of 48 dp in the bar, header and buttons |
 
-## The last round: what was seen, and fixed
+## The screens
+
+The first rounds dressed the screens the app had. This one laid them out anew: what a page says first, what stands beside what, how many touches a deed takes.
+What a button does, what is asked, checked and sent is as it was.
+
+| Part | Laid out anew |
+|---|---|
+| Home | The home the published theme draws, and the built-in one of a market without a theme, with every section it has on `main` |
+| Finding | Categories, brands, search, lists, sorting and filters on one sheet, deals, offers, clearance, full lists |
+| Product | Name, price and kinds first; the sheet of a purchase; pictures, reviews, questions; comparing; waiting for a product to come back |
+| Buying | Cart (a panel per shop), checkout (a line per decision, the total beside the button), coupons, ways to pay, a transfer paid by hand, the rest of an order |
+| Orders | The list, the order with its progress and what is due, tracking, tracking as a guest, reviewing, giving back and its history |
+| Account | The account, profile, addresses and the map, wallet, points, inviting, settings, notifications |
+| Talking | Conversations with a shop or whoever delivers, support requests, contact, questions and answers |
+| Doors | First pages, sign in, sign up, codes, forgotten password, selling here, maintenance, update |
+| Shops | All shops, one shop, its products and coupons, the wishlist |
+
+Not laid out anew, and reached: the viewer of a picture or a video in a conversation, and the frame around the web page of the blog. They wear the colours and letters of the look.
+The pages of the health part (`lib/features/health`) are as they were: no customer can reach them, and `no_screen_opens_the_health_records_test.dart` keeps them shut.
+
+## What was kept
+
+`FEATURE_PRESERVATION.md` says how it is held. In short: every page, call, dialog, setting, text, field, use of the phone and address of the server that `main` offers a customer
+was written down before the redesign (2,174 entries), and a test of the whole suite fails when one is missing. 134 stand in another part of the app now, each written down.
+48 are nowhere any more, each with its reason: most are a second caption for the same thing, or belong to the home pages of the other website templates.
+
+No change to how an order, a payment, a refund, a wallet, points, stock, tax, shipping, a sign-in or a permission works, and none to what is asked of the server.
+
+## The ready-made themes
+
+The server brings six: Signature Glass, Pure Ivory, Forest, Soft Beauty, Celebration and Classic. Each is one look and its pages, for the one engine this app has; it is the shop that
+chooses one, never the shopper. They were installed and published one after another in a private copy of the server, and the answers this build got for their pages are kept in
+`test/fixtures/the_ready_made_themes.json`. `the_ready_made_themes_are_drawn_test.dart` draws every section of every one of these pages at 360 wide, light and dark, with letters
+of their own size and twice that, and fails on anything that runs over. The homes are drawn in Arabic and in English, the other pages in Arabic.
+
+What it found, now repaired:
 
 | Seen | Now |
 |---|---|
-| The banner's product was cut by the edge of the picture | The picture follows its focal point |
-| The chat button lay on prices, links and "add to cart" | It steps aside while the page moves, and comes back only where nothing that is read or pressed lies under it |
-| "15%−" in Arabic, "SAR67" without a space | "−15%" and "SAR 67" |
-| A category's name was cut in the middle of a word at 320 with large text | The grid takes a column fewer |
-| Rows of the sign-in page ran over the edge at 320 and 390 with large text | They wrap |
-| The label of the bar touched the edge of its pill at 320 | It has room |
-| The Arabic logo stood 8 px outside the line of the search field | On the line |
-| Two bins side by side on a line of the cart; uneven gaps in the checkout | One bin; even gaps |
-| An order's way of payment, and the word "Address", stayed in English | In the customer's language |
-| Word-for-word Arabic ("الشروع في الخروج", "هذا المحل قريب الآن") | 379 texts rewritten, see `ARABIC_REVIEW.md`. **No human reader has approved them yet** |
+| Rows of products, categories, words of customers and icons were cut at large text | Their height grows with the letters |
+| Forest: the announcement stood white on ivory | A bar of the look's own colour takes the letters the look puts on it |
+| A single banner in a strip left a quarter of the page empty | It takes the width of the page |
+| The price before a discount read as underlined: the shop's letters put the line at their feet | The line goes through the middle, on both lines where a range takes two |
+
+## Older faults met on the way, and repaired
+
+These are on `main` too:
+
+- the most searched products were emptied again right after they had arrived, so their row never showed
+- a countdown to midnight stood on the home with no deal behind it, and a deal without products loaded for ever
+- a green dot and "Online" stood in a conversation, though nobody knew it
+- the account page gave the version of the server as the version of the app
+- the discount of a clearance was counted with the product's own kind of discount at the dear end of a range of prices
+- a heart was filled before the server had answered, and a second touch asked a second time
+- "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
+- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 29 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+
+Seen and left alone: `ApiChecker` reports a refused call through the open page, and throws into the log when the refusal comes before a page is open. Nothing is shown and nothing stops.
 
 ## Tests
 
-On this commit's code, on the development machine:
+On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1574 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 1661 passed, 60 skipped, 0 failed |
-| `flutter analyze` | 237 findings, 0 errors, none new (254 on `main`) |
-| leak-guard | clean |
+| Whole suite, storefronts off | 1690 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 1777 passed, 60 skipped, 0 failed |
+| The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
+| `flutter analyze` | 125 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
 | The walk through the look, on a computer against the real server of the branch | passed, 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
 
+The skipped ones are those that need a served world, or the other setting of a switch; they skip on `main` in the same way.
 Tests that described the classic look went with it, or were rewritten for the one look. No other test was removed, skipped or loosened.
 
 ## On a phone
 
 `.github/workflows/the-look-on-a-phone.yml` builds the app itself, not a copy, and runs it against the server of the branch. It uses no secret, nobody's Firebase, and signs
-nothing for a store.
+nothing for a store. What is recorded so far:
 
 | Job | Result |
 |---|---|
-| iOS, `flutter build ios --simulator --debug`, no signature | **built** in both finished runs ([51765921563](https://github.com/fullstackfull/lavkooapp/actions/runs/51765921563), [51769528252](https://github.com/fullstackfull/lavkooapp/actions/runs/51769528252)): Xcode 26.6, `com.ksacosmetics.app` 16.2.1 (49), iOS 15.6 and later |
-| Android, debug APK for arm64 and x86_64 | **built** in both runs. The arm64 one is in the artifact `the-look-on-a-phone`: test key, nobody's Firebase, for looking only |
-| Android, the look, on an emulator | **not passed yet**: the emulator itself died in both runs, about a minute in, at the first pages |
-| Android, the whole purchase, on an emulator | **not passed yet**, for the same reason |
+| iOS, `flutter build ios --simulator --debug`, no signature | **built**, last at `50c90e0` ([51798918268](https://github.com/fullstackfull/lavkooapp/actions/runs/51798918268)) |
+| Android, debug APK for arm64 and x86_64 | **built** in the same run. The arm64 one is in the artifact `the-look-on-a-phone`: test key, nobody's Firebase, for looking only |
+| Android, the whole purchase, on an emulator | **passed** at `50c90e0`, on the redesigned pages |
+| Android, the look, on an emulator | **passed** at `9930aea` ([51775044832](https://github.com/fullstackfull/lavkooapp/actions/runs/51775044832)), before the redesign. At `50c90e0` it went through 24 of its stops and then looked for the way of payment on the first screen of an order, where it no longer stands. The walk now looks for it on the way down the page; on a computer it passes |
 
-What the two dead emulators left behind: no error of the app and no shortage of memory. In the first the phone drew through an imitation of Vulkan. In the second Vulkan was
-off, and its imitation of OpenGL refused one call over and over (`glFenceSync: invalid GLESv2 context version`) until the emulator went away. That points at the emulator's
-graphics; it does not prove it. The workflow now hands the phone the complete software OpenGL of Mesa. If a phone dies, the walk is taken again on one that draws another
-way; a walk that stops on a living phone still fails. The result of that change is in the description of the pull request, as it came after this file.
+The run on the last commit came after this file; its result is in the description of [pull request 38](https://github.com/fullstackfull/lavkooapp/pull/38).
 
-An emulator on such a machine draws with the processor. Even a green run says how the pages look and that they work, never how fast a real phone draws them.
+The first emulators died at the first pages, in their own imitation of the graphics. Handed the software OpenGL of Mesa they live. If a phone dies all the same, the walk is taken
+again on one that draws another way; a walk that stops on a living phone fails.
 
-## Still to be done before a launch
+### The time of a frame
+
+The home scrolled down and up, median of two rounds each. These are software pictures: they compare glass with no glass, and say nothing of how fast a real phone draws.
+
+| Where | Building a frame, with glass | without | Drawing it, with glass | without |
+|---|---:|---:|---:|---:|
+| Emulator on a machine without a graphics card, `9930aea` | 2.0 to 2.1 ms | 1.8 to 1.9 ms | 109 to 120 ms | 100 to 107 ms |
+| Test on a computer, this code | 1.1 to 1.6 ms | 1.0 to 1.1 ms | not measured | not measured |
+
+## What remains open
 
 Only a real phone can close these, on Android and on iOS:
 
@@ -86,23 +139,23 @@ Only a real phone can close these, on Android and on iOS:
 - vibration, notches and rounded corners, the system's own large text and bold text
 - TalkBack and VoiceOver through a whole purchase
 - a real payment page and the way back from it, push notifications, links that open the app, social sign-in (none of them was touched, none was tried)
-- a signed build of either system. Nothing here was signed for a store or sent to one
 
-And a person has to: read `ARABIC_REVIEW.md` and approve or change its words.
+On iOS the app was built and never run: no walk was taken on a simulator or a phone. There is no signed build of either system; nothing was sent to a store.
+
+And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 430 rows, all awaiting a native reader.
 
 ## Known limits
 
 - A first start shows the built-in home, in the same look, until the shop's theme has arrived. After that the last theme is kept.
 - The titles a shop writes in one language are shown in that language; the theme's texts in the pictures below are Arabic for that reason.
 - "Riyadh" and other names of places come from the server as it holds them.
-- The frame times of the walk on a computer (median build 2.2 ms with glass, 1.7 ms without) are of a computer and leave out the drawing itself.
 
 ## Pictures and recordings
 
 In `screenshots/`: a browser build of the app against a private copy of the server, with invented data.
 
-- This round: `final-hero-before-focal-point` and `final-hero-with-focal-point`, `final-shelf-ar`, `final-cart-ar`, `final-checkout-ar`, and at 320 wide, dark, text at 1.3:
-  `final-320-large-text-categories`, `final-320-large-text-end`. Recording: `final-home-scroll-and-chat-button.mp4`
+- **As it is now**: `now-shopping-ar` (home, categories, a list, search, a product, the cart, the wishlist, a shop), `now-account-ar` (orders, an order, wallet, account,
+  addresses, settings, support, signing in), `now-dark-en` (eight of these pages, dark, in English), `now-six-themes` (the home of each ready-made theme)
 - `before-*`: the app as `main` has it
-- `after-*` and the `.webm` recordings: the first round, before the polish above. The direction is the same, details have moved since. The "Internal server error" in one
-  recording was a real failure of the development server
+- `final-*`: the round before the redesign. `after-*` and the `.webm` recordings: the first round. The direction is the same, the pages have moved since. The "Internal server
+  error" in one recording was a real failure of the development server
