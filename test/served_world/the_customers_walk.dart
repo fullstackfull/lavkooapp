@@ -21,6 +21,7 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
   final ACustomer customer = ACustomer(tester);
 
   await app.main();
+  customer.listenToTheApp();
   await customer.see(find.byType(DashBoardScreen));
   await customer.see(homePageOf('SA'));
   isReadFromTheRight(tester);
@@ -49,7 +50,7 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
 
   await customer.tap(find.text(customer.words('explore_more_items')));
   await customer.see(homePageOf('AE'));
-  await customer.wait(8000); // the home page's last lists arrive
+  await customer.hearTheServerOut();
   await tester.pumpWidget(const SizedBox.shrink());
   // What a closed app loses, and what only the device keeps: everything but the storage. The router is one object for the life of the process.
   await di.sl.reset();
@@ -57,10 +58,12 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
   RouterHelper.goRoutes.go(RouterHelper.splashScreen);
 
   await app.main();
+  customer.listenToTheApp();
   await customer.see(find.byType(DashBoardScreen));
   await customer.see(homePageOf('AE'));
   await customer.see(find.text(_email));
   expect(StorefrontScope.current, 'AE');
+  await customer.hearTheServerOut();
 }
 
 Future<void> moveToTheEmirates(ACustomer customer) async {

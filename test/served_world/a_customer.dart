@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart' as app;
 
@@ -81,6 +83,42 @@ class ACustomer {
     await tester.ensureVisible(field.first);
     await tester.enterText(field.first, text);
     await wait();
+  }
+
+  int _asked = 0;
+
+  /// Counts what the app asks its server, from the moment it was opened. To be called right after `main()`: each opening builds its own client.
+  void listenToTheApp() {
+    _asked = 0;
+    void answered() => _asked--;
+    di.sl<Dio>().interceptors.add(InterceptorsWrapper(
+          onRequest: (request, handler) {
+            _asked++;
+            handler.next(request);
+          },
+          onResponse: (response, handler) {
+            answered();
+            handler.next(response);
+          },
+          onError: (error, handler) {
+            answered();
+            handler.next(error);
+          },
+        ));
+  }
+
+  /// Waits until every question of the app has its answer and no answer has led to another question for a while. An app that is taken down
+  /// before that tells its answers to what is no longer there, on a slow phone more than on a quick computer.
+  Future<void> hearTheServerOut({int seconds = 90}) async {
+    final Stopwatch watch = Stopwatch()..start();
+    int quiet = 0;
+    while (quiet < 3000) {
+      if (watch.elapsed.inSeconds >= seconds) {
+        fail('$_asked questions had no answer after $seconds seconds');
+      }
+      await wait(100);
+      quiet = _asked == 0 ? quiet + 100 : 0;
+    }
   }
 
   Iterable<String> get whatIsWritten => find
