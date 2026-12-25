@@ -266,9 +266,8 @@ class PriceConverter {
       final String formattedPrice =
           _numberOfThePlatform(splashController, finalPrice, unnamed: 0);
 
-      return '${inRight ? '' : splashController.myCurrency!.symbol}'
-          '$formattedPrice'
-          '${inRight ? splashController.myCurrency!.symbol : ''}';
+      return StorefrontMoney.withMark(formattedPrice,
+          mark: splashController.myCurrency!.symbol ?? '', onRight: inRight);
     } catch (e) {
       return price.toString();
     }
@@ -429,9 +428,12 @@ class PriceConverter {
     bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
 
-    return '${inRight ? '' : splashController.myCurrency!.symbol}'
-        '${_numberOfThePlatform(splashController, (singleCurrency ? price : price!)!, unnamed: configModel.decimalPointSettings ?? 1)}'
-        '${inRight ? splashController.myCurrency!.symbol : ''}';
+    return StorefrontMoney.withMark(
+        _numberOfThePlatform(
+            splashController, (singleCurrency ? price : price!)!,
+            unnamed: configModel.decimalPointSettings ?? 1),
+        mark: splashController.myCurrency!.symbol ?? '',
+        onRight: inRight);
   }
 
   static String convertPriceWithoutSymbol(BuildContext context, double? price,

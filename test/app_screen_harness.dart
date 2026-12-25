@@ -106,7 +106,7 @@ ConfigModel shopConfig({
     );
 
 /// The currency the customer chose in the settings and the one the platform converts through. The platform writes an amount at the rate
-/// of the first over the rate of the second, with no decimals: 10.00 is "SR38" and 20.00 is "SR75".
+/// of the first over the rate of the second, with no decimals: 10.00 is "SR 38" and 20.00 is "SR 75".
 final CurrencyList saudiRiyal =
     CurrencyList(id: 1, code: 'SAR', symbol: 'SR', exchangeRate: 3.75);
 

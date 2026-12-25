@@ -69,11 +69,18 @@ class StorefrontMoney {
     final String number = formatWithoutSymbol(amount,
         currencyCode: currencyCode, decimals: decimals);
     final String trimmed = symbol?.trim() ?? '';
-    final String mark =
-        trimmed.isEmpty ? currencyCode.trim().toUpperCase() : trimmed;
+
+    return withMark(number,
+        mark: trimmed.isEmpty ? currencyCode.trim().toUpperCase() : trimmed,
+        onRight: symbolOnRight);
+  }
+
+  /// [number] beside [mark]: set apart by a space when the mark is made of letters, and against it when it is a sign.
+  static String withMark(String number,
+      {required String mark, required bool onRight}) {
     final String gap = _hasLetters.hasMatch(mark) ? ' ' : '';
 
-    return symbolOnRight ? '$number$gap$mark' : '$mark$gap$number';
+    return onRight ? '$number$gap$mark' : '$mark$gap$number';
   }
 
   static String _groupThousands(String digits) {
