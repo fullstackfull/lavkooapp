@@ -13,6 +13,10 @@ class BrandColors {
   static Color get primary =>
       WornLook.color(const Color(0xFF063523), (look) => look.primary);
 
+  /// What is chosen on a dark sheet, where the app has always drawn it in white.
+  static Color get chosenOnDark =>
+      WornLook.color(Colors.white, (look) => look.primary);
+
   /// Words and icons on [primary] and on the brand gradients.
   static Color get onPrimary =>
       WornLook.color(Colors.white, (look) => look.onPrimary);

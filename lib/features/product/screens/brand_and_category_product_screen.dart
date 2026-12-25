@@ -178,7 +178,7 @@ class _BrandAndCategoryProductScreenState
           style: textBold.copyWith(
             fontSize: Dimensions.fontSizeExtraSmall,
             color: active
-                ? (lilac ? BrandColors.primary : Colors.white)
+                ? (lilac ? BrandColors.primary : BrandColors.onPrimary)
                 : Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),
@@ -285,7 +285,7 @@ class _BrandAndCategoryProductScreenState
                         '${getTranslated('ends_in', context)} $clock',
                         style: textRegular.copyWith(
                             fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Colors.white.withValues(alpha: .9)),
+                            color: BrandColors.onPrimary.withValues(alpha: .9)),
                       ),
                     ]),
               ),

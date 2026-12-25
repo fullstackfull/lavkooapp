@@ -124,8 +124,11 @@ class _LavkooGlassState extends State<LavkooGlass> {
     final tinted =
         Color.lerp(palette.surface, palette.glassTint, glass.tintStrength)!;
     // Without blur the page behind is sharp, and only a milkier slab keeps words readable on it.
+    // The bar a product is bought from carries its price, so the page barely shows through it.
     final opacity = isLive
-        ? glass.opacity
+        ? (widget.place == GlassPlace.buyBar
+            ? glass.opacity.clamp(.88, 1.0)
+            : glass.opacity)
         : glass.opacity.clamp(glass.fallbackIsTranslucent ? .88 : .96, 1.0);
 
     return tinted.withValues(alpha: opacity * widget.strength);

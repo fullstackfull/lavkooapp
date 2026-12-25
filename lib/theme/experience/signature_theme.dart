@@ -37,10 +37,7 @@ ThemeData signatureTheme(LavkooLook look, {required String languageCode}) {
   final type = look.typography;
   final isDark = look.isDark;
   final motion = LavkooMotion.measured(look.experience.motion);
-  final pageTime = motion.allows(MotionFeature.page) ||
-          motion.allows(MotionFeature.productImage)
-      ? motion.duration
-      : Duration.zero;
+  final pageTime = LavkooPageTransitionsBuilder.timeOf(motion);
   final onSurfaceFaint = Color.lerp(palette.surfaceAlt, palette.mutedText, .4)!;
 
   final buttonShape = RoundedRectangleBorder(

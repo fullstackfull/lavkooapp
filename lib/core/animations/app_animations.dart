@@ -26,9 +26,9 @@ class AppAnimations {
 /// asks for, or stay still where the theme, the shopper or the phone asks for that.
 extension AppAnimateExtension on Widget {
   Widget _asTheLookMoves(Widget classic, {int index = 0, Axis axis = Axis.vertical}) =>
-      WornLook.look == null
-          ? classic
-          : LavkooReveal(index: index, axis: axis, child: this);
+      _CameIn(
+          classic: classic,
+          worn: LavkooReveal(index: index, axis: axis, child: this));
 
   /// [animate] for a part of a page that has an entrance of its own. Under a look it is simply there:
   /// its page has already come in, and no part of it may move more than the phone allows.
@@ -39,17 +39,18 @@ extension AppAnimateExtension on Widget {
 
   // Screen Entrance Animation (Fade In + Slight Slide Up)
   Widget animateScreenEntrance() {
-    // Under a look the page has already come in with its route.
-    if (WornLook.look != null) return this;
-
-    return animate()
-        .fadeIn(duration: AppAnimations.screenEntranceDuration)
-        .slideY(
-          begin: 0.05,
-          end: 0,
-          duration: AppAnimations.screenEntranceDuration,
-          curve: AppAnimations.easeOutCubic,
-        );
+    return _CameIn(
+      classic: animate()
+          .fadeIn(duration: AppAnimations.screenEntranceDuration)
+          .slideY(
+            begin: 0.05,
+            end: 0,
+            duration: AppAnimations.screenEntranceDuration,
+            curve: AppAnimations.easeOutCubic,
+          ),
+      // Under a look the page has already come in with its route.
+      worn: this,
+    );
   }
 
   // Section Stagger Animation
@@ -113,6 +114,25 @@ extension AppAnimateExtension on Widget {
           curve: AppAnimations.easeOutCubic,
         ));
   }
+}
+
+/// What came in stays in the wrapper it came in with. A look that arrives, or leaves, while a page is
+/// open would otherwise put another widget around it, and what was typed or paid in it would be lost.
+class _CameIn extends StatefulWidget {
+  const _CameIn({required this.classic, required this.worn});
+
+  final Widget classic;
+  final Widget worn;
+
+  @override
+  State<_CameIn> createState() => _CameInState();
+}
+
+class _CameInState extends State<_CameIn> {
+  final bool _isWorn = WornLook.look != null;
+
+  @override
+  Widget build(BuildContext context) => _isWorn ? widget.worn : widget.classic;
 }
 
 class PremiumPageTransitionsBuilder extends PageTransitionsBuilder {

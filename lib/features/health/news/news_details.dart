@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
  import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -127,7 +128,7 @@ class NewsDetailsScreen extends StatelessWidget {
               maxLines: 2,
               style: TextStyle(
                 height: 1.4,
-                color: Colors.white,
+                color: BrandColors.onPrimary,
                 fontSize: 16.fz,
                 fontWeight: FontWeight.bold,
               ),

@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -31,7 +32,7 @@ class NewsFeedScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 20.fz,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: BrandColors.onPrimary,
             fontFamily: WornLook.family('RHZak'),
           ),
         ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/experience_contract.dart';
@@ -10,7 +11,7 @@ import 'package:syriapharmacy/theme/experience/experience_contract.dart';
 ///
 /// The look is kept on the phone apart from the page it came with, so the first frame of the next
 /// launch is already drawn in it, before anything is asked of the network. Only the server saying
-/// so takes it off: a request that fails says nothing.
+/// so takes it off: a request that fails says nothing. Every storefront has a look of its own.
 class ExperienceController extends ChangeNotifier {
   ExperienceController({this.sharedPreferences, this.themeController}) {
     _published = _kept();
@@ -22,7 +23,9 @@ class ExperienceController extends ChangeNotifier {
   final SharedPreferences? sharedPreferences;
   final ThemeController? themeController;
 
-  static const String _lookKey = 'lavkoo_look';
+  static String get _lookKey => StorefrontScope.current == null
+      ? 'lavkoo_look'
+      : 'lavkoo_look_${StorefrontScope.current}';
   static const String _motionKey = 'lavkoo_motion_level';
 
   static final List<String> levels =
@@ -41,6 +44,14 @@ class ExperienceController extends ChangeNotifier {
   /// never kept: it belongs to the merchant looking at it, not to the next launch.
   void take(Experience? look, {bool isDraft = false}) {
     if (!isDraft) _keep(look);
+    _wear(look);
+  }
+
+  /// Wears what was last seen of the storefront the customer has come to, or nothing: the look of the
+  /// one they left is not its own, however long its answer takes.
+  void wearTheStorefronts() => _wear(_kept());
+
+  void _wear(Experience? look) {
     if (look == _published) return;
 
     _published = look;
@@ -69,14 +80,10 @@ class ExperienceController extends ChangeNotifier {
   }
 
   void _keep(Experience? look) {
-    if (look == null) {
-      if (sharedPreferences?.containsKey(_lookKey) ?? false) {
-        sharedPreferences!.remove(_lookKey);
-      }
-    } else if (look != _published || !_isKept) {
-      sharedPreferences?.setString(_lookKey, json.encode(look.toJson()));
-    }
-  }
+    if (look == _kept()) return;
 
-  bool get _isKept => sharedPreferences?.containsKey(_lookKey) ?? false;
+    look == null
+        ? sharedPreferences?.remove(_lookKey)
+        : sharedPreferences?.setString(_lookKey, json.encode(look.toJson()));
+  }
 }

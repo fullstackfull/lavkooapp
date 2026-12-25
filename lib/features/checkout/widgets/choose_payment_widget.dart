@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -133,7 +132,7 @@ class ChoosePaymentWidget extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: BrandColors.onPrimary,
+                                color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                     color:

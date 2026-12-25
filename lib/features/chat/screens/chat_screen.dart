@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'dart:io';
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
@@ -654,9 +655,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                 )
                             ],
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.send_rounded,
-                            color: Colors.white,
+                            color: BrandColors.onPrimary,
                             size: 22,
                           ),
                         ),
@@ -698,7 +699,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                     backgroundColor:
                         isDark ? const Color(0xFF1A1D2E) : Colors.white,
                     buttonColor: primaryColor,
-                    buttonIconColor: Colors.white,
+                    buttonIconColor: BrandColors.onPrimary,
                   ),
                   searchViewConfig: SearchViewConfig(
                     backgroundColor:

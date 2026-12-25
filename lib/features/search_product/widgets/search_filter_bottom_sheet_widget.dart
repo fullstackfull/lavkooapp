@@ -289,7 +289,7 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                               textColor: Provider.of<ThemeController>(context,
                                           listen: false)
                                       .darkTheme
-                                  ? BrandColors.onPrimary
+                                  ? BrandColors.chosenOnDark
                                   : Theme.of(context).primaryColor,
                               radius: 8,
                               buttonText: getTranslated('clear', context),

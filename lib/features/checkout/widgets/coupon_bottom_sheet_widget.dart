@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
@@ -109,7 +110,7 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
                                                             const BorderRadius.all(
                                                                 Radius.circular(
                                                                     Dimensions.paddingSizeExtraSmall))),
-                                                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall), child: Text('${getTranslated('apply', context)}', style: textMedium.copyWith(color: Colors.white)))))),
+                                                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall), child: Text('${getTranslated('apply', context)}', style: textMedium.copyWith(color: BrandColors.onPrimary)))))),
                                         hintText: getTranslated('enter_coupon', context),
                                         isDense: true,
                                         contentPadding: EdgeInsets.zero,

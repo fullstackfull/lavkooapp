@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/chat/domain/models/chat_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
@@ -200,7 +201,7 @@ class DeliveryChatItemWidgetState extends State<DeliveryChatItemWidget> {
                                 child: Text(
                                     '${widget.chat!.unseenMessageCount}',
                                     style: textRegular.copyWith(
-                                        color: Colors.white,
+                                        color: BrandColors.onPrimary,
                                         fontSize: Dimensions.fontSizeSmall)))
                         ],
                       ),

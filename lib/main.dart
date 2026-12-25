@@ -324,6 +324,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   /// and not as it was when the app opened.
   int _classicStarts = 0;
 
+  /// The theme of [_wornLook] in [_wornLanguage]. Made once: a new one never equals the last, and every
+  /// widget that reads the theme would draw again whenever the settings of the shop are told of.
+  ThemeData? _wornTheme;
+
   @override
   void initState() {
     WidgetsBinding.instance.addObserver(this);
@@ -374,11 +378,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       _wornLook = look;
       _wornLanguage = languageCode;
       WornLook.wear(look, languageCode: languageCode);
+      _wornTheme = look == null
+          ? null
+          : signatureTheme(look, languageCode: languageCode);
     }
 
-    return look == null
-        ? null
-        : signatureTheme(look, languageCode: languageCode);
+    return _wornTheme;
   }
 
   /// The brand palette and the text styles are read without a context, so a widget that reads only

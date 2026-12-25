@@ -424,7 +424,7 @@ class _FilterItem extends StatelessWidget {
                               Provider.of<ThemeController>(context,
                                       listen: false)
                                   .darkTheme)
-                          ? BrandColors.onPrimary
+                          ? BrandColors.chosenOnDark
                           : Theme.of(context).hintColor.withValues(alpha: .5)),
             ],
           ),

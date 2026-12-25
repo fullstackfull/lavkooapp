@@ -48,7 +48,18 @@ flight to the basket, and one motion policy for the whole app. Written anew for 
 - The cart's shipping row ran over the edge at a text size of 1.3 (`30de94a`).
 - The sign-in pages drew the green logo on dark green in dark mode (`73ee5f3`).
 
-Two of these also change the Classic theme: that shipping row, only where it overflowed before, and the wishlist's heart, which
+An independent reading of the whole change found twelve more, and all are repaired. Those that mattered:
+
+- An open page lost what was typed in it, or loaded its payment page again, as a look arrived or left while it was open.
+- A storefront wore the look of the one the customer had left until its own had answered. Each now has its own on the phone.
+- With outline buttons, some buttons wrote green on green. In dark mode a few ticks, plates and labels did the same.
+- The movement a shopper or a phone turned off went on in the change of pages; a section's own glass setting did nothing.
+- The price in the buying bar stood on thin glass. That bar is now at least 88% solid, as on the website.
+
+`test/theme_v2/look_arrives_test.dart` holds the first four. Each case but two was seen failing on the code before the repair;
+those two, the look per storefront and the published draft, need code that was not there.
+
+Of the first list, two also change the Classic theme: that shipping row, only where it overflowed before, and the wishlist's heart, which
 now fills or empties once the server has agreed, and ignores a second tap until then.
 
 ## Tests
@@ -92,4 +103,4 @@ list of countries. The "Internal server error" in one recording is a real failur
 ## Commits
 
 `bbe500c` model and theme, `59155d4` screens, `3e45547` grids and split banner, `30de94a` shipping row, `0114bf4` launch,
-`3b4d411` gallery, `73ee5f3` sign-in logo, then this document with its pictures.
+`3b4d411` gallery, `73ee5f3` sign-in logo, this document with its pictures, then the repairs of the independent reading.

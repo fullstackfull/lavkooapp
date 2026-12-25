@@ -62,16 +62,24 @@ class _LavkooButtonState extends State<LavkooButton> {
     final motion = LavkooMotion.of(context);
     final time = motion.duration * .6;
     final isOff = widget.onTap == null && widget.stage == ButtonStage.ready;
-    final isOutline =
-        widget.isQuiet || look.components.button == LookButton.outline;
+    // The theme's outline has no ground, so the colours a caller chose for a filled button, the ground
+    // and the words on it, are not for it. A pair's second button is given its own on purpose.
+    final isThemeOutline =
+        !widget.isQuiet && look.components.button == LookButton.outline;
+    final isOutline = widget.isQuiet || isThemeOutline;
     final color = switch (widget.stage) {
       ButtonStage.failed => palette.error,
       _ => widget.color ?? palette.primary,
     };
+    final line = widget.stage == ButtonStage.failed ||
+            isThemeOutline && widget.color == palette.error
+        ? palette.error
+        : palette.primary;
     final ink = switch (widget.stage) {
       _ when isOff => palette.mutedText,
       ButtonStage.failed when !isOutline =>
         look.isDark ? palette.background : Colors.white,
+      _ when isThemeOutline => line,
       ButtonStage.failed => palette.error,
       _ =>
         widget.textColor ?? (isOutline ? palette.primary : palette.onPrimary),
@@ -105,16 +113,14 @@ class _LavkooButtonState extends State<LavkooButton> {
                 : isOff
                     ? palette.surfaceAlt
                     : isOutline
-                        ? widget.color ?? palette.surface.withValues(alpha: 0)
+                        ? (isThemeOutline ? null : widget.color) ??
+                            palette.surface.withValues(alpha: 0)
                         : color,
             gradient: gradient,
             borderRadius: corners,
             border: isOutline && !isOff
                 ? Border.all(
-                    color: widget.borderColor ??
-                        (widget.stage == ButtonStage.failed
-                            ? palette.error
-                            : palette.primary),
+                    color: (isThemeOutline ? null : widget.borderColor) ?? line,
                     width: 1.2)
                 : null,
           ),

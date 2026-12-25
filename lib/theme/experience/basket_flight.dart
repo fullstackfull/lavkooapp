@@ -75,7 +75,9 @@ void flyToBasket(GlobalKey photo, String image) {
       from: box.localToGlobal(Offset.zero) & box.size,
       to: basket,
       duration: motion.time(MotionFeature.addToCart, 1.9),
-      onLanded: () => entry.remove(),
+      onLanded: () => entry
+        ..remove()
+        ..dispose(),
     ),
   );
   overlay.insert(entry);

@@ -347,8 +347,11 @@ Future<void> init() async {
   sl.registerFactory(
       () => LocalizationController(sharedPreferences: sl(), dioClient: sl()));
   sl.registerLazySingleton(() => ThemeController(sharedPreferences: sl()));
-  sl.registerLazySingleton(() =>
-      ExperienceController(sharedPreferences: sl(), themeController: sl()));
+  sl.registerLazySingleton(() {
+    // The client says which storefront this launch is on, and the look is that storefront's.
+    sl<DioClient>();
+    return ExperienceController(sharedPreferences: sl(), themeController: sl());
+  });
   sl.registerFactory(() => GoogleSignInController());
   sl.registerFactory(() => FacebookLoginController());
   sl.registerFactory(() => AddressController(addressServiceInterface: sl()));

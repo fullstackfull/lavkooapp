@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 // ── حجم بانرات الرئيسية (عدّل من هون بس) ───────────────────────────────────────
@@ -65,7 +66,8 @@ class BannerSectionRenderer extends SectionRenderer {
   Widget? build(BuildContext context, ThemeSectionSchema section) {
     final cards = section.cards!;
 
-    final look = ThemeStyle.of(context).look;
+    // From the context, where a section with a look of its own puts it.
+    final look = LavkooLook.maybeOf(context);
     if (look != null && section.type == 'hero_banner') {
       return ThemeSectionShell(
         section: section,

@@ -165,7 +165,7 @@ void main() {
       'lib/theme/controllers/theme_controller.dart::AppConstants.theme':
           'not storefront data: dark mode',
       'lib/theme/controllers/experience_controller.dart::_lookKey':
-          'the colours, corners and movement of the last theme seen, for the first frame of the next launch: no product, price or word of a storefront; the page of the storefront the customer is on replaces it as it arrives',
+          'storefront-aware: the colours, corners and movement of the last theme seen of that storefront, for the first frame of the next launch; no product, price or word',
       'lib/theme/controllers/experience_controller.dart::_motionKey':
           'not storefront data: how much the customer wants the app to move',
     };

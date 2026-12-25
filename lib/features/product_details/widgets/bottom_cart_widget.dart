@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'dart:async';
 
 import 'package:add_to_cart_animation/add_to_cart_animation.dart';
@@ -217,7 +218,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
                           cart.cartList.length.toString(),
                           style: textBold.copyWith(
                             fontSize: 9,
-                            color: Colors.white,
+                            color: BrandColors.onPrimary,
                           ),
                         ),
                       ),

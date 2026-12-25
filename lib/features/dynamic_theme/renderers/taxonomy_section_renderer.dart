@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -208,7 +209,7 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
   /// given a style of its own that the look has no word for.
   TaxonomyLayout _layoutOf(BuildContext context, ThemeSectionSchema section) {
     final layout = taxonomyLayoutFor(section.type, section.variant);
-    final look = ThemeStyle.of(context).look;
+    final look = LavkooLook.maybeOf(context);
     final isTheLooks = widget.kind == _Kind.category &&
         (layout == TaxonomyLayout.bareGrid ||
             layout == TaxonomyLayout.circleRail);
@@ -591,7 +592,7 @@ class _CircleRail extends StatelessWidget {
                             ? ColoredBox(color: style.surface)
                             : containImages
                             ? ColoredBox(
-                          color: BrandColors.onPrimary,
+                          color: Colors.white,
                           child: Padding(
                             padding: EdgeInsets.all(size * 0.16),
                             child: CustomImageWidget(

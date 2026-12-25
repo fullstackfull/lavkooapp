@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -134,7 +135,7 @@ class _ChannelBox extends StatelessWidget {
                 ),
                 child: Icon(Icons.done_rounded,
                     size: 14,
-                    color: isTicked ? Colors.white : Colors.transparent),
+                    color: isTicked ? BrandColors.onPrimary : Colors.transparent),
               ),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),

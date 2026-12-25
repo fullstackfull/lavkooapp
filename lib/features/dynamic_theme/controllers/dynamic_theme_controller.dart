@@ -484,6 +484,7 @@ class DynamicThemeController extends ChangeNotifier
     _header = ThemePayload.none;
     _hasSyncedThisSession = false;
     _lastError = null;
+    experienceController?.wearTheStorefronts();
     notifyListeners();
 
     if (_isLoading) {

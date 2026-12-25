@@ -116,6 +116,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
     _wishList = change.signedIn ? null : [];
     addedIntoWish = [];
     _asked = {};
+    _justAdded = null;
     notifyListeners();
 
     if (change.signedIn) {
@@ -127,6 +128,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
     _wishList = [];
     addedIntoWish = [];
     _asked = {};
+    _justAdded = null;
     notifyListeners();
   }
 }

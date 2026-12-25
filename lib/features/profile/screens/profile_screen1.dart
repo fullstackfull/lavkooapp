@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
@@ -236,7 +237,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         appBar: CustomAppBar(
           title: getTranslated('profile', context),
           backgroundColor: Theme.of(context).primaryColor,
-          textColor: Colors.white,
+          textColor: BrandColors.onPrimary,
           onBackPressed: () {
             if (Navigator.of(context).canPop()) {
               Navigator.of(context).pop();
