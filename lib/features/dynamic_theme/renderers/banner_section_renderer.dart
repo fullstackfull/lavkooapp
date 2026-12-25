@@ -523,7 +523,7 @@ class _CardTile extends StatelessWidget {
               else
               // No image and no merchant colour: the approved dark campaign
               // cover (155° violet ramp with a blue glow) instead of a blank.
-                const DecoratedBox(
+                DecoratedBox(
                   decoration: BoxDecoration(gradient: BrandGradients.campaign),
                   child: DecoratedBox(
                     decoration: BoxDecoration(

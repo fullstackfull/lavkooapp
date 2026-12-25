@@ -10,6 +10,8 @@
 /// network. That is what lets the parser be tested without a Flutter binding.
 library;
 
+import 'package:syriapharmacy/theme/experience/experience.dart';
+
 /// One tap destination, resolved by the server into something a native client can route.
 ///
 /// The server parses the merchant's storefront URL once and sends both: `type` plus its parameters
@@ -335,12 +337,17 @@ class ThemeTokens {
     this.typography = const {},
     this.layout = const {},
     this.branding = const {},
+    this.experience,
   });
 
   final Map<String, dynamic> colors;
   final Map<String, dynamic> typography;
   final Map<String, dynamic> layout;
   final Map<String, dynamic> branding;
+
+  /// The complete look of a theme on the signature engine. Null for a classic theme and for a
+  /// server from before looks, and then the app is drawn as it always was.
+  final Experience? experience;
 
   static const ThemeTokens empty = ThemeTokens();
 
@@ -354,6 +361,7 @@ class ThemeTokens {
       typography: _asMap(json['typography']),
       layout: _asMap(json['layout']),
       branding: _asMap(json['branding']),
+      experience: Experience.fromJson(json['experience']),
     );
   }
 
@@ -362,6 +370,7 @@ class ThemeTokens {
         'typography': typography,
         'layout': layout,
         'branding': branding,
+        if (experience != null) 'experience': experience!.toJson(),
       };
 }
 

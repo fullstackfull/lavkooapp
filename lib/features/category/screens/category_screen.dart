@@ -107,7 +107,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           return Column(children: [
             // ── 1. Parent categories as compact underline tabs ──
             Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
                     bottom:
                         BorderSide(color: BrandColors.hairline, width: 1)),
@@ -295,7 +295,7 @@ class _SubCategoryTile extends StatelessWidget {
           border: Border.all(color: BrandColors.hairline),
           gradient: dark
               ? null
-              : const LinearGradient(
+              : LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [BrandColors.surface, Colors.white],

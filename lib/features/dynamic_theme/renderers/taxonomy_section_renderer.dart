@@ -301,7 +301,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                       top: Radius.circular(14)),
                   child: entry.cover != null
                       ? CustomImageWidget(image: entry.cover!, fit: BoxFit.cover)
-                      : const DecoratedBox(
+                      : DecoratedBox(
                       decoration:
                       BoxDecoration(gradient: BrandGradients.primary)),
                 ),
@@ -364,7 +364,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                     ),
                     if (entry.official) ...[
                       const SizedBox(width: 4),
-                      const Icon(Icons.verified_rounded,
+                      Icon(Icons.verified_rounded,
                           size: 14, color: BrandColors.blue),
                     ],
                   ]),

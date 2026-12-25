@@ -208,7 +208,7 @@ class FlashDealBar extends StatelessWidget {
       // The approved flash strip: blue → magenta gradient with dark countdown chips.
       decoration: embedded
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               borderRadius:
                   BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
               gradient: BrandGradients.flash,

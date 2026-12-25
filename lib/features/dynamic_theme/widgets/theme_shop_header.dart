@@ -121,7 +121,7 @@ class ThemeShopHeader extends StatelessWidget {
                         // The platform vouches for its own store and no other.
                         if (official) ...[
                           const SizedBox(width: 4),
-                          const Icon(Icons.verified_rounded,
+                          Icon(Icons.verified_rounded,
                               size: 15, color: BrandColors.blue),
                         ],
                       ]),

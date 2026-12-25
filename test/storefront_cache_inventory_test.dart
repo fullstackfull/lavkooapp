@@ -164,6 +164,10 @@ void main() {
           'not storefront data: the language\'s country',
       'lib/theme/controllers/theme_controller.dart::AppConstants.theme':
           'not storefront data: dark mode',
+      'lib/theme/controllers/experience_controller.dart::_lookKey':
+          'the colours, corners and movement of the last theme seen, for the first frame of the next launch: no product, price or word of a storefront; the page of the storefront the customer is on replaces it as it arrives',
+      'lib/theme/controllers/experience_controller.dart::_motionKey':
+          'not storefront data: how much the customer wants the app to move',
     };
 
     test('are written under exactly the keys that were looked at', () {
@@ -293,6 +297,10 @@ void main() {
       'lib/localization/controllers/localization_controller.dart':
           'the language',
       'lib/theme/controllers/theme_controller.dart': 'dark mode',
+      'lib/theme/controllers/experience_controller.dart':
+          'the look of the last theme seen and the customer\'s own choice of movement',
+      'lib/theme/experience/glass_budget.dart':
+          'which panes of glass on screen may blur',
     };
 
     test('are every ChangeNotifier of the app, and each was looked at', () {

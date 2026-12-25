@@ -285,7 +285,7 @@ class ShopInfoWidget extends StatelessWidget {
                                   child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.verified_rounded,
+                                        Icon(Icons.verified_rounded,
                                             size: 14, color: BrandColors.blue),
                                         const SizedBox(width: 4),
                                         Text(

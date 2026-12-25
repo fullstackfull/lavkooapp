@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_the
 import 'package:syriapharmacy/features/dynamic_theme/theme_preview.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 
 /// Holds the published home page, and keeps it fresh without ever showing a blank one.
 ///
@@ -26,6 +27,7 @@ class DynamicThemeController extends ChangeNotifier
     with WidgetsBindingObserver, StorefrontChangeAware {
   DynamicThemeController({
     required this.dynamicThemeServiceInterface,
+    this.experienceController,
     StorefrontChangeNotifier? storefrontChangeNotifier,
   }) {
     followStorefrontChanges(storefrontChangeNotifier);
@@ -39,6 +41,10 @@ class DynamicThemeController extends ChangeNotifier
   }
 
   final DynamicThemeServiceInterface dynamicThemeServiceInterface;
+
+  /// Told the look of every page the server answers with. A sync that fails tells it nothing, so
+  /// the look on screen stays as long as the page does, and longer.
+  final ExperienceController? experienceController;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -208,6 +214,7 @@ class DynamicThemeController extends ChangeNotifier
         if (cached != null && StorefrontScope.isCurrent(storefront)) {
           _payload = cached;
           _header = cachedHeader ?? ThemePayload.none;
+          _wearTheLookOf(cached);
           notifyListeners();
         }
       }
@@ -261,6 +268,7 @@ class DynamicThemeController extends ChangeNotifier
           _pages.clear();
           _payload = ThemePayload.none;
           _header = ThemePayload.none;
+          _wearTheLookOf(ThemePayload.none);
           await dynamicThemeServiceInterface.dropCachedPayloads();
         } else if (!_payload.isRenderable) {
           _payload = ThemePayload.none;
@@ -288,6 +296,8 @@ class DynamicThemeController extends ChangeNotifier
     // A null payload on success is a 304: what is held is current.
     final fresh = response.response;
     if (fresh == null) return;
+
+    _wearTheLookOf(fresh);
 
     if (!fresh.isRenderable && _payload.isRenderable) {
       // The server now has nothing to show this build. Keeping the page already on screen is the
@@ -327,6 +337,9 @@ class DynamicThemeController extends ChangeNotifier
       _header = headerResponse.response ?? _header;
     }
   }
+
+  void _wearTheLookOf(ThemePayload page) => experienceController
+      ?.take(page.tokens.experience, isDraft: page.isDraft);
 
   // -------------------------------------------------------------------------------------------
 

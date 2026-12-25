@@ -293,7 +293,7 @@ class _IosGlassNavBar extends StatelessWidget {
               top: 6, bottom: bottomPad > 0 ? bottomPad : 8),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            border: const Border(
+            border: Border(
                 top: BorderSide(color: BrandColors.hairline, width: 1)),
           ),
           child: Row(

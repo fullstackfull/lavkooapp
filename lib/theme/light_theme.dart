@@ -15,7 +15,7 @@ ThemeData light({Color? primaryColor, Color? secondaryColor}) => ThemeData(
 
       scaffoldBackgroundColor: Colors.white,
 
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         bodyLarge: TextStyle(color: BrandColors.ink), // Text color primary
         bodyMedium: TextStyle(color: BrandColors.primary), // Text color Secondary
         bodySmall: TextStyle(color: BrandColors.mutedText), // Text color Light grey
@@ -23,7 +23,7 @@ ThemeData light({Color? primaryColor, Color? secondaryColor}) => ThemeData(
         titleMedium: TextStyle(color: BrandColors.inkSoft),
       ),
 
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: BrandColors.primary, // Primary Color
         secondary: BrandColors.blue, // Secondary Color
         tertiary: BrandColors.surfaceDeep, // Warning Color

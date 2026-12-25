@@ -68,9 +68,12 @@ import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
 import 'package:syriapharmacy/push_notification/notification_helper.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/theme/dark_theme.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/signature_theme.dart';
+import 'package:syriapharmacy/theme/experience/theme_reveal.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:go_router/go_router.dart';
@@ -111,6 +114,10 @@ Future<void> main() async {
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Hive.initFlutter();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const ['Montserrat'],
+        await rootBundle.loadString('assets/fonts/Montserrat/OFL.txt'));
+  });
 
   if (Firebase.apps.isEmpty) {
     await Firebase.initializeApp(
@@ -209,6 +216,9 @@ Future<void> main() async {
           create: (context) => di.sl<LocalizationController>(),
         ),
         ChangeNotifierProvider(create: (context) => di.sl<ThemeController>()),
+        ChangeNotifierProvider<ExperienceController?>(
+          create: (context) => di.sl<ExperienceController>(),
+        ),
         ChangeNotifierProvider(
           create: (context) => di.sl<GoogleSignInController>(),
         ),
@@ -305,16 +315,33 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   ThemeData? _initialTheme;
+  LavkooLook? _wornLook;
+  String? _wornLanguage;
+
+  /// Changes when a look is taken off, so the classic theme starts from light or dark as it is now
+  /// and not as it was when the app opened.
+  int _classicStarts = 0;
 
   @override
   void initState() {
+    WidgetsBinding.instance.addObserver(this);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _loadData();
     });
     super.initState();
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() =>
+      Provider.of<ThemeController>(context, listen: false).followDevice();
 
   @override
   void didChangeDependencies() {
@@ -325,16 +352,64 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
+  /// The theme the app wears, or null under a classic theme: its own switcher holds that one.
+  ThemeData? _signatureTheme(
+      {required Experience? experience,
+      required bool isDark,
+      required String languageCode}) {
+    final look = experience == null
+        ? null
+        : LavkooLook(experience, isDark ? Brightness.dark : Brightness.light);
+    if (look != _wornLook || languageCode != _wornLanguage) {
+      if (look == null && _wornLook != null) {
+        WornLook.wear(null, languageCode: languageCode);
+        _initialTheme = _resolveTheme(
+            Provider.of<ThemeController>(context, listen: false));
+        _classicStarts++;
+      }
+      if (_wornLook != null || look != null) {
+        SchedulerBinding.instance
+            .addPostFrameCallback((_) => _drawEverythingAgain());
+      }
+      _wornLook = look;
+      _wornLanguage = languageCode;
+      WornLook.wear(look, languageCode: languageCode);
+    }
+
+    return look == null
+        ? null
+        : signatureTheme(look, languageCode: languageCode);
+  }
+
+  /// The brand palette and the text styles are read without a context, so a widget that reads only
+  /// those is not told that the look changed. Each is asked to draw again, and keeps its state.
+  void _drawEverythingAgain() {
+    if (!mounted) return;
+    void draw(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(draw);
+    }
+
+    context.visitChildElements(draw);
+  }
+
+  /// Words as large as the phone asks for, up to what the screens hold, at the scale of the look.
+  /// Under a classic theme the app has always kept its own size.
+  TextScaler _textScaler(BuildContext context) {
+    final look = _wornLook;
+    if (look == null) return TextScaler.noScaling;
+
+    final asked = MediaQuery.textScalerOf(context).scale(16) / 16;
+    return TextScaler.linear(asked.clamp(1, 1.3) * look.typography.scale);
+  }
+
   ThemeData _resolveTheme(ThemeController tc) {
-    return tc.darkTheme
-        ? dark(
-            primaryColor: tc.selectedPrimaryColor,
-            secondaryColor: tc.selectedSecondaryColor,
-          )
-        : light(
-            primaryColor: tc.selectedPrimaryColor,
-            secondaryColor: tc.selectedSecondaryColor,
-          );
+    return appTheme(
+      isDark: tc.darkTheme,
+      languageCode: _wornLanguage ?? 'en',
+      primaryColor: tc.selectedPrimaryColor,
+      secondaryColor: tc.selectedSecondaryColor,
+    );
   }
 
   void _loadData() async {
@@ -388,13 +463,25 @@ class _MyAppState extends State<MyApp> {
       Provider.of<ThemeController>(context, listen: false),
     );
 
+    final experience = context.watch<ExperienceController?>()?.experience;
+    final isDark = context.select<ThemeController, bool>(
+        (controller) => experience != null && controller.darkTheme);
+
     return Consumer<SplashController>(
       builder: (context, splashController, _) {
         if ((widget.route != null && splashController.configModel == null)) {
           // Splash screen — use ThemeController directly (no animation needed)
           return Consumer<ThemeController>(
             builder: (context, themeController, _) => Theme(
-              data: _resolveTheme(themeController),
+              data: _signatureTheme(
+                    experience: experience,
+                    isDark: isDark,
+                    languageCode: Provider.of<LocalizationController>(
+                      context,
+                      listen: false,
+                    ).locale.languageCode,
+                  ) ??
+                  _resolveTheme(themeController),
               child: Directionality(
                 textDirection: TextDirection.ltr,
                 child: MediaQuery(
@@ -408,16 +495,27 @@ class _MyAppState extends State<MyApp> {
 
         // ThemeProvider is created ONCE — ripple animation works correctly
         return ThemeProvider(
+          key: ValueKey(_classicStarts),
           initTheme: _initialTheme!,
           duration: const Duration(milliseconds: 700),
           builder: (_, theme) {
             return Consumer<LocalizationController>(
               builder: (context, localizationController, _) {
+                final signature = _signatureTheme(
+                  experience: experience,
+                  isDark: isDark,
+                  languageCode: localizationController.locale.languageCode,
+                );
+
                 return MaterialApp.router(
                   routerConfig: RouterHelper.goRoutes,
                   title: AppConstants.appName,
                   debugShowCheckedModeBanner: false,
-                  theme: theme,
+                  theme: signature ?? theme,
+                  // The reveal is the movement; beneath it the colours change at once.
+                  themeAnimationDuration: signature == null
+                      ? kThemeAnimationDuration
+                      : Duration.zero,
                   locale: localizationController.locale,
                   localizationsDelegates: [
                     AppLocalization.delegate,
@@ -429,8 +527,15 @@ class _MyAppState extends State<MyApp> {
                   builder: (context, child) {
                     return MediaQuery(
                       data: MediaQuery.of(context)
-                          .copyWith(textScaler: TextScaler.noScaling),
-                      child: SafeArea(top: false, child: child!),
+                          .copyWith(textScaler: _textScaler(context)),
+                      child: ThemeReveal(
+                        child: ColoredBox(
+                          // Under the phone's own bar at the bottom the look's page goes on.
+                          color: signature?.scaffoldBackgroundColor ??
+                              Colors.transparent,
+                          child: SafeArea(top: false, child: child!),
+                        ),
+                      ),
                     );
                   },
                   supportedLocales: locals,

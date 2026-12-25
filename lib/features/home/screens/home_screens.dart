@@ -303,7 +303,7 @@ class _HomePageState extends State<HomePage> {
                           // البحث داخله كبطاقة بيضاء، كما في التصميم المعتمد Direction B.
                           Container(
                             decoration: useThemedHome
-                                ? const BoxDecoration(
+                                ? BoxDecoration(
                                     gradient: BrandGradients.primary,
                                     borderRadius: BorderRadius.vertical(
                                         bottom: Radius.circular(18)),
@@ -473,7 +473,7 @@ class _HomePageState extends State<HomePage> {
                                         ),
                                         child: Row(
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.search_rounded,
                                               size: 18,
                                               color: BrandColors.primary,
@@ -481,7 +481,7 @@ class _HomePageState extends State<HomePage> {
                                             const SizedBox(width: 8),
                                             Text(
                                               getTranslated('search_products_hint', context) ?? '',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 13,
                                                 color: BrandColors.mutedText,
                                               ),
@@ -905,7 +905,7 @@ class _HeaderActionButton extends StatelessWidget {
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 3),
                             alignment: Alignment.center,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: BrandColors.magenta,
                               borderRadius:
                                   BorderRadius.all(Radius.circular(999)),

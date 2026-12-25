@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 /// The merchant's design tokens, resolved for Flutter.
 ///
@@ -37,25 +38,45 @@ class ThemeStyle extends InheritedWidget {
     );
   }
 
-  Color get primary => color(_token('colors', 'primary')) ?? fallback.primaryColor;
+  /// The look of a signature theme, whose palette is of the light or the dark on screen. The four
+  /// token groups describe only the one the shop opens in, so they give way to it.
+  LavkooLook? get look => fallback.extension<LavkooLook>();
+
+  Color get primary =>
+      look?.palette.primary ??
+      color(_token('colors', 'primary')) ??
+      fallback.primaryColor;
 
   Color get accent =>
-      color(_token('colors', 'accent')) ?? fallback.colorScheme.secondary;
+      look?.palette.accent ??
+      color(_token('colors', 'accent')) ??
+      fallback.colorScheme.secondary;
 
   Color get surface =>
-      color(_token('colors', 'surface')) ?? fallback.cardColor;
+      look?.palette.surface ??
+      color(_token('colors', 'surface')) ??
+      fallback.cardColor;
 
   Color get textPrimary =>
+      look?.palette.text ??
       color(_token('colors', 'text')) ??
       (fallback.textTheme.bodyMedium?.color ?? fallback.colorScheme.onSurface);
 
-  Color get mutedText => color(_token('colors', 'muted_text')) ?? fallback.hintColor;
+  Color get mutedText =>
+      look?.palette.mutedText ??
+      color(_token('colors', 'muted_text')) ??
+      fallback.hintColor;
 
   Color get border =>
-      color(_token('colors', 'border')) ?? fallback.dividerColor;
+      look?.palette.border ??
+      color(_token('colors', 'border')) ??
+      fallback.dividerColor;
 
   /// The corner radius the merchant chose, clamped to something a card can actually wear.
   double get radius {
+    final worn = look;
+    if (worn != null) return worn.shape.radiusCard;
+
     final value = _token('layout', 'border_radius');
     final parsed = value == null ? null : double.tryParse(value);
     return (parsed ?? 8).clamp(0, 40).toDouble();

@@ -159,7 +159,7 @@ class _SellerCardState extends State<SellerCard> {
                               // as being verified.
                               if (widget.sellerModel?.id == 0) ...[
                                 const SizedBox(width: 4),
-                                const Icon(Icons.verified_rounded,
+                                Icon(Icons.verified_rounded,
                                     size: 15, color: BrandColors.blue),
                               ],
                             ]),
