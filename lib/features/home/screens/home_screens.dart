@@ -44,6 +44,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_steps_aside.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -156,6 +157,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _pageLength = ValueNotifier<double>(0);
+  late final Listenable _pageMovesOrGrows =
+      Listenable.merge([_scrollController, _pageLength]);
 
   void passData(int index, String title) {
     index = index;
@@ -191,7 +195,9 @@ class _HomePageState extends State<HomePage> {
       // The page runs on under a floating bottom bar, and this stands above the bar.
       floatingActionButton: Padding(padding: EdgeInsets.only(
           bottom: math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
-        child: FloatingActionButton(
+        child: LavkooStepsAside(
+          page: _pageMovesOrGrows,
+          child: FloatingActionButton(
         tooltip: getTranslated('chat', context),
         onPressed: () {
           if (!Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
@@ -226,7 +232,7 @@ class _HomePageState extends State<HomePage> {
         // elevation: 4,
         shape: const CircleBorder(),
         child: const Icon(Icons.chat_bubble_outline_rounded, size: 24),
-      )),
+      ))),
       body: Stack(
         children: [
           SafeArea(
@@ -237,7 +243,12 @@ class _HomePageState extends State<HomePage> {
                   DioClient.clearMemoryCache();  // ← امسح Memory فقط
                   await HomePage.loadData(true);
                 },
-                child: CustomScrollView(
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (page) {
+                    if (page.depth == 0) _pageLength.value = page.metrics.maxScrollExtent;
+                    return false;
+                  },
+                  child: CustomScrollView(
                   controller: _scrollController,
                   slivers: [
                     // SliverAppBar(
@@ -531,7 +542,7 @@ class _HomePageState extends State<HomePage> {
                     const SliverToBoxAdapter(child: SizedBox(height: 120)),
                     ]),
                   ],
-                ),
+                )),
               )).animateScreenEntrance(),
         ],
       ),
