@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class AmountDueCard extends StatelessWidget {
   final String price;
@@ -23,76 +24,37 @@ class AmountDueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      child: Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                spreadRadius: 1.5,
-                blurRadius: 3)
-          ],
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              style: robotoBold.copyWith(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: Dimensions.fontSizeLarge,
-              ),
+    final palette = LavkooLook.of(context).palette;
+
+    return LavkooPanel(
+      color: Color.alphaBlend(
+          palette.warning.withValues(alpha: .1), palette.surface),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const LavkooMark(icon: Icons.account_balance_wallet_outlined),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: textBold.copyWith(
+                        fontSize: 14, color: palette.mutedText)),
+                Text(price,
+                    style: tajawalBlack.copyWith(
+                        fontSize: 26, height: 1.3, color: palette.text)),
+                Text(description,
+                    style: textRegular.copyWith(
+                        fontSize: 13, height: 1.5, color: palette.mutedText)),
+              ],
             ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(
-              price,
-              style: robotoBold.copyWith(
-                fontSize: Dimensions.fontSizeOverLarge,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: titleRegular.copyWith(
-                color: Theme.of(context).textTheme.headlineLarge?.color,
-                fontSize: Dimensions.fontSizeDefault,
-              ),
-            ),
-            if (showButton!)
-              const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-            if (showButton!)
-              InkWell(
-                onTap: () => onTap!(),
-                child: Container(
-                  height: Dimensions.paddingSizeButton,
-                  width: 150,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeLarge),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
-                    borderRadius:
-                        BorderRadius.circular(Dimensions.radiusDefault),
-                  ),
-                  child: Center(
-                    child: Text(
-                      buttonText!,
-                      style: titilliumBold.copyWith(
-                        color: BrandColors.onPrimary,
-                        fontSize: Dimensions.fontSizeLarge,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+          ),
+        ]),
+        if (showButton!) ...[
+          const SizedBox(height: 14),
+          CustomButton(buttonText: buttonText!, onTap: () => onTap!()),
+        ],
+      ]),
     );
   }
 }

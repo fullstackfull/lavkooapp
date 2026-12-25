@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/filter_icon_widget.dart';
+import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_balance.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/home/shimmers/transaction_shimmer.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/domain/models/loyalty_point_model.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/widget/loyalty_filter_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/features/loyaltyPoint/widget/loyalty_point_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/widget/loyalty_point_info_widget.dart';
@@ -27,6 +26,14 @@ class LoyaltyPointScreen extends StatefulWidget {
 }
 
 class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,157 +58,100 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isGuest = !context.read<AuthController>().isLoggedIn();
+    final isGuest = !context.read<AuthController>().isLoggedIn();
+    final loyalty = context.watch<LoyaltyPointController>();
+    final model = loyalty.loyaltyPointModel;
 
-    return Scaffold(
-      body: isGuest
-          ? NotLoggedInWidget(fromPage: RouterHelper.loyaltyPointScreen)
-          : RefreshIndicator(
-              onRefresh: () async {
-                await context
-                    .read<LoyaltyPointController>()
-                    .getLoyaltyPointList(context, 1);
-              },
-              child: CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    toolbarHeight: 70,
-                    expandedHeight: 200,
-                    pinned: true,
-                    floating: false,
-                    automaticallyImplyLeading: false,
-                    backgroundColor: Theme.of(context).primaryColor,
-                    flexibleSpace: const FlexibleSpaceBar(
-                      background: LoyaltyPointInfoWidget(),
+    return LavkooPage(
+      title: getTranslated('loyalty_point', context)!,
+      controller: _scroll,
+      onRefresh: isGuest ? null : () => loyalty.getLoyaltyPointList(context, 1),
+      slivers: isGuest
+          ? const [
+              SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: NotLoggedInWidget(
+                      fromPage: RouterHelper.loyaltyPointScreen)),
+            ]
+          : [
+              SliverToBoxAdapter(
+                child: LoyaltyPointInfoWidget(
+                  onConvert: () => showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => LoyaltyPointConverterDialogueWidget(
+                      myPoint: context
+                              .read<ProfileController>()
+                              .userInfoModel
+                              ?.loyaltyPoint ??
+                          0,
                     ),
                   ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _FilterHeaderDelegate(
-                      child: Container(
-                        height: 60,
-                        color: Theme.of(context).canvasColor,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.homePagePadding,
-                          vertical: Dimensions.paddingSizeSmall,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              getTranslated('point_history', context)!,
-                              style: robotoBold.copyWith(
-                                fontSize: Dimensions.fontSizeLarge,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.color,
-                              ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: LavkooHeading(
+                  getTranslated('point_history', context)!,
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 10, 8),
+                  trailing: LavkooRoundButton(
+                    icon: Icons.tune_rounded,
+                    label: getTranslated('filter', context)!,
+                    count: _getFilterCount(model),
+                    onTap: model == null
+                        ? null
+                        : () => showModalBottomSheet(
+                              context: context,
+                              backgroundColor: Colors.transparent,
+                              isScrollControlled: true,
+                              builder: (_) =>
+                                  const LoyaltyFilterBottomSheetWidget(),
                             ),
-                            Selector<LoyaltyPointController,
-                                LoyaltyPointModel?>(
-                              selector: (_, c) => c.loyaltyPointModel,
-                              builder: (_, model, __) {
-                                return FilterIconWidget(
-                                  filterCount: _getFilterCount(model),
-                                  onTap: model == null
-                                      ? null
-                                      : () {
-                                          showModalBottomSheet(
-                                            context: context,
-                                            backgroundColor: Colors.transparent,
-                                            isScrollControlled: true,
-                                            builder: (_) =>
-                                                const LoyaltyFilterBottomSheetWidget(),
-                                          );
-                                        },
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   ),
-                  Consumer<LoyaltyPointController>(
-                    builder: (_, controller, __) {
-                      final model = controller.loyaltyPointModel;
-                      if (model == null) {
-                        return const SliverToBoxAdapter(
-                            child: TransactionShimmer());
-                      }
-
-                      if (model.loyaltyPointList!.isEmpty) {
-                        return SliverToBoxAdapter(
-                          child: NoInternetOrDataScreenWidget(
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: model?.loyaltyPointList == null
+                    ? const TransactionShimmer()
+                    : model!.loyaltyPointList!.isEmpty
+                        ? const NoInternetOrDataScreenWidget(
                             isNoInternet: false,
                             icon: Images.noTransactionIcon,
                             message: 'no_transaction_history',
+                          )
+                        : PaginatedListView(
+                            scrollController: _scroll,
+                            onPaginate: (offset) => loyalty.getLoyaltyPointList(
+                              context,
+                              offset ?? 1,
+                              filterBy: model.filterBy,
+                              startDate: model.startDate,
+                              endDate: model.endDate,
+                              transactionTypes: model.transactionTypes,
+                            ),
+                            totalSize: model.totalSize,
+                            offset: model.offset,
+                            itemView: LavkooLedger(entries: [
+                              for (final one in model.loyaltyPointList!)
+                                LavkooEntry(
+                                  title: getTranslated(
+                                      one.transactionType ?? '', context)!,
+                                  amount: _number((one.credit ?? 0) > 0
+                                      ? one.credit
+                                      : one.debit),
+                                  when: DateTime.parse(one.createdAt!),
+                                  isIn: (one.credit ?? 0) > 0,
+                                ),
+                            ]),
                           ),
-                        );
-                      }
-                      return SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            return LoyaltyPointWidget(
-                              loyaltyPointModel: model.loyaltyPointList![index],
-                              isLastItem:
-                                  index == model.loyaltyPointList!.length - 1,
-                            );
-                          },
-                          childCount: model.loyaltyPointList!.length,
-                        ),
-                      );
-                    },
-                  ),
-                ],
               ),
-            ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(left: Dimensions.paddingSizeThirty),
-        child: Consumer<ProfileController>(
-          builder: (_, profile, __) {
-            return CustomButton(
-              leftIcon: Images.dollarIcon,
-              buttonText: getTranslated('convert_to_currency', context)!,
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => Dialog(
-                    backgroundColor: Colors.transparent,
-                    child: LoyaltyPointConverterDialogueWidget(
-                      myPoint: profile.userInfoModel?.loyaltyPoint ?? 0,
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ),
+            ],
     );
   }
-}
 
-class _FilterHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-
-  _FilterHeaderDelegate({required this.child});
-
-  @override
-  double get minExtent => 60;
-
-  @override
-  double get maxExtent => 60;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return child;
-  }
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
+  static String _number(double? points) => points == null
+      ? '0'
+      : points == points.roundToDouble()
+          ? points.toStringAsFixed(0)
+          : '$points';
 }

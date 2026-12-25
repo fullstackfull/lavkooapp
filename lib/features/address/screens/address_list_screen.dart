@@ -1,278 +1,204 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/widgets/address_shimmer.dart';
+import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/remove_address_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/features/address/widgets/remove_address_bottom_sheet_widget.dart';
-import 'package:provider/provider.dart';
 
 class AddressListScreen extends StatefulWidget {
   const AddressListScreen({super.key});
+
   @override
   State<AddressListScreen> createState() => _AddressListScreenState();
 }
 
 class _AddressListScreenState extends State<AddressListScreen> {
-  final ScrollController _scrollController = ScrollController();
-  bool isScrolledToEnd = false;
-
-  void _onScroll() {
-    if (_scrollController.position.atEdge) {
-      isScrolledToEnd = _scrollController.position.pixels ==
-          _scrollController.position.maxScrollExtent;
-      setState(() {});
-    }
-  }
-
   @override
   void initState() {
     super.initState();
-    Provider.of<AddressController>(context, listen: false)
-        .getAddressList(all: true);
-    _scrollController.addListener(_onScroll);
+    context.read<AddressController>().getAddressList(all: true);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(title: getTranslated('addresses', context)),
-      floatingActionButton: isScrolledToEnd
-          ? null
-          : FloatingActionButton(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(100)),
-              onPressed: () =>
-                  RouterHelper.getAddNewAddressRoute(isBilling: false),
-              backgroundColor: Theme.of(context).primaryColor,
-              child: Icon(Icons.add, color: Theme.of(context).highlightColor),
-            ),
-      body: Consumer<AddressController>(
-        builder: (context, locationProvider, child) {
-          return locationProvider.addressList != null
-              ? locationProvider.addressList!.isNotEmpty
-                  ? RefreshIndicator(
-                      onRefresh: () async =>
-                          await locationProvider.getAddressList(),
-                      backgroundColor: Theme.of(context).secondaryHeaderColor,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(0),
-                        controller: _scrollController,
-                        itemCount: locationProvider.addressList?.length,
-                        itemBuilder: (context, index) {
-                          return AddressItemWidget(
-                              locationProvider: locationProvider, index: index);
-                        },
-                      ),
-                    )
-                  : const NoInternetOrDataScreenWidget(
-                      isNoInternet: false,
-                      message: 'no_address_found',
-                      icon: Images.noAddress,
-                    )
-              : const AddressShimmerWidget();
-        },
+    final addressController = context.watch<AddressController>();
+    final addresses = addressController.addressList;
+
+    return LavkooPage(
+      title: getTranslated('addresses', context)!,
+      onRefresh: () => addressController.getAddressList(all: true),
+      bottom: LavkooActionBar(
+        child: CustomButton(
+            buttonText: getTranslated('add_new_address', context),
+            onTap: () => RouterHelper.getAddNewAddressRoute(isBilling: false)),
       ),
+      slivers: [
+        if (addresses == null)
+          const SliverToBoxAdapter(child: AddressShimmerWidget())
+        else if (addresses.isEmpty)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: NoInternetOrDataScreenWidget(
+                isNoInternet: false,
+                message: 'no_address_found',
+                icon: Images.noAddress),
+          )
+        else
+          SliverList.builder(
+            itemCount: addresses.length,
+            itemBuilder: (context, index) =>
+                AddressItemWidget(address: addresses[index], index: index)
+                    .animateListEntrance(index),
+          ),
+      ],
     );
   }
 }
 
+/// One address of the customer, with what can be done with it in sight instead of behind a menu.
 class AddressItemWidget extends StatelessWidget {
-  const AddressItemWidget({
-    super.key,
-    required this.locationProvider,
-    required this.index,
-  });
+  const AddressItemWidget(
+      {super.key, required this.address, required this.index});
 
-  final AddressController locationProvider;
+  final AddressModel address;
   final int index;
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-            Dimensions.paddingSizeDefault,
-            Dimensions.paddingSizeDefault,
-            Dimensions.paddingSizeDefault,
-            Dimensions.paddingSizeLarge),
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .colorScheme
-                  .tertiaryContainer
-                  .withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              RichText(
-                text: TextSpan(
-                  style: DefaultTextStyle.of(context).style.copyWith(
-                      color: Theme.of(context).textTheme.titleMedium?.color),
-                  children: <InlineSpan>[
-                    TextSpan(
-                        text:
-                            '${locationProvider.addressList![index].addressType?.toUpperCase()} ',
-                        style: textBold.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontSize: Dimensions.fontSizeSmall,
-                        )),
-                    TextSpan(
-                        text:
-                            '(${(locationProvider.addressList?[index].isBilling ?? false) ? getTranslated('billing_address', context) : getTranslated('shipping_address', context)})',
-                        style: textRegular.copyWith(
-                            color: Theme.of(context).hintColor,
-                            fontSize: Dimensions.fontSizeSmall)),
-                  ],
-                ),
-                textAlign: TextAlign.left,
-              ),
-              const Spacer(),
-              PopupMenuButton<String>(
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(Dimensions.paddingSizeSmall),
-                ),
-                padding: EdgeInsets.zero,
-                menuPadding: EdgeInsets.zero,
-                child: Icon(Icons.more_vert,
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.color
-                        ?.withValues(alpha: 0.70)),
-                itemBuilder: (BuildContext context) => [
-                  PopupMenuItem<String>(
-                    value: 'edit',
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: Row(children: [
-                        const CustomAssetImageWidget(Images.edit,
-                            height: Dimensions.homePagePadding,
-                            width: Dimensions.homePagePadding),
-                        const SizedBox(width: Dimensions.paddingSizeEight),
-                        Text(
-                          getTranslated('edit', context)!,
-                          style: textRegular,
-                        ),
-                      ]),
-                    ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: Row(children: [
-                        const CustomAssetImageWidget(Images.delete,
-                            height: Dimensions.homePagePadding,
-                            width: Dimensions.homePagePadding),
-                        const SizedBox(width: Dimensions.paddingSizeEight),
-                        Text(getTranslated('delete', context)!,
-                            style: textRegular),
-                      ]),
-                    ),
-                  ),
-                ],
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    RouterHelper.getAddNewAddressRoute(
-                      isBilling: locationProvider.addressList?[index].isBilling,
-                      address: locationProvider.addressList?[index],
-                      isEnableUpdate: true,
-                    );
-                  } else if (value == 'delete') {
-                    showModalBottomSheet(
-                        backgroundColor: Colors.transparent,
-                        context: context,
-                        builder: (_) => RemoveFromAddressBottomSheet(
-                            addressId: locationProvider.addressList![index].id!,
-                            index: index));
-                  }
-                },
-              ),
-            ]),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius:
-                    BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              ),
-              child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final who = [address.contactPersonName, address.phone]
+        .where((part) => part != null && part.isNotEmpty)
+        .join('  ·  ');
+
+    return LavkooPanel(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            LavkooMark(
+                icon: address.icon,
+                size: 44,
+                isDanger: address.refusal != null),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.location_on,
-                        color: Theme.of(context).hintColor,
-                        size: Dimensions.paddingSizeDefault),
-                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                    Flexible(
-                        child: Text(
-                            locationProvider.addressList?[index].address ?? '',
-                            style: textRegular.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color: Theme.of(context).hintColor,
-                            ))),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(address.name(context),
+                            style: tajawalHeavy.copyWith(
+                                fontSize: 16,
+                                height: 1.4,
+                                color: palette.text)),
+                        LavkooStatus(getTranslated(
+                            address.isBilling ?? false
+                                ? 'billing_address'
+                                : 'shipping_address',
+                            context)!),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(address.address ?? '',
+                        style: textMedium.copyWith(
+                            fontSize: 14.5, height: 1.6, color: palette.text)),
+                    if (address.area.isNotEmpty)
+                      Text(address.area,
+                          style: textRegular.copyWith(
+                              fontSize: 13,
+                              height: 1.6,
+                              color: palette.mutedText)),
+                    if (who.isNotEmpty)
+                      Text(who,
+                          style: textRegular.copyWith(
+                              fontSize: 13,
+                              height: 1.6,
+                              color: palette.mutedText)),
                   ]),
             ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Flexible(
-                  child: Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: '${getTranslated('city', context)} : ',
-                    style: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).hintColor,
-                    )),
-                TextSpan(
-                    text: locationProvider.addressList?[index].city ?? "",
-                    style: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    )),
-              ]))),
-              Container(
-                margin: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeDefault)
-                    .copyWith(top: 3),
-                height: Dimensions.fontSizeSmall,
-                width: 1,
-                color: Theme.of(context).hintColor,
+          ]),
+        ),
+        if (address.refusal case final refusal?) AddressRefusal(refusal),
+        Divider(height: 1, thickness: 1, color: palette.border),
+        IntrinsicHeight(
+          child: Row(children: [
+            _Deed(
+              icon: Icons.edit_outlined,
+              label: getTranslated('edit', context)!,
+              onTap: () => RouterHelper.getAddNewAddressRoute(
+                  isBilling: address.isBilling,
+                  address: address,
+                  isEnableUpdate: true),
+            ),
+            VerticalDivider(width: 1, thickness: 1, color: palette.border),
+            _Deed(
+              icon: Icons.delete_outline_rounded,
+              label: getTranslated('delete', context)!,
+              isDanger: true,
+              onTap: () => showModalBottomSheet(
+                backgroundColor: Colors.transparent,
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => RemoveFromAddressBottomSheet(
+                    addressId: address.id!, index: index),
               ),
-              Flexible(
-                  child: Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: '${getTranslated('zip', context)} : ',
-                    style: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).hintColor,
-                    )),
-                TextSpan(
-                    text: locationProvider.addressList?[index].zip ?? "",
-                    style: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    )),
-              ]))),
-            ]),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Deed extends StatelessWidget {
+  const _Deed(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      this.isDanger = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isDanger;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final color = isDanger ? palette.error : palette.primary;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 19, color: color),
+            const SizedBox(width: 8),
+            Flexible(
+                child: Text(label,
+                    style: textBold.copyWith(fontSize: 14, color: color))),
           ]),
         ),
       ),
-      if ((locationProvider.addressList?.length ?? 0) <= 5 &&
-          index == (locationProvider.addressList?.length ?? 0) - 1)
-        const SizedBox(height: 200),
-    ]);
+    );
   }
 }

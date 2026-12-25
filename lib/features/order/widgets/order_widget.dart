@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/order/order_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/storefront/order_country_name.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -61,282 +65,164 @@ class _OrderWidgetState extends State<OrderWidget> {
       double subTotal = itemsPrice + tax - discount;
 
       orderAmount = subTotal + shipping - coupon - eeDiscount!;
-
-      // double ? _extraDiscountAnount = 0;
-      // if(orderModel.extraDiscount != null){
-      //   _extraDiscountAnount = PriceConverter.convertWithDiscount(context, orderModel.totalProductPrice, orderModel.extraDiscount, orderModel.extraDiscountType == 'percent' ? 'percent' : 'amount' );
-      //   if(_extraDiscountAnount != null) {
-      //     double percentAmount = _extraDiscountAnount!;
-      //     _extraDiscountAnount = orderModel.totalProductPrice! - percentAmount;
-      //   }
-      // }
-      //
-      // double totalDiscount = (_extraDiscountAnount! + orderModel.totalProductDiscount!);
-      // double totalOrderAmount = (orderModel.totalProductPrice! + orderModel.totalTaxAmount!);
-      //
-      // orderAmount = totalOrderAmount - totalDiscount;
-      //
-      // orderAmount = orderModel.orderAmount! - orderModel.totalTaxAmount!;
     }
 
-    return InkWell(
-      onTap: () {
-        RouterHelper.getOrderDetailsScreenRoute(
-          action: RouteAction.push,
-          orderId: widget.orderModel!.id!,
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeSmall,
-          vertical: Dimensions.paddingSizeSmall,
-        ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .05),
-              blurRadius: 15,
-              spreadRadius: 2,
-              offset: const Offset(0, 5),
-            ),
-          ],
-          border: Border.all(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.05)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                    width: 1,
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.15)),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final order = widget.orderModel!;
+    final reached = OrderStage.reached(order.orderStatus);
+    final note = (order.editDueAmount ?? 0) > 0
+        ? 'you_will_pay_due_the_amount'
+        : (order.editReturnAmount ?? 0) > 0
+            ? 'admin_return_the_excess_amount_to_you'
+            : null;
+
+    return LavkooPanel(
+      padding: EdgeInsets.zero,
+      onTap: () => RouterHelper.getOrderDetailsScreenRoute(
+        action: RouteAction.push,
+        orderId: order.id!,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: look.innerCorners,
+              child: ColoredBox(
+                color: palette.surfaceAlt,
                 child: CustomImageWidget(
-                  width: 65,
-                  height: 65,
+                  width: 52,
+                  height: 52,
                   fit: BoxFit.cover,
                   placeholder: Images.placeholder,
-                  image: widget.orderModel?.sellerIs == 'admin'
-                      ? Provider.of<SplashController>(context, listen: false)
+                  image: order.sellerIs == 'admin'
+                      ? context
+                              .read<SplashController>()
                               .configModel
                               ?.inHouseShop
                               ?.imageFullUrl
                               ?.path ??
                           ''
-                      : '${widget.orderModel?.seller?.shop?.imageFullUrl?.path}',
+                      : '${order.seller?.shop?.imageFullUrl?.path}',
                 ),
               ),
             ),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
                     children: [
-                      Expanded(
-                          child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${getTranslated('order', context)!} #${widget.orderModel!.id}',
-                            style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                          if (widget.orderModel?.editedStatus == 1)
-                            Text(
-                              '(${getTranslated('edited', context)})',
-                              style: textMedium.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.color,
-                                  fontSize: Dimensions.fontSizeSmall),
-                            ),
-                          SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                          if (widget.orderModel?.editedStatus == 1 &&
-                              ((widget.orderModel?.editDueAmount ?? 0) > 0 ||
-                                  (widget.orderModel?.editReturnAmount ?? 0) >
-                                      0))
-                            JustTheTooltip(
-                              backgroundColor: Colors.black87,
-                              controller: tooltipController,
-                              preferredDirection: AxisDirection.up,
-                              tailLength: 10,
-                              tailBaseWidth: 20,
-                              content: Container(
-                                  width: 250,
-                                  padding: const EdgeInsets.all(
-                                      Dimensions.paddingSizeSmall),
-                                  child: Text(
-                                      (widget.orderModel?.editDueAmount ?? 0) >
-                                              0
-                                          ? getTranslated(
-                                              'you_will_pay_due_the_amount',
-                                              context)!
-                                          : (widget.orderModel
-                                                          ?.editReturnAmount ??
-                                                      0) >
-                                                  0
-                                              ? getTranslated(
-                                                  'admin_return_the_excess_amount_to_you',
-                                                  context)!
-                                              : '',
-                                      style: titleRegular.copyWith(
-                                          color: Colors.white,
-                                          fontSize:
-                                              Dimensions.fontSizeDefault))),
-                              child: InkWell(
-                                onTap: () => tooltipController.showTooltip(),
-                                child: CustomAssetImageWidget(
-                                    (widget.orderModel?.editDueAmount ?? 0) > 0
-                                        ? Images.orderDueAmountIcon
-                                        : (widget.orderModel
-                                                        ?.editReturnAmount ??
-                                                    0) >
-                                                0
-                                            ? Images.orderReturnAmountIcon
-                                            : Images.placeholder,
-                                    height: 16,
-                                    width: 16),
-                              ),
-                            ),
-                        ],
-                      )),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeEight,
-                          vertical: Dimensions.paddingSizeExtraSmall,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50),
-                          color: _getStatusBgColor(
-                              context, widget.orderModel!.orderStatus),
-                        ),
-                        child: Text(
-                          getTranslated(
-                                  widget.orderModel!.orderStatus, context) ??
-                              '',
-                          style: textBold.copyWith(
-                            fontSize: Dimensions.fontSizeSmall,
-                            color: _getStatusTextColor(
-                                context, widget.orderModel!.orderStatus),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    DateConverter.localDateToIsoStringAMPMOrder(
-                        DateTime.parse(widget.orderModel!.createdAt!)),
-                    style: textMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.titleMedium?.color,
-                    ),
-                  ),
-                  if (countryName != null)
-                    Text(
-                      countryName,
-                      style: textMedium.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.titleMedium?.color,
-                      ),
-                    ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        PriceConverter.convertOrderPrice(
-                          context,
-                          widget.orderModel!.orderType == 'POS'
-                              ? orderAmount
-                              : widget.orderModel!.orderAmount,
-                          market: widget.orderModel!.market,
-                        ),
-                        style: textBold.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '${widget.orderModel?.orderDetailsCount ?? 0} ',
-                            style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
-                            ),
-                          ),
-                          Text(
-                            '${getTranslated('products', context)}',
+                      Text('${getTranslated('order', context)!} #${order.id}',
+                          style: tajawalHeavy.copyWith(
+                              fontSize: 16, color: palette.text)),
+                      if (order.editedStatus == 1)
+                        Text('(${getTranslated('edited', context)})',
                             style: textMedium.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color,
+                                fontSize: 12, color: palette.mutedText)),
+                      if (order.editedStatus == 1 && note != null)
+                        JustTheTooltip(
+                          backgroundColor: Colors.black87,
+                          controller: tooltipController,
+                          preferredDirection: AxisDirection.up,
+                          tailLength: 10,
+                          tailBaseWidth: 20,
+                          content: Container(
+                            width: 250,
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeSmall),
+                            child: Text(getTranslated(note, context)!,
+                                style:
+                                    titleRegular.copyWith(color: Colors.white)),
+                          ),
+                          child: InkResponse(
+                            onTap: () => tooltipController.showTooltip(),
+                            child: Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: CustomAssetImageWidget(
+                                  (order.editDueAmount ?? 0) > 0
+                                      ? Images.orderDueAmountIcon
+                                      : Images.orderReturnAmountIcon,
+                                  height: 18,
+                                  width: 18),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
                     ],
                   ),
+                  const SizedBox(height: 2),
+                  Wrap(spacing: 10, children: [
+                    Text(
+                      DateConverter.dayOf(DateTime.parse(order.createdAt!)),
+                      style: textRegular.copyWith(
+                          fontSize: 13, color: palette.mutedText),
+                    ),
+                    if (countryName != null)
+                      Text(countryName,
+                          style: textMedium.copyWith(
+                              fontSize: 13, color: palette.mutedText)),
+                  ]),
                 ],
               ),
             ),
-          ],
+            const SizedBox(width: 8),
+            LavkooStatus(
+                getTranslated(order.orderStatus, context) ??
+                    order.orderStatus ??
+                    '',
+                tone: OrderStage.tone(order.orderStatus)),
+          ]),
         ),
-      ),
+        if (reached != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: ExcludeSemantics(
+              child: Row(children: [
+                for (var at = 0; at < OrderStage.way.length; at++) ...[
+                  if (at > 0) const SizedBox(width: 5),
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        color: at < reached
+                            ? (reached == OrderStage.way.length
+                                ? palette.success
+                                : palette.primary)
+                            : palette.surfaceAlt,
+                      ),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+        Container(
+          color: palette.surfaceAlt.withValues(alpha: .5),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+          child: Row(children: [
+            Expanded(
+              child: Text(countOfItems(context, order.orderDetailsCount ?? 0),
+                  style: textMedium.copyWith(
+                      fontSize: 13, color: palette.mutedText)),
+            ),
+            Text(
+              PriceConverter.convertOrderPrice(
+                context,
+                order.orderType == 'POS' ? orderAmount : order.orderAmount,
+                market: widget.orderModel!.market,
+              ),
+              style: tajawalHeavy.copyWith(fontSize: 17, color: palette.text),
+            ),
+            const SizedBox(width: 4),
+            Icon(forwardChevron(context), size: 20, color: palette.mutedText),
+          ]),
+        ),
+      ]),
     );
-  }
-
-  Color _getStatusBgColor(BuildContext context, String? status) {
-    switch (status) {
-      case 'delivered':
-      case 'confirmed':
-        return Theme.of(context)
-            .colorScheme
-            .onTertiaryContainer
-            .withValues(alpha: .1);
-      case 'pending':
-        return Theme.of(context).primaryColor.withValues(alpha: .1);
-      case 'processing':
-        return Theme.of(context).colorScheme.outline.withValues(alpha: .1);
-      case 'canceled':
-      case 'failed':
-        return Theme.of(context).colorScheme.error.withValues(alpha: .1);
-      default:
-        return Theme.of(context).colorScheme.secondary.withValues(alpha: .1);
-    }
-  }
-
-  Color _getStatusTextColor(BuildContext context, String? status) {
-    switch (status) {
-      case 'delivered':
-      case 'confirmed':
-        return Theme.of(context).colorScheme.onTertiaryContainer;
-      case 'pending':
-        return Theme.of(context).primaryColor;
-      case 'processing':
-        return Theme.of(context).colorScheme.outline;
-      case 'canceled':
-      case 'failed':
-        return Theme.of(context).colorScheme.error;
-      default:
-        return Theme.of(context).colorScheme.secondary;
-    }
   }
 }

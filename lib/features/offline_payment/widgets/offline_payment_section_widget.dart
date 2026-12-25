@@ -25,7 +25,7 @@ class _OfflinePaymentSectionState extends State<OfflinePaymentSection> {
     final info = widget.orderProvider.orderDetails?[0].order?.offlinePayments;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.max,
@@ -134,7 +134,7 @@ class _CustomerPaymentSectionState extends State<CustomerPaymentSection> {
         .orderProvider.orderDetails?[0].latestEditHistory?.orderDuePaymentInfo;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

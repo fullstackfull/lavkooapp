@@ -1,158 +1,87 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
-import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/widgets/cancel_order_dialog_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/reorder/controllers/re_order_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
-class CancelAndSupportWidget extends StatelessWidget {
-  final Orders? orderModel;
-  final bool fromNotification;
-  final bool showSupport;
-  const CancelAndSupportWidget(
-      {super.key,
-      this.orderModel,
-      this.fromNotification = false,
-      this.showSupport = false});
+/// The one thing an order can be asked to do in the state it is in: be cancelled, be ordered again, or be followed. None for a sale at the
+/// counter, for an order of someone else and for one that has ended otherwise.
+class OrderAction extends StatelessWidget {
+  const OrderAction._(this._order, this._kind);
+
+  final Orders _order;
+  final String _kind;
+
+  static OrderAction? of(BuildContext context, Orders? order) {
+    if (order == null || order.orderType == 'POS') return null;
+    final isTheirs = order.customerId ==
+        int.tryParse(context.read<ProfileController>().userID);
+    if (!isTheirs) return null;
+    if (order.orderStatus == 'pending') {
+      return OrderAction._(order, 'cancel_order');
+    }
+    if (!context.read<AuthController>().isLoggedIn()) return null;
+    if (order.orderStatus == 'delivered')
+      return OrderAction._(order, 're_order');
+    if (order.orderStatus == 'canceled' ||
+        order.orderStatus == 'returned' ||
+        order.orderStatus == 'fail_to_delivered') {
+      return null;
+    }
+    return OrderAction._(order, 'TRACK_ORDER');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final orderDetailsController =
-        Provider.of<OrderDetailsController>(context, listen: true);
+    final palette = LavkooLook.of(context).palette;
+    final text = getTranslated(_kind, context);
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        if (showSupport)
-          InkWell(
-            onTap: () => RouterHelper.getSupportTicketRoute(),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault,
-                  vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                boxShadow: [
-                  BoxShadow(
-                      color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                      spreadRadius: 1.5,
-                      blurRadius: 3)
-                ],
-              ),
-              child: Row(
-                children: [
-                  CustomAssetImageWidget(Images.supportIcon,
-                      width: 35, height: 35),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Expanded(
-                    child: RichText(
-                      textAlign: TextAlign.start,
-                      maxLines: 2,
-                      text: TextSpan(children: [
-                        TextSpan(
-                          text: getTranslated('having_trouble_or_can', context),
-                          style: titilliumRegular.copyWith(
-                            color:
-                                Theme.of(context).textTheme.titleMedium?.color,
-                            fontSize: Dimensions.fontSizeDefault,
-                          ),
-                        ),
-                        TextSpan(
-                          text: getTranslated('contact_support', context),
-                          style: titilliumRegular.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontSize: Dimensions.fontSizeDefault,
-                          ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeDefault),
-                  CustomAssetImageWidget(Images.supportMessageIcon,
-                      width: 35, height: 35),
-                ],
-              ),
-            ),
+    return switch (_kind) {
+      'cancel_order' => CustomButton(
+          textColor: palette.error,
+          backgroundColor: palette.error.withValues(alpha: .12),
+          buttonText: text,
+          onTap: () => showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (_) => CancelOrderDialogWidget(orderId: _order.id),
           ),
-        if (!showSupport) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall,
-                vertical: Dimensions.paddingSizeSmall),
-            child: Column(
-              children: [
-                (orderModel != null &&
-                        (orderModel!.customerId! ==
-                            int.parse(Provider.of<ProfileController>(context, listen: false)
-                                .userID)) &&
-                        (orderModel!.orderStatus == 'pending') &&
-                        (orderModel!.orderType != "POS"))
-                    ? CustomButton(
-                        textColor: Theme.of(context).colorScheme.error,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .error
-                            .withValues(alpha: 0.15),
-                        buttonText: getTranslated('cancel_order', context),
-                        onTap: () {
-                          showDialog(
-                              context: context,
-                              builder: (context) => Dialog(
-                                    backgroundColor: Colors.transparent,
-                                    child: CancelOrderDialogWidget(
-                                        orderId: orderModel!.id),
-                                  ));
-                        },
-                      )
-                    : (orderModel != null &&
-                            Provider.of<AuthController>(context, listen: false)
-                                .isLoggedIn() &&
-                            orderModel!.customerId! ==
-                                int.parse(Provider.of<ProfileController>(context, listen: false)
-                                    .userID) &&
-                            orderModel!.orderStatus == 'delivered' &&
-                            orderModel!.orderType != "POS")
-                        ? CustomButton(
-                            textColor: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer,
-                            backgroundColor: Theme.of(context).primaryColor,
-                            buttonText: getTranslated('re_order', context),
-                            onTap: () => Provider.of<ReOrderController>(context, listen: false)
-                                .reorder(orderId: orderModel?.id.toString()))
-                        : (Provider.of<AuthController>(context, listen: false).isLoggedIn() &&
-                                orderModel!.customerId! ==
-                                    int.parse(Provider.of<ProfileController>(context, listen: false)
-                                        .userID) &&
-                                orderModel!.orderType != "POS" &&
-                                (orderModel!.orderStatus != 'canceled' &&
-                                    orderModel!.orderStatus != 'returned' &&
-                                    orderModel!.orderStatus != 'fail_to_delivered'))
-                            ? CustomButton(
-                                buttonText:
-                                    getTranslated('TRACK_ORDER', context),
-                                onTap: () =>
-                                    RouterHelper.getTrackingResultRoute(
-                                  action: RouteAction.push,
-                                  orderID: orderModel!.id.toString(),
-                                ),
-                              )
-                            : const SizedBox(),
-              ],
-            ),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-        ],
-      ],
-    );
+        ),
+      're_order' => CustomButton(
+          buttonText: text,
+          onTap: () => context
+              .read<ReOrderController>()
+              .reorder(orderId: _order.id.toString()),
+        ),
+      _ => CustomButton(
+          buttonText: text,
+          onTap: () => RouterHelper.getTrackingResultRoute(
+              action: RouteAction.push, orderID: _order.id.toString()),
+        ),
+    };
   }
+}
+
+/// The way to a person, for what the page does not answer.
+class OrderSupport extends StatelessWidget {
+  const OrderSupport({super.key});
+
+  @override
+  Widget build(BuildContext context) => LavkooPanel(
+        padding: EdgeInsets.zero,
+        child: LavkooRow(
+          icon: Icons.support_agent_rounded,
+          title: getTranslated('contact_support', context)!,
+          subtitle: getTranslated('having_trouble_or_can', context),
+          onTap: () => RouterHelper.getSupportTicketRoute(),
+        ),
+      );
 }

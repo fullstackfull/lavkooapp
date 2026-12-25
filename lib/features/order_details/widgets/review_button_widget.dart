@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
@@ -34,173 +34,100 @@ class ReviewButtonWidget extends StatefulWidget {
   State<ReviewButtonWidget> createState() => _ReviewButtonWidgetState();
 }
 
-class _ReviewButtonWidgetState extends State<ReviewButtonWidget>
-    with TickerProviderStateMixin {
+class _ReviewButtonWidgetState extends State<ReviewButtonWidget> {
+  Future<void> _open(OrderDetailsController orders) async {
+    final reviews = context.read<ReviewController>();
+    final isOpen = orders.orderDetails?[widget.index].isExpanded ?? false;
+    reviews.removeData();
+    await orders.setOrderReviewExpanded(widget.index, !isOpen);
+    if (!isOpen) {
+      await reviews.getOrderWiseReview(
+          widget.orderDetailsModel.productId.toString(),
+          widget.orderDetailsModel.orderId.toString(),
+          showLoading: true);
+    }
+  }
+
+  Future<void> _write(OrderDetailsController orders) async {
+    if (orders.orderDetails?.elementAtOrNull(widget.index)?.isExpanded ??
+        false) {
+      await orders.setOrderReviewExpanded(widget.index, false);
+    }
+    Provider.of<ReviewController>(Get.context!, listen: false).removeData();
+    showDialog(
+      context: Get.context!,
+      builder: (_) => Dialog(
+        insetPadding: EdgeInsets.zero,
+        backgroundColor: Colors.transparent,
+        child: ReviewDialog(
+            productID: widget.orderDetailsModel.productDetails!.id.toString(),
+            orderId: widget.orderId,
+            callback: widget.callback,
+            orderDetailsModel: widget.orderDetailsModel,
+            orderType: widget.orderType),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Container(
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            color: Theme.of(context)
-                .colorScheme
-                .onPrimary
-                .withValues(alpha: 0.10)),
-        child: Column(children: [
-          Consumer<OrderDetailsController>(
-              builder: (context, orderProvider, child) {
-            return Column(children: [
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Row(children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    const CustomAssetImageWidget(Images.myReviewIcon,
-                        height: 30, width: 30),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Text('${getTranslated('my_review', context)}',
-                        style: textBold.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color:
-                                Theme.of(context).textTheme.bodyLarge?.color)),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    if (widget.orderDetailsModel.deliveryStatus ==
-                            'delivered' &&
-                        widget.orderType != "POS" &&
-                        widget.orderDetailsModel.reviewModel != null)
-                      Container(
-                        height: 25,
-                        width: 25,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.black.withValues(
-                                      alpha: 0.15), // 15% opacity black
-                                  offset: const Offset(0, 4),
-                                  blurRadius: 4,
-                                  spreadRadius: 0),
-                            ]),
-                        child: InkWell(
-                          onTap: () async {
-                            Provider.of<ReviewController>(context,
-                                    listen: false)
-                                .removeData();
+    final orders = context.watch<OrderDetailsController>();
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final review = widget.orderDetailsModel.reviewModel;
+    final isOpen =
+        orders.orderDetails?.elementAtOrNull(widget.index)?.isExpanded ?? false;
+    final canReview = widget.orderDetailsModel.deliveryStatus == 'delivered' &&
+        widget.orderType != "POS";
+    final time = LavkooMotion.of(context).duration;
 
-                            await orderProvider.setOrderReviewExpanded(
-                              widget.index,
-                              (orderProvider.orderDetails?[widget.index]
-                                          .isExpanded ??
-                                      false)
-                                  ? false
-                                  : true,
-                            );
-
-                            if (orderProvider
-                                    .orderDetails?[widget.index].isExpanded ??
-                                false) {
-                              await Provider.of<ReviewController>(Get.context!,
-                                      listen: false)
-                                  .getOrderWiseReview(
-                                widget.orderDetailsModel.productId.toString(),
-                                widget.orderDetailsModel.orderId.toString(),
-                                showLoading: true,
-                              );
-                            }
-                          },
-                          child: Icon((orderProvider
-                                      .orderDetails?[widget.index].isExpanded ??
-                                  false)
-                              ? Icons.keyboard_arrow_down
-                              : Icons.keyboard_arrow_up),
-                        ),
-                      ),
-                  ]),
-                  const Spacer(),
-                  Consumer<OrderController>(
-                      builder: (context, orderController, _) {
-                    return widget.orderDetailsModel.deliveryStatus ==
-                                'delivered' &&
-                            widget.orderType != "POS"
-                        ? InkWell(
-                            onTap: () async {
-                              if (widget.orderDetailsModel.deliveryStatus ==
-                                  'delivered') {
-                                if (orderProvider.orderDetails != null &&
-                                    widget.index <
-                                        orderProvider.orderDetails!.length) {
-                                  if (orderProvider.orderDetails![widget.index]
-                                          .isExpanded ??
-                                      false) {
-                                    await orderProvider.setOrderReviewExpanded(
-                                      widget.index,
-                                      false,
-                                    );
-                                  }
-                                }
-                                Provider.of<ReviewController>(Get.context!,
-                                        listen: false)
-                                    .removeData();
-                                showDialog(
-                                    context: Get.context!,
-                                    builder: (context) => Dialog(
-                                          insetPadding: EdgeInsets.zero,
-                                          backgroundColor: Colors.transparent,
-                                          child: ReviewDialog(
-                                              productID: widget
-                                                  .orderDetailsModel
-                                                  .productDetails!
-                                                  .id
-                                                  .toString(),
-                                              orderId: widget.orderId,
-                                              callback: widget.callback,
-                                              orderDetailsModel:
-                                                  widget.orderDetailsModel,
-                                              orderType: widget.orderType),
-                                        ));
-                              }
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                    Dimensions.radiusSmall),
-                                color: Theme.of(context).primaryColor,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Dimensions.paddingSizeSmall,
-                                  vertical: Dimensions.paddingSizeExtraSmall),
-                              child: Row(children: [
-                                Text(
-                                    widget.orderDetailsModel.reviewModel == null
-                                        ? '${getTranslated('review_product', context)}'
-                                        : '${getTranslated('update_review', context)}',
-                                    style: textBold.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context)
-                                          .scaffoldBackgroundColor,
-                                    )),
-                              ]),
-                            ),
-                          )
-                        : const SizedBox();
-                  }),
-                ]),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+          color: palette.surfaceAlt.withValues(alpha: .6),
+          borderRadius: look.innerCorners),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+          child: Row(children: [
+            Icon(Icons.star_rounded, size: 20, color: palette.accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('${getTranslated('my_review', context)}',
+                  style: textBold.copyWith(fontSize: 13, color: palette.text)),
+            ),
+            if (canReview)
+              TextButton(
+                onPressed: () => _write(orders),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                child: Text(
+                    '${getTranslated(review == null ? 'review_product' : 'update_review', context)}',
+                    style: textBold.copyWith(
+                        fontSize: 13, color: palette.primary)),
               ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-                child: (orderProvider.orderDetails?[widget.index].isExpanded ??
-                        false)
-                    ? ReviewReplyViewWidget(
-                        isExpand: orderProvider
-                                .orderDetails?[widget.index].isExpanded ??
-                            false)
-                    : const SizedBox.shrink(),
+            if (canReview && review != null)
+              IconButton(
+                tooltip: isOpen
+                    ? MaterialLocalizations.of(context).expandedIconTapHint
+                    : MaterialLocalizations.of(context).collapsedIconTapHint,
+                onPressed: () => _open(orders),
+                icon: AnimatedRotation(
+                  turns: isOpen ? .5 : 0,
+                  duration: time,
+                  child: Icon(Icons.keyboard_arrow_down_rounded,
+                      color: palette.mutedText),
+                ),
               ),
-            ]);
-          }),
-        ]),
-      ),
+          ]),
+        ),
+        AnimatedSize(
+          duration: time,
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: isOpen
+              ? const ReviewReplyViewWidget(isExpand: true)
+              : const SizedBox(width: double.infinity),
+        ),
+      ]),
     );
   }
 }
