@@ -2807,5 +2807,16 @@
   "compare_add": "أضف منتجًا للمقارنة",
   "share_the_code": "شارك الرمز",
   "use_current_location": "استخدم موقعي الحالي",
-  "previous": "السابق"
+  "previous": "السابق",
+  "read_more": "اقرأ المزيد",
+  "discover": "اكتشف",
+  "discover_the_brand": "اكتشف العلامة التجارية",
+  "view_details": "عرض التفاصيل",
+  "shop_now": "تسوّق الآن",
+  "minutes": "دقائق",
+  "seconds": "ثوانٍ",
+  "play_the_film": "تشغيل الفيديو",
+  "stop_the_film": "إيقاف الفيديو مؤقتًا",
+  "the_time_is_over": "انتهى الوقت",
+  "get_the_app": "حمّل التطبيق"
 }
