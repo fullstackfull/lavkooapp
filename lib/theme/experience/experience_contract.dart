@@ -106,7 +106,7 @@ abstract final class ExperienceContract {
       'section_spacing',
     ],
     'components': ['footer'],
-    'glass': ['chips'],
+    'glass': ['chips', 'drawer'],
   };
 
   static const Map<String, Cubic> easings = {

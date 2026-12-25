@@ -243,13 +243,11 @@ void main() {
     });
   }
 
-  test('of the look itself, what the server keeps for the website and the menu',
-      () {
+  test('of the look itself, what the server keeps for the website', () {
     expect((excused['look'] as Map).keys.toSet(), {
       for (final MapEntry(key: group, value: names)
           in ExperienceContract.webOnly.entries)
         for (final name in names) '$group.$name',
-      'glass.drawer',
     });
   });
 

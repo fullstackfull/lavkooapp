@@ -177,6 +177,29 @@ void main() {
     });
   });
 
+  test('what is kept for the website is not missed, and does no harm if sent',
+      () {
+    final sent = document['example'] as Map<String, dynamic>;
+    for (final MapEntry(key: group, value: names)
+        in ExperienceContract.webOnly.entries) {
+      for (final name in names) {
+        expect((sent[group] as Map).containsKey(name), isFalse,
+            reason: '$group.$name');
+      }
+    }
+    final older = Experience.fromJson({
+      ...sent,
+      'glass': {...sent['glass'] as Map<String, dynamic>, 'drawer': 'glass'},
+    });
+    final now = Experience.fromJson(sent);
+
+    expect(now.glass.enabled, isTrue);
+    for (final place in GlassPlace.values) {
+      expect(older.glass.isGlass(place), now.glass.isGlass(place),
+          reason: place.key);
+    }
+  });
+
   group('the tokens of a page carry the look', () {
     test('through the copy kept on the phone', () {
       final tokens = ThemeTokens.fromJson(<String, dynamic>{
