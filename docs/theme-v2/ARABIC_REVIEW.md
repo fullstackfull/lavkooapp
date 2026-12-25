@@ -2,11 +2,11 @@
 
 379 words and sentences of `assets/language/ar.json` were rewritten in this round, all of them on screens a customer meets while shopping. They were written by the assistant that did this work. **No human reader has approved them yet.** Every row waits for one; the last column is where that reader writes "yes" or the better word.
 
-Nothing else in the file moved: no key was added or removed, and the other languages are untouched. `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that the app and the website keep saying the same thing.
+Nothing else in the file moved: no key was added or removed, and the other languages are untouched. `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
 
 ## Read these first
 
-The same words are used on the website.
+The website's list for this round (`docs/theme-v2/ARABIC_REVIEW.md` in the server repository) uses the same words. One differs on purpose of clarity: the website says "المندوب" and the app "مندوب التوصيل"; the website's list already asks its reader which of the two to keep.
 
 | Where | Word | Human reader |
 |---|---|---|

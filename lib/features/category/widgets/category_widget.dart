@@ -16,6 +16,12 @@ class CategoryWidget extends StatelessWidget {
         required this.index,
         required this.length});
 
+  static const double nameLineHeight = 1.25;
+
+  /// The circle, and room under it for a name of two lines.
+  static double heightOf(BuildContext context) =>
+      62 + 4 + MediaQuery.textScalerOf(context).scale(11) * nameLineHeight * 2;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -54,12 +60,13 @@ class CategoryWidget extends StatelessWidget {
         // Category Name
         Text(
           category.name ?? '',
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: textMedium.copyWith(
             color: Theme.of(context).textTheme.bodyLarge?.color,
             fontSize: 11,
+            height: nameLineHeight,
           ),
         ),
       ],

@@ -25,7 +25,7 @@ class CategoryListWidget extends StatelessWidget {
         return Column(children: [
           categoryProvider.categoryList.isNotEmpty
               ? SizedBox(
-            height: 175,
+            height: CategoryWidget.heightOf(context).ceilToDouble(),
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(
                   horizontal: Dimensions.homePagePadding),
@@ -53,8 +53,9 @@ class CategoryListWidget extends StatelessWidget {
                       bannerImageUrl: bannerUrl,
                     );
                   },
-                  child: SizedBox(
-                    width: 76,
+                  child: Container(
+                    width: 82,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: CategoryWidget(
                       category: category,
                       index: index,
