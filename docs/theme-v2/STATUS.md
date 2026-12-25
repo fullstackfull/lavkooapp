@@ -146,10 +146,10 @@ On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1944 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2031 passed, 60 skipped, 0 failed |
+| Whole suite, storefronts off | 2111 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2198 passed, 60 skipped, 0 failed |
 | The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
-| `flutter analyze` | 124 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
+| `flutter analyze` | 122 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
 | The walk through the look, on a computer against the real server of the branch | passed before the newer sections came, and not taken again since. 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
 
 The skipped ones are those that need a served world, or the other setting of a switch; they skip on `main` in the same way.
@@ -209,7 +209,8 @@ And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 475
 ## Known limits
 
 - The columns and the height of a section on a phone are the ones chosen for the phone. Where none is chosen, a phone keeps the number the app always had, and a tablet takes the page's.
-- The newer sections were drawn by tests, from sections written after the server's contract. No page a merchant built with them was opened on a running app yet.
+- Every page of the ready-made theme Beauty House was drawn by the app's own code from the answers of a test server and laid beside the website, at the width of a phone, in Arabic, by day. No
+  phone has opened them yet.
 - A set of products is shown with the price of each: the website's price of the whole set is not one the basket charges.
 - A first start shows the built-in home, in the same look, until the shop's theme has arrived. After that the last theme is kept.
 - The titles a shop writes in one language are shown in that language; the theme's texts in the pictures below are Arabic for that reason.
