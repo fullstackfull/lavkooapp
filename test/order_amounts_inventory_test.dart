@@ -9,6 +9,12 @@ typedef _Looked = ({
 });
 
 const Map<String, _Looked> _looked = <String, _Looked>{
+  'lib/features/order/widgets/order_again_card.dart': (
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['order.market'],
+    reason:
+        'what an order that came cost then, on the home page where it can be ordered again',
+  ),
   'lib/features/order/widgets/order_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['widget.orderModel!.market'],

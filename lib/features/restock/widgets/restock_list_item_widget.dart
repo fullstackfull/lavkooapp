@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/discount_tag_widget.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
@@ -10,7 +13,6 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class RestockListItemWidget extends StatelessWidget {
@@ -23,211 +25,96 @@ class RestockListItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      InkWell(
-        onTap: () {
-          RouterHelper.getProductDetailsRoute(
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final hasDiscount = (product?.discount ?? 0) > 0;
+    final variant = data?.variant ?? '';
+
+    return LavkooPanel(
+      padding: const EdgeInsets.all(12),
+      onTap: () {
+        RouterHelper.getProductDetailsRoute(
             action: RouteAction.push,
             productId: product?.id,
-            slug: product?.slug,
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
-              Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 0),
-          child: Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            decoration: BoxDecoration(
-                color: Theme.of(context).highlightColor,
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                border: Border.all(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.15),
-                    width: .75)),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Stack(
-                children: [
-                  Container(
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
-                          border: Border.all(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: .10),
-                              width: 0.5)),
-                      child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
-                          child: CustomImageWidget(
-                              image: product?.thumbnailFullUrl?.path ?? '',
-                              height: 80,
-                              width: 80))),
-                  product!.discount! > 0
-                      ? Positioned(
-                          top: 0,
-                          left: 0,
-                          child: Container(
-                              transform: Matrix4.translationValues(-1, 0, 0),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Dimensions.paddingSizeSmall,
-                                  vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor,
-                                borderRadius: const BorderRadius.only(
-                                    topRight: Radius.circular(
-                                        Dimensions.paddingSizeExtraSmall),
-                                    bottomRight: Radius.circular(
-                                        Dimensions.paddingSizeExtraSmall)),
-                              ),
-                              child: Center(
-                                  child: Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Text(
-                                  PriceConverter.percentageCalculation(
-                                      context,
-                                      product?.unitPrice,
-                                      product?.discount,
-                                      product?.discountType),
-                                  style: textBold.copyWith(
-                                      color: BrandColors.onPrimary,
-                                      fontSize: Dimensions.fontSizeExtraSmall),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ))))
-                      : const SizedBox(),
-                ],
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (ratting! > 0)
-                        Row(
-                          children: [
-                            const Icon(Icons.star_rate_rounded,
-                                color: Colors.orange, size: 20),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 2.0),
-                              child: Text(ratting!.toStringAsFixed(1),
-                                  style: textRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color,
-                                  )),
-                            ),
-                            Text('(${product?.reviewCount.toString()})',
-                                style: textRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeSmall,
-                                    color: Theme.of(context).hintColor))
-                          ],
-                        ),
-
-                      if (ratting! > 0)
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(product?.name ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textBold.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color)),
-                          ),
-                        ],
-                      ),
-
-                      // variation
-                      (data?.variant != null && data!.variant!.isNotEmpty)
-                          ? Padding(
-                              padding: const EdgeInsets.only(
-                                  top: Dimensions.paddingSizeExtraSmall),
-                              child: Row(children: [
-                                Text('${getTranslated('variant', context)!} : ',
-                                    style: textMedium.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color,
-                                    )),
-                                Text(
-                                  data?.variant ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color),
-                                ),
-                              ]),
-                            )
-                          : const SizedBox(),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                      // Price
-                      Row(children: [
-                        Text(
-                            PriceConverter.convertPrice(
-                                context, product?.unitPrice,
-                                discountType: product?.discountType,
-                                discount: product?.discount),
-                            style: robotoBold.copyWith(
-                                fontSize: Dimensions.fontSizeDefault)),
-                        const SizedBox(width: 2),
-                        product?.discount != null && product!.discount! > 0
-                            ? Text(
-                                PriceConverter.convertPrice(
-                                    context, product?.unitPrice),
-                                style: titleRegular.copyWith(
-                                    color: Theme.of(context).hintColor,
-                                    decoration: TextDecoration.lineThrough,
-                                    fontSize: Dimensions.fontSizeSmall))
-                            : const SizedBox.shrink(),
-                      ]),
-                    ]),
-              ),
-            ]),
+            slug: product?.slug);
+      },
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Stack(children: [
+          ClipRRect(
+            borderRadius: look.innerCorners,
+            child: CustomImageWidget(
+                image: product?.thumbnailFullUrl?.path ?? '',
+                height: 96,
+                width: 96,
+                fit: BoxFit.cover),
           ),
+          if (product case final product? when hasDiscount)
+            DiscountTagWidget(
+                productModel: product,
+                positionedTop: 6,
+                positionedLeft: 6,
+                positionedRight: 6),
+        ]),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(product?.name ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textBold.copyWith(
+                    fontSize: 15, height: 1.45, color: palette.text)),
+            if (variant.isNotEmpty)
+              Text('${getTranslated('variant', context)!}: $variant',
+                  style: textRegular.copyWith(
+                      fontSize: 13, height: 1.6, color: palette.mutedText)),
+            if (ratting! > 0)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded,
+                    color: BrandColors.star, size: 17),
+                const SizedBox(width: 3),
+                Text(ratting!.toStringAsFixed(1),
+                    style:
+                        textBold.copyWith(fontSize: 13, color: palette.text)),
+                Text(' (${product?.reviewCount.toString()})',
+                    style: textRegular.copyWith(
+                        fontSize: 13, color: palette.mutedText)),
+              ]),
+            const SizedBox(height: 6),
+            Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                      PriceConverter.convertPrice(context, product?.unitPrice,
+                          discountType: product?.discountType,
+                          discount: product?.discount),
+                      style:
+                          textBold.copyWith(fontSize: 16, color: palette.text)),
+                  if (hasDiscount)
+                    Text(
+                        PriceConverter.convertPrice(
+                            context, product?.unitPrice),
+                        style: textRegular.copyWith(
+                            fontSize: 13,
+                            color: palette.mutedText,
+                            decoration: TextDecoration.lineThrough)),
+                ]),
+          ]),
         ),
-      ),
-      Positioned(
-          top: 7,
-          right: 7,
-          child: InkWell(
-            onTap: () async {
-              showDialog(
-                  context: context,
-                  builder: (ctx) => const CustomLoaderWidget());
-              await Provider.of<RestockController>(context, listen: false)
-                  .deleteRestockProduct(data!.id.toString(), '', index);
-              Navigator.of(Get.context!).pop();
-            },
-            child: Container(
-              height: 20,
-              width: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              child: Center(
-                child: Icon(Icons.close,
-                    color: Theme.of(context).cardColor, weight: 15, size: 15),
-              ),
-            ),
-          )),
-    ]);
+        IconButton(
+          tooltip: getTranslated('remove', context),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          icon: Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
+          onPressed: () async {
+            showDialog(
+                context: context, builder: (ctx) => const CustomLoaderWidget());
+            await Provider.of<RestockController>(context, listen: false)
+                .deleteRestockProduct(data!.id.toString(), '', index);
+            Navigator.of(Get.context!).pop();
+          },
+        ),
+      ]),
+    );
   }
 }

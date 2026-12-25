@@ -29,13 +29,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of a product card'),
-  'lib/common/basewidget/slider_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/clearance_sale/widgets/clearance_sale_card.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/compare/screens/compare_product_screen.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/deal/widgets/featured_deal_card_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
       _Looked(
@@ -80,10 +74,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
   'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/product/widgets/latest_product/latest_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/product/widgets/recommended_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,

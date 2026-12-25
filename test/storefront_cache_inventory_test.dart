@@ -278,8 +278,6 @@ void main() {
           'the customer\'s own orders, loaded again whenever their screen opens; the row it keeps for the reorder list is filed by storefront',
       'lib/features/order_details/controllers/order_details_controller.dart':
           'one of the customer\'s own orders, loaded when it is opened',
-      'lib/features/product/widgets/latest_product/stacked_swiper/transformer_page_view/index_controller.dart':
-          'a swiper\'s position, not data',
       // Was 'the customer's profile', and that was wrong: the profile carries the WALLET MONEY and the LOYALTY POINTS, and a storefront's
       // money is its own (J-09, E-01, E-04). A customer who moved from Kuwait to Riyadh saw the Saudi wallet on the wallet screen and a
       // Kuwaiti figure on their account page, in a currency that was no longer the one being shown.

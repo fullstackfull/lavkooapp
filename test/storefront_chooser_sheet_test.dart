@@ -689,7 +689,9 @@ void main() {
       expect(find.text('XX'), findsNothing,
           reason: 'there is no room for the last one on the screen');
 
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      // Two finger's lengths at a time: how long the list is becomes known as it is read, so one long pull ends where it was guessed to.
+      await tester.dragUntilVisible(
+          find.text('XX'), find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
       expect(find.text('XX'), findsOneWidget);

@@ -1,86 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/more/widgets/custom_expansion_tile.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
-class FaqExpansionTileWidget extends StatefulWidget {
+/// A question of the customers, with its answer under it when it is touched.
+class FaqExpansionTileWidget extends StatelessWidget {
+  const FaqExpansionTileWidget({
+    super.key,
+    required this.index,
+    required this.question,
+    required this.answer,
+  });
+
   final int index;
-  final SplashController faq;
-  const FaqExpansionTileWidget(
-      {super.key, required this.index, required this.faq});
-
-  @override
-  State<FaqExpansionTileWidget> createState() => _FaqExpansionTileWidgetState();
-}
-
-class _FaqExpansionTileWidgetState extends State<FaqExpansionTileWidget> {
-  bool isExpanded = false;
-  late int index;
-  late SplashController faq;
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    index = widget.index;
-    faq = widget.faq;
-    super.initState();
-  }
+  final String question;
+  final String answer;
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: CustomExpansionTile(
-          expandedAlignment: Alignment.topLeft,
-          title: Row(
-            children: [
-              Text(index < 9 ? '0${index + 1}' : '${index + 1}',
-                  style: robotoBold.copyWith(
-                      color: Theme.of(context).hintColor,
-                      fontSize: Dimensions.fontSizeLarge)),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-          subtitle: Text(faq.configModel!.faq![index].question!,
-              style: robotoBold.copyWith(
-                  color: Theme.of(context).textTheme.bodyLarge?.color)),
-          trailing: Container(
-            width: Dimensions.iconSizeLarge,
-            height: Dimensions.iconSizeLarge,
-            decoration: BoxDecoration(
-              color: isExpanded
-                  ? Theme.of(context).primaryColor
-                  : Theme.of(context)
-                      .hintColor
-                      .withValues(alpha: .125), // Blue background
-              shape: BoxShape.circle, // Circular shape
-            ),
-            child: Icon(
-              isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-              color: isExpanded
-                  ? Theme.of(context).highlightColor
-                  : Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.color, // White arrow color
-            ),
-          ),
-          onExpansionChanged: (expanded) {
-            setState(() {
-              isExpanded = expanded;
-            });
-          },
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                  left: Dimensions.homePagePadding,
-                  right: Dimensions.homePagePadding,
-                  bottom: Dimensions.homePagePadding),
-              child: Text(faq.configModel!.faq![index].answer!,
-                  style: textRegular, textAlign: TextAlign.justify),
-            )
-          ]),
+    return LavkooFold(
+      mark: '${index + 1}',
+      title: question,
+      child: Text(answer,
+          style: textRegular.copyWith(
+              fontSize: 15,
+              height: 1.8,
+              color: LavkooLook.of(context).palette.mutedText)),
     );
   }
 }

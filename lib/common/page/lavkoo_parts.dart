@@ -588,3 +588,55 @@ class LavkooCount extends StatelessWidget {
     );
   }
 }
+
+/// A card whose content is folded away under its title until somebody asks for it.
+class LavkooFold extends StatelessWidget {
+  const LavkooFold(
+      {super.key, required this.title, required this.child, this.mark});
+
+  final String title;
+
+  /// A number or a letter before the title.
+  final String? mark;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final motion = LavkooMotion.of(context);
+
+    return LavkooPanel(
+      padding: EdgeInsets.zero,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          expansionAnimationStyle:
+              AnimationStyle(duration: motion.duration, curve: motion.curve),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          iconColor: palette.accent,
+          collapsedIconColor: palette.mutedText,
+          leading: switch (mark) {
+            null => null,
+            final mark => LavkooMark(
+                size: 34,
+                picture: Center(
+                  child: Text(mark,
+                      textScaler: TextScaler.noScaling,
+                      style: textBold.copyWith(
+                          fontSize: 14, height: 1, color: palette.primary)),
+                ),
+              ),
+          },
+          title: Text(title,
+              style: textBold.copyWith(
+                  fontSize: 15.5, height: 1.5, color: palette.text)),
+          children: [child],
+        ),
+      ),
+    );
+  }
+}

@@ -622,7 +622,7 @@
   "earned_by_referral": "مكافأة دعوة صديق",
   "password_is_required": "كلمة المرور مطلوبة",
   "email_already_taken": "الهاتف أو البريد الإلكتروني اتخذت بالفعل",
-  "skip": "يتخطى",
+  "skip": "تخطّي",
   "add_coupon": "أضف كوبونًا",
   "add_more": "أضف +",
   "enter_coupon": "أدخل رمز الكوبون",
@@ -2800,5 +2800,10 @@
   "no_product_found_here": "جرّب كلمة أخرى، أو تصفّح قسمًا آخر.",
   "more_of_it": "زيادة الكمية",
   "less_of_it": "تقليل الكمية",
-  "coupon_takes_off": "(خصم %s)"
+  "coupon_takes_off": "(خصم %s)",
+  "choose_from_gallery": "اختر صورة من المعرض",
+  "a_code_will_be_sent": "نرسل إليك رمزًا في رسالة قصيرة",
+  "start_shopping": "ابدأ التسوق",
+  "compare_add": "أضف منتجًا للمقارنة",
+  "share_the_code": "شارك الرمز"
 }

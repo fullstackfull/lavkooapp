@@ -1331,24 +1331,7 @@ class RouterHelper {
         ),
         FadeGoRoute(
             path: onboardingScreen,
-            builder: (context, state) {
-              final indicatorColor =
-              state.uri.queryParameters['indicatorColor'] != null
-                  ? Color(int.parse(
-                  state.uri.queryParameters['indicatorColor']!,
-                  radix: 16))
-                  : Colors.grey;
-              final selectedIndicatorColor =
-              state.uri.queryParameters['selectedIndicatorColor'] != null
-                  ? Color(int.parse(
-                  state.uri.queryParameters['selectedIndicatorColor']!,
-                  radix: 16))
-                  : Colors.black;
-              return OnBoardingScreen(
-                indicatorColor: indicatorColor,
-                selectedIndicatorColor: selectedIndicatorColor,
-              );
-            }),
+            builder: (context, state) => const OnBoardingScreen()),
         FadeGoRoute(
             path: authScreen,
             builder: (context, state) {

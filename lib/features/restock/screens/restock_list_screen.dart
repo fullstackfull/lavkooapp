@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
-import 'package:syriapharmacy/features/address/widgets/address_shimmer.dart';
-import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
-import 'package:syriapharmacy/features/restock/domain/models/restock_product_model.dart';
 import 'package:syriapharmacy/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart';
 import 'package:syriapharmacy/features/restock/widgets/restock_list_item_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -31,172 +28,80 @@ class _RestockListScreenState extends State<RestockListScreen> {
     super.initState();
   }
 
+  void _forget() {
+    final restock = Provider.of<RestockController>(context, listen: false);
+    if (restock.restockProductModel?.data?.isEmpty ?? false) {
+      restock.emptyReStockData();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final restock = context.watch<RestockController>();
+    final asked = restock.restockProductModel?.data;
+
     return PopScope(
       canPop: Navigator.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) async {
-        if (Navigator.of(context).canPop()) {
-          if (Provider.of<RestockController>(context, listen: false)
-                      .restockProductModel !=
-                  null &&
-              Provider.of<RestockController>(context, listen: false)
-                      .restockProductModel
-                      ?.data ==
-                  []) {
-            Provider.of<RestockController>(context, listen: false)
-                .emptyReStockData();
-          }
-          return;
-        }
+        if (didPop) _forget();
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: getTranslated('restock_request', context),
-          onBackPressed: () {
-            if (Provider.of<RestockController>(context, listen: false)
-                        .restockProductModel !=
-                    null &&
-                Provider.of<RestockController>(context, listen: false)
-                        .restockProductModel
-                        ?.data ==
-                    []) {
-              Provider.of<RestockController>(context, listen: false)
-                  .emptyReStockData();
-            }
-            Navigator.pop(context);
-          },
-        ),
-        body: Consumer<RestockController>(
-          builder: (context, restockController, child) {
-            return restockController.restockProductModel != null
-                ? restockController.restockProductModel!.data!.isNotEmpty
-                    ? RefreshIndicator(
-                        onRefresh: () async =>
-                            await restockController.getRestockProductList(1),
-                        backgroundColor: Theme.of(context).secondaryHeaderColor,
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                  Dimensions.paddingSizeDefault,
-                                  Dimensions.paddingSizeDefault,
-                                  Dimensions.paddingSizeDefault,
-                                  Dimensions.paddingSizeExtraSmall),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  RichText(
-                                      text: TextSpan(children: [
-                                    TextSpan(
-                                      text:
-                                          '${getTranslated('products', context)} ',
-                                      style: titilliumRegular.copyWith(
-                                          fontSize: Dimensions.fontSizeDefault,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.color),
-                                    ),
-                                    TextSpan(
-                                      text:
-                                          '(${restockController.restockProductModel?.totalSize ?? 0})',
-                                      style: textBold.copyWith(
-                                          fontSize: Dimensions.fontSizeDefault,
-                                          color: Theme.of(context).hintColor),
-                                    ),
-                                  ])),
-                                  InkWell(
-                                    onTap: () async {
-                                      showModalBottomSheet(
-                                          backgroundColor: Colors.transparent,
-                                          context: context,
-                                          builder: (_) =>
-                                              const DeleteRestockCustomBottomSheetWidget());
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal:
-                                              Dimensions.paddingSizeSmall,
-                                          vertical:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .error
-                                            .withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.radiusSmall),
-                                      ),
-                                      child: Text(
-                                        getTranslated('clear_all', context)!,
-                                        style: titilliumRegular.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeDefault,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error),
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                child: PaginatedListView(
-                                  scrollController: scrollController,
-                                  onPaginate: (int? offset) async =>
-                                      await restockController
-                                          .getRestockProductList(offset!),
-                                  totalSize: restockController
-                                      .restockProductModel?.totalSize,
-                                  offset: int.tryParse(restockController
-                                      .restockProductModel!.offset!),
-                                  itemView: ListView.builder(
-                                    padding: const EdgeInsets.all(0),
-                                    itemCount: restockController
-                                            .restockProductModel
-                                            ?.data
-                                            ?.length ??
-                                        0,
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (context, index) {
-                                      Product? product = restockController
-                                          .restockProductModel
-                                          ?.data![index]
-                                          .product;
-                                      double ratting = (product
-                                                  ?.rating?.isNotEmpty ??
-                                              false)
-                                          ? double.parse(
-                                              '${product?.rating?[0].average}')
-                                          : 0;
-                                      Data? data = restockController
-                                          .restockProductModel?.data![index];
-                                      return RestockListItemWidget(
-                                          product: product,
-                                          ratting: ratting,
-                                          data: data,
-                                          index: index);
-                                    },
-                                  ),
-                                ),
-                              ),
-                            )
-                          ],
-                        ),
-                      )
-                    : const NoInternetOrDataScreenWidget(
-                        isNoInternet: false,
-                        message: 'product_not_found',
-                        icon: Images.noProduct)
-                : const AddressShimmerWidget();
-          },
-        ),
+      child: LavkooPage(
+        title: getTranslated('restock_request', context)!,
+        subtitle: asked == null || asked.isEmpty
+            ? null
+            : '${restock.restockProductModel?.totalSize ?? 0} ${getTranslated('products', context)}',
+        controller: scrollController,
+        onRefresh: () async => await restock.getRestockProductList(1),
+        actions: [
+          if (asked?.isNotEmpty ?? false)
+            LavkooRoundButton(
+                icon: Icons.delete_sweep_outlined,
+                label: getTranslated('clear_all', context)!,
+                onTap: () async {
+                  showModalBottomSheet(
+                      backgroundColor: Colors.transparent,
+                      context: context,
+                      builder: (_) =>
+                          const DeleteRestockCustomBottomSheetWidget());
+                }),
+        ],
+        slivers: [
+          if (asked == null)
+            const SliverToBoxAdapter(
+                child: LavkooSkeleton(count: 5, hasPicture: true))
+          else if (asked.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: NoInternetOrDataScreenWidget(
+                  isNoInternet: false,
+                  message: 'product_not_found',
+                  icon: Images.noProduct),
+            )
+          else
+            LavkooPager(
+              controller: scrollController,
+              onPaginate: (offset) async =>
+                  await restock.getRestockProductList(offset),
+              totalSize: restock.restockProductModel?.totalSize,
+              offset: int.tryParse(restock.restockProductModel!.offset!),
+              sliver: SliverList.builder(
+                itemCount: asked.length,
+                itemBuilder: (context, index) {
+                  final data = asked[index];
+                  final product = data.product;
+
+                  return RestockListItemWidget(
+                          product: product,
+                          ratting: product?.rating?.isNotEmpty ?? false
+                              ? double.parse('${product?.rating?[0].average}')
+                              : 0,
+                          data: data,
+                          index: index)
+                      .animateListEntrance(index);
+                },
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
 import 'package:syriapharmacy/features/auth/domain/models/register_model.dart';
 import 'package:syriapharmacy/features/auth/widgets/condition_check_box_widget.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
@@ -8,9 +9,7 @@ import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
@@ -137,38 +136,28 @@ class SignUpWidgetState extends State<SignUpWidget> {
                 CustomTextFieldWidget(
                   hintText: getTranslated('first_name', context),
                   labelText: getTranslated('first_name', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   inputType: TextInputType.name,
                   required: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   focusNode: _fNameFocus,
                   nextFocus: _lNameFocus,
-                  prefixIcon: Images.username,
                   capitalization: TextCapitalization.words,
                   controller: _firstNameController,
                   validator: (value) => ValidateCheck.validateEmptyText(
                       value, "first_name_field_is_required"),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
 
                 // Last Name
                 CustomTextFieldWidget(
                   hintText: getTranslated('last_name', context),
                   labelText: getTranslated('last_name', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   focusNode: _lNameFocus,
-                  prefixIcon: Images.username,
                   nextFocus: _emailFocus,
                   required: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   capitalization: TextCapitalization.words,
@@ -176,43 +165,34 @@ class SignUpWidgetState extends State<SignUpWidget> {
                   validator: (value) => ValidateCheck.validateEmptyText(
                       value, "last_name_field_is_required"),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
 
                 // Email Field
                 CustomTextFieldWidget(
                   hintText: getTranslated('enter_your_email', context),
                   labelText: getTranslated('enter_your_email', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   focusNode: _emailFocus,
                   nextFocus: _phoneFocus,
                   required: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   inputType: TextInputType.emailAddress,
                   controller: _emailController,
-                  prefixIcon: Images.email,
                   validator: (value) => ValidateCheck.validateEmail(value),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
 
                 // Mobile Phone Field
                 CustomTextFieldWidget(
                   hintText: getTranslated('enter_mobile_number', context),
                   labelText: getTranslated('enter_mobile_number', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   controller: _phoneController,
                   focusNode: _phoneFocus,
                   nextFocus: _passwordFocus,
                   required: true,
                   showCodePicker: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   countryDialCode: authProvider.countryDialCode,
@@ -227,75 +207,59 @@ class SignUpWidgetState extends State<SignUpWidget> {
                   inputAction: TextInputAction.next,
                   inputType: TextInputType.phone,
                 ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
 
                 // Password Field
                 CustomTextFieldWidget(
                   hintText: getTranslated('minimum_password_length', context),
                   labelText: getTranslated('password', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   controller: _passwordController,
                   focusNode: _passwordFocus,
                   isPassword: true,
                   required: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   nextFocus: _confirmPasswordFocus,
                   inputAction: TextInputAction.next,
                   validator: (value) => ValidateCheck.validatePassword(
                       value, "password_must_be_required"),
-                  prefixIcon: Images.pass,
                 ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
 
                 // Confirm Password Field
                 CustomTextFieldWidget(
                   isPassword: true,
                   required: true,
                   isShowBorder: true,
-                  borderRadius: 16,
                   borderColor:
                       Theme.of(context).primaryColor.withValues(alpha: 0.12),
                   hintText: getTranslated('re_enter_password', context),
                   labelText: getTranslated('re_enter_password', context),
-                  labelTextStyle: textRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
                   controller: _confirmPasswordController,
                   focusNode: _confirmPasswordFocus,
                   inputAction: TextInputAction.done,
                   validator: (value) => ValidateCheck.validateConfirmPassword(
                       value, _passwordController.text.trim()),
-                  prefixIcon: Images.pass,
                 ),
 
                 // Referral Code Field
                 if (splashProvider.configModel?.refEarningStatus != null &&
                     splashProvider.configModel?.refEarningStatus == "1") ...[
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
+                  const SizedBox(height: 16),
                   CustomTextFieldWidget(
                     hintText: getTranslated('enter_refer_code', context),
                     labelText: getTranslated('referral_code', context),
-                    labelTextStyle: textRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).textTheme.bodyLarge!.color),
                     controller: _referController,
                     focusNode: _referFocus,
                     isShowBorder: true,
-                    borderRadius: 16,
                     borderColor:
                         Theme.of(context).primaryColor.withValues(alpha: 0.12),
-                    prefixIcon: Images.referImage,
-                    prefixColor: Theme.of(context).primaryColor,
                     inputAction: TextInputAction.done,
                   ),
                 ],
 
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+                const SizedBox(height: 16),
                 const ConditionCheckBox(),
 
                 // What the shop asks about marketing, and NOTHING when it asks nothing -- which is every shop today, so this form is
@@ -310,7 +274,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
                 CustomButton(
                   isLoading: authProvider.isLoading,
-                  radius: 16,
                   onTap: authProvider.isAcceptTerms
                       ? () {
                           String firstName = _firstNameController.text.trim();
@@ -342,34 +305,14 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
                 if (!authProvider.isLoading) ...[
                   const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        getTranslated('already_have_account', context) ??
-                            "Already have an account?",
-                        style: textRegular.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      InkWell(
-                        onTap: () {
-                          authProvider.getGuestIdUrl();
-                          Navigator.pop(context);
-                        },
-                        child: Text(
-                          getTranslated('sign_in', context) ?? "Sign In",
-                          style: textBold.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: Theme.of(context).primaryColor,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Theme.of(context).primaryColor,
-                          ),
-                        ),
-                      ),
-                    ],
+                  DoorWay(
+                    before: getTranslated('already_have_account', context) ??
+                        "Already have an account?",
+                    go: getTranslated('sign_in', context) ?? "Sign In",
+                    onTap: () {
+                      authProvider.getGuestIdUrl();
+                      Navigator.pop(context);
+                    },
                   ),
                 ],
               ],

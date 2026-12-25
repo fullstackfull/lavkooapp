@@ -119,7 +119,7 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
         isLoading: _switching,
         onTap: _switching ? null : () => _choose(storefronts),
       ),
-      child: Column(children: [
+      rows: [
         for (final storefront in storefronts)
           _StorefrontOption(
             name: _nameOf(storefront),
@@ -130,7 +130,7 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
                 ? null
                 : () => setState(() => _selectedCode = storefront.code),
           ),
-      ]),
+      ],
     );
   }
 }

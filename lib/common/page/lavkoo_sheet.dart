@@ -10,7 +10,8 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 class LavkooSheet extends StatelessWidget {
   const LavkooSheet({
     super.key,
-    required this.child,
+    this.child = const SizedBox.shrink(),
+    this.rows = const [],
     this.title,
     this.note,
     this.picture,
@@ -25,6 +26,9 @@ class LavkooSheet extends StatelessWidget {
   /// A drawing over the title, for a question that is asked once in a while.
   final Widget? picture;
   final Widget child;
+
+  /// Many things under each other in place of the [child]. Only what is seen of them is built.
+  final List<Widget> rows;
   final Widget? action;
   final Widget? trailing;
 
@@ -98,14 +102,20 @@ class LavkooSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
-                if (!isScrolled) ...head,
+                if (!isScrolled && rows.isEmpty) ...head,
                 Flexible(
-                    child: isScrolled
-                        ? SingleChildScrollView(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [...head, child]))
-                        : child),
+                    child: rows.isNotEmpty
+                        ? ListView(
+                            shrinkWrap: true,
+                            padding: EdgeInsets.zero,
+                            children: [...head, ...rows])
+                        : isScrolled
+                            ? SingleChildScrollView(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [...head, child]))
+                            : child),
                 if (action case final action?)
                   Padding(
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),

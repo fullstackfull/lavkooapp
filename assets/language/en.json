@@ -2744,5 +2744,10 @@
   "no_product_found_here": "Try another word, or browse another category.",
   "more_of_it": "Increase quantity",
   "less_of_it": "Decrease quantity",
-  "coupon_takes_off": "(-%s off)"
+  "coupon_takes_off": "(-%s off)",
+  "choose_from_gallery": "Choose a picture from the gallery",
+  "a_code_will_be_sent": "We send you a code in a text message",
+  "start_shopping": "Start shopping",
+  "compare_add": "Add a product to compare",
+  "share_the_code": "Share the code"
 }

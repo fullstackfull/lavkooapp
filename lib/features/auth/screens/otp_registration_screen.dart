@@ -1,6 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -11,11 +11,7 @@ import 'package:syriapharmacy/features/auth/enums/from_page.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/number_checker_helper.dart';
-import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
 class OtpRegistrationScreen extends StatefulWidget {
@@ -64,139 +60,58 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.of(context).size.width;
-    final Size size = MediaQuery.of(context).size;
-
     bool isNumber = NumberCheckerHelper.isNumber(
         widget.userInput.trim().replaceAll('+', ''));
     final configModel =
         Provider.of<SplashController>(context, listen: false).configModel!;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: SizedBox(height: size.height * 0.05),
-              ),
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Container(
-                    width: width > 600 ? 400 : width,
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
-                    padding: width > 600
-                        ? const EdgeInsets.all(Dimensions.paddingSizeDefault)
-                        : null,
-                    decoration: width > 600
-                        ? BoxDecoration(
-                            color: Theme.of(context).canvasColor,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium!
-                                      .color!
-                                      .withValues(alpha: 0.07),
-                                  blurRadius: 30,
-                                  spreadRadius: 0,
-                                  offset: const Offset(0, 10))
-                            ],
-                          )
-                        : null,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            height: ResponsiveHelper.isDesktop(context)
-                                ? size.height * 0.05
-                                : size.height * 0.08,
-                          ),
-                          const LavkooPageLogo(),
-                          const SizedBox(height: 30),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeExtraLarge),
-                            child: Center(
-                              child: Column(children: [
-                                Text(
-                                  getTranslated(
-                                      'just_one_step_away_will_help_make_your_profile',
-                                      context)!,
-                                  textAlign: TextAlign.center,
-                                  style: titilliumRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor,
-                                  ),
-                                ),
-                                const SizedBox(height: 30),
-
-                                CustomTextFieldWidget(
-                                  isShowBorder: true,
-                                  controller: _nameController,
-                                  inputType: TextInputType.emailAddress,
-                                  showLabelText: true,
-                                  labelText: getTranslated('name', context)!,
-                                  required: true,
-                                  prefixIcon: Images.userSvg,
-                                  prefixColor: Theme.of(context).primaryColor,
-                                ),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeLarge),
-
-                                isNumber
-                                    ? CustomTextFieldWidget(
-                                        //hintText: getTranslated('demo_gmail', context),
-                                        isShowBorder: true,
-                                        hintText: '',
-                                        controller: _emailController,
-                                        inputType: TextInputType.emailAddress,
-                                        labelText:
-                                            getTranslated('email', context)!,
-                                        prefixIcon: Images.mailIconSvg,
-                                        prefixColor:
-                                            Theme.of(context).primaryColor,
-                                      )
-                                    : CustomTextFieldWidget(
-                                        showCodePicker: true,
-                                        countryDialCode: countryCode,
-                                        onCountryChanged: (CountryCode value) {
-                                          countryCode = value.dialCode;
-                                        },
-                                        //hintText: getTranslated('demo_gmail', context),
-                                        isShowBorder: true,
-                                        hintText: '',
-                                        controller: _phoneNumberController,
-                                        inputType: TextInputType.phone,
-                                        labelText: getTranslated(
-                                            'mobile_number', context)!,
-                                        prefixColor:
-                                            Theme.of(context).primaryColor,
-                                      ),
-                                const SizedBox(
-                                    height: Dimensions.paddingSizeLarge),
-
-                                // What the shop asks about marketing, and nothing when it asks nothing: an account made here is asked what the
+    return Door(
+      title: getTranslated('sign_up', context)!,
+      note: getTranslated(
+          'just_one_step_away_will_help_make_your_profile', context)!,
+      onBack:
+          Navigator.canPop(context) ? () => Navigator.maybePop(context) : null,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CustomTextFieldWidget(
+            isShowBorder: true,
+            controller: _nameController,
+            inputType: TextInputType.emailAddress,
+            showLabelText: true,
+            labelText: getTranslated('name', context)!,
+            required: true),
+        const SizedBox(height: 16),
+        isNumber
+            ? CustomTextFieldWidget(
+                isShowBorder: true,
+                hintText: '',
+                controller: _emailController,
+                inputType: TextInputType.emailAddress,
+                labelText: getTranslated('email', context)!)
+            : CustomTextFieldWidget(
+                showCodePicker: true,
+                countryDialCode: countryCode,
+                onCountryChanged: (CountryCode value) {
+                  countryCode = value.dialCode;
+                },
+                isShowBorder: true,
+                hintText: '',
+                controller: _phoneNumberController,
+                inputType: TextInputType.phone,
+                labelText: getTranslated('mobile_number', context)!),
+        const SizedBox(height: 16),
+        // What the shop asks about marketing, and nothing when it asks nothing: an account made here is asked what the
                                 // sign-up form asks.
                                 MarketingConsentBoxes(
-                                  block: configModel.marketingConsent,
-                                  ticked: _marketingChoice,
-                                  onChanged: (Set<String> ticked) => setState(
-                                      () => _marketingChoice = ticked),
-                                ),
-
-                                Consumer<AuthController>(
-                                    builder: (context, authProvider, child) {
-                                  return CustomButton(
-                                    isLoading: authProvider
-                                        .isPhoneNumberVerificationButtonLoading,
-                                    buttonText: getTranslated('done', context)!,
-                                    textColor: Theme.of(context).cardColor,
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    onTap: () {
+            block: configModel.marketingConsent,
+            ticked: _marketingChoice,
+            onChanged: (Set<String> ticked) =>
+                setState(() => _marketingChoice = ticked)),
+        const SizedBox(height: 8),
+        Consumer<AuthController>(builder: (context, authProvider, child) {
+          return CustomButton(
+            isLoading: authProvider.isPhoneNumberVerificationButtonLoading,
+            buttonText: getTranslated('done', context)!,
+            onTap: () {
                                       String name =
                                           _nameController!.text.trim();
                                       String email =
@@ -307,23 +222,9 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
                                         }
                                       }
                                     },
-                                  );
-                                }),
-                              ]),
-                            ),
-                          ),
-                          if (ResponsiveHelper.isDesktop(context))
-                            SizedBox(height: size.height * 0.05),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+          );
+        }),
+      ]),
     );
   }
 }

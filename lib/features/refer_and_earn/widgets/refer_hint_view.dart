@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/helper/color_helper.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:provider/provider.dart';
 
 class ReferHintView extends StatelessWidget {
   final List<String> hintList;
@@ -13,118 +10,34 @@ class ReferHintView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(20), topLeft: Radius.circular(20))),
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-              border: Border(
-                top: BorderSide(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                    width: 2),
-                left: BorderSide(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                    width: 2),
-                right: BorderSide(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.2),
-                    width: 2),
-                //color: Theme.of(context).primaryColor.withValues(alpha:0.2), width: 2
+    final palette = LavkooLook.of(context).palette;
+
+    return LavkooPanel(
+      title: getTranslated('how_it_works', context),
+      icon: Icons.info_outline_rounded,
+      child: Column(children: [
+        for (final (index, hint) in hintList.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(children: [
+              LavkooMark(
+                size: 36,
+                picture: Center(
+                  child: Text('${index + 1}',
+                      textScaler: TextScaler.noScaling,
+                      style: textBold.copyWith(
+                          fontSize: 15, height: 1, color: palette.primary)),
+                ),
               ),
-              borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(20), topLeft: Radius.circular(20))),
-          child: Column(
-            children: [
-              Container(
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(15)),
-                  height: Dimensions.paddingSizeExtraSmall,
-                  width: 30),
-              const SizedBox(
-                height: Dimensions.paddingSizeDefault,
-              ),
-              Row(
-                children: [
-                  Image.asset(
-                    Images.iMark,
-                    height: Dimensions.paddingSizeLarge,
-                  ),
-                  const SizedBox(
-                    width: Dimensions.paddingSizeSmall,
-                  ),
-                  Text(
-                    '${getTranslated('how_it_works', context)}',
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(hint,
                     style: textRegular.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: Theme.of(context).textTheme.bodyLarge!.color),
-                  )
-                ],
+                        fontSize: 15, height: 1.6, color: palette.text)),
               ),
-              const SizedBox(
-                height: Dimensions.paddingSizeSmall,
-              ),
-              Column(
-                children: hintList
-                    .map(
-                      (hint) => Row(
-                        children: [
-                          Container(
-                              margin: const EdgeInsets.all(
-                                  Dimensions.paddingSizeExtraSmall),
-                              padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeDefault),
-                              decoration: BoxDecoration(
-                                  color: Provider.of<ThemeController>(context)
-                                          .darkTheme
-                                      ? ColorHelper.darken(
-                                          Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary,
-                                          1)
-                                      : Theme.of(context).colorScheme.onPrimary,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge!
-                                            .color!
-                                            .withValues(alpha: 0.10),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 3))
-                                  ]),
-                              child: Text('${hintList.indexOf(hint) + 1}',
-                                  style: robotoBold.copyWith(
-                                    fontSize: Dimensions.fontSizeLarge,
-                                  ))),
-                          const SizedBox(
-                            width: Dimensions.paddingSizeSmall,
-                          ),
-                          Flexible(
-                              child: Text(hint,
-                                  style: textRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeLarge,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color))),
-                        ],
-                      ),
-                    )
-                    .toList(),
-              )
-            ],
+            ]),
           ),
-        ),
-      ),
+      ]),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -10,9 +10,6 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:provider/provider.dart';
@@ -56,42 +53,27 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final ConfigModel configModel =
-    Provider.of<SplashController>(context, listen: false).configModel!;
-    return Scaffold(
+        Provider.of<SplashController>(context, listen: false).configModel!;
+
+    return ScaffoldMessenger(
       key: _key,
-      appBar: CustomAppBar(title: getTranslated('forget_password', context)),
-      body: Consumer<AuthController>(builder: (context, authProvider, _) {
-        return Consumer<SplashController>(
-            builder: (context, splashProvider, _) {
-              return Form(
-                key: forgetFormKey,
-                child: ListView(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    children: [
-                      Center(
-                          child: Padding(
-                              padding: const EdgeInsets.all(50),
-                              child: const LavkooPageLogo())),
-                      Text(getTranslated('forget_password', context)!,
-                          textAlign: TextAlign.center,
-                          style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge,
-                              color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      Text(
-                          getTranslated(
-                              'enter_phone_number_for_password_reset', context)!,
-                          textAlign: TextAlign.center,
-                          style: textRegular.copyWith(
-                            color: Theme.of(context).hintColor,
-                            fontSize: Dimensions.fontSizeDefault,
-                          )),
-                      const SizedBox(height: Dimensions.marginSizeAuthSmall),
-                      Selector<AuthController, bool>(
-                        selector: (context, authProvider) =>
-                        authProvider.isNumberLogin,
-                        builder: (_, isNumberLogin, ___) {
-                          return CustomTextFieldWidget(
-                            countryDialCode: isNumberLogin ? _countryCode : null,
+      child: Door(
+        title: getTranslated('forget_password', context)!,
+        note: getTranslated('enter_phone_number_for_password_reset', context),
+        onBack: () => Navigator.maybePop(context),
+        child: Consumer<AuthController>(builder: (context, authProvider, _) {
+          return Form(
+            key: forgetFormKey,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Selector<AuthController, bool>(
+                      selector: (context, authProvider) =>
+                          authProvider.isNumberLogin,
+                      builder: (_, isNumberLogin, ___) {
+                        return CustomTextFieldWidget(
+                            countryDialCode:
+                                isNumberLogin ? _countryCode : null,
                             showCodePicker: isNumberLogin,
                             onCountryChanged: (CountryCode value) {
                               _countryCode = value.dialCode;
@@ -118,17 +100,15 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                             isShowBorder: true,
                             controller: _userInputController,
                             inputType: TextInputType.number,
-                            labelText: getTranslated('phone', context),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: Dimensions.bannerPadding),
-                      CustomButton(
-                        isLoading: (authProvider.isLoading ||
-                            authProvider.isForgotPasswordLoading ||
-                            authProvider.resendButtonLoading),
-                        buttonText: getTranslated('send', context),
-                        onTap: () async {
+                            labelText: getTranslated('phone', context));
+                      }),
+                  const SizedBox(height: 22),
+                  CustomButton(
+                      isLoading: (authProvider.isLoading ||
+                          authProvider.isForgotPasswordLoading ||
+                          authProvider.resendButtonLoading),
+                      buttonText: getTranslated('send', context),
+                      onTap: () async {
                           if (forgetFormKey.currentState?.validate() ?? false) {
                             // التحقق من forgotPasswordVerification
                             // إذا كان 'phone'، نسمح به دائماً بغض عن customerVerification
@@ -197,12 +177,11 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                               }
                             }
                           }
-                        },
-                      ),
-                    ]),
-              );
-            });
-      }),
+                        }),
+                ]),
+          );
+        }),
+      ),
     );
   }
 }
