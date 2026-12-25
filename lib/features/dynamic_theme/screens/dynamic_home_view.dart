@@ -37,7 +37,7 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   final Map<String, String> _experimentTags = {};
 
   GlobalKey? _registerAnchor(ThemeSectionSchema section) {
-    final entity = _entityFor(section);
+    final entity = section.countedAs;
     if (entity == null) return null;
 
     final tag = section.experimentTag;
@@ -48,16 +48,6 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
     }
 
     return _anchors.putIfAbsent(entity, GlobalKey.new);
-  }
-
-  /// What this section's impression reports as: a stored section's row id, or a campaign
-  /// overlay's `campaign-{id}` — the one non-numeric identity the shop's ingest accepts. A
-  /// section with neither has no identity to count.
-  static String? _entityFor(ThemeSectionSchema section) {
-    if (section.id > 0) return '${section.id}';
-
-    final match = RegExp(r'^campaign-(\d+)').firstMatch(section.uuid);
-    return match == null ? null : 'campaign-${match.group(1)}';
   }
 
   /// One key per section id, so the impression check can ask where each one actually is.
@@ -177,7 +167,7 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
               for (final section in [
                 ...controller.headerSections,
                 ...controller.sections,
-              ])
+              ].where((section) => !section.floats))
                 _comingIn(
                   section,
                   child: SectionBoundary(

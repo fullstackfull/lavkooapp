@@ -4,6 +4,7 @@ import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_c
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -117,19 +118,26 @@ class _ExperiencePageScreenState extends State<ExperiencePageScreen> {
 
     return ThemeStyle(
       fallback: Theme.of(context),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final section in payload.sections)
-              SectionBoundary(
-                key: ValueKey(section.uuid),
-                section: section,
-                registry: registry,
-              ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-          ],
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final section in payload.sections)
+                  if (!section.floats)
+                    SectionBoundary(
+                      key: ValueKey(section.uuid),
+                      section: section,
+                      registry: registry,
+                    ),
+                const SizedBox(height: Dimensions.paddingSizeLarge),
+              ],
+            ),
+          ),
+          FloatingStrips(sections: payload.sections),
+        ],
       ),
     );
   }
