@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/shop/domain/models/seller_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-class SellerCard extends StatefulWidget {
+/// A shop among others: its own cover and mark, where it is, what is said of it and how much it sells.
+class SellerCard extends StatelessWidget {
   final Seller? sellerModel;
   final bool isHomePage;
   final int index;
@@ -27,319 +26,214 @@ class SellerCard extends StatefulWidget {
       required this.length});
 
   @override
-  State<SellerCard> createState() => _SellerCardState();
-}
-
-class _SellerCardState extends State<SellerCard> {
-  bool vacationIsOn = false;
-  @override
   Widget build(BuildContext context) {
-    var splashController =
-        Provider.of<SplashController>(context, listen: false);
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final shop = sellerModel?.shop;
+    final isOwn = sellerModel?.id == 0;
+    final own = context.read<SplashController>().configModel?.inHouseShop;
+    final isClosed = shop?.temporaryClose ?? false;
+    final isAway = ShopHelper.isVacationActive(context,
+        startDate: shop?.vacationStartDate,
+        endDate: shop?.vacationEndDate,
+        vacationDurationType: shop?.vacationDurationType,
+        vacationStatus: shop?.vacationStatus,
+        isInHouseSeller: isOwn);
+    final reviews = sellerModel?.ratingCount ?? 0;
+    final cover = isHomePage ? 72.0 : 104.0;
+    const mark = 64.0;
 
-    vacationIsOn = ShopHelper.isVacationActive(
-      context,
-      startDate: widget.sellerModel?.shop?.vacationStartDate,
-      endDate: widget.sellerModel?.shop?.vacationEndDate,
-      vacationDurationType: widget.sellerModel?.shop?.vacationDurationType,
-      vacationStatus: widget.sellerModel?.shop?.vacationStatus,
-      isInHouseSeller: widget.sellerModel?.id == 0,
-    );
-
-    return InkWell(
-        onTap: () {
-          RouterHelper.getTopSellerRoute(
-            action: RouteAction.push,
-            slug: widget.sellerModel?.shop?.slug,
-            sellerId: widget.sellerModel?.id,
-            temporaryClose: widget.sellerModel?.shop?.temporaryClose,
-            vacationStatus: widget.sellerModel?.shop?.vacationStatus ?? false,
-            vacationEndDate: widget.sellerModel?.shop?.vacationEndDate,
-            vacationStartDate: widget.sellerModel?.shop?.vacationStartDate,
-            vacationDurationType:
-                widget.sellerModel?.shop?.vacationDurationType,
-            name: widget.sellerModel?.shop?.name,
-            banner: widget.sellerModel?.shop?.bannerFullUrl?.path,
-            image: widget.sellerModel?.shop?.imageFullUrl?.path,
-            totalProduct: widget.sellerModel?.productCount,
-            totalReview: widget.sellerModel?.ratingCount,
-            rating: widget.sellerModel?.averageRating?.toString(),
-          );
-        },
-        child: Padding(
-          padding: widget.isHomePage
-              ? EdgeInsets.only(
-                  left: widget.index == 0
-                      ? Dimensions.paddingSizeSmall
-                      : Provider.of<LocalizationController>(context,
-                                  listen: false)
-                              .isLtr
-                          ? Dimensions.paddingSizeSmall
-                          : 0,
-                  right: widget.index + 1 == widget.length
-                      ? Dimensions.paddingSizeSmall
-                      : (Provider.of<LocalizationController>(context,
-                                      listen: false)
-                                  .isLtr &&
-                              widget.isHomePage)
-                          ? 0
-                          : Dimensions.paddingSizeSmall,
-                  bottom: Dimensions.paddingSizeExtraSmall)
-              : const EdgeInsets.fromLTRB(
-                  Dimensions.paddingSizeSmall,
-                  Dimensions.paddingSizeDefault,
-                  Dimensions.paddingSizeSmall,
-                  0),
-          child: Container(
-            clipBehavior: Clip.none,
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: Theme.of(context).cardColor,
-                border: Border.all(color: BrandColors.hairline),
-                boxShadow: [
-                  BoxShadow(
-                    color: BrandColors.ink.withValues(alpha: 0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ]),
-            child: Stack(
-              children: [
-                Column(children: [
-                  SizedBox(
-                      height: widget.isHomePage ? 57 : 75,
-                      width: double.infinity,
-                      child: ClipRRect(
-                          borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(20),
-                              topRight: Radius.circular(20)),
-                          child: CustomImageWidget(
-                              image: widget.sellerModel?.id == 0
-                                  ? splashController.configModel?.inHouseShop
-                                          ?.bannerFullUrl?.path ??
-                                      ''
-                                  : widget.sellerModel!.shop!.bannerFullUrl
-                                          ?.path ??
-                                      ''))),
-                  Row(children: [
-                    const SizedBox(
-                        width: Dimensions.iconSizeExtraLarge +
-                            Dimensions.paddingSizeLarge +
-                            Dimensions.paddingSizeSmall),
-                    Expanded(
-                        child: SizedBox(
-                      height: 50,
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                            Row(children: [
-                              Flexible(
-                                child: Text(
-                                  widget.sellerModel?.id == 0
-                                      ? splashController
-                                              .configModel?.inHouseShop?.name ??
-                                          ''
-                                      : widget.sellerModel?.shop?.name ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: tajawalHeavy.copyWith(
-                                      height: 1.15,
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color),
-                                ),
-                              ),
-                              // The platform vouches for its own store and no
-                              // other: being approved to trade is not the same
-                              // as being verified.
-                              if (widget.sellerModel?.id == 0) ...[
-                                const SizedBox(width: 4),
-                                Icon(Icons.verified_rounded,
-                                    size: 15, color: BrandColors.blue),
-                              ],
-                            ]),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                CustomAssetImageWidget(Images.shopLocationIcon,
-                                    height: 12, width: 12),
-                                SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall),
-                                Expanded(
-                                  child: Text(
-                                      "${widget.sellerModel?.shop?.address}",
-                                      style: textRegular.copyWith(
-                                          fontSize: Dimensions.fontSizeSmall,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.color,
-                                          overflow: TextOverflow.ellipsis)),
-                                ),
-                              ],
-                            ),
-                          ]),
-                    )),
-                  ]),
-                  Padding(
-                      padding: const EdgeInsets.only(
-                          left: Dimensions.paddingSizeSmall,
-                          right: Dimensions.paddingSizeSmall,
-                          bottom: 0),
-                      child: Row(children: [
-                        if ((widget.sellerModel?.ratingCount ?? 0) > 0) ...[
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: .10),
-                                  borderRadius: BorderRadius.circular(99)),
-                              child: Center(
-                                child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(Icons.star_rate_rounded,
-                                          color: BrandColors.star, size: 15),
-                                      Text(
-                                          "${widget.sellerModel?.averageRating?.toStringAsFixed(1)} ",
-                                          style: textMedium.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeDefault,
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.color,
-                                          )),
-                                      Text(
-                                          " (${widget.sellerModel?.ratingCount ?? 0})",
-                                          style: textRegular.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeDefault,
-                                            color: Theme.of(context).hintColor,
-                                          )),
-                                    ]),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: Dimensions.paddingSizeSmall),
-                        ],
-                        Expanded(
-                            child: Container(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeExtraSmall),
-                                decoration: BoxDecoration(
-                                    color: BrandColors.primary
-                                        .withValues(alpha: .10),
-                                    borderRadius: BorderRadius.circular(99)),
-                                child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        NumberFormat.compact().format(
-                                            widget.sellerModel?.productCount ??
-                                                0),
-                                        style: textBold.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeDefault,
-                                            color:
-                                                Theme.of(context).primaryColor),
-                                      ),
-                                      const SizedBox(
-                                          width:
-                                              Dimensions.paddingSizeExtraSmall),
-                                      Text(
-                                          "${getTranslated('products', context)}",
-                                          style: textMedium.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeSmall,
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color))
-                                    ])))
-                      ])),
-                ]),
-                Positioned(
-                    top: widget.isHomePage ? (57 - 20) : (75 - 20),
-                    left: 10,
-                    child: Stack(children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Theme.of(context).highlightColor,
-                            border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: BrandColors.ink.withValues(alpha: .16),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4))
-                            ]),
-                        child: ClipOval(
-                          child: CustomImageWidget(
-                            image: widget.sellerModel!.id == 0
-                                ? splashController.configModel!.inHouseShop
-                                        ?.imageFullUrl?.path ??
-                                    ''
-                                : '${widget.sellerModel!.shop?.imageFullUrl?.path}',
-                            width: 60,
-                            height: 60,
+    return Padding(
+      padding: isHomePage
+          ? EdgeInsetsDirectional.only(
+              start: index == 0 ? 16 : 12,
+              end: index + 1 == length ? 16 : 0,
+              bottom: 6)
+          : const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: DecoratedBox(
+        decoration: look.card,
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: look.cardCorners,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => RouterHelper.getTopSellerRoute(
+                action: RouteAction.push,
+                slug: shop?.slug,
+                sellerId: sellerModel?.id,
+                temporaryClose: shop?.temporaryClose,
+                vacationStatus: shop?.vacationStatus ?? false,
+                vacationEndDate: shop?.vacationEndDate,
+                vacationStartDate: shop?.vacationStartDate,
+                vacationDurationType: shop?.vacationDurationType,
+                name: shop?.name,
+                banner: shop?.bannerFullUrl?.path,
+                image: shop?.imageFullUrl?.path,
+                totalProduct: sellerModel?.productCount,
+                totalReview: sellerModel?.ratingCount,
+                rating: sellerModel?.averageRating?.toString()),
+            child: Stack(children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  height: cover,
+                  child: CustomImageWidget(
+                      image: (isOwn
+                              ? own?.bannerFullUrl?.path
+                              : shop?.bannerFullUrl?.path) ??
+                          ''),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                              start: mark + 12),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 40),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    Flexible(
+                                      child: Text(
+                                          (isOwn ? own?.name : shop?.name) ??
+                                              '',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: tajawalHeavy.copyWith(
+                                              fontSize: 16,
+                                              height: 1.3,
+                                              color: palette.text)),
+                                    ),
+                                    // The platform vouches for its own store and no other: being approved to trade is not the same as
+                                    // being verified.
+                                    if (isOwn) ...[
+                                      const SizedBox(width: 5),
+                                      Icon(Icons.verified_rounded,
+                                          size: 16, color: palette.accent),
+                                    ],
+                                  ]),
+                                  if (shop?.address?.trim().isNotEmpty ?? false)
+                                    Text(shop!.address!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textRegular.copyWith(
+                                            fontSize: 12.5,
+                                            height: 1.5,
+                                            color: palette.mutedText)),
+                                ]),
                           ),
                         ),
-                      ),
-                      if ((widget.sellerModel!.shop!.temporaryClose ?? false) ||
-                          vacationIsOn)
-                        Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: .5),
-                              shape: BoxShape.circle,
-                              // borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall))
-                            )),
-                      (widget.sellerModel!.shop!.temporaryClose ?? false)
-                          ? SizedBox(
-                              width: 60,
-                              height: 60,
-                              child: Center(
-                                  child: Text(
-                                      getTranslated(
-                                          'temporary_closed', context)!,
-                                      textAlign: TextAlign.center,
-                                      style: textRegular.copyWith(
-                                        color: Colors.white,
-                                        fontSize: Dimensions.fontSizeExtraSmall,
-                                      ))),
-                            )
-                          : vacationIsOn == true
-                              ? SizedBox(
-                                  width: 60,
-                                  height: 60,
-                                  child: Center(
-                                      child: Text(
-                                          getTranslated(
-                                              'close_for_now', context)!,
-                                          textAlign: TextAlign.center,
-                                          style: textRegular.copyWith(
-                                            color: Colors.white,
-                                            fontSize:
-                                                Dimensions.fontSizeExtraSmall,
-                                          ))),
-                                )
-                              : const SizedBox(),
-                    ]))
-              ],
-            ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                            spacing: 14,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (isClosed || isAway)
+                                LavkooStatus(
+                                    getTranslated(
+                                        isClosed
+                                            ? 'temporary_closed'
+                                            : 'close_for_now',
+                                        context)!,
+                                    tone: LavkooTone.bad),
+                              if (reviews > 0)
+                                ShopFact(
+                                    icon: Icons.star_rounded,
+                                    isStar: true,
+                                    label:
+                                        '${sellerModel?.averageRating?.toStringAsFixed(1)} ($reviews)'),
+                              ShopFact(
+                                  icon: Icons.inventory_2_outlined,
+                                  label:
+                                      '${NumberFormat.compact().format(sellerModel?.productCount ?? 0)} ${getTranslated('products', context)}'),
+                            ]),
+                      ]),
+                ),
+              ]),
+              PositionedDirectional(
+                top: cover - 26,
+                start: 14,
+                child: ShopFace(
+                    size: mark,
+                    isShut: isClosed || isAway,
+                    picture: (isOwn
+                            ? own?.imageFullUrl?.path
+                            : shop?.imageFullUrl?.path) ??
+                        ''),
+              ),
+            ]),
           ),
-        ));
+        ),
+      ),
+    );
+  }
+}
+
+/// The mark of a shop on its cover, dimmed while the shop is shut.
+class ShopFace extends StatelessWidget {
+  const ShopFace(
+      {super.key,
+      required this.picture,
+      required this.size,
+      this.isShut = false});
+
+  final String picture;
+  final double size;
+  final bool isShut;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final corner = look.shape.radiusCard.clamp(0, size * .32).toDouble();
+
+    return Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+          color: look.palette.surface,
+          borderRadius: BorderRadius.circular(corner),
+          boxShadow: look.softShadow(1)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular((corner - 3).clamp(0, corner)),
+        child: Opacity(
+            opacity: isShut ? .45 : 1,
+            child:
+                CustomImageWidget(image: picture, width: size, height: size)),
+      ),
+    );
+  }
+}
+
+/// One thing that is known of a shop.
+class ShopFact extends StatelessWidget {
+  const ShopFact(
+      {super.key,
+      required this.icon,
+      required this.label,
+      this.isStar = false});
+
+  final IconData icon;
+  final String label;
+  final bool isStar;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon,
+          size: 17, color: isStar ? BrandColors.star : palette.mutedText),
+      const SizedBox(width: 5),
+      Flexible(
+        child: Text(label,
+            style: textMedium.copyWith(
+                fontSize: 13, height: 1.4, color: palette.text)),
+      ),
+    ]);
   }
 }
