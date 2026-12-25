@@ -2,10 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
-import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/widgets/category_widget.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -54,8 +52,8 @@ class CategoryListWidget extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    width: 82,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    width: 92,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: CategoryWidget(
                       category: category,
                       index: index,

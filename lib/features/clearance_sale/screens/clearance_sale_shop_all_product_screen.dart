@@ -1,25 +1,20 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
+import 'package:syriapharmacy/features/clearance_sale/widgets/clearance_sale_filter_dialog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
-import 'package:syriapharmacy/features/clearance_sale/widgets/clearance_custom_appbar.dart';
-import 'package:syriapharmacy/features/clearance_sale/widgets/clearance_search_bar_widget.dart';
-import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
-import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 
 class ClearanceSaleShopProductScreen extends StatefulWidget {
@@ -47,119 +42,89 @@ class _ClearanceSaleShopProductScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-        child: Column(
-          children: [
-            ClearanceCustomAppBar(
-              title: Column(
-                children: [
-                  Text('$shopName',
-                      style: textRegular.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: Theme.of(context).textTheme.bodyLarge?.color),
-                      maxLines: 1,
-                      textAlign: TextAlign.start,
-                      overflow: TextOverflow.ellipsis),
-                  Text(getTranslated('clearance_sale', context)!,
-                      style: textBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color),
-                      maxLines: 1,
-                      textAlign: TextAlign.start,
-                      overflow: TextOverflow.ellipsis),
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            SizedBox(
-                height: 65,
-                child: Consumer<ShopController>(
-                    builder: (context, productController, child) {
-                  return ClearanceSearchBarWidget(
-                    showFilter: true,
-                    controller: _searchController,
-                    slug: widget.slug,
-                    handleSearchText: (String? text) {
-                      productController.setSearchText(text);
-                    },
-                    onSearchClick: () => onClick(context, productController,
-                        _searchController, widget.slug),
-                    searchIcon: Icon(
-                        !productController.isSearchActive
-                            ? Icons.search
-                            : Icons.close,
-                        color: Theme.of(context).cardColor,
-                        size: 15),
-                    applyFilter: () => applyShopFilter(
-                        context: context, sellerId: widget.slug),
-                  );
-                })),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Consumer<ShopController>(
-                      builder: (context, shopController, _) {
-                    ProductModel? productModel =
-                        (shopController.isSearchActive ||
-                                shopController.isFilterActive)
-                            ? shopController.clearanceSearchProductModel
-                            : shopController.clearanceProductModel;
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
-                    return (productModel != null &&
-                            !shopController.isSearchLoading)
-                        ? (productModel.products != null &&
-                                productModel.products!.isNotEmpty)
-                            ? PaginatedListView(
-                                scrollController: _scrollController,
-                                onPaginate: (int? offset) async =>
-                                    (shopController.isSearchActive ||
-                                            shopController.isFilterActive)
-                                        ? applyShopFilter(
-                                            context: context,
-                                            sellerId: widget.slug,
-                                            fromPagination: true,
-                                            offset: offset)
-                                        : await shopController
-                                            .getClearanceShopProductList(
-                                                'clearance_sale',
-                                                offset.toString(),
-                                                widget.slug),
-                                totalSize: productModel.totalSize,
-                                offset: productModel.offset,
-                                itemView: RepaintBoundary(
-                                  child: MasonryGridView.count(
-                                    itemCount: productModel.products?.length,
-                                    crossAxisCount:
-                                        ResponsiveHelper.isTab(context) ? 3 : 2,
-                                    padding: const EdgeInsets.all(0),
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    shrinkWrap: true,
-                                    itemBuilder: (BuildContext context,
-                                            int index) =>
-                                        ProductWidget(
-                                            productModel:
-                                                productModel.products![index]),
-                                  ),
-                                ))
-                            : const NoInternetOrDataScreenWidget(
-                                isNoInternet: false)
-                        : ProductShimmer(
-                            isEnabled: productModel == null, isHomePage: false);
-                  }),
-                ),
-              ),
-            ),
-          ],
+  void _narrow() {
+    final search = context.read<SearchProductController>();
+    showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => ClearanceProductFilterDialog(
+            slug: widget.slug,
+            authorList: search.sellerAuthorsList,
+            publishingHouse: search.sellerPublishingHouseList,
+            applyFilter: () =>
+                applyShopFilter(context: context, sellerId: widget.slug)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ShopController>();
+    final isNarrowed = controller.isSearchActive || controller.isFilterActive;
+    final found = isNarrowed
+        ? controller.clearanceSearchProductModel
+        : controller.clearanceProductModel;
+
+    return LavkooPage(
+      title: getTranslated('clearance_sale', context) ?? '',
+      subtitle: shopName,
+      controller: _scrollController,
+      actions: [
+        LavkooRoundButton(
+            icon: Icons.tune_rounded,
+            label: getTranslated('filter', context) ?? '',
+            onTap: _narrow),
+      ],
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+            child: LavkooSearchField(
+                controller: _searchController,
+                hint: getTranslated('search_products', context) ?? '',
+                onChanged: controller.setSearchText,
+                onSearch: (_) {
+                  if (controller.isSearchActive)
+                    controller.toggleSearchActive();
+                  onClick(context, controller, _searchController, widget.slug);
+                },
+                onClear: () {
+                  if (controller.isSearchActive) {
+                    onClick(
+                        context, controller, _searchController, widget.slug);
+                  } else {
+                    controller.setSearchText('');
+                  }
+                }),
+          ),
         ),
-      ),
+        if (found == null || controller.isSearchLoading)
+          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
+        else if (found.products?.isEmpty ?? true)
+          const SliverFillRemaining(
+              hasScrollBody: false,
+              child: NoInternetOrDataScreenWidget(isNoInternet: false))
+        else
+          LavkooPager(
+            controller: _scrollController,
+            onPaginate: (offset) async => isNarrowed
+                ? applyShopFilter(
+                    context: context,
+                    sellerId: widget.slug,
+                    fromPagination: true,
+                    offset: offset)
+                : await controller.getClearanceShopProductList(
+                    'clearance_sale', offset.toString(), widget.slug),
+            totalSize: found.totalSize,
+            offset: found.offset,
+            sliver: LavkooProducts(products: found.products!),
+          ),
+      ],
     );
   }
 }
@@ -209,44 +174,6 @@ void applyShopFilter(
       selectedBrandIdsList.add(brand.id!);
     }
   }
-
-  // if(searchProvider.productTypeIndex == 1 && selectedCategoryIdsList.isEmpty && selectedBrandIdsList.isEmpty) {
-  //   showCustomSnackBar('${getTranslated('select_brand_or_category_first', context)}', context, isToaster: true);
-  // } else if (searchProvider.productTypeIndex == 2 && (searchProvider.selectedSellerAuthorIds.isEmpty && searchProvider.sellerPublishingHouseIds.isEmpty)){
-  //   showCustomSnackBar('${getTranslated('select_author_or_publishing_first', context)}', context, isToaster: true);
-  // }
-  // else if(searchProvider.productTypeIndex == 0 && ((selectedCategoryIdsList.isEmpty && selectedBrandIdsList.isEmpty)
-  //         && ((searchProvider.selectedAuthorIds.isEmpty && searchProvider.publishingHouseIds.isEmpty)
-  //         && (searchProvider.selectedSellerAuthorIds.isEmpty && searchProvider.sellerPublishingHouseIds.isEmpty)))){
-  //   showCustomSnackBar('${getTranslated('select_brand_or_category_first', context)}', context, isToaster: true);
-  // }
-  // else{
-  //
-  //   shopController.isSearchLoading = true;
-  //
-  //   String selectedCategoryId = selectedCategoryIdsList.isNotEmpty? jsonEncode(selectedCategoryIdsList) : '[]';
-  //   String selectedBrandId = selectedBrandIdsList.isNotEmpty? jsonEncode(selectedBrandIdsList) : '[]';
-  //   String selectedAuthorId = searchProvider.selectedSellerAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedSellerAuthorIds) : searchProvider.selectedAuthorIds.isNotEmpty? jsonEncode(searchProvider.selectedAuthorIds) : '[]';
-  //   String selectedPublishingId = searchProvider.sellerPublishingHouseIds.isNotEmpty? jsonEncode(searchProvider.sellerPublishingHouseIds) : searchProvider.publishingHouseIds.isNotEmpty? jsonEncode(searchProvider.publishingHouseIds) : '[]';
-  //
-  //   if(formPagination) {
-  //     await shopController.getClearanceSearchProduct(sellerId, offset ?? 1, "", categoryIds: selectedCategoryId,
-  //       brandIds: selectedBrandId, authorIds: selectedAuthorId, publishingIds: selectedPublishingId,
-  //       productType:  searchProvider.productTypeIndex == 0 ? 'all' : searchProvider.productTypeIndex == 1 ? 'physical' : 'digital', offerType: 'clearance_sale'
-  //     );
-  //   } else {
-  //     shopController.getClearanceSearchProduct(sellerId, 1, "", categoryIds: selectedCategoryId,
-  //       brandIds: selectedBrandId, authorIds: selectedAuthorId, publishingIds: selectedPublishingId,
-  //       productType:  searchProvider.productTypeIndex == 0 ? 'all' : searchProvider.productTypeIndex == 1 ? 'physical' : 'digital', offerType: 'clearance_sale'
-  //     ).then((value) {
-  //       if(value.response?.statusCode == 200){
-  //         shopController.isSearchLoading = false;
-  //         shopController.isFilterActive = true;
-  //         if(context.mounted) Navigator.pop(context);
-  //       }
-  //     });
-  //   }
-  // }
 
   String selectedCategoryId = selectedCategoryIdsList.isNotEmpty
       ? jsonEncode(selectedCategoryIdsList)

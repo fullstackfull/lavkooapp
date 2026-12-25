@@ -10,7 +10,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 /// Only what can be reached counts: a button whose widget nobody builds any more is a button that is gone, however much of its code is left.
 /// Each finding belongs to a feature folder of `lib/features`, or to `shared` for the rest, and to one of [kinds].
 class WhatTheAppCanDo {
-  WhatTheAppCanDo._(this.byFeature, this.screens);
+  WhatTheAppCanDo._(this.byFeature, this.screens, this._written);
 
   static const Map<String, String> kinds = {
     'opens': 'the pages it leads to',
@@ -27,6 +27,23 @@ class WhatTheAppCanDo {
 
   /// Every page with an address of its own: the class, and how many places on it, and in the widgets of its file, can be pressed.
   final Map<String, String> screens;
+
+  /// Every word and every text of what draws, by feature. A controller that offers something and a model that carries it are no button.
+  final Map<String, Set<String>> _written;
+
+  static final RegExp _drawsNothing =
+      RegExp(r'(^|/)(controllers|domain|models|data)/|route_healper\.dart$');
+
+  /// Whether [feature] itself still has it, whatever the thing it is asked of is called there now.
+  bool has(String feature, String kind, String what) =>
+      (byFeature[feature]?[kind]?.contains(what) ?? false) ||
+      (_written[feature]?.contains(kind == 'says' ? "'$what'" : what) ?? false);
+
+  /// The features that have it, when it is no longer where it was.
+  List<String> elsewhere(String kind, String what) => [
+        for (final feature in {...byFeature.keys, ..._written.keys})
+          if (has(feature, kind, what)) feature,
+      ]..sort();
 
   factory WhatTheAppCanDo.of(Directory lib) {
     final List<_Declared> declared = [
@@ -54,9 +71,15 @@ class WhatTheAppCanDo {
     }
     final Map<String, Map<String, Set<String>>> byFeature = {};
     final Map<String, String> screens = {};
+    final Map<String, Set<String>> written = {};
     for (final one in reached) {
       final features = RegExp('^features/([^/]+)/').firstMatch(one.path);
       final feature = features?.group(1) ?? 'shared';
+      if (!_drawsNothing.hasMatch(one.path)) {
+        final words = written[feature] ??= {};
+        words.addAll(one.words);
+        one.node.accept(_Words((text) => words.add("'$text'")));
+      }
       final reading = _Reading();
       one.node.accept(reading);
       for (final MapEntry(key: kind, value: found) in reading.found.entries) {
@@ -71,7 +94,7 @@ class WhatTheAppCanDo {
         screens[one.names.first] = one.path;
       }
     }
-    return WhatTheAppCanDo._(byFeature, screens);
+    return WhatTheAppCanDo._(byFeature, screens, written);
   }
 
   Map<String, Object> toJson() => {
