@@ -164,6 +164,10 @@ void main() {
           'not storefront data: the language\'s country',
       'lib/theme/controllers/theme_controller.dart::AppConstants.theme':
           'not storefront data: dark mode',
+      'lib/theme/controllers/experience_controller.dart::_lookKey':
+          'storefront-aware: the colours, corners and movement of the last theme seen of that storefront, for the first frame of the next launch; no product, price or word',
+      'lib/theme/controllers/experience_controller.dart::_motionKey':
+          'not storefront data: how much the customer wants the app to move',
     };
 
     test('are written under exactly the keys that were looked at', () {
@@ -274,8 +278,6 @@ void main() {
           'the customer\'s own orders, loaded again whenever their screen opens; the row it keeps for the reorder list is filed by storefront',
       'lib/features/order_details/controllers/order_details_controller.dart':
           'one of the customer\'s own orders, loaded when it is opened',
-      'lib/features/product/widgets/latest_product/stacked_swiper/transformer_page_view/index_controller.dart':
-          'a swiper\'s position, not data',
       // Was 'the customer's profile', and that was wrong: the profile carries the WALLET MONEY and the LOYALTY POINTS, and a storefront's
       // money is its own (J-09, E-01, E-04). A customer who moved from Kuwait to Riyadh saw the Saudi wallet on the wallet screen and a
       // Kuwaiti figure on their account page, in a currency that was no longer the one being shown.
@@ -293,6 +295,10 @@ void main() {
       'lib/localization/controllers/localization_controller.dart':
           'the language',
       'lib/theme/controllers/theme_controller.dart': 'dark mode',
+      'lib/theme/controllers/experience_controller.dart':
+          'the look of the last theme seen and the customer\'s own choice of movement',
+      'lib/theme/experience/glass_budget.dart':
+          'which panes of glass on screen may blur',
     };
 
     test('are every ChangeNotifier of the app, and each was looked at', () {

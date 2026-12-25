@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+
+/// How loudly a button of a section speaks.
+enum ThemeButtonKind { primary, outline, quiet }
+
+/// The button of a section, or of one thing in it, which leads where the server says its link does.
+class ThemeButton extends StatelessWidget {
+  const ThemeButton._({
+    required this.label,
+    required this.action,
+    required this.kind,
+    required this.height,
+    required this.fontSize,
+    required this.color,
+    required this.ink,
+  });
+
+  final String label;
+  final ThemeAction action;
+  final ThemeButtonKind kind;
+  final double height;
+  final double fontSize;
+
+  /// The button's own colour and its letters', on a ground where the look's button is not seen.
+  final Color? color;
+  final Color? ink;
+
+  static const ThemeActionResolver _actions = ThemeActionResolver();
+
+  /// The button of [settings], saying [usual] where its merchant wrote nothing on it, or null
+  /// where it leads nowhere this app can go.
+  static Widget? of(
+    BuildContext context,
+    ThemeSettings settings, {
+    required String usual,
+    String labelKey = 'button_text',
+    ThemeAction? action,
+    ThemeButtonKind kind = ThemeButtonKind.primary,
+    double height = 48,
+    double fontSize = 15,
+    Color? color,
+    Color? ink,
+  }) {
+    final leads =
+        settings.action.isNone ? action ?? ThemeAction.none : settings.action;
+    if (!_actions.isNavigable(leads)) return null;
+
+    return ThemeButton._(
+      label: settings.string(labelKey) ?? getTranslated(usual, context) ?? '',
+      action: leads,
+      kind: kind,
+      height: height,
+      fontSize: fontSize,
+      color: color,
+      ink: ink,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    void go() => _actions.go(context, action);
+
+    if (kind != ThemeButtonKind.quiet) {
+      return LavkooButton(
+        look: style.look,
+        label: label,
+        onTap: go,
+        isQuiet: kind == ThemeButtonKind.outline,
+        height: height,
+        fontSize: fontSize,
+        color: color,
+        textColor: ink,
+      );
+    }
+
+    return TextButton(
+      onPressed: go,
+      style: TextButton.styleFrom(
+        minimumSize: Size(48, height < 48 ? 48 : height),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        foregroundColor: style.primary,
+      ),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: style.primary,
+          fontSize: fontSize,
+          fontWeight: FontWeight.w700,
+          decoration: TextDecoration.underline,
+          decorationColor: style.primary,
+        ),
+      ),
+    );
+  }
+}

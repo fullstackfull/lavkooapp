@@ -245,8 +245,8 @@ void main() {
       },
       // 10.00 and 20.00 at the rate of the riyal the customer chose, with no decimals.
       asToday: <String, String>{
-        'the price of the line': 'SR38',
-        'the total price': 'SR75',
+        'the price of the line': 'SR 38',
+        'the total price': 'SR 75',
       },
     );
 
@@ -290,8 +290,8 @@ void main() {
           storefrontsEnabled: true,
           providers: _cartProviders());
 
-      expect(find.text('SR38'), findsOneWidget, reason: 'the line');
-      expect(find.text('SR75'), findsOneWidget, reason: 'the total');
+      expect(find.text('SR 38'), findsOneWidget, reason: 'the line');
+      expect(find.text('SR 75'), findsOneWidget, reason: 'the total');
       expect(find.text('AED 10.00'), findsNothing);
       expect(find.text('AED 20.00'), findsNothing);
     }, skip: StorefrontConfig.enabled);
@@ -306,10 +306,10 @@ void main() {
         'the total payable': 'AED 21.25',
       },
       asToday: <String, String>{
-        'the sub total': 'SR78',
-        'the shipping fee': 'SR5',
-        'the discount': 'SR3',
-        'the total payable': 'SR80',
+        'the sub total': 'SR 78',
+        'the shipping fee': 'SR 5',
+        'the discount': 'SR 3',
+        'the total payable': 'SR 80',
       },
     );
 
@@ -346,7 +346,7 @@ void main() {
     const _Amounts balance = (
       withStorefronts: <String, String>{'the balance': 'AED 55.50'},
       // 55.50 at the rate of the riyal the customer chose, with no decimals.
-      asToday: <String, String>{'the balance': 'SR208'},
+      asToday: <String, String>{'the balance': 'SR 208'},
     );
 
     testWidgets('the card of the wallet screen writes the balance in one way',
@@ -395,7 +395,7 @@ void main() {
     const _Amounts discount = (
       withStorefronts: <String, String>{'the discount': '(-AED 2.50 off)'},
       // 2.50 at the rate of the riyal the customer chose, with no decimals.
-      asToday: <String, String>{'the discount': '(-SR9 off)'},
+      asToday: <String, String>{'the discount': '(-SR 9 off)'},
     );
 
     testWidgets(

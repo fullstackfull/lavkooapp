@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/more/widgets/faq_expansion_tile_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class FaqScreen extends StatefulWidget {
@@ -17,48 +17,26 @@ class FaqScreen extends StatefulWidget {
 class FaqScreenState extends State<FaqScreen> {
   @override
   Widget build(BuildContext context) {
-    var splashController =
-        Provider.of<SplashController>(context, listen: false);
-    return Scaffold(
-      body: Column(
-        children: [
-          CustomAppBar(title: widget.title),
-          const SizedBox(
-            height: Dimensions.paddingSizeDefault,
+    final asked =
+        context.watch<SplashController>().configModel?.faq ?? const [];
+
+    return LavkooPage(
+      title: widget.title ?? '',
+      slivers: [
+        if (asked.isEmpty)
+          const SliverFillRemaining(
+              hasScrollBody: false,
+              child: NoInternetOrDataScreenWidget(isNoInternet: false))
+        else
+          SliverList.builder(
+            itemCount: asked.length,
+            itemBuilder: (context, index) => FaqExpansionTileWidget(
+                    index: index,
+                    question: asked[index].question ?? '',
+                    answer: asked[index].answer ?? '')
+                .animateListEntrance(index),
           ),
-          splashController.configModel!.faq != null &&
-                  splashController.configModel!.faq!.isNotEmpty
-              ? Expanded(
-                  child: ListView.builder(
-                      padding: EdgeInsets.zero,
-                      itemCount:
-                          Provider.of<SplashController>(context, listen: false)
-                              .configModel!
-                              .faq!
-                              .length,
-                      itemBuilder: (ctx, index) {
-                        return Consumer<SplashController>(
-                          builder: (ctx, faq, child) {
-                            return Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: Dimensions.homePagePadding),
-                                child: Card(
-                                  elevation: Dimensions.paddingSizeExtraSmall,
-                                  shadowColor: Theme.of(context).highlightColor,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                          Dimensions.radiusDefault)),
-                                  color: Theme.of(context).cardColor,
-                                  child: FaqExpansionTileWidget(
-                                      index: index, faq: faq),
-                                ));
-                          },
-                        );
-                      }),
-                )
-              : const NoInternetOrDataScreenWidget(isNoInternet: false)
-        ],
-      ),
+      ],
     );
   }
 }

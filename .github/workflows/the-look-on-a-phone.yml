@@ -1,0 +1,183 @@
+# The original app, on an emulator, against the server of `lavkoo` that wears the look. It runs when the look, the walks or this file change: a run
+# holds a phone for half an hour, and `ci.yml` already runs every test on every pull request.
+#
+# No secret is used. The app gets the Firebase project of nobody, the phone has no name server, so nothing leaves the machine, and the server
+# is a world of the server's own tests. Every build here is a debug one: nothing is signed for a store and no version is changed.
+name: The look on a phone
+
+on:
+  pull_request:
+    paths:
+      - integration_test/**
+      - test/served_world/**
+      - scripts/ci/**
+      - .github/workflows/the-look-on-a-phone.yml
+      - lib/theme/**
+      - lib/features/dynamic_theme/**
+      - assets/theme/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: the-look-on-a-phone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The branch of the server that knows the look; `main` once it is merged and gone.
+  LAVKOO_BRANCH: feature/lavkoo-theme-studio-v2
+
+jobs:
+  android:
+    name: Android, ${{ matrix.walk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: [the look, the whole purchase]
+        include:
+          - walk: the look
+            target: integration_test/the_look_on_a_phone.dart
+            kept: the-look-on-a-phone
+          - walk: the whole purchase
+            target: integration_test/the_whole_app_test.dart
+            kept: the-purchase-on-a-phone
+    env:
+      PHONE_IMAGE: system-images;android-30;default;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: The server's repository beside this one
+        run: |
+          git clone --quiet --depth 1 --branch "$LAVKOO_BRANCH" https://github.com/fullstackfull/lavkoo.git ../lavkoo ||
+            git clone --quiet --depth 1 https://github.com/fullstackfull/lavkoo.git ../lavkoo
+          git -C ../lavkoo log -1 --format='%H %s'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, intl, json, libxml, mbstring, mysqli, openssl, pdo_mysql, pdo_sqlite, sqlite3, zip, bcmath, exif
+          coverage: none
+      - name: The server's packages (its example file carries a throwaway key; no secret is used)
+        working-directory: ../lavkoo
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist --no-scripts
+          cp .env.example .env
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+      - name: The app's packages, and the Firebase project of nobody
+        run: |
+          flutter pub get
+          bash ../lavkoo/scripts/ci/the-firebase-project-of-nobody.sh android/app/google-services.json
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - name: Build the app before the phone takes its share of the machine
+        run: |
+          # The build's own processes end with the build: left alive they keep up to five gigabytes beside a phone that needs four.
+          mkdir -p "$HOME/.gradle"
+          echo 'org.gradle.daemon=false' >> "$HOME/.gradle/gradle.properties"
+          mkdir -p "$RUNNER_TEMP/kept"
+          # The public store of build tools refuses a machine that shares its address with many others. That, and nothing else, is waited out.
+          build() {
+            for wait in 60 180 300 0; do
+              flutter build apk --debug "$@" 2>&1 | tee "$RUNNER_TEMP/build.log" && return 0
+              grep -qE 'status code (429|50[234])' "$RUNNER_TEMP/build.log" && [ "$wait" -gt 0 ] || return 1
+              sleep "$wait"
+            done
+          }
+          set -o pipefail
+          if [ '${{ matrix.walk }}' = 'the look' ]; then
+            # The app itself for a phone in a hand: debug, with the test key and nobody's Firebase, so it is for looking and for no store.
+            build --target-platform android-arm64 --target lib/main.dart
+            mv build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/kept/lavkoo-debug-arm64.apk"
+          fi
+          build --target-platform android-x64 --target '${{ matrix.target }}' --dart-define=GCC_STOREFRONTS_ENABLED=true
+          df -h "$RUNNER_TEMP" | tail -1
+      - name: A phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install platform-tools emulator "$PHONE_IMAGE" > /dev/null
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/phones"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --name phone --package "$PHONE_IMAGE" --device pixel_5
+          # A keyboard of its own, so that the one on screen covers no button, and a disk that fits beside the build.
+          config="$ANDROID_AVD_HOME/phone.avd/config.ini"
+          sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$config"
+          printf '\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$config"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 > /dev/null
+      - name: The walk
+        env:
+          PHONE: emulator-5554
+          LONGEST_RUN: 2400
+        run: |
+          # This machine has no graphics card, and an emulator that imitates one can fall over at the first page of the app. That says nothing
+          # about the app, so a phone that died is replaced by one that draws another way. A walk that stops on a living phone has failed.
+          for graphics in mesa swangle; do
+            bash scripts/ci/start-a-phone.sh "$graphics" "$RUNNER_TEMP/phone.log"
+            adb logcat -c
+            nohup adb logcat -v time flutter:V '*:W' > "$RUNNER_TEMP/kept/phone-log.txt" 2>&1 &
+            status=0
+            if [ '${{ matrix.walk }}' = 'the look' ]; then
+              bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept" || status=$?
+            else
+              SERVED_WORLD_LOOK=signature_glass bash ../lavkoo/scripts/ci/the-apps-against-this-server.sh "$GITHUB_WORKSPACE" '' > "$RUNNER_TEMP/kept/walk.txt" 2>&1 || status=$?
+              cat "$RUNNER_TEMP/kept/walk.txt"
+            fi
+            [ "$status" -eq 0 ] && { echo "The walk was taken on a phone drawn by $graphics."; exit 0; }
+            pgrep -f qemu-system > /dev/null && exit "$status"
+            echo "::warning::The phone drawn by $graphics died. Its last words:"
+            grep -v glFenceSync "$RUNNER_TEMP/phone.log" | tail -15
+            adb kill-server || true
+          done
+          exit 1
+      - name: What the phone says when the walk stops
+        if: failure()
+        run: |
+          # A phone that died answers nothing, and adb waits for it for ever: so its own last words come first, and adb is given a minute.
+          pgrep -f qemu-system > /dev/null || echo '::error::The phone itself stopped.'
+          tail -40 "$RUNNER_TEMP/phone.log" || true
+          tail -60 "$RUNNER_TEMP/kept/phone-log.txt" || true
+          free -m
+          sudo dmesg | tail -15 || true
+          timeout 60 adb logcat -d -v brief '*:E' flutter:V | tail -150 || true
+          mkdir -p "$RUNNER_TEMP/kept"
+          timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/kept/the-phone.png" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.kept }}
+          path: ${{ runner.temp }}/kept
+          if-no-files-found: ignore
+          retention-days: 30
+
+  ios:
+    name: iOS, the app builds for the simulator
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+      - name: The machine
+        run: |
+          xcodebuild -version
+          flutter pub get
+      - name: Build without a signature
+        run: flutter build ios --simulator --debug
+      - name: What was built
+        run: |
+          du -sh build/ios/iphonesimulator/Runner.app
+          plutil -p build/ios/iphonesimulator/Runner.app/Info.plist | grep -E 'CFBundle(Identifier|ShortVersionString|Version)|MinimumOSVersion'

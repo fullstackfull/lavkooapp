@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
-import 'package:syriapharmacy/features/wishlist/widgets/wishlist_shimmer.dart';
 import 'package:syriapharmacy/features/wishlist/widgets/wishlist_widget.dart';
 import 'package:syriapharmacy/helper/debounce_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
 import 'package:provider/provider.dart';
@@ -52,6 +51,9 @@ class _WishListScreenState extends State<WishListScreen> {
       });
     }
     _wasLoggedIn = isLoggedIn;
+    final wishes = context.watch<WishListController>();
+    final list = wishes.wishList;
+
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -64,170 +66,77 @@ class _WishListScreenState extends State<WishListScreen> {
               .getUserInfo(context);
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'more');
-        } else {
-          return;
         }
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-            title: getTranslated('wishList', context),
-            isBackButtonExist: !widget.fromDashboard),
-        resizeToAvoidBottomInset: true,
-        body: Column(children: [
-          // Place this inside your Consumer<WishListController> builder
-
-          Consumer<WishListController>(
-              builder: (context, wishListController, child) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeDefault,
-                      vertical: Dimensions.paddingSizeSmall)
-                  .copyWith(right: Dimensions.paddingSizeDefault),
-              child: TextFormField(
-                controller: searchTextEditingController,
-                textInputAction: TextInputAction.search,
-                onChanged: (value) {
-                  debounceHelper.run(() {
-                    wishListController
-                        .getWishList(searchTextEditingController.text);
-                  });
-                },
-                onFieldSubmitted: (value) {
-                  wishListController
-                      .getWishList(searchTextEditingController.text);
-                },
-                style: textMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-                decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: Theme.of(context).scaffoldBackgroundColor,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeLarge,
-                        vertical: Dimensions.paddingSizeSmall),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.0),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                    focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.0),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30.0),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
-                    hintText: getTranslated('search_products', context),
-                    hintStyle: textRegular.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .shadow
-                            .withValues(alpha: 0.9)),
-                    suffixIcon: SizedBox(
-                      width:
-                          searchTextEditingController.text.isNotEmpty ? 70 : 50,
-                      child: Row(children: [
-                        if (searchTextEditingController.text.isNotEmpty)
-                          InkWell(
-                            onTap: () {
-                              searchTextEditingController.clear();
-                              wishListController.getWishList('',
-                                  clearSearch: true);
-                            },
-                            child: const Icon(
-                              Icons.clear,
-                              size: 20,
-                            ),
-                          ),
-                        InkWell(
-                          onTap: () {
-                            if (searchTextEditingController.text
-                                .trim()
-                                .isNotEmpty) {
-                              wishListController.getWishList(
-                                  searchTextEditingController.text);
-                            } else {
-                              showCustomSnackBarWidget(
-                                  getTranslated('enter_somethings', context),
-                                  context,
-                                  snackBarType: SnackBarType.warning);
-                            }
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.all(
-                                Dimensions.paddingSizeExtraSmall),
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Image.asset(Images.search,
-                                color: Colors.white,
-                                height: Dimensions.iconSizeSmall,
-                                width: Dimensions.iconSizeSmall,
-                                fit: BoxFit.contain),
-                          ),
-                        ),
-                      ]),
-                    )),
+      child: LavkooPage(
+        title: getTranslated('wishList', context)!,
+        subtitle: isLoggedIn && (list?.isNotEmpty ?? false)
+            ? '${list!.length} ${getTranslated('products', context)}'
+            : null,
+        hasBack: !widget.fromDashboard,
+        onRefresh: isLoggedIn
+            ? () => wishes.getWishList(searchTextEditingController.text)
+            : null,
+        slivers: [
+          if (!isLoggedIn)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: NotLoggedInWidget(
+                  fromPage: widget.fromDashboard
+                      ? '${RouterHelper.dashboardScreen}?page=wishlist'
+                      : RouterHelper.wishListScreen,
+                  onLoginSuccess: widget.fromDashboard
+                      ? null
+                      : () => RouterHelper.getWishListRoute(
+                          action: RouteAction.pushReplacement)),
+            )
+          else ...[
+            // Nothing to look among when nothing was kept and nothing was looked for.
+            if ((list?.isNotEmpty ?? true) ||
+                searchTextEditingController.text.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                  child: LavkooSearchField(
+                    controller: searchTextEditingController,
+                    hint: getTranslated('search_products', context)!,
+                    onChanged: (_) => debounceHelper.run(() =>
+                        wishes.getWishList(searchTextEditingController.text)),
+                    onClear: () => wishes.getWishList('', clearSearch: true),
+                    onSearch: (written) {
+                      if (written.trim().isNotEmpty) {
+                        wishes.getWishList(written);
+                      } else {
+                        showCustomSnackBarWidget(
+                            getTranslated('enter_somethings', context), context,
+                            snackBarType: SnackBarType.warning);
+                      }
+                    },
+                  ),
+                ),
               ),
-            );
-          }),
-
-          Expanded(
-              child: !isLoggedIn
-                  ? NotLoggedInWidget(
-                fromPage: widget.fromDashboard
-                    ? '${RouterHelper.dashboardScreen}?page=wishlist'
-                    : RouterHelper.wishListScreen,
-                onLoginSuccess: widget.fromDashboard
-                    ? null
-                    : () {
-                  RouterHelper.getWishListRoute(
-                      action: RouteAction.pushReplacement);
-                },
+            if (list == null)
+              const SliverToBoxAdapter(
+                  child: LavkooSkeleton(count: 5, height: 132))
+            else if (list.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: NoInternetOrDataScreenWidget(
+                    isNoInternet: false,
+                    message: searchTextEditingController.text.trim().isNotEmpty
+                        ? 'no_product_found'
+                        : 'no_wishlist_product',
+                    icon: Images.noWishlist),
               )
-                  : Consumer<WishListController>(
-                      builder: (context, wishListProvider, child) {
-                      return wishListProvider.wishList != null
-                          ? wishListProvider.wishList!.isNotEmpty
-                              ? RefreshIndicator(
-                                  onRefresh: () async =>
-                                      await wishListProvider.getWishList(
-                                          searchTextEditingController.text),
-                                  child: ListView.builder(
-                                    physics: const AlwaysScrollableScrollPhysics(),
-                                    padding: EdgeInsets.zero,
-                                    itemCount:
-                                        wishListProvider.wishList!.length,
-                                    itemBuilder: (context, index) =>
-                                        WishListWidget(
-                                                wishlistModel: wishListProvider
-                                                    .wishList?[index],
-                                                index: index)
-                                            .animateListEntrance(index),
-                                  ))
-                              : RefreshIndicator(
-                        onRefresh: () async => await wishListProvider
-                            .getWishList(searchTextEditingController.text),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: SizedBox(
-                              height: constraints.maxHeight,
-                              child: NoInternetOrDataScreenWidget(
-                                isNoInternet: false,
-                                message: searchTextEditingController.text
-                                    .trim()
-                                    .isNotEmpty
-                                    ? 'no_product_found'
-                                    : 'no_wishlist_product',
-                                icon: Images.noWishlist,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                          : const WishListShimmer();
-                    })),
-        ]),
+            else
+              SliverList.builder(
+                itemCount: list.length,
+                itemBuilder: (context, index) =>
+                    WishListWidget(wishlistModel: list[index], index: index)
+                        .animateListEntrance(index),
+              ),
+          ],
+        ],
       ),
     );
   }

@@ -770,12 +770,10 @@ void main() {
         await paging;
         await pumpEventQueue();
 
-        // A list that belongs to one screen is dropped and not loaded again, and the most searched list is, in the code as it is, always
-        // replaced by an empty one after its first page.
+        // A list that belongs to one screen is dropped and not loaded again.
         final Map<String, List<String?>?> expectedByLoader =
             <String, List<String?>?>{
           'every product of a type': null,
-          'most searched': <String?>[],
         };
         expect(
           loader.shown(controller)?.map((p) => p.name).toList(),

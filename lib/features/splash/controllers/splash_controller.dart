@@ -14,9 +14,6 @@ import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/helper/color_helper.dart';
-import 'package:provider/provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -91,9 +88,6 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
     Function(ConfigModel? configModel)? onLocalDataReceived,
     Function(ConfigModel? configModel)? onApiDataReceived,
   ) async {
-    final ThemeController themeController =
-        Provider.of<ThemeController>(context, listen: false);
-
     // The config is read and kept for the storefront the customer is on now; if they choose another while an answer is on its way, that
     // answer is neither used nor kept.
     final String? storefront = StorefrontScope.current;
@@ -168,13 +162,6 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       } catch (e) {
         debugPrint("====FirebaseException===>>$e");
       }
-
-      themeController.setThemeColor(
-        primaryColor:
-            ColorHelper.hexCodeToColor(_configModel?.primaryColorCode),
-        secondaryColor:
-            ColorHelper.hexCodeToColor(_configModel?.secondaryColorCode),
-      );
 
       for (CurrencyList currencyList in _configModel!.currencyList!) {
         if (currencyList.id == _configModel!.systemDefaultCurrency) {

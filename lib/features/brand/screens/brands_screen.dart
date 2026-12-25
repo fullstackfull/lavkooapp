@@ -1,85 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/features/brand/widgets/brand_list_widget.dart';
 import 'package:provider/provider.dart';
 
-class BrandsView extends StatelessWidget {
+/// Every brand the shop sells, in the order the customer asks for.
+class BrandsView extends StatefulWidget {
   const BrandsView({super.key});
 
   @override
+  State<BrandsView> createState() => _BrandsViewState();
+}
+
+class _BrandsViewState extends State<BrandsView> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-          elevation: 0.75,
-          centerTitle: true,
-          backgroundColor: Theme.of(context).cardColor,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios,
-                size: 20, color: Theme.of(context).textTheme.bodyLarge?.color),
-            onPressed: () => Navigator.of(context).pop(),
+    final brands = context.watch<BrandController>();
+    final list = brands.brandListSorted ?? const [];
+    final total = brands.brandModel?.totalSize;
+
+    return LavkooPage(
+      title: getTranslated('all_brand', context)!,
+      controller: _scrollController,
+      slivers: [
+        LavkooPinned(
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            children: [
+              for (final (index, (label, isOn)) in [
+                ('top_brand', brands.isTopBrand),
+                ('alphabetically_az', brands.isAZ),
+                ('alphabetically_za', brands.isZA),
+              ].indexed)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: LavkooChip(getTranslated(label, context)!,
+                      isOn: isOn, onTap: () => brands.sortBrandList(index)),
+                ),
+            ],
           ),
-          title: Text(getTranslated('all_brand', context)!,
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: Theme.of(context).textTheme.bodyLarge?.color)),
-          actions: [
-            PopupMenuButton(
-                itemBuilder: (context) {
-                  return [
-                    PopupMenuItem(
-                        enabled: false,
-                        child: Text(getTranslated('sort_by', context)!,
-                            style: titilliumSemiBold.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).hintColor))),
-                    CheckedPopupMenuItem(
-                      value: 0,
-                      checked:
-                          Provider.of<BrandController>(context, listen: false)
-                              .isTopBrand,
-                      child: Text(getTranslated('top_brand', context)!,
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeSmall)),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: 1,
-                      checked:
-                          Provider.of<BrandController>(context, listen: false)
-                              .isAZ,
-                      child: Text(getTranslated('alphabetically_az', context)!,
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeSmall)),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: 2,
-                      checked:
-                          Provider.of<BrandController>(context, listen: false)
-                              .isZA,
-                      child: Text(getTranslated('alphabetically_za', context)!,
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeSmall)),
-                    ),
-                  ];
-                },
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-                offset: const Offset(0, 45),
-                child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                    child: Image.asset(Images.filterImage,
-                        color: Theme.of(context).textTheme.bodyLarge?.color)),
-                onSelected: (dynamic value) {
-                  Provider.of<BrandController>(context, listen: false)
-                      .sortBrandList(value);
-                })
-          ]),
-      body: const Padding(
-          padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: BrandListWidget(isHomePage: false)),
+        ),
+        if (list.isEmpty)
+          SliverToBoxAdapter(
+            child: brands.brandModel == null
+                ? const LavkooSkeleton(count: 5, height: 96)
+                : const NoInternetOrDataScreenWidget(isNoInternet: false),
+          )
+        else
+          LavkooPager(
+            controller: _scrollController,
+            totalSize: total,
+            offset: brands.brandModel?.offset,
+            onPaginate: (offset) => brands.getBrandList(offset: offset),
+            sliver: SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 140,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent:
+                        128 + MediaQuery.textScalerOf(context).scale(38)),
+                itemCount: list.length,
+                itemBuilder: (context, index) => LavkooTile(
+                  name: list[index].name ?? '',
+                  picture: CustomImageWidget(
+                      image: list[index].displayImageUrl ?? '',
+                      fit: BoxFit.contain),
+                  onTap: () => RouterHelper.getBrandCategoryRoute(
+                      action: RouteAction.push,
+                      isBrand: true,
+                      id: list[index].id,
+                      name: list[index].name,
+                      image: list[index].displayImageUrl),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

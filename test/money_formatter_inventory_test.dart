@@ -29,13 +29,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of a product card'),
-  'lib/common/basewidget/slider_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/clearance_sale/widgets/clearance_sale_card.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/compare/screens/compare_product_screen.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/deal/widgets/featured_deal_card_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
       _Looked(
@@ -62,6 +56,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the water drunk and its goal, in litres'),
   'lib/features/health/trackers/sleep_tracker_screen.dart':
       _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
+  'lib/features/loyaltyPoint/screens/loyalty_point_screen.dart': _Looked(
+      count: 1,
+      use: _Use.points,
+      reason: 'the points of one movement of the customer, a count of points'),
   'lib/features/loyaltyPoint/widget/loyalty_point_info_widget.dart': _Looked(
       count: 2,
       use: _Use.points,
@@ -76,10 +74,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
   'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/product/widgets/latest_product/latest_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/product/widgets/recommended_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,
@@ -113,8 +107,14 @@ int _otherWaysIn(String source) => source
         (int total, String line) => total + _otherWays.allMatches(line).length);
 
 /// What every use of `NumberFormat`, `toStringAsPrecision` and `toStringAsExponential` in the app writes. None of them is money: a shop
-/// card and a product's shop header both write how many products the shop has, in short form.
+/// card and a product's shop header both write how many products the shop has, in short form,
+/// and a section of the theme writes the figures a shop tells of itself.
 const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
+  'lib/features/dynamic_theme/renderers/content_section_renderer.dart': _Looked(
+      count: 1,
+      use: _Use.count,
+      reason:
+          'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,29 +12,22 @@ class SpecificationScreen extends StatelessWidget {
   const SpecificationScreen({super.key, required this.specification});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault),
-        child: Column(children: [
-          CustomAppBar(title: getTranslated('specification', context)),
-          Expanded(
-              child: Padding(
-            padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-            child: SingleChildScrollView(
-              child: HtmlWidget(specification,
-                  textStyle: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color),
-                  onTapUrl: (String url) {
-                return launchUrl(Uri.parse(url),
-                    mode: LaunchMode.externalApplication);
-              }),
+  Widget build(BuildContext context) => LavkooPage(
+        title: getTranslated('specification', context) ?? '',
+        slivers: [
+          SliverToBoxAdapter(
+            child: LavkooPanel(
+              child: HtmlWidget(
+                specification,
+                textStyle: textRegular.copyWith(
+                    fontSize: 15.5,
+                    height: 1.85,
+                    color: LavkooLook.of(context).palette.text),
+                onTapUrl: (String url) => launchUrl(Uri.parse(url),
+                    mode: LaunchMode.externalApplication),
+              ),
             ),
-          )),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-        ]),
-      ),
-    );
-  }
+          ),
+        ],
+      );
 }

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class BecomeMerchantScreen extends StatefulWidget {
   const BecomeMerchantScreen({super.key});
@@ -89,8 +91,8 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final palette = LavkooLook.of(context).palette;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final splashController = Provider.of<SplashController>(context, listen: false);
     final config = splashController.configModel;
 
@@ -101,120 +103,32 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
     final String androidPackage = 'com.lavkoocosmeticsmanager.app';
     final String appScheme = 'lavkooseller://';
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0B0F19) : const Color(0xFFF4F6FA),
-      body: Column(
-        children: [
-          CustomAppBar(
-            title: getTranslated('becomeMerchant', context) ?? 'Become a Merchant',
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeSmall,
-              ),
-              child: Column(
+
+    return LavkooPage(
+      title: getTranslated('becomeMerchant', context) ?? 'Become a Merchant',
+      slivers: [
+        SliverList.list(children: [
+          LavkooPanel(
+            color: palette.primary,
+            padding: const EdgeInsets.all(24),
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Modern Professional Header Banner Card
-                  Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: isDark
-                                ? [
-                                    theme.primaryColor.withValues(alpha: 0.18),
-                                    theme.primaryColor.withValues(alpha: 0.04),
-                                  ]
-                                : [
-                                    theme.primaryColor.withValues(alpha: 0.12),
-                                    theme.primaryColor.withValues(alpha: 0.02),
-                                  ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: theme.primaryColor.withValues(alpha: 0.2),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.primaryColor.withValues(alpha: isDark ? 0.05 : 0.02),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
-                            )
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: theme.primaryColor.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.store_rounded,
-                                    color: theme.primaryColor,
-                                    size: 32,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Text(
-                                    getTranslated('becomeMerchant', context) ?? 'Become a Merchant',
-                                    style: robotoBold.copyWith(
-                                      fontSize: 22,
-                                      color: theme.primaryColor,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            Text(
-                              getTranslated('become_merchant_desc', context) ??
-                                  'Open your shop with us and sell beauty and pharmacy products on a platform made for the six Gulf countries.',
-                              style: textRegular.copyWith(
-                                fontSize: 15,
-                                height: 1.6,
-                                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.85),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Why Sell With Us Section
-                      Text(
-                        Localizations.localeOf(context).languageCode == 'ar'
-                            ? 'لماذا تبيع معنا؟'
-                            : 'Why Sell With Us?',
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: theme.textTheme.titleLarge?.color,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        childAspectRatio: 1.15,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        children: [
-                          _buildFeatureCard(
-                            context: context,
+                  Icon(Icons.storefront_rounded,
+                      size: 40, color: palette.onPrimary),
+                  const SizedBox(height: 16),
+                  Text(
+                      getTranslated('become_merchant_desc', context) ??
+                          'Open your shop with us and sell beauty and pharmacy products on a platform made for the six Gulf countries.',
+                      style: textMedium.copyWith(
+                          fontSize: 17, height: 1.7, color: palette.onPrimary)),
+                ]),
+          ),
+          LavkooPanel(
+            title: isArabic ? 'لماذا تبيع معنا؟' : 'Why Sell With Us?',
+            child: Column(children: [
+              _Good(
+                            
                             icon: Icons.trending_up_rounded,
                             title: Localizations.localeOf(context).languageCode == 'ar'
                                 ? 'زيادة مبيعاتك'
@@ -223,8 +137,8 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                                 ? 'الوصول لآلاف العملاء يومياً'
                                 : 'Reach thousands daily',
                           ),
-                          _buildFeatureCard(
-                            context: context,
+_Good(
+                            
                             icon: Icons.percent_rounded,
                             title: Localizations.localeOf(context).languageCode == 'ar'
                                 ? 'عمولة منخفضة'
@@ -233,8 +147,8 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                                 ? 'أعلى ربحية لمنتجاتك'
                                 : 'Max profit margins',
                           ),
-                          _buildFeatureCard(
-                            context: context,
+_Good(
+                            
                             icon: Icons.dashboard_customize_rounded,
                             title: Localizations.localeOf(context).languageCode == 'ar'
                                 ? 'لوحة تحكم ذكية'
@@ -243,8 +157,8 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                                 ? 'إدارة سهلة لمتجرك'
                                 : 'Manage shop easily',
                           ),
-                          _buildFeatureCard(
-                            context: context,
+_Good(
+                            
                             icon: Icons.support_agent_rounded,
                             title: Localizations.localeOf(context).languageCode == 'ar'
                                 ? 'دعم مستمر'
@@ -253,26 +167,14 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                                 ? 'فريق دعم تقني وبشري'
                                 : 'Help at every step',
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-
-                      // Registration Methods (Quick Links)
-                      Text(
-                        getTranslated('quick_links', context) ??
-                            (Localizations.localeOf(context).languageCode == 'ar'
-                                ? 'طرق التسجيل والتحميل'
-                                : 'Registration & Download'),
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge,
-                          color: theme.textTheme.titleLarge?.color,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Option 1: Web Portal
-                      _buildOptionCard(
-                        context: context,
+            ]),
+          ),
+          LavkooHeading(getTranslated('quick_links', context) ??
+              (isArabic
+                  ? 'طرق التسجيل والتحميل'
+                  : 'Registration & Download')),
+          _Way(
+                        
                         icon: Icons.language_rounded,
                         title: getTranslated('register_website', context) ??
                             (Localizations.localeOf(context).languageCode == 'ar'
@@ -286,15 +188,11 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                             (Localizations.localeOf(context).languageCode == 'ar'
                                 ? 'فتح لوحة التحكم'
                                 : 'Open Dashboard'),
-                        color: Colors.blue,
                         onTap: () => _openUrl(context, websiteUrl),
                       ),
-                      const SizedBox(height: 16),
-
-                      // Option 2: Android App
-                      if (androidUrl.isNotEmpty) ...[
-                        _buildOptionCard(
-                          context: context,
+          if (androidUrl.isNotEmpty)
+            _Way(
+                          
                           icon: Icons.android_rounded,
                           title: getTranslated('vendor_app_android', context) ??
                               (Localizations.localeOf(context).languageCode == 'ar'
@@ -307,7 +205,6 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                           buttonText: Localizations.localeOf(context).languageCode == 'ar'
                               ? 'تحميل أو فتح التطبيق'
                               : 'Open or Download App',
-                          color: Colors.green,
                           onTap: () => _launchAppOrStore(
                             context: context,
                             appUrlScheme: appScheme,
@@ -315,13 +212,9 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                             fallbackUrl: androidUrl,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // Option 3: iOS App
-                      if (iosUrl.isNotEmpty) ...[
-                        _buildOptionCard(
-                          context: context,
+          if (iosUrl.isNotEmpty)
+            _Way(
+                          
                           icon: Icons.apple_rounded,
                           title: getTranslated('vendor_app_ios', context) ??
                               (Localizations.localeOf(context).languageCode == 'ar'
@@ -334,7 +227,6 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                           buttonText: Localizations.localeOf(context).languageCode == 'ar'
                               ? 'تحميل أو فتح التطبيق'
                               : 'Open or Download App',
-                          color: Colors.grey,
                           onTap: () => _launchAppOrStore(
                             context: context,
                             appUrlScheme: appScheme,
@@ -342,176 +234,96 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                             fallbackUrl: iosUrl,
                           ),
                         ),
-                        const SizedBox(height: 24),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      );
-  }
-
-  Widget _buildFeatureCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String desc,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.03) : theme.cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.01),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: theme.primaryColor, size: 28),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: theme.textTheme.titleMedium?.color,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            desc,
-            style: textRegular.copyWith(
-              fontSize: 11,
-              color: theme.hintColor,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+        ]),
+      ],
     );
   }
+}
 
-  Widget _buildOptionCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String description,
-    required String buttonText,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+/// A reason to sell here.
+class _Good extends StatelessWidget {
+  const _Good({required this.icon, required this.title, required this.desc});
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : theme.cardColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
-          width: 1,
+  final IconData icon;
+  final String title;
+  final String desc;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(children: [
+        LavkooMark(icon: icon, size: 46),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style: textBold.copyWith(fontSize: 15.5, color: palette.text)),
+            Text(desc,
+                style: textRegular.copyWith(
+                    fontSize: 13.5, height: 1.6, color: palette.mutedText)),
+          ]),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? Colors.black.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.02),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 26),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: theme.textTheme.titleMedium?.color,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: textRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: theme.hintColor,
-                      ),
+      ]),
+    );
+  }
+}
+
+/// One way to become a merchant: on the web, or with the app for one's phone.
+class _Way extends StatelessWidget {
+  const _Way({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.description,
+    required this.buttonText,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String description;
+  final String buttonText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
+    return LavkooPanel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          LavkooMark(icon: icon, size: 46),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: textBold.copyWith(
+                          fontSize: 16, color: palette.text)),
+                  Text(subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                      textDirection: TextDirection.ltr,
+                      style: textRegular.copyWith(
+                          fontSize: 12.5,
+                          height: 1.6,
+                          color: palette.mutedText)),
+                ]),
           ),
-          const SizedBox(height: 12),
-          Text(
-            description,
+        ]),
+        const SizedBox(height: 12),
+        Text(description,
             style: textRegular.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.primaryColor,
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shadowColor: theme.primaryColor.withValues(alpha: 0.3),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                buttonText,
-                style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+                fontSize: 14, height: 1.7, color: palette.mutedText)),
+        const SizedBox(height: 14),
+        CustomButton(isBorder: true, buttonText: buttonText, onTap: onTap),
+      ]),
     );
   }
 }

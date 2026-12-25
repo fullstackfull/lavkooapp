@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
@@ -8,8 +9,6 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
@@ -32,102 +31,10 @@ class _SelectLanguageBottomSheetWidgetState
     super.initState();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final SplashController splashController =
-        Provider.of<SplashController>(context, listen: false);
-    final ProductController productController =
-        Provider.of<ProductController>(context, listen: false);
-    return Consumer<LocalizationController>(
-        builder: (context, localizationProvider, _) {
-      return SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.only(bottom: 40, top: 15),
-          decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(Dimensions.paddingSizeDefault))),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-                width: 40,
-                height: 5,
-                decoration: BoxDecoration(
-                    color: Theme.of(context).hintColor.withValues(alpha: .5),
-                    borderRadius: BorderRadius.circular(20))),
-            const SizedBox(
-              height: 40,
-            ),
-            Text(getTranslated('select_language', context)!,
-                style: textBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: Theme.of(context).textTheme.bodyLarge?.color)),
-            Padding(
-                padding: const EdgeInsets.only(
-                    top: Dimensions.paddingSizeSmall,
-                    bottom: Dimensions.paddingSizeLarge),
-                child: Text(
-                    '${getTranslated('choose_your_language_to_proceed', context)}',
-                    style: textRegular.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color))),
-            ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: AppConstants.languages.length,
-                shrinkWrap: true,
-                itemBuilder: (context, index) {
-                  return InkWell(
-                      onTap: () {
-                        setState(() {
-                          selectedIndex = index;
-                        });
-                      },
-                      child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                              Dimensions.paddingSizeDefault,
-                              0,
-                              Dimensions.paddingSizeDefault,
-                              Dimensions.paddingSizeSmall),
-                          child: Container(
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraSmall),
-                                  color: selectedIndex == index
-                                      ? Theme.of(context)
-                                          .primaryColor
-                                          .withValues(alpha: .1)
-                                      : Theme.of(context).cardColor),
-                              child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: Dimensions.paddingSizeDefault,
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  child: Row(children: [
-                                    SizedBox(
-                                        width: 25,
-                                        child: Image.asset(AppConstants
-                                            .languages[index].imageUrl!)),
-                                    Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeSmall),
-                                        child: Text(
-                                            AppConstants
-                                                .languages[index].languageName!,
-                                            style: textRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color)))
-                                  ])))));
-                }),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeSmall,
-                0,
-              ),
-              child: CustomButton(
-                  buttonText: '${getTranslated('select', context)}',
-                  onTap: () async {
+  Future<void> _choose() async {
+    final splashController = context.read<SplashController>();
+    final productController = context.read<ProductController>();
+
                     await Provider.of<LocalizationController>(context, listen: false)
                         .setLanguage(Locale(
                             AppConstants.languages[selectedIndex].languageCode!,
@@ -144,7 +51,6 @@ class _SelectLanguageBottomSheetWidgetState
                         isUpdate: true);
                     Provider.of<FeaturedDealController>(context, listen: false)
                         .getFeaturedDealList();
-                    // productController.getLProductList('1', reload: true);
                     Provider.of<FlashDealController>(context, listen: false)
                         .getFlashDealList(true, true);
                     productController.getRecommendedProduct();
@@ -156,11 +62,26 @@ class _SelectLanguageBottomSheetWidgetState
                     }
 
                     Navigator.pop(context);
-                  }),
-            )
-          ]),
-        ),
-      );
-    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LavkooSheet(
+      title: getTranslated('select_language', context),
+      note: getTranslated('choose_your_language_to_proceed', context),
+      action: CustomButton(
+          buttonText: '${getTranslated('select', context)}', onTap: _choose),
+      child: Column(children: [
+        for (final (index, language) in AppConstants.languages.indexed)
+          LavkooChoice(
+            title: language.languageName!,
+            leading: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.asset(language.imageUrl!, width: 30)),
+            isChosen: index == selectedIndex,
+            onTap: () => setState(() => selectedIndex = index),
+          ),
+      ]),
+    );
   }
 }

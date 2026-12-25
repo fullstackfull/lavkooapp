@@ -20,9 +20,9 @@ import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_she
 import 'package:syriapharmacy/features/storefront/widgets/storefront_settings_entry.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/theme/dark_theme.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+
+import 'the_apps_theme.dart';
 
 Map<String, dynamic> _languageFile(String code) =>
     json.decode(File('assets/language/$code.json').readAsStringSync())
@@ -177,7 +177,7 @@ void main() {
               value: switcher ?? _ScriptedSwitcher(log, controller)),
         ],
         child: MaterialApp(
-          theme: dark ? _dark() : light(),
+          theme: theAppsTheme(dark ? Brightness.dark : Brightness.light),
           locale: locale,
           supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
           navigatorObservers: navigatorObservers,
@@ -594,7 +594,9 @@ void main() {
       await tester.tap(find.byType(CustomButton));
       await tester.pump();
 
-      expect(find.text(_words('en', 'loading')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel(_words('en', 'loading')), findsOneWidget,
+          reason: 'what a screen reader hears');
 
       await tester.tap(find.text('United Arab Emirates'));
       await tester.tap(find.byType(CustomButton));
@@ -687,7 +689,9 @@ void main() {
       expect(find.text('XX'), findsNothing,
           reason: 'there is no room for the last one on the screen');
 
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      // Two finger's lengths at a time: how long the list is becomes known as it is read, so one long pull ends where it was guessed to.
+      await tester.dragUntilVisible(
+          find.text('XX'), find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
       expect(find.text('XX'), findsOneWidget);
@@ -733,8 +737,6 @@ void main() {
     });
   });
 }
-
-ThemeData _dark() => dark();
 
 /// A notifier that only writes into the log of the test when it is told, as the real one would tell the controllers.
 class _OrderedNotifier extends StorefrontChangeNotifier {

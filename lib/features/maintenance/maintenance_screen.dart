@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_notice.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,9 +49,11 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     final ConfigModel? configModel =
         Provider.of<SplashController>(context).configModel;
+    final messages = configModel?.maintenanceModeData?.maintenanceMessages;
+    bool isSaid(String? words) => words?.trim().isNotEmpty ?? false;
+
     Provider.of<SplashController>(context, listen: false)
         .setMaintenanceContext(context);
 
@@ -62,158 +64,36 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
             .removeMaintenanceContext();
         return;
       },
-      child: Scaffold(
-        body: Padding(
-          padding: EdgeInsets.all(MediaQuery.of(context).size.height * 0.025),
-          child: Center(
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Image.asset(Images.maintenance, width: 200, height: 200),
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.maintenanceMessage !=
-                      null &&
-                  configModel!.maintenanceModeData!.maintenanceMessages!
-                      .maintenanceMessage!.isNotEmpty) ...[
-                Text(
-                  configModel.maintenanceModeData?.maintenanceMessages
-                          ?.maintenanceMessage ??
-                      '',
-                  style: titilliumBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.maintenanceMessage ==
-                      null ||
-                  (configModel?.maintenanceModeData?.maintenanceMessages
-                              ?.maintenanceMessage ==
-                          null &&
-                      configModel!.maintenanceModeData!.maintenanceMessages!
-                          .maintenanceMessage!.isEmpty)) ...[
-                Text(
-                  getTranslated('maintenance_title', context)!,
-                  style: titilliumBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.messageBody !=
-                      null &&
-                  configModel!.maintenanceModeData!.maintenanceMessages!
-                      .messageBody!.isNotEmpty) ...[
-                Text(
-                    configModel.maintenanceModeData?.maintenanceMessages
-                            ?.messageBody ??
-                        '',
-                    textAlign: TextAlign.justify,
-                    style: titilliumRegular),
-                SizedBox(height: size.height * 0.07),
-              ],
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.messageBody ==
-                      null ||
-                  (configModel?.maintenanceModeData?.maintenanceMessages
-                              ?.messageBody ==
-                          null &&
-                      configModel!.maintenanceModeData!.maintenanceMessages!
-                          .messageBody!.isEmpty)) ...[
-                Text(getTranslated('maintenance_body', context)!,
-                    textAlign: TextAlign.justify, style: titilliumRegular),
-                SizedBox(height: size.height * 0.07),
-              ],
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.businessEmail ==
-                      1 ||
-                  configModel?.maintenanceModeData?.maintenanceMessages
-                          ?.businessNumber ==
-                      1) ...[
-                if ((configModel?.maintenanceModeData?.maintenanceMessages
-                                ?.maintenanceMessage !=
-                            null &&
-                        configModel!.maintenanceModeData!.maintenanceMessages!
-                            .maintenanceMessage!.isNotEmpty) ||
-                    (configModel?.maintenanceModeData?.maintenanceMessages
-                                ?.messageBody !=
-                            null &&
-                        configModel!.maintenanceModeData!.maintenanceMessages!
-                            .messageBody!.isNotEmpty)) ...[
-                  Row(
-                    children: List.generate(
-                        size.width ~/ 10,
-                        (index) => Expanded(
-                              child: Container(
-                                  color: index % 2 == 0
-                                      ? Colors.transparent
-                                      : Theme.of(context)
-                                          .hintColor
-                                          .withValues(alpha: 0.2),
-                                  height: 2),
-                            )),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                ],
-                Text(
-                  getTranslated('any_query_feel_free_to_call', context)!,
-                  style: titleRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-              ],
-              if (configModel?.maintenanceModeData?.maintenanceMessages
-                      ?.businessNumber ==
-                  1) ...[
-                InkWell(
-                  onTap: () {
-                    launchUrl(
-                        Uri.parse(
-                          'tel:${Provider.of<SplashController>(context, listen: false).configModel!.companyPhone}',
-                        ),
-                        mode: LaunchMode.externalApplication);
-                  },
-                  child: Text(
-                    configModel?.companyPhone ?? "",
-                    style: titleRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
-              ],
-              if (configModel!.maintenanceModeData?.maintenanceMessages
-                      ?.businessEmail ==
-                  1) ...[
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                InkWell(
-                  onTap: () {
-                    launchUrl(
-                        Uri.parse(
-                          'mailto:${Provider.of<SplashController>(context, listen: false).configModel!.companyEmail}',
-                        ),
-                        mode: LaunchMode.externalApplication);
-                  },
-                  child: Text(
-                    configModel.companyEmail ?? "",
-                    style: titleRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
-              ],
-            ]),
-          ),
-        ),
+      child: LavkooNotice(
+        picture: Images.maintenance,
+        title: isSaid(messages?.maintenanceMessage)
+            ? messages!.maintenanceMessage!
+            : getTranslated('maintenance_title', context)!,
+        note: isSaid(messages?.messageBody)
+            ? messages!.messageBody!
+            : getTranslated('maintenance_body', context)!,
+        children: [
+          if (messages?.businessEmail == 1 || messages?.businessNumber == 1)
+            LavkooRows(
+                title: getTranslated('any_query_feel_free_to_call', context)!,
+                margin: EdgeInsets.zero,
+                children: [
+                  if (messages?.businessNumber == 1)
+                    LavkooRow(
+                        icon: Icons.phone_outlined,
+                        title: configModel?.companyPhone ?? '',
+                        onTap: () => launchUrl(
+                            Uri.parse('tel:${configModel!.companyPhone}'),
+                            mode: LaunchMode.externalApplication)),
+                  if (messages?.businessEmail == 1)
+                    LavkooRow(
+                        icon: Icons.mail_outline_rounded,
+                        title: configModel?.companyEmail ?? '',
+                        onTap: () => launchUrl(
+                            Uri.parse('mailto:${configModel!.companyEmail}'),
+                            mode: LaunchMode.externalApplication)),
+                ]),
+        ],
       ),
     );
   }

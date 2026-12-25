@@ -21,8 +21,9 @@ import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
 import 'package:syriapharmacy/main.dart' show navigatorKey;
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+
+import 'the_apps_theme.dart';
 
 /// What the app's own screens need above them to be built in a test: the real translations, the shop's config, the storefront the
 /// customer is on and the app's global navigator key, which is the context the screens and the controllers reach each other by.
@@ -105,7 +106,7 @@ ConfigModel shopConfig({
     );
 
 /// The currency the customer chose in the settings and the one the platform converts through. The platform writes an amount at the rate
-/// of the first over the rate of the second, with no decimals: 10.00 is "SR38" and 20.00 is "SR75".
+/// of the first over the rate of the second, with no decimals: 10.00 is "SR 38" and 20.00 is "SR 75".
 final CurrencyList saudiRiyal =
     CurrencyList(id: 1, code: 'SAR', symbol: 'SR', exchangeRate: 3.75);
 
@@ -183,7 +184,7 @@ class ScreenHarness {
       ],
       child: MaterialApp(
         navigatorKey: navigatorKey,
-        theme: light(),
+        theme: theAppsTheme(),
         locale: locale,
         supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
         localizationsDelegates: appLocalizations,

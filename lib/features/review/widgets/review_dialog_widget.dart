@@ -1,7 +1,11 @@
-import 'dart:developer';
 import 'dart:io';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
@@ -10,10 +14,7 @@ import 'package:syriapharmacy/features/review/domain/models/review_body.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:provider/provider.dart';
@@ -66,418 +67,108 @@ class _ReviewDialogState extends State<ReviewDialog> {
 
   @override
   Widget build(BuildContext context) {
-    log("===>orderid=Review===> ${widget.orderId}");
-    return Consumer<ReviewController>(builder: (context, reviewController, _) {
-      return SingleChildScrollView(
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  color: Theme.of(context).cardColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    )
-                  ]),
-              width: MediaQuery.of(context).size.width * 0.9,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top header with close button
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.close, color: Colors.grey),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ),
+    final palette = LavkooLook.of(context).palette;
+    final reviewController = context.watch<ReviewController>();
+    final orderDetailsController = context.watch<OrderDetailsController>();
+    final written = reviewController.orderWiseReview;
+    final question = textBold.copyWith(fontSize: 16, color: palette.text);
 
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.homePagePadding),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            OrderDetails(
-                              orderDetailsModel: widget.orderDetailsModel,
-                              orderType: widget.orderType,
-                            ),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                            Center(
-                                child: Text(
-                                    getTranslated(
-                                            'rate_the_quality', context) ??
-                                        '',
-                                    style: textBold.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color))),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Center(
-                                child: SizedBox(
-                              height: 45,
-                              child: ListView.builder(
-                                itemCount: 5,
-                                shrinkWrap: true,
-                                scrollDirection: Axis.horizontal,
-                                itemBuilder: (context, index) {
-                                  return InkWell(
-                                    onTap: () =>
-                                        reviewController.setRating(index + 1),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: Icon(
-                                        reviewController.rating < (index + 1)
-                                            ? Icons.star_border_rounded
-                                            : Icons.star_rounded,
-                                        size: 35,
-                                        color: reviewController.rating <
-                                                (index + 1)
-                                            ? Theme.of(context)
-                                                .hintColor
-                                                .withValues(alpha: 0.5)
-                                            : Colors.amber,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            )),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                            Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                    getTranslated(
-                                        'have_thoughts_to_share', context)!,
-                                    style: textBold.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color))),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            CustomTextFieldWidget(
-                              maxLines: 4,
-                              hintText: getTranslated(
-                                  'write_your_experience_here', context),
-                              controller: _controller,
-                              inputAction: TextInputAction.done,
-                            ),
-                            if (reviewController.orderWiseReview != null &&
-                                reviewController
-                                        .orderWiseReview!.attachmentFullUrl !=
-                                    null &&
-                                reviewController.orderWiseReview!
-                                    .attachmentFullUrl!.isNotEmpty)
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeDefault),
-                                  child: SizedBox(
-                                      height: 75,
-                                      child: ListView.builder(
-                                          shrinkWrap: true,
-                                          scrollDirection: Axis.horizontal,
-                                          itemCount: reviewController
-                                              .orderWiseReview
-                                              ?.attachmentFullUrl
-                                              ?.length,
-                                          itemBuilder:
-                                              (BuildContext context, index) {
-                                            // log("--img--> ${Provider.of<SplashController>(context, listen: false).baseUrls?.reviewImageUrl}/${reviewController.orderWiseReview?.attachment?[index]}");
-                                            return Stack(children: [
-                                              Padding(
-                                                  padding: const EdgeInsets
-                                                      .only(
-                                                      right: Dimensions
-                                                          .paddingSizeSmall),
-                                                  child: Container(
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                        color: Colors.white,
-                                                        borderRadius:
-                                                            BorderRadius.all(
-                                                                Radius.circular(
-                                                                    20)),
-                                                      ),
-                                                      child: ClipRRect(
-                                                          borderRadius:
-                                                              const BorderRadius
-                                                                  .all(
-                                                                  Radius.circular(
-                                                                      Dimensions
-                                                                          .paddingSizeExtraSmall)),
-                                                          child:
-                                                              CustomImageWidget(
-                                                            image:
-                                                                "${reviewController.orderWiseReview?.attachmentFullUrl?[index].path}",
-                                                          )))),
-                                              Positioned(
-                                                  top: 0,
-                                                  right: 0,
-                                                  child: InkWell(
-                                                      onTap: () => reviewController
-                                                          .deleteOrderWiseReviewImage(
-                                                              reviewController
-                                                                  .orderWiseReview!
-                                                                  .id!
-                                                                  .toString(),
-                                                              reviewController
-                                                                      .orderWiseReview!
-                                                                      .attachmentFullUrl![
-                                                                          index]
-                                                                      .key ??
-                                                                  '',
-                                                              widget.productID,
-                                                              widget.orderId),
-                                                      child: Container(
-                                                          decoration: const BoxDecoration(
-                                                              color:
-                                                                  Colors.white,
-                                                              borderRadius:
-                                                                  BorderRadius.all(
-                                                                      Radius.circular(Dimensions.paddingSizeDefault))),
-                                                          child: Padding(padding: const EdgeInsets.all(4.0), child: Icon(Icons.cancel, color: Theme.of(context).hintColor, size: 15)))))
-                                            ]);
-                                          }))),
-                            Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: Dimensions.paddingSizeDefault),
-                                child: SizedBox(
-                                    height: 75,
-                                    child: ListView.builder(
-                                        shrinkWrap: true,
-                                        scrollDirection: Axis.horizontal,
-                                        itemCount: reviewController
-                                                .reviewImages.length +
-                                            1,
-                                        itemBuilder:
-                                            (BuildContext context, index) {
-                                          return index ==
-                                                  reviewController
-                                                      .reviewImages.length
-                                              ? Padding(
-                                                  padding: const EdgeInsets
-                                                      .only(
-                                                      right: Dimensions
-                                                          .paddingSizeDefault),
-                                                  child: InkWell(
-                                                    onTap: () =>
-                                                        reviewController
-                                                            .pickImage(false,
-                                                                fromReview:
-                                                                    true),
-                                                    child: DottedBorder(
-                                                      options:
-                                                          RoundedRectDottedBorderOptions(
-                                                        strokeWidth: 2,
-                                                        dashPattern: const [
-                                                          10,
-                                                          5
-                                                        ],
-                                                        color: Theme.of(context)
-                                                            .hintColor,
-                                                        radius: const Radius
-                                                            .circular(Dimensions
-                                                                .paddingSizeSmall),
-                                                      ),
-                                                      child: Stack(
-                                                        children: [
-                                                          Center(
-                                                            child: Column(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                Icon(
-                                                                    Icons
-                                                                        .add_photo_alternate_outlined,
-                                                                    size: 30,
-                                                                    color: Theme.of(
-                                                                            context)
-                                                                        .hintColor),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          Positioned(
-                                                              bottom: 0,
-                                                              right: 0,
-                                                              top: 0,
-                                                              left: 0,
-                                                              child: Container(
-                                                                  decoration: BoxDecoration(
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .hintColor
-                                                                          .withValues(
-                                                                              alpha:
-                                                                                  0.07),
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              Dimensions.paddingSizeSmall)))),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                )
-                                              : Stack(children: [
-                                                  Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              right: Dimensions
-                                                                  .paddingSizeSmall),
-                                                      child: Container(
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                            color: Colors.white,
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .all(Radius
-                                                                        .circular(
-                                                                            20)),
-                                                          ),
-                                                          child: ClipRRect(
-                                                              borderRadius: const BorderRadius.all(
-                                                                  Radius.circular(
-                                                                      Dimensions
-                                                                          .paddingSizeExtraSmall)),
-                                                              child: Image.file(
-                                                                  File(reviewController
-                                                                      .reviewImages[
-                                                                          index]
-                                                                      .path),
-                                                                  width: 75,
-                                                                  height: 75,
-                                                                  fit: BoxFit.cover)))),
-                                                  Positioned(
-                                                      top: 0,
-                                                      right: 0,
-                                                      child: InkWell(
-                                                          onTap: () =>
-                                                              reviewController
-                                                                  .removeImage(
-                                                                      index,
-                                                                      fromReview:
-                                                                          true),
-                                                          child: Container(
-                                                              decoration: const BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.all(Radius.circular(
-                                                                          Dimensions
-                                                                              .paddingSizeDefault))),
-                                                              child: Padding(
-                                                                  padding: const EdgeInsets.all(4.0),
-                                                                  child: Icon(Icons.cancel, color: Theme.of(context).hintColor, size: 15)))))
-                                                ]);
-                                        }))),
-                            Provider.of<ReviewController>(context).errorText !=
-                                    null
-                                ? Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                        Provider.of<ReviewController>(context)
-                                            .errorText!,
-                                        style: textRegular.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error)))
-                                : const SizedBox.shrink(),
-                            Consumer<ReviewController>(
-                                builder: (context, reviewController, _) =>
-                                    Consumer<OrderDetailsController>(builder:
-                                        (context, orderDetailsController, _) {
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical:
-                                                Dimensions.paddingSizeDefault),
-                                        child: CustomButton(
-                                          isLoading: (orderDetailsController
-                                                      .orderDetails ==
-                                                  null) ||
-                                              reviewController.isLoading,
-                                          buttonText:
-                                              getTranslated('submit', context),
-                                          onTap: () {
-                                            if (reviewController.rating == 0) {
-                                              reviewController.setErrorText(
-                                                  '${getTranslated('add_a_rating', context)}');
-                                            } else if (_controller
-                                                .text.isEmpty) {
-                                              reviewController.setErrorText(
-                                                  '${getTranslated('write_a_review', context)}');
-                                            } else if (isReviewUnchanged(
-                                                reviewController)) {
-                                              reviewController.setErrorText(
-                                                  '${getTranslated('modify_review_before_resubmitting', context)}');
-                                            } else {
-                                              reviewController.setErrorText('');
-                                              ReviewBody reviewBody =
-                                                  ReviewBody(
-                                                      id: reviewController
-                                                          .orderWiseReview?.id
-                                                          .toString(),
-                                                      productId:
-                                                          widget.productID,
-                                                      orderId: widget.orderId,
-                                                      rating: reviewController
-                                                          .rating
-                                                          .toString(),
-                                                      comment: _controller
-                                                              .text.isEmpty
-                                                          ? ''
-                                                          : _controller.text);
-                                              reviewController
-                                                  .submitReview(
-                                                      reviewBody,
-                                                      reviewController
-                                                          .reviewImages,
-                                                      reviewController
-                                                              .orderWiseReview !=
-                                                          null)
-                                                  .then((value) async {
-                                                if (value.isSuccess) {
-                                                  await orderDetailsController
-                                                      .getOrderDetails(
-                                                          widget.orderId);
-                                                  if (context.mounted) {
-                                                    Navigator.pop(context);
-                                                    widget.callback!();
-                                                    FocusScopeNode
-                                                        currentFocus =
-                                                        FocusScope.of(context);
-                                                    if (!currentFocus
-                                                        .hasPrimaryFocus) {
-                                                      currentFocus.unfocus();
-                                                    }
-                                                    _controller.clear();
-                                                  }
-                                                } else {
-                                                  reviewController.setErrorText(
-                                                      value.message);
-                                                }
-                                              });
-                                            }
-                                          },
-                                        ),
-                                      );
-                                    })),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                          ]),
-                    ),
-                  ]),
-            ),
-          ]),
-        ),
-      );
-    });
+    return LavkooSheet(
+      title: getTranslated('rate_the_quality', context),
+      action: CustomButton(
+          isLoading: (orderDetailsController.orderDetails == null) ||
+              reviewController.isLoading,
+          buttonText: getTranslated('submit', context),
+          onTap: () {
+            if (reviewController.rating == 0) {
+              reviewController
+                  .setErrorText('${getTranslated('add_a_rating', context)}');
+            } else if (_controller.text.isEmpty) {
+              reviewController
+                  .setErrorText('${getTranslated('write_a_review', context)}');
+            } else if (isReviewUnchanged(reviewController)) {
+              reviewController.setErrorText(
+                  '${getTranslated('modify_review_before_resubmitting', context)}');
+            } else {
+              reviewController.setErrorText('');
+              ReviewBody reviewBody = ReviewBody(
+                  id: reviewController.orderWiseReview?.id.toString(),
+                  productId: widget.productID,
+                  orderId: widget.orderId,
+                  rating: reviewController.rating.toString(),
+                  comment: _controller.text.isEmpty ? '' : _controller.text);
+              reviewController
+                  .submitReview(reviewBody, reviewController.reviewImages,
+                      reviewController.orderWiseReview != null)
+                  .then((value) async {
+                if (value.isSuccess) {
+                  await orderDetailsController.getOrderDetails(widget.orderId);
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    widget.callback!();
+                    FocusScopeNode currentFocus = FocusScope.of(context);
+                    if (!currentFocus.hasPrimaryFocus) {
+                      currentFocus.unfocus();
+                    }
+                    _controller.clear();
+                  }
+                } else {
+                  reviewController.setErrorText(value.message);
+                }
+              });
+            }
+          }),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          OrderDetails(
+              orderDetailsModel: widget.orderDetailsModel,
+              orderType: widget.orderType),
+          const SizedBox(height: 18),
+          LavkooStars(
+              taken: reviewController.rating,
+              onTake: reviewController.setRating),
+          const SizedBox(height: 14),
+          Text(getTranslated('have_thoughts_to_share', context)!,
+              style: question),
+          const SizedBox(height: 10),
+          CustomTextFieldWidget(
+              maxLines: 4,
+              hintText: getTranslated('write_your_experience_here', context),
+              controller: _controller,
+              inputAction: TextInputAction.done),
+          const SizedBox(height: 14),
+          LavkooPictures(
+            onAdd: () => reviewController.pickImage(false, fromReview: true),
+            children: [
+              for (final picture in written?.attachmentFullUrl ?? const [])
+                TalkPicture(
+                  onRemove: () => reviewController.deleteOrderWiseReviewImage(
+                      written!.id!.toString(),
+                      picture.key ?? '',
+                      widget.productID,
+                      widget.orderId),
+                  child: CustomImageWidget(
+                      image: '${picture.path}', fit: BoxFit.cover),
+                ),
+              for (final (index, picture)
+                  in reviewController.reviewImages.indexed)
+                TalkPicture(
+                  onRemove: () =>
+                      reviewController.removeImage(index, fromReview: true),
+                  child: Image.file(File(picture.path), fit: BoxFit.cover),
+                ),
+            ],
+          ),
+          if (reviewController.errorText case final trouble?
+              when trouble.isNotEmpty)
+            Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: DoorTrouble(trouble)),
+        ]),
+      ),
+    );
   }
 
   bool isReviewUnchanged(ReviewController reviewController) {
@@ -489,186 +180,46 @@ class _ReviewDialogState extends State<ReviewDialog> {
   }
 }
 
-///Order Details Widget
-
-class OrderDetails extends StatefulWidget {
+/// The bought thing a review is about.
+class OrderDetails extends StatelessWidget {
   final OrderDetailsModel orderDetailsModel;
-
   final String orderType;
   const OrderDetails(
       {super.key, required this.orderDetailsModel, required this.orderType});
 
   @override
-  State<OrderDetails> createState() => _OrderDetailsState();
-}
-
-class _OrderDetailsState extends State<OrderDetails> {
-  @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-            color: Theme.of(context).cardColor,
-            boxShadow:
-                Provider.of<ThemeController>(context, listen: false).darkTheme
-                    ? null
-                    : [
-                        BoxShadow(
-                            color: Colors.grey.withValues(alpha: .2),
-                            spreadRadius: 1,
-                            blurRadius: 7,
-                            offset: const Offset(0, 1))
-                      ],
-          ),
-          child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .primaryColor
-                          .withValues(alpha: .125),
-                      borderRadius: BorderRadius.circular(
-                          Dimensions.paddingSizeExtraSmall),
-                      border: Border.all(
-                          width: 1,
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: .125)),
-                    ),
-                    child: ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                            Dimensions.paddingSizeExtraSmall),
-                        child: FadeInImage.assetNetwork(
-                            placeholder: Images.placeholder,
-                            fit: BoxFit.scaleDown,
-                            width: 70,
-                            height: 70,
-                            image:
-                                '${widget.orderDetailsModel.productDetails?.thumbnailFullUrl?.path}',
-                            imageErrorBuilder: (c, o, s) => Image.asset(
-                                Images.placeholder,
-                                fit: BoxFit.scaleDown,
-                                width: 70,
-                                height: 70)))),
-                const SizedBox(width: Dimensions.marginSizeDefault),
-                Expanded(
-                    flex: 3,
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(children: [
-                            Expanded(
-                                child: Text(
-                                    widget.orderDetailsModel.productDetails
-                                            ?.name ??
-                                        '',
-                                    style: titilliumSemiBold.copyWith(
-                                        fontSize: Dimensions.fontSizeSmall,
-                                        color: Theme.of(context).hintColor),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis))
-                          ]),
-                          const SizedBox(
-                              height: Dimensions.marginSizeExtraSmall),
-                          Row(children: [
-                            Text(
-                              "${getTranslated('price', context)}: ",
-                              style: titilliumRegular.copyWith(
-                                  color: Theme.of(context).hintColor,
-                                  fontSize: 14),
-                            ),
+    final palette = LavkooLook.of(context).palette;
+    final quiet = textRegular.copyWith(
+        fontSize: 13, height: 1.6, color: palette.mutedText);
+    final variant = orderDetailsModel.variant ?? '';
 
-                            Text(
-                              PriceConverter.convertOrderPrice(
-                                  context, widget.orderDetailsModel.price,
-                                  market:
-                                      widget.orderDetailsModel.order?.market),
-                              maxLines: 1,
-                              style: titilliumSemiBold.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.color,
-                                  fontSize: 16),
-                            ),
-
-                            // Expanded(child: Text(
-                            //     widget.orderDetailsModel.productDetails!.taxModel == 'exclude' ?
-                            //     '(${getTranslated('tax', context)} ${PriceConverter.convertPrice(context,( (widget.orderDetailsModel.tax ?? 0) / (widget.orderDetailsModel.qty ?? 1)))})' :
-                            //     '(${getTranslated('tax', context)} ${widget.orderDetailsModel.productDetails!.taxModel})',
-                            //     maxLines: 1,overflow: TextOverflow.ellipsis,
-                            //     style: titilliumRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall)))
-                          ]),
-                          const SizedBox(
-                              height: Dimensions.marginSizeExtraSmall),
-                          Text(
-                              '${getTranslated('qty', context)}: ${widget.orderDetailsModel.qty}',
-                              style: titilliumRegular.copyWith(
-                                  color: Theme.of(context).hintColor,
-                                  fontSize: 14)),
-                          const SizedBox(
-                              height: Dimensions.marginSizeExtraSmall),
-                          (widget.orderDetailsModel.variant != null &&
-                                  widget.orderDetailsModel.variant!.isNotEmpty)
-                              ? Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: Dimensions.paddingSizeExtraSmall),
-                                  child: Row(children: [
-                                    Text(
-                                        '${getTranslated('variations', context)}: ',
-                                        style: titilliumSemiBold.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeSmall)),
-                                    Flexible(
-                                        child: Text(
-                                            widget.orderDetailsModel.variant!,
-                                            style: textRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeSmall,
-                                              color: Theme.of(context)
-                                                  .disabledColor,
-                                            )))
-                                  ]),
-                                )
-                              : const SizedBox(),
-                          const SizedBox(
-                              height: Dimensions.marginSizeExtraSmall)
-                        ]))
-              ])),
-      Positioned(
-        top: 10,
-        left: 0,
-        child: widget.orderDetailsModel.discount! > 0
-            ? Container(
-                height: 20,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeExtraSmall),
-                decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
-                    borderRadius: const BorderRadius.only(
-                        topRight:
-                            Radius.circular(Dimensions.paddingSizeExtraSmall),
-                        bottomRight:
-                            Radius.circular(Dimensions.paddingSizeExtraSmall))),
-                child: Text(
-                  PriceConverter.percentageCalculation(
-                      context,
-                      (widget.orderDetailsModel.price! *
-                          widget.orderDetailsModel.qty!),
-                      widget.orderDetailsModel.discount,
-                      'amount'),
-                  style: titilliumRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).colorScheme.secondaryContainer),
-                ),
-              )
-            : const SizedBox(),
-      ),
-    ]);
+    return LavkooAbout(
+      picture: '${orderDetailsModel.productDetails?.thumbnailFullUrl?.path}',
+      name: orderDetailsModel.productDetails?.name ?? '',
+      facts: [
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('${getTranslated('price', context)}: ', style: quiet),
+          Text(
+              PriceConverter.convertOrderPrice(context, orderDetailsModel.price,
+                  market: orderDetailsModel.order?.market),
+              style: textBold.copyWith(fontSize: 14, color: palette.text)),
+        ]),
+        Text('${getTranslated('qty', context)}: ${orderDetailsModel.qty}',
+            style: quiet),
+        if (variant.isNotEmpty)
+          Text('${getTranslated('variations', context)}: $variant',
+              style: quiet),
+      ],
+      trailing: orderDetailsModel.discount! > 0
+          ? LavkooStatus(
+              PriceConverter.percentageCalculation(
+                  context,
+                  (orderDetailsModel.price! * orderDetailsModel.qty!),
+                  orderDetailsModel.discount,
+                  'amount'),
+              tone: LavkooTone.good)
+          : null,
+    );
   }
 }

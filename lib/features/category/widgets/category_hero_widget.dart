@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/banner/controllers/banner_controller.dart';
 import 'package:syriapharmacy/features/banner/domain/models/banner_model.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 /// The banner heading a category page, for whichever category the shopper is
@@ -21,7 +20,6 @@ class CategoryHeroWidget extends StatefulWidget {
     required this.categoryId,
     this.categoryName,
     this.initialImage,
-    this.height = 200, // زيادة الارتفاع من 130 إلى 200
   });
 
   final int? categoryId;
@@ -30,8 +28,6 @@ class CategoryHeroWidget extends StatefulWidget {
   /// A banner the caller already had — shown while this category's own header
   /// is still in flight, so opening a page never flashes an empty band.
   final String? initialImage;
-
-  final double height;
 
   @override
   State<CategoryHeroWidget> createState() => _CategoryHeroWidgetState();
@@ -78,70 +74,54 @@ class _CategoryHeroWidgetState extends State<CategoryHeroWidget> {
       final BannerModel? hero =
           categoryProvider.getCategoryHero(widget.categoryId);
 
+      final look = LavkooLook.of(context);
       final Widget banner = ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          height: widget.height,
-          width: double.infinity,
-          child: Stack(fit: StackFit.expand, children: [
-            ColoredBox(
-              color: BrandColors.surface,
-              child: CustomImageWidget(image: image, fit: BoxFit.fill),
-            ),
-            // A scrim only where the name sits, so a merchant's artwork keeps
-            // its top half untouched.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  stops: [0.0, 0.55, 1.0],
-                  colors: [Color(0x99000000), Color(0x1A000000), Color(0x00000000)],
+        borderRadius: look.cardCorners,
+        child: Stack(children: [
+          // As wide as the page and as high as the picture is: neither stretched nor cut.
+          CustomImageWidget(
+            image: image,
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+            meanwhile: AspectRatio(
+                aspectRatio: 2.2,
+                child: ColoredBox(color: look.palette.surfaceAlt)),
+          ),
+          if (hero?.subTitle?.isNotEmpty ?? false)
+            Positioned.directional(
+              textDirection: Directionality.of(context),
+              start: 0,
+              end: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 26, 14, 12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .62),
+                        Colors.black.withValues(alpha: 0),
+                      ]),
                 ),
+                child: Text(hero!.subTitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textMedium.copyWith(
+                        fontSize: 13, height: 1.5, color: Colors.white)),
               ),
             ),
-            PositionedDirectional(
-              start: 14,
-              end: 14,
-              bottom: 10,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Text(
-                  //   (hero?.title?.isNotEmpty ?? false)
-                  //       ? hero!.title!
-                  //       : (widget.categoryName ?? ''),
-                  //   maxLines: 1,
-                  //   overflow: TextOverflow.ellipsis,
-                  //   style: tajawalHeavy.copyWith(
-                  //       fontSize: 16, color: Colors.white),
-                  // ),
-                  if (hero?.subTitle?.isNotEmpty ?? false)
-                    Text(
-                      hero!.subTitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textRegular.copyWith(
-                          fontSize: 10.5,
-                          color: Colors.white.withValues(alpha: .9)),
-                    ),
-                ],
-              ),
-            ),
-          ]),
-        ),
+        ]),
       );
 
       return Padding(
-        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
-            Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         // The hero carries the merchant's own action, resolved by the same
         // gateway every other banner in the app uses.
         child: hero == null
             ? banner
             : InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: look.cardCorners,
                 onTap: () =>
                     Provider.of<BannerController>(context, listen: false)
                         .openBanner(context, hero),

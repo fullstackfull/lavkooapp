@@ -1,14 +1,14 @@
 import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
 import 'package:syriapharmacy/features/auth/domain/models/social_login_model.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
-import 'package:syriapharmacy/features/auth/enums/social_login_options.dart';
 import 'package:syriapharmacy/features/auth/widgets/existing_account_bottom_sheet.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
-import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
@@ -16,8 +16,6 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/facebook_login_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/google_login_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
@@ -57,37 +55,27 @@ class SocialLoginWidgetState extends State<SocialLoginWidget> {
 
     return Consumer<AuthController>(builder: (context, authProvider, _) {
       if (socialLoginList.isNotEmpty) {
-        return Wrap(
-          alignment: WrapAlignment.center,
-          spacing: Dimensions.paddingSizeLarge,
-          children: [
-            if (socialLoginConfig?.google == 1)
-              InkWell(
-                onTap: () => googleLogin(context, widget.fromPage, widget.onLoginSuccess),
-                child: const SocialLoginButtonWidget(
-                  image: Images.google,
-                  padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                ),
-              ),
-            if (false /* socialLoginConfig?.facebook == 1 */)
-              InkWell(
-                onTap: () => facebookLogin(context, widget.fromPage, widget.onLoginSuccess),
-                child: const SocialLoginButtonWidget(
-                  image: Images.facebook,
-                  padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                ),
-              ),
-            if (socialLoginConfig?.apple == 1 && defaultTargetPlatform == TargetPlatform.iOS)
-              InkWell(
-                onTap: () => appleLogin(context, widget.fromPage, widget.onLoginSuccess),
-                child: const SocialLoginButtonWidget(
-                  image: Images.appleLogo,
-                  color: Colors.black,
-                  padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                ),
-              ),
-          ],
-        );
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (socialLoginConfig?.google == 1)
+            DoorElsewhere(
+                image: Images.google,
+                label: getTranslated('continue_with_google', context)!,
+                onTap: () => googleLogin(
+                    context, widget.fromPage, widget.onLoginSuccess)),
+          if (socialLoginConfig?.google == 1 &&
+              socialLoginConfig?.apple == 1 &&
+              defaultTargetPlatform == TargetPlatform.iOS)
+            const SizedBox(height: 10),
+          if (socialLoginConfig?.apple == 1 &&
+              defaultTargetPlatform == TargetPlatform.iOS)
+            DoorElsewhere(
+                image: Images.appleLogo,
+                tint: LavkooLook.of(context).palette.text,
+                label: getTranslated('continue_with_apple', context)!,
+                onTap: () => appleLogin(
+                    context, widget.fromPage, widget.onLoginSuccess)),
+        ]);
       } else {
         return const SizedBox();
       }
@@ -262,63 +250,5 @@ Future<void> appleLogin(BuildContext context, String? fromPage,
 ''');
   } catch (er) {
     if (kDebugMode) debugPrint('access token error is : $er');
-  }
-}
-
-class SocialLoginButtonWidget extends StatelessWidget {
-  final String? text;
-  final String image;
-  final Color? color;
-  final EdgeInsetsGeometry? padding;
-  final SocialLoginOption? option;
-  const SocialLoginButtonWidget(
-      {super.key,
-        this.text,
-        required this.image,
-        this.color,
-        this.padding,
-        this.option});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding ??
-          EdgeInsets.all(text == null
-              ? Dimensions.paddingSizeSmall
-              : Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).hintColor.withValues(alpha: 0.08),
-        shape: text == null ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: text == null ? null : BorderRadius.circular(30),
-        border: Border.all(
-            color: Theme.of(context).primaryColor.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: text == null ? MainAxisSize.min : MainAxisSize.max,
-        children: [
-          Image.asset(
-            image,
-            color: color,
-            height: ResponsiveHelper.isTab(context) ? 24 : 20,
-            width: ResponsiveHelper.isTab(context) ? 24 : 20,
-          ),
-          if (text != null) ...[
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Flexible(
-              child: Text(
-                text!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: color ?? Theme.of(context).textTheme.bodyMedium?.color,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }

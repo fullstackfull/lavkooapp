@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -7,8 +9,8 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The sheet in which the customer chooses the country whose store they shop in: every storefront the server lists, with whether it takes
 /// orders yet or is open for browsing only. It looks like the language and currency sheets next to it in the settings.
@@ -108,94 +110,27 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
     final StorefrontController controller =
         context.watch<StorefrontController>();
     final List<StorefrontCountry> storefronts = controller.available;
-    final Color? textColor = Theme.of(context).textTheme.bodyLarge?.color;
 
-    return Container(
-      padding: const EdgeInsets.only(
-        top: Dimensions.paddingSizeDefault,
-        bottom: Dimensions.paddingSizeLarge,
+    return LavkooSheet(
+      title: getTranslated('choose_your_country', context) ?? '',
+      note: getTranslated('storefront_choose_hint', context) ?? '',
+      action: CustomButton(
+        buttonText: getTranslated('select', context),
+        isLoading: _switching,
+        onTap: _switching ? null : () => _choose(storefronts),
       ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Dimensions.paddingSizeDefault),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: .5),
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                getTranslated('choose_your_country', context) ?? '',
-                textAlign: TextAlign.center,
-                style: textBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge,
-                  color: textColor,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimensions.paddingSizeDefault,
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeDefault,
-                Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                getTranslated('storefront_choose_hint', context) ?? '',
-                textAlign: TextAlign.center,
-                style: textRegular.copyWith(color: textColor),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: storefronts.length,
-                itemBuilder: (BuildContext context, int index) {
-                  final StorefrontCountry storefront = storefronts[index];
-
-                  return _StorefrontOption(
-                    name: _nameOf(storefront),
-                    sells: controller.canSell(storefront),
-                    selected: storefront.code == _selectedCode,
-                    onTap: _switching
-                        ? null
-                        : () => setState(() => _selectedCode = storefront.code),
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeSmall,
-                Dimensions.paddingSizeSmall,
-                0,
-              ),
-              child: CustomButton(
-                buttonText: getTranslated('select', context),
-                isLoading: _switching,
-                onTap: _switching ? null : () => _choose(storefronts),
-              ),
-            ),
-          ],
-        ),
-      ),
+      rows: [
+        for (final storefront in storefronts)
+          _StorefrontOption(
+            name: _nameOf(storefront),
+            code: storefront.code,
+            sells: controller.canSell(storefront),
+            selected: storefront.code == _selectedCode,
+            onTap: _switching
+                ? null
+                : () => setState(() => _selectedCode = storefront.code),
+          ),
+      ],
     );
   }
 }
@@ -203,26 +138,25 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
 class _StorefrontOption extends StatelessWidget {
   const _StorefrontOption({
     required this.name,
+    required this.code,
     required this.sells,
     required this.selected,
     required this.onTap,
   });
 
   final String name;
+  final String code;
   final bool sells;
   final bool selected;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color primaryColor = Theme.of(context).primaryColor;
-    final Color? textColor = Theme.of(context).textTheme.bodyLarge?.color;
     final String status = getTranslated(
-          sells
-              ? 'storefront_orders_available'
-              : 'storefront_browse_only_label',
-          context,
-        ) ??
+            sells
+                ? 'storefront_orders_available'
+                : 'storefront_browse_only_label',
+            context) ??
         '';
 
     return Semantics(
@@ -231,62 +165,23 @@ class _StorefrontOption extends StatelessWidget {
       label: '$name, $status',
       excludeSemantics: true,
       onTap: onTap,
-      child: InkWell(
+      child: LavkooChoice(
+        title: name,
+        subtitle: status,
+        leading: name == code
+            ? null
+            : LavkooMark(
+                picture: Center(
+                  child: Text(code,
+                      textScaler: TextScaler.noScaling,
+                      style: textBold.copyWith(
+                          fontSize: 12,
+                          height: 1,
+                          color: LavkooLook.of(context).palette.primary)),
+                ),
+              ),
+        isChosen: selected,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Dimensions.paddingSizeDefault,
-            0,
-            Dimensions.paddingSizeDefault,
-            Dimensions.paddingSizeSmall,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius:
-                  BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              color: selected
-                  ? primaryColor.withValues(alpha: .1)
-                  : Theme.of(context).cardColor,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault,
-              vertical: Dimensions.paddingSizeSmall,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: textMedium.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
-                          color: textColor,
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                      Text(
-                        status,
-                        style: textRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: Theme.of(context).hintColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                // The selected row is told apart by more than its tint.
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  size: Dimensions.iconSizeDefault,
-                  color: selected ? primaryColor : Theme.of(context).hintColor,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

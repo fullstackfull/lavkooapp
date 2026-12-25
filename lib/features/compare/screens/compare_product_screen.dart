@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/compare/controllers/compare_controller.dart';
 import 'package:syriapharmacy/features/search_product/widgets/partial_matched_widget.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/compare/widgets/remove_compare_list_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/compare/widgets/custom_top_sheet_widget.dart';
@@ -29,645 +30,343 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
     super.initState();
   }
 
+  static const int _most = 3;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: CustomAppBar(title: '${getTranslated('compare_list', context)}'),
-      body: Consumer<CompareController>(builder: (context, compareProvider, _) {
-        return Column(
-          children: [
-            if (compareProvider.compareModel != null &&
-                compareProvider.compareModel!.compareLists != null &&
-                compareProvider.compareModel!.compareLists!.isNotEmpty)
-              InkWell(
-                  onTap: () => showModalBottomSheet(
-                      context: context,
-                      builder: (_) => const RemoveFromCompareListBottomSheet()),
-                  child: Padding(
-                      padding:
-                          const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const SizedBox(),
-                            Text('${getTranslated('clear_all', context)}',
-                                style: textRegular.copyWith(
-                                    color: Theme.of(context).colorScheme.error))
-                          ]))),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 260),
-                        Container(
-                            width: 80,
-                            height: 48,
-                            decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface),
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    '${getTranslated('price', context)}',
-                                    style: textRegular.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                                  )
-                                ])),
-                        Container(
-                            width: 80,
-                            height: 48,
-                            decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor),
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    '${getTranslated('color', context)}',
-                                    style: textRegular.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                                  )
-                                ])),
-                        SizedBox(
-                            width: 80,
-                            child: ListView.builder(
-                                shrinkWrap: true,
-                                itemCount:
-                                    compareProvider.attributeList?.length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (context, index) {
-                                  return Container(
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                        color: index.isOdd
-                                            ? Theme.of(context).cardColor
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .surface),
-                                    child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            '${compareProvider.attributeList?[index].name}',
-                                            style: textRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color),
-                                          )
-                                        ]),
-                                  );
-                                })),
-                        Container(
-                            width: 80,
-                            height: 48,
-                            decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface),
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    '${getTranslated('brand', context)}',
-                                    style: textRegular.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                                  )
-                                ])),
-                        Container(
-                            width: 80,
-                            height: 48,
-                            decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor),
-                            child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    '${getTranslated('ratings', context)}',
-                                    style: textRegular.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                                  )
-                                ])),
-                      ],
-                    ),
-                    Expanded(
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
+    final compare = context.watch<CompareController>();
+    final kept = (compare.compareModel?.compareLists ?? const []).take(_most);
+    final columns = <(Product?, int?)>[
+      for (final one in kept)
+        if (one.product != null) (one.product, one.id),
+    ];
+    // There is always a place for one more, until there is no room for it, and never less than two: a thing is compared with another.
+    while (columns.length < 2 ||
+        (columns.length < _most && columns.last.$1 != null)) {
+      columns.add((null, null));
+    }
+
+    return LavkooPage(
+      title: getTranslated('compare_list', context)!,
+      keepsKeyboardOver: true,
+      actions: [
+        if (kept.isNotEmpty)
+          LavkooRoundButton(
+              icon: Icons.delete_sweep_outlined,
+              label: getTranslated('clear_all', context)!,
+              onTap: () => showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => const RemoveFromCompareListBottomSheet())),
+      ],
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  IntrinsicHeight(
+                    child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          (compareProvider.compareModel != null &&
-                                  compareProvider.compareModel!.compareLists !=
-                                      null &&
-                                  compareProvider
-                                      .compareModel!.compareLists!.isNotEmpty)
-                              ? SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(
-                                      compareId: compareProvider
-                                          .compareModel?.compareLists?[0].id,
-                                      product: compareProvider.compareModel
-                                          ?.compareLists?[0].product))
-                              : const SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(product: null)),
-                          (compareProvider.compareModel != null &&
-                                  compareProvider.compareModel!.compareLists !=
-                                      null &&
-                                  compareProvider
-                                          .compareModel!.compareLists!.length >
-                                      1)
-                              ? SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(
-                                      compareId: compareProvider
-                                          .compareModel?.compareLists?[1].id,
-                                      product: compareProvider.compareModel
-                                          ?.compareLists?[1].product))
-                              : const SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(product: null)),
-                          (compareProvider.compareModel != null &&
-                                  compareProvider.compareModel!.compareLists !=
-                                      null &&
-                                  compareProvider
-                                          .compareModel!.compareLists!.length >
-                                      2)
-                              ? SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(
-                                      compareId: compareProvider
-                                          .compareModel?.compareLists?[2].id,
-                                      product: compareProvider.compareModel
-                                          ?.compareLists?[2].product))
-                              : const SizedBox(
-                                  width: Dimensions.compareCardWidget,
-                                  child: CompareCard(product: null)),
-                        ],
-                      ),
-                    ),
+                          for (final (index, column) in columns.indexed) ...[
+                            if (index > 0) const SizedBox(width: 10),
+                            Expanded(
+                              child: column.$1 == null
+                                  ? const _EmptyPlace()
+                                  : CompareCard(
+                                      product: column.$1,
+                                      compareId: column.$2),
+                            ),
+                          ],
+                        ]),
+                  ),
+                  if (kept.isNotEmpty) ...[                  const SizedBox(height: 18),
+                  _Row('price', [
+                    for (final column in columns)
+                      switch (column.$1) {
+                        null => null,
+                        final product => _Words(
+                            PriceConverter.convertPrice(
+                                context, product.unitPrice),
+                            isStrong: true),
+                      },
+                  ]),
+                  _Row('color', [
+                    for (final column in columns)
+                      switch (column.$1) {
+                        null => null,
+                        final product when product.colors?.isNotEmpty ?? false =>
+                          _Colours(product.colors!),
+                        _ => _Words(getTranslated('no_color', context)!),
+                      },
+                  ]),
+                  for (final attribute in compare.attributeList ?? const [])
+                    _Row(null, name: attribute.name, [
+                      for (final column in columns)
+                        switch (column.$1) {
+                          null => null,
+                          final product => _Words(product.choiceOptions
+                                  ?.where((option) =>
+                                      option.title == attribute.name)
+                                  .firstOrNull
+                                  ?.options
+                                  ?.map((option) => option.trim())
+                                  .join('، ') ??
+                              '—'),
+                        },
+                    ]),
+                  _Row('brand', [
+                    for (final column in columns)
+                      switch (column.$1) {
+                        null => null,
+                        final product => _Words(product.brand?.name ?? '—'),
+                      },
+                  ]),
+                  _Row('ratings', [
+                    for (final column in columns)
+                      switch (column.$1) {
+                        null => null,
+                        final product => _Stars(product),
+                      },
+                  ]),
                   ],
-                ),
-              ),
-            ),
-          ],
-        );
-      }),
+                ]),
+          ),
+        ),
+      ],
     );
   }
 }
 
+/// Finds a product for a place of the comparison: for an empty one, or instead of the one that stands there.
+void _find(BuildContext context, {int? compareId}) {
+  showCustomTopSheetWidget(context,
+      widget: Align(
+        alignment: Alignment.topCenter,
+        child: Material(
+          color: LavkooLook.of(context).palette.background,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+              child: SearchSuggestion(fromCompare: true, id: compareId),
+            ),
+          ),
+        ),
+      ));
+}
+
 class CompareCard extends StatelessWidget {
+  const CompareCard({super.key, required this.product, this.compareId});
+
   final Product? product;
   final int? compareId;
-  const CompareCard({super.key, required this.product, this.compareId});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CompareController>(builder: (context, compareProvider, _) {
-      return Padding(
-        padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (product != null)
-              InkWell(
-                onTap: () =>
-                    Provider.of<CompareController>(context, listen: false)
-                        .addCompareList(product!.id!),
-                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Icon(
-                    Icons.clear,
-                    color: Theme.of(context).hintColor,
-                    size: 20,
-                  )
-                ]),
-              ),
-            product != null
-                ? SizedBox(
-                    height: 65,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                          bottom: Dimensions.paddingSizeDefault,
-                          top: Dimensions.paddingSizeExtraSmall),
-                      child: Text(product?.name ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: textRegular.copyWith(
-                              color: Theme.of(context).hintColor)),
-                    ),
-                  )
-                : const SizedBox(
-                    height: 85,
-                  ),
-            ClipRRect(
-              borderRadius: const BorderRadius.all(
-                  Radius.circular(Dimensions.paddingSizeSmall)),
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: Provider.of<ThemeController>(context,
-                                  listen: false)
-                              .darkTheme
-                          ? Theme.of(context).hintColor.withValues(alpha: .5)
-                          : Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: .25),
-                      width: .5),
-                  color: Theme.of(context).cardColor,
-                  borderRadius: const BorderRadius.all(
-                      Radius.circular(Dimensions.paddingSizeSmall)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(
-                      height: Dimensions.paddingSizeSmall,
-                    ),
-                    Stack(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                              Dimensions.paddingSizeSmall,
-                              0,
-                              Dimensions.paddingSizeSmall,
-                              Dimensions.paddingSizeSmall),
-                          child: Container(
-                            height: 155,
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Theme.of(context)
-                                        .primaryColor
-                                        .withValues(alpha: .25),
-                                    width: .5),
-                                color: Provider.of<ThemeController>(context,
-                                            listen: false)
-                                        .darkTheme
-                                    ? Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: .5)
-                                    : Theme.of(context).highlightColor,
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(10))),
-                            child: ClipRRect(
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(
-                                        Dimensions.paddingSizeSmall)),
-                                child: CustomImageWidget(
-                                    image: '${product?.thumbnailFullUrl?.path}',
-                                    height: 180,
-                                    width: 200,
-                                    placeholder: Images.emptyProduct)),
-                          ),
-                        ),
-                        Positioned(
-                            right: 10,
-                            top: 0,
-                            child: InkWell(
-                              onTap: () {
-                                showCustomTopSheetWidget(context,
-                                    widget: Column(children: [
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                              child: Material(
-                                                  child: Container(
-                                                      padding: const EdgeInsets
-                                                          .only(
-                                                          top: Dimensions
-                                                              .paddingSizeSmall),
-                                                      decoration: BoxDecoration(
-                                                          color: Colors
-                                                              .transparent,
-                                                          boxShadow: [
-                                                            BoxShadow(
-                                                              color: Colors
-                                                                  .transparent
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.1),
-                                                              spreadRadius: 1,
-                                                              blurRadius: 3,
-                                                              offset:
-                                                                  const Offset(
-                                                                      0, 1),
-                                                            )
-                                                          ]),
-                                                      child: SearchSuggestion(
-                                                          fromCompare: true,
-                                                          id: compareId))))
-                                        ],
-                                      ),
-                                      const SizedBox(
-                                          height: Dimensions.paddingSizeDefault)
-                                    ]));
-                              },
-                              child: Card(
-                                  elevation: 2,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(30)),
-                                  child: Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(30)),
-                                      width: 30,
-                                      height: 30,
-                                      child: Padding(
-                                          padding: const EdgeInsets.all(
-                                              Dimensions.paddingSizeExtraSmall),
-                                          child: Image.asset(Images.search,
-                                              color: Provider.of<ThemeController>(
-                                                          context,
-                                                          listen: false)
-                                                      .darkTheme
-                                                  ? Theme.of(context).hintColor
-                                                  : Theme.of(context)
-                                                      .primaryColor
-                                                      .withValues(
-                                                          alpha: .25))))),
-                            ))
-                      ],
-                    ),
-                    Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: Dimensions.paddingSizeDefault),
-                            child: Text(
-                              product != null
-                                  ? PriceConverter.convertPrice(
-                                      context, product!.unitPrice)
-                                  : '',
-                              style: textRegular.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodyLarge
-                                      ?.color),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: Dimensions.paddingSizeSmall),
-                      decoration:
-                          BoxDecoration(color: Theme.of(context).cardColor),
-                      child: product != null
-                          ? product!.colors!.isNotEmpty
-                              ? Center(
-                                  child: ListView.builder(
-                                    itemCount: product!.colors!.length,
-                                    shrinkWrap: true,
-                                    scrollDirection: Axis.horizontal,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (context, index) {
-                                      String colorString =
-                                          '0xff${product!.colors![index].code!.substring(1, 7)}';
-                                      return Center(
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius
-                                                  .circular(Dimensions
-                                                      .paddingSizeExtraSmall)),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            child: Container(
-                                              height: 15,
-                                              width: 15,
-                                              padding: const EdgeInsets.all(
-                                                  Dimensions
-                                                      .paddingSizeExtraSmall),
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: Color(
-                                                    int.parse(colorString)),
-                                                borderRadius:
-                                                    BorderRadius.circular(30),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                )
-                              : Center(
-                                  child: SizedBox(
-                                      height: 48,
-                                      width: 200,
-                                      child: Center(
-                                          child: Text(
-                                        getTranslated('no_color', context) ?? 'No Color',
-                                        style: textRegular.copyWith(
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.color),
-                                      ))))
-                          : const SizedBox(),
-                    ),
-                    SizedBox(
-                        width: 200,
-                        child: ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: compareProvider.attributeList?.length,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemBuilder: (context, index) {
-                              List<List<String>> variation = [];
-                              if (product != null &&
-                                  product!.choiceOptions != null &&
-                                  product!.choiceOptions!.isNotEmpty) {
-                                for (int i = 0;
-                                    i < compareProvider.attributeList!.length;
-                                    i++) {
-                                  for (int j = 0;
-                                      j < product!.choiceOptions!.length;
-                                      j++) {
-                                    if (compareProvider
-                                            .attributeList![i].name ==
-                                        product!.choiceOptions![j].title) {
-                                      variation.insert(i,
-                                          product!.choiceOptions![j].options!);
-                                    } else {
-                                      variation.insert(i, [
-                                        'No ${compareProvider.attributeList![i].name}'
-                                      ]);
-                                    }
-                                  }
-                                }
-                              }
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final product = this.product!;
 
-                              return (product != null &&
-                                      product!.choiceOptions != null &&
-                                      product!.choiceOptions!.isNotEmpty)
-                                  ? Container(
-                                      height: 48,
-                                      width: 200,
-                                      decoration: BoxDecoration(
-                                          color: index.isOdd
-                                              ? Theme.of(context).cardColor
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .surface),
-                                      child: variation.isNotEmpty
-                                          ? Padding(
-                                              padding: const EdgeInsets.only(
-                                                  top: Dimensions
-                                                      .paddingSizeDefault),
-                                              child: Center(
-                                                child: ListView.builder(
-                                                    padding: EdgeInsets.zero,
-                                                    itemCount:
-                                                        variation[index].length,
-                                                    scrollDirection:
-                                                        Axis.horizontal,
-                                                    shrinkWrap: true,
-                                                    itemBuilder:
-                                                        (context, varIndex) {
-                                                      return Padding(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeSmall),
-                                                        child: Container(
-                                                          height: 48,
-                                                          decoration: BoxDecoration(
-                                                              color: index.isOdd
-                                                                  ? Theme.of(
-                                                                          context)
-                                                                      .cardColor
-                                                                  : Theme.of(
-                                                                          context)
-                                                                      .colorScheme
-                                                                      .surface),
-                                                          child: Text(
-                                                            variation[index]
-                                                                    [varIndex]
-                                                                .trim(),
-                                                            style: textRegular.copyWith(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .textTheme
-                                                                    .bodyLarge
-                                                                    ?.color),
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }),
-                                              ),
-                                            )
-                                          : const SizedBox(),
-                                    )
-                                  : Center(
-                                      child: SizedBox(
-                                          height: 48,
-                                          width: 200,
-                                          child: Center(
-                                              child: Text(
-                                            'No ${compareProvider.attributeList![index].name}',
-                                            style: textRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color),
-                                          ))));
-                            })),
-                    Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface),
-                        child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeDefault),
-                                  child: Text(
-                                    product?.brand?.name ?? '',
-                                    style: textRegular.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                                  ))
-                            ])),
-                    ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(Dimensions.paddingSizeSmall)),
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: Dimensions.paddingSizeSmall),
-                        decoration:
-                            BoxDecoration(color: Theme.of(context).cardColor),
-                        child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.star_rate_rounded,
-                                  color: Colors.orange, size: 20),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 2.0),
-                                child: Text(
-                                    product != null
-                                        ? double.parse(product!.rating !=
-                                                        null &&
-                                                    product!.rating!.isNotEmpty
-                                                ? product!.rating![0].average!
-                                                : "0")
-                                            .toStringAsFixed(1)
-                                        : '',
-                                    style: textRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color,
-                                    )),
-                              ),
-                              Text(
-                                  product != null
-                                      ? '(${product!.reviewCount ?? 0})'
-                                      : '',
-                                  style: textRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context).hintColor)),
-                            ]),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+    return LavkooPanel(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(8),
+      onTap: () => RouterHelper.getProductDetailsRoute(
+          action: RouteAction.push, productId: product.id, slug: product.slug),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: ClipRRect(
+            borderRadius: look.innerCorners,
+            child: CustomImageWidget(
+                image: '${product.thumbnailFullUrl?.path}', fit: BoxFit.cover),
+          ),
         ),
-      );
-    });
+        const SizedBox(height: 8),
+        Text(product.name ?? '',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: textBold.copyWith(
+                fontSize: 13, height: 1.45, color: palette.text)),
+        const SizedBox(height: 6),
+        const Spacer(),
+        Wrap(alignment: WrapAlignment.spaceBetween, children: [
+          _Act(
+              icon: Icons.swap_horiz_rounded,
+              label: getTranslated('search_product', context)!,
+              onTap: () => _find(context, compareId: compareId)),
+          _Act(
+              icon: Icons.close_rounded,
+              label: getTranslated('remove', context)!,
+              onTap: () =>
+                  Provider.of<CompareController>(context, listen: false)
+                      .addCompareList(product.id!)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _Act extends StatelessWidget {
+  const _Act({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onTap,
+      tooltip: label,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      padding: EdgeInsets.zero,
+      icon: Icon(icon,
+          size: 20, color: LavkooLook.of(context).palette.mutedText),
+    );
+  }
+}
+
+class _EmptyPlace extends StatelessWidget {
+  const _EmptyPlace();
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+
+    return Material(
+      color: palette.surfaceAlt,
+      shape: RoundedRectangleBorder(
+          borderRadius: look.cardCorners,
+          side: BorderSide(color: palette.border, width: 1.5)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _find(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 190),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const LavkooMark(icon: Icons.add_rounded, size: 48),
+              const SizedBox(height: 12),
+              Text(getTranslated('compare_add', context)!,
+                  textAlign: TextAlign.center,
+                  style: textBold.copyWith(
+                      fontSize: 13, height: 1.5, color: palette.text)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One thing the products are compared by: its name over the whole width, and under it what each of them has.
+class _Row extends StatelessWidget {
+  const _Row(this.word, this.cells, {this.name});
+
+  final String? word;
+  final String? name;
+  final List<Widget?> cells;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final word = this.word;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DecoratedBox(
+        decoration: look.card,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(word == null ? name ?? '' : getTranslated(word, context)!,
+                    style: textMedium.copyWith(
+                        fontSize: 12.5, color: palette.mutedText)),
+                const SizedBox(height: 8),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (index, cell) in cells.indexed) ...[
+                    if (index > 0) const SizedBox(width: 10),
+                    Expanded(child: cell ?? const SizedBox.shrink()),
+                  ],
+                ]),
+              ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _Words extends StatelessWidget {
+  const _Words(this.words, {this.isStrong = false});
+
+  final String words;
+  final bool isStrong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(words,
+        style: (isStrong ? textBold : textRegular).copyWith(
+            fontSize: isStrong ? 15 : 14,
+            height: 1.5,
+            color: LavkooLook.of(context).palette.text));
+  }
+}
+
+class _Colours extends StatelessWidget {
+  const _Colours(this.colours);
+
+  final List<ProductColors> colours;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(spacing: 6, runSpacing: 6, children: [
+      for (final colour in colours)
+        Semantics(
+          label: colour.name,
+          child: Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+                color:
+                    Color(int.parse('0xff${colour.code!.substring(1, 7)}')),
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: LavkooLook.of(context).palette.border)),
+          ),
+        ),
+    ]);
+  }
+}
+
+class _Stars extends StatelessWidget {
+  const _Stars(this.product);
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final average = double.parse(product.rating?.isNotEmpty ?? false
+        ? product.rating![0].average!
+        : '0');
+
+    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+      const Icon(Icons.star_rounded, color: BrandColors.star, size: 18),
+      const SizedBox(width: 3),
+      Text(average.toStringAsFixed(1),
+          style: textBold.copyWith(fontSize: 14, color: palette.text)),
+      const SizedBox(width: 3),
+      Text('(${product.reviewCount ?? 0})',
+          style:
+              textRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+    ]);
   }
 }

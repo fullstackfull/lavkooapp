@@ -24,7 +24,7 @@ class ThemeCapabilities {
   static const int schemaVersion = 1;
 
   /// The renderer generation compiled into this build.
-  static const int engineVersion = 1;
+  static const int engineVersion = 2;
 
   /// Header names the server reads to negotiate. Values are computed from the live registry, so
   /// deleting a renderer automatically stops the server sending its sections.
@@ -81,8 +81,26 @@ class ThemeCapabilities {
     'coupon_strip',
     'custom_html',
 
+    // Words, buttons and lines a merchant writes themselves.
+    'rich_text',
+    'section_heading',
+    'button_group',
+    'content_columns',
+    'content_tabs',
+    'countdown',
+    'social_links',
+
+    // Pictures, a film, and what the shop sells beside them.
+    'video_banner',
+    'brand_story',
+    'image_gallery',
+    'shop_the_look',
+    'routine',
+    'featured_product',
+
     // Layout primitives.
     'spacer',
+    'divider',
   ];
 
   /// The headers a theme request carries.

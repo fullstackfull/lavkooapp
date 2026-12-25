@@ -1,226 +1,114 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
-import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
-class OfflinePaymentSection extends StatefulWidget {
+/// How the customer paid an order outside the app, as they wrote it down then.
+class OfflinePaymentSection extends StatelessWidget {
   final OrderDetailsController orderProvider;
-
-  const OfflinePaymentSection({
-    super.key,
-    required this.orderProvider,
-  });
+  const OfflinePaymentSection({super.key, required this.orderProvider});
 
   @override
-  State<OfflinePaymentSection> createState() => _OfflinePaymentSectionState();
+  Widget build(BuildContext context) {
+    final info = orderProvider.orderDetails?[0].order?.offlinePayments;
+
+    return _Written(
+        title: 'offline_payment_info',
+        names: info?.infoKey ?? const [],
+        values: info?.infoValue ?? const []);
+  }
 }
 
-class _OfflinePaymentSectionState extends State<OfflinePaymentSection> {
+/// How the customer paid what was still due after their order was changed.
+class CustomerPaymentSection extends StatelessWidget {
+  final OrderDetailsController orderProvider;
+  const CustomerPaymentSection({super.key, required this.orderProvider});
+
+  @override
+  Widget build(BuildContext context) {
+    final info =
+        orderProvider.orderDetails?[0].latestEditHistory?.orderDuePaymentInfo;
+
+    return _Written(
+        title: 'customer_payment_info',
+        names: info?.infoKey ?? const [],
+        values: info?.infoValue ?? const []);
+  }
+}
+
+class _Written extends StatefulWidget {
+  const _Written(
+      {required this.title, required this.names, required this.values});
+
+  final String title;
+  final List<dynamic> names;
+  final List<dynamic> values;
+
+  @override
+  State<_Written> createState() => _WrittenState();
+}
+
+class _WrittenState extends State<_Written> {
   bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final info = widget.orderProvider.orderDetails?[0].order?.offlinePayments;
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final motion = LavkooMotion.of(context);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          InkWell(
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  getTranslated('see_payment_details', context) ?? '',
-                  style: textMedium.copyWith(
-                      color: Theme.of(context).colorScheme.primary),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Icon(
-                  _isExpanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeEight),
-          AnimatedCrossFade(
-            duration: const Duration(milliseconds: 250),
-            crossFadeState: _isExpanded
-                ? CrossFadeState.showFirst
-                : CrossFadeState.showSecond,
-            firstChild: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .tertiaryContainer
-                    .withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    getTranslated('offline_payment_info', context) ?? '',
-                    style: textMedium.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: info?.infoKey?.length ?? 0,
-                    itemBuilder: (context, index) {
-                      String key = info?.infoKey?[index] ?? '';
-                      String value = info?.infoValue?[index] ?? '';
-
-                      String fittedKey = key.replaceAll('_', ' ').capitalize();
-
-                      if (fittedKey.toLowerCase() == 'method id') {
-                        return const SizedBox();
-                      }
-
-                      return PaymentItemCard(
-                        leftValue: fittedKey,
-                        rightValue: value,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            secondChild: const SizedBox(),
-          ),
-        ],
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton.icon(
+          onPressed: () => setState(() => _isExpanded = !_isExpanded),
+          iconAlignment: IconAlignment.end,
+          icon: AnimatedRotation(
+              turns: _isExpanded ? .5 : 0,
+              duration: motion.duration,
+              child: Icon(Icons.keyboard_arrow_down_rounded,
+                  size: 22, color: palette.text)),
+          label: Text(getTranslated('see_payment_details', context) ?? '',
+              style: textBold.copyWith(fontSize: 14, color: palette.text)),
+        ),
       ),
-    );
-  }
-}
-
-class CustomerPaymentSection extends StatefulWidget {
-  final OrderDetailsController orderProvider;
-
-  const CustomerPaymentSection({
-    super.key,
-    required this.orderProvider,
-  });
-
-  @override
-  State<CustomerPaymentSection> createState() => _CustomerPaymentSectionState();
-}
-
-class _CustomerPaymentSectionState extends State<CustomerPaymentSection> {
-  bool _isExpanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final info = widget
-        .orderProvider.orderDetails?[0].latestEditHistory?.orderDuePaymentInfo;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          InkWell(
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  getTranslated('see_payment_details', context) ?? '',
-                  style: textMedium.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+      AnimatedSize(
+        duration: motion.duration,
+        curve: motion.curve,
+        alignment: Alignment.topCenter,
+        child: !_isExpanded
+            ? const SizedBox(width: double.infinity)
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                    color: palette.surfaceAlt, borderRadius: look.innerCorners),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(getTranslated(widget.title, context) ?? '',
+                            style: textBold.copyWith(
+                                fontSize: 15, color: palette.text)),
+                        const SizedBox(height: 8),
+                        for (final (index, name) in widget.names.indexed)
+                          if (_said(name) case final said
+                              when said.toLowerCase() != 'method id')
+                            PaymentItemCard(
+                                leftValue: said,
+                                rightValue:
+                                    '${widget.values.elementAtOrNull(index) ?? ''}'),
+                      ]),
                 ),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Icon(
-                  _isExpanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeEight),
-          AnimatedCrossFade(
-            duration: const Duration(milliseconds: 250),
-            crossFadeState: _isExpanded
-                ? CrossFadeState.showFirst
-                : CrossFadeState.showSecond,
-            firstChild: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .tertiaryContainer
-                    .withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    getTranslated('customer_payment_info', context) ?? '',
-                    style: textMedium.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: info?.infoKey?.length ?? 0,
-                    itemBuilder: (context, index) {
-                      String key = info?.infoKey?[index] ?? '';
-                      String value = info?.infoValue?[index] ?? '';
-
-                      String fittedKey = key.replaceAll('_', ' ').capitalize();
-
-                      if (fittedKey.toLowerCase() == 'method id') {
-                        return const SizedBox();
-                      }
-
-                      return PaymentItemCard(
-                        leftValue: fittedKey,
-                        rightValue: value,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            secondChild: const SizedBox(),
-          ),
-        ],
       ),
-    );
+    ]);
   }
+
+  static String _said(dynamic name) =>
+      '${name ?? ''}'.replaceAll('_', ' ').capitalize();
 }
 
 class PaymentItemCard extends StatelessWidget {
@@ -230,26 +118,5 @@ class PaymentItemCard extends StatelessWidget {
       {super.key, required this.leftValue, required this.rightValue});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('$leftValue  : ',
-              style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.titleMedium!.color)),
-          Expanded(
-              child: Text(
-            rightValue,
-            style: textMedium.copyWith(
-                color: ColorHelper.blendColors(Colors.white,
-                    Theme.of(context).textTheme.bodyLarge!.color!, 0.9),
-                fontSize: Dimensions.fontSizeDefault),
-          )),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooFact(leftValue, rightValue);
 }

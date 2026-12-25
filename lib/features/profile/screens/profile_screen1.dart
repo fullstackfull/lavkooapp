@@ -1,8 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -24,11 +27,9 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
 
 class ProfileScreen1 extends StatefulWidget {
   final bool formVerification;
@@ -216,11 +217,27 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
     }
   }
 
+  bool _isFilled = false;
+
+  /// What the shop keeps of the customer goes into the fields once. A redraw, of the look or of a picture that was chosen, leaves what is
+  /// being typed alone.
+  void _fill(ProfileModel user) {
+    if (_isFilled) return;
+    _isFilled = true;
+    _firstNameController.text = user.fName ?? '';
+    _lastNameController.text = user.lName ?? '';
+    _emailController.text = user.email ?? '';
+    _phoneController.text = user.phone ?? '';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final splashProvider =
-        Provider.of<SplashController>(context, listen: false);
-    final config = splashProvider.configModel;
+    final config = context.read<SplashController>().configModel;
+    final authController = context.watch<AuthController>();
+    final profile = context.watch<ProfileController>();
+    final look = LavkooLook.of(context);
+    final user = profile.userInfoModel;
+    if (user != null) _fill(user);
 
     return PopScope(
       canPop: Navigator.canPop(context),
@@ -228,194 +245,38 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         if (widget.formVerification) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushNamedAndRemoveUntil);
-        } else {
-          return;
         }
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: getTranslated('profile', context),
-          backgroundColor: Theme.of(context).primaryColor,
-          textColor: Colors.white,
-          onBackPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              RouterHelper.getDashboardRoute(
-                  action: RouteAction.pushNamedAndRemoveUntil);
-            }
-          },
-        ),
-        body: Consumer<AuthController>(builder: (context, authController, _) {
-          return Consumer<ProfileController>(builder: (context, profile, _) {
-            _firstNameController.text = profile.userInfoModel?.fName ?? '';
-            _lastNameController.text = profile.userInfoModel?.lName ?? '';
-            _emailController.text = profile.userInfoModel?.email ?? '';
-            _phoneController.text = profile.userInfoModel?.phone ?? '';
-            return profile.userInfoModel != null
-                ? Column(children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Gradient background banner with rounded bottom corners
-                        Container(
-                          height: 150,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Theme.of(context).primaryColor,
-                                Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.85),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: const BorderRadius.only(
-                              bottomLeft: Radius.circular(32),
-                              bottomRight: Radius.circular(32),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(0.15),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Profile Avatar stacked over the banner
-                        Positioned(
-                          top: 50,
-                          left: 0,
-                          right: 0,
-                          child: Center(
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  height: 110,
-                                  width: 110,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: Colors.white, width: 4),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withOpacity(0.2),
-                                        blurRadius: 15,
-                                        spreadRadius: 2,
-                                      ),
-                                    ],
-                                    color: Theme.of(context).cardColor,
-                                  ),
-                                  child: ClipOval(
-                                    child: file == null
-                                        ? CustomImageWidget(
-                                            image: profile.userInfoModel
-                                                    ?.imageFullUrl?.path ??
-                                                '',
-                                            height: 102,
-                                            width: 102,
-                                            fit: BoxFit.cover,
-                                            placeholder: Images.guestProfile,
-                                          )
-                                        : Image.file(
-                                            file!,
-                                            width: 102,
-                                            height: 102,
-                                            fit: BoxFit.cover,
-                                          ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 2,
-                                  right: 2,
-                                  child: InkWell(
-                                    onTap: _choose,
-                                    borderRadius: BorderRadius.circular(100),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context).primaryColor,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: Colors.white, width: 2),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color:
-                                                Colors.black.withOpacity(0.15),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(
-                                        Icons.camera_alt_rounded,
-                                        color: Colors.white,
-                                        size: 16,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ).animateSectionEntrance(index: 0),
-
-                    const SizedBox(height: 50), // Spacing for stacked avatar
-
-                    Expanded(
-                      child: ListView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        children: [
-                          // Section 1: Personal Info
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    bottom: 8.0, left: 4, right: 4),
-                                child: Text(
-                                  getTranslated('personal_info', context) ??
-                                      'Personal Info',
-                                  style: textBold.copyWith(
-                                    fontSize: 16,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).cardColor,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .primaryColor
-                                        .withOpacity(0.08),
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.02),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    CustomTextFieldWidget(
+      child: LavkooPage(
+        title: getTranslated('profile', context)!,
+        subtitle: user?.email,
+        onBack: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            RouterHelper.getDashboardRoute(
+                action: RouteAction.pushNamedAndRemoveUntil);
+          }
+        },
+        bottom: user == null
+            ? null
+            : LavkooActionBar(
+                child: CustomButton(
+                    isLoading: profile.isLoading,
+                    onTap: profile.isLoading ? null : _updateUserAccount,
+                    buttonText: getTranslated('update_profile', context))),
+        slivers: [
+          if (user == null)
+            const SliverToBoxAdapter(child: LavkooSkeleton(count: 3))
+          else
+            SliverList.list(children: [
+              Center(child: _picture(look, user)),
+              const SizedBox(height: 22),
+              LavkooPanel(
+                title: getTranslated('personal_info', context),
+                icon: Icons.badge_outlined,
+                child: Column(children: [
+                  CustomTextFieldWidget(
                                       labelText:
                                           getTranslated('first_name', context),
                                       inputType: TextInputType.name,
@@ -425,8 +286,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                           profile.userInfoModel?.fName ?? '',
                                       controller: _firstNameController,
                                     ),
-                                    const SizedBox(height: 16),
-                                    CustomTextFieldWidget(
+ const SizedBox(height: 16),
+CustomTextFieldWidget(
                                       labelText:
                                           getTranslated('last_name', context),
                                       inputType: TextInputType.name,
@@ -435,8 +296,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                       hintText: profile.userInfoModel?.lName,
                                       controller: _lastNameController,
                                     ),
-                                    const SizedBox(height: 16),
-                                    CustomTextFieldWidget(
+ const SizedBox(height: 16),
+CustomTextFieldWidget(
                                       isEnabled:
                                           config?.customerVerification?.email ==
                                                   0 ||
@@ -505,8 +366,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                         }
                                       },
                                     ),
-                                    const SizedBox(height: 16),
-                                    CustomTextFieldWidget(
+ const SizedBox(height: 16),
+CustomTextFieldWidget(
                                       isEnabled:
                                           config?.customerVerification?.phone ==
                                                   0 ||
@@ -582,52 +443,13 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                         }
                                       },
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ).animateSectionEntrance(index: 1),
-
-                          const SizedBox(height: 24),
-
-                          // Section 2: Security & Password
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    bottom: 8.0, left: 4, right: 4),
-                                child: Text(
-                                  getTranslated('password', context) ??
-                                      'Security',
-                                  style: textBold.copyWith(
-                                    fontSize: 16,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).cardColor,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .primaryColor
-                                        .withOpacity(0.08),
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.02),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    CustomTextFieldWidget(
+                ]),
+              ),
+              LavkooPanel(
+                title: getTranslated('password', context),
+                icon: Icons.lock_outline_rounded,
+                child: Column(children: [
+                  CustomTextFieldWidget(
                                         isPassword: true,
                                         labelText:
                                             getTranslated('password', context),
@@ -637,8 +459,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                         focusNode: _passwordFocus,
                                         nextFocus: _confirmPasswordFocus,
                                         inputAction: TextInputAction.next),
-                                    const SizedBox(height: 16),
-                                    CustomTextFieldWidget(
+ const SizedBox(height: 16),
+CustomTextFieldWidget(
                                         labelText: getTranslated(
                                             'confirm_password', context),
                                         hintText: getTranslated(
@@ -647,131 +469,81 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                                         controller: _confirmPasswordController,
                                         focusNode: _confirmPasswordFocus,
                                         inputAction: TextInputAction.done),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ).animateSectionEntrance(index: 2),
-                          const SizedBox(height: 30),
+                ]),
+              ),
+              // What the shop asks about marketing, and nothing when it asks nothing.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: MarketingConsentBoxes(
+                  block: config?.marketingConsent,
+                  ticked: _marketingChoice ?? user.marketingConsentHeld,
+                  onChanged: (Set<String> ticked) =>
+                      setState(() => _marketingChoice = ticked),
+                ),
+              ),
+              LavkooRows(children: [
+                LavkooRow(
+                  icon: Icons.delete_outline_rounded,
+                  title: getTranslated('delete_account', context)!,
+                  isDanger: true,
+                  onTap: () => showModalBottomSheet(
+                    backgroundColor: Colors.transparent,
+                    context: context,
+                    builder: (_) =>
+                        DeleteAccountBottomSheet(customerId: profile.userID),
+                  ),
+                ),
+              ]),
+            ]),
+        ],
+      ),
+    );
+  }
 
-                          // What the shop asks about marketing, and nothing when it asks nothing. It redraws itself alone: a redraw of the
-                          // whole screen writes the saved name and number over what the customer is typing.
-                          StatefulBuilder(
-                            builder: (context, redraw) => MarketingConsentBoxes(
-                              block: config?.marketingConsent,
-                              ticked: _marketingChoice ??
-                                  profile.userInfoModel!.marketingConsentHeld,
-                              onChanged: (Set<String> ticked) =>
-                                  redraw(() => _marketingChoice = ticked),
-                            ),
-                          ),
+  Widget _picture(LavkooLook look, ProfileModel user) {
+    const size = 112.0;
+    final palette = look.palette;
 
-                          // Redesigned Bottom Update Button (inside scroll)
-                          !profile.isLoading
-                              ? Container(
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        Theme.of(context).primaryColor,
-                                        Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: 0.85),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(18),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: 0.3),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      onTap: _updateUserAccount,
-                                      borderRadius: BorderRadius.circular(18),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 16),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          getTranslated(
-                                                  'update_profile', context) ??
-                                              'Update Profile',
-                                          style: textBold.copyWith(
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Theme.of(context).primaryColor),
-                                  ),
-                                ),
-
-                          const SizedBox(height: 16),
-
-                          // Delete Account Button (inside scroll)
-                          InkWell(
-                            onTap: () => showModalBottomSheet(
-                              backgroundColor: Colors.transparent,
-                              context: context,
-                              builder: (_) => DeleteAccountBottomSheet(
-                                  customerId: profile.userID),
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .error
-                                    .withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .error
-                                        .withValues(alpha: 0.3)),
-                              ),
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.delete_outline_rounded,
-                                      color: Theme.of(context).colorScheme.error),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    getTranslated('delete_account', context) ??
-                                        'Delete Account',
-                                    style: textBold.copyWith(
-                                      color: Theme.of(context).colorScheme.error,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 40),
-                        ],
-                      ),
-                    ),
-                  ])
-                : CustomLoaderWidget(height: MediaQuery.sizeOf(context).height);
-          });
-        }),
+    return Semantics(
+      button: true,
+      label: getTranslated('choose_from_gallery', context) ??
+          getTranslated('profile', context),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _choose,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+                color: palette.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: palette.accent, width: 2)),
+            child: ClipOval(
+              child: file == null
+                  ? CustomImageWidget(
+                      image: user.imageFullUrl?.path ?? '',
+                      fit: BoxFit.cover,
+                      placeholder: Images.guestProfile)
+                  : Image.file(file!, fit: BoxFit.cover),
+            ),
+          ),
+          PositionedDirectional(
+            end: -2,
+            bottom: 0,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                  color: palette.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: palette.background, width: 3)),
+              child: Icon(Icons.photo_camera_outlined,
+                  size: 17, color: palette.onPrimary),
+            ),
+          ),
+        ]),
       ),
     );
   }

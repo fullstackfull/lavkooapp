@@ -1,268 +1,134 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:substring_highlight/substring_highlight.dart';
 
-class SearchSuggestion extends StatefulWidget {
+/// Looks for a product by its name, with the names the shop answers while it is written.
+class SearchSuggestion extends StatelessWidget {
   final bool fromCompare;
   final int? id;
   const SearchSuggestion({super.key, this.fromCompare = false, this.id});
-  @override
-  State<SearchSuggestion> createState() => _SearchSuggestionState();
-}
 
-class _SearchSuggestionState extends State<SearchSuggestion> {
-  @override
-  void initState() {
-    super.initState();
-
-    Future.delayed((const Duration(milliseconds: 500))).then((_) {
-      // FocusScope.of(Get.context!).requestFocus(Provider.of<SearchProductController>(Get.context!, listen: false).searchFocusNode);
-    });
+  void _search(BuildContext context, SearchProductController search) {
+    final written = search.searchController.text;
+    if (written.trim().isEmpty) {
+      showCustomSnackBarWidget(
+          getTranslated('enter_somethings', context), context,
+          snackBarType: SnackBarType.warning);
+      return;
+    }
+    search.searchFocusNode.unfocus();
+    search.saveSearchAddress(written);
+    search.searchProduct(query: written, offset: 1);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-      child: Consumer<SearchProductController>(
-          builder: (context, searchProvider, _) {
-        return SizedBox(
-          height: 56,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Autocomplete(
-              optionsBuilder: (TextEditingValue textEditingValue) {
-                if (textEditingValue.text.isEmpty ||
-                    searchProvider.suggestionModel == null) {
-                  return const Iterable<String>.empty();
-                } else {
-                  return searchProvider.nameList.where((word) => word
-                      .toLowerCase()
-                      .contains(textEditingValue.text.toLowerCase()));
-                }
-              },
-              optionsViewOpenDirection: OptionsViewOpenDirection.down,
-              optionsViewBuilder:
-                  (context, Function(String) onSelected, options) {
-                return Material(
-                    elevation: 0,
-                    child: ListView.separated(
-                        padding: EdgeInsets.zero,
-                        itemBuilder: (context, index) {
-                          final option = options.elementAt(index);
-                          return InkWell(
-                              onTap: () {
-                                if (widget.fromCompare) {
-                                  searchProvider.setSelectedProductId(
-                                      index, widget.id);
-                                  Navigator.of(context).pop();
-                                } else {
-                                  searchProvider.searchProduct(
-                                      query: option.toString(), offset: 1);
-                                  onSelected(option.toString());
-                                }
-                              },
-                              child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: Dimensions.paddingSizeSmall),
-                                  child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault),
-                                            child: Icon(Icons.history,
-                                                color:
-                                                    Theme.of(context).hintColor,
-                                                size: 25)),
-                                        Expanded(
-                                            child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeSmall),
-                                                child: SubstringHighlight(
-                                                  text: option.toString(),
-                                                  textStyle:
-                                                      textRegular.copyWith(
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .bodyLarge!
-                                                                  .color!
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          .5),
-                                                          fontSize: Dimensions
-                                                              .fontSizeLarge),
-                                                  term: searchProvider
-                                                      .searchController.text,
-                                                  textStyleHighlight:
-                                                      textMedium.copyWith(
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color,
-                                                          fontSize: Dimensions
-                                                              .fontSizeLarge),
-                                                ))),
-                                        Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault),
-                                            child: Icon(
-                                                CupertinoIcons.arrow_up_left,
-                                                color:
-                                                    Theme.of(context).hintColor,
-                                                size: 25))
-                                      ])));
-                        },
-                        separatorBuilder: (context, index) => const SizedBox(
-                            height: Dimensions.paddingSizeExtraSmall),
-                        itemCount: options.length));
-              },
-              onSelected: (selectedString) {
-                if (kDebugMode) {
-                  print(selectedString);
-                }
-              },
-              fieldViewBuilder:
-                  (context, controller, focusNode, onEditingComplete) {
-                searchProvider.searchController = controller;
-                searchProvider.searchFocusNode = focusNode;
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final search = context.watch<SearchProductController>();
 
-                return Hero(
-                  tag: 'search',
-                  child: Material(
-                    color: Colors.transparent,
-                    child: TextFormField(
-                      controller: controller,
-                      focusNode: searchProvider.searchFocusNode,
-                      textInputAction: TextInputAction.search,
-                      onChanged: (val) {
-                        if (val.isNotEmpty) {
-                          searchProvider.getSuggestionProductName(
-                              searchProvider.searchController.text.trim());
-                        }
-                      },
-                      onFieldSubmitted: (value) {
-                        if (controller.text.trim().isNotEmpty) {
-                          searchProvider
-                              .saveSearchAddress(controller.text.toString());
-                          searchProvider.searchProduct(
-                              query: controller.text.toString(), offset: 1);
-                        } else {
-                          showCustomSnackBarWidget(
-                              getTranslated('enter_somethings', context),
-                              context,
-                              snackBarType: SnackBarType.warning);
-                        }
-                      },
-                      style: textMedium.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
-                      decoration: InputDecoration(
-                          isDense: true,
-                          filled: true,
-                          fillColor: Theme.of(context).cardColor,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeLarge,
-                              vertical: Dimensions.paddingSizeSmall),
-                          border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
-                              borderSide: BorderSide(
-                                  color: Theme.of(context).primaryColor)),
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
-                              borderSide: BorderSide(
-                                  color: Theme.of(context).primaryColor)),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
-                              borderSide: BorderSide(
-                                  color: Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.5))),
-                          hintText: getTranslated('search_product', context),
-                          hintStyle: textRegular.copyWith(
-                              color: Theme.of(context).hintColor),
-                          suffixIcon: SizedBox(
-                            width: controller.text.isNotEmpty ? 70 : 50,
-                            child: Row(
-                              children: [
-                                if (controller.text.isNotEmpty)
-                                  InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          controller.clear();
-                                          searchProvider.cleanSearchProduct(
-                                              notify: true);
-                                        });
-                                      },
-                                      child: const Icon(
-                                        Icons.clear,
-                                        size: 20,
-                                      )),
-                                InkWell(
-                                  onTap: () {
-                                    if (controller.text.trim().isNotEmpty) {
-                                      focusNode.unfocus();
-                                      searchProvider.saveSearchAddress(
-                                          controller.text.toString());
-                                      searchProvider.searchProduct(
-                                          query: controller.text.toString(),
-                                          offset: 1);
-                                    } else {
-                                      showCustomSnackBarWidget(
-                                          getTranslated(
-                                              'enter_somethings', context),
-                                          context,
-                                          snackBarType: SnackBarType.warning);
-                                    }
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(5),
-                                    child: Container(
-                                        width: 40,
-                                        height: 50,
-                                        decoration: BoxDecoration(
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                            borderRadius:
-                                                const BorderRadius.all(
-                                                    Radius.circular(50))),
-                                        child: SizedBox(
-                                            width: 18,
-                                            height: 18,
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(
-                                                  Dimensions.paddingSizeSmall),
-                                              child: Image.asset(Images.search,
-                                                  color: Colors.white),
-                                            ))),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )),
+    return LayoutBuilder(
+      builder: (context, room) => Autocomplete<String>(
+        optionsBuilder: (value) =>
+            value.text.isEmpty || search.suggestionModel == null
+                ? const Iterable<String>.empty()
+                : search.nameList.where((word) =>
+                    word.toLowerCase().contains(value.text.toLowerCase())),
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Container(
+            width: room.maxWidth,
+            margin: const EdgeInsets.only(top: 8),
+            constraints: const BoxConstraints(maxHeight: 320),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: look.innerCorners,
+                border: Border.all(color: palette.border),
+                boxShadow: look.softShadow(1.4)),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                shrinkWrap: true,
+                itemCount: options.length,
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1, indent: 50, color: palette.border),
+                itemBuilder: (context, index) {
+                  final option = options.elementAt(index);
+
+                  return InkWell(
+                    onTap: () {
+                      if (fromCompare) {
+                        search.setSelectedProductId(index, id);
+                        Navigator.of(context).pop();
+                      } else {
+                        search.searchProduct(query: option, offset: 1);
+                        onSelected(option);
+                        search.searchFocusNode.unfocus();
+                      }
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(children: [
+                          Icon(Icons.search_rounded,
+                              size: 20, color: palette.mutedText),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: SubstringHighlight(
+                                text: option,
+                                term: search.searchController.text,
+                                textStyle: textRegular.copyWith(
+                                    fontSize: 15,
+                                    height: 1.4,
+                                    color: palette.mutedText),
+                                textStyleHighlight: textBold.copyWith(
+                                    fontSize: 15,
+                                    height: 1.4,
+                                    color: palette.text)),
+                          ),
+                        ]),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
-        );
-      }),
+        ),
+        fieldViewBuilder: (context, controller, focusNode, _) {
+          search.searchController = controller;
+          search.searchFocusNode = focusNode;
+
+          return Hero(
+            tag: 'search',
+            child: Material(
+              type: MaterialType.transparency,
+              child: LavkooSearchField(
+                controller: controller,
+                focusNode: focusNode,
+                hint: getTranslated('search_product', context)!,
+                onChanged: (value) {
+                  if (value.isNotEmpty) {
+                    search.getSuggestionProductName(value.trim());
+                  }
+                },
+                onClear: () => search.cleanSearchProduct(notify: true),
+                onSearch: (_) => _search(context, search),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

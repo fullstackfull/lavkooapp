@@ -138,11 +138,11 @@ void main() {
         (WidgetTester tester) async {
       final BuildContext context = await _open(tester, answer: _answerOf('SA'));
 
-      expect(PriceConverter.convertPrice(context, amount), '12.50SR');
-      expect(PriceConverter.convertPrice(context, 400), '1,500.00SR');
+      expect(PriceConverter.convertPrice(context, amount), '12.50 SR');
+      expect(PriceConverter.convertPrice(context, 400), '1,500.00 SR');
       expect(
           PriceConverter.convertPriceWithoutSymbol(context, amount), '12.50');
-      expect(PriceConverter.getUnitCurrency(context, 1234.5), '1,234.50SR');
+      expect(PriceConverter.getUnitCurrency(context, 1234.5), '1,234.50 SR');
     });
 
     testWidgets(
@@ -151,23 +151,23 @@ void main() {
       final BuildContext context =
           await _open(tester, answer: _saudiAnswerOfToday());
 
-      expect(PriceConverter.convertPrice(context, amount), '12SR');
-      expect(PriceConverter.convertPrice(context, 12.5 / 3.75), '13SR');
-      expect(PriceConverter.convertPrice(context, 400), '1,500SR');
+      expect(PriceConverter.convertPrice(context, amount), '12 SR');
+      expect(PriceConverter.convertPrice(context, 12.5 / 3.75), '13 SR');
+      expect(PriceConverter.convertPrice(context, 400), '1,500 SR');
       expect(
           PriceConverter.convertPriceWithoutSymbol(context, amount), '12.50');
-      expect(PriceConverter.getUnitCurrency(context, 1234.5), '1,234.50SR');
+      expect(PriceConverter.getUnitCurrency(context, 1234.5), '1,234.50 SR');
     });
 
     testWidgets(
         'writes the currency the customer chose with the decimals of that one',
         (WidgetTester tester) async {
       const Map<String, String> tenDollars = <String, String>{
-        'AED': '36.70AED',
-        'KWD': '3.070KD',
-        'QAR': '36.40QR',
-        'BHD': '3.760BD',
-        'OMR': '3.850RO',
+        'AED': '36.70 AED',
+        'KWD': '3.070 KD',
+        'QAR': '36.40 QR',
+        'BHD': '3.760 BD',
+        'OMR': '3.850 RO',
       };
       for (final MapEntry<String, String> price in tenDollars.entries) {
         final BuildContext context =
@@ -175,13 +175,13 @@ void main() {
 
         expect(PriceConverter.convertPrice(context, 10), price.value);
         expect(PriceConverter.convertPriceWithoutSymbol(context, 10),
-            price.value.replaceAll(RegExp('[A-Z]'), ''));
+            price.value.replaceAll(RegExp(' [A-Z]+'), ''));
         expect(PriceConverter.getUnitCurrency(context, 1.5),
             endsWith(_marks[price.key]!));
       }
       final BuildContext inDinars =
           await _open(tester, answer: _answerOf('SA'), currency: 'KWD');
-      expect(PriceConverter.getUnitCurrency(inDinars, 1.5), '1.500KD');
+      expect(PriceConverter.getUnitCurrency(inDinars, 1.5), '1.500 KD');
     });
 
     testWidgets('writes a currency the shop names no decimals for as before',
@@ -190,7 +190,7 @@ void main() {
         ..['currency_decimals'] = <String, dynamic>{'KWD': 3, 'SAR': 'many'};
       final BuildContext context = await _open(tester, answer: answer);
 
-      expect(PriceConverter.convertPrice(context, amount), '12SR');
+      expect(PriceConverter.convertPrice(context, amount), '12 SR');
     });
   });
 
@@ -272,7 +272,7 @@ void main() {
       await openTheBill(tester,
           answer: _answerOf('SA'), soldIn: const <String, dynamic>{});
 
-      expect(find.text('8.91SR'), findsOneWidget);
+      expect(find.text('8.91 SR'), findsOneWidget);
     });
 
     testWidgets('is worked out as it always was where the shop names none',
@@ -285,7 +285,7 @@ void main() {
           market: null);
 
       expect(rounded, 10.13);
-      expect(find.text('9SR'), findsOneWidget);
+      expect(find.text('9 SR'), findsOneWidget);
     });
   });
 

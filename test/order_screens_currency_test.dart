@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
-import 'package:syriapharmacy/features/home/widgets/aster_theme/order_again_list_view_widget.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/order/domain/services/order_service_interface.dart';
@@ -20,8 +19,6 @@ import 'package:syriapharmacy/features/order_details/domain/services/order_detai
 import 'package:syriapharmacy/features/order_details/widgets/order_amount_calculation.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_details_widget.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_info_widget.dart';
-import 'package:syriapharmacy/features/reorder/controllers/re_order_controller.dart';
-import 'package:syriapharmacy/features/reorder/domain/services/re_order_service_interface.dart';
 import 'package:syriapharmacy/features/review/widgets/review_dialog_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -115,12 +112,6 @@ class _NoOrderServer implements OrderServiceInterface {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-class _NoReOrderServer implements ReOrderServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
 /// The server's currency list. The Qatari riyal and the Bahraini dinar are left out, so that the code stands in for their mark.
 ConfigModel _config() => ConfigModel(
       currencySymbolPosition: 'left',
@@ -134,7 +125,7 @@ ConfigModel _config() => ConfigModel(
 
 /// The currency the customer chose in the settings and the one the platform converts through: platform currencies, which the money of an order
 /// never follows. An amount the platform writes is the amount at the rate of the first over the rate of the second, with no decimals, so 12.5
-/// of an order the app cannot read is "SR47" and 6.25 is "SR23" (see order_price_converter_test.dart).
+/// of an order the app cannot read is "SR 47" and 6.25 is "SR 23" (see order_price_converter_test.dart).
 final CurrencyList _saudiRiyal =
     CurrencyList(id: 1, code: 'SAR', symbol: 'SR', exchangeRate: 3.75);
 
@@ -340,7 +331,7 @@ void main() {
       await _pump(tester, child: itemOf(_order(snapshot: _snapshot('SA'))));
 
       expect(find.text('Saudi Arabia'), findsOneWidget);
-      expect(find.text('SR47'), findsOneWidget);
+      expect(find.text('SR 47'), findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -366,7 +357,7 @@ void main() {
         (WidgetTester tester) async {
       await _pump(tester, child: itemOf(_order()));
 
-      expect(find.text('SR47'), findsOneWidget);
+      expect(find.text('SR 47'), findsOneWidget);
       for (final String name in _nameInEnglish.values) {
         expect(find.text(name), findsNothing, reason: name);
       }
@@ -380,7 +371,7 @@ void main() {
             customerOn: country,
             child: itemOf(_order(snapshot: _snapshot(country))));
 
-        expect(find.text('SR47'), findsOneWidget, reason: country);
+        expect(find.text('SR 47'), findsOneWidget, reason: country);
         expect(find.text('Order #4217'), findsOneWidget, reason: country);
         for (final String name in _nameInEnglish.values) {
           expect(find.text(name), findsNothing, reason: '$name on $country');
@@ -609,16 +600,16 @@ void main() {
 
       expect(find.text('Saudi Arabia'), findsOneWidget);
       // 12.5 of products and 13.125 payable, at the rate of the riyal the customer chose.
-      expect(find.text('SR47'), findsOneWidget, reason: 'sub total');
-      expect(find.text('SR49'), findsOneWidget, reason: 'total payable');
+      expect(find.text('SR 47'), findsOneWidget, reason: 'sub total');
+      expect(find.text('SR 49'), findsOneWidget, reason: 'total payable');
 
       final OrderDetailsController before =
           await _controllerOf(order: _order());
       await pumpSummary(tester, controller: before);
 
       expect(find.text('Country'), findsNothing);
-      expect(find.text('SR47'), findsOneWidget, reason: 'sub total');
-      expect(find.text('SR49'), findsOneWidget, reason: 'total payable');
+      expect(find.text('SR 47'), findsOneWidget, reason: 'sub total');
+      expect(find.text('SR 49'), findsOneWidget, reason: 'total payable');
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -631,9 +622,9 @@ void main() {
         await pumpSummary(tester, controller: controller);
 
         expect(find.text('Country'), findsNothing, reason: country);
-        expect(find.text('SR47'), findsOneWidget,
+        expect(find.text('SR 47'), findsOneWidget,
             reason: 'sub total on $country');
-        expect(find.text('SR49'), findsOneWidget,
+        expect(find.text('SR 49'), findsOneWidget,
             reason: 'total payable on $country');
         for (final String name in _nameInEnglish.values) {
           expect(find.text(name), findsNothing, reason: '$name on $country');
@@ -697,7 +688,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpLine(tester, <String, dynamic>{});
 
-      expect(find.text('SR23'), findsOneWidget);
+      expect(find.text('SR 23'), findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -705,7 +696,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpLine(tester, _snapshot('KW'));
 
-      expect(find.text('SR23'), findsOneWidget);
+      expect(find.text('SR 23'), findsOneWidget);
     }, skip: StorefrontConfig.enabled);
   });
 
@@ -749,7 +740,7 @@ void main() {
           tester, _order(more: <String, dynamic>{'bring_change_amount': 20}),
           customerOn: 'SA');
 
-      expect(find.textContaining('SR75', findRichText: true), findsOneWidget);
+      expect(find.textContaining('SR 75', findRichText: true), findsOneWidget);
     });
   });
 
@@ -786,49 +777,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpCard(tester, <String, dynamic>{}, customerOn: 'SA');
 
-      expect(find.text('SR23'), findsOneWidget);
+      expect(find.text('SR 23'), findsOneWidget);
     });
-  });
-
-  group('the order again card', () {
-    Future<void> pumpCard(
-        WidgetTester tester, Map<String, dynamic> order) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final SharedPreferences preferences =
-          await SharedPreferences.getInstance();
-
-      await _pump(tester,
-          child: OrderAgainCard(orders: Orders.fromJson(order)),
-          providers: <SingleChildWidget>[
-            ChangeNotifierProvider<ReOrderController>.value(
-                value: ReOrderController(
-                    reOrderServiceInterface: _NoReOrderServer())),
-            ChangeNotifierProvider<ThemeController>.value(
-                value: ThemeController(sharedPreferences: preferences)),
-          ]);
-    }
-
-    testWidgets('writes the total of an order in the currency of the order',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order(snapshot: _snapshot('KW')));
-
-      expect(find.textContaining('KD 12.500'), findsOneWidget);
-    }, skip: !StorefrontConfig.enabled);
-
-    testWidgets(
-        'writes the total of an order that says nothing of what it was sold in as before',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order());
-
-      expect(find.textContaining(': SR47'), findsOneWidget);
-    }, skip: !StorefrontConfig.enabled);
-
-    testWidgets(
-        'writes the total of an order as the app always has with storefronts off, whatever the order says',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order(snapshot: _snapshot('KW')));
-
-      expect(find.textContaining(': SR47'), findsOneWidget);
-    }, skip: StorefrontConfig.enabled);
   });
 }

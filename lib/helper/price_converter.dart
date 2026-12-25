@@ -266,9 +266,8 @@ class PriceConverter {
       final String formattedPrice =
           _numberOfThePlatform(splashController, finalPrice, unnamed: 0);
 
-      return '${inRight ? '' : splashController.myCurrency!.symbol}'
-          '$formattedPrice'
-          '${inRight ? splashController.myCurrency!.symbol : ''}';
+      return StorefrontMoney.withMark(formattedPrice,
+          mark: splashController.myCurrency!.symbol ?? '', onRight: inRight);
     } catch (e) {
       return price.toString();
     }
@@ -380,10 +379,15 @@ class PriceConverter {
       double? discount, String? discountType) {
     final configModel =
         Provider.of<SplashController>(context, listen: false).configModel;
+    // A share is not a price: 15% has no need of the places a currency is written with.
+    String share(String? written) =>
+        '-${(written ?? '0').contains('.') ? written!.replaceFirst(RegExp(r'\.?0+$'), '') : written ?? '0'}%';
     if (configModel == null) {
-      return '-${discount?.toStringAsFixed(1) ?? '0.0'} %';
+      return share(discount?.toStringAsFixed(1));
     }
-    return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1)} %' : convertPrice(context, discount)}';
+    return (discountType == 'percent' || discountType == 'percentage')
+        ? share(discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1))
+        : '-${convertPrice(context, discount)}';
   }
 
   /// What [points] become in the wallet, at the rate the shop sent: how many points it asks for one unit of money.
@@ -429,9 +433,12 @@ class PriceConverter {
     bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
 
-    return '${inRight ? '' : splashController.myCurrency!.symbol}'
-        '${_numberOfThePlatform(splashController, (singleCurrency ? price : price!)!, unnamed: configModel.decimalPointSettings ?? 1)}'
-        '${inRight ? splashController.myCurrency!.symbol : ''}';
+    return StorefrontMoney.withMark(
+        _numberOfThePlatform(
+            splashController, (singleCurrency ? price : price!)!,
+            unnamed: configModel.decimalPointSettings ?? 1),
+        mark: splashController.myCurrency!.symbol ?? '',
+        onRight: inRight);
   }
 
   static String convertPriceWithoutSymbol(BuildContext context, double? price,

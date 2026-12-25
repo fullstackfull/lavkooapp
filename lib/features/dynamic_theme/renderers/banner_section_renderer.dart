@@ -1,18 +1,28 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:carousel_slider/carousel_slider.dart';
 
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 // ── حجم بانرات الرئيسية (عدّل من هون بس) ───────────────────────────────────────
@@ -64,13 +74,27 @@ class BannerSectionRenderer extends SectionRenderer {
   Widget? build(BuildContext context, ThemeSectionSchema section) {
     final cards = section.cards!;
 
+    // From the context, where a section with a look of its own puts it.
+    final look = LavkooLook.of(context);
+    if (section.type == 'hero_banner') {
+      return ThemeSectionShell(
+        section: section,
+        child: LavkooHero(
+          look: look,
+          section: section,
+          isTappable: _tappable,
+          onTap: (card) => _tap(context, card),
+        ),
+      );
+    }
+
     final Widget body = switch (bannerLayoutFor(section.type, section.variant,
         display: section.settings.string('display'))) {
-      BannerLayout.carousel => _Carousel(section: section, cards: cards),
+      BannerLayout.carousel => WhileInSight(
+          builder: (_) => _Carousel(section: section, cards: cards)),
       BannerLayout.strip => _Strip(section: section, cards: cards),
       BannerLayout.mosaic => _Mosaic(section: section, cards: cards),
-      BannerLayout.split =>
-          _Grid(section: section, cards: cards, forcedColumns: 2),
+      BannerLayout.split => _Splits(section: section, cards: cards),
       BannerLayout.rail => _Row(section: section, cards: cards),
       BannerLayout.swipe => _Row(section: section, cards: cards, paged: true),
       BannerLayout.overlap =>
@@ -79,7 +103,12 @@ class BannerSectionRenderer extends SectionRenderer {
       BannerLayout.grid => _Row(section: section, cards: cards),
     };
 
-    return ThemeSectionShell(section: section, child: body);
+    return ThemeSectionShell(
+      section: section,
+      // What is one drawing arrives as one; what stands in a row arrives piece by piece.
+      hasParts: body is _Row && !body.paged || body is _Splits,
+      child: body,
+    );
   }
 
   static void _tap(BuildContext context, ThemeCard card) {
@@ -163,23 +192,34 @@ class _Row extends StatelessWidget {
 
   Widget _buildRow(BuildContext context, double width) {
     final settings = section.settings;
-    final radius = ThemeStyle.of(context).radius;
-    final gap = _kBannerGap;
+    final radius = ThemeStyle.of(context).bannerRadius;
+    // What the merchant moved for this section stands before the measures at the top of this file.
+    final gap = settings
+            .moved('gap', untouched: section.type == 'store_banner' ? 16 : 24)
+            ?.clamp(0, 48)
+            .toDouble() ??
+        _kBannerGap;
     final overlay = settings.flag('overlay', true);
+    final side = SectionEdge.of(context, _kBannerSidePadding);
 
     // A paged row shows one banner; a free rail shows the next one peeking, which is what tells a
     // shopper it moves at all.
-    const columns = _kBannerColumns;
+    final columns =
+        settings.forScreen(context, 'columns')?.clamp(1, 4) ?? _kBannerColumns;
     final cardWidth = paged
-        ? width - _kBannerSidePadding * 2
-        : (width - _kBannerSidePadding - gap * columns) /
+        ? width - side * 2
+        : (width - side - gap * columns) /
         (columns + _kBannerPeek);
     final ratio = switch (settings.string('ratio')) {
       'square' => 1.0,
       'portrait' => 0.75,
       _ => _kBannerRatio,
     };
-    var height = cardWidth / ratio + (stagger ? 18 : 0);
+    final asked = section.type == 'store_banner'
+        ? settings.forScreen(context, 'height')
+        : settings.moved('height', untouched: 240);
+    var height = (paged ? null : asked?.clamp(90, 480).toDouble()) ??
+        cardWidth / ratio + (stagger ? 18 : 0);
     if (paged) {
       // The merchant's swipe-row height is honoured the way the hero honours its own: as a
       // ceiling, so the web's 240 does not dictate a phone's proportions but a short row stays
@@ -202,10 +242,11 @@ class _Row extends StatelessWidget {
           itemCount: cards.length,
           itemBuilder: (context, index) => Padding(
             padding: EdgeInsets.only(
-              left: _kBannerSidePadding,
-              right: index == cards.length - 1 ? _kBannerSidePadding : 0,
+              left: side,
+              right: index == cards.length - 1 ? side : 0,
             ),
             child: _CardTile(
+                section: section,
                 card: cards[index],
                 radius: radius,
                 overlayText: overlay,
@@ -220,21 +261,24 @@ class _Row extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: _kBannerSidePadding),
+        padding: EdgeInsets.symmetric(horizontal: side),
         itemCount: cards.length,
         separatorBuilder: (_, __) => SizedBox(width: gap),
         itemBuilder: (context, index) => Padding(
           // The stagger: every other card drops, so the row has a rhythm instead of a baseline.
           padding: EdgeInsets.only(top: stagger && index.isOdd ? 18 : 0),
-          child: SizedBox(
+          child: SectionPart(
+              index: index,
+              child: SizedBox(
             width: cardWidth,
             child: _CardTile(
+              section: section,
               card: cards[index],
               radius: radius,
               overlayText: overlay,
               rotateMs: section.settings.integer('rotate_ms', 4000),
             ),
-          ),
+          )),
         ),
       ),
     );
@@ -283,8 +327,9 @@ class _CarouselState extends State<_Carousel> {
             CarouselSlider.builder(
               itemCount: cards.length,
               itemBuilder: (context, index, _) => _CardTile(
+                section: widget.section,
                 card: cards[index],
-                radius: ThemeStyle.of(context).radius,
+                radius: ThemeStyle.of(context).bannerRadius,
                 overlayText: true,
                 rotateMs: widget.section.settings.integer('rotate_ms', 4000),
               ),
@@ -293,7 +338,10 @@ class _CarouselState extends State<_Carousel> {
                 // Edge to edge, like the storefront's hero. Peeking at the next slide cost every
                 // slide about 8% of the screen and made the main banner look inset on a phone.
                 viewportFraction: 1,
-                autoPlay: settings.flag('autoplay', true) && cards.length > 1,
+                autoPlay: settings.flag('autoplay', true) &&
+                    cards.length > 1 &&
+                    TickerMode.valuesOf(context).enabled &&
+                    LavkooMotion.of(context).allowsAutoplay,
                 autoPlayInterval: Duration(
                   milliseconds: settings.integer('interval', 5000).clamp(2000, 20000),
                 ),
@@ -329,22 +377,27 @@ class _Strip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = ThemeStyle.of(context).radius;
-    final width = MediaQuery.sizeOf(context).width * 0.75;
+    final radius = ThemeStyle.of(context).bannerRadius;
+    final page = MediaQuery.sizeOf(context).width;
+    final side = SectionEdge.of(context);
+    // One card has nothing after it to give a glimpse of.
+    final width = cards.length == 1 ? page - side * 2 : page * 0.75;
+    final height = section.settings.forScreen(context, 'height');
 
     return SizedBox(
-      height: width * 0.42,
+      height: height?.clamp(120, 640).toDouble() ?? width * 0.42,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: side),
         itemCount: cards.length,
         separatorBuilder: (_, __) =>
             SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) => SizedBox(
           width: width,
           child: _CardTile(
+              section: section,
               card: cards[index],
-              radius: radius,
+              radius: side == 0 ? 0 : radius,
               overlayText: true,
               rotateMs: section.settings.integer('rotate_ms', 4000)),
         ),
@@ -355,6 +408,9 @@ class _Strip extends StatelessWidget {
 
 /// The mosaic: one lead tile and a column of smaller ones. On a phone the web's arbitrary spans
 /// collapse to this fixed pairing, because anything denser stops being tappable.
+///
+/// Where the merchant gave the tiles shapes of their own, or there are more of them than the
+/// pairing holds, they are laid two across as the website lays them on a phone.
 class _Mosaic extends StatelessWidget {
   const _Mosaic({required this.section, required this.cards});
 
@@ -363,15 +419,24 @@ class _Mosaic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = ThemeStyle.of(context).radius;
+    final radius = ThemeStyle.of(context).bannerRadius;
     final gap = section.settings.integer('gap', 12).clamp(0, 32).toDouble();
+    final side = SectionEdge.of(context);
+
+    if (cards.length > 3 || cards.any((card) => card.span != 'small')) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: _spans(context, radius: radius, gap: gap),
+      );
+    }
 
     if (cards.length == 1) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: side),
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: _CardTile(
+              section: section,
               card: cards.first,
               radius: radius,
               overlayText: true,
@@ -384,14 +449,19 @@ class _Mosaic extends StatelessWidget {
     final rest = cards.skip(1).take(2).toList(growable: false);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.symmetric(horizontal: side),
       child: SizedBox(
-        height: MediaQuery.sizeOf(context).width * 0.62,
+        height: section.settings
+                .forScreen(context, 'height')
+                ?.clamp(120, 480)
+                .toDouble() ??
+            MediaQuery.sizeOf(context).width * 0.62,
         child: Row(
           children: [
             Expanded(
               flex: 3,
               child: _CardTile(
+                  section: section,
                   card: lead,
                   radius: radius,
                   overlayText: true,
@@ -406,6 +476,7 @@ class _Mosaic extends StatelessWidget {
                     if (index > 0) SizedBox(height: gap),
                     Expanded(
                       child: _CardTile(
+                        section: section,
                         card: rest[index],
                         radius: radius,
                         overlayText: true,
@@ -421,53 +492,273 @@ class _Mosaic extends StatelessWidget {
       ),
     );
   }
+
+  /// The tiles in the shapes they were given: two small ones beside each other, a tall one beside
+  /// two, a wide one alone.
+  Widget _spans(BuildContext context,
+      {required double radius, required double gap}) {
+    final settings = section.settings;
+    final row = (settings.forScreen(context, 'height')?.toDouble() ??
+            math.min(settings.decimal('height', 240),
+                MediaQuery.sizeOf(context).width * .5))
+        .clamp(120, 480)
+        .toDouble();
+    double high(int rows) => row * rows + gap * (rows - 1);
+
+    Widget tile(ThemeCard card) => _CardTile(
+          section: section,
+          card: card,
+          radius: radius,
+          overlayText: true,
+          rotateMs: settings.integer('rotate_ms', 4000),
+        );
+    int rowsOf(ThemeCard card) =>
+        card.span == 'tall' || card.span == 'large' ? 2 : 1;
+
+    final bands = <Widget>[];
+    var sides = (<ThemeCard>[], <ThemeCard>[]);
+    int filled(List<ThemeCard> side) =>
+        side.fold(0, (rows, card) => rows + rowsOf(card));
+
+    void finish() {
+      final (one, other) = sides;
+      if (one.isEmpty) return;
+      final rows = math.max(filled(one), filled(other));
+      Widget column(List<ThemeCard> cards) => Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, card) in cards.indexed) ...[
+                  if (index > 0) SizedBox(height: gap),
+                  Expanded(flex: rowsOf(card), child: tile(card)),
+                ],
+              ],
+            ),
+          );
+      bands.add(SizedBox(
+        height: high(rows),
+        child: Row(children: [
+          column(one),
+          if (other.isNotEmpty) ...[SizedBox(width: gap), column(other)],
+        ]),
+      ));
+      sides = ([], []);
+    }
+
+    for (final card in cards) {
+      if (const {'wide', 'large', 'strip'}.contains(card.span)) {
+        finish();
+        bands.add(SizedBox(
+            width: double.infinity,
+            height: high(rowsOf(card)),
+            child: tile(card)));
+        continue;
+      }
+      final (one, other) = sides;
+      (filled(one) <= filled(other) ? one : other).add(card);
+      if (filled(sides.$1) == filled(sides.$2)) finish();
+    }
+    finish();
+
+    return Column(children: [
+      for (final (index, band) in bands.indexed) ...[
+        if (index > 0) SizedBox(height: gap),
+        band,
+      ],
+    ]);
+  }
 }
 
-/// Equal tiles in a grid. The merchant's column count is honoured but capped: three tiles across a
-/// phone is already the point where a banner's text stops being readable.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.section, required this.cards, this.forcedColumns});
+/// Pictures with their words beside them: under them on a phone, where half a page is too narrow for
+/// either, and at their side on a tablet.
+class _Splits extends StatelessWidget {
+  const _Splits({required this.section, required this.cards});
 
   final ThemeSectionSchema section;
   final List<ThemeCard> cards;
 
-  /// Set by arrangements whose geometry IS the column count — a split is two halves by
-  /// definition, whatever the section's own columns setting says.
-  final int? forcedColumns;
+  @override
+  Widget build(BuildContext context) {
+    final settings = section.settings;
+    final gap = section.type == 'split_banner'
+        ? math.max(_kBannerGap, settings.integer('gap', 0).clamp(0, 80).toDouble())
+        : _kBannerGap;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: SectionEdge.of(context, _kBannerSidePadding)),
+      child: Column(children: [
+        for (final (index, card) in cards.indexed) ...[
+          if (index > 0) SizedBox(height: gap),
+          SectionPart(index: index, child: _Split(section: section, card: card)),
+        ],
+      ]),
+    );
+  }
+}
+
+class _Split extends StatelessWidget {
+  const _Split({required this.section, required this.card});
+
+  final ThemeSectionSchema section;
+  final ThemeCard card;
 
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
-    final radius = ThemeStyle.of(context).radius;
-    final gap = _kBannerGap;
-    final columns = forcedColumns ?? settings.integer('columns', 2).clamp(1, 3);
+    final style = ThemeStyle.of(context);
+    final look = style.look;
+    final page = MediaQuery.sizeOf(context).width;
+    final isWide = page >= 600;
+    final corners = BorderRadius.circular(
+        SectionEdge.of(context, 1) == 0 ? 0 : style.bannerRadius);
+    final hasWords = card.title != null ||
+        card.subtitle != null ||
+        card.eyebrow != null ||
+        card.buttonText != null;
 
-    final ratio = switch (settings.string('ratio')) {
-      'square' => 1.0,
-      'portrait' => 0.75,
-      _ => _kBannerRatio,
-    };
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _kBannerSidePadding),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemCount: cards.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: gap,
-          crossAxisSpacing: gap,
-          childAspectRatio: ratio,
-        ),
-        itemBuilder: (context, index) => _CardTile(
-          card: cards[index],
-          radius: radius,
-          overlayText: settings.flag('overlay', true),
-          rotateMs: section.settings.integer('rotate_ms', 4000),
-        ),
+    final height = (settings.forScreen(context, 'height') ??
+            (isWide
+                ? math.min(settings.integer('height', 460), 460)
+                : page / _kBannerRatio))
+        .clamp(120, 900)
+        .toDouble();
+    final picture = SizedBox(
+      height: height,
+      child: _CardTile(
+        section: section,
+        card: card,
+        radius: 0,
+        overlayText: false,
+        isBare: true,
+        rotateMs: settings.integer('rotate_ms', 4000),
       ),
+    );
+    if (!hasWords) return ClipRRect(borderRadius: corners, child: picture);
+
+    final asked = style.color(card.background);
+    final ground = asked ?? look.palette.surfaceAlt;
+    final isTappable = BannerSectionRenderer._tappable(card);
+    final words = Padding(
+      padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+      child: _SplitWords(
+        card: card,
+        ink: style.inkOn(ground),
+        quiet: asked == null ? style.mutedText : null,
+        onTap: isTappable
+            ? () => BannerSectionRenderer._tap(context, card)
+            : null,
+      ),
+    );
+    final body = settings.string('section_glass') == 'glass'
+        ? LavkooGlass(
+            look: look,
+            place: GlassPlace.hero,
+            corners: BorderRadius.zero,
+            child: words)
+        : ColoredBox(color: ground, child: words);
+
+    final whole = ClipRRect(
+      borderRadius: corners,
+      child: isWide
+          ? ColoredBox(
+              color: ground,
+              child: Row(
+                textDirection: card.settings.string('media_side') == 'end'
+                    ? _turned(Directionality.of(context))
+                    : null,
+                children: [
+                  Expanded(child: picture),
+                  Expanded(
+                    child: Directionality(
+                      textDirection: Directionality.of(context),
+                      child: body,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [picture, body],
+            ),
+    );
+    if (!isTappable) return whole;
+
+    return Semantics(
+      container: true,
+      child: InkWell(
+        borderRadius: corners,
+        onTap: () => BannerSectionRenderer._tap(context, card),
+        child: whole,
+      ),
+    );
+  }
+
+  static TextDirection _turned(TextDirection way) =>
+      way == TextDirection.ltr ? TextDirection.rtl : TextDirection.ltr;
+}
+
+class _SplitWords extends StatelessWidget {
+  const _SplitWords({
+    required this.card,
+    required this.ink,
+    required this.quiet,
+    required this.onTap,
+  });
+
+  final ThemeCard card;
+  final Color ink;
+
+  /// The look's own quiet letters, or null on a ground the merchant chose.
+  final Color? quiet;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = ThemeStyle.of(context).look;
+    final soft = quiet ?? ink;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (card.eyebrow case final eyebrow?)
+          Text(eyebrow,
+              textDirection: directionOf(eyebrow),
+              style: TextStyle(
+                  color: soft, fontSize: 12, fontWeight: FontWeight.w700)),
+        if (card.title case final title?)
+          Text(title,
+              textDirection: directionOf(title),
+              style: TextStyle(
+                  color: ink,
+                  fontSize: 22,
+                  height: 1.3,
+                  fontWeight: look.typography.headingWeight)),
+        if (card.subtitle case final subtitle?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(subtitle,
+                textDirection: directionOf(subtitle),
+                style: TextStyle(
+                    color: soft,
+                    fontSize: 14,
+                    height: look.typography.lineHeight)),
+          ),
+        if (onTap != null || card.buttonText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: FilledButton(
+              onPressed: onTap ?? () {},
+              child: Text(
+                card.buttonText ?? getTranslated('discover', context) ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -475,24 +766,55 @@ class _Grid extends StatelessWidget {
 /// One banner: its image, its optional text overlay, and its tap.
 class _CardTile extends StatelessWidget {
   const _CardTile({
+    required this.section,
     required this.card,
     required this.radius,
     required this.overlayText,
+    this.isBare = false,
     this.rotateMs = 4000,
   });
 
+  final ThemeSectionSchema section;
   final ThemeCard card;
   final double radius;
   final bool overlayText;
 
+  /// Whether something else is around it, which carries its shadow, its corners and its tap.
+  final bool isBare;
+
   /// The section's image_rotate_interval_ms — only felt by a card carrying extra frames.
   final int rotateMs;
+
+  /// How dark the merchant wants the photo, in per cent, with where the builder starts it. A
+  /// section says it for a strip, and a tile for itself.
+  (int, int)? get _askedVeil {
+    final (settings, start) = section.type == 'banner_strip'
+        ? (section.settings, 45)
+        : (card.settings, 30);
+    final asked = int.tryParse(settings.string('overlay') ?? '');
+    return asked == null ? null : (asked.clamp(0, 90), start);
+  }
+
+  /// What a darker veil adds over the whole photo.
+  double get _wash => switch (_askedVeil) {
+        (final asked, final start) when asked > start => (asked - start) / 100,
+        _ => 0,
+      };
+
+  /// What a lighter one leaves of the shade above the words. Under them it stays as dark as pale
+  /// letters need it.
+  double get _middle => switch (_askedVeil) {
+        (final asked, final start) when asked < start =>
+          math.max(.35, asked / start),
+        _ => 1,
+      };
 
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
     final image = card.mobileImage;
     final frames = card.frames;
+    final framing = PictureFraming.of(section, card);
     final hasText = card.title != null || card.subtitle != null;
 
     final content = Container(
@@ -501,11 +823,12 @@ class _CardTile extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .10),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
+          if (!isBare)
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .10),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
         ],
       ),
       child: ClipRRect(
@@ -513,19 +836,32 @@ class _CardTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (framing.fit == BoxFit.contain && image != null)
+              ColoredBox(
+                  color: style.color(card.background) ??
+                      style.look.palette.surfaceAlt),
             if (frames.length > 1)
             // The web crossfades a card's extra frames; the same campaign card cycles here.
-              _FrameCycler(images: frames, rotateMs: rotateMs.clamp(1500, 20000))
+              PictureFrames(
+                images: frames,
+                time: Duration(milliseconds: rotateMs.clamp(1500, 20000)),
+                framing: framing,
+              )
             else if (image != null)
-              CustomImageWidget(image: image, fit: BoxFit.cover)
+              CustomImageWidget(
+                image: image,
+                fit: framing.fit,
+                alignment: framing.alignment,
+              )
             else if (style.color(card.background) != null)
                 ColoredBox(color: style.color(card.background)!)
               else
               // No image and no merchant colour: the approved dark campaign
               // cover (155° violet ramp with a blue glow) instead of a blank.
-                const DecoratedBox(
-                  decoration: BoxDecoration(gradient: BrandGradients.campaign),
-                  child: DecoratedBox(
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                      gradient: style.look.glow(style.look.palette.primary)),
+                  child: const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
                         center: Alignment(0.9, -0.9),
@@ -536,17 +872,32 @@ class _CardTile extends StatelessWidget {
                   ),
                 ),
 
+            if (overlayText && _wash > 0)
+              ColoredBox(
+                  color: style.look.experience.dark.background
+                      .withValues(alpha: _wash)),
             if (overlayText && hasText) ...[
               // The scrim exists so white overlay text stays legible on a photograph the merchant
               // chose without knowing what would sit on top of it. Taller and softer than before:
               // it fades from readable to invisible instead of cutting a hard band mid-image.
-              const DecoratedBox(
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    stops: [0.0, 0.55, 1.0],
-                    colors: [Color(0xB3000000), Color(0x26000000), Color(0x00000000)],
+                    stops: const [0.0, 0.7, 1.0],
+                    colors: _isWrittenDark(style, card)
+                        // Dark words of the merchant's choosing want a pale mist, not a dark one.
+                        ? [
+                            for (final alpha in const [.9, .55, .0])
+                              Colors.white.withValues(alpha: alpha)
+                          ]
+                        : [
+                            for (final alpha in [.86, .6 * _middle, .0])
+                              // The shop's own night rather than black.
+                              style.look.experience.dark.background
+                                  .withValues(alpha: alpha)
+                          ],
                   ),
                 ),
               ),
@@ -557,12 +908,44 @@ class _CardTile extends StatelessWidget {
                 child: _CardText(card: card),
               ),
             ],
+            if (card.badge case final badge?)
+              PositionedDirectional(
+                top: 12,
+                start: 12,
+                end: 12,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: style.primary,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: style.look.palette.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
 
-    if (!BannerSectionRenderer._tappable(card)) return content;
+    final alt = card.imageAlt;
+    if (isBare || !BannerSectionRenderer._tappable(card)) {
+      return alt == null
+          ? content
+          : Semantics(image: true, label: alt, child: content);
+    }
 
     final tile = InkWell(
       borderRadius: BorderRadius.circular(radius),
@@ -575,13 +958,19 @@ class _CardTile extends StatelessWidget {
     // text is drawn on top it is already readable, and labelling twice would repeat it.
     final label = overlayText && hasText
         ? null
-        : card.title ?? card.subtitle ?? card.buttonText;
+        : alt ?? card.title ?? card.subtitle ?? card.buttonText;
 
-    if (label == null) return tile;
+    if (label == null) {
+      return alt == null ? tile : Semantics(label: alt, child: tile);
+    }
 
     return Semantics(button: true, label: label, child: tile);
   }
 }
+
+/// Whether the merchant wrote the words over a photo in a dark colour.
+bool _isWrittenDark(ThemeStyle style, ThemeCard card) =>
+    (style.color(card.textColor)?.computeLuminance() ?? 1) < .4;
 
 class _CardText extends StatelessWidget {
   const _CardText({required this.card});
@@ -651,53 +1040,6 @@ class _CardText extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-
-/// A card's extra frames, crossfaded on the section's rotate interval.
-///
-/// Exists only when there is more than one frame — a single-image card never pays for a timer.
-class _FrameCycler extends StatefulWidget {
-  const _FrameCycler({required this.images, required this.rotateMs});
-
-  final List<String> images;
-  final int rotateMs;
-
-  @override
-  State<_FrameCycler> createState() => _FrameCyclerState();
-}
-
-class _FrameCyclerState extends State<_FrameCycler> {
-  Timer? _timer;
-  int _frame = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(Duration(milliseconds: widget.rotateMs), (_) {
-      if (mounted) {
-        setState(() => _frame = (_frame + 1) % widget.images.length);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 600),
-      child: CustomImageWidget(
-        key: ValueKey(_frame),
-        image: widget.images[_frame % widget.images.length],
-        fit: BoxFit.cover,
-      ),
     );
   }
 }

@@ -195,6 +195,7 @@ import 'package:syriapharmacy/localization/controllers/localization_controller.d
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:get_it/get_it.dart';
@@ -336,6 +337,7 @@ Future<void> init() async {
       storefrontChangeNotifier: sl<StorefrontChangeNotifier>()));
   sl.registerLazySingleton(() => DynamicThemeController(
       dynamicThemeServiceInterface: sl(),
+      experienceController: sl(),
       storefrontChangeNotifier: sl<StorefrontChangeNotifier>()));
   sl.registerFactory(() => CartController(
       cartServiceInterface: sl(),
@@ -344,7 +346,12 @@ Future<void> init() async {
       () => SupportTicketController(supportTicketServiceInterface: sl()));
   sl.registerFactory(
       () => LocalizationController(sharedPreferences: sl(), dioClient: sl()));
-  sl.registerFactory(() => ThemeController(sharedPreferences: sl()));
+  sl.registerLazySingleton(() => ThemeController(sharedPreferences: sl()));
+  sl.registerLazySingleton(() {
+    // The client says which storefront this launch is on, and the look is that storefront's.
+    sl<DioClient>();
+    return ExperienceController(sharedPreferences: sl(), themeController: sl());
+  });
   sl.registerFactory(() => GoogleSignInController());
   sl.registerFactory(() => FacebookLoginController());
   sl.registerFactory(() => AddressController(addressServiceInterface: sl()));

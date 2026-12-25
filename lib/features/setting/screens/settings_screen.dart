@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
+import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/features/marketing_consent/widgets/marketing_consent_settings_entry.dart';
+import 'package:syriapharmacy/features/setting/widgets/motion_settings_entry.dart';
 import 'package:syriapharmacy/features/setting/widgets/select_language_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -7,10 +13,6 @@ import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_money.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_settings_entry.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_expanded_app_bar_widget.dart';
 import 'package:syriapharmacy/features/setting/widgets/select_currency_bottom_sheet_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -19,90 +21,89 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Provider.of<SplashController>(context, listen: false).setFromSetting(true);
+    final splash = Provider.of<SplashController>(context, listen: false)
+      ..setFromSetting(true);
+    void ask(Widget sheet) => showModalBottomSheet(
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        context: context,
+        builder: (_) => sheet);
 
     return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        Provider.of<SplashController>(context, listen: false)
-            .setFromSetting(false);
-        return;
-      },
-      child: CustomExpandedAppBarWidget(
-          title: getTranslated('settings', context),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeLarge),
-                child: Text(getTranslated('settings', context)!,
-                    style: titilliumSemiBold.copyWith(
-                        fontSize: Dimensions.fontSizeLarge))),
-            Expanded(
-                child: ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeExtraSmall),
-              children: [
+      onPopInvokedWithResult: (didPop, _) => splash.setFromSetting(false),
+      child: LavkooPage(
+        title: getTranslated('settings', context)!,
+        slivers: [
+          SliverToBoxAdapter(
+            child: LavkooPanel(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              margin: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+              child: Column(children: [
                 TitleButton(
-                  image: Images.language,
-                  title: getTranslated('choose_language', context),
-                  onTap: () => showModalBottomSheet(
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (_) => const SelectLanguageBottomSheetWidget(),
-                  ),
-                ),
+                    icon: Icons.translate_rounded,
+                    title: getTranslated('choose_language', context),
+                    value: AppConstants
+                        .languages[context
+                                .watch<LocalizationController>()
+                                .languageIndex ??
+                            0]
+                        .languageName,
+                    onTap: () => ask(const SelectLanguageBottomSheetWidget())),
+                const StorefrontSettingsEntry(),
                 if (!StorefrontConfig.enabled ||
                     !StorefrontMoney.writesPricesOf(
                         Provider.of<StorefrontController>(context).current,
                         enabled: true))
                   TitleButton(
-                      image: Images.currency,
+                      icon: Icons.payments_outlined,
                       title:
                           '${getTranslated('currency', context)} (${Provider.of<SplashController>(context).myCurrency?.name ?? ''})',
-                      onTap: () => showModalBottomSheet(
-                          backgroundColor: Colors.transparent,
-                          isScrollControlled: true,
-                          context: context,
-                          builder: (_) =>
-                              const SelectCurrencyBottomSheetWidget())),
-                const StorefrontSettingsEntry(),
+                      onTap: () =>
+                          ask(const SelectCurrencyBottomSheetWidget())),
+              ]),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: LavkooPanel(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(children: [
+                ThemeToggle(
+                  builder: (isDark, toggle) => MergeSemantics(
+                    child: LavkooRow(
+                      icon: Icons.dark_mode_outlined,
+                      title: getTranslated('dark_mode', context)!,
+                      onTap: toggle,
+                      trailing: Switch.adaptive(
+                          value: isDark, onChanged: (_) => toggle()),
+                    ),
+                  ),
+                ),
+                const MotionSettingsEntry(),
                 const MarketingConsentSettingsEntry(),
-              ],
-            )),
-          ])),
+              ]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// A row of the settings: what is set, how it stands, and the sheet that changes it.
 class TitleButton extends StatelessWidget {
-  final String image;
-  final String? title;
-  final Function onTap;
   const TitleButton(
       {super.key,
-      required this.image,
+      required this.icon,
       required this.title,
-      required this.onTap});
+      required this.onTap,
+      this.value});
+
+  final IconData icon;
+  final String? title;
+  final String? value;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    // Its own Material: the sheet of the settings is painted, and would hide the ink of a touch behind it.
-    return Material(
-      type: MaterialType.transparency,
-      child: ListTile(
-        leading: Image.asset(image,
-            width: 25,
-            height: 25,
-            fit: BoxFit.fill,
-            color: Theme.of(context).textTheme.bodyMedium?.color),
-        title: Text(title!,
-            style:
-                titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        onTap: onTap as void Function()?,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      LavkooRow(icon: icon, title: title ?? '', value: value, onTap: onTap);
 }

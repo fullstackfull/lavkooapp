@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
-import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/category/widgets/category_hero_widget.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 /// The Direction B category landing: compact sibling tabs on top, the selected
@@ -82,257 +85,219 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-          title: getTranslated('CATEGORY', context), isBackButtonExist: widget.showBackButton),
-      body: Consumer<CategoryController>(
-        builder: (context, categoryProvider, child) {
-          if (categoryProvider.categoryList.isEmpty) {
-            return Center(
-                child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).primaryColor)));
-          }
-
-          _bootstrap(categoryProvider);
-
-          final int selectedIndex =
-              categoryProvider.categorySelectedIndex ?? 0;
-          final CategoryModel selected =
-              categoryProvider.categoryList[selectedIndex];
-          final List<SubCategory> subCategories =
-              selected.subCategories ?? const [];
-
-          return Column(children: [
-            // ── 1. Parent categories as compact underline tabs ──
-            Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                    bottom:
-                        BorderSide(color: BrandColors.hairline, width: 1)),
-              ),
-              child: SizedBox(
-                height: 42,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeDefault),
-                  itemCount: categoryProvider.categoryList.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 18),
-                  itemBuilder: (context, index) {
-                    final bool isSelected = index == selectedIndex;
-                    return InkWell(
-                      onTap: () => _selectCategory(context, index),
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: isSelected
-                                  ? BrandColors.primary
-                                  : Colors.transparent,
-                              width: 2.5,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          categoryProvider.categoryList[index].name ?? '',
-                          style: isSelected
-                              ? robotoBold.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: BrandColors.primary)
-                              : textMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).hintColor),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // ── 2. The selected category's landing content ──
-            Expanded(
-              child: ListView(
-                physics: const BouncingScrollPhysics(),
-                padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
-                children: [
-                  CategoryHeroWidget(
-                    categoryId: selected.id,
-                    categoryName: selected.name,
-                  ),
-
-                  if (subCategories.isNotEmpty)
-                    GridView.count(
-                      crossAxisCount: 3,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
-                          Dimensions.paddingSizeDefault,
-                          Dimensions.paddingSizeDefault,
-                          Dimensions.paddingSizeDefault,
-                          0),
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 0.98,
-                      children: [
-                        _AllProductsTile(
-                          count: selected.totalProductCount,
-                          onTap: () => _openPlp(selected),
-                        ),
-                        for (final sub in subCategories)
-                          _SubCategoryTile(
-                            sub: sub,
-                            onTap: () => _openPlp(selected,
-                                id: sub.id, name: sub.name),
-                          ),
-                      ],
-                    ),
-
-                  // ── 3. The category's real products, previewed ──
-                  Consumer<ProductController>(
-                      builder: (context, productController, _) {
-                    final products = productController
-                        .brandOrCategoryProductList?.products;
-                    if (products == null || products.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          TitleRowWidget(
-                            title: selected.name,
-                            onTap: () => _openPlp(selected),
-                          ),
-                          SizedBox(
-                            height: 306,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Dimensions.paddingSizeSmall),
-                              itemCount:
-                                  products.length > 8 ? 8 : products.length,
-                              itemBuilder: (context, index) => SizedBox(
-                                width: 158,
-                                child: ProductWidget(
-                                    productModel: products[index],
-                                    productNameLine: 1),
-                              ),
-                            ),
-                          ),
-                        ]);
-                  }),
-                ],
-              ),
-            ),
-          ]);
-        },
-      ),
-    );
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
-}
 
-/// The gradient «الكل» tile leading the subcategory grid.
-class _AllProductsTile extends StatelessWidget {
-  const _AllProductsTile({required this.onTap, this.count});
-
-  final VoidCallback onTap;
-  final int? count;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: BrandGradients.primary,
-          borderRadius: BorderRadius.circular(12),
+    final categories = context.watch<CategoryController>();
+    final list = categories.categoryList;
+    final title = getTranslated('CATEGORY', context)!;
+    final toSearch = LavkooRoundButton(
+        icon: Icons.search_rounded,
+        label: getTranslated('search_product', context)!,
+        onTap: () => RouterHelper.getSearchRoute(action: RouteAction.push));
+
+    if (list.isEmpty) {
+      return LavkooPage(
+          title: title,
+          hasBack: widget.showBackButton,
+          actions: [toSearch],
+          slivers: const [
+            SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 96)),
+          ]);
+    }
+
+    _bootstrap(categories);
+    final int at = categories.categorySelectedIndex ?? 0;
+    final CategoryModel selected = list[at];
+    final parts = selected.subCategories ?? const <SubCategory>[];
+
+    return LavkooPage(
+      title: title,
+      controller: _scrollController,
+      hasBack: widget.showBackButton,
+      actions: [toSearch],
+      slivers: [
+        LavkooPinned(
+          height: 112,
+          child: _Shelves(
+              categories: list,
+              index: at,
+              onSelect: (index) => _selectCategory(context, index)),
         ),
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(getTranslated('all', context) ?? '',
-                style: tajawalHeavy.copyWith(
-                    fontSize: 15, color: Colors.white)),
-            if (count != null)
-              Text(
-                '$count ${getTranslated('products', context)}',
-                maxLines: 1,
-                style: textRegular.copyWith(
-                    fontSize: 9,
-                    color: Colors.white.withValues(alpha: .85)),
+        SliverToBoxAdapter(
+            child: CategoryHeroWidget(
+                categoryId: selected.id, categoryName: selected.name)),
+        SliverToBoxAdapter(
+          child: LavkooHeading(
+            selected.name ?? '',
+            trailing: LavkooAll(
+                note: selected.totalProductCount == null
+                    ? null
+                    : '${selected.totalProductCount} ${getTranslated('products', context)}',
+                onTap: () => _openPlp(selected)),
+          ),
+        ),
+        if (parts.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            sliver: SliverGrid.builder(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 132,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent:
+                      116 + 8 + MediaQuery.textScalerOf(context).scale(56)),
+              itemCount: parts.length,
+              itemBuilder: (context, index) => SubCategoryTile(
+                      sub: parts[index],
+                      onTap: () => _openPlp(selected,
+                          id: parts[index].id, name: parts[index].name))
+                  .animateListEntrance(index),
+            ),
+          ),
+        // The first of the category's own products, and the way to the rest.
+        Consumer<ProductController>(builder: (context, productController, _) {
+          final products =
+              productController.brandOrCategoryProductList?.products;
+          if (products == null || products.isEmpty) {
+            return const SliverToBoxAdapter(child: SizedBox.shrink());
+          }
+
+          return SliverMainAxisGroup(slivers: [
+            SliverToBoxAdapter(
+                child: LavkooHeading(getTranslated('all_products', context)!)),
+            LavkooProducts(products: products.take(8).toList()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: CustomButton(
+                    isBorder: true,
+                    buttonText: getTranslated('VIEW_ALL', context),
+                    onTap: () => _openPlp(selected)),
               ),
-          ],
-        ),
-      ),
+            ),
+          ]);
+        }),
+      ],
     );
   }
 }
 
-/// One subcategory as the approved landing card: contained image on the soft
-/// lilac ramp, the name, and its real product count.
-class _SubCategoryTile extends StatelessWidget {
-  const _SubCategoryTile({required this.sub, required this.onTap});
+/// The categories of the shop by their pictures; the one in sight is framed, and comes to the middle of the row.
+class _Shelves extends StatefulWidget {
+  const _Shelves(
+      {required this.categories, required this.index, required this.onSelect});
+
+  final List<CategoryModel> categories;
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  State<_Shelves> createState() => _ShelvesState();
+}
+
+class _ShelvesState extends State<_Shelves> {
+  static const double _step = 88;
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void didUpdateWidget(_Shelves old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index || !_controller.hasClients) return;
+    final position = _controller.position;
+    final motion = LavkooMotion.of(context);
+    final to = (widget.index * _step - (position.viewportDimension - _step) / 2)
+        .clamp(0.0, position.maxScrollExtent);
+    if (motion.duration == Duration.zero) {
+      _controller.jumpTo(to);
+    } else {
+      _controller.animateTo(to, duration: motion.duration, curve: motion.curve);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+
+    return ListView.builder(
+      controller: _controller,
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      itemExtent: _step,
+      itemCount: widget.categories.length,
+      itemBuilder: (context, index) {
+        final category = widget.categories[index];
+        final isOn = index == widget.index;
+
+        return Semantics(
+          button: true,
+          selected: isOn,
+          child: InkWell(
+            onTap: () => widget.onSelect(index),
+            borderRadius: look.innerCorners,
+            child: Column(children: [
+              AnimatedContainer(
+                duration: LavkooMotion.of(context).duration * .6,
+                width: 64,
+                height: 64,
+                padding: EdgeInsets.all(isOn ? 4 : 3),
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: palette.surface,
+                    border: Border.all(
+                        color: isOn ? palette.primary : palette.border,
+                        width: isOn ? 2.4 : 1)),
+                child: ClipOval(
+                    child: CustomImageWidget(
+                        image: category.displayImageUrl ?? '')),
+              ),
+              const SizedBox(height: 6),
+Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child:               Text(category.name ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (isOn ? textBold : textMedium).copyWith(
+                      fontSize: 12.5,
+                      height: 1.4,
+                      color: isOn ? palette.primary : palette.mutedText))),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A part of a category: its picture whole, its name and its real number of products.
+class SubCategoryTile extends StatelessWidget {
+  const SubCategoryTile({super.key, required this.sub, required this.onTap});
 
   final SubCategory sub;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: BrandColors.hairline),
-          gradient: dark
-              ? null
-              : const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [BrandColors.surface, Colors.white],
-                ),
-          color: dark ? Theme.of(context).cardColor : null,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              height: 44,
-              child: (sub.displayImageUrl?.isNotEmpty ?? false)
-                  ? CustomImageWidget(
-                      image: sub.displayImageUrl!, fit: BoxFit.contain)
-                  : Icon(Icons.category_outlined,
-                      size: 30,
-                      color: BrandColors.primary.withValues(alpha: .4)),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              sub.name ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: textBold.copyWith(fontSize: 10),
-            ),
-            if (sub.totalProductCount != null)
-              Text(
-                '${sub.totalProductCount} ${getTranslated('products', context)}',
-                maxLines: 1,
-                style: textRegular.copyWith(
-                    fontSize: 8.5, color: Theme.of(context).hintColor),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooTile(
+        name: sub.name ?? '',
+        note: sub.totalProductCount == null
+            ? null
+            : '${sub.totalProductCount} ${getTranslated('products', context)}',
+        picture: (sub.displayImageUrl?.isNotEmpty ?? false)
+            ? CustomImageWidget(
+                image: sub.displayImageUrl!, fit: BoxFit.contain)
+            : Icon(Icons.category_outlined,
+                size: 34, color: LavkooLook.of(context).palette.mutedText),
+        onTap: onTap,
+      );
 }

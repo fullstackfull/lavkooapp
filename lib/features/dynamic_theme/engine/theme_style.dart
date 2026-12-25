@@ -1,26 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
-/// The merchant's design tokens, resolved for Flutter.
+/// The colours and the corners a section is drawn with, read from the look its page stands in.
 ///
-/// The same values the storefront writes as CSS custom properties reach the app as data, so a
-/// colour changed in Theme Settings moves both clients at once. Where a token is absent or
-/// unparseable the app's own theme wins — a half-applied palette is worse than none, and a
-/// mistyped colour must never blank a section.
-///
-/// Provided through an InheritedWidget so a renderer can read tokens without threading them
-/// through every constructor, and so a rebuild after a publish repaints everything below it.
+/// Provided through an InheritedWidget so a renderer can read them without threading them through
+/// every constructor, and so a rebuild after a publish repaints everything below it.
 class ThemeStyle extends InheritedWidget {
   const ThemeStyle({
     super.key,
-    required this.tokens,
     required this.fallback,
     required super.child,
   });
 
-  final ThemeTokens tokens;
-
-  /// The app's own theme, used wherever a token is missing.
+  /// The theme of the page, which carries the look.
   final ThemeData fallback;
 
   static ThemeStyle of(BuildContext context) {
@@ -31,35 +24,27 @@ class ThemeStyle extends InheritedWidget {
     // keeps that legal instead of making the widget unusable in isolation — which is also what
     // makes these renderers testable on their own.
     return ThemeStyle(
-      tokens: ThemeTokens.empty,
       fallback: Theme.of(context),
       child: const SizedBox.shrink(),
     );
   }
 
-  Color get primary => color(_token('colors', 'primary')) ?? fallback.primaryColor;
+  /// The look the section stands in, whose palette is of the light or the dark on screen.
+  LavkooLook get look =>
+      fallback.extension<LavkooLook>() ??
+      LavkooLook(Experience.signature, fallback.brightness);
 
-  Color get accent =>
-      color(_token('colors', 'accent')) ?? fallback.colorScheme.secondary;
+  Color get primary => look.palette.primary;
+  Color get accent => look.palette.accent;
+  Color get surface => look.palette.surface;
+  Color get textPrimary => look.palette.text;
+  Color get mutedText => look.palette.mutedText;
+  Color get border => look.palette.border;
+  double get radius => look.shape.radiusCard;
 
-  Color get surface =>
-      color(_token('colors', 'surface')) ?? fallback.cardColor;
-
-  Color get textPrimary =>
-      color(_token('colors', 'text')) ??
-      (fallback.textTheme.bodyMedium?.color ?? fallback.colorScheme.onSurface);
-
-  Color get mutedText => color(_token('colors', 'muted_text')) ?? fallback.hintColor;
-
-  Color get border =>
-      color(_token('colors', 'border')) ?? fallback.dividerColor;
-
-  /// The corner radius the merchant chose, clamped to something a card can actually wear.
-  double get radius {
-    final value = _token('layout', 'border_radius');
-    final parsed = value == null ? null : double.tryParse(value);
-    return (parsed ?? 8).clamp(0, 40).toDouble();
-  }
+  /// A banner is a card of the page, or, in a look whose banners go from edge to edge, a picture
+  /// with square corners.
+  double get bannerRadius => look.components.bannerIsSoft ? radius : 0;
 
   /// A colour from a token or a section setting, or null when there isn't one.
   ///
@@ -83,25 +68,21 @@ class ThemeStyle extends InheritedWidget {
     return parsed == null ? null : Color(parsed);
   }
 
-  String? _token(String group, String key) {
-    final values = switch (group) {
-      'colors' => tokens.colors,
-      'typography' => tokens.typography,
-      'layout' => tokens.layout,
-      'branding' => tokens.branding,
-      _ => const <String, dynamic>{},
-    };
-
-    final value = values[key];
-    if (value == null) return null;
-
-    final text = '$value'.trim();
-    // `inherit` is the storefront's way of saying "use the theme's own value", and it must not be
-    // parsed as a colour or a number.
-    return text.isEmpty || text == 'inherit' || text == 'null' ? null : text;
-  }
+  /// Letters that can be read on [ground]: the look's own where they can, else dark or white ones.
+  Color inkOn(Color ground) => [
+        textPrimary,
+        look.palette.onPrimary,
+        const Color(0xFF14221B),
+        Colors.white,
+      ].firstWhere((ink) => contrastOf(ink, ground) >= 4.5,
+          orElse: () => isDarkColor(ground) ? Colors.white : Colors.black);
 
   @override
-  bool updateShouldNotify(ThemeStyle oldWidget) =>
-      oldWidget.tokens != tokens || oldWidget.fallback != fallback;
+  bool updateShouldNotify(ThemeStyle oldWidget) => oldWidget.fallback != fallback;
 }
+
+/// How high a row that scrolls sideways is: [fixed] for its picture and its margins, and [letters] for its words, which grow with the size
+/// of the letters the customer reads in.
+double rowHeight(BuildContext context,
+        {required double fixed, required double letters}) =>
+    fixed + letters * MediaQuery.textScalerOf(context).scale(14) / 14;

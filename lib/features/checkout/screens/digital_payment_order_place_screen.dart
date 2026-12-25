@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -314,7 +317,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double bottomSafePadding = MediaQuery.of(context).padding.bottom;
+    final palette = LavkooLook.of(context).palette;
 
     return PopScope(
       canPop: false,
@@ -322,72 +325,73 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
         if (_canRedirect) _exitApp(context);
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
-        appBar: AppBar(
-          title: Text(getTranslated('payment', context) ?? 'Payment'),
-          backgroundColor: Theme.of(context).cardColor,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, size: 18),
-            onPressed: () => _exitApp(context),
-          ),
-        ),
-        body: Column(
-          children: [
+        backgroundColor: palette.background,
+        body: SafeArea(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+              child: Row(children: [
+                LavkooRoundButton(
+                    icon: Icons.close_rounded,
+                    label: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onTap: () => _exitApp(context)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(getTranslated('payment', context) ?? 'Payment',
+                      style: tajawalBlack.copyWith(
+                          fontSize: 20, color: palette.text)),
+                ),
+                Icon(Icons.lock_outline_rounded,
+                    size: 20, color: palette.mutedText),
+              ]),
+            ),
             Expanded(
-              child: Stack(
-                children: [
-                  WebViewWidget(controller: controller),
-                  if (_isLoading)
-                    Center(
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            Theme.of(context).primaryColor),
-                      ),
-                    ),
+              child: Stack(children: [
+                WebViewWidget(controller: controller),
+                if (_isLoading)
+                  Center(
+                      child: CircularProgressIndicator(color: palette.primary)),
 
-                  // Covers the WebView while the server is being asked what happened. Opaque on
-                  // purpose: behind it is MyFatoorah's own "thank you" page, and letting the customer
-                  // read that while we do not yet know the outcome is how they end up believing an
-                  // unconfirmed payment succeeded.
-                  if (_confirmingPayment)
-                    Positioned.fill(
-                      child: Container(
-                        color: Theme.of(context).cardColor,
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
+                // Covers the WebView while the server is being asked what happened. Opaque on
+                // purpose: behind it is MyFatoorah's own "thank you" page, and letting the customer
+                // read that while we do not yet know the outcome is how they end up believing an
+                // unconfirmed payment succeeded.
+                if (_confirmingPayment)
+                  Positioned.fill(
+                    child: Container(
+                      color: palette.background,
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Theme.of(context).primaryColor),
-                            ),
+                            CircularProgressIndicator(color: palette.primary),
                             const SizedBox(height: 24),
                             Text(
-                              getTranslated(
-                                  _confirmingMessageKey ?? 'confirming_your_payment', context) ??
-                                  'Confirming your payment…',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
+                                getTranslated(
+                                        _confirmingMessageKey ??
+                                            'confirming_your_payment',
+                                        context) ??
+                                    'Confirming your payment…',
+                                textAlign: TextAlign.center,
+                                style: tajawalHeavy.copyWith(
+                                    fontSize: 18, color: palette.text)),
                             const SizedBox(height: 12),
                             Text(
-                              getTranslated(
-                                  'we_are_confirming_your_payment_do_not_pay_again', context) ??
-                                  'Please wait and do not pay again.',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
+                                getTranslated(
+                                        'we_are_confirming_your_payment_do_not_pay_again',
+                                        context) ??
+                                    'Please wait and do not pay again.',
+                                textAlign: TextAlign.center,
+                                style: textRegular.copyWith(
+                                    fontSize: 14,
+                                    height: 1.7,
+                                    color: palette.mutedText)),
+                          ]),
                     ),
-                ],
-              ),
+                  ),
+              ]),
             ),
-            SizedBox(height: bottomSafePadding),
-          ],
+          ]),
         ),
       ),
     );

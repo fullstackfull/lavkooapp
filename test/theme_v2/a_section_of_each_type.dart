@@ -1,0 +1,221 @@
+import 'dart:convert';
+import 'dart:io';
+
+/// Sections as the server sends them, put together from what the server publishes of each type.
+
+/// What the server publishes of every type of section, of every thing in one, and of every setting.
+final Map<String, dynamic> components = (json.decode(
+        File('test/fixtures/experience_contract.json').readAsStringSync())
+    as Map<String, dynamic>)['components'] as Map<String, dynamic>;
+
+typedef Fields = Map<String, dynamic>;
+
+Fields settingsOf(String type) => components['sections'][type]['settings'];
+List<String> blocksOf(String type) =>
+    (components['sections'][type]['blocks'] as List).cast<String>();
+Fields settingsOfBlock(String type) => components['blocks'][type];
+Fields get settingsOfEverySection => components['every_section'];
+
+/// The things in a section whose pictures and words the server also sends as cards.
+const Set<String> _cards = {'slide', 'banner', 'split', 'mosaic_tile'};
+
+const Map<String, dynamic> _toAProduct = {
+  'type': 'product',
+  'id': 3,
+  'slug': 'serum',
+  'url': 'https://shop.test/product/serum',
+};
+
+/// Something a merchant may have put under [key], or null where the shop is as it comes.
+dynamic written(String key, Fields field) => switch (field['type']) {
+      'text' || 'textarea' => switch (key) {
+          'cutoff' => '23:59',
+          'value' => '1200',
+          'phone' => '+966500000000',
+          'hours' => '9 - 22',
+          'suffix' => '+',
+          _ => 'The $key',
+        },
+      'richtext' => '<p>Written <strong>with care</strong>.</p>',
+      'link' => '/product/serum',
+      'image' => key == 'image_3' ? null : 'https://pictures.test/$key.png',
+      'video' => null,
+      'number' => switch (key) {
+          'min' => 10,
+          'max' => 50,
+          _ => field['default']
+        },
+      'focal' => key == 'point' ? '30,40' : null,
+      'datetime' =>
+        DateTime.now().add(const Duration(days: 2, hours: 3)).toIso8601String(),
+      _ => field['default'],
+    };
+
+const Map<String, dynamic> _products = {
+  'kind': 'api',
+  'endpoint': '/api/v1/products/by-ids',
+  'params': {'limit': 10, 'offset': 1},
+};
+
+const Map<String, Map<String, dynamic>> _sources = {
+  'product_slider': _products,
+  'featured_product': _products,
+  'category_showcase': _products,
+  'brand_showcase': _products,
+  'featured_deal': _products,
+  'clearance_sale': _products,
+  'shop_the_look': _products,
+  'routine': _products,
+  'bundle': _products,
+  'flash_deal': {
+    'kind': 'api',
+    'endpoint': '/api/v1/flash-deals/products/1',
+    'params': <String, dynamic>{},
+    'deal_ends_at': '2040-01-01T00:00:00+03:00',
+  },
+  'deal_of_the_day': {
+    'kind': 'api',
+    'endpoint': '/api/v1/dealsoftheday/deal-of-the-day',
+    'params': <String, dynamic>{},
+    'deal_ends_at': '2040-01-01T00:00:00+03:00',
+  },
+  'category_grid': {'kind': 'api', 'endpoint': '/api/v1/categories'},
+  'brand_slider': {'kind': 'api', 'endpoint': '/api/v1/brands'},
+  'vendor_slider': {'kind': 'api', 'endpoint': '/api/v1/seller/list/all'},
+  'coupon_strip': {'kind': 'api', 'endpoint': '/api/v1/coupon/list'},
+  'product_tabs': {
+    'kind': 'api',
+    'tabs': [_products, _products],
+  },
+};
+
+/// What the server finds in the shop for a section.
+const Map<String, dynamic> _brand = {
+  'id': 5,
+  'name': 'Lavkoo Care',
+  'slug': 'lavkoo-care',
+  'image': 'https://pictures.test/brand.png',
+};
+const Map<String, Map<String, dynamic>> _found = {
+  'social_links': {
+    'accounts': [
+      {'name': 'instagram', 'link': 'https://www.instagram.com/lavkoo'},
+      {'name': 'our-blog', 'link': 'https://blog.test'},
+    ],
+  },
+  'brand_story': {'brand': _brand},
+  'brand_showcase': {'brand': _brand},
+  'category_showcase': {
+    'showcase': {
+      'banner': {
+        'image': 'https://pictures.test/category.png',
+        'title': 'Skin',
+        'link': '/products',
+      },
+      'sub_categories': [
+        {'id': 9, 'name': 'Serums', 'slug': 'serums'},
+      ],
+    },
+  },
+};
+
+Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
+      ...settings,
+      if (settings.containsKey('link'))
+        'action': '${settings['link'] ?? ''}'.isEmpty ? null : _toAProduct,
+    };
+
+/// A section of [type] as a phone is sent it, with [settings] of its own, and with [ofBlock] on the
+/// first of the things it holds. [isBare] is a section its merchant put on the page and left.
+Map<String, dynamic> aSection(
+  String type, {
+  Map<String, dynamic> settings = const {},
+  Map<String, dynamic> ofBlock = const {},
+  bool isBare = false,
+}) {
+  final own = <String, dynamic>{
+    for (final MapEntry(:key, :value) in settingsOf(type).entries)
+      key: isBare ? value['default'] : written(key, value),
+    ...settings,
+  };
+  final kinds = isBare ? const <String>[] : blocksOf(type);
+  final blocks = [
+    for (final kind in kinds)
+      for (var at = 1; at <= 3; at++)
+        {
+          'id': at,
+          'type': kind,
+          'settings': _shaped({
+            for (final MapEntry(:key, :value) in settingsOfBlock(kind).entries)
+              key: written(key, value),
+            if (settingsOfBlock(kind).containsKey('title'))
+              'title': 'The title $at',
+            if (settingsOfBlock(kind).containsKey('product_id'))
+              'product_id': at,
+            if (type == 'faq') ...{
+              'question': 'Question $at',
+              'answer': 'Answer $at',
+              'title': 'Question $at',
+              'body': 'Answer $at',
+            },
+            if (at == 1) ...ofBlock,
+          }),
+        },
+    if (type == 'testimonials' && !isBare)
+      for (var at = 1; at <= 3; at++)
+        {
+          'id': at,
+          'type': 'review',
+          'settings': {
+            'title': 'A customer',
+            'body': 'It arrived in time.',
+            'subtitle': 'Face serum',
+            'rating': 5,
+          },
+        },
+  ];
+
+  return {
+    'uuid': 'section-of-$type',
+    'id': 1,
+    'type': type,
+    'variant': own['style'] ?? own['layout'],
+    'component_version': 1,
+    'settings': {..._shaped(own), if (!isBare) ...?_found[type]},
+    'blocks': blocks,
+    'cards': switch (type) {
+      'banner_strip' when own['image'] != null => [_shaped(own)],
+      'store_banner' when !isBare => [
+          for (var at = 1; at <= 3; at++)
+            _shaped({
+              'image': 'https://pictures.test/banner$at.png',
+              'title': 'Banner $at',
+              'link': '/products',
+            }),
+        ],
+      _ when kinds.any(_cards.contains) => [
+          for (final block in blocks)
+            {
+              ...block['settings'] as Map<String, dynamic>,
+              'subtitle': (block['settings'] as Map)['subtitle'] ??
+                  (block['settings'] as Map)['body'],
+              'images': [
+                for (final key in const ['image', 'image_2', 'image_3'])
+                  if ((block['settings'] as Map)[key] case final String image)
+                    image,
+              ],
+            },
+        ],
+      _ => null,
+    },
+    'source':
+        isBare ? {'kind': 'none'} : _sources[type] ?? const {'kind': 'inline'},
+    'view_all': _sources.containsKey(type) && own['view_all'] != false
+        ? const {
+            'type': 'collection',
+            'collection': 'all',
+            'url': 'https://shop.test/products'
+          }
+        : const {'type': 'none'},
+  };
+}

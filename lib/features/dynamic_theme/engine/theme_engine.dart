@@ -4,9 +4,11 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_reg
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/chrome_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/content_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/picture_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/utility_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/words_section_renderer.dart';
 
 /// Where the engine is assembled.
 ///
@@ -28,6 +30,8 @@ class ThemeEngine {
     TaxonomySectionRenderer(),
     ContentSectionRenderer(),
     UtilitySectionRenderer(),
+    WordsSectionRenderer(),
+    PictureSectionRenderer(),
     AnnouncementSectionRenderer(),
     SpacerSectionRenderer(),
   ];

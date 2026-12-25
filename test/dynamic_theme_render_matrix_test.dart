@@ -3,153 +3,12 @@ import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
-import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/auth/domain/services/auth_service_interface.dart';
-import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
-import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
-import 'package:syriapharmacy/features/product_details/domain/services/product_details_service_interface.dart';
-import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
-import 'package:syriapharmacy/features/search_product/domain/services/search_product_service_interface.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
-import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
-import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
-import 'package:syriapharmacy/features/storefront/storefront_config.dart';
-import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
-import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 
-/// Every app-safe section type × every display style the builder offers for it, rendered at a
-/// phone width, in RTL — the way this store's shoppers actually hold it.
-///
-/// The assertion is deliberate: `tester.takeException()` — a RenderFlex overflow, a failed layout
-/// or anything a renderer throws surfaces as an exception in the test binding, so "renders
-/// cleanly" is provable here without an emulator. Where a style has visible proof (a title, a
-/// chip, a product name) the test looks for it too.
-/// A build with storefronts on writes a price in the currency of the storefront the customer is on, which the price helper asks the storefront controller for; the renderers cannot
-/// draw a price without one above them. The server is never asked: the matrix proves how a section is drawn, not what the server said about a storefront.
-class _NoStorefrontServer implements StorefrontServiceInterface {
-  @override
-  Future<bool> refreshStorefronts() async => false;
-}
-
-class _FakeThemeService implements DynamicThemeServiceInterface {
-  @override
-  Future<void> dropCachedPayloads() async {}
-
-  @override
-  Future<ThemeRevision> getRevision() async => ThemeRevision.none;
-
-  @override
-  Future<ApiResponseModel<ThemePayload?>> getPayload({
-    String page = 'home',
-    String? knownChecksum,
-  }) async =>
-      ApiResponseModel.withSuccess(null);
-
-  @override
-  Future<ThemePayload?> getCachedPayload({String page = 'home'}) async => null;
-
-  /// Answers each section's data source with the shape the real endpoint uses.
-  @override
-  Future<ApiResponseModel> getSectionData(SectionSource source) async {
-    final endpoint = source.endpoint ?? '';
-
-    if (endpoint.contains('deal-of-the-day')) {
-      // The real endpoint answers with ONE formatted product, not a wrapper.
-      return ApiResponseModel.withSuccess(_FakeResponse(_product(1, 'Deal of the day')));
-    }
-    if (endpoint.contains('/products') || endpoint.contains('deals') || endpoint.contains('flash')) {
-      return ApiResponseModel.withSuccess(_FakeResponse({
-        'total_size': 4,
-        'products': [for (var i = 1; i <= 4; i++) _product(i, 'Product $i')],
-      }));
-    }
-    if (endpoint.contains('categories')) {
-      return ApiResponseModel.withSuccess(_FakeResponse([
-        for (var i = 1; i <= 6; i++) {'id': i, 'name': 'فئة $i', 'slug': 'cat-$i'},
-      ]));
-    }
-    if (endpoint.contains('brands')) {
-      return ApiResponseModel.withSuccess(_FakeResponse([
-        for (var i = 1; i <= 5; i++) {'id': i, 'name': 'Brand $i', 'slug': 'brand-$i'},
-      ]));
-    }
-    if (endpoint.contains('coupon')) {
-      return ApiResponseModel.withSuccess(_FakeResponse({
-        'coupons': [
-          {'code': 'SAVE10', 'discount': 10, 'discount_type': 'percentage', 'title': 'خصم ١٠٪'},
-          {'code': 'FREE5K', 'discount': 5000, 'discount_type': 'amount', 'title': ''},
-        ],
-      }));
-    }
-    if (endpoint.contains('seller')) {
-      return ApiResponseModel.withSuccess(_FakeResponse({
-        'sellers': [
-          for (var i = 1; i <= 4; i++)
-            {'id': i, 'shop': {'id': i, 'name': 'متجر $i', 'slug': 'shop-$i'}},
-        ],
-      }));
-    }
-    return ApiResponseModel.withError('no_fixture_for_$endpoint');
-  }
-
-  static Map<String, dynamic> _product(int id, String name) => {
-        'id': id,
-        'name': name,
-        'slug': 'product-$id',
-        'unit_price': 1500,
-        'discount': 0,
-        'discount_type': 'flat',
-        'current_stock': 10,
-        'min_qty': 1,
-        'reviews_count': 3,
-        'rating': const [],
-      };
-}
-
-/// Loose fakes for the service interfaces the product card's providers require.
-///
-/// `noSuchMethod` answers null for anything not overridden: the card's BUILD path only touches a
-/// handful of members, and a test that had to implement forty unrelated methods per interface
-/// would drown the thing it verifies. A member the build actually calls gets a real override —
-/// discovered by the test failing, which is exactly the coverage wanted.
-class _LooseAuthService implements AuthServiceInterface {
-  @override
-  bool isLoggedIn() => false;
-
-  @override
-  Future<dynamic> getGuestId() async => '1';
-
-  @override
-  String? getGuestIdToken() => '1';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _LooseProductDetailsService implements ProductDetailsServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-class _LooseSearchService implements SearchProductServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
-}
-
-/// The smallest object the repository layer's Response contract needs here.
-class _FakeResponse {
-  _FakeResponse(this.data);
-  final dynamic data;
-  final int? statusCode = 200;
-}
+import 'a_shop_of_fakes.dart';
 
 ThemeSectionSchema _section(
   String type, {
@@ -182,6 +41,13 @@ const _productsSource = {
   'params': {'limit': 4, 'offset': 1},
 };
 
+/// Every app-safe section type × every display style the builder offers for it, rendered at a
+/// phone width, in RTL — the way this store's shoppers actually hold it.
+///
+/// The assertion is deliberate: `tester.takeException()` — a RenderFlex overflow, a failed layout
+/// or anything a renderer throws surfaces as an exception in the test binding, so "renders
+/// cleanly" is provable here without an emulator. Where a style has visible proof (a title, a
+/// chip, a product name) the test looks for it too.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
@@ -192,10 +58,11 @@ void main() {
   setUp(() {
     registry = ThemeEngine.buildRegistry();
     controller =
-        DynamicThemeController(dynamicThemeServiceInterface: _FakeThemeService());
+        DynamicThemeController(dynamicThemeServiceInterface: FakeThemeService());
   });
 
-  Future<void> pumpSection(
+  Future<void> pumpAt(
+    double text,
     WidgetTester tester,
     ThemeSectionSchema section, {
     TextDirection direction = TextDirection.rtl,
@@ -203,35 +70,12 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider<DynamicThemeController>.value(value: controller),
-        Provider<SectionRendererRegistry>.value(value: registry),
-        ChangeNotifierProvider(
-            create: (_) =>
-                LocalizationController(sharedPreferences: prefs, dioClient: null)),
-        ChangeNotifierProvider(
-            create: (_) => ThemeController(sharedPreferences: prefs)),
-        ChangeNotifierProvider(
-            create: (_) => SplashController(splashServiceInterface: null)),
-        ChangeNotifierProvider(
-            create: (_) => AuthController(authServiceInterface: _LooseAuthService())),
-        ChangeNotifierProvider(
-            create: (_) => WishListController(wishlistServiceInterface: null)),
-        ChangeNotifierProvider(
-            create: (_) => CartController(cartServiceInterface: null)),
-        ChangeNotifierProvider(
-            create: (_) => ProductDetailsController(
-                productDetailsServiceInterface: _LooseProductDetailsService())),
-        ChangeNotifierProvider(
-            create: (_) => SearchProductController(
-                searchProductServiceInterface: _LooseSearchService())),
-        if (StorefrontConfig.enabled)
-          ChangeNotifierProvider<StorefrontController>(
-              create: (_) => StorefrontController(
-                  storefrontServiceInterface: _NoStorefrontServer(),
-                  storefrontChoice: StorefrontChoice(prefs))),
-      ],
+      providers: aShopOfFakes(controller, registry, prefs),
       child: MaterialApp(
+        builder: (context, page) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(text)),
+            child: page!),
         home: Directionality(
           textDirection: direction,
           child: Scaffold(
@@ -251,6 +95,18 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  /// Every section is held at twice the size of the letters first, and left as it is read by most.
+  Future<void> pumpSection(
+    WidgetTester tester,
+    ThemeSectionSchema section, {
+    TextDirection direction = TextDirection.rtl,
+  }) async {
+    await pumpAt(2, tester, section, direction: direction);
+    expect(tester.takeException(), isNull,
+        reason: '${section.type} at twice the size of the letters');
+    await pumpAt(1, tester, section, direction: direction);
   }
 
   group('render matrix — every type × every builder style, phone width, RTL', () {

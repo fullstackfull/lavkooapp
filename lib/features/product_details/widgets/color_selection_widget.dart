@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class ColorSelectionWidget extends StatefulWidget {
   final ProductDetailsModel product;
@@ -18,62 +19,59 @@ class ColorSelectionWidget extends StatefulWidget {
 class _ColorSelectionWidgetState extends State<ColorSelectionWidget> {
   @override
   Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final colors = widget.product.colors!;
+    final chosen = widget.detailsController.variantIndex ?? 0;
+    final name = colors[chosen].name ?? '';
+
     return Padding(
-        padding:
-            const EdgeInsets.symmetric(horizontal: Dimensions.homePagePadding),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${getTranslated('color', context)} ',
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.titleMedium?.color)),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(getTranslated('color', context) ?? '',
+              style: textBold.copyWith(fontSize: 15, color: palette.text)),
+          const SizedBox(width: 8),
           Expanded(
-            child: GridView.builder(
-              itemCount: widget.product.colors!.length,
-              shrinkWrap: true,
-              physics:
-                  const NeverScrollableScrollPhysics(), // expand instead of scroll
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 6, // 6 colors per row
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1, // square cells
-              ),
-              itemBuilder: (ctx, index) {
-                String colorString =
-                    '0xff${widget.product.colors![index].code!.substring(1, 7)}';
-                return InkWell(
-                  onTap: () {
-                    widget.detailsController
-                        .setCartVariantIndex(1, index, context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(1), // smaller padding
-                    decoration: BoxDecoration(
+            child: Text(name,
+                style: textRegular.copyWith(
+                    fontSize: 14, color: palette.mutedText)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Wrap(spacing: 4, runSpacing: 4, children: [
+          for (final (index, color) in colors.indexed)
+            Semantics(
+              button: true,
+              selected: index == chosen,
+              label: color.name,
+              child: InkResponse(
+                radius: 26,
+                onTap: () => widget.detailsController
+                    .setCartVariantIndex(1, index, context),
+                child: AnimatedContainer(
+                  duration: LavkooMotion.of(context).duration * .5,
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: widget.detailsController.variantIndex == index
-                          ? Border.all(
-                              width: 2, // smaller border
-                              color: Theme.of(context).primaryColor,
-                            )
-                          : Border.all(
-                              width: 2,
-                              color: Theme.of(context).hintColor.withAlpha(60),
-                            ),
-                    ),
-                    child: Container(
-                      height: 25, // smaller circle
-                      width: 25,
-                      decoration: BoxDecoration(
+                      border: Border.all(
+                          width: 2,
+                          color: index == chosen
+                              ? palette.primary
+                              : Colors.transparent)),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(int.parse(colorString)),
-                      ),
-                    ),
+                        color: Color(
+                            int.parse('0xff${color.code!.substring(1, 7)}')),
+                        border: Border.all(color: palette.border)),
                   ),
-                );
-              },
+                ),
+              ),
             ),
-          )
-        ]));
+        ]),
+      ]),
+    );
   }
 }

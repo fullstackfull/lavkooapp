@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/features/review/widgets/review_widget.dart';
 
 class ReviewScreen extends StatelessWidget {
@@ -11,30 +11,25 @@ class ReviewScreen extends StatelessWidget {
   const ReviewScreen({super.key, this.reviewList});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CustomAppBar(title: getTranslated('reviews', context)),
-        Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Text(
-                '${getTranslated('reviews', context)!}(${reviewList!.length})',
-                style: robotoBold)),
-        Expanded(
-            child: ListView.builder(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          itemCount: reviewList?.length,
-          itemBuilder: (context, index) {
-            return Container(
-                margin:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                color: Theme.of(context).highlightColor,
-                child: ReviewWidget(reviewModel: reviewList![index]));
-          },
-        )),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => LavkooPage(
+        title: getTranslated('reviews', context) ?? '',
+        subtitle: '${reviewList?.length ?? 0}',
+        slivers: [
+          SliverToBoxAdapter(
+            child: LavkooPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(children: [
+                for (final (index, review)
+                    in (reviewList ?? const <ReviewModel>[]).indexed) ...[
+                  if (index > 0)
+                    Divider(
+                        height: 1,
+                        color: LavkooLook.of(context).palette.border),
+                  ReviewWidget(reviewModel: review),
+                ],
+              ]),
+            ),
+          ),
+        ],
+      );
 }

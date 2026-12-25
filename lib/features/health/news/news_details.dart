@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
  import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:syriapharmacy/features/health/domain/models/entities/news_model.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 class NewsDetailsScreen extends StatelessWidget {
   final NewsModel post;
 
@@ -126,7 +128,7 @@ class NewsDetailsScreen extends StatelessWidget {
               maxLines: 2,
               style: TextStyle(
                 height: 1.4,
-                color: Colors.white,
+                color: BrandColors.onPrimary,
                 fontSize: 16.fz,
                 fontWeight: FontWeight.bold,
               ),
@@ -170,7 +172,7 @@ class NewsDetailsScreen extends StatelessWidget {
               fontSize: 15.fz,
               height: 1.7,
               color: isDark ? Colors.white : Colors.black87,
-              fontFamily: 'RHZak',
+              fontFamily: WornLook.family,
             ),
           ),
         ],

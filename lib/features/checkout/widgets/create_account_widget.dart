@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
@@ -6,7 +8,6 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
@@ -16,106 +17,86 @@ class CreateAccountWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CheckoutController>(
-        builder: (context, checkoutController, _) {
-      return Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [
-              BoxShadow(
-                  color: Theme.of(context).hintColor.withValues(alpha: 0.2),
-                  spreadRadius: 3,
-                  blurRadius: 3)
-            ],
-          ),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              SizedBox(
-                height: 24,
-                width: 30,
-                child: Checkbox(
-                  visualDensity: VisualDensity.compact,
-                  side: WidgetStateBorderSide.resolveWith((states) =>
-                      BorderSide(
-                          width: 2,
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: 0.10))),
-                  checkColor: Colors.white,
-                  value: checkoutController.isCheckCreateAccount,
-                  onChanged: (bool? value) {
-                    checkoutController.setIsCheckCreateAccount(value!,
-                        update: true);
-                  },
-                ),
+    final palette = LavkooLook.of(context).palette;
+
+    return Consumer<CheckoutController>(builder: (context, checkout, _) {
+      Widget password(
+              TextEditingController controller,
+              String label,
+              String? hint,
+              TextInputAction action,
+              String? Function(String?) validator) =>
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: CustomTextFieldWidget(
+                prefixIcon: Images.lockSvg,
+                hintText: getTranslated(hint, context),
+                labelText: getTranslated(label, context),
+                controller: controller,
+                isPassword: true,
+                required: true,
+                inputAction: action,
+                validator: validator),
+          );
+
+      return LavkooPanel(
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          MergeSemantics(
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(getTranslated('create_account_with', context)!,
+                          style: textBold.copyWith(
+                              fontSize: 14.5,
+                              height: 1.4,
+                              color: palette.text)),
+                      const SizedBox(height: 2),
+                      Text(
+                          getTranslated(
+                              'your_provided_phone_number_use_as_a_login_credential',
+                              context)!,
+                          style: textRegular.copyWith(
+                              fontSize: 13, color: palette.mutedText)),
+                    ]),
               ),
-              Text(getTranslated('create_account_with', context)!,
-                  style: textMedium.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge?.color))
+              const SizedBox(width: 12),
+              Checkbox(
+                  value: checkout.isCheckCreateAccount,
+                  onChanged: (value) =>
+                      checkout.setIsCheckCreateAccount(value!, update: true)),
             ]),
-            Text(
-                getTranslated(
-                    'your_provided_phone_number_use_as_a_login_credential',
-                    context)!,
-                style: textRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.titleMedium?.color)),
-            checkoutController.isCheckCreateAccount
-                ? Form(
-                    key: formKey,
-                    child: Column(
-                      children: [
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        CustomTextFieldWidget(
-                          prefixIcon: Images.lockSvg,
-                          prefixColor: Theme.of(context).primaryColor,
-                          suffixColor: Theme.of(context).primaryColor,
-                          hintText:
-                              getTranslated('minimum_password_length', context),
-                          labelText: getTranslated('password', context),
-                          controller: checkoutController.passwordController,
-                          isPassword: true,
-                          required: true,
-                          //nextFocus: _confirmPasswordFocus,
-                          inputAction: TextInputAction.next,
-                          validator: (value) => ValidateCheck.validatePassword(
-                              value, "password_must_be_required"),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        CustomTextFieldWidget(
-                          prefixIcon: Images.lockSvg,
-                          prefixColor: Theme.of(context).primaryColor,
-                          suffixColor: Theme.of(context).primaryColor,
-                          isPassword: true,
-                          required: true,
-                          hintText: getTranslated('re_enter_password', context),
-                          labelText:
-                              getTranslated('re_enter_password', context),
-                          controller:
-                              checkoutController.confirmPasswordController,
-                          // focusNode: _confirmPasswordFocus,
-                          inputAction: TextInputAction.done,
-                          validator: (value) =>
-                              ValidateCheck.validateConfirmPassword(
-                                  value,
-                                  checkoutController.passwordController.text
-                                      .trim()),
-                        ),
-                        MarketingConsentBoxes(
-                          block: Provider.of<SplashController>(context,
-                                  listen: false)
-                              .configModel
-                              ?.marketingConsent,
-                          ticked: checkoutController.marketingChoice,
-                          onChanged: checkoutController.setMarketingChoice,
-                        ),
-                      ],
-                    ))
-                : const SizedBox(),
-          ]));
+          ),
+          if (checkout.isCheckCreateAccount)
+            Form(
+              key: formKey,
+              child: Column(children: [
+                password(
+                    checkout.passwordController,
+                    'password',
+                    'minimum_password_length',
+                    TextInputAction.next,
+                    (value) => ValidateCheck.validatePassword(
+                        value, 'password_must_be_required')),
+                password(
+                    checkout.confirmPasswordController,
+                    're_enter_password',
+                    're_enter_password',
+                    TextInputAction.done,
+                    (value) => ValidateCheck.validateConfirmPassword(
+                        value, checkout.passwordController.text.trim())),
+                MarketingConsentBoxes(
+                    block: Provider.of<SplashController>(context, listen: false)
+                        .configModel
+                        ?.marketingConsent,
+                    ticked: checkout.marketingChoice,
+                    onChanged: checkout.setMarketingChoice),
+              ]),
+            ),
+        ]),
+      );
     });
   }
 }

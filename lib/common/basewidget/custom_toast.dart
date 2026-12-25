@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 class CustomToast extends StatelessWidget {
   final String text;
@@ -24,38 +23,40 @@ class CustomToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 40.0),
-        child: Align(
-          alignment: Alignment.bottomCenter,
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final (icon, tint) = switch (sanckBarType) {
+      SnackBarType.success => (Icons.check_circle_rounded, palette.success),
+      SnackBarType.warning => (Icons.info_rounded, palette.warning),
+      SnackBarType.error => (Icons.error_rounded, palette.error),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        child: Semantics(
+          liveRegion: true,
           child: Container(
+            constraints: const BoxConstraints(maxWidth: 440),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 18, 12),
             decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(50)),
-            padding: padding,
-            margin: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                    sanckBarType == SnackBarType.success
-                        ? Images.snackbarTickmark
-                        : sanckBarType == SnackBarType.warning
-                            ? Images.snackbarWarning
-                            : Images.snackbarError,
-                    width: 17,
-                    height: 17),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                Flexible(
-                    child: Text(text,
-                        style: titilliumSemiBold.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: textColor),
-                        maxLines: 3)),
-              ],
+              color: palette.surface,
+              borderRadius: look.innerCorners,
+              border: Border.all(color: palette.border),
+              boxShadow: look.softShadow(1.4),
             ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 24, color: tint),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(text,
+                    maxLines: 3,
+                    style: textBold.copyWith(
+                        fontSize: 14, height: 1.45, color: palette.text)),
+              ),
+            ]),
           ),
         ),
       ),

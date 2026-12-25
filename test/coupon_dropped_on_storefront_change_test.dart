@@ -190,7 +190,7 @@ void main() {
       // The entry of the listed coupon on the sheet: what it takes to use it, written through the one formatter.
       final String leastToSpend = StorefrontConfig.enabled
           ? '${words('en', 'available_from')} AED 5.00'
-          : '${words('en', 'available_from')} SR19';
+          : '${words('en', 'available_from')} SR 19';
 
       expect(find.text(words('en', 'available_promo')), findsOneWidget);
       expect(find.text(leastToSpend), findsOneWidget);

@@ -7,20 +7,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-
-import '../../../theme/custom_theme_colors.dart';
 
 /// The section types that closed the web/app parity gap: tabs, stories, branches, before/after,
 /// the ship-today countdown, live coupons, and merchant HTML.
@@ -69,7 +76,15 @@ class UtilitySectionRenderer extends SectionRenderer {
       UtilityLayout.html => _MerchantHtml(section: section),
     };
 
-    return ThemeSectionShell(section: section, child: body);
+    return ThemeSectionShell(
+      section: section,
+      // These lay their things out themselves; the others come in as one.
+      hasParts: const {'stories', 'branches', 'before_after'}
+          .contains(section.type),
+      // The words of the countdown are around its clock.
+      hasHeading: section.type != 'shipping_cutoff',
+      child: body,
+    );
   }
 }
 
@@ -155,15 +170,21 @@ class _ProductTabsState extends State<_ProductTabs> {
         final response = controller.keyedData(key);
         final products = response == null
             ? const <Product>[]
-            : _productsFrom(response.response?.data)
+            : productsFrom(response.response?.data)
                 .take(widget.section.settings.integer('limit', 8).clamp(1, 40))
                 .toList();
+
+        final settings = widget.section.settings;
+        final showCart = settings.flag('add_to_cart', true);
+        final columns =
+            settings.forScreen(context, 'columns')?.clamp(1, 4) ?? 2;
+        final side = SectionEdge.of(context, Dimensions.paddingSizeSmall);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: 40,
+              height: math.max(40, MediaQuery.textScalerOf(context).scale(13) + 24),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -179,7 +200,9 @@ class _ProductTabsState extends State<_ProductTabs> {
                   return ChoiceChip(
                     label: Text(labels[index]),
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : null,
+                      color: selected
+                          ? style.look.palette.onPrimary
+                          : style.textPrimary,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 13,
                     ),
@@ -202,7 +225,7 @@ class _ProductTabsState extends State<_ProductTabs> {
             const SizedBox(height: Dimensions.paddingSizeSmall),
             if (activeIsApi && (response == null || controller.isKeyLoading(key)))
               SizedBox(
-                height: 250,
+                height: productRowHeight(context, 160),
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
@@ -222,27 +245,33 @@ class _ProductTabsState extends State<_ProductTabs> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisExtent: 250,
+                padding: EdgeInsets.symmetric(horizontal: side),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisExtent: productRowHeight(
+                      context,
+                      (MediaQuery.sizeOf(context).width -
+                              side * 2 -
+                              Dimensions.paddingSizeSmall * (columns - 1)) /
+                          columns),
                   crossAxisSpacing: Dimensions.paddingSizeSmall,
                   mainAxisSpacing: Dimensions.paddingSizeSmall,
                 ),
                 itemCount: products.length,
-                itemBuilder: (context, index) =>
-                    ProductWidget(productModel: products[index]),
+                itemBuilder: (context, index) => ProductWidget(
+                    productModel: products[index], showCartButton: showCart),
               )
             else
               SizedBox(
-                height: 250,
+                height: productRowHeight(context, 160),
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                  padding: EdgeInsets.symmetric(horizontal: side),
                   itemCount: products.length,
                   itemBuilder: (context, index) => SizedBox(
                     width: 160,
-                    child: ProductWidget(productModel: products[index]),
+                    child: ProductWidget(
+                        productModel: products[index], showCartButton: showCart),
                   ),
                 ),
               ),
@@ -250,19 +279,6 @@ class _ProductTabsState extends State<_ProductTabs> {
         );
       },
     );
-  }
-
-  List<Product> _productsFrom(dynamic data) {
-    try {
-      final raw = switch (data) {
-        {'products': final List<dynamic> items} => items,
-        List<dynamic> items => items,
-        _ => const <dynamic>[],
-      };
-      return raw.whereType<Map<String, dynamic>>().map(Product.fromJson).toList();
-    } catch (_) {
-      return const [];
-    }
   }
 }
 
@@ -287,10 +303,10 @@ class _StoriesRail extends StatelessWidget {
     if (cards.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: height + 40,
+      height: rowHeight(context, fixed: height + 20, letters: 20),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         itemCount: cards.length,
         separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
@@ -316,10 +332,7 @@ class _StoriesRail extends StatelessWidget {
                         // Clamped: a theme corner radius under 2 made this negative, which
                         // BorderRadius rejects with an assert.
                         bubbles ? width : math.max(0, style.radius - 2)),
-                    child: CustomImageWidget(
-                      image: block.settings.string('image')!,
-                      fit: BoxFit.cover,
-                    ),
+                    child: ThemePicture(settings: block.settings),
                   ),
                 ),
                 if (block.settings.string('title') != null)
@@ -336,11 +349,116 @@ class _StoriesRail extends StatelessWidget {
             ),
           );
 
-          if (!_actions.isNavigable(action)) return card;
-          return InkWell(
-              onTap: () => _actions.go(context, action), child: card);
+          // A story with a film or a button is opened and looked at; one that is only a picture
+          // with a link leads there at once.
+          final opens = block.settings.string('button_text') != null ||
+              ThemeFilm.addressOf(block.settings.string('video')) != null;
+          final leads = _actions.isNavigable(action);
+
+          return SectionPart(
+            index: index,
+            child: !opens && !leads
+                ? card
+                : InkWell(
+                    onTap: opens
+                        ? () => _StoryView.open(context, block.settings)
+                        : () => _actions.go(context, action),
+                    child: card,
+                  ),
+          );
         },
       ),
+    );
+  }
+}
+
+/// One story over the whole screen: its film or its picture, its words, and its button.
+class _StoryView extends StatelessWidget {
+  const _StoryView({required this.story});
+
+  final ThemeSettings story;
+
+  static const ThemeActionResolver _actions = ThemeActionResolver();
+  static const Color _night = Color(0xFF04231A);
+
+  static void open(BuildContext context, ThemeSettings story) {
+    // Read where the section stands: the page above it does not have its look.
+    final theme = Theme.of(context);
+    showDialog<void>(
+      context: context,
+      useSafeArea: false,
+      barrierColor: _night,
+      builder: (_) => Theme(data: theme, child: _StoryView(story: story)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final video = story.string('video');
+    final title = story.string('title');
+    final hasFilm = ThemeFilm.addressOf(video) != null;
+    final leads = _actions.isNavigable(story.action);
+    final still = ThemePicture(settings: story);
+
+    return Material(
+      color: _night,
+      child: Stack(fit: StackFit.expand, children: [
+        // A film is asked for by whoever opened it, and begins at once.
+        hasFilm
+            ? ThemeFilm(video: video!, still: still, fit: BoxFit.contain)
+            : still,
+        SafeArea(
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Material(
+                color: _night.withValues(alpha: .7),
+                borderRadius: BorderRadius.circular(26),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: getTranslated('close', context),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  ),
+                  if (title != null)
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 18),
+                        child: Text(title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        if (leads)
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: Padding(
+                // The film's own button stands at the other end.
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 76, 12),
+                child: LavkooButton(
+                  look: LavkooLook.of(context),
+                  label: story.string('button_text') ??
+                      getTranslated('shop_now', context) ??
+                      '',
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _actions.go(context, story.action);
+                  },
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -368,13 +486,16 @@ class _BranchList extends StatelessWidget {
     if (branches.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Column(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: SectionColumns(
+        columns: plain
+            ? 1
+            : section.settings.forScreen(context, 'columns')?.clamp(1, 3) ?? 1,
+        gap: plain ? 0 : Dimensions.paddingSizeSmall,
         children: [
           for (final block in branches)
             Container(
               width: double.infinity,
-              margin: EdgeInsets.only(bottom: plain ? 0 : Dimensions.paddingSizeSmall),
               padding: plain
                   ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall)
                   : const EdgeInsets.all(Dimensions.paddingSizeDefault),
@@ -405,12 +526,14 @@ class _BranchList extends StatelessWidget {
                       child: Row(children: [
                         Icon(Icons.schedule, size: 14, color: style.mutedText),
                         const SizedBox(width: 4),
-                        Text(block.settings.string('hours')!,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: style.mutedText)),
+                        Flexible(
+                          child: Text(block.settings.string('hours')!,
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: style.mutedText)),
+                        ),
                       ]),
                     ),
-                  Row(children: [
+                  Wrap(children: [
                     if (block.settings.string('phone') != null)
                       TextButton.icon(
                         onPressed: () => _actions.go(
@@ -449,6 +572,8 @@ class _BeforeAfterGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
     final theme = Theme.of(context);
+    final settings = section.settings;
+    final high = settings.forScreen(context, 'height')?.clamp(80, 900);
 
     final pairs = section.blocks
         .where((block) =>
@@ -458,13 +583,13 @@ class _BeforeAfterGrid extends StatelessWidget {
     if (pairs.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: Column(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: SectionColumns(
+        columns: settings.forScreen(context, 'columns')?.clamp(1, 2) ?? 1,
+        gap: Dimensions.paddingSizeSmall,
         children: [
           for (final block in pairs)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-              child: Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
@@ -478,10 +603,17 @@ class _BeforeAfterGrid extends StatelessWidget {
                           child: Column(children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(style.radius),
-                              child: AspectRatio(
-                                aspectRatio: 3 / 4,
-                                child: CustomImageWidget(image: image, fit: BoxFit.cover),
-                              ),
+                              child: high != null
+                                  ? CustomImageWidget(
+                                      image: image,
+                                      fit: BoxFit.cover,
+                                      height: high.toDouble(),
+                                      width: double.infinity)
+                                  : AspectRatio(
+                                      aspectRatio: 3 / 4,
+                                      child: CustomImageWidget(
+                                          image: image, fit: BoxFit.cover),
+                                    ),
                             ),
                             const SizedBox(height: 4),
                             Text(label,
@@ -498,9 +630,15 @@ class _BeforeAfterGrid extends StatelessWidget {
                           style: theme.textTheme.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w600)),
                     ),
+                  if (block.settings.string('caption') case final caption?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(caption,
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: style.mutedText)),
+                    ),
                 ],
               ),
-            ),
         ],
       ),
     );
@@ -511,108 +649,6 @@ class _BeforeAfterGrid extends StatelessWidget {
 ///
 /// The clock here decides a DISPLAY, never visibility: past the cut-off the strip says tomorrow's
 /// window rather than lying with a negative timer, and section scheduling stays server-side.
-// class _ShippingCutoff extends StatefulWidget {
-//   const _ShippingCutoff({required this.section, this.card = false});
-//
-//   final ThemeSectionSchema section;
-//
-//   /// The builder's "card" style: the countdown as a block with the clock given its own line,
-//   /// rather than a line of text with the numbers at the end of it.
-//   final bool card;
-//
-//   @override
-//   State<_ShippingCutoff> createState() => _ShippingCutoffState();
-// }
-//
-// class _ShippingCutoffState extends State<_ShippingCutoff> {
-//   Timer? _tick;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-//       if (mounted) setState(() {});
-//     });
-//   }
-//
-//   @override
-//   void dispose() {
-//     _tick?.cancel();
-//     super.dispose();
-//   }
-//
-//   Duration? _remaining() {
-//     final raw = widget.section.settings.string('cutoff');
-//     if (raw == null) return null;
-//
-//     final parts = raw.split(':');
-//     final hour = int.tryParse(parts.first);
-//     final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
-//     if (hour == null || hour < 0 || hour > 23) return null;
-//
-//     final now = DateTime.now();
-//     var cutoff = DateTime(now.year, now.month, now.day, hour, minute);
-//     if (!cutoff.isAfter(now)) cutoff = cutoff.add(const Duration(days: 1));
-//     return cutoff.difference(now);
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final style = ThemeStyle.of(context);
-//     final remaining = _remaining();
-//     if (remaining == null) return const SizedBox.shrink();
-//
-//     String two(int value) => value.toString().padLeft(2, '0');
-//     final clock =
-//         '${two(remaining.inHours)}:${two(remaining.inMinutes % 60)}:${two(remaining.inSeconds % 60)}';
-//     final label = widget.section.settings.string('subtitle') ??
-//         widget.section.settings.string('title') ??
-//         (getTranslated('order_within', context) ?? 'Order within');
-//
-//     return Container(
-//       margin: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-//       padding: const EdgeInsets.symmetric(
-//           horizontal: Dimensions.paddingSizeDefault,
-//           vertical: Dimensions.paddingSizeSmall),
-//       decoration: BoxDecoration(
-//         color: style.primary.withValues(alpha: .08),
-//         borderRadius: BorderRadius.circular(style.radius),
-//         border: Border.all(color: style.primary.withValues(alpha: .25)),
-//       ),
-//       child: widget.card
-//           ? Column(children: [
-//               Icon(Icons.local_shipping_outlined, color: style.primary, size: 28),
-//               const SizedBox(height: 6),
-//               Text(label, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-//               const SizedBox(height: 4),
-//               Text(
-//                 clock,
-//                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-//                     color: style.primary,
-//                     fontWeight: FontWeight.w800,
-//                     fontFeatures: const [FontFeature.tabularFigures()]),
-//               ),
-//             ])
-//           : Row(children: [
-//               Icon(Icons.local_shipping_outlined, color: style.primary),
-//               const SizedBox(width: Dimensions.paddingSizeSmall),
-//               Expanded(
-//                 child: Text(label,
-//                     maxLines: 2,
-//                     overflow: TextOverflow.ellipsis,
-//                     style: Theme.of(context).textTheme.bodySmall),
-//               ),
-//               Text(
-//                 clock,
-//                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-//                     color: style.primary,
-//                     fontWeight: FontWeight.w700,
-//                     fontFeatures: const [FontFeature.tabularFigures()]),
-//               ),
-//             ]),
-//     );
-//   }
-// }
 class _ShippingCutoff extends StatefulWidget {
   const _ShippingCutoff({required this.section, this.card = false});
 
@@ -664,80 +700,97 @@ class _ShippingCutoffState extends State<_ShippingCutoff> {
     String two(int value) => value.toString().padLeft(2, '0');
     final clock = '${two(remaining.inHours)}:${two(remaining.inMinutes % 60)}:${two(remaining.inSeconds % 60)}';
 
-    final label = widget.section.settings.string('subtitle') ??
-        widget.section.settings.string('title') ??
-        (getTranslated('order_within', context) ?? 'Order within');
+    // The title stands before the clock and the subtitle under it, as on the website.
+    final settings = widget.section.settings;
+    final label = settings.string('title') ??
+        getTranslated('order_within', context) ??
+        'Order within';
+    final below = settings.string('subtitle') ??
+        getTranslated('to_have_it_shipped_today', context) ??
+        'To have it shipped today';
+    final look = style.look;
+    final isCard = widget.card;
+    final ground = isCard ? look.palette.surface : look.palette.primary;
+    final ink = isCard ? look.palette.text : look.palette.onPrimary;
+    final theme = Theme.of(context).textTheme;
+
+    final drawing = Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(Icons.local_shipping_outlined, color: ink, size: 28),
+    );
+    final time = Text(
+      clock,
+      textDirection: TextDirection.ltr,
+      style: (isCard ? theme.headlineSmall : theme.titleMedium)?.copyWith(
+        color: ink,
+        fontWeight: FontWeight.w800,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    Text words(String text, TextStyle? style, int lines) => Text(
+          text,
+          maxLines: lines,
+          textAlign: isCard ? TextAlign.center : null,
+          overflow: TextOverflow.ellipsis,
+          style: style?.copyWith(color: ink),
+        );
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      margin: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: BrandGradients.campaign,
+        borderRadius: BorderRadius.circular(
+            SectionEdge.of(context) == 0 ? 0 : style.radius),
+        color: ground,
+        border: isCard ? Border.all(color: style.border) : null,
       ),
-      child: Row(
-        children: [
-          // أيقونة الشاحنة بلون الموقع الأساسي
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.local_shipping_outlined,
-              color: Colors.amber,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-
-          // النصوص والعداد
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+      child: isCard
+          ? Column(children: [
+              drawing,
+              const SizedBox(height: 8),
+              words(
+                  label,
+                  theme.titleMedium?.copyWith(fontWeight: FontWeight.w700), 2),
+              const SizedBox(height: 4),
+              time,
+              const SizedBox(height: 4),
+              words(below, theme.bodySmall, 3),
+            ])
+          : Row(children: [
+              drawing,
+              const SizedBox(width: Dimensions.paddingSizeDefault),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    // A long label gives way to the clock (the render matrix reports an overflow of 28 pixels in a narrow strip), it never pushes it out.
-                    Flexible(
-                      child: Text(
-                        '$label ',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    // The clock goes under a label too long to stand beside it.
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        words(
+                            label,
+                            theme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                            2),
+                        time,
+                      ],
                     ),
-                    // العداد الزمني بلون الموقع الأساسي
-                    Text(
-                      clock,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.amber,                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                    const SizedBox(height: 2),
+                    words(below, theme.bodySmall, 2),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  getTranslated('to_have_it_shipped_today', context) ??
-                      'To have it shipped today',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+              ),
+            ]),
     );
   }
 }
+
 
 /// Live coupons as tap-to-copy tickets. The list endpoint requires a customer; guests simply do
 /// not get the strip — the same rule the web applies.
@@ -809,15 +862,16 @@ class _CouponStrip extends StatelessWidget {
           );
         }
 
+        final columns = section.settings.forScreen(context, 'columns');
         if (stacked) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Column(
+            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+            child: SectionColumns(
+              columns: columns?.clamp(1, 3) ?? 1,
+              gap: Dimensions.paddingSizeSmall,
               children: [
                 for (final coupon in coupons)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: InkWell(
+                    InkWell(
                       borderRadius: BorderRadius.circular(style.radius),
                       onTap: () => _copy(context, coupon),
                       child: Container(
@@ -835,27 +889,30 @@ class _CouponStrip extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall),
                           ),
-                          Text(coupon.code,
+                          Flexible(
+                            child: Text(coupon.code,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(
                                   color: style.primary,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 1)),
+                          ),
                           const SizedBox(width: 6),
                           Icon(Icons.copy, size: 14, color: style.primary),
                         ]),
                       ),
                     ),
-                  ),
               ],
             ),
           );
         }
 
         return SizedBox(
-          height: 92,
+          height: rowHeight(context, fixed: 38, letters: 54),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
             itemCount: coupons.length,
             separatorBuilder: (_, __) =>
                 const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -868,7 +925,11 @@ class _CouponStrip extends StatelessWidget {
                 child: ClipPath(
                   clipper: _TicketClipper(radius: style.radius, notchCenter: 56),
                   child: Container(
-                  width: 216,
+                  // As many tickets beside each other as were asked for on a phone.
+                  width: columns == null
+                      ? 216
+                      : MediaQuery.sizeOf(context).width /
+                          (columns.clamp(1, 2) + .2),
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                   decoration: BoxDecoration(
                     color: style.primary.withValues(alpha: .07),

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 
 class OfferProductListScreen extends StatefulWidget {
@@ -30,58 +27,41 @@ class _OfferProductListScreenState extends State<OfferProductListScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: '${getTranslated('offers', context)}',
-        isBackButtonExist: widget.showBackButton,
-      ),
-      body: Consumer<ProductController>(
-        builder: (context, productController, child) {
-          if (productController.discountedProductModel == null) {
-            return const ProductShimmer(isEnabled: true, isHomePage: false);
-          }
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
 
-          return (productController
-                      .discountedProductModel?.products?.isNotEmpty ??
-                  false)
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeDefault)
-                      .copyWith(bottom: Dimensions.paddingSizeSmall),
-                  child: PaginatedListView(
-                    scrollController: scrollController,
-                    totalSize:
-                        productController.discountedProductModel?.totalSize,
-                    offset: productController.discountedProductModel?.offset,
-                    onPaginate: (int? offset) async => await productController
-                        .getDiscountedProductList(offset ?? 1, false),
-                    itemView: Expanded(
-                      child: RepaintBoundary(
-                        child: MasonryGridView.count(
-                          itemCount: productController
-                              .discountedProductModel?.products?.length,
-                          crossAxisCount: 2,
-                          padding: const EdgeInsets.all(0),
-                          controller: scrollController,
-                          itemBuilder: (BuildContext context, int index) {
-                            return ProductWidget(
-                                productModel: productController
-                                    .discountedProductModel!.products![index]);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              : const Center(
-                  child: NoInternetOrDataScreenWidget(
-                  isNoInternet: false,
-                  message: 'currently_no_offers_available',
-                  icon: Images.noOffer,
-                ));
-        },
-      ),
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ProductController>();
+    final found = controller.discountedProductModel;
+
+    return LavkooPage(
+      title: getTranslated('offers', context) ?? '',
+      hasBack: widget.showBackButton,
+      controller: scrollController,
+      slivers: [
+        if (found == null)
+          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
+        else if (found.products?.isEmpty ?? true)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: NoInternetOrDataScreenWidget(
+                isNoInternet: false,
+                message: 'currently_no_offers_available',
+                icon: Images.noOffer),
+          )
+        else
+          LavkooPager(
+            controller: scrollController,
+            onPaginate: (offset) =>
+                controller.getDiscountedProductList(offset, false),
+            totalSize: found.totalSize,
+            offset: found.offset,
+            sliver: LavkooProducts(products: found.products!),
+          ),
+      ],
     );
   }
 }

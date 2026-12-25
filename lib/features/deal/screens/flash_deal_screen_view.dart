@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
-import 'package:syriapharmacy/features/deal/widgets/flash_deals_list_widget.dart';
 import 'package:provider/provider.dart';
 
 class FlashDealScreenView extends StatefulWidget {
@@ -16,40 +17,25 @@ class FlashDealScreenView extends StatefulWidget {
 class _FlashDealScreenViewState extends State<FlashDealScreenView> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: CustomAppBar(title: getTranslated('flash_deal', context)),
-        body: Column(children: [
-          // CustomAppBar(title: getTranslated('flash_deal', context)?.toUpperCase()),
+    final deal = context.watch<FlashDealController>();
 
-          SafeArea(
-            child: Padding(
-                padding: const EdgeInsets.only(
-                  left: Dimensions.paddingSizeSmall,
-                  right: Dimensions.paddingSizeSmall,
-                  top: Dimensions.paddingSizeSmall,
-                ),
-                child: FlashDealBar(
-                  title: getTranslated('flash_deal', context)!.toUpperCase(),
-                  eventDuration:
-                      Provider.of<FlashDealController>(context).duration,
-                  isBackExist: true,
-                )),
-          ),
-
-          Expanded(
-              child: RefreshIndicator(
-                  onRefresh: () async => await Provider.of<FlashDealController>(
-                          context,
-                          listen: false)
-                      .getFlashDealList(true, false),
-                  child: Padding(
-                      padding: EdgeInsets.only(
-                        top: Dimensions.paddingSizeExtraSmall,
-                        left: Dimensions.paddingSizeSmall,
-                        right: Dimensions.paddingSizeSmall,
-                        bottom: Dimensions.paddingSizeSmall,
-                      ),
-                      child: FlashDealsListWidget(isHomeScreen: false))))
-        ]));
+    return LavkooPage(
+      title: getTranslated('flash_deal', context) ?? '',
+      onRefresh: () async => await context
+          .read<FlashDealController>()
+          .getFlashDealList(true, false),
+      slivers: [
+        const SliverToBoxAdapter(child: FlashStrip()),
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+        if (deal.flashDealList.isNotEmpty)
+          LavkooProducts(products: deal.flashDealList)
+        else if (deal.flashDeal == null)
+          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
+        else
+          const SliverFillRemaining(
+              hasScrollBody: false,
+              child: NoInternetOrDataScreenWidget(isNoInternet: false)),
+      ],
+    );
   }
 }

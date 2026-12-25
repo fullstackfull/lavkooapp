@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/features/order/order_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/widgets/offline_payment_section_widget.dart';
@@ -19,7 +25,6 @@ import 'package:syriapharmacy/features/order_details/widgets/shipping_and_billin
 import 'package:syriapharmacy/features/order_details/widgets/shipping_info_widget.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -27,13 +32,10 @@ import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
-import 'package:syriapharmacy/features/home/shimmers/order_details_shimmer.dart';
+import 'package:syriapharmacy/helper/payment_method_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
   final bool isNotification;
@@ -95,1314 +97,419 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     }
   }
 
+  void _leave() {
+    if (widget.isNotification || !Navigator.of(context).canPop()) {
+      RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final orderProvider = context.watch<OrderDetailsController>();
+    final isReady = context.watch<SplashController>().configModel != null &&
+        orderProvider.orderDetails != null &&
+        orderProvider.orders != null;
+    final action =
+        isReady ? OrderAction.of(context, orderProvider.orders) : null;
+
     return PopScope(
       canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) async {
-        Provider.of<OrderDetailsController>(context, listen: false)
-            .emptyOrderDetails();
+      onPopInvokedWithResult: (didPop, result) {
+        context.read<OrderDetailsController>().emptyOrderDetails();
         if (widget.isNotification) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home');
-        } else {
-          return;
         }
       },
-      child: Scaffold(
-          appBar: AppBar(
-              flexibleSpace: Material(
-                color: Theme.of(context).cardColor,
-                elevation: 3.0,
-                shadowColor: Theme.of(context).cardColor,
-                child: Container(),
+      child: LavkooPage(
+        title: isReady
+            ? '${getTranslated('order', context)} #${orderProvider.orders!.id}'
+            : getTranslated('order_details', context)!,
+        onBack: _leave,
+        onRefresh: () async => _loadData(context),
+        actions: const [OrderDetailsMenu()],
+        bottom: action == null ? null : LavkooActionBar(child: action),
+        slivers: [
+          if (isReady)
+            SliverList.list(children: _parts(orderProvider))
+          else
+            const SliverToBoxAdapter(child: LavkooSkeleton()),
+        ],
+      ),
+    );
+  }
+
+  /// What the customer asks of the page, in the order they ask it: how far it is, what they still owe, what is in it, what it cost, where it
+  /// goes and who brings it.
+  List<Widget> _parts(OrderDetailsController orderProvider) {
+    final order = orderProvider.orders!;
+    final lines = orderProvider.orderDetails!;
+    final first = lines.firstOrNull;
+    final edit = first?.latestEditHistory;
+    final isPos = order.orderType == 'POS';
+    final isEdited = first?.order?.editedStatus == 1;
+
+    double itemTotalAmount = 0;
+    double discount = 0;
+    double? eeDiscount = 0;
+    double referAndEarnDiscount = 0;
+    for (final line in lines) {
+      if (line.productDetails?.productType != null &&
+          line.productDetails!.productType != "physical") {
+        orderProvider.digitalOnly(false, isUpdate: false);
+      }
+      itemTotalAmount += line.price! * line.qty!;
+      discount += line.discount!;
+    }
+    if (first != null) {
+      if (isPos) {
+        eeDiscount = order.extraDiscountType == 'percent'
+            ? (itemTotalAmount - discount - (order.discountAmount ?? 0)) *
+                (order.extraDiscount! / 100)
+            : order.extraDiscount;
+      } else {
+        referAndEarnDiscount = first.order?.referAndEarnDiscount ?? 0;
+      }
+    }
+
+    final owes = isEdited &&
+        (edit?.orderDueAmount ?? 0) > 0 &&
+        edit!.orderDuePaymentMethod != 'cash_on_delivery' &&
+        edit.orderDuePaymentStatus != 'paid' &&
+        !(edit.orderDuePaymentMethod == 'offline_payment' &&
+            edit.orderDuePaymentStatus == 'unpaid');
+    final isOwed = isEdited &&
+        (edit?.orderReturnAmount ?? 0) > 0 &&
+        edit?.orderReturnPaymentStatus != 'returned';
+    final pictures = first?.verificationImages ?? const [];
+
+    return [
+      _State(status: order.orderStatus),
+      if (owes)
+        AmountDueCard(
+          showButton: true,
+          title: getTranslated('pay_due_bill', context)!,
+          price: PriceConverter.convertOrderPrice(context, edit.orderDueAmount!,
+              market: orderProvider.orders!.market),
+          description:
+              getTranslated('after_editing_your_product_list', context)!,
+          buttonText: getTranslated('pay_now', context)!,
+          onTap: () => showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (_) => OrderPaymentMethodBottomSheetWidget(
+              onlyDigital: false,
+              orderId: first!.orderId.toString(),
+              payableAmount: edit.orderDueAmount!,
+            ),
+          ),
+        ),
+      if (isOwed)
+        AmountDueCard(
+          title: getTranslated('amount_to_be_returned', context)!,
+          price: PriceConverter.convertOrderPrice(
+              context, edit!.orderReturnAmount!,
+              market: orderProvider.orders!.market),
+          description: getTranslated(
+              'after_editing_your_product_list_you_will_receive_this',
+              context)!,
+          buttonText: '',
+          onTap: null,
+        ),
+      LavkooPanel(
+        padding: EdgeInsets.zero,
+        child: Column(children: [
+          SellerSectionWidget(order: orderProvider),
+          Divider(
+              height: 1,
+              thickness: .8,
+              color: LavkooLook.of(context).palette.border),
+          OrderProductListWidget(
+            orderType: order.orderType,
+            fromTrack: widget.fromTrack,
+            isGuest: order.isGuest!,
+            orderId: order.id.toString(),
+          ),
+        ]),
+      ),
+      if (first != null)
+        OrderAmountCalculation(
+            orderProvider: orderProvider,
+            itemTotalAmount: itemTotalAmount,
+            discount: discount,
+            eeDiscount: eeDiscount,
+            shippingCost:
+                first.order?.isShippingFree == 1 ? 0 : order.shippingCost ?? 0,
+            tax: order.totalTaxAmount ?? 0,
+            referAndEarnDiscount: referAndEarnDiscount),
+      _Payment(orderProvider),
+      const OrderPaymentInfoWidget(),
+      if (!isPos) ShippingAndBillingWidget(orderProvider: orderProvider),
+      if (!isPos && (order.orderNote ?? '').isNotEmpty)
+        LavkooPanel(
+          title: '${getTranslated('order_note', context)}',
+          icon: Icons.sticky_note_2_outlined,
+          child: Text(order.orderNote!,
+              style: textRegular.copyWith(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: LavkooLook.of(context).palette.text)),
+        ),
+      if (order.deliveryMan != null)
+        _Courier(orderProvider)
+      else if (order.deliveryServiceName != null)
+        ShippingInfoWidget(order: orderProvider),
+      if (pictures.isNotEmpty)
+        LavkooPanel(
+          title:
+              '${getTranslated('picture_uploaded_by', context)} ${order.deliveryMan != null ? '${order.deliveryMan!.fName} ${order.deliveryMan!.lName}' : ''}',
+          child: SizedBox(
+            height: 120,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: pictures.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) => InkWell(
+                onTap: () => showDialog(
+                    context: context,
+                    builder: (_) => ImageDialog(
+                        imageUrl: '${pictures[index].imageFullUrl?.path}')),
+                child: ClipRRect(
+                  borderRadius: LavkooLook.of(context).innerCorners,
+                  child: CustomImageWidget(
+                      width: 170,
+                      height: 120,
+                      fit: BoxFit.cover,
+                      image: '${pictures[index].imageFullUrl?.path}'),
+                ),
               ),
-              elevation: 0,
-              backgroundColor: Theme.of(context).highlightColor,
-              toolbarHeight: 80,
-              leadingWidth: 0,
-              automaticallyImplyLeading: false,
-              title: Consumer<OrderDetailsController>(
-                  builder: (context, orderProvider, _) {
-                return (orderProvider.orderDetails != null &&
-                        orderProvider.orders != null)
-                    ? OrderDetailsStatusWidget(
-                        isNotification: widget.isNotification)
-                    : const SizedBox();
-              })),
-          body: RefreshIndicator(
-            onRefresh: () async {
-              _loadData(context);
-            },
-            child: Consumer<SplashController>(builder: (context, config, _) {
-              return config.configModel != null
-                  ? Consumer<OrderDetailsController>(
-                      builder: (context, orderProvider, child) {
-                        double itemTotalAmount = 0;
-                        double discount = 0;
-                        double? eeDiscount = 0;
-                        double tax = 0;
-                        double shippingCost = 0;
-                        double referAndEarnDiscount = 0;
+            ),
+          ),
+        ),
+      const OrderSupport(),
+    ];
+  }
+}
 
-                        if (orderProvider.orderDetails != null &&
-                            orderProvider.orderDetails!.isNotEmpty) {
-                          if (orderProvider
-                                  .orderDetails?[0].order?.isShippingFree ==
-                              1) {
-                            shippingCost = 0;
-                          } else {
-                            shippingCost =
-                                orderProvider.orders?.shippingCost ?? 0;
-                          }
+/// Where the order stands, in a word and on the way it takes.
+class _State extends StatelessWidget {
+  const _State({required this.status});
 
-                          for (var orderDetails
-                              in orderProvider.orderDetails!) {
-                            if (orderDetails.productDetails?.productType !=
-                                    null &&
-                                orderDetails.productDetails!.productType !=
-                                    "physical") {
-                              orderProvider.digitalOnly(false, isUpdate: false);
-                            }
-                          }
+  final String? status;
 
-                          for (var orderDetails
-                              in orderProvider.orderDetails!) {
-                            itemTotalAmount = itemTotalAmount +
-                                (orderDetails.price! * orderDetails.qty!);
-                            discount = discount + orderDetails.discount!;
-                            // tax =  orderProvider.orderDetails.t !;
-                          }
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final reached = OrderStage.reached(status);
+    final hasArrived = reached == OrderStage.way.length;
 
-                          if (orderProvider.orders != null &&
-                              orderProvider.orders!.orderType == 'POS') {
-                            if (orderProvider.orders!.extraDiscountType ==
-                                'percent') {
-                              eeDiscount = (itemTotalAmount -
-                                      discount -
-                                      (orderProvider.orders!.discountAmount ??
-                                          0)) *
-                                  ((orderProvider.orders!.extraDiscount)! /
-                                      100);
-                            } else {
-                              eeDiscount = orderProvider.orders!.extraDiscount;
-                            }
-                          }
-
-                          if (orderProvider.orderDetails != null &&
-                              orderProvider.orders?.orderType != 'POS') {
-                            referAndEarnDiscount = orderProvider
-                                    .orderDetails?[0]
-                                    .order
-                                    ?.referAndEarnDiscount ??
-                                0;
-                          }
-
-                          tax = orderProvider.orders?.totalTaxAmount ?? 0;
-                        }
-
-                        return (orderProvider.orderDetails != null &&
-                                orderProvider.orders != null)
-                            ? Column(
-                                children: [
-                                  Expanded(
-                                    child: ListView(
-                                        padding: const EdgeInsets.all(0),
-                                        children: [
-                                          const SizedBox(
-                                              height: Dimensions
-                                                  .paddingSizeDefault),
-                                          const OrderPaymentInfoWidget(),
-
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-
-                                          Container(
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: Dimensions
-                                                    .paddingSizeDefault,
-                                                vertical: Dimensions
-                                                    .paddingSizeSmall),
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  Theme.of(context).cardColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                              border: Border.all(
-                                                  color: Theme.of(context)
-                                                      .primaryColor
-                                                      .withValues(alpha: 0.08),
-                                                  width: 1.2),
-                                              boxShadow: Provider.of<
-                                                              ThemeController>(
-                                                          context,
-                                                          listen: false)
-                                                      .darkTheme
-                                                  ? null
-                                                  : [
-                                                      BoxShadow(
-                                                        color: Colors.black
-                                                            .withValues(
-                                                                alpha: 0.03),
-                                                        blurRadius: 10,
-                                                        offset:
-                                                            const Offset(0, 4),
-                                                      )
-                                                    ],
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    children: [
-                                                      Text(
-                                                          getTranslated(
-                                                                  'payment_info',
-                                                                  context) ??
-                                                              '',
-                                                          style: robotoBold
-                                                              .copyWith(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .bodyLarge
-                                                                      ?.color)),
-                                                    ],
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                SizedBox(
-                                                    height: 1,
-                                                    child: Divider(
-                                                        thickness: .200,
-                                                        color: Theme.of(context)
-                                                            .hintColor
-                                                            .withValues(
-                                                                alpha: 0.45))),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Text(
-                                                          getTranslated(
-                                                                  'payment_status_title',
-                                                                  context) ??
-                                                              '',
-                                                          style: textRegular.copyWith(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .titleMedium
-                                                                  ?.color)),
-                                                      Text(
-                                                          (orderProvider.orders?.paymentStatus !=
-                                                                      null &&
-                                                                  orderProvider
-                                                                      .orders!
-                                                                      .paymentStatus!
-                                                                      .isNotEmpty)
-                                                              ? getTranslated(
-                                                                      orderProvider
-                                                                          .orders!
-                                                                          .paymentStatus,
-                                                                      context) ??
-                                                                  orderProvider
-                                                                      .orders!
-                                                                      .paymentStatus!
-                                                              : 'Digital Payment',
-                                                          style: titilliumSemiBold.copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeDefault,
-                                                              color: orderProvider.orders?.paymentStatus == 'paid'
-                                                                  ? Theme.of(context)
-                                                                      .colorScheme
-                                                                      .onTertiaryContainer
-                                                                  : Theme.of(context)
-                                                                      .colorScheme
-                                                                      .error))
-                                                    ],
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                Padding(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeDefault),
-                                                    child: SizedBox(
-                                                        height: 1,
-                                                        child: Divider(
-                                                            thickness: .200,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.45)))),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Text(
-                                                          getTranslated(
-                                                                  'payment_method',
-                                                                  context) ??
-                                                              '',
-                                                          style: textRegular.copyWith(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .titleMedium
-                                                                  ?.color)),
-                                                      Text(
-                                                          orderProvider.orders!
-                                                              .paymentMethod!
-                                                              .replaceAll(
-                                                                  '_', ' ')
-                                                              .capitalize(),
-                                                          style: textMedium.copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeDefault,
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .primaryColor))
-                                                    ],
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                Padding(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeDefault),
-                                                    child: SizedBox(
-                                                        height: 1,
-                                                        child: Divider(
-                                                            thickness: .200,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.45)))),
-                                                const SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                                if (orderProvider
-                                                        .orderDetails?[0]
-                                                        .order
-                                                        ?.offlinePayments !=
-                                                    null) ...[
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  OfflinePaymentSection(
-                                                      orderProvider:
-                                                          orderProvider),
-                                                ],
-                                                if (orderProvider
-                                                            .orderDetails![0]
-                                                            .latestEditHistory !=
-                                                        null &&
-                                                    !(orderProvider.orders
-                                                                ?.paymentStatus ==
-                                                            'unpaid' &&
-                                                        orderProvider.orders
-                                                                ?.paymentMethod ==
-                                                            'cash_on_delivery')) ...[
-                                                  SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Padding(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeDefault),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                            getTranslated(
-                                                                    'another_payment_info',
-                                                                    context) ??
-                                                                '',
-                                                            style: robotoBold.copyWith(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .textTheme
-                                                                    .bodyLarge
-                                                                    ?.color)),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  const SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Padding(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: Dimensions
-                                                            .paddingSizeDefault),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                            getTranslated(
-                                                                    'payment_status',
-                                                                    context) ??
-                                                                '',
-                                                            style: textRegular.copyWith(
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .textTheme
-                                                                    .titleMedium
-                                                                    ?.color)),
-                                                        if (orderProvider
-                                                                    .orderDetails![
-                                                                        0]
-                                                                    .latestEditHistory
-                                                                    ?.orderDuePaymentStatus !=
-                                                                null &&
-                                                            orderProvider
-                                                                .orderDetails![
-                                                                    0]
-                                                                .latestEditHistory!
-                                                                .orderDuePaymentStatus!
-                                                                .isNotEmpty &&
-                                                            (orderProvider.orderDetails![0].latestEditHistory?.orderDueAmount ?? 0) >
-                                                                0)
-                                                          Text(
-                                                              getTranslated(orderProvider.orderDetails![0].latestEditHistory?.orderDuePaymentStatus, context) ??
-                                                                  'Digital Payment',
-                                                              style: titilliumSemiBold.copyWith(
-                                                                  fontSize: Dimensions
-                                                                      .fontSizeDefault,
-                                                                  color: orderProvider.orderDetails![0].latestEditHistory?.orderDuePaymentStatus ==
-                                                                          'paid'
-                                                                      ? Theme.of(context)
-                                                                          .colorScheme
-                                                                          .onTertiaryContainer
-                                                                      : Theme.of(context)
-                                                                          .colorScheme
-                                                                          .error)),
-                                                        if (orderProvider
-                                                                    .orderDetails![
-                                                                        0]
-                                                                    .latestEditHistory
-                                                                    ?.orderReturnPaymentStatus !=
-                                                                null &&
-                                                            orderProvider
-                                                                .orderDetails![
-                                                                    0]
-                                                                .latestEditHistory!
-                                                                .orderReturnPaymentStatus!
-                                                                .isNotEmpty &&
-                                                            (orderProvider.orderDetails![0].latestEditHistory?.orderReturnAmount ??
-                                                                    0) >
-                                                                0)
-                                                          Text(getTranslated(orderProvider.orderDetails![0].latestEditHistory?.orderReturnPaymentStatus, context) ?? 'Digital Payment',
-                                                              style: titilliumSemiBold.copyWith(
-                                                                  fontSize: Dimensions
-                                                                      .fontSizeDefault,
-                                                                  color: (orderProvider.orderDetails![0].latestEditHistory?.orderReturnPaymentStatus == 'paid' || orderProvider.orderDetails![0].latestEditHistory?.orderReturnPaymentStatus == 'returned')
-                                                                      ? Theme.of(context)
-                                                                          .colorScheme
-                                                                          .onTertiaryContainer
-                                                                      : Theme.of(context)
-                                                                          .colorScheme
-                                                                          .error)),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  const SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  if (orderProvider
-                                                          .orderDetails![0]
-                                                          .latestEditHistory
-                                                          ?.orderDuePaymentMethod !=
-                                                      null) ...[
-                                                    Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: SizedBox(
-                                                            height: 1,
-                                                            child: Divider(
-                                                                thickness: .200,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.45)))),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                    Padding(
-                                                      padding: EdgeInsets.symmetric(
-                                                          horizontal: Dimensions
-                                                              .paddingSizeDefault),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                              getTranslated(
-                                                                      'payment_method',
-                                                                      context) ??
-                                                                  '',
-                                                              style: textRegular.copyWith(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .titleMedium
-                                                                      ?.color)),
-                                                          Text(
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderDuePaymentMethod!
-                                                                  .replaceAll(
-                                                                      '_', ' ')
-                                                                  .capitalize(),
-                                                              style: textMedium.copyWith(
-                                                                  fontSize:
-                                                                      Dimensions
-                                                                          .fontSizeDefault,
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .primaryColor))
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                    Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: SizedBox(
-                                                            height: 1,
-                                                            child: Divider(
-                                                                thickness: .200,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.45)))),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                  ],
-                                                  if (orderProvider
-                                                          .orderDetails![0]
-                                                          .latestEditHistory
-                                                          ?.orderReturnPaymentMethod !=
-                                                      null) ...[
-                                                    Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: SizedBox(
-                                                            height: 1,
-                                                            child: Divider(
-                                                                thickness: .200,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.45)))),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                    Padding(
-                                                      padding: EdgeInsets.symmetric(
-                                                          horizontal: Dimensions
-                                                              .paddingSizeDefault),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                              getTranslated(
-                                                                      'payment_method',
-                                                                      context) ??
-                                                                  '',
-                                                              style: textRegular.copyWith(
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .titleMedium
-                                                                      ?.color)),
-                                                          Text(
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderReturnPaymentMethod!
-                                                                  .replaceAll(
-                                                                      '_', ' ')
-                                                                  .capitalize(),
-                                                              style: textMedium.copyWith(
-                                                                  fontSize:
-                                                                      Dimensions
-                                                                          .fontSizeDefault,
-                                                                  color: Theme.of(
-                                                                          context)
-                                                                      .primaryColor))
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                    Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: SizedBox(
-                                                            height: 1,
-                                                            child: Divider(
-                                                                thickness: .200,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .hintColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.45)))),
-                                                    const SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                  ],
-                                                  if (orderProvider
-                                                          .orderDetails?[0]
-                                                          .latestEditHistory
-                                                          ?.orderDuePaymentInfo !=
-                                                      null) ...[
-                                                    SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                    CustomerPaymentSection(
-                                                        orderProvider:
-                                                            orderProvider),
-                                                  ],
-                                                ],
-                                                if (orderProvider
-                                                        .orderDetails![0]
-                                                        .order
-                                                        ?.editedStatus ==
-                                                    1) ...[
-                                                  if (orderProvider.orderDetails![0].order?.editedStatus == 1 &&
-                                                      (orderProvider
-                                                                  .orderDetails?[
-                                                                      0]
-                                                                  .latestEditHistory
-                                                                  ?.orderDueAmount ??
-                                                              0) >
-                                                          0 &&
-                                                      orderProvider
-                                                              .orderDetails![0]
-                                                              .latestEditHistory!
-                                                              .orderDuePaymentMethod !=
-                                                          'cash_on_delivery' &&
-                                                      orderProvider
-                                                              .orderDetails?[0]
-                                                              .latestEditHistory
-                                                              ?.orderDuePaymentStatus !=
-                                                          'paid' &&
-                                                      !(orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderDuePaymentMethod ==
-                                                              'offline_payment' &&
-                                                          orderProvider
-                                                                  .orderDetails?[
-                                                                      0]
-                                                                  .latestEditHistory
-                                                                  ?.orderDuePaymentStatus ==
-                                                              'unpaid'))
-                                                    AmountDueCard(
-                                                      showButton: true,
-                                                      title: getTranslated(
-                                                          'pay_due_bill',
-                                                          context)!,
-                                                      price: PriceConverter
-                                                          .convertOrderPrice(
-                                                              context,
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderDueAmount!,
-                                                              market:
-                                                                  orderProvider
-                                                                      .orders!
-                                                                      .market),
-                                                      description: getTranslated(
-                                                          'after_editing_your_product_list',
-                                                          context)!,
-                                                      buttonText: getTranslated(
-                                                          'pay_now', context)!,
-                                                      onTap: () {
-                                                        showModalBottomSheet(
-                                                          context: context,
-                                                          isScrollControlled:
-                                                              true,
-                                                          backgroundColor:
-                                                              Colors
-                                                                  .transparent,
-                                                          builder: (c) {
-                                                            return OrderPaymentMethodBottomSheetWidget(
-                                                              onlyDigital:
-                                                                  false,
-                                                              orderId: orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .orderId
-                                                                  .toString(),
-                                                              payableAmount: orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderDueAmount!,
-                                                            );
-                                                          },
-                                                        );
-                                                      },
-                                                    ),
-                                                  if (orderProvider
-                                                              .orderDetails![0]
-                                                              .order
-                                                              ?.editedStatus ==
-                                                          1 &&
-                                                      (orderProvider
-                                                                  .orderDetails?[
-                                                                      0]
-                                                                  .latestEditHistory
-                                                                  ?.orderReturnAmount ??
-                                                              0) >
-                                                          0 &&
-                                                      orderProvider
-                                                              .orderDetails?[0]
-                                                              .latestEditHistory
-                                                              ?.orderReturnPaymentStatus !=
-                                                          'returned')
-                                                    AmountDueCard(
-                                                      showButton: false,
-                                                      title: getTranslated(
-                                                          'amount_to_be_returned',
-                                                          context)!,
-                                                      price: PriceConverter
-                                                          .convertOrderPrice(
-                                                              context,
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderReturnAmount!,
-                                                              market:
-                                                                  orderProvider
-                                                                      .orders!
-                                                                      .market),
-                                                      description: getTranslated(
-                                                          'after_editing_your_product_list_you_will_receive_this',
-                                                          context)!,
-                                                      buttonText: '',
-                                                      onTap: null,
-                                                    ),
-                                                ],
-                                                SizedBox(
-                                                    height: Dimensions
-                                                        .paddingSizeSmall),
-                                              ],
-                                            ),
-                                          ),
-
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-
-                                          if (orderProvider.orders!.orderType !=
-                                              'POS')
-                                            ShippingAndBillingWidget(
-                                                orderProvider: orderProvider),
-
-                                          (orderProvider.orders != null &&
-                                                  orderProvider
-                                                          .orders!.orderNote !=
-                                                      null &&
-                                                  orderProvider
-                                                          .orders!.orderType !=
-                                                      'POS' &&
-                                                  orderProvider.orders!.orderNote!
-                                                      .isNotEmpty)
-                                              ? Container(
-                                                  margin: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: Dimensions
-                                                          .paddingSizeDefault,
-                                                      vertical: Dimensions
-                                                          .paddingSizeSmall),
-                                                  decoration: BoxDecoration(
-                                                    color: Theme.of(context)
-                                                        .cardColor,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            16),
-                                                    border: Border.all(
-                                                        color: Theme.of(context)
-                                                            .primaryColor
-                                                            .withValues(
-                                                                alpha: 0.08),
-                                                        width: 1.2),
-                                                    boxShadow: Provider.of<
-                                                                    ThemeController>(
-                                                                context,
-                                                                listen: false)
-                                                            .darkTheme
-                                                        ? null
-                                                        : [
-                                                            BoxShadow(
-                                                              color: Colors
-                                                                  .black
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.03),
-                                                              blurRadius: 10,
-                                                              offset:
-                                                                  const Offset(
-                                                                      0, 4),
-                                                            )
-                                                          ],
-                                                  ),
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      SizedBox(
-                                                          height: Dimensions
-                                                              .paddingSizeSmall),
-                                                      Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault),
-                                                        child: Text(
-                                                            '${getTranslated('order_note', context)}',
-                                                            style: robotoBold.copyWith(
-                                                                fontSize: Dimensions
-                                                                    .fontSizeLarge,
-                                                                color: Theme.of(
-                                                                        context)
-                                                                    .shadowColor)),
-                                                      ),
-                                                      SizedBox(
-                                                          height: Dimensions
-                                                              .paddingSizeExtraSmall),
-                                                      Divider(
-                                                          thickness: .25,
-                                                          color: Theme.of(
-                                                                  context)
-                                                              .primaryColor
-                                                              .withValues(
-                                                                  alpha: 0.50)),
-                                                      Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault,
-                                                            vertical: 0),
-                                                        child: Text(
-                                                          orderProvider.orders!
-                                                                      .orderNote !=
-                                                                  null
-                                                              ? orderProvider
-                                                                      .orders!
-                                                                      .orderNote ??
-                                                                  ''
-                                                              : "",
-                                                          style: titilliumRegular.copyWith(
-                                                              fontSize: Dimensions
-                                                                  .fontSizeSmall,
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .textTheme
-                                                                  .bodyLarge
-                                                                  ?.color),
-                                                          textAlign:
-                                                              TextAlign.justify,
-                                                        ),
-                                                      ),
-                                                      SizedBox(
-                                                          height: Dimensions
-                                                              .paddingSizeSmall),
-                                                    ],
-                                                  ))
-                                              : const SizedBox(),
-
-                                          if (orderProvider.orders!.orderType !=
-                                              'POS')
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-
-                                          SellerSectionWidget(
-                                              order: orderProvider),
-
-                                          if (orderProvider.orders != null)
-                                            OrderProductListWidget(
-                                              orderType: orderProvider
-                                                  .orders!.orderType,
-                                              fromTrack: widget.fromTrack,
-                                              isGuest: orderProvider
-                                                  .orders!.isGuest!,
-                                              orderId: orderProvider.orders!.id
-                                                  .toString(),
-                                            ),
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-
-                                          OrderAmountCalculation(
-                                              orderProvider: orderProvider,
-                                              itemTotalAmount: itemTotalAmount,
-                                              discount: discount,
-                                              eeDiscount: eeDiscount,
-                                              shippingCost: shippingCost,
-                                              tax: tax,
-                                              referAndEarnDiscount:
-                                                  referAndEarnDiscount),
-                                          const SizedBox(
-                                              height:
-                                                  Dimensions.paddingSizeSmall),
-
-                                          /// Delivery Man Section
-                                          orderProvider.orders!.deliveryMan !=
-                                                  null
-                                              ? Column(
-                                                  children: [
-                                                    Container(
-                                                      margin: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: Dimensions
-                                                              .paddingSizeDefault,
-                                                          vertical: Dimensions
-                                                              .paddingSizeSmall),
-                                                      padding: const EdgeInsets
-                                                          .all(Dimensions
-                                                              .paddingSizeDefault),
-                                                      decoration: BoxDecoration(
-                                                        color: Theme.of(context)
-                                                            .cardColor,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(16),
-                                                        border: Border.all(
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .primaryColor
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.08),
-                                                            width: 1.2),
-                                                        boxShadow: Provider.of<
-                                                                        ThemeController>(
-                                                                    context,
-                                                                    listen:
-                                                                        false)
-                                                                .darkTheme
-                                                            ? null
-                                                            : [
-                                                                BoxShadow(
-                                                                  color: Colors
-                                                                      .black
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.03),
-                                                                  blurRadius:
-                                                                      10,
-                                                                  offset:
-                                                                      const Offset(
-                                                                          0, 4),
-                                                                )
-                                                              ],
-                                                      ),
-                                                      child: Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .spaceBetween,
-                                                              children: [
-                                                                Text(
-                                                                    '${getTranslated('shipping_info', context)}',
-                                                                    style: robotoBold.copyWith(
-                                                                        color: Theme.of(context)
-                                                                            .textTheme
-                                                                            .bodyLarge
-                                                                            ?.color)),
-                                                                orderProvider.orders
-                                                                            ?.orderStatus ==
-                                                                        'delivered'
-                                                                    ? InkWell(
-                                                                        onTap:
-                                                                            () {
-                                                                          Provider.of<ReviewController>(context, listen: false)
-                                                                              .removeData();
-
-                                                                          showDialog(
-                                                                              context: context,
-                                                                              builder: (context) => Dialog(
-                                                                                    insetPadding: EdgeInsets.zero,
-                                                                                    backgroundColor: Colors.transparent,
-                                                                                    child: DeliveryManReviewDialogWidget(
-                                                                                      deliverymanAssignedAt: orderProvider.orders?.deliverymanAssignedAt,
-                                                                                      existingDeliveryManReview: orderProvider.orderDetails?[0].order?.deliveryManReview,
-                                                                                      deliveryMan: orderProvider.orders!.deliveryMan,
-                                                                                      orderId: orderProvider.orders?.id.toString(),
-                                                                                      callback: () => showCustomSnackBarWidget(getTranslated('review_submitted_successfully', context)!, context, snackBarType: SnackBarType.success),
-                                                                                    ),
-                                                                                  ));
-                                                                        },
-                                                                        child:
-                                                                            Container(
-                                                                          padding: const EdgeInsets
-                                                                              .all(
-                                                                              Dimensions.paddingSizeSmall),
-                                                                          decoration:
-                                                                              BoxDecoration(
-                                                                            borderRadius:
-                                                                                BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                                            color:
-                                                                                Theme.of(context).colorScheme.secondary,
-                                                                          ),
-                                                                          child:
-                                                                              Row(children: [
-                                                                            const CustomAssetImageWidget(Images.myReviewIconWhite,
-                                                                                height: 20,
-                                                                                width: 20),
-                                                                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                                                            Text(orderProvider.orderDetails?[0].order?.deliveryManReview != null ? '${getTranslated('update_review', context)}' : '${getTranslated('review', context)}',
-                                                                                style: textBold.copyWith(
-                                                                                  fontSize: Dimensions.fontSizeSmall,
-                                                                                  color: Theme.of(context).scaffoldBackgroundColor,
-                                                                                )),
-                                                                          ]),
-                                                                        ),
-                                                                      )
-                                                                    : CallAndChatWidget(
-                                                                        orderProvider:
-                                                                            orderProvider,
-                                                                        orderModel:
-                                                                            orderProvider.orders),
-                                                              ],
-                                                            ),
-                                                            const SizedBox(
-                                                                height: Dimensions
-                                                                    .paddingSizeSmall),
-                                                            Row(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                ClipRRect(
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                          Dimensions
-                                                                              .paddingSizeLarge),
-                                                                  child: FadeInImage
-                                                                      .assetNetwork(
-                                                                    placeholder:
-                                                                        Images
-                                                                            .placeholder,
-                                                                    fit: BoxFit
-                                                                        .scaleDown,
-                                                                    width: Dimensions
-                                                                        .paddingSizeButton,
-                                                                    height: Dimensions
-                                                                        .paddingSizeButton,
-                                                                    image:
-                                                                        '${orderProvider.orders!.deliveryMan?.imageFullUrl?.path}',
-                                                                    imageErrorBuilder: (c,
-                                                                            o,
-                                                                            s) =>
-                                                                        Image
-                                                                            .asset(
-                                                                      Images
-                                                                          .placeholder,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                      width: Dimensions
-                                                                          .paddingSizeButton,
-                                                                      height: Dimensions
-                                                                          .paddingSizeButton,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                SizedBox(
-                                                                    width: Dimensions
-                                                                        .paddingSizeDefault),
-                                                                Column(
-                                                                  crossAxisAlignment:
-                                                                      CrossAxisAlignment
-                                                                          .start,
-                                                                  children: [
-                                                                    Row(
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.start,
-                                                                        children: [
-                                                                          Text(
-                                                                              (orderProvider.orders!.deliveryMan != null) ? '${orderProvider.orders?.deliveryMan?.fName} ${orderProvider.orders?.deliveryMan?.lName}' : '',
-                                                                              style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
-                                                                        ]),
-                                                                    // const SizedBox(height: 10),
-
-                                                                    if (orderProvider
-                                                                            .orders
-                                                                            ?.deliverymanAssignedAt !=
-                                                                        null)
-                                                                      Text.rich(
-                                                                          TextSpan(
-                                                                              children: [
-                                                                            TextSpan(
-                                                                                text: '${getTranslated('assign', context)!} : ',
-                                                                                style: textRegular.copyWith(
-                                                                                  fontSize: Dimensions.fontSizeSmall,
-                                                                                  color: Theme.of(context).hintColor,
-                                                                                )),
-                                                                            TextSpan(
-                                                                                text: DateConverter.localToIsoString(DateTime.tryParse(orderProvider.orders?.deliverymanAssignedAt ?? '') ?? DateTime.now()),
-                                                                                style: textRegular.copyWith(
-                                                                                  fontSize: Dimensions.fontSizeSmall,
-                                                                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                                                                )),
-                                                                          ])),
-                                                                    // const SizedBox(height: Dimensions.paddingSizeDefault),
-                                                                  ],
-                                                                )
-                                                              ],
-                                                            ),
-                                                          ]),
-                                                    ),
-                                                    SizedBox(
-                                                        height: Dimensions
-                                                            .paddingSizeSmall),
-                                                  ],
-                                                )
-                                              : orderProvider.orders!
-                                                          .deliveryServiceName !=
-                                                      null
-                                                  ? ShippingInfoWidget(
-                                                      order: orderProvider)
-                                                  : const SizedBox(),
-
-                                          if (orderProvider.orderDetails !=
-                                                  null &&
-                                              orderProvider
-                                                  .orderDetails!.isNotEmpty &&
-                                              orderProvider.orderDetails![0]
-                                                      .verificationImages !=
-                                                  null &&
-                                              orderProvider
-                                                  .orderDetails![0]
-                                                  .verificationImages!
-                                                  .isNotEmpty)
-                                            Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Padding(
-                                                    padding: const EdgeInsets
-                                                        .fromLTRB(
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeSmall,
-                                                        Dimensions
-                                                            .paddingSizeExtraSmall),
-                                                    child: Text(
-                                                      '${getTranslated('picture_uploaded_by', context)} ${orderProvider.orders!.deliveryMan != null ? '${orderProvider.orders!.deliveryMan!.fName} ${orderProvider.orders!.deliveryMan!.lName}' : ''}',
-                                                      style: textMedium.copyWith(
-                                                          fontSize: Dimensions
-                                                              .fontSizeDefault),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    height: 120,
-                                                    child: ListView.builder(
-                                                      itemCount: orderProvider
-                                                          .orderDetails![0]
-                                                          .verificationImages
-                                                          ?.length,
-                                                      scrollDirection:
-                                                          Axis.horizontal,
-                                                      itemBuilder:
-                                                          (context, index) {
-                                                        return InkWell(
-                                                          onTap: () {
-                                                            showDialog(
-                                                                context:
-                                                                    context,
-                                                                builder: (_) =>
-                                                                    ImageDialog(
-                                                                        imageUrl:
-                                                                            '${orderProvider.orderDetails![0].verificationImages?[index].imageFullUrl?.path}'));
-                                                          },
-                                                          child: Padding(
-                                                            padding: EdgeInsets.only(
-                                                                left: Dimensions
-                                                                    .paddingSizeSmall,
-                                                                right: orderProvider
-                                                                            .orderDetails![
-                                                                                0]
-                                                                            .verificationImages!
-                                                                            .length ==
-                                                                        index +
-                                                                            1
-                                                                    ? Dimensions
-                                                                        .paddingSizeSmall
-                                                                    : 0),
-                                                            child: SizedBox(
-                                                              width: 200,
-                                                              child: ClipRRect(
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                        Dimensions
-                                                                            .paddingSizeSmall),
-                                                                child:
-                                                                    Container(
-                                                                  decoration: BoxDecoration(
-                                                                      border: Border.all(
-                                                                          color: Theme.of(context).primaryColor.withValues(
-                                                                              alpha:
-                                                                                  .25),
-                                                                          width:
-                                                                              .25),
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              Dimensions.paddingSizeSmall)),
-                                                                  child: CustomImageWidget(
-                                                                      image:
-                                                                          '${orderProvider.orderDetails![0].verificationImages?[index].imageFullUrl?.path}'),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        );
-                                                      },
-                                                    ),
-                                                  ),
-                                                ]),
-
-                                          if (orderProvider.orderDetails !=
-                                                  null &&
-                                              orderProvider
-                                                  .orderDetails!.isNotEmpty &&
-                                              orderProvider.orderDetails![0]
-                                                      .verificationImages !=
-                                                  null &&
-                                              orderProvider
-                                                  .orderDetails![0]
-                                                  .verificationImages!
-                                                  .isNotEmpty)
-                                            const SizedBox(
-                                                height: Dimensions
-                                                    .paddingSizeSmall),
-
-                                          CancelAndSupportWidget(
-                                              orderModel: orderProvider.orders,
-                                              showSupport: true),
-                                        ]),
-                                  ),
-                                  const SizedBox(
-                                      height: Dimensions.paddingSizeSmall),
-                                  Container(
-                                      color: Theme.of(context).cardColor,
-                                      child: CancelAndSupportWidget(
-                                          orderModel: orderProvider.orders,
-                                          showSupport: false)),
-                                ],
-                              )
-                            : const OrderDetailsShimmer();
-                      },
-                    )
-                  : const OrderDetailsShimmer();
-            }),
-          )),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Text('${getTranslated('your_order_is', context)} ',
+              style:
+                  textRegular.copyWith(fontSize: 15, color: palette.mutedText)),
+          Flexible(
+            child: LavkooStatus(getTranslated(status, context) ?? status ?? '',
+                tone: OrderStage.tone(status)),
+          ),
+        ]),
+        if (reached != null) ...[
+          const SizedBox(height: 16),
+          ExcludeSemantics(
+            child: Row(children: [
+              for (final (at, icon) in const [
+                Icons.receipt_long_rounded,
+                Icons.check_rounded,
+                Icons.inventory_2_outlined,
+                Icons.local_shipping_outlined,
+                Icons.home_outlined,
+              ].indexed) ...[
+                if (at > 0)
+                  Expanded(
+                    child: Container(
+                        height: 3,
+                        color: at < reached
+                            ? (hasArrived ? palette.success : palette.primary)
+                            : palette.border),
+                  ),
+                AnimatedContainer(
+                  duration: LavkooMotion.of(context).duration,
+                  width: at == reached - 1 ? 44 : 34,
+                  height: at == reached - 1 ? 44 : 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: at >= reached
+                        ? palette.surfaceAlt
+                        : hasArrived
+                            ? palette.success
+                            : palette.primary,
+                    border: at == reached - 1
+                        ? Border.all(color: palette.accent, width: 2.5)
+                        : null,
+                  ),
+                  child: Icon(icon,
+                      size: at == reached - 1 ? 20 : 16,
+                      color: at < reached
+                          ? (hasArrived ? palette.surface : palette.onPrimary)
+                          : palette.mutedText),
+                ),
+              ],
+            ]),
+          ),
+        ],
+      ]),
     );
   }
 }
 
-class PaymentItemCard extends StatelessWidget {
-  final String leftValue;
-  final String rightValue;
-  const PaymentItemCard(
-      {super.key, required this.leftValue, required this.rightValue});
+/// How the order was paid, and how what was added or taken off it afterwards was.
+class _Payment extends StatelessWidget {
+  const _Payment(this.orderProvider);
+
+  final OrderDetailsController orderProvider;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('$leftValue  : ',
-              style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.titleMedium!.color)),
-          Expanded(
-              child: Text(
-            rightValue,
-            style: textMedium.copyWith(
-                color: ColorHelper.blendColors(Colors.white,
-                    Theme.of(context).textTheme.bodyLarge!.color!, 0.9),
-                fontSize: Dimensions.fontSizeDefault),
-          )),
+    final order = orderProvider.orders!;
+    final first = orderProvider.orderDetails?.firstOrNull;
+    final edit = first?.latestEditHistory;
+    final hasEdit = edit != null &&
+        !(order.paymentStatus == 'unpaid' &&
+            order.paymentMethod == 'cash_on_delivery');
+
+    return LavkooPanel(
+      title: getTranslated('payment_info', context),
+      icon: Icons.credit_card_rounded,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _status(context, 'payment_status_title', order.paymentStatus),
+        LavkooFact(getTranslated('payment_method', context) ?? '',
+            paymentMethodWords(context, order.paymentMethod!)),
+        if (first?.order?.offlinePayments != null)
+          OfflinePaymentSection(orderProvider: orderProvider),
+        if (hasEdit) ...[
+          Divider(
+              height: 26,
+              thickness: .8,
+              color: LavkooLook.of(context).palette.border),
+          Text(getTranslated('another_payment_info', context) ?? '',
+              style: textBold.copyWith(
+                  fontSize: 15, color: LavkooLook.of(context).palette.text)),
+          const SizedBox(height: 6),
+          if ((edit.orderDuePaymentStatus ?? '').isNotEmpty &&
+              (edit.orderDueAmount ?? 0) > 0)
+            _status(context, 'payment_status', edit.orderDuePaymentStatus),
+          if ((edit.orderReturnPaymentStatus ?? '').isNotEmpty &&
+              (edit.orderReturnAmount ?? 0) > 0)
+            _status(context, 'payment_status', edit.orderReturnPaymentStatus),
+          for (final method in [
+            edit.orderDuePaymentMethod,
+            edit.orderReturnPaymentMethod
+          ])
+            if (method != null)
+              LavkooFact(getTranslated('payment_method', context) ?? '',
+                  paymentMethodWords(context, method)),
+          if (edit.orderDuePaymentInfo != null)
+            CustomerPaymentSection(orderProvider: orderProvider),
         ],
+      ]),
+    );
+  }
+
+  Widget _status(BuildContext context, String name, String? status) {
+    final isSettled = status == 'paid' || status == 'returned';
+
+    return LavkooFact(
+      getTranslated(name, context) ?? '',
+      '',
+      child: LavkooStatus(
+        status == null || status.isEmpty
+            ? 'Digital Payment'
+            : getTranslated(status, context) ?? status,
+        tone: isSettled ? LavkooTone.good : LavkooTone.bad,
       ),
+    );
+  }
+}
+
+/// Who brings the order: called and written to while it is on its way, reviewed once it has arrived.
+class _Courier extends StatelessWidget {
+  const _Courier(this.orderProvider);
+
+  final OrderDetailsController orderProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final order = orderProvider.orders!;
+    final courier = order.deliveryMan!;
+    final review =
+        orderProvider.orderDetails?.firstOrNull?.order?.deliveryManReview;
+
+    return LavkooPanel(
+      title: '${getTranslated('shipping_info', context)}',
+      icon: Icons.local_shipping_outlined,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          ClipOval(
+            child: CustomImageWidget(
+                image: '${courier.imageFullUrl?.path}',
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${courier.fName} ${courier.lName}',
+                    style:
+                        textBold.copyWith(fontSize: 15, color: palette.text)),
+                if (order.deliverymanAssignedAt != null)
+                  Text(
+                      '${getTranslated('assign', context)!} : '
+                      '${DateConverter.localToIsoString(DateTime.tryParse(order.deliverymanAssignedAt ?? '') ?? DateTime.now())}',
+                      style: textRegular.copyWith(
+                          fontSize: 12.5, color: palette.mutedText)),
+              ],
+            ),
+          ),
+          if (order.orderStatus != 'delivered')
+            CallAndChatWidget(orderProvider: orderProvider, orderModel: order),
+        ]),
+        if (order.orderStatus == 'delivered') ...[
+          const SizedBox(height: 14),
+          CustomButton(
+            buttonText:
+                '${getTranslated(review != null ? 'update_review' : 'review', context)}',
+            onTap: () {
+              context.read<ReviewController>().removeData();
+              showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => DeliveryManReviewDialogWidget(
+                        deliverymanAssignedAt: order.deliverymanAssignedAt,
+                        existingDeliveryManReview: review,
+                        deliveryMan: courier,
+                        orderId: order.id.toString(),
+                        callback: () => showCustomSnackBarWidget(
+                            getTranslated(
+                                'review_submitted_successfully', context)!,
+                            context,
+                            snackBarType: SnackBarType.success),
+                      ));
+            },
+          ),
+        ],
+      ]),
     );
   }
 }

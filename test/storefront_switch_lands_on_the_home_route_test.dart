@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
@@ -23,6 +22,8 @@ import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_she
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
 import 'package:syriapharmacy/main.dart' show navigatorKey;
+
+import 'the_apps_theme.dart';
 
 Map<String, dynamic> _languageFile(String code) =>
     json.decode(File('assets/language/$code.json').readAsStringSync())
@@ -130,7 +131,7 @@ void main() {
           Provider<StorefrontSwitcher>.value(value: switcher),
         ],
         child: MaterialApp.router(
-          theme: light(),
+          theme: theAppsTheme(),
           localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
             _FileLocalizationsDelegate(),
             GlobalMaterialLocalizations.delegate,

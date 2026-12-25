@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class FeaturedProductShimmer extends StatelessWidget {
   const FeaturedProductShimmer({
@@ -32,7 +32,7 @@ class FeaturedProductShimmer extends StatelessWidget {
                   color: Provider.of<ThemeController>(context).darkTheme
                       ? Theme.of(context).primaryColor.withValues(alpha: .05)
                       : Theme.of(context).cardColor),
-              child: Shimmer.fromColors(
+              child: LookShimmer(
                 baseColor: Theme.of(context).cardColor,
                 highlightColor: Colors.grey[300]!,
                 enabled: true,
@@ -85,7 +85,7 @@ class FeaturedProductShimmer extends StatelessWidget {
                               spreadRadius: 1,
                               blurRadius: 5)
                         ]),
-                    child: Shimmer.fromColors(
+                    child: LookShimmer(
                       baseColor: Theme.of(context).cardColor,
                       highlightColor: Colors.grey[100]!,
                       enabled: true,

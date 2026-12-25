@@ -9,6 +9,12 @@ typedef _Looked = ({
 });
 
 const Map<String, _Looked> _looked = <String, _Looked>{
+  'lib/features/order/widgets/order_again_card.dart': (
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['order.market'],
+    reason:
+        'what an order that came cost then, on the home page where it can be ordered again',
+  ),
   'lib/features/order/widgets/order_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['widget.orderModel!.market'],
@@ -39,11 +45,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
     reason:
         'the cards of what is due on an edited order and of what is to be returned',
   ),
-  'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['orders.market'],
-    reason: 'the total of a delivered order on the order again card',
-  ),
   'lib/features/order_details/widgets/order_payment_info_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['orderProvider.orders?.market'],
@@ -70,7 +71,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   ),
   'lib/features/review/widgets/review_dialog_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 1},
-    markets: <String>['widget.orderDetailsModel.order?.market'],
+    markets: <String>['orderDetailsModel.order?.market'],
     reason:
         'the price of the line the customer is reviewing, the same line the details screen they came from writes; the badge on it writes the discount of its product, an amount in the platform\'s money, and is not changed',
   ),
@@ -121,13 +122,9 @@ void main() {
     'tracking',
     'reorder',
   ];
-  const String orderAgainCard =
-      'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart';
 
-  bool showsAnOrder(String path) =>
-      path == orderAgainCard ||
-      features
-          .any((String feature) => path.startsWith('lib/features/$feature/'));
+  bool showsAnOrder(String path) => features
+      .any((String feature) => path.startsWith('lib/features/$feature/'));
 
   final RegExp writer = RegExp(r'PriceConverter\s*\.\s*(\w+)\s*\(');
 

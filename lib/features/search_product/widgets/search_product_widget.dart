@@ -1,157 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/search_product/widgets/search_filter_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_filter_dialog_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 
-class SearchProductWidget extends StatefulWidget {
-  const SearchProductWidget({
-    super.key,
-  });
+/// What a search found, under the ways to order it and to narrow it.
+class SearchProductWidget extends StatelessWidget {
+  const SearchProductWidget({super.key, required this.scrollController});
 
-  @override
-  State<SearchProductWidget> createState() => _SearchProductWidgetState();
-}
+  /// What scrolls the page.
+  final ScrollController scrollController;
 
-class _SearchProductWidgetState extends State<SearchProductWidget> {
-  ScrollController scrollController = ScrollController();
+  void _open(BuildContext context, Widget sheet) => showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => sheet);
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      child: Consumer<SearchProductController>(
-          builder: (context, searchProductController, _) {
-        return Column(
-          children: [
-            Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5.0),
-                child: Row(children: [
-                  Expanded(
-                      child: Text(
-                    '${getTranslated('product_list', context)}',
-                    style: robotoBold,
-                  )),
-                  InkWell(
-                      onTap: () => showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (c) => const SearchFilterBottomSheet()),
-                      child: Stack(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: Dimensions.paddingSizeExtraSmall,
-                                horizontal: Dimensions.paddingSizeExtraSmall),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                    color: Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: .25))),
-                            child: SizedBox(
-                                width: 25,
-                                height: 24,
-                                child: Image.asset(Images.sort,
-                                    color: Provider.of<ThemeController>(context,
-                                                listen: false)
-                                            .darkTheme
-                                        ? Colors.white
-                                        : Theme.of(context).primaryColor)),
-                          ),
-                          if (searchProductController.isSortingApplied)
-                            CircleAvatar(
-                              radius: 5,
-                              backgroundColor: Theme.of(context).primaryColor,
-                            )
-                        ],
-                      )),
-                  const SizedBox(
-                    width: Dimensions.paddingSizeDefault,
-                  ),
-                  InkWell(
-                      onTap: () => showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (c) =>
-                              const ProductFilterDialog(fromShop: false)),
-                      child: Stack(
-                        children: [
-                          Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: Dimensions.paddingSizeExtraSmall,
-                                  horizontal: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  border: Border.all(
-                                      color: Theme.of(context)
-                                          .hintColor
-                                          .withValues(alpha: .25))),
-                              child: SizedBox(
-                                  width: 25,
-                                  height: 24,
-                                  child: Image.asset(Images.dropdown,
-                                      color: Provider.of<ThemeController>(
-                                                  context,
-                                                  listen: false)
-                                              .darkTheme
-                                          ? Colors.white
-                                          : Theme.of(context).primaryColor))),
-                          if (searchProductController.isFilterApplied)
-                            CircleAvatar(
-                              radius: 5,
-                              backgroundColor: Theme.of(context).primaryColor,
-                            )
-                        ],
-                      ))
-                ])),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            searchProductController.searchedProduct!.products!.isNotEmpty
-                ? SingleChildScrollView(
-                    controller: scrollController,
-                    child: PaginatedListView(
-                        scrollController: scrollController,
-                        onPaginate: (offset) async {
-                          await searchProductController.searchProduct(
-                              query:
-                                  searchProductController.searchController.text,
-                              offset: offset!);
-                        },
-                        totalSize:
-                            searchProductController.searchedProduct?.totalSize,
-                        offset: searchProductController.searchedProduct?.offset,
-                        itemView: RepaintBoundary(
-                          child: MasonryGridView.count(
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: const EdgeInsets.all(0),
-                            crossAxisCount:
-                                ResponsiveHelper.isTab(context) ? 3 : 2,
-                            shrinkWrap: true,
-                            itemCount: searchProductController
-                                .searchedProduct!.products!.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              return ProductWidget(
-                                  productModel: searchProductController
-                                      .searchedProduct!.products![index]);
-                            },
-                          ),
-                        )),
-                  )
-                : const NoInternetOrDataScreenWidget(isNoInternet: false),
-          ],
-        );
-      }),
-    );
+    final search = context.watch<SearchProductController>();
+    final found = search.searchedProduct!;
+    final palette = LavkooLook.of(context).palette;
+    Widget icon(IconData icon, bool isOn) => Icon(icon,
+        size: 18, color: isOn ? palette.onPrimary : palette.mutedText);
+
+    return SliverMainAxisGroup(slivers: [
+      LavkooPinned(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(children: [
+            Expanded(
+              child: Text(
+                  '${found.totalSize ?? found.products!.length} ${getTranslated('products', context)}',
+                  style: textMedium.copyWith(
+                      fontSize: 13.5, color: palette.mutedText)),
+            ),
+            LavkooChip(getTranslated('sort_by', context)!,
+                isOn: search.isSortingApplied,
+                leading: icon(Icons.swap_vert_rounded, search.isSortingApplied),
+                onTap: () => _open(context, const SearchFilterBottomSheet())),
+            const SizedBox(width: 8),
+            LavkooChip(getTranslated('filter', context)!,
+                isOn: search.isFilterApplied,
+                leading: icon(Icons.tune_rounded, search.isFilterApplied),
+                onTap: () =>
+                    _open(context, const ProductFilterDialog(fromShop: false))),
+          ]),
+        ),
+      ),
+      if (found.products!.isEmpty)
+        const SliverToBoxAdapter(
+            child: NoInternetOrDataScreenWidget(isNoInternet: false))
+      else
+        LavkooPager(
+          controller: scrollController,
+          onPaginate: (offset) => search.searchProduct(
+              query: search.searchController.text, offset: offset),
+          totalSize: found.totalSize,
+          offset: found.offset,
+          sliver: LavkooProducts(products: found.products!),
+        ),
+    ]);
   }
 }
