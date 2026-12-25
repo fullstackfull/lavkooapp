@@ -64,12 +64,12 @@ now fills or empties once the server has agreed, and ignores a second tap until 
 
 ## Tests
 
-On `73ee5f3`, on the development machine:
+On `26f21ee`, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1543 passed, 149 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 1631 passed, 61 skipped, 0 failed |
+| Whole suite, storefronts off | 1550 passed, 149 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 1638 passed, 61 skipped, 0 failed |
 | `flutter analyze` | 254 findings, 0 errors (the baseline is 255) |
 | The other steps of `ci.yml`, run by hand | all passed, formatting included. GitHub's own run has not been seen |
 | leak-guard | clean |
