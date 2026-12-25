@@ -1,9 +1,7 @@
 {
     "schema_version": 2,
-    "engines": [
-        "classic",
-        "signature"
-    ],
+    "engine": "signature",
+    "preset": "signature_glass",
     "web_only": {
         "layout": [
             "container_width",
@@ -716,13 +714,6 @@
             }
         }
     },
-    "presets": [
-        "signature_glass",
-        "pure_ivory",
-        "forest",
-        "soft_beauty",
-        "celebration"
-    ],
     "example": {
         "schema_version": 2,
         "engine": "signature",

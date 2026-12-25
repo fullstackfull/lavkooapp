@@ -22,8 +22,8 @@ void main() {
   group('the app and the server read a look through the same table', () {
     test('the same version, engine, preset and web-only values', () {
       expect(ExperienceContract.schemaVersion, document['schema_version']);
-      expect(document['engines'], contains(ExperienceContract.engine));
-      expect(document['presets'], contains(ExperienceContract.preset));
+      expect(document['engine'], ExperienceContract.engine);
+      expect(document['preset'], ExperienceContract.preset);
       expect(ExperienceContract.webOnly, document['web_only']);
     });
 
