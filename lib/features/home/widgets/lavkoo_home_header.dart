@@ -85,9 +85,9 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
           child: const SizedBox.expand(),
         ),
       ),
-      Positioned(
-        left: 16,
-        right: 8,
+      PositionedDirectional(
+        start: 16,
+        end: 8,
         top: inset + _pad - 20 * t,
         height: _row,
         child: IgnorePointer(

@@ -241,16 +241,23 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ),
                                   );
                                 }),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: Dimensions.paddingSizeDefault,
-                                      left: Dimensions.paddingSizeDefault,
-                                      right: Dimensions.paddingSizeDefault),
-                                  child: Text(
-                                      getTranslated('popular_tag', context)!,
-                                      style: textMedium.copyWith(
-                                          fontSize: Dimensions.fontSizeLarge)),
-                                ),
+                                if (context
+                                        .watch<SplashController>()
+                                        .configModel
+                                        ?.popularTags
+                                        ?.isNotEmpty ??
+                                    false)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: Dimensions.paddingSizeDefault,
+                                        left: Dimensions.paddingSizeDefault,
+                                        right: Dimensions.paddingSizeDefault),
+                                    child: Text(
+                                        getTranslated('popular_tag', context)!,
+                                        style: textMedium.copyWith(
+                                            fontSize:
+                                                Dimensions.fontSizeLarge)),
+                                  ),
                                 Padding(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal:
@@ -263,28 +270,29 @@ class _SearchScreenState extends State<SearchScreen> {
                                           children: [
                                             for (int index = 0;
                                                 index <
-                                                    popularTagProvider
-                                                        .configModel!
-                                                        .popularTags!
-                                                        .length;
+                                                    (popularTagProvider
+                                                            .configModel
+                                                            ?.popularTags
+                                                            ?.length ??
+                                                        0);
                                                 index++)
                                               Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                          vertical: Dimensions
-                                                              .paddingSizeSmall),
+                                                  padding: const EdgeInsets.symmetric(
+                                                      vertical: Dimensions
+                                                          .paddingSizeSmall),
                                                   child: Container(
                                                       decoration: BoxDecoration(
                                                           color: Provider.of<ThemeController>(context, listen: false).darkTheme
                                                               ? Colors.grey.withValues(
                                                                   alpha: 0.2)
-                                                              : Theme.of(context).primaryColor.withValues(
-                                                                  alpha: .05),
+                                                              : Theme.of(context)
+                                                                  .primaryColor
+                                                                  .withValues(
+                                                                      alpha:
+                                                                          .05),
                                                           border: Border.all(
                                                               width: 1,
-                                                              color: Theme.of(context)
-                                                                  .primaryColor
-                                                                  .withValues(alpha: .5)),
+                                                              color: Theme.of(context).primaryColor.withValues(alpha: .5)),
                                                           borderRadius: const BorderRadius.all(Radius.circular(50))),
                                                       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall - 3, horizontal: Dimensions.paddingSizeSmall),
                                                       margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
