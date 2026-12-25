@@ -112,7 +112,9 @@ jobs:
           config="$ANDROID_AVD_HOME/phone.avd/config.ini"
           sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$config"
           printf '\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$config"
-          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 \
+          # This machine has no graphics card. Its imitation of one in Vulkan takes the whole emulator down at the first page of the app, so the
+          # phone offers OpenGL ES alone, as many real phones do, and the app draws itself through that.
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -feature -Vulkan -memory 4096 \
             -dns-server 192.0.2.1 > "$RUNNER_TEMP/phone.log" 2>&1 &
           timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/phone.log"; exit 1; }
           adb shell settings put global window_animation_scale 0
@@ -124,6 +126,7 @@ jobs:
         run: |
           set -o pipefail
           adb logcat -c
+          nohup adb logcat -v time flutter:V '*:W' > "$RUNNER_TEMP/kept/phone-log.txt" 2>&1 &
           if [ '${{ matrix.walk }}' = 'the look' ]; then
             bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept"
           else
@@ -135,7 +138,9 @@ jobs:
           # A phone that died answers nothing, and adb waits for it for ever: so its own last words come first, and adb is given a minute.
           pgrep -f qemu-system > /dev/null || echo '::error::The phone itself stopped.'
           tail -40 "$RUNNER_TEMP/phone.log" || true
+          tail -60 "$RUNNER_TEMP/kept/phone-log.txt" || true
           free -m
+          sudo dmesg | tail -15 || true
           timeout 60 adb logcat -d -v brief '*:E' flutter:V | tail -150 || true
           mkdir -p "$RUNNER_TEMP/kept"
           timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/kept/the-phone.png" || true
