@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
@@ -14,7 +15,6 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/category/widgets/category_hero_widget.dart';
-import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/helper/debounce_helper.dart';
@@ -426,7 +426,8 @@ class _BrandAndCategoryProductScreenState
         LavkooPinned(child: _narrowRow(productController)),
         if (_priceMin != null || _priceMax != null || _sortText != null)
           SliverToBoxAdapter(child: _narrowedBy()),
-        const SliverToBoxAdapter(child: _FlashStrip()),
+        SliverToBoxAdapter(child: FlashStrip(
+ onTap: () => RouterHelper.getFlashDealScreenViewRoute())),
         const SliverToBoxAdapter(child: SizedBox(height: 8)),
         ..._products(productController, model),
       ],
@@ -667,62 +668,6 @@ class _BrandFace extends StatelessWidget {
 }
 
 /// Shown only while a real campaign runs, with its true remainder, on the way to its page.
-class _FlashStrip extends StatelessWidget {
-  const _FlashStrip();
-
-  @override
-  Widget build(BuildContext context) {
-    final deal = context.watch<FlashDealController>();
-    final left = deal.duration ?? Duration.zero;
-    if (deal.flashDeal == null || left <= Duration.zero) {
-      return const SizedBox.shrink();
-    }
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    String two(int part) => part.toString().padLeft(2, '0');
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Material(
-        color: palette.accent,
-        borderRadius: look.innerCorners,
-        child: InkWell(
-          borderRadius: look.innerCorners,
-          onTap: () => RouterHelper.getFlashDealScreenViewRoute(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(children: [
-              Icon(Icons.bolt_rounded, color: palette.onAccent),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                    deal.flashDeal?.title ??
-                        getTranslated('flash_deal', context) ??
-                        '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textBold.copyWith(
-                        fontSize: 14.5, color: palette.onAccent)),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                  '${two(left.inHours)}:${two(left.inMinutes % 60)}:${two(left.inSeconds % 60)}',
-                  textDirection: TextDirection.ltr,
-                  semanticsLabel: getTranslated('ends_in', context),
-                  style: tajawalHeavy.copyWith(
-                      fontSize: 16,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: palette.onAccent)),
-              const SizedBox(width: 8),
-              Icon(forwardChevron(context), size: 14, color: palette.onAccent),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _NothingHere extends StatelessWidget {
   const _NothingHere();
 

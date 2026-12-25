@@ -203,7 +203,7 @@ class _Shelves extends StatefulWidget {
 }
 
 class _ShelvesState extends State<_Shelves> {
-  static const double _step = 84;
+  static const double _step = 88;
   final ScrollController _controller = ScrollController();
 
   @override
@@ -265,13 +265,13 @@ class _ShelvesState extends State<_Shelves> {
                         image: category.displayImageUrl ?? '')),
               ),
               const SizedBox(height: 6),
-              Text(category.name ?? '',
+Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child:               Text(category.name ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: (isOn ? textBold : textMedium).copyWith(
                       fontSize: 12.5,
                       height: 1.4,
-                      color: isOn ? palette.primary : palette.mutedText)),
+                      color: isOn ? palette.primary : palette.mutedText))),
             ]),
           ),
         );

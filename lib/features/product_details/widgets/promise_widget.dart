@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 
@@ -43,37 +42,23 @@ class PromiseWidget extends StatelessWidget {
       return const SizedBox();
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final count = entries.length;
+    final isRow = entries.length <= 3;
+    final tiles = [
+      for (final entry in entries)
+        isRow
+            ? Expanded(child: PromiseItem(entry: entry))
+            : SizedBox(width: 118, child: PromiseItem(entry: entry)),
+    ];
 
-    double itemWidth;
-
-    if (count == 1) {
-      itemWidth = screenWidth;
-    } else if (count == 2) {
-      itemWidth = screenWidth / 2;
-    } else {
-      itemWidth = (screenWidth - Dimensions.paddingSizeDefault * 2) / 3.3;
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: List.generate(entries.length * 2 - 1, (i) {
-            if (i.isOdd) {
-              return const SizedBox(width: Dimensions.paddingSizeDefault);
-            }
-            final index = i ~/ 2;
-
-            return SizedBox(
-                width: itemWidth, child: PromiseItem(entry: entries[index]));
-          }),
-        ),
-      ),
+    return LavkooPanel(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      child: isRow
+          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: tiles)
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: tiles)),
     );
   }
 }
@@ -83,62 +68,42 @@ class PromiseItem extends StatelessWidget {
 
   const PromiseItem({super.key, required this.entry});
 
-  static const double iconSize = 30;
+  static const double iconSize = 26;
 
   @override
   Widget build(BuildContext context) {
-    bool isDark =
-        Provider.of<ThemeController>(context, listen: false).darkTheme;
-    final imageWidget =
-        entry.networkImageUrl != null && entry.networkImageUrl!.isNotEmpty
-            ? Image.network(
-                entry.networkImageUrl!,
-                width: iconSize,
-                height: iconSize,
-                fit: BoxFit.contain,
-                color: isDark ? Colors.black : Colors.white,
-                errorBuilder: (_, __, ___) => _placeholder(context, isDark),
-              )
-            : _placeholder(context, isDark);
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final url = entry.networkImageUrl ?? '';
+    final blank =
+        Icon(Icons.verified_outlined, size: iconSize, color: palette.primary);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(children: [
         Container(
-          width: iconSize + 20,
-          height: iconSize + 20,
-          decoration: BoxDecoration(
-            color: isDark
-                ? Theme.of(context).hintColor.withValues(alpha: 0.2)
-                : Theme.of(context).primaryColor,
-            borderRadius: BorderRadius.circular(8),
-          ),
+          width: 48,
+          height: 48,
           alignment: Alignment.center,
-          child: imageWidget,
+          decoration: BoxDecoration(
+              color: palette.surfaceAlt, borderRadius: look.innerCorners),
+          child: url.isEmpty
+              ? blank
+              : Image.network(url,
+                  width: iconSize,
+                  height: iconSize,
+                  fit: BoxFit.contain,
+                  color: palette.primary,
+                  errorBuilder: (_, __, ___) => blank),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-          child: Text(
-            entry.label,
-            maxLines: 2,
+        const SizedBox(height: 8),
+        Text(entry.label,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: textRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _placeholder(BuildContext context, bool isDark) {
-    return Image.asset(
-      Images.placeholder,
-      width: iconSize,
-      height: iconSize,
-      fit: BoxFit.contain,
-      color: isDark ? Colors.black : Colors.white,
+            style: textMedium.copyWith(
+                fontSize: 12.5, height: 1.45, color: palette.text)),
+      ]),
     );
   }
 }

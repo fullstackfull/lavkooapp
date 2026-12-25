@@ -1,6 +1,10 @@
-import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -9,13 +13,8 @@ import 'package:syriapharmacy/helper/shop_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/common/basewidget/rating_bar_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -36,583 +35,155 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    double sellerIconSize = 50;
+  Widget build(BuildContext context) =>
+      Consumer<ShopController>(builder: (context, controller, _) {
+        final info = controller.sellerInfoModelProductDetails;
+        if (info == null) return const LavkooSkeleton(count: 1, height: 84);
 
-    return Consumer<ShopController>(
-      builder: (context, seller, child) {
-        final bool isVacationActive = ShopHelper.isVacationActive(
-          context,
-          startDate: seller
-              .sellerInfoModelProductDetails?.seller?.shop?.vacationStartDate,
-          endDate: seller
-              .sellerInfoModelProductDetails?.seller?.shop?.vacationEndDate,
-          vacationDurationType: seller.sellerInfoModelProductDetails?.seller
-              ?.shop?.vacationDurationType,
-          vacationStatus: seller
-              .sellerInfoModelProductDetails?.seller?.shop?.vacationStatus,
-          isInHouseSeller: widget.sellerId == '0',
-        );
+        final shop = info.seller?.shop;
+        final own = context.read<SplashController>().configModel?.inHouseShop;
+        final isAway = ShopHelper.isVacationActive(context,
+            startDate: shop?.vacationStartDate,
+            endDate: shop?.vacationEndDate,
+            vacationDurationType: shop?.vacationDurationType,
+            vacationStatus: shop?.vacationStatus,
+            isInHouseSeller: widget.sellerId == '0');
+        final isShut = isAway || (shop?.temporaryClose ?? false);
+        final average = double.tryParse('${info.avgRating ?? 0}') ?? 0;
+        final reviews = info.totalReview ?? 0;
+        final palette = LavkooLook.of(context).palette;
 
-        return seller.sellerInfoModelProductDetails != null
-            ? Container(
-                margin: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.homePagePadding,
-                    vertical: Dimensions.paddingSizeSmall),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 15,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+        return LavkooPanel(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              InkWell(
+                onTap: () => _visit(context),
+                child: ShopFace(
+                    size: 60,
+                    isShut: isShut,
+                    picture: info.seller != null
+                        ? '${shop?.imageFullUrl?.path}'
+                        : '${own?.imageFullUrl?.path}'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: InkWell(
+                  onTap: () => _visit(context),
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Stack(children: [
-                          Container(
-                            width: sellerIconSize,
-                            height: sellerIconSize,
-                            decoration: BoxDecoration(
-                                borderRadius:
-                                    BorderRadius.circular(sellerIconSize),
-                                border: Border.all(
-                                    width: .5,
-                                    color: Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: 0.3))),
-                            child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(sellerIconSize),
-                              child: CustomImageWidget(
-                                  image: seller.sellerInfoModelProductDetails
-                                              ?.seller !=
-                                          null
-                                      ? '${seller.sellerInfoModelProductDetails?.seller?.shop?.imageFullUrl?.path}'
-                                      : "${Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.imageFullUrl?.path}"),
-                            ),
-                          ),
-                          if (isVacationActive ||
-                              (seller.sellerInfoModelProductDetails?.seller
-                                      ?.shop?.temporaryClose ??
-                                  false))
-                            Positioned.fill(
-                                child: Align(
-                              alignment: Alignment.center,
-                              child: Stack(children: [
-                                Container(
-                                    decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: .5),
-                                  borderRadius:
-                                      BorderRadius.circular(sellerIconSize),
-                                )),
-                                Center(
-                                    child: Padding(
-                                  padding: const EdgeInsets.all(
-                                      Dimensions.paddingSizeExtraSmall),
-                                  child: Text(
-                                    getTranslated('close_for_now', context)!,
-                                    textAlign: TextAlign.center,
-                                    style: textRegular.copyWith(
-                                        color: Colors.white, fontSize: 8),
-                                  ),
-                                ))
-                              ]),
-                            )),
-                        ]),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                        Expanded(
-                          child: Column(children: [
-                            Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                      child: InkWell(
-                                          onTap: () {
-                                            log("==id11=>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
-                                            if (seller
-                                                    .sellerInfoModelProductDetails
-                                                    ?.seller !=
-                                                null) {
-                                              RouterHelper.getTopSellerRoute(
-                                                  action: RouteAction.push,
-                                                  slug: seller
-                                                      .sellerInfoModelProductDetails
-                                                      ?.seller
-                                                      ?.shop
-                                                      ?.slug,
-                                                  sellerId: seller
-                                                      .sellerInfoModelProductDetails
-                                                      ?.seller
-                                                      ?.id,
-                                                  temporaryClose: seller
-                                                          .sellerInfoModelProductDetails
-                                                          ?.seller
-                                                          ?.shop
-                                                          ?.temporaryClose ??
-                                                      false,
-                                                  vacationStatus: seller
-                                                          .sellerInfoModelProductDetails
-                                                          ?.seller
-                                                          ?.shop
-                                                          ?.vacationStatus ??
-                                                      false,
-                                                  vacationEndDate: seller
-                                                      .sellerInfoModelProductDetails
-                                                      ?.seller
-                                                      ?.shop
-                                                      ?.vacationEndDate,
-                                                  vacationStartDate: seller
-                                                      .sellerInfoModelProductDetails
-                                                      ?.seller
-                                                      ?.shop
-                                                      ?.vacationStartDate,
-                                                  vacationDurationType: seller
-                                                      .sellerInfoModelProductDetails
-                                                      ?.seller
-                                                      ?.shop
-                                                      ?.vacationDurationType,
-                                                  name: seller.sellerInfoModelProductDetails?.seller?.shop?.name,
-                                                  banner: seller.sellerInfoModelProductDetails?.seller?.shop?.bannerFullUrl?.path,
-                                                  image: seller.sellerInfoModelProductDetails?.seller?.shop?.imageFullUrl?.path);
-                                            } else {
-                                              log("==SellerId==>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
-                                              RouterHelper.getTopSellerRoute(
-                                                  slug: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inHouseShop
-                                                      ?.slug,
-                                                  sellerId: 0,
-                                                  temporaryClose: Provider.of<SplashController>(context, listen: false)
-                                                          .configModel
-                                                          ?.inhouseTemporaryClose
-                                                          ?.status ??
-                                                      false,
-                                                  vacationStatus: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inhouseVacationAdd
-                                                      ?.status,
-                                                  vacationEndDate: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inhouseVacationAdd
-                                                      ?.vacationEndDate,
-                                                  vacationStartDate: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inhouseVacationAdd
-                                                      ?.vacationStartDate,
-                                                  vacationDurationType: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inhouseVacationAdd
-                                                      ?.vacationDurationType,
-                                                  name: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inHouseShop
-                                                      ?.name,
-                                                  banner: Provider.of<SplashController>(context, listen: false)
-                                                      .configModel
-                                                      ?.inHouseShop
-                                                      ?.bannerFullUrl
-                                                      ?.path,
-                                                  image: Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.imageFullUrl?.path);
-                                            }
-                                          },
-                                          child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                    seller.sellerInfoModelProductDetails !=
-                                                            null
-                                                        ? seller
-                                                                .sellerInfoModelProductDetails
-                                                                ?.seller
-                                                                ?.shop
-                                                                ?.name ??
-                                                            '${Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.name}'
-                                                        : '${Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.name}',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: titilliumSemiBold
-                                                        .copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeLarge)),
-                                                if ((int.tryParse(seller
-                                                                .sellerInfoModelProductDetails
-                                                                ?.avgRating ??
-                                                            '0') ??
-                                                        0) >
-                                                    0)
-                                                  Row(children: [
-                                                    RatingBar(
-                                                        rating: seller
-                                                                    .sellerInfoModelProductDetails !=
-                                                                null
-                                                            ? double.parse(seller
-                                                                .sellerInfoModelProductDetails!
-                                                                .avgRating
-                                                                .toString())
-                                                            : 0),
-                                                    const SizedBox(
-                                                        width: Dimensions
-                                                            .paddingSizeExtraSmall),
-                                                    Text(
-                                                        seller.sellerInfoModelProductDetails !=
-                                                                null
-                                                            ? '(${seller.sellerInfoModelProductDetails?.totalReview})'
-                                                            : '',
-                                                        style: titleRegular.copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeDefault,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor))
-                                                  ])
-                                              ]))),
-                                  SizedBox(
-                                      width: Dimensions.paddingSizeExtraSmall),
-                                  InkWell(
-                                    onTap: () {
-                                      if (!Provider.of<AuthController>(context,
-                                              listen: false)
-                                          .isLoggedIn()) {
-                                        showModalBottomSheet(
-                                            context: context,
-                                            builder: (_) =>
-                                                NotLoggedInBottomSheetWidget(
-                                                    fromPage: RouterHelper
-                                                        .productDetailsScreen));
-                                      } else if (seller
-                                                  .sellerInfoModelProductDetails !=
-                                              null &&
-                                          ((seller
-                                                  .sellerInfoModelProductDetails
-                                                  ?.seller
-                                                  ?.shop
-                                                  ?.temporaryClose ??
-                                              false))) {
-                                        showCustomSnackBarWidget(
-                                            getTranslated(
-                                                'this_shop_is_close_now',
-                                                context),
-                                            context,
-                                            snackBarType: SnackBarType.error);
-                                      } else if (seller
-                                              .sellerInfoModelProductDetails !=
-                                          null) {
-                                        Provider.of<ChatController>(context,
-                                                listen: false)
-                                            .setUserTypeIndex(context, 1);
-                                        if (seller.sellerInfoModelProductDetails
-                                                ?.seller !=
-                                            null) {
-                                          RouterHelper.getChatScreenRoute(
-                                            action: RouteAction.push,
-                                            id: seller
-                                                .sellerInfoModelProductDetails
-                                                ?.seller
-                                                ?.id,
-                                            name: seller
-                                                    .sellerInfoModelProductDetails
-                                                    ?.seller
-                                                    ?.shop
-                                                    ?.name ??
-                                                '',
-                                            userType: 1,
-                                            image: seller
-                                                    .sellerInfoModelProductDetails
-                                                    ?.seller
-                                                    ?.shop
-                                                    ?.imageFullUrl
-                                                    ?.path ??
-                                                '',
-                                            isShopOnVacation: isVacationActive,
-                                            isShopTemporaryClosed: seller
-                                                    .sellerInfoModelProductDetails
-                                                    ?.seller
-                                                    ?.shop
-                                                    ?.temporaryClose ??
-                                                false,
-                                          );
-                                        } else {
-                                          RouterHelper.getChatScreenRoute(
-                                            action: RouteAction.push,
-                                            id: 0,
-                                            name: Provider.of<SplashController>(
-                                                        context,
-                                                        listen: false)
-                                                    .configModel
-                                                    ?.inHouseShop
-                                                    ?.name ??
-                                                '',
-                                            userType: 1,
-                                            image:
-                                                "${Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.imageFullUrl?.path}",
-                                            isShopOnVacation: isVacationActive,
-                                            isShopTemporaryClosed:
-                                                Provider.of<SplashController>(
-                                                            context,
-                                                            listen: false)
-                                                        .configModel
-                                                        ?.inhouseTemporaryClose
-                                                        ?.status ??
-                                                    false,
-                                          );
-                                        }
-                                      }
-                                    },
-                                    child: Container(
-                                        padding: const EdgeInsets.all(
-                                            Dimensions.paddingSizeSmall),
-                                        decoration: BoxDecoration(
-                                            color: Theme.of(context).cardColor,
-                                            border: Border.all(
-                                                color: Theme.of(context)
-                                                    .hintColor
-                                                    .withValues(alpha: 0.15)),
-                                            borderRadius:
-                                                BorderRadius.circular(10)),
-                                        child: const CustomAssetImageWidget(
-                                            Images.storeChatIcon,
-                                            height: 20,
-                                            width: 20)),
-                                  ),
-                                ]),
-                            const SizedBox(
-                                height: Dimensions.paddingSizeExtraSmall),
+                        Text(shop?.name ?? '${own?.name}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textBold.copyWith(
+                                fontSize: 16,
+                                height: 1.35,
+                                color: palette.text)),
+                        const SizedBox(height: 4),
+                        if (isShut)
+                          LavkooStatus(getTranslated('close_for_now', context)!,
+                              tone: LavkooTone.bad)
+                        else
+                          Wrap(spacing: 14, runSpacing: 4, children: [
+                            if (reviews > 0)
+                              ShopFact(
+                                  icon: Icons.star_rounded,
+                                  isStar: true,
+                                  label: [
+                                    if (average > 0) '$average',
+                                    '$reviews ${getTranslated('reviews', context)}',
+                                  ].join(' · ')),
+                            ShopFact(
+                                icon: Icons.inventory_2_outlined,
+                                label:
+                                    '${NumberFormat.compact().format(info.totalProduct ?? 0)} ${getTranslated('products', context)}'),
                           ]),
-                        ),
-                      ],
-                    ),
-                    seller.sellerInfoModelProductDetails != null
-                        ? Padding(
-                            padding: const EdgeInsets.only(
-                                top: Dimensions.paddingSizeSmall),
-                            child: IntrinsicHeight(
-                              child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if ((seller.sellerInfoModelProductDetails!
-                                                .totalReview ??
-                                            0) >
-                                        0)
-                                      Row(children: [
-                                        Text(
-                                            seller
-                                                .sellerInfoModelProductDetails!
-                                                .totalReview
-                                                .toString(),
-                                            style: titilliumSemiBold.copyWith(
-                                                fontSize: Dimensions
-                                                    .fontSizeExtraLarge,
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.color)),
-                                        const SizedBox(
-                                          width: Dimensions.paddingSizeSmall,
-                                        ),
-                                        Text(getTranslated('reviews', context)!,
-                                            style: titleRegular.copyWith(
-                                                color: Theme.of(context)
-                                                    .hintColor))
-                                      ]),
-                                    if ((seller.sellerInfoModelProductDetails!
-                                                .totalReview ??
-                                            0) >
-                                        0)
-                                      Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: Dimensions
-                                                  .paddingSizeDefault),
-                                          child: Container(
-                                              width: 1,
-                                              height: 10,
-                                              color:
-                                                  Provider.of<ThemeController>(
-                                                              context)
-                                                          .darkTheme
-                                                      ? Theme.of(context)
-                                                          .highlightColor
-                                                          .withValues(
-                                                              alpha: 0.70)
-                                                      : Theme.of(context)
-                                                          .highlightColor)),
-                                    if ((seller.sellerInfoModelProductDetails!
-                                                .totalReview ??
-                                            0) >
-                                        0)
-                                      VerticalDivider(
-                                        width: 30.0,
-                                        thickness: 1.0,
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withValues(alpha: 0.30),
-                                        indent: 0.0,
-                                        endIndent: 0.0,
-                                      ),
-                                    Row(children: [
-                                      Text(
-                                        NumberFormat.compact().format(seller
-                                            .sellerInfoModelProductDetails!
-                                            .totalProduct),
-                                        style: titilliumSemiBold.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeExtraLarge,
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.color),
-                                      ),
-                                      const SizedBox(
-                                        width: Dimensions.paddingSizeSmall,
-                                      ),
-                                      Text(getTranslated('products', context)!,
-                                          style: titleRegular.copyWith(
-                                              color:
-                                                  Theme.of(context).hintColor))
-                                    ])
-                                  ]),
-                            ),
-                          )
-                        : const SizedBox(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: Dimensions.paddingSizeDefault),
-                      child: InkWell(
-                        onTap: () {
-                          log("==id11=>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
-                          if (seller.sellerInfoModelProductDetails?.seller !=
-                              null) {
-                            log("==id00=>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
-
-                            RouterHelper.getTopSellerRoute(
-                                action: RouteAction.push,
-                                slug: seller.sellerInfoModelProductDetails
-                                    ?.seller?.shop?.slug,
-                                sellerId: seller
-                                    .sellerInfoModelProductDetails?.seller?.id,
-                                temporaryClose: seller
-                                        .sellerInfoModelProductDetails
-                                        ?.seller
-                                        ?.shop
-                                        ?.temporaryClose ??
-                                    false,
-                                vacationStatus: seller
-                                        .sellerInfoModelProductDetails
-                                        ?.seller
-                                        ?.shop
-                                        ?.vacationStatus ??
-                                    false,
-                                vacationEndDate: seller
-                                    .sellerInfoModelProductDetails
-                                    ?.seller
-                                    ?.shop
-                                    ?.vacationEndDate,
-                                vacationStartDate: seller
-                                    .sellerInfoModelProductDetails
-                                    ?.seller
-                                    ?.shop
-                                    ?.vacationStartDate,
-                                vacationDurationType: seller
-                                    .sellerInfoModelProductDetails
-                                    ?.seller
-                                    ?.shop
-                                    ?.vacationDurationType,
-                                name: seller.sellerInfoModelProductDetails
-                                    ?.seller?.shop?.name,
-                                banner: seller.sellerInfoModelProductDetails?.seller?.shop?.bannerFullUrl?.path,
-                                image: seller.sellerInfoModelProductDetails?.seller?.shop?.imageFullUrl?.path);
-                          } else {
-                            log("==id22=>${seller.sellerInfoModelProductDetails?.seller?.toJson()}");
-                            RouterHelper.getTopSellerRoute(
-                                action: RouteAction.push,
-                                slug: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inHouseShop
-                                    ?.slug,
-                                sellerId: 0,
-                                temporaryClose: Provider.of<SplashController>(context, listen: false)
-                                        .configModel
-                                        ?.inhouseTemporaryClose
-                                        ?.status ??
-                                    false,
-                                vacationStatus: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inhouseVacationAdd
-                                    ?.status,
-                                vacationEndDate: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inhouseVacationAdd
-                                    ?.vacationEndDate,
-                                vacationStartDate: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inhouseVacationAdd
-                                    ?.vacationStartDate,
-                                vacationDurationType: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inhouseVacationAdd
-                                    ?.vacationDurationType,
-                                name: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inHouseShop
-                                    ?.name,
-                                banner: Provider.of<SplashController>(context, listen: false)
-                                    .configModel
-                                    ?.inHouseShop
-                                    ?.bannerFullUrl
-                                    ?.path,
-                                image: Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.imageFullUrl?.path);
-                          }
-                        },
-                        child: Container(
-                          width: MediaQuery.of(context).size.width,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: Theme.of(context).primaryColor,
-                                width: 1.5),
-                          ),
-                          child: Center(
-                              child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal:
-                                          Dimensions.paddingSizeExtraSmall),
-                                  child: SizedBox(
-                                      width: 20,
-                                      child: Image.asset(Images.storeIcon,
-                                          color:
-                                              Theme.of(context).primaryColor))),
-                              Text(getTranslated('visit_store', context)!,
-                                  style: titilliumBold.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontSize: Dimensions.fontSizeLarge)),
-                            ],
-                          )),
-                        ),
-                      ),
-                    )
-                  ],
+                      ]),
                 ),
-              )
-            : const SizedBox();
-      },
-    );
+              ),
+              const SizedBox(width: 8),
+              LavkooRoundButton(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  label: getTranslated('chat', context)!,
+                  onTap: () => _talk(context, isAway)),
+            ]),
+            const SizedBox(height: 14),
+            CustomButton(
+                isBorder: true,
+                buttonText: getTranslated('visit_store', context),
+                onTap: () => _visit(context)),
+          ]),
+        );
+      });
+
+  void _visit(BuildContext context) {
+    final seller =
+        context.read<ShopController>().sellerInfoModelProductDetails?.seller;
+    final shop = seller?.shop;
+    if (seller != null) {
+      RouterHelper.getTopSellerRoute(
+          action: RouteAction.push,
+          slug: shop?.slug,
+          sellerId: seller.id,
+          temporaryClose: shop?.temporaryClose ?? false,
+          vacationStatus: shop?.vacationStatus ?? false,
+          vacationEndDate: shop?.vacationEndDate,
+          vacationStartDate: shop?.vacationStartDate,
+          vacationDurationType: shop?.vacationDurationType,
+          name: shop?.name,
+          banner: shop?.bannerFullUrl?.path,
+          image: shop?.imageFullUrl?.path);
+      return;
+    }
+    final config = context.read<SplashController>().configModel;
+    RouterHelper.getTopSellerRoute(
+        action: RouteAction.push,
+        slug: config?.inHouseShop?.slug,
+        sellerId: 0,
+        temporaryClose: config?.inhouseTemporaryClose?.status ?? false,
+        vacationStatus: config?.inhouseVacationAdd?.status,
+        vacationEndDate: config?.inhouseVacationAdd?.vacationEndDate,
+        vacationStartDate: config?.inhouseVacationAdd?.vacationStartDate,
+        vacationDurationType: config?.inhouseVacationAdd?.vacationDurationType,
+        name: config?.inHouseShop?.name,
+        banner: config?.inHouseShop?.bannerFullUrl?.path,
+        image: config?.inHouseShop?.imageFullUrl?.path);
+  }
+
+  void _talk(BuildContext context, bool isAway) {
+    final seller =
+        context.read<ShopController>().sellerInfoModelProductDetails?.seller;
+    if (!context.read<AuthController>().isLoggedIn()) {
+      showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          builder: (_) => NotLoggedInBottomSheetWidget(
+              fromPage: RouterHelper.productDetailsScreen));
+      return;
+    }
+    if (seller?.shop?.temporaryClose ?? false) {
+      showCustomSnackBarWidget(
+          getTranslated('this_shop_is_close_now', context), context,
+          snackBarType: SnackBarType.error);
+      return;
+    }
+    context.read<ChatController>().setUserTypeIndex(context, 1);
+    final config = context.read<SplashController>().configModel;
+    RouterHelper.getChatScreenRoute(
+        action: RouteAction.push,
+        id: seller == null ? 0 : seller.id,
+        name:
+            (seller == null ? config?.inHouseShop?.name : seller.shop?.name) ??
+                '',
+        userType: 1,
+        image: seller == null
+            ? '${config?.inHouseShop?.imageFullUrl?.path}'
+            : seller.shop?.imageFullUrl?.path ?? '',
+        isShopOnVacation: isAway,
+        isShopTemporaryClosed: seller == null
+            ? config?.inhouseTemporaryClose?.status ?? false
+            : seller.shop?.temporaryClose ?? false);
   }
 }

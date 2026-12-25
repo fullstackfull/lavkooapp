@@ -29,10 +29,10 @@ class BottomCartWidget extends StatefulWidget {
   });
 
   @override
-  State<BottomCartWidget> createState() => _BottomCartWidgetState();
+  State<BottomCartWidget> createState() => BottomCartWidgetState();
 }
 
-class _BottomCartWidgetState extends State<BottomCartWidget> {
+class BottomCartWidgetState extends State<BottomCartWidget> {
   bool vacationIsOn = false;
   bool temporaryClose = false;
 
@@ -89,7 +89,8 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
         LavkooOrderButton.answerTime, () => setState(() => _isAdded = false));
   }
 
-  void _choose() {
+  /// Opens the sheet in which a kind and a number are chosen.
+  void choose() {
     if (vacationIsOn || temporaryClose) {
       showCustomSnackBarWidget(
           getTranslated('this_shop_is_close_now', context), context,
@@ -98,7 +99,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
       showModalBottomSheet(
           context: context,
           isScrollControlled: true,
-          backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0),
+          backgroundColor: Colors.transparent,
           builder: (con) => CartBottomSheetWidget(
                 product: widget.product,
                 callback: () {
@@ -134,7 +135,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
       isAdded: _isAdded,
       onOpenBasket: () =>
           RouterHelper.getCartScreenRoute(action: RouteAction.push),
-      onBuy: _choose,
+      onBuy: choose,
     );
   }
 }

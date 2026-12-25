@@ -62,6 +62,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the water drunk and its goal, in litres'),
   'lib/features/health/trackers/sleep_tracker_screen.dart':
       _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
+  'lib/features/loyaltyPoint/screens/loyalty_point_screen.dart': _Looked(
+      count: 1,
+      use: _Use.points,
+      reason: 'the points of one movement of the customer, a count of points'),
   'lib/features/loyaltyPoint/widget/loyalty_point_info_widget.dart': _Looked(
       count: 2,
       use: _Use.points,

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
+import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
@@ -7,7 +11,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart'
     show NoInternetOrDataScreenWidget;
-import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
@@ -30,18 +33,13 @@ import 'package:syriapharmacy/helper/product_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:add_to_cart_animation/add_to_cart_animation.dart';
 import 'package:lottie/lottie.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 
 class ProductDetails extends StatefulWidget {
@@ -71,10 +69,8 @@ class _ProductDetailsState extends State<ProductDetails> {
   final GlobalKey<CartIconKey> cartDetailsKey = GlobalKey<CartIconKey>();
   Function(GlobalKey)? runAddToCartAnimation;
 
-  List<TextSpan> _publishingHouse = [];
-  List<TextSpan> _authors = [];
-
-  Size widgetSize = const Size(100, 400);
+  final GlobalKey<BottomCartWidgetState> _buy = GlobalKey();
+  final GlobalKey _faces = GlobalKey();
 
   Future<void> _loadData(BuildContext context) async {
     if (!mounted) return;
@@ -159,8 +155,7 @@ class _ProductDetailsState extends State<ProductDetails> {
           runAddToCartAnimation = addToCartAnimationMethod;
         },
         child: Scaffold(
-          // backgroundColor: Colors.white,
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          backgroundColor: look.palette.background,
           // The page runs on beneath the slab it is bought from.
           extendBody: true,
           body: Stack(
@@ -168,567 +163,21 @@ class _ProductDetailsState extends State<ProductDetails> {
             RefreshIndicator(
               onRefresh: () async => _loadData(context),
               child: Consumer<ProductDetailsController>(
-                builder: (context, details, child) {
-                  if (details.productDetailsModel?.publishingHouse != null &&
-                      details
-                          .productDetailsModel!.publishingHouse!.isNotEmpty) {
-                    _publishingHouse = [];
-                    for (String? houseName
-                        in details.productDetailsModel!.publishingHouse!) {
-                      _publishingHouse.add(TextSpan(
-                          text: '${houseName!} ',
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault)));
-                    }
-                  }
-
-                  if (details.productDetailsModel?.authors != null &&
-                      details.productDetailsModel!.authors!.isNotEmpty) {
-                    _authors = [];
-                    for (String? authorName
-                        in details.productDetailsModel!.authors!) {
-                      _authors.add(TextSpan(
-                          text: '${authorName!} ',
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault)));
-                    }
-                  }
-
-                  return SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom + 12),
-                    physics: const BouncingScrollPhysics(),
-                    child: !details.isDetails
-                        ? (!details.isDetails &&
-                                details.productDetailsModel?.userId == null)
-                            ? SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height - 200,
-                                child: NoInternetOrDataScreenWidget(
-                                    isNoInternet: false,
-                                    icon: Images.noProduct,
-                                    message: 'no_product_found'))
-                            : Column(children: [
-                                ProductImageWidget(
-                                        productImageKey: productImageKey,
-                                        productModel:
-                                            details.productDetailsModel,
-                                        fromFlashDeals: widget.fromFlashDeals,
-                                        heroTag: widget.heroTag,
-                                        arrivedAs: widget.image),
-                                if (widget.fromFlashDeals)
-                                  Consumer<FlashDealController>(
-                                          builder:
-                                              (context, flashDealController,
-                                                  child) {
-                                    Duration? eventDuration =
-                                        flashDealController.duration;
-
-                                    int? days, hours, minutes, seconds;
-                                    if (eventDuration != null) {
-                                      days = eventDuration.inDays;
-                                      hours = eventDuration.inHours - days * 24;
-                                      minutes = eventDuration.inMinutes -
-                                          (24 * days * 60) -
-                                          (hours * 60);
-                                      seconds = eventDuration.inSeconds -
-                                          (24 * days * 60 * 60) -
-                                          (hours * 60 * 60) -
-                                          (minutes * 60);
-                                    }
-
-                                    return Padding(
-                                      padding: EdgeInsets.only(
-                                          left: Dimensions.paddingSizeDefault,
-                                          right: Dimensions.paddingSizeDefault,
-                                          top: Dimensions.paddingSizeSmall),
-                                      child: Container(
-                                        padding: EdgeInsets.all(
-                                            Dimensions.paddingSizeSmall),
-                                        decoration: BoxDecoration(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .tertiary
-                                                .withValues(alpha: 0.25),
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions.radiusSmall)),
-                                        child: Row(
-                                          children: [
-                                            Flexible(
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          Dimensions
-                                                              .radiusSmall),
-                                                  color: Theme.of(context)
-                                                      .cardColor,
-                                                ),
-                                                padding: EdgeInsets.all(
-                                                    Dimensions
-                                                        .paddingSizeSmall),
-                                                child: Text(
-                                                  getTranslated(
-                                                          'this_product_is_now_on_a_flash_deal',
-                                                          context) ??
-                                                      '',
-                                                  style: textRegular.copyWith(
-                                                      fontSize: Dimensions
-                                                          .fontSizeSmall,
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge
-                                                          ?.color),
-                                                ),
-                                              ),
-                                            ),
-                                            Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  eventDuration == null
-                                                      ? const Expanded(
-                                                          child:
-                                                              SizedBox.shrink())
-                                                      : Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 0),
-                                                          child: Row(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                const SizedBox(
-                                                                    width: 5),
-                                                                TimerBox(
-                                                                    time: days,
-                                                                    day: getTranslated(
-                                                                        'day',
-                                                                        context),
-                                                                    isDetailsPage:
-                                                                        true),
-                                                                TimerBox(
-                                                                    time: hours,
-                                                                    day: getTranslated(
-                                                                        'hour',
-                                                                        context),
-                                                                    isDetailsPage:
-                                                                        true),
-                                                                TimerBox(
-                                                                    time:
-                                                                        minutes,
-                                                                    day: getTranslated(
-                                                                        'min',
-                                                                        context),
-                                                                    isDetailsPage:
-                                                                        true),
-                                                                TimerBox(
-                                                                    time:
-                                                                        seconds,
-                                                                    day: getTranslated(
-                                                                        'sec',
-                                                                        context),
-                                                                    isDetailsPage:
-                                                                        true),
-                                                              ]),
-                                                        ),
-                                                ])
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  })
-                                      .animateEntrance()
-                                      .fadeIn(delay: 200.ms, duration: 500.ms)
-                                      .slideY(
-                                          begin: 0.1, end: 0, duration: 500.ms),
-                                Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      ProductTitleWidget(
-                                        productModel:
-                                            details.productDetailsModel,
-                                        averageRatting: details
-                                                .productDetailsModel
-                                                ?.averageReview ??
-                                            "0",
-                                      )
-                                          .animateEntrance()
-                                          .fadeIn(
-                                              delay: 400.ms, duration: 500.ms)
-                                          .slideY(
-                                              begin: 0.1,
-                                              end: 0,
-                                              duration: 500.ms),
-                                      (details.productDetailsModel
-                                                      ?.productType ==
-                                                  'digital' &&
-                                              (_publishingHouse.isNotEmpty ||
-                                                  _authors.isNotEmpty))
-                                          ? Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: Dimensions
-                                                          .homePagePadding),
-                                              child: RichText(
-                                                  text: TextSpan(
-                                                text: '',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium!
-                                                    .copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: Dimensions
-                                                          .fontSizeDefault,
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge
-                                                          ?.color,
-                                                    ),
-                                                children: [
-                                                  if (details.productDetailsModel
-                                                              ?.publishingHouse !=
-                                                          null &&
-                                                      details
-                                                          .productDetailsModel!
-                                                          .publishingHouse!
-                                                          .isNotEmpty)
-                                                    TextSpan(
-                                                        text:
-                                                            "${getTranslated('publishing_housec', context)}",
-                                                        style: titilliumRegular
-                                                            .copyWith(
-                                                          fontSize: Dimensions
-                                                              .fontSizeDefault,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .hintColor,
-                                                        )),
-                                                  ..._publishingHouse,
-                                                  if (details.productDetailsModel
-                                                              ?.publishingHouse !=
-                                                          null &&
-                                                      details
-                                                          .productDetailsModel!
-                                                          .publishingHouse!
-                                                          .isNotEmpty)
-                                                    WidgetSpan(
-                                                      child: Container(
-                                                        margin: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 8.0),
-                                                        height: 15.0,
-                                                        width: 1.0,
-                                                        color: Theme.of(context)
-                                                            .primaryColor
-                                                            .withValues(
-                                                                alpha: 0.50),
-                                                      ),
-                                                    ),
-                                                  if (details.productDetailsModel
-                                                              ?.authors !=
-                                                          null &&
-                                                      details
-                                                          .productDetailsModel!
-                                                          .authors!
-                                                          .isNotEmpty)
-                                                    TextSpan(
-                                                        text:
-                                                            "${getTranslated('author', context)}",
-                                                        style: titilliumRegular.copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeDefault,
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .hintColor)),
-                                                  ..._authors,
-                                                ],
-                                              )),
-                                            )
-                                          : const SizedBox(),
-                                      (details.productDetailsModel != null)
-                                          ? Consumer<ShopController>(
-                                        builder: (context, shopController, child) {
-                                          final addedBy = details.productDetailsModel?.addedBy;
-                                          String? phone;
-                                          if (addedBy == 'seller') {
-                                            phone = shopController.sellerInfoModelProductDetails?.seller?.phone ??
-                                                shopController.sellerInfoModelProductDetails?.seller?.shop?.contact;
-                                          } else {
-                                            phone = Provider.of<SplashController>(context, listen: false)
-                                                .configModel?.companyPhone;
-                                          }
-
-                                          if (phone == null || phone.isEmpty) return const SizedBox.shrink();
-
-                                          return Center(
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                              child: InkWell(
-                                                borderRadius: BorderRadius.circular(12),
-                                                onTap: () async {
-                                                  final cleanPhone = phone!.replaceAll(RegExp(r'[^\d+]'), '');
-                                                  final whatsappUrl = Uri.parse("https://wa.me/$cleanPhone");
-                                                  final errorMsg = getTranslated('could_not_launch_whatsapp', context) ?? 'Could not launch WhatsApp';
-                                                  if (await canLaunchUrl(whatsappUrl)) {
-                                                    await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
-                                                  } else {
-                                                    if (context.mounted) {
-                                                      showCustomSnackBar(
-                                                        errorMsg,
-                                                        context,
-                                                      );
-                                                    }
-                                                  }
-                                                },
-                                                ////للواتساب==============================
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.green.withValues(alpha: 0.1),
-                                                    borderRadius: BorderRadius.circular(12),
-                                                    border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children: [
-                                                      Lottie.asset(
-                                                        'assets/lottie/Whatsapp.json', controller: LavkooMotion.stillFrame(context),
-                                                        width: 32,
-                                                        height: 32,
-                                                        repeat: true,
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Text(
-                                                        getTranslated('contact_via_whatsapp', context) ?? 'Contact via WhatsApp',
-                                                        style: textMedium.copyWith(color: Colors.green, fontSize: 14),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      )
-                                          : const SizedBox.shrink(),
-                                      ReviewAndSpecificationSectionWidget(
-                                        averageReview: double.tryParse(details
-                                                .productDetailsModel
-                                                ?.averageReview ??
-                                            '0'),
-                                      ),
-                                      details.isReviewSelected
-                                          ? Column(children: [
-                                              ReviewSection(details: details),
-                                              _ProductDetailsProductListWidget(
-                                                  scrollController:
-                                                      _scrollController),
-                                            ])
-                                          : Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-
-                                                  (details.productDetailsModel
-                                                                  ?.details !=
-                                                              null &&
-                                                          details
-                                                              .productDetailsModel!
-                                                              .details!
-                                                              .isNotEmpty)
-                                                      ? Container(
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: Theme.of(
-                                                                    context)
-                                                                .cardColor,
-                                                          ),
-                                                          margin: const EdgeInsets
-                                                              .only(
-                                                              top: Dimensions
-                                                                  .paddingSizeSmall),
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              vertical: Dimensions
-                                                                  .paddingSizeSmall,
-                                                              horizontal: Dimensions
-                                                                  .paddingSizeDefault),
-                                                          child:
-                                                              ProductSpecificationWidget(
-                                                            productSpecification:
-                                                                ProductHelper
-                                                                    .removeIframe(
-                                                                        details.productDetailsModel!.details ??
-                                                                            ''),
-                                                          ),
-                                                        )
-                                                      : const SizedBox(),
-                                                  (details.productDetailsModel
-                                                                  ?.videoUrl !=
-                                                              null &&
-                                                          details.isValidYouTubeUrl(
-                                                              details
-                                                                  .productDetailsModel!
-                                                                  .videoUrl!))
-                                                      ? Padding(
-                                                          padding: EdgeInsets
-                                                              .symmetric(
-                                                                  horizontal:
-                                                                      Dimensions
-                                                                          .paddingSizeDefault),
-                                                          child: YoutubeVideoWidget(
-                                                              url: details
-                                                                  .productDetailsModel!
-                                                                  .videoUrl))
-                                                      : const SizedBox(),
-                                                  // (details.productDetailsModel != null)
-                                                  //     ? Consumer<ShopController>(
-                                                  //         builder: (context, shopController, child) {
-                                                  //           final addedBy = details.productDetailsModel?.addedBy;
-                                                  //           String? phone;
-                                                  //           if (addedBy == 'seller') {
-                                                  //             phone = shopController.sellerInfoModelProductDetails?.seller?.phone ??
-                                                  //                     shopController.sellerInfoModelProductDetails?.seller?.shop?.contact;
-                                                  //           } else {
-                                                  //             phone = Provider.of<SplashController>(context, listen: false)
-                                                  //                 .configModel?.companyPhone;
-                                                  //           }
-                                                  //
-                                                  //           if (phone == null || phone.isEmpty) return const SizedBox.shrink();
-                                                  //
-                                                  //           return Center(
-                                                  //             child: Padding(
-                                                  //               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                                  //               child: InkWell(
-                                                  //                 borderRadius: BorderRadius.circular(12),
-                                                  //                  onTap: () async {
-                                                  //                     final cleanPhone = phone!.replaceAll(RegExp(r'[^\d+]'), '');
-                                                  //                     final whatsappUrl = Uri.parse("https://wa.me/$cleanPhone");
-                                                  //                     final errorMsg = getTranslated('could_not_launch_whatsapp', context) ?? 'Could not launch WhatsApp';
-                                                  //                     if (await canLaunchUrl(whatsappUrl)) {
-                                                  //                       await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
-                                                  //                     } else {
-                                                  //                       if (context.mounted) {
-                                                  //                         showCustomSnackBar(
-                                                  //                           errorMsg,
-                                                  //                           context,
-                                                  //                         );
-                                                  //                       }
-                                                  //                     }
-                                                  //                   },
-                                                  //                 ////للواتساب==============================
-                                                  //                  child: Container(
-                                                  //                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                                  //                    decoration: BoxDecoration(
-                                                  //                      color: Colors.green.withValues(alpha: 0.1),
-                                                  //                      borderRadius: BorderRadius.circular(12),
-                                                  //                      border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
-                                                  //                    ),
-                                                  //                   child: Row(
-                                                  //                     mainAxisSize: MainAxisSize.min,
-                                                  //                     children: [
-                                                  //                       Lottie.asset(
-                                                  //                         'assets/lottie/Whatsapp.json',
-                                                  //                         width: 32,
-                                                  //                         height: 32,
-                                                  //                         repeat: true,
-                                                  //                       ),
-                                                  //                       const SizedBox(width: 8),
-                                                  //                       Text(
-                                                  //                         getTranslated('contact_via_whatsapp', context) ?? 'Contact via WhatsApp',
-                                                  //                         style: textMedium.copyWith(color: Colors.green, fontSize: 14),
-                                                  //                       ),
-                                                  //                     ],
-                                                  //                   ),
-                                                  //                 ),
-                                                  //               ),
-                                                  //             ),
-                                                  //           );
-                                                  //         },
-                                                  //       )
-                                                  //     : const SizedBox.shrink(),
-                                                  (details
-                                                              .productDetailsModel !=
-                                                          null)
-                                                      ? ShopInfoWidget(
-                                                          sellerId: details
-                                                                      .productDetailsModel!
-                                                                      .addedBy ==
-                                                                  'seller'
-                                                              ? details
-                                                                  .productDetailsModel!
-                                                                  .seller!
-                                                                  .shop!
-                                                                  .slug!
-                                                                  .toString()
-                                                              : Provider.of<
-                                                                          SplashController>(
-                                                                      context,
-                                                                      listen:
-                                                                          false)
-                                                                  .configModel!
-                                                                  .inHouseShop!
-                                                                  .slug!)
-                                                      : const SizedBox.shrink(),
-                                                  const SizedBox(
-                                                      height: Dimensions
-                                                          .paddingSizeSmall),
-                                                  Consumer<SplashController>(
-                                                    builder: (context,
-                                                        splashController, _) {
-                                                      final config =
-                                                          splashController
-                                                              .configModel;
-                                                      final showPromiseWidget = config
-                                                                  ?.activeTheme ==
-                                                              'default' &&
-                                                          config?.companyReliability
-                                                                  ?.any((item) =>
-                                                                      item.status ==
-                                                                      1) ==
-                                                              true;
-
-                                                      if (showPromiseWidget) {
-                                                        return Container(
-                                                          padding: const EdgeInsets
-                                                              .only(
-                                                              top: Dimensions
-                                                                  .paddingSizeLarge,
-                                                              bottom: Dimensions
-                                                                  .paddingSizeDefault),
-                                                          decoration: BoxDecoration(
-                                                              color: Theme.of(
-                                                                      context)
-                                                                  .cardColor),
-                                                          child:
-                                                              const PromiseWidget(),
-                                                        );
-                                                      }
-                                                      return const SizedBox();
-                                                    },
-                                                  ),
-                                                  _ProductDetailsProductListWidget(
-                                                      scrollController:
-                                                          _scrollController),
-                                                ]),
-                                    ]),
-                              ])
-                        : ProductDetailsShimmer(
-                            heroTag: widget.heroTag,
-                            image: widget.image,
-                          ),
-                  );
-                },
+                builder: (context, details, _) => CustomScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics()),
+                  slivers: [
+                    ..._slivers(context, details),
+                    SliverToBoxAdapter(
+                        child: SizedBox(
+                            height:
+                                MediaQuery.paddingOf(context).bottom + 12)),
+                  ],
+                ),
               ),
             ),
 
-            // Premium Floating dynamic App Bar
             Positioned(
               top: 0,
               left: 0,
@@ -746,6 +195,7 @@ class _ProductDetailsState extends State<ProductDetails> {
           return !details.isDetails &&
                   details.productDetailsModel?.userId != null
               ? BottomCartWidget(
+ key: _buy,
                   product: details.productDetailsModel,
                   cartDetailsKey: cartDetailsKey,
                   onAddToCart: () {
@@ -762,6 +212,109 @@ class _ProductDetailsState extends State<ProductDetails> {
       ),
       ),
     );
+  }
+
+  List<Widget> _slivers(
+      BuildContext context, ProductDetailsController details) {
+    if (details.isDetails) {
+      return [
+        SliverToBoxAdapter(
+            child: ProductDetailsShimmer(
+                heroTag: widget.heroTag, image: widget.image)),
+      ];
+    }
+    final product = details.productDetailsModel;
+    if (product?.userId == null) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: NoInternetOrDataScreenWidget(
+              isNoInternet: false,
+              icon: Images.noProduct,
+              message: 'no_product_found'),
+        ),
+      ];
+    }
+    final average = double.tryParse(product!.averageReview ?? '0') ?? 0;
+    final specification = ProductHelper.removeIframe(product.details ?? '');
+
+    return [
+      SliverToBoxAdapter(
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ProductImageWidget(
+              productImageKey: productImageKey,
+              productModel: product,
+              fromFlashDeals: widget.fromFlashDeals,
+              heroTag: widget.heroTag,
+              arrivedAs: widget.image),
+          if (widget.fromFlashDeals)
+            FlashStrip(
+                words: getTranslated(
+                    'this_product_is_now_on_a_flash_deal', context)),
+          ProductTitleWidget(
+            productModel: product,
+            averageRatting: product.averageReview ?? "0",
+            onReviews: () => _showReviews(details),
+            onChoose: () => _buy.currentState?.choose(),
+          ).animateSectionEntrance(index: 1),
+          if (product.productType == 'digital') _Makers(product: product),
+          _Promises(),
+          ShopInfoWidget(
+              sellerId: product.addedBy == 'seller'
+                  ? product.seller!.shop!.slug!.toString()
+                  : context
+                      .read<SplashController>()
+                      .configModel!
+                      .inHouseShop!
+                      .slug!),
+          _WhatsApp(isSellers: product.addedBy == 'seller'),
+          SizedBox(key: _faces, height: 4),
+          ReviewAndSpecificationSectionWidget(averageReview: average),
+          AnimatedSwitcher(
+            duration: LavkooMotion.of(context).duration,
+            layoutBuilder: (current, earlier) => Stack(
+                alignment: Alignment.topCenter,
+                children: [...earlier, if (current != null) current]),
+            child: details.isReviewSelected
+                ? ReviewSection(
+                    key: const ValueKey('reviews'), details: details)
+                : Column(
+                    key: const ValueKey('specification'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                        if (specification.trim().isNotEmpty)
+                          ProductSpecificationWidget(
+                              productSpecification: specification),
+                        if (product.videoUrl != null &&
+                            details.isValidYouTubeUrl(product.videoUrl!))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                            child: ClipRRect(
+                              borderRadius: LavkooLook.of(context).cardCorners,
+                              child: YoutubeVideoWidget(url: product.videoUrl),
+                            ),
+                          ),
+                      ]),
+          ),
+          const RelatedProductWidget(),
+          _MoreHeading(product: product),
+        ]),
+      ),
+      ShopMoreProductViewList(
+          scrollController: _scrollController,
+          sellerId: product.userId!,
+          heroTagSuffix: hashCode.toString()),
+    ];
+  }
+
+  void _showReviews(ProductDetailsController details) {
+    details.selectReviewSection(true);
+    final place = _faces.currentContext;
+    if (place == null) return;
+    final motion = LavkooMotion.of(context);
+    Scrollable.ensureVisible(place,
+        alignment: .12, duration: motion.duration, curve: motion.curve);
   }
 
   /// The bar over the page: three plates on the photo, which gather into one slab as the page
@@ -850,143 +403,170 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 }
 
-class _ProductDetailsProductListWidget extends StatelessWidget {
-  const _ProductDetailsProductListWidget({required this.scrollController});
+/// Who wrote and who published what is read or heard rather than sent.
+class _Makers extends StatelessWidget {
+  const _Makers({required this.product});
 
-  final ScrollController scrollController;
+  final ProductDetailsModel product;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ProductDetailsController>(
-        builder: (context, productDetailsController, _) {
-      return Column(children: [
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        Consumer<ProductController>(builder: (context, productController, _) {
-          return (productController.relatedProductList != null &&
-                  productController.relatedProductList!.isNotEmpty)
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: Dimensions.paddingSizeExtraSmall),
-                  child: TitleRowWidget(
-                      title: getTranslated('related_products', context),
-                      isDetailsPage: true))
-              : const SizedBox();
-        }),
-        const SizedBox(height: 5),
-        const Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeExtraSmall),
-          child: RelatedProductWidget(),
-        ),
-        Consumer<SellerProductController>(
-            builder: (context, sellerProductController, _) {
-          return (sellerProductController.sellerMoreProduct != null &&
-                  sellerProductController.sellerMoreProduct!.products != null &&
-                  sellerProductController
-                      .sellerMoreProduct!.products!.isNotEmpty)
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: Dimensions.paddingSizeDefault),
-                  child: TitleRowWidget(
-                    title: getTranslated('more_from_the_shop', context),
-                    onTap: () {
-                      if (productDetailsController
-                              .productDetailsModel?.addedBy ==
+    String name(String key) => (getTranslated(key, context) ?? '')
+        .replaceAll(':', '')
+        .trim();
+    String all(List<String?>? names) => (names ?? const [])
+        .where((name) => name?.trim().isNotEmpty ?? false)
+        .join('، ');
+    final houses = all(product.publishingHouse);
+    final authors = all(product.authors);
+    if (houses.isEmpty && authors.isEmpty) return const SizedBox.shrink();
+
+    return LavkooPanel(
+      child: Column(children: [
+        if (houses.isNotEmpty) LavkooFact(name('publishing_housec'), houses),
+        if (authors.isNotEmpty) LavkooFact(name('author'), authors),
+      ]),
+    );
+  }
+}
+
+class _Promises extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final config = context.watch<SplashController>().configModel;
+
+    return config?.activeTheme == 'default' &&
+            (config?.companyReliability?.any((item) => item.status == 1) ??
+                false)
+        ? const PromiseWidget()
+        : const SizedBox.shrink();
+  }
+}
+
+/// A word with whoever sells it, in the app the customer already talks in.
+class _WhatsApp extends StatelessWidget {
+  const _WhatsApp({required this.isSellers});
+
+  final bool isSellers;
+
+  @override
+  Widget build(BuildContext context) {
+    final seller =
+        context.watch<ShopController>().sellerInfoModelProductDetails?.seller;
+    final phone = isSellers
+        ? seller?.phone ?? seller?.shop?.contact
+        : context.read<SplashController>().configModel?.companyPhone;
+    if (phone == null || phone.isEmpty) return const SizedBox.shrink();
+
+    return LavkooPanel(
+      padding: EdgeInsets.zero,
+      child: LavkooRow(
+        title: getTranslated('contact_via_whatsapp', context) ??
+            'Contact via WhatsApp',
+        picture: Lottie.asset('assets/lottie/Whatsapp.json',
+            controller: LavkooMotion.stillFrame(context),
+            width: 32,
+            height: 32,
+            repeat: true),
+        onTap: () async {
+          final cleanPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
+          final whatsappUrl = Uri.parse("https://wa.me/$cleanPhone");
+          final errorMsg =
+              getTranslated('could_not_launch_whatsapp', context) ??
+                  'Could not launch WhatsApp';
+          if (await canLaunchUrl(whatsappUrl)) {
+            await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
+          } else if (context.mounted) {
+            showCustomSnackBar(errorMsg, context);
+          }
+        },
+      ),
+    );
+  }
+}
+
+/// Leads from the shop's other products to the shop.
+class _MoreHeading extends StatelessWidget {
+  const _MoreHeading({required this.product});
+
+  final ProductDetailsModel product;
+
+  @override
+  Widget build(BuildContext context) {
+    final more =
+        context.watch<SellerProductController>().sellerMoreProduct?.products;
+    if (more == null || more.isEmpty) return const SizedBox.shrink();
+
+    return LavkooHeading(getTranslated('more_from_the_shop', context)!,
+        trailing: LavkooAll(onTap: () => _visit(context)));
+  }
+
+  void _visit(BuildContext context) {
+                      if (product.addedBy ==
                           'seller') {
                         RouterHelper.getTopSellerRoute(
                           action: RouteAction.push,
-                          slug: productDetailsController
-                              .productDetailsModel?.seller?.shop?.slug,
-                          sellerId: productDetailsController
-                              .productDetailsModel?.seller?.id,
-                          temporaryClose: productDetailsController
-                              .productDetailsModel
-                              ?.seller
+                          slug: product.seller?.shop?.slug,
+                          sellerId: product.seller?.id,
+                          temporaryClose: product.seller
                               ?.shop
                               ?.temporaryClose,
-                          vacationStatus: productDetailsController
-                                  .productDetailsModel
-                                  ?.seller
+                          vacationStatus: product.seller
                                   ?.shop
                                   ?.vacationStatus ??
                               false,
-                          vacationEndDate: productDetailsController
-                              .productDetailsModel
-                              ?.seller
+                          vacationEndDate: product.seller
                               ?.shop
                               ?.vacationEndDate,
-                          vacationStartDate: productDetailsController
-                              .productDetailsModel
-                              ?.seller
+                          vacationStartDate: product.seller
                               ?.shop
                               ?.vacationStartDate,
-                          vacationDurationType: productDetailsController
-                              .productDetailsModel
-                              ?.seller
-                              ?.shop!
-                              .vacationDurationType,
-                          name: productDetailsController
-                              .productDetailsModel?.seller?.shop?.name,
-                          banner: productDetailsController.productDetailsModel
-                              ?.seller?.shop?.bannerFullUrl?.path,
-                          image: productDetailsController.productDetailsModel
-                              ?.seller?.shop?.imageFullUrl?.path,
+                          vacationDurationType: product.seller
+                              ?.shop?.vacationDurationType,
+                          name: product.seller?.shop?.name,
+                          banner: product.seller?.shop?.bannerFullUrl?.path,
+                          image: product.seller?.shop?.imageFullUrl?.path,
                           fromMore: true,
                         );
                       } else {
                         RouterHelper.getTopSellerRoute(
                             sellerId: 0,
                             fromMore: true,
-                            slug: Provider.of<SplashController>(context, listen: false)
+                            slug: context.read<SplashController>()
                                 .configModel
                                 ?.inHouseShop
                                 ?.slug,
-                            temporaryClose: Provider.of<SplashController>(context, listen: false)
+                            temporaryClose: context.read<SplashController>()
                                     .configModel
                                     ?.inhouseTemporaryClose
                                     ?.status ??
                                 false,
-                            vacationStatus: Provider.of<SplashController>(context, listen: false)
+                            vacationStatus: context.read<SplashController>()
                                 .configModel
                                 ?.inhouseVacationAdd
                                 ?.status,
-                            vacationEndDate: Provider.of<SplashController>(context, listen: false)
+                            vacationEndDate: context.read<SplashController>()
                                 .configModel
                                 ?.inhouseVacationAdd
                                 ?.vacationEndDate,
-                            vacationStartDate: Provider.of<SplashController>(context, listen: false)
+                            vacationStartDate: context.read<SplashController>()
                                 .configModel
                                 ?.inhouseVacationAdd
                                 ?.vacationStartDate,
-                            vacationDurationType: Provider.of<SplashController>(context, listen: false)
+                            vacationDurationType: context.read<SplashController>()
                                 .configModel
                                 ?.inhouseVacationAdd
                                 ?.vacationDurationType,
-                            name: Provider.of<SplashController>(context, listen: false)
+                            name: context.read<SplashController>()
                                 .configModel
                                 ?.inHouseShop
                                 ?.name,
-                            banner: Provider.of<SplashController>(context, listen: false)
+                            banner: context.read<SplashController>()
                                 .configModel
                                 ?.inHouseShop
                                 ?.bannerFullUrl
                                 ?.path,
-                            image: Provider.of<SplashController>(context, listen: false).configModel?.inHouseShop?.imageFullUrl?.path);
+                            image: context.read<SplashController>().configModel?.inHouseShop?.imageFullUrl?.path);
                       }
-                    },
-                  ),
-                )
-              : const SizedBox();
-        }),
-        Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall),
-            child: ShopMoreProductViewList(
-                scrollController: scrollController,
-                sellerId:
-                    productDetailsController.productDetailsModel!.userId!,
-                heroTagSuffix: hashCode.toString())),
-      ]);
-    }).animateScreenEntrance();
-  }
+                    }
 }

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
-import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class RelatedProductWidget extends StatelessWidget {
@@ -13,50 +11,16 @@ class RelatedProductWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
+    final products = context.watch<ProductController>().relatedProductList;
+    if (products == null) {
+      return const LavkooSkeleton(count: 1, height: 220);
+    }
+    if (products.isEmpty) return const SizedBox.shrink();
 
-    return Consumer<ProductController>(
-      builder: (context, prodProvider, child) {
-        return Column(children: [
-          prodProvider.relatedProductList != null
-              ? prodProvider.relatedProductList!.isNotEmpty
-                  ? _rail(context, look, prodProvider.relatedProductList!)
-
-                  // RepaintBoundary(
-                  //   child: MasonryGridView.count(
-                  //     crossAxisCount: ResponsiveHelper.isTab(context)? 3 : 2,
-                  //     itemCount: prodProvider.relatedProductList!.length,
-                  //     shrinkWrap: true,
-                  //     physics: const NeverScrollableScrollPhysics(),
-                  //     itemBuilder: (BuildContext context, int index) => ProductWidget(productModel: prodProvider.relatedProductList![index]),
-                  //   ),
-                  // )
-
-                  : const SizedBox()
-              : ProductShimmer(
-                  isHomePage: false,
-                  isEnabled: Provider.of<ProductController>(context)
-                          .relatedProductList ==
-                      null),
-        ]);
-      },
-    );
-  }
-
-  Widget _rail(BuildContext context, LavkooLook look, List<Product> products) {
-    const width = 172.0;
-
-    return SizedBox(
-      height: LavkooProductCard.heightOf(context, look, width - 10) + 10,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        padding:
-            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-        itemCount: products.length,
-        itemBuilder: (_, index) => SizedBox(
-            width: width, child: ProductWidget(productModel: products[index])),
-      ),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooHeading(getTranslated('related_products', context)!),
+      LavkooRail(products: products),
+      const SizedBox(height: 10),
+    ]);
   }
 }
