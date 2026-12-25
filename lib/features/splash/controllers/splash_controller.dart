@@ -374,6 +374,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       _configModel!.paymentMethods = fresh.paymentMethods;
       // The storefront's own list is per market, so a cached one is exactly what goes stale when the customer changes storefront.
       _configModel!.storefrontPaymentMethods = fresh.storefrontPaymentMethods;
+      _configModel!.storefrontPayLaterMethods = fresh.storefrontPayLaterMethods;
       _configModel!.digitalPayment = fresh.digitalPayment;
       _configModel!.cashOnDelivery = fresh.cashOnDelivery;
       _configModel!.offlinePayment = fresh.offlinePayment;

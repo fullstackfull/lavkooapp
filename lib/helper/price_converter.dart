@@ -188,6 +188,38 @@ class PriceConverter {
   //     return price.toString();
   //   }
   // }
+  /// What [price] comes to in [currencyCode], as a number to compare and not one to print, or null when the app cannot say. The money of a
+  /// storefront that trades in its own currency is in that currency already and is never converted into another; the platform's is converted at
+  /// the rates of the server's list, as every price on the screen is. Rounded to the decimals of the currency, which is what is charged.
+  static double? amountIn(BuildContext context, double price,
+      {required String currencyCode}) {
+    final StorefrontCountry? storefront = _storefrontOfOwnCurrency(context);
+    final SplashController splashController =
+        Provider.of<SplashController>(context, listen: false);
+    double? amount;
+
+    if (storefront != null) {
+      amount = storefront.currency == currencyCode ? price : null;
+    } else {
+      final double? ofThePlatform = splashController.usdCurrency?.exchangeRate;
+      for (final CurrencyList currency
+          in splashController.configModel?.currencyList ??
+              const <CurrencyList>[]) {
+        if (currency.code == currencyCode &&
+            currency.exchangeRate != null &&
+            ofThePlatform != null &&
+            ofThePlatform > 0) {
+          amount = price * currency.exchangeRate! / ofThePlatform;
+        }
+      }
+    }
+
+    return amount == null
+        ? null
+        : double.parse(
+            amount.toStringAsFixed(StorefrontMoney.decimalsOf(currencyCode)));
+  }
+
   static String convertPrice(BuildContext context, double? price,
       {double? discount, String? discountType}) {
     if (discount != null && discountType != null) {

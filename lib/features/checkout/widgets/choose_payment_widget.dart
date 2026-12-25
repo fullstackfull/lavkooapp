@@ -13,7 +13,11 @@ import 'package:provider/provider.dart';
 
 class ChoosePaymentWidget extends StatelessWidget {
   final bool onlyDigital;
-  const ChoosePaymentWidget({super.key, required this.onlyDigital});
+
+  /// What the order comes to when the customer opens the sheet; a coupon may have changed it since this was built.
+  final ValueGetter<double> payableAmount;
+  const ChoosePaymentWidget(
+      {super.key, required this.onlyDigital, required this.payableAmount});
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +91,8 @@ class ChoosePaymentWidget extends StatelessWidget {
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
                         builder: (c) => PaymentMethodBottomSheetWidget(
-                            onlyDigital: onlyDigital),
+                            onlyDigital: onlyDigital,
+                            payableAmount: payableAmount()),
                       ),
                       borderRadius: BorderRadius.circular(30),
                       child: Container(
@@ -136,7 +141,7 @@ class ChoosePaymentWidget extends StatelessWidget {
                               height: 35,
                               child: CustomImageWidget(
                                 image:
-                                    '${configProvider.configModel?.paymentMethodImagePath}/${configProvider.configModel!.offeredPaymentMethods![orderProvider.paymentMethodIndex].additionalDatas!.gatewayImage ?? ''}',
+                                    '${configProvider.configModel?.paymentMethodImagePath}/${configProvider.configModel!.checkoutPaymentMethods[orderProvider.paymentMethodIndex].additionalDatas!.gatewayImage ?? ''}',
                                 fit: BoxFit.contain,
                               ),
                             ),
@@ -145,7 +150,7 @@ class ChoosePaymentWidget extends StatelessWidget {
                               child: Text(
                                 configProvider
                                         .configModel!
-                                        .offeredPaymentMethods![
+                                        .checkoutPaymentMethods[
                                             orderProvider.paymentMethodIndex]
                                         .additionalDatas!
                                         .gatewayTitle ??
@@ -216,7 +221,8 @@ class ChoosePaymentWidget extends StatelessWidget {
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (c) => PaymentMethodBottomSheetWidget(
-                          onlyDigital: onlyDigital),
+                          onlyDigital: onlyDigital,
+                          payableAmount: payableAmount()),
                     ),
                     borderRadius: BorderRadius.circular(16),
                     child: Container(

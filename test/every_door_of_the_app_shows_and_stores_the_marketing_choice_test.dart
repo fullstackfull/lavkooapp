@@ -39,9 +39,8 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 import 'package:syriapharmacy/main.dart' show navigatorKey;
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-// ignore: depend_on_referenced_packages
-import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
+import 'a_gateway_page.dart';
 import 'app_screen_harness.dart';
 
 /// Registration and the account page show the marketing choice and store it, in the app (A1-V6).
@@ -107,78 +106,6 @@ class _Server implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
-}
-
-/// The page of a gateway in the app's web view: it draws nothing, and [goTo] is the customer being sent on to an address.
-class _GatewayPage extends WebViewPlatform {
-  late NavigationRequestCallback _onNavigation;
-
-  void goTo(String address) =>
-      _onNavigation(NavigationRequest(url: address, isMainFrame: true));
-
-  @override
-  PlatformWebViewController createPlatformWebViewController(
-          PlatformWebViewControllerCreationParams params) =>
-      _GatewayController(params);
-
-  @override
-  PlatformNavigationDelegate createPlatformNavigationDelegate(
-          PlatformNavigationDelegateCreationParams params) =>
-      _GatewayNavigation(
-          params, (NavigationRequestCallback asked) => _onNavigation = asked);
-
-  @override
-  PlatformWebViewWidget createPlatformWebViewWidget(
-          PlatformWebViewWidgetCreationParams params) =>
-      _GatewayWidget(params);
-}
-
-class _GatewayController extends PlatformWebViewController {
-  _GatewayController(super.params) : super.implementation();
-
-  @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
-
-  @override
-  Future<void> setBackgroundColor(Color color) async {}
-
-  @override
-  Future<void> setPlatformNavigationDelegate(
-      PlatformNavigationDelegate handler) async {}
-
-  @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
-}
-
-class _GatewayNavigation extends PlatformNavigationDelegate {
-  _GatewayNavigation(super.params, this._listen) : super.implementation();
-
-  final void Function(NavigationRequestCallback asked) _listen;
-
-  @override
-  Future<void> setOnNavigationRequest(
-          NavigationRequestCallback onNavigationRequest) async =>
-      _listen(onNavigationRequest);
-
-  @override
-  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async {}
-
-  @override
-  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async {}
-
-  @override
-  Future<void> setOnProgress(ProgressCallback onProgress) async {}
-
-  @override
-  Future<void> setOnWebResourceError(
-      WebResourceErrorCallback onWebResourceError) async {}
-}
-
-class _GatewayWidget extends PlatformWebViewWidget {
-  _GatewayWidget(super.params) : super.implementation();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// The sheet of a placed order offers its invoice, which nothing here asks for.
@@ -562,8 +489,7 @@ void main() {
     Future<void> comeBackFromTheGateway(WidgetTester tester, String address,
         {String startedAt =
             '${AppConstants.baseUrl}/payment/a-gateway'}) async {
-      final _GatewayPage page = _GatewayPage();
-      WebViewPlatform.instance = page;
+      final GatewayPage page = GatewayPage.ofTheApp();
       unawaited(navigatorKey.currentState!.push(MaterialPageRoute<void>(
           builder: (_) =>
               DigitalPaymentScreen(url: startedAt, orderId: 'null'))));
