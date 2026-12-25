@@ -1,14 +1,15 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk.dart';
+import 'package:syriapharmacy/features/support/domain/models/support_reply_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/support/domain/models/support_ticket_model.dart';
 import 'package:syriapharmacy/features/support/widgets/support_ticket_reply_widget.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -35,130 +36,73 @@ class _SupportConversationScreenState extends State<SupportConversationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final support = context.watch<SupportTicketController>();
+    final replies = support.supportReplyList;
+    bool isMine(SupportReplyModel reply) =>
+        reply.adminId != '1' || reply.customerMessage != null;
+
     return Scaffold(
-      appBar: CustomAppBar(
-        title: widget.supportTicketModel.subject,
-      ),
-      body:
-          Consumer<SupportTicketController>(builder: (context, support, child) {
-        return Column(children: [
-          Expanded(child: Consumer<SupportTicketController>(
-              builder: (context, support, child) {
-            return support.supportReplyList != null
-                ? ListView.builder(
-                    itemCount: support.supportReplyList!.length,
-                    reverse: true,
-                    itemBuilder: (context, index) {
-                      bool isMe = (support.supportReplyList![index].adminId !=
-                              '1' ||
-                          support.supportReplyList![index].customerMessage !=
-                              null);
-                      String? message = isMe
-                          ? support.supportReplyList![index].customerMessage
-                          : support.supportReplyList![index].adminMessage;
-                      String dateTime = DateConverter.localDateToIsoStringAMPM(
-                          DateTime.parse(
-                              support.supportReplyList![index].createdAt!));
-                      return SupportTicketReplyWidget(
-                          message: message,
-                          dateTime: dateTime,
-                          isMe: isMe,
-                          replyModel: support.supportReplyList![index]);
-                    },
-                  )
-                : const Center(child: CircularProgressIndicator());
-          })),
-          support.pickedImageFileStored.isNotEmpty
-              ? Container(
-                  height: 90,
-                  width: MediaQuery.of(context).size.width,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        return Stack(children: [
-                          Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
-                              child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: SizedBox(
-                                      height: 80,
-                                      width: 80,
-                                      child: Image.file(
-                                          File(support
-                                              .pickedImageFileStored[index]
-                                              .path),
-                                          fit: BoxFit.cover)))),
-                          Positioned(
-                              right: 5,
-                              child: InkWell(
-                                  child: const Icon(Icons.cancel_outlined,
-                                      color: Colors.red),
-                                  onTap: () => support.pickMultipleImage(true,
-                                      index: index)))
-                        ]);
-                      },
-                      itemCount: support.pickedImageFileStored.length))
-              : const SizedBox(),
-          SizedBox(
-            height: 70,
-            child: Card(
-              color: Theme.of(context).highlightColor,
-              shadowColor: Colors.grey[200],
-              elevation: 2,
-              margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall),
-                child: Row(children: [
-                  Expanded(
-                      child: Padding(
-                    padding: EdgeInsets.only(top: 5),
-                    child: TextField(
-                        controller: _controller,
-                        style: textRegular.copyWith(
-                            fontSize: Dimensions.fontSizeDefault),
-                        keyboardType: TextInputType.multiline,
-                        minLines: 1,
-                        maxLines: 1,
-                        decoration: InputDecoration(
-                            alignLabelWithHint: true,
-                            hintText: getTranslated('type_here', context) ?? 'Type here...',
-                            hintStyle: titilliumRegular.copyWith(
-                                color: Theme.of(context).hintColor,
-                                fontSize: Dimensions.fontSizeDefault),
-                            border: InputBorder.none,
-                            suffixIcon: InkWell(
-                                onTap: () => support.pickMultipleImage(false),
-                                child: Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Image.asset(Images.attachment))))),
-                  )),
-                  InkWell(
-                    onTap: () {
-                      if (_controller.text.isEmpty &&
-                          support.pickedImageFileStored.isEmpty) {
-                      } else {
-                        support.sendReply(
-                            widget.supportTicketModel.id, _controller.text);
-                        _controller.text = '';
-                      }
-                    },
-                    child: support.isLoading
-                        ? const CircularProgressIndicator()
-                        : Icon(Icons.send,
-                            color: Theme.of(context).primaryColor,
-                            size: Dimensions.iconSizeDefault),
+      backgroundColor: LavkooLook.of(context).palette.background,
+      appBar: CustomAppBar(title: widget.supportTicketModel.subject),
+      body: Column(children: [
+        Expanded(
+          child: replies == null
+              ? const SingleChildScrollView(
+                  physics: NeverScrollableScrollPhysics(),
+                  child: LavkooSkeleton(count: 5, height: 64, hasPicture: false))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: replies.length,
+                  reverse: true,
+                  itemBuilder: (context, index) {
+                    final reply = replies[index];
+                    final isMe = isMine(reply);
+
+                    return SupportTicketReplyWidget(
+                      message:
+                          isMe ? reply.customerMessage : reply.adminMessage,
+                      dateTime: DateConverter.localDateToIsoStringAMPM(
+                          DateTime.parse(reply.createdAt!)),
+                      isMe: isMe,
+                      replyModel: reply,
+                    );
+                  }),
+        ),
+        TalkComposer(
+          controller: _controller,
+          hint: getTranslated('type_here', context) ?? '',
+          isBusy: support.isLoading,
+          hasMore: support.pickedImageFileStored.isNotEmpty,
+          onAttach: () => support.pickMultipleImage(false),
+          onSend: () {
+            if (_controller.text.isEmpty &&
+                support.pickedImageFileStored.isEmpty) {
+              return;
+            }
+            support.sendReply(widget.supportTicketModel.id, _controller.text);
+            _controller.text = '';
+          },
+          above: [
+            if (support.pickedImageFileStored.isNotEmpty)
+              SizedBox(
+                height: 88,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  itemCount: support.pickedImageFileStored.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) => TalkPicture(
+                    onRemove: () =>
+                        support.pickMultipleImage(true, index: index),
+                    child: Image.file(
+                        File(support.pickedImageFileStored[index].path),
+                        fit: BoxFit.cover),
                   ),
-                ]),
+                ),
               ),
-            ),
-          ),
-        ]);
-      }),
+          ],
+        ),
+      ]),
     );
   }
 }
