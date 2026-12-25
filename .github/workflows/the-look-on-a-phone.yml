@@ -106,32 +106,40 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install platform-tools emulator "$PHONE_IMAGE" > /dev/null
           export ANDROID_AVD_HOME="$RUNNER_TEMP/phones"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name phone --package "$PHONE_IMAGE" --device pixel_5
           # A keyboard of its own, so that the one on screen covers no button, and a disk that fits beside the build.
           config="$ANDROID_AVD_HOME/phone.avd/config.ini"
           sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$config"
           printf '\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$config"
-          # This machine has no graphics card. Its imitation of one in Vulkan takes the whole emulator down at the first page of the app, so the
-          # phone offers OpenGL ES alone, as many real phones do, and the app draws itself through that.
-          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -feature -Vulkan -memory 4096 \
-            -dns-server 192.0.2.1 > "$RUNNER_TEMP/phone.log" 2>&1 &
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/phone.log"; exit 1; }
-          adb shell settings put global window_animation_scale 0
-          adb shell input keyevent 82
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libgl1-mesa-dri libegl1 libegl-mesa0 libgles2 > /dev/null
       - name: The walk
         env:
           PHONE: emulator-5554
           LONGEST_RUN: 2400
         run: |
-          set -o pipefail
-          adb logcat -c
-          nohup adb logcat -v time flutter:V '*:W' > "$RUNNER_TEMP/kept/phone-log.txt" 2>&1 &
-          if [ '${{ matrix.walk }}' = 'the look' ]; then
-            bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept"
-          else
-            SERVED_WORLD_LOOK=signature_glass bash ../lavkoo/scripts/ci/the-apps-against-this-server.sh "$GITHUB_WORKSPACE" '' | tee "$RUNNER_TEMP/kept/walk.txt"
-          fi
+          # This machine has no graphics card, and an emulator that imitates one can fall over at the first page of the app. That says nothing
+          # about the app, so a phone that died is replaced by one that draws another way. A walk that stops on a living phone has failed.
+          for graphics in mesa swangle; do
+            bash scripts/ci/start-a-phone.sh "$graphics" "$RUNNER_TEMP/phone.log"
+            adb logcat -c
+            nohup adb logcat -v time flutter:V '*:W' > "$RUNNER_TEMP/kept/phone-log.txt" 2>&1 &
+            status=0
+            if [ '${{ matrix.walk }}' = 'the look' ]; then
+              bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept" || status=$?
+            else
+              SERVED_WORLD_LOOK=signature_glass bash ../lavkoo/scripts/ci/the-apps-against-this-server.sh "$GITHUB_WORKSPACE" '' > "$RUNNER_TEMP/kept/walk.txt" 2>&1 || status=$?
+              cat "$RUNNER_TEMP/kept/walk.txt"
+            fi
+            [ "$status" -eq 0 ] && { echo "The walk was taken on a phone drawn by $graphics."; exit 0; }
+            pgrep -f qemu-system > /dev/null && exit "$status"
+            echo "::warning::The phone drawn by $graphics died. Its last words:"
+            grep -v glFenceSync "$RUNNER_TEMP/phone.log" | tail -15
+            adb kill-server || true
+          done
+          exit 1
       - name: What the phone says when the walk stops
         if: failure()
         run: |
