@@ -34,6 +34,7 @@ dynamic written(String key, Fields field) => switch (field['type']) {
           'phone' => '+966500000000',
           'hours' => '9 - 22',
           'suffix' => '+',
+          'detail' => 'Two more words',
           _ => 'The $key',
         },
       'richtext' => '<p>Written <strong>with care</strong>.</p>',
@@ -67,6 +68,8 @@ const Map<String, Map<String, dynamic>> _sources = {
   'shop_the_look': _products,
   'routine': _products,
   'bundle': _products,
+  'editorial_collection': _products,
+  'compare_products': _products,
   'flash_deal': {
     'kind': 'api',
     'endpoint': '/api/v1/flash-deals/products/1',
@@ -81,6 +84,7 @@ const Map<String, Map<String, dynamic>> _sources = {
   },
   'category_grid': {'kind': 'api', 'endpoint': '/api/v1/categories'},
   'brand_slider': {'kind': 'api', 'endpoint': '/api/v1/brands'},
+  'brand_directory': {'kind': 'api', 'endpoint': '/api/v1/brands'},
   'vendor_slider': {'kind': 'api', 'endpoint': '/api/v1/seller/list/all'},
   'coupon_strip': {'kind': 'api', 'endpoint': '/api/v1/coupon/list'},
   'product_tabs': {
@@ -123,6 +127,9 @@ Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
       ...settings,
       if (settings.containsKey('link'))
         'action': '${settings['link'] ?? ''}'.isEmpty ? null : _toAProduct,
+      if (settings.containsKey('second_link'))
+        'second_action':
+            '${settings['second_link'] ?? ''}'.isEmpty ? null : _toAProduct,
     };
 
 /// A section of [type] as a phone is sent it, with [settings] of its own, and with [ofBlock] on the

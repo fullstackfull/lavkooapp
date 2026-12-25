@@ -31,6 +31,11 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the average rating of a product card'),
   'lib/features/compare/screens/compare_product_screen.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
+  'lib/features/dynamic_theme/renderers/collection_section_renderer.dart':
+      _Looked(
+          count: 1,
+          use: _Use.rating,
+          reason: 'what customers gave a product that is compared'),
   'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
       _Looked(
           count: 2,

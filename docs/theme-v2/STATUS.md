@@ -61,8 +61,21 @@ No change to how an order, a payment, a refund, a wallet, points, stock, tax, sh
 
 ## What a merchant sets in the builder
 
-The app says it is of engine 2 and draws all 47 types of section the contract has. 14 came with this engine and are kept from older apps by the server: formatted text, a
-heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product.
+The app says it is of engine 3 and draws all 53 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
+heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product. Six came with engine 3:
+
+- **A campaign that fills the screen**, on glass, on the picture itself or on a ground beside it, with a clock and two ways in. Over, it goes, or stays without its clock. What it
+  ends on is the server's `source.ends_at` where that is sent, as for the clock that was there before.
+- **A strip over the page**, above the tabs, on the home page and on pages made in the builder and nowhere else: a bar to buy from is never covered. It comes after its seconds;
+  whoever closes it does not see it again for its days, which the phone remembers. The button for messages stands above it.
+- **Messages that run**. They stop under a finger, out of sight, and for whoever asked for less movement, who swipes them. A screen reader hears them once.
+- **A story with its products**: beside them, under them, or with them laid over the picture.
+- **Every brand under its letter**, with the letters to jump by and a field to find one. The Arabic article and the forms of alef are put in order as the server does it.
+- **Products side by side** with price, brand, category, rating and availability. A fact the shop's answer holds of none of them has no row.
+
+The hero has two more styles (`glass`, `fullscreen`), the categories two (`rail`, `mosaic`), a strip of a banner a side for its words, and every section with a picture can turn it
+round for one direction of reading. The points on such a picture go with it.
+
 
 - **What every section carries** is applied in one place, `ThemeSectionShell` and `SectionStage`: the air above and under it, width, side, its own colours, a frame with its corners,
   line and shadow, glass, the shape of its pictures, how its heading stands and how it comes in. `inherit` is the look of before, and a test draws every type both ways to hold it.
@@ -73,8 +86,8 @@ heading, buttons, a line, a film, columns, tabs, a clock, links to the networks,
   drawing changes. What has no meaning in an app is in `test/fixtures/website_only_settings.json` with its reason, and the test fails too when such a setting does work.
   A choice of which only one answer says nothing in the app stands there as `setting=answer`.
 - `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
-- `the_newer_sections_test.dart` draws the 14 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
-  47 with nothing in it and with thirteen kinds of nonsense in every field.
+- `the_newer_sections_test.dart` draws the 20 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
+  53 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
 
 What looks different from the round before, in a theme nobody touched:
 
@@ -110,7 +123,7 @@ These are on `main` too:
 - the discount of a clearance was counted with the product's own kind of discount at the dear end of a range of prices
 - a heart was filled before the server had answered, and a second touch asked a second time
 - "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
-- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 40 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 46 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
 
 Seen and left alone: `ApiChecker` reports a refused call through the open page, and throws into the log when the refusal comes before a page is open. Nothing is shown and nothing stops.
 
@@ -178,7 +191,7 @@ Only a real phone can close these, on Android and on iOS:
 
 On iOS the app was built and never run: no walk was taken on a simulator or a phone. There is no signed build of either system; nothing was sent to a store.
 
-And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 441 rows, all awaiting a native reader.
+And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 447 rows, all awaiting a native reader.
 
 ## Known limits
 

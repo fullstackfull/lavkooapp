@@ -91,5 +91,29 @@
   "interest": {
     "text_color": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them.",
     "overlay": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them."
+  },
+  "floating_strip": {
+    "background": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "padding_top": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "padding_bottom": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "width": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "alignment": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "heading_style": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_scheme": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_glass": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "image_ratio": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_radius": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_border": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_shadow": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_motion": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_direction": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_intensity": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_duration": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_delay": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_easing": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_trigger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_repeat": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_stagger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it."
   }
 }

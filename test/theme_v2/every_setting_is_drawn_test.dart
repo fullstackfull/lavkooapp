@@ -34,11 +34,20 @@ const Set<(String, String)> _answeredByTheServer = {
   ('category_showcase', 'view_all'),
 };
 
+/// What `the_beauty_sections_test.dart` proves: one only shows after days, the other only in where
+/// a press leads.
+const Set<(String, String)> _seenElsewhere = {
+  ('floating_strip', 'closed_for_days'),
+  ('editorial_collection', 'link'),
+};
+
 /// Choices that are what stands there already: the look of the tests has a hero of its own, and a
 /// picture fills its place until somebody asks otherwise.
 const Set<(String, String)> _asItStands = {
   ('hero_style', 'stage'),
   ('image_fit', 'cover'),
+  // The pages of this test are read from the left; `the_beauty_sections_test.dart` has both.
+  ('mirror', 'in_right_to_left'),
 };
 
 /// What must stand beside a setting for it to have a say, on the website as here.
@@ -64,6 +73,10 @@ const Map<String, Map<String, dynamic>> _beside = {
     'when_over': 'message',
   },
   'countdown.when_over': {'ends_on': '2020-01-01T00:00:00+03:00'},
+  'campaign_takeover.when_over': {'ends_on': '2020-01-01T00:00:00+03:00'},
+  'campaign_takeover.overlay': {'style': 'glass'},
+  'floating_strip.ends_on': {'ends_on': '2020-01-01T00:00:00+03:00'},
+  'editorial_collection.columns': {'layout': 'wide'},
 };
 
 /// Where a clock runs, no two moments are painted alike.
@@ -72,6 +85,7 @@ const Set<String> _hasClock = {
   'deal_of_the_day',
   'countdown',
   'shipping_cutoff',
+  'campaign_takeover',
 };
 
 /// The same for a setting of a thing in a section.
@@ -170,7 +184,8 @@ void main() {
     final drawn = <String, List<String>>{};
     for (final MapEntry(:key, value: field) in fields.entries) {
       if (_chosenByTheServer.contains(field['type']) ||
-          _answeredByTheServer.contains((owner, key))) {
+          _answeredByTheServer.contains((owner, key)) ||
+          _seenElsewhere.contains((owner, key))) {
         continue;
       }
       final company =
