@@ -83,8 +83,13 @@ class BannerSectionRenderer extends SectionRenderer {
       BannerLayout.carousel => _Carousel(section: section, cards: cards),
       BannerLayout.strip => _Strip(section: section, cards: cards),
       BannerLayout.mosaic => _Mosaic(section: section, cards: cards),
-      BannerLayout.split =>
-          _Grid(section: section, cards: cards, forcedColumns: 2),
+      // In a look the halves of a split stand one above the other where half a phone is too narrow
+      // for the words on them, as they do on the website.
+      BannerLayout.split => _Grid(
+          section: section,
+          cards: cards,
+          forcedColumns:
+              look != null && MediaQuery.sizeOf(context).width < 600 ? 1 : 2),
       BannerLayout.rail => _Row(section: section, cards: cards),
       BannerLayout.swipe => _Row(section: section, cards: cards, paged: true),
       BannerLayout.overlap =>
@@ -559,14 +564,23 @@ class _CardTile extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    stops: const [0.0, 0.55, 1.0],
+                    stops: style.look == null
+                        ? const [0.0, 0.55, 1.0]
+                        : const [0.0, 0.7, 1.0],
                     colors: _isWrittenDark(style, card)
                         // Dark words of the merchant's choosing want a pale mist, not a dark one.
                         ? [
                             for (final alpha in const [.9, .55, .0])
                               Colors.white.withValues(alpha: alpha)
                           ]
-                        : const [Color(0xB3000000), Color(0x26000000), Color(0x00000000)],
+                        : style.look == null
+                            ? const [Color(0xB3000000), Color(0x26000000), Color(0x00000000)]
+                            : [
+                                for (final alpha in const [.86, .6, .0])
+                                  // The shop's own night rather than black.
+                                  style.look!.experience.dark.background
+                                      .withValues(alpha: alpha)
+                              ],
                   ),
                 ),
               ),

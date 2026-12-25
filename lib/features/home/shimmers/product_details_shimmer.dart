@@ -20,8 +20,8 @@ class ProductDetailsShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.maybeOf(context);
     final bool isDark = Provider.of<ThemeController>(context).darkTheme;
-    final Color shimmerBase =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFECECEC);
+    final Color shimmerBase = look?.palette.surfaceAlt ??
+        (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFECECEC));
     final Color shimmerHighlight =
         isDark ? const Color(0xFF3A3A3A) : Colors.white;
 

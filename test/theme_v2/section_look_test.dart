@@ -54,4 +54,37 @@ void main() {
     expect((await atFirst(Entrance.rise)).$2, greaterThan(5));
     expect((await atFirst(Entrance.rise, isReduced: true)).$2, 0);
   });
+
+  testWidgets('a grid laid out whole in the page appears as the page scrolls',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+      lookOf(),
+      ListView(children: [
+        Column(children: [
+          const SizedBox(height: 1500),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: const [
+              LavkooReveal(child: RepaintBoundary(child: Text('x'))),
+            ],
+          ),
+        ]),
+      ]),
+    ));
+    double opacity() => tester
+        .widget<Opacity>(
+            find.ancestor(of: find.text('x'), matching: find.byType(Opacity)))
+        .opacity;
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(opacity(), 0);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -1300));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(opacity(), 1);
+  });
 }

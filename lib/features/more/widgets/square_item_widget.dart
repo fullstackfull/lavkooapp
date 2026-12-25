@@ -100,6 +100,7 @@ class SquareButtonWidget extends StatelessWidget {
                         child: image.endsWith('.json')
                             ? Lottie.asset(
                                 image,
+                                controller: LavkooMotion.stillFrame(context),
                                 width: 16,
                                 height: 16,
                                 delegates: LottieDelegates(

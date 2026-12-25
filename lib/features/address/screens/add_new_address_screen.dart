@@ -1,7 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_picker_widget.dart';

@@ -185,6 +185,10 @@ class ExperienceLayout extends _Group {
   double get gridGap => number('grid_gap');
   int get columns => number('columns_mobile').round();
 
+  /// How many products stand side by side on a page [width] wide.
+  int columnsAt(double width) =>
+      width < 600 ? columns : number('columns_tablet').round();
+
   /// Width over height of a product's photo.
   double get imageAspect => switch (word('image_ratio')) {
         'portrait' => 4 / 5,

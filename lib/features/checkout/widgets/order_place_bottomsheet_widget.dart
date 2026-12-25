@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_celebration.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
@@ -93,8 +94,12 @@ class _OrderPlaceBottomSheetWidgetState
             ),
           ),
 
-          CustomAssetImageWidget(Images.orderSuccessIcon,
-              height: 60, width: 60),
+          widget.isFailed
+              ? CustomAssetImageWidget(Images.orderSuccessIcon,
+                  height: 60, width: 60)
+              : LavkooCelebration(
+                  child: CustomAssetImageWidget(Images.orderSuccessIcon,
+                      height: 60, width: 60)),
           const SizedBox(height: Dimensions.paddingSizeDefault),
 
           Text(

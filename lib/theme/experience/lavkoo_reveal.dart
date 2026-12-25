@@ -41,20 +41,38 @@ class LavkooReveal extends StatefulWidget {
 class _LavkooRevealState extends State<LavkooReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(vsync: this);
-  ScrollPosition? _page;
+
+  /// Every scroll it is carried by. A grid that is laid out whole inside the page never moves
+  /// itself; the page around it does.
+  final List<ScrollPosition> _pages = [];
   bool _isSeen = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_isSeen) return;
-    _page?.removeListener(_look);
-    _page = Scrollable.maybeOf(context, axis: Axis.vertical)?.position
-      ?..addListener(_look);
+    _leavePages();
+    var page = Scrollable.maybeOf(context, axis: Axis.vertical);
+    while (page != null) {
+      _pages.add(page.position..addListener(_scrolled));
+      page = Scrollable.maybeOf(page.context, axis: Axis.vertical);
+    }
     if (widget.entrance == Entrance.none ||
         !LavkooMotion.of(context).allows(widget.feature)) {
       _show(Duration.zero);
     }
+  }
+
+  bool _isAsking = false;
+
+  /// A scroll is told of before the frame that moves anything.
+  void _scrolled() {
+    if (_isAsking) return;
+    _isAsking = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isAsking = false;
+      _look();
+    });
   }
 
   /// Whether any of it is on screen, asked after a frame has put it somewhere.
@@ -64,16 +82,15 @@ class _LavkooRevealState extends State<LavkooReveal>
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     if (box.localToGlobal(Offset.zero).dy < MediaQuery.sizeOf(context).height) {
       // What comes back from above has been seen before.
-      final isComingBack =
-          _page?.userScrollDirection == ScrollDirection.forward;
+      final isComingBack = _pages
+          .any((page) => page.userScrollDirection == ScrollDirection.forward);
       _show(isComingBack ? Duration.zero : LavkooMotion.of(context).duration);
     }
   }
 
   void _show(Duration time) {
     _isSeen = true;
-    _page?.removeListener(_look);
-    _page = null;
+    _leavePages();
     if (time == Duration.zero) {
       _clock.value = 1;
       return;
@@ -87,11 +104,18 @@ class _LavkooRevealState extends State<LavkooReveal>
       ..forward();
   }
 
+  void _leavePages() {
+    for (final page in _pages) {
+      page.removeListener(_scrolled);
+    }
+    _pages.clear();
+  }
+
   double _start = 0;
 
   @override
   void dispose() {
-    _page?.removeListener(_look);
+    _leavePages();
     _clock.dispose();
     super.dispose();
   }

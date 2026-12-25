@@ -6,6 +6,7 @@ import 'package:syriapharmacy/common/basewidget/discount_tag_widget.dart';
 import 'package:syriapharmacy/features/wishlist/domain/models/wishlist_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
@@ -19,6 +20,7 @@ class WishListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
     double ratting = (wishlistModel?.productFullInfo?.reviewsAvgRating != null)
         ? double.parse('${wishlistModel?.productFullInfo?.reviewsAvgRating}')
         : 0;
@@ -42,19 +44,23 @@ class WishListWidget extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              margin: const EdgeInsets.only(top: Dimensions.marginSizeSmall),
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      spreadRadius: 0,
-                      blurRadius: 7,
-                      offset: const Offset(0, 1)),
-                ],
-                color: Theme.of(context).cardColor,
-                borderRadius:
-                    BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              ),
+              margin: EdgeInsets.only(
+                  top: Dimensions.marginSizeSmall,
+                  left: look == null ? 0 : Dimensions.paddingSizeDefault,
+                  right: look == null ? 0 : Dimensions.paddingSizeDefault),
+              decoration: look?.card ??
+                  BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          spreadRadius: 0,
+                          blurRadius: 7,
+                          offset: const Offset(0, 1)),
+                    ],
+                    color: Theme.of(context).cardColor,
+                    borderRadius:
+                        BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                  ),
               child: IntrinsicHeight(
                 child: Stack(
                   children: [

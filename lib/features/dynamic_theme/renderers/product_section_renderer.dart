@@ -347,17 +347,20 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final columns = section.settings.integer('columns', 2).clamp(1, 3);
+    final look = LavkooLook.maybeOf(context);
+    final width = MediaQuery.sizeOf(context).width;
+    // The section's columns are of the website's page; a look has a phone's and a tablet's own.
+    final columns = look == null
+        ? section.settings.integer('columns', 2).clamp(1, 3)
+        : look.layout.columnsAt(width);
     final showCart = section.settings.flag('add_to_cart', true);
 
-    final look = LavkooLook.maybeOf(context);
     final side = look == null
         ? Dimensions.paddingSizeSmall
         : Dimensions.paddingSizeDefault;
     final gap = look?.layout.gridGap ?? Dimensions.paddingSizeSmall;
     final cardWidth =
-        (MediaQuery.sizeOf(context).width - side * 2 - gap * (columns - 1)) /
-            columns;
+        (width - side * 2 - gap * (columns - 1)) / columns;
 
     return GridView.builder(
       shrinkWrap: true,

@@ -29,6 +29,7 @@ class DiscountTagWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -41,7 +42,8 @@ class DiscountTagWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeSmall, vertical: 3),
           decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.error,
+              color:
+                  look?.palette.accent ?? Theme.of(context).colorScheme.error,
               borderRadius: BorderRadius.only(
                 bottomRight: Radius.circular(isLtr
                     ? bottomRightBorderRadius ?? Dimensions.paddingSizeSmall
@@ -72,7 +74,8 @@ class DiscountTagWidget extends StatelessWidget {
                       productModel.discount,
                       productModel.discountType),
               style: textBold.copyWith(
-                  color: Colors.white, fontSize: Dimensions.fontSizeSmall),
+                  color: look?.palette.onAccent ?? Colors.white,
+                  fontSize: look == null ? Dimensions.fontSizeSmall : 11),
               textAlign: TextAlign.center,
             ),
           )),
