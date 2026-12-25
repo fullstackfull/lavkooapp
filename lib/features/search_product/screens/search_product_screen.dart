@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
@@ -7,11 +14,7 @@ import 'package:syriapharmacy/features/search_product/widgets/search_product_wid
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -59,270 +62,150 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Back leaves the results first, and the page after them.
+  void _back() {
+    final search = context.read<SearchProductController>();
+    if (search.searchedProduct != null) {
+      search.cleanSearchProduct(notify: true);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final search = context.watch<SearchProductController>();
+    final found = search.searchedProduct;
+    final isAsked = found != null && search.isClear;
+
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        if (Provider.of<SearchProductController>(context, listen: false)
-                .searchedProduct !=
-            null) {
-          Provider.of<SearchProductController>(context, listen: false)
-              .cleanSearchProduct(notify: true);
-          return;
-        } else {
-          Navigator.of(context).pop();
-        }
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _back();
       },
-      child: Scaffold(
-        appBar: CustomAppBar(
-          title: getTranslated('search_product', context),
-          onBackPressed: () {
-            if (Provider.of<SearchProductController>(context, listen: false)
-                    .searchedProduct !=
-                null) {
-              Provider.of<SearchProductController>(context, listen: false)
-                  .cleanSearchProduct(notify: true);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
-        body: CustomScrollView(slivers: [
-          SliverToBoxAdapter(
-              child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                ),
-                child: const SearchSuggestion(),
+      child: LavkooPage(
+        title: getTranslated('search_product', context)!,
+        controller: scrollController,
+        onBack: _back,
+        slivers: [
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: SearchSuggestion(),
+            ),
+          ),
+          if (search.isLoading && found == null)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: ProductShimmer(isHomePage: false, isEnabled: true),
               ),
-
-              //const SizedBox(height: Dimensions.paddingSizeDefault),
-
-              Consumer<SearchProductController>(
-                builder: (context, searchProvider, child) {
-                  return (searchProvider.isLoading &&
-                          searchProvider.searchedProduct == null)
-                      ? ProductShimmer(
-                          isHomePage: false,
-                          isEnabled: searchProvider.searchedProduct == null)
-                      : (searchProvider.searchedProduct != null &&
-                              searchProvider.isClear)
-                          ? ((searchProvider.searchedProduct != null &&
-                                      searchProvider
-                                              .searchedProduct?.products !=
-                                          null &&
-                                      searchProvider.searchedProduct!.products!
-                                          .isNotEmpty) ||
-                                  (searchProvider.isSortingApplied ||
-                                      searchProvider.isFilterApplied))
-                              ? const SearchProductWidget()
-                              : const NoInternetOrDataScreenWidget(
-                                  isNoInternet: false)
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Consumer<SearchProductController>(
-                                    builder: (context, searchProvider, child) {
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal:
-                                            Dimensions.paddingSizeLarge),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (searchProvider
-                                            .historyList.isNotEmpty)
-                                          Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Expanded(
-                                                    child: Text(
-                                                        getTranslated(
-                                                            'search_history',
-                                                            context)!,
-                                                        style: textMedium.copyWith(
-                                                            fontSize: Dimensions
-                                                                .fontSizeLarge))),
-                                                InkWell(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    onTap: () => Provider.of<SearchProductController>(
-                                                            context,
-                                                            listen: false)
-                                                        .clearSearchAddress(),
-                                                    child: Container(
-                                                        padding: const EdgeInsets.symmetric(
-                                                            horizontal: Dimensions
-                                                                .paddingSizeDefault,
-                                                            vertical: Dimensions
-                                                                .paddingSizeLarge),
-                                                        child: Text(getTranslated('clear_all', context)!,
-                                                            style: textRegular.copyWith(
-                                                                fontSize: Dimensions.fontSizeDefault,
-                                                                color: Provider.of<ThemeController>(context).darkTheme ? Colors.white : Theme.of(context).colorScheme.error))))
-                                              ]),
-                                        Wrap(
-                                            direction: Axis.horizontal,
-                                            alignment: WrapAlignment.start,
-                                            children: [
-                                              for (int index = 0;
-                                                  index <
-                                                      searchProvider
-                                                          .historyList.length;
-                                                  index++)
-                                                Padding(
-                                                    padding: const EdgeInsets.symmetric(
-                                                        vertical: Dimensions
-                                                            .paddingSizeSmall),
-                                                    child: Container(
-                                                        decoration: BoxDecoration(
-                                                            border: Border.all(
-                                                                color: Theme.of(context)
-                                                                    .primaryColor
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.5),
-                                                                width: 1),
-                                                            borderRadius:
-                                                                const BorderRadius.all(
-                                                                    Radius.circular(
-                                                                        50)),
-                                                            color: Provider.of<ThemeController>(context, listen: false)
-                                                                    .darkTheme
-                                                                ? Colors.grey.withValues(alpha: 0.2)
-                                                                : Theme.of(context).primaryColor.withValues(alpha: .05)),
-                                                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall - 3, horizontal: Dimensions.paddingSizeSmall),
-                                                        margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                                                        child: InkWell(
-                                                            onTap: () => searchProvider.searchProduct(query: searchProvider.historyList[index], offset: 1),
-                                                            child: ConstrainedBox(
-                                                                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
-                                                                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                  Flexible(
-                                                                      child: Text(
-                                                                          searchProvider.historyList[
-                                                                              index],
-                                                                          style:
-                                                                              textRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color),
-                                                                          overflow: TextOverflow.ellipsis)),
-                                                                  const SizedBox(
-                                                                    width: Dimensions
-                                                                        .paddingSizeExtraSmall,
-                                                                  ),
-                                                                  InkWell(
-                                                                      onTap:
-                                                                          () {
-                                                                        //searchProvider.historyList.removeAt(index);
-                                                                        searchProvider
-                                                                            .removeSearchAddress(index);
-                                                                        setState(
-                                                                            () {});
-                                                                      },
-                                                                      child: SizedBox(
-                                                                          width: 20,
-                                                                          child: Image.asset(
-                                                                            Images.cancel,
-                                                                            color:
-                                                                                Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha: .5),
-                                                                          )))
-                                                                ])))))
-                                            ]),
-                                      ],
-                                    ),
-                                  );
-                                }),
-                                if (context
-                                        .watch<SplashController>()
-                                        .configModel
-                                        ?.popularTags
-                                        ?.isNotEmpty ??
-                                    false)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                        top: Dimensions.paddingSizeDefault,
-                                        left: Dimensions.paddingSizeDefault,
-                                        right: Dimensions.paddingSizeDefault),
-                                    child: Text(
-                                        getTranslated('popular_tag', context)!,
-                                        style: textMedium.copyWith(
-                                            fontSize:
-                                                Dimensions.fontSizeLarge)),
-                                  ),
-                                Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal:
-                                            Dimensions.paddingSizeDefault),
-                                    child: Consumer<SplashController>(builder:
-                                        (context, popularTagProvider, _) {
-                                      return Wrap(
-                                          direction: Axis.horizontal,
-                                          alignment: WrapAlignment.start,
-                                          children: [
-                                            for (int index = 0;
-                                                index <
-                                                    (popularTagProvider
-                                                            .configModel
-                                                            ?.popularTags
-                                                            ?.length ??
-                                                        0);
-                                                index++)
-                                              Padding(
-                                                  padding: const EdgeInsets.symmetric(
-                                                      vertical: Dimensions
-                                                          .paddingSizeSmall),
-                                                  child: Container(
-                                                      decoration: BoxDecoration(
-                                                          color: Provider.of<ThemeController>(context, listen: false).darkTheme
-                                                              ? Colors.grey.withValues(
-                                                                  alpha: 0.2)
-                                                              : Theme.of(context)
-                                                                  .primaryColor
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          .05),
-                                                          border: Border.all(
-                                                              width: 1,
-                                                              color: Theme.of(context).primaryColor.withValues(alpha: .5)),
-                                                          borderRadius: const BorderRadius.all(Radius.circular(50))),
-                                                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall - 3, horizontal: Dimensions.paddingSizeSmall),
-                                                      margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                                                      child: InkWell(
-                                                          onTap: () => Provider.of<SearchProductController>(context, listen: false).searchProduct(query: popularTagProvider.configModel!.popularTags![index].tag ?? '', offset: 1),
-                                                          child: ConstrainedBox(
-                                                              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
-                                                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                Flexible(
-                                                                    child: Text(
-                                                                        popularTagProvider.configModel!.popularTags![index].tag ??
-                                                                            '',
-                                                                        style: textRegular.copyWith(
-                                                                            color: Theme.of(context)
-                                                                                .textTheme
-                                                                                .bodyLarge!
-                                                                                .color),
-                                                                        overflow:
-                                                                            TextOverflow.ellipsis))
-                                                              ])))))
-                                          ]);
-                                    })),
-                              ],
-                            );
-                },
-              ),
-            ],
-          ))
-        ]),
+            )
+          else if (isAsked &&
+              ((found.products?.isNotEmpty ?? false) ||
+                  search.isSortingApplied ||
+                  search.isFilterApplied))
+            SearchProductWidget(scrollController: scrollController)
+          else if (isAsked)
+            const SliverFillRemaining(
+                hasScrollBody: false,
+                child: NoInternetOrDataScreenWidget(isNoInternet: false))
+          else
+            SliverToBoxAdapter(child: _Ideas(search: search)),
+        ],
       ),
     );
+  }
+}
+
+/// What to look for, before anything was written: what the customer looked for before, what others do, and the shelves of the shop.
+class _Ideas extends StatelessWidget {
+  const _Ideas({required this.search});
+
+  final SearchProductController search;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final tags =
+        context.watch<SplashController>().configModel?.popularTags ?? const [];
+    final categories = context.watch<CategoryController>().categoryList;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (search.historyList.isNotEmpty) ...[
+        LavkooHeading(
+          getTranslated('search_history', context)!,
+          trailing: TextButton(
+            onPressed: search.clearSearchAddress,
+            child: Text(getTranslated('clear_all', context)!,
+                style: textBold.copyWith(fontSize: 13.5, color: palette.error)),
+          ),
+        ),
+        LavkooRows(children: [
+          for (final (index, word) in search.historyList.indexed)
+            LavkooRow(
+              icon: Icons.history_rounded,
+              title: word,
+              onTap: () => search.searchProduct(query: word, offset: 1),
+              trailing: IconButton(
+                tooltip: getTranslated('remove', context),
+                icon: Icon(Icons.close_rounded,
+                    size: 19, color: palette.mutedText),
+                onPressed: () => search.removeSearchAddress(index),
+              ),
+            ),
+        ]),
+      ],
+      if (tags.isNotEmpty) ...[
+        LavkooHeading(getTranslated('popular_tag', context)!),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final tag in tags)
+              LavkooChip(tag.tag ?? '',
+                  isOn: false,
+                  onTap: () =>
+                      search.searchProduct(query: tag.tag ?? '', offset: 1)),
+          ]),
+        ),
+      ],
+      if (categories.isNotEmpty) ...[
+        LavkooHeading(getTranslated('CATEGORY', context)!),
+        SizedBox(
+          height: 96 + MediaQuery.textScalerOf(context).scale(40),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: categories.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final category = categories[index];
+
+              return SizedBox(
+                width: 92,
+                child: LavkooTile(
+                  name: category.name ?? '',
+                  picture: CustomImageWidget(
+                      image: category.displayImageUrl ?? '',
+                      fit: BoxFit.contain),
+                  onTap: () => RouterHelper.getBrandCategoryRoute(
+                      action: RouteAction.push,
+                      isBrand: false,
+                      id: category.id,
+                      name: category.name,
+                      categoryModel: category,
+                      isAllProduct: true),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ]);
   }
 }
