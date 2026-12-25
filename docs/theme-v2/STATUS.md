@@ -10,7 +10,7 @@ By the owner's decision Signature Glass is the only look of the app. There is no
 - A theme's answer without `tokens.experience`, an unknown engine or preset, an older server, and a first start without a network are all drawn in the look the
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
-- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `e598a771a`. A test compares every group,
+- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `0280c5025`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -120,11 +120,11 @@ On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1690 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 1777 passed, 60 skipped, 0 failed |
+| Whole suite, storefronts off | 1941 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2028 passed, 60 skipped, 0 failed |
 | The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
-| `flutter analyze` | 125 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
-| The walk through the look, on a computer against the real server of the branch | passed, 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
+| `flutter analyze` | 124 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
+| The walk through the look, on a computer against the real server of the branch | passed before the newer sections came, and not taken again since. 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
 
 The skipped ones are those that need a served world, or the other setting of a switch; they skip on `main` in the same way.
 Tests that described the classic look went with it, or were rewritten for the one look. No other test was removed, skipped or loosened.
@@ -171,6 +171,7 @@ And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 441
 ## Known limits
 
 - The columns and the height of a section on a phone are the ones chosen for the phone. Where none is chosen, a phone keeps the number the app always had, and a tablet takes the page's.
+- The newer sections were drawn by tests, from sections written after the server's contract. No page a merchant built with them was opened on a running app yet.
 - A set of products is shown with the price of each: the website's price of the whole set is not one the basket charges.
 - A first start shows the built-in home, in the same look, until the shop's theme has arrived. After that the last theme is kept.
 - The titles a shop writes in one language are shown in that language; the theme's texts in the pictures below are Arabic for that reason.
