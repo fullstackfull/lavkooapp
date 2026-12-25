@@ -178,7 +178,7 @@ Future<void> _scrollThrough(ACustomer customer, ScrollPosition Function() page,
   }
 }
 
-/// The bar floats over the page, so the page has to end above it, and so has the button that opens a conversation.
+/// The bar floats over the page, so the page has to end above it, and the button that opens a conversation lies neither on it nor on a product.
 Future<void> _theEndOfThePageIsClearOfTheBar(ACustomer customer) async {
   double end = -1;
   while (_homeScroll().maxScrollExtent != end) {
@@ -192,11 +192,17 @@ Future<void> _theEndOfThePageIsClearOfTheBar(ACustomer customer) async {
     expect(customer.tester.getRect(find.byWidget(card.widget)).bottom,
         lessThanOrEqualTo(bar));
   }
-  expect(
-      customer.tester
-          .getRect(find.byType(FloatingActionButton).hitTestable())
-          .bottom,
-      lessThanOrEqualTo(bar));
+  // It steps aside where something is sold under it, so it may not be here at all.
+  final Finder talk = find.byType(FloatingActionButton).hitTestable();
+  if (talk.evaluate().isEmpty) return;
+
+  final Rect button = customer.tester.getRect(talk);
+  expect(button.bottom, lessThanOrEqualTo(bar));
+  for (final Element card
+      in find.byType(ProductWidget).hitTestable().evaluate()) {
+    expect(customer.tester.getRect(find.byWidget(card.widget)).overlaps(button),
+        isFalse);
+  }
 }
 
 /// The look is given to the app here as its answer from the server is, at a moment nobody chose: in the middle of a word.
