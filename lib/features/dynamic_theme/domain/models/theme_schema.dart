@@ -248,6 +248,13 @@ class ThemeSettings {
 
   int integer(String key, int fallback) => _asInt(_values[key]) ?? fallback;
 
+  /// The two ends of a band of prices, or null where these settings are not of one. No upper end
+  /// is a zero.
+  ({double from, double to})? get priceBand =>
+      string('min') == null && string('max') == null
+          ? null
+          : (from: decimal('min', 0), to: decimal('max', 0));
+
   double decimal(String key, double fallback) =>
       _asDouble(_values[key]) ?? fallback;
 

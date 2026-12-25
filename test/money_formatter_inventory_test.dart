@@ -107,8 +107,14 @@ int _otherWaysIn(String source) => source
         (int total, String line) => total + _otherWays.allMatches(line).length);
 
 /// What every use of `NumberFormat`, `toStringAsPrecision` and `toStringAsExponential` in the app writes. None of them is money: a shop
-/// card and a product's shop header both write how many products the shop has, in short form.
+/// card and a product's shop header both write how many products the shop has, in short form,
+/// and a section of the theme writes the figures a shop tells of itself.
 const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
+  'lib/features/dynamic_theme/renderers/content_section_renderer.dart': _Looked(
+      count: 1,
+      use: _Use.count,
+      reason:
+          'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,

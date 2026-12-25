@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show NumberFormat;
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
@@ -106,19 +106,16 @@ class ContentSectionRenderer extends SectionRenderer {
   /// Where [settings] lead. A band of prices has no link of its own: it leads to the shop's
   /// products between its two ends, which the app has no page of its own for.
   static ThemeAction _actionOf(ThemeSettings settings) {
-    if (!settings.action.isNone || !_isBand(settings)) return settings.action;
+    final band = settings.priceBand;
+    if (!settings.action.isNone || band == null) return settings.action;
 
-    final most = settings.decimal('max', 0);
     return ThemeAction(
       type: 'url',
       url: '${AppConstants.baseUrl}/products'
-          '?min_price=${_plain(settings.decimal('min', 0))}'
-          '${most > 0 ? '&max_price=${_plain(most)}' : ''}',
+          '?min_price=${_plain(band.from)}'
+          '${band.to > 0 ? '&max_price=${_plain(band.to)}' : ''}',
     );
   }
-
-  static bool _isBand(ThemeSettings settings) =>
-      settings.string('min') != null || settings.string('max') != null;
 
   static String _plain(double price) =>
       price == price.roundToDouble() ? '${price.round()}' : '$price';
@@ -126,11 +123,12 @@ class ContentSectionRenderer extends SectionRenderer {
   /// What a thing is called: the words its merchant gave it, or the two ends of a band of prices.
   static String? _nameOf(BuildContext context, ThemeSettings settings) {
     final given = settings.string('title') ?? settings.string('label');
-    if (given != null || !_isBand(settings)) return given;
+    final band = settings.priceBand;
+    if (given != null || band == null) return given;
 
     final least =
-        PriceConverter.convertPrice(context, settings.decimal('min', 0));
-    final most = settings.decimal('max', 0);
+        PriceConverter.convertPrice(context, band.from);
+    final most = band.to;
     return most > 0
         ? '$least - ${PriceConverter.convertPrice(context, most)}'
         : '$least+';
