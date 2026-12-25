@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class WishListShimmer extends StatelessWidget {
   const WishListShimmer({super.key});
@@ -10,7 +10,7 @@ class WishListShimmer extends StatelessWidget {
       itemCount: 15,
       padding: const EdgeInsets.all(0),
       itemBuilder: (context, index) {
-        return Shimmer.fromColors(
+        return LookShimmer(
           baseColor: Colors.grey[300]!,
           highlightColor: Colors.grey[100]!,
           enabled: true,

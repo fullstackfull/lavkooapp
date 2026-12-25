@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
@@ -288,7 +289,7 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                               textColor: Provider.of<ThemeController>(context,
                                           listen: false)
                                       .darkTheme
-                                  ? Colors.white
+                                  ? BrandColors.onPrimary
                                   : Theme.of(context).primaryColor,
                               radius: 8,
                               buttonText: getTranslated('clear', context),

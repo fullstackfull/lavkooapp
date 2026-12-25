@@ -788,7 +788,7 @@ class _StatTile extends StatelessWidget {
                     padding: const EdgeInsets.all(10),
                     child: CustomImageWidget(image: image, fit: BoxFit.contain),
                   )
-                      : Icon(icon, color: Colors.white, size: 25),
+                      : Icon(icon, color: BrandColors.onPrimary, size: 25),
                 ),
                 if (value != null) ...[
                   const SizedBox(height: 12),
@@ -796,8 +796,8 @@ class _StatTile extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: BrandColors.onPrimary,
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       height: 1.1,

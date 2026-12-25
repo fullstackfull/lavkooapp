@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -147,7 +148,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
                                       style: textRegular.copyWith(
                                           fontSize:
                                               Dimensions.fontSizeExtraLarge,
-                                          color: Colors.white
+                                          color: BrandColors.onPrimary
                                               .withValues(alpha: 0.9))))),
                         )
                       ])),

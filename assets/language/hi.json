@@ -1026,5 +1026,12 @@
   "marketing_consent_email": "By email",
   "marketing_consent_sms": "By SMS",
   "marketing_consent_whatsapp": "On WhatsApp",
-  "marketing_consent_push": "By app notification"
+  "marketing_consent_push": "By app notification",
+  "tab_search": "खोज",
+  "motion_setting": "ऐप में गति",
+  "motion_as_theme": "जैसा दुकान चुने",
+  "motion_off": "बंद",
+  "motion_subtle": "हल्की",
+  "motion_elegant": "सुरुचिपूर्ण",
+  "motion_enhanced": "अधिक"
 }

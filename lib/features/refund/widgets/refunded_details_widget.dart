@@ -15,7 +15,7 @@ import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class RefundDetailsWidget extends StatefulWidget {
   final Product? product;
@@ -438,7 +438,7 @@ class RefundDetailsShimmerWidget extends StatelessWidget {
     final baseColor = Theme.of(context).cardColor;
     final highlightColor = Colors.grey[300]!;
 
-    return Shimmer.fromColors(
+    return LookShimmer(
       baseColor: baseColor,
       highlightColor: highlightColor,
       child: Padding(

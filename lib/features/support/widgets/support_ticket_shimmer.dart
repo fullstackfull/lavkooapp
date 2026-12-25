@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class SupportTicketShimmer extends StatelessWidget {
   const SupportTicketShimmer({super.key});
@@ -19,7 +19,7 @@ class SupportTicketShimmer extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Theme.of(context).hintColor, width: 0.2),
           ),
-          child: Shimmer.fromColors(
+          child: LookShimmer(
             baseColor: Theme.of(context).cardColor,
             highlightColor: Colors.grey[100]!,
             enabled: true,

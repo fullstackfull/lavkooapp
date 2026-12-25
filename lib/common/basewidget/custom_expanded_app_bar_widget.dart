@@ -7,7 +7,9 @@ import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 
 class CustomExpandedAppBarWidget extends StatelessWidget {
@@ -26,6 +28,8 @@ class CustomExpandedAppBarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isGuestMode =
         !Provider.of<AuthController>(context, listen: false).isLoggedIn();
+
+    if (LavkooLook.maybeOf(context) != null) return _worn(context, isGuestMode);
 
     return Scaffold(
       floatingActionButton: isGuestCheck
@@ -86,4 +90,20 @@ class CustomExpandedAppBarWidget extends StatelessWidget {
       ]),
     );
   }
+
+  /// In a look the page is an ordinary one: the same bar as every other, and the page below it.
+  Widget _worn(BuildContext context, bool isGuestMode) => Scaffold(
+        appBar: CustomAppBar(
+          title: title,
+          onBackPressed: () {
+            Provider.of<SplashController>(context, listen: false)
+                .setFromSetting(false);
+            Navigator.pop(context);
+          },
+        ),
+        floatingActionButton: isGuestCheck && isGuestMode ? null : bottomChild,
+        body: isGuestCheck && isGuestMode
+            ? const NotLoggedInWidget(fromPage: RouterHelper.settingsScreen)
+            : child,
+      );
 }

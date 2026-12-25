@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
@@ -261,7 +263,7 @@ class _RailShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 310,
+      height: _railHeight(context),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
@@ -273,6 +275,31 @@ class _RailShimmer extends StatelessWidget {
       ),
     );
   }
+}
+
+double _railCardWidth(BuildContext context) =>
+    LavkooLook.maybeOf(context) == null ? 160 : 174;
+
+/// A rail is as high as its cards: 310 in a classic theme, and in a look what its photo and its
+/// words need at the size the reader asked for.
+double _railHeight(BuildContext context) {
+  final look = LavkooLook.maybeOf(context);
+  if (look == null) return 310;
+
+  const margin = Dimensions.paddingSizeExtraSmall * 2;
+  return LavkooProductCard.heightOf(
+          context, look, _railCardWidth(context) - margin) +
+      margin;
+}
+
+/// One large card, [share] of the screen wide.
+double _largeHeight(BuildContext context, double share) {
+  final look = LavkooLook.maybeOf(context);
+  if (look == null) return 360;
+
+  final needed = LavkooProductCard.heightOf(
+      context, look, MediaQuery.sizeOf(context).width * share);
+  return needed.clamp(360, 470);
 }
 
 /// The default: a horizontally scrolling row of cards.
@@ -287,13 +314,17 @@ class _Rail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 310,
+      height: _railHeight(context),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
         itemCount: products.length,
+        // A floating card's shadow falls outside its own row.
+        clipBehavior: LavkooLook.maybeOf(context) == null
+            ? Clip.hardEdge
+            : Clip.none,
         itemBuilder: (context, index) => SizedBox(
-          width: 160,
+          width: _railCardWidth(context),
           child: ProductWidget(
               productModel: products[index],
               showCartButton: showCart,
@@ -319,19 +350,34 @@ class _Grid extends StatelessWidget {
     final columns = section.settings.integer('columns', 2).clamp(1, 3);
     final showCart = section.settings.flag('add_to_cart', true);
 
+    final look = LavkooLook.maybeOf(context);
+    final side = look == null
+        ? Dimensions.paddingSizeSmall
+        : Dimensions.paddingSizeDefault;
+    final gap = look?.layout.gridGap ?? Dimensions.paddingSizeSmall;
+    final cardWidth =
+        (MediaQuery.sizeOf(context).width - side * 2 - gap * (columns - 1)) /
+            columns;
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      padding: EdgeInsets.symmetric(horizontal: side),
+      clipBehavior: look == null ? Clip.hardEdge : Clip.none,
       itemCount: products.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
         childAspectRatio: 0.52,
-        mainAxisSpacing: Dimensions.paddingSizeSmall,
-        crossAxisSpacing: Dimensions.paddingSizeSmall,
+        mainAxisExtent: look == null
+            ? null
+            : LavkooProductCard.heightOf(context, look, cardWidth,
+                hasAction: showCart),
+        mainAxisSpacing: gap,
+        crossAxisSpacing: gap,
       ),
       itemBuilder: (context, index) => ProductWidget(
           productModel: products[index],
+          margin: look == null ? null : 0,
           showCartButton: showCart,
           rank: trending && index < 3 ? index + 1 : null),
     );
@@ -373,7 +419,7 @@ class _CarouselState extends State<_Carousel> {
                 style: ProductCardStyle.large),
           ),
           options: CarouselOptions(
-            height: 360,
+            height: _largeHeight(context, .62),
             viewportFraction: 0.62,
             enlargeCenterPage: true,
             enlargeFactor: 0.18,
@@ -413,7 +459,7 @@ class _Spotlight extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           child: SizedBox(
-            height: 360,
+            height: _largeHeight(context, 1),
             child: ProductWidget(
                 productModel: products.first,
                 productNameLine: 2,
@@ -494,6 +540,7 @@ class _DealCountdownState extends State<_DealCountdown> {
     if (left.isNegative) return const SizedBox.shrink();
 
     final style = ThemeStyle.of(context);
+    final ink = style.look?.palette.onPrimary ?? Colors.white;
     final days = left.inDays;
     final units = <String>[
       if (days > 0) days.toString().padLeft(2, '0'),
@@ -526,9 +573,9 @@ class _DealCountdownState extends State<_DealCountdown> {
             height: 26,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: .22),
+              color: ink.withValues(alpha: .22),
             ),
-            child: const Icon(Icons.bolt_rounded, size: 17, color: Colors.white),
+            child: Icon(Icons.bolt_rounded, size: 17, color: ink),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -536,8 +583,8 @@ class _DealCountdownState extends State<_DealCountdown> {
               getTranslated('ends_in', context) ?? 'Ends in',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: ink,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
                 letterSpacing: .2,
@@ -546,24 +593,26 @@ class _DealCountdownState extends State<_DealCountdown> {
           ),
           for (var index = 0; index < units.length; index++) ...[
             if (index > 0)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(':',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: ink,
                         fontWeight: FontWeight.w800,
                         fontSize: 13)),
               ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: .28),
+                color: style.look == null
+                    ? Colors.black.withValues(alpha: .28)
+                    : ink.withValues(alpha: .16),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 units[index],
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: ink,
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                   fontFeatures: [FontFeature.tabularFigures()],

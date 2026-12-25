@@ -1024,5 +1024,12 @@
   "marketing_consent_email": "By email",
   "marketing_consent_sms": "By SMS",
   "marketing_consent_whatsapp": "On WhatsApp",
-  "marketing_consent_push": "By app notification"
+  "marketing_consent_push": "By app notification",
+  "tab_search": "অনুসন্ধান",
+  "motion_setting": "অ্যাপে নড়াচড়া",
+  "motion_as_theme": "দোকান যেমন বেছে নেয়",
+  "motion_off": "বন্ধ",
+  "motion_subtle": "হালকা",
+  "motion_elegant": "মার্জিত",
+  "motion_enhanced": "বেশি"
 }

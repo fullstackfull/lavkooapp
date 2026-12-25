@@ -1,4 +1,6 @@
 import 'package:syriapharmacy/theme/dark_theme.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
 import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:flutter/material.dart';
@@ -69,49 +71,66 @@ class ProfileInfoSectionWidget extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ThemeSwitcher.withTheme(
-                        builder: (ctx, switcher, theme) {
-                          final isDarkNow = theme.brightness == Brightness.dark;
-                          return GestureDetector(
-                            onTapDown: (details) {
-                              Provider.of<ThemeController>(ctx, listen: false)
-                                  .toggleThemeSilent();
-                              switcher.changeTheme(
-                                theme: isDarkNow
-                                    ? light(
-                                        primaryColor:
-                                            Provider.of<ThemeController>(ctx,
-                                                    listen: false)
-                                                .selectedPrimaryColor,
-                                        secondaryColor:
-                                            Provider.of<ThemeController>(ctx,
-                                                    listen: false)
-                                                .selectedSecondaryColor,
-                                      )
-                                    : dark(
-                                        primaryColor:
-                                            Provider.of<ThemeController>(ctx,
-                                                    listen: false)
-                                                .selectedPrimaryColor,
-                                        secondaryColor:
-                                            Provider.of<ThemeController>(ctx,
-                                                    listen: false)
-                                                .selectedSecondaryColor,
-                                      ),
-                                offset: details.globalPosition,
-                              );
-                            },
-                            child: AbsorbPointer(
-                              child: _TopIconButton(
-                                icon: isDarkNow
-                                    ? Icons.light_mode_outlined
-                                    : Icons.dark_mode_outlined,
-                                onTap: () {},
-                              ),
+                      if (LavkooLook.maybeOf(context) != null)
+                        ThemeToggle(
+                          builder: (isDark, toggle) => Tooltip(
+                            message: getTranslated(
+                                    isDark ? 'light_mode' : 'dark_mode',
+                                    context) ??
+                                '',
+                            child: _TopIconButton(
+                              icon: isDark
+                                  ? Icons.light_mode_outlined
+                                  : Icons.dark_mode_outlined,
+                              onTap: toggle,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        )
+                      else
+                        ThemeSwitcher.withTheme(
+                          builder: (ctx, switcher, theme) {
+                            final isDarkNow =
+                                theme.brightness == Brightness.dark;
+                            return GestureDetector(
+                              onTapDown: (details) {
+                                Provider.of<ThemeController>(ctx, listen: false)
+                                    .toggleThemeSilent();
+                                switcher.changeTheme(
+                                  theme: isDarkNow
+                                      ? light(
+                                          primaryColor:
+                                              Provider.of<ThemeController>(ctx,
+                                                      listen: false)
+                                                  .selectedPrimaryColor,
+                                          secondaryColor:
+                                              Provider.of<ThemeController>(ctx,
+                                                      listen: false)
+                                                  .selectedSecondaryColor,
+                                        )
+                                      : dark(
+                                          primaryColor:
+                                              Provider.of<ThemeController>(ctx,
+                                                      listen: false)
+                                                  .selectedPrimaryColor,
+                                          secondaryColor:
+                                              Provider.of<ThemeController>(ctx,
+                                                      listen: false)
+                                                  .selectedSecondaryColor,
+                                        ),
+                                  offset: details.globalPosition,
+                                );
+                              },
+                              child: AbsorbPointer(
+                                child: _TopIconButton(
+                                  icon: isDarkNow
+                                      ? Icons.light_mode_outlined
+                                      : Icons.dark_mode_outlined,
+                                  onTap: () {},
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       const SizedBox(width: 8),
                       _TopIconButton(
                         icon: Icons.inbox_outlined,

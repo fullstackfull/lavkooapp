@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
@@ -8,6 +10,8 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/basket_flight.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
@@ -74,6 +78,9 @@ class _ProductWidgetState extends State<ProductWidget> {
         widget.heroTag ?? 'product-image-${widget.productModel.id}-$hashCode';
     final bool outOfStock = (widget.productModel.currentStock ?? 0) == 0 &&
         widget.productModel.productType == 'physical';
+
+    final look = LavkooLook.maybeOf(context);
+    if (look != null) return _worn(context, look, finalHeroTag, outOfStock);
 
     if (widget.style == ProductCardStyle.horizontal) {
       return _horizontal(context, ratting, finalHeroTag, outOfStock);
@@ -406,6 +413,86 @@ class _ProductWidgetState extends State<ProductWidget> {
     });
   }
 
+  /// The same product, prices, heart and basket in the shop's look.
+  Widget _worn(BuildContext context, LavkooLook look, String heroTag,
+      bool outOfStock) {
+    // Prices are written in the currency the settings carry, and are written again when it changes.
+    context.watch<SplashController>();
+    final isRow = widget.style == ProductCardStyle.horizontal;
+    final percentOff = _discountPercent();
+
+    return Padding(
+      padding:
+      EdgeInsets.all(widget.margin ?? Dimensions.paddingSizeExtraSmall),
+      child: LavkooProductCard(
+        look: look,
+        heroTag: heroTag,
+        photoKey: productImageKey,
+        photo: '${widget.productModel.thumbnailFullUrl?.path}',
+        name: widget.productModel.name ?? '',
+        meta: _metaLine(),
+        isRated: (widget.productModel.reviewCount ?? 0) > 0,
+        price: _sellingPrice(context),
+        oldPrice: hasDiscount()
+            ? PriceConverter.convertPrice(
+            context, widget.productModel.unitPrice)
+            : null,
+        saving: percentOff == null ? null : '−$percentOff%',
+        badge: _wornBadge(context, percentOff),
+        isSoldOut: outOfStock,
+        keepsActionRoom: widget.showCartButton,
+        isLarge: widget.style == ProductCardStyle.large,
+        isCompact: widget.style == ProductCardStyle.compact,
+        isRow: isRow,
+        heart: FavouriteButtonWidget(
+          sellerNavigationModel: widget.sellerNavigationModel,
+          backgroundColor: look.palette.surface,
+          productId: widget.productModel.id,
+        ),
+        action: outOfStock || !widget.showCartButton
+            ? null
+            : isRow
+            ? IconButton(
+          tooltip: getTranslated('add_to_cart', context),
+          color: look.palette.primary,
+          onPressed: () => _openCartSheet(context),
+          icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
+        )
+            : _addStates(context, look: look),
+        onTap: () => RouterHelper.getProductDetailsRoute(
+          action: RouteAction.push,
+          productId: widget.productModel.id,
+          slug: widget.productModel.slug,
+          heroTag: heroTag,
+          image: widget.productModel.thumbnailFullUrl?.path,
+        ),
+      ),
+    ).animateCardEntrance();
+  }
+
+  String _sellingPrice(BuildContext context) {
+    final clearance = widget.productModel.clearanceSale;
+    final isCleared = (clearance?.discountAmount ?? 0) > 0;
+
+    return PriceConverter.convertPrice(
+      context,
+      widget.productModel.unitPrice,
+      discountType:
+      isCleared ? clearance?.discountType : widget.productModel.discountType,
+      discount:
+      isCleared ? clearance?.discountAmount : widget.productModel.discount,
+    );
+  }
+
+  (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {
+    if (widget.rank != null) return ('#${widget.rank}', BadgeRole.rank);
+    if (percentOff != null) return ('−$percentOff%', BadgeRole.saving);
+    if (_isNewArrival()) {
+      return (getTranslated('new_badge', context) ?? '', BadgeRole.fresh);
+    }
+    return null;
+  }
+
   /// The row-shaped card: image beside text, for sections a shopper scans down a list.
   ///
   /// Same data, different geometry — the vertical card's hierarchy (name, price, saving, add)
@@ -676,11 +763,14 @@ class _ProductWidgetState extends State<ProductWidget> {
   /// cart, the quantity stepper for a simple product already there, and an
   /// outlined «✔ في السلة» chip for a variation product whose line is edited
   /// through the cart sheet. Same guards as the cart screen's own buttons.
-  Widget _addStates(BuildContext context) {
+  Widget _addStates(BuildContext context, {LavkooLook? look}) {
     return Consumer<CartController>(builder: (context, cart, _) {
       final int index = cart.cartList
           .indexWhere((item) => item.productId == widget.productModel.id);
       if (index == -1) {
+        if (look != null) {
+          return _wornAction(look, getTranslated('add_to_cart', context) ?? '');
+        }
         return InkWell(
           borderRadius: BorderRadius.circular(9),
           onTap: () => _openCartSheet(context),
@@ -709,6 +799,10 @@ class _ProductWidgetState extends State<ProductWidget> {
               widget.productModel.productType == 'digital';
 
       if (hasVariations) {
+        if (look != null) {
+          return _wornAction(look, getTranslated('in_cart', context) ?? '',
+              icon: const Icon(Icons.check_rounded), isQuiet: true);
+        }
         return InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => _openCartSheet(context),
@@ -738,6 +832,47 @@ class _ProductWidgetState extends State<ProductWidget> {
       final bool busy =
           (item.increment ?? false) || (item.decrement ?? false);
 
+      void less() {
+        if (busy) return;
+        // The list re-indexes on every cart refresh: resolve this row's
+        // position now, not at build time.
+        final int live =
+        cart.cartList.indexWhere((row) => row.id == item.id);
+        if (live == -1) return;
+        if (quantity > minQty) {
+          cart.updateCartProductQuantity(
+              item.id, quantity - 1, context, false, live);
+        } else {
+          cart.removeFromCartAPI(item.id, live);
+        }
+      }
+
+      void more() {
+        if (busy) return;
+        final int live =
+        cart.cartList.indexWhere((row) => row.id == item.id);
+        if (live == -1) return;
+        if (digital || maxQty == null || quantity < maxQty) {
+          cart.updateCartProductQuantity(
+              item.id, quantity + 1, context, true, live);
+        } else {
+          showCustomSnackBarWidget(
+              getTranslated('out_of_stock', context), context,
+              snackBarType: SnackBarType.warning);
+        }
+      }
+
+      if (look != null) {
+        return LavkooStepper(
+          look: look,
+          quantity: quantity,
+          isRemoving: quantity <= minQty,
+          isBusy: busy,
+          onLess: less,
+          onMore: more,
+        );
+      }
+
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -756,20 +891,7 @@ class _ProductWidgetState extends State<ProductWidget> {
               // At the minimum it turns into the cart screen's delete affordance
               // instead of silently dropping the line.
               InkWell(
-                onTap: () {
-                  if (busy) return;
-                  // The list re-indexes on every cart refresh: resolve this row's
-                  // position now, not at build time.
-                  final int live =
-                  cart.cartList.indexWhere((row) => row.id == item.id);
-                  if (live == -1) return;
-                  if (quantity > minQty) {
-                    cart.updateCartProductQuantity(
-                        item.id, quantity - 1, context, false, live);
-                  } else {
-                    cart.removeFromCartAPI(item.id, live);
-                  }
-                },
+                onTap: less,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                   child: quantity > minQty
@@ -788,20 +910,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                         color: Theme.of(context).textTheme.bodyLarge?.color)),
               ),
               InkWell(
-                onTap: () {
-                  if (busy) return;
-                  final int live =
-                  cart.cartList.indexWhere((row) => row.id == item.id);
-                  if (live == -1) return;
-                  if (digital || maxQty == null || quantity < maxQty) {
-                    cart.updateCartProductQuantity(
-                        item.id, quantity + 1, context, true, live);
-                  } else {
-                    showCustomSnackBarWidget(
-                        getTranslated('out_of_stock', context), context,
-                        snackBarType: SnackBarType.warning);
-                  }
-                },
+                onTap: more,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                   child: Text('＋',
@@ -813,6 +922,26 @@ class _ProductWidgetState extends State<ProductWidget> {
       );
     });
   }
+
+  /// A button 42 high in a row where a finger has 48.
+  Widget _wornAction(LavkooLook look, String label,
+      {Widget? icon, bool isQuiet = false}) =>
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () => _openCartSheet(context),
+        child: Center(
+          child: LavkooButton(
+            look: look,
+            label: label,
+            icon: icon,
+            isQuiet: isQuiet,
+            height: 42,
+            fontSize: 13.5,
+            onTap: () => _openCartSheet(context),
+          ),
+        ),
+      );
 
   /// The saving as the reference apps speak it: "-42%" beside the price. A flat discount is
   /// expressed against the unit price; a nonsensical result (0% or 100%+) shows nothing.
@@ -889,7 +1018,13 @@ class _ProductWidgetState extends State<ProductWidget> {
           final BuildContext msgContext = Get.context ?? con;
           showCustomSnackBarWidget(getTranslated('added_to_cart', msgContext)!, msgContext,
               snackBarType: SnackBarType.success);
-          AppConstants.runAddToCartAnimation?.call(productImageKey);
+          // By now the server has it in the cart.
+          if (WornLook.look != null) {
+            flyToBasket(productImageKey,
+                '${widget.productModel.thumbnailFullUrl?.path}');
+          } else {
+            AppConstants.runAddToCartAnimation?.call(productImageKey);
+          }
         },
       ),
     );

@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
@@ -24,6 +26,7 @@ import 'package:syriapharmacy/features/deal/widgets/featured_deal_list_widget.da
 import 'package:syriapharmacy/features/deal/widgets/flash_deals_list_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
 import 'package:syriapharmacy/features/home/shimmers/flash_deal_shimmer.dart';
 import 'package:syriapharmacy/features/home/widgets/aster_theme/find_what_you_need_shimmer.dart';
 import 'package:syriapharmacy/features/home/widgets/featured_product_widget.dart';
@@ -44,6 +47,7 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -187,10 +191,17 @@ class _HomePageState extends State<HomePage> {
 
     final ConfigModel? configModel =
         Provider.of<SplashController>(context, listen: true).configModel;
+    final look = LavkooLook.maybeOf(context);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      floatingActionButton: FloatingActionButton(
+      // The page runs on under a floating bottom bar, and this stands above the bar.
+      floatingActionButton: Padding(padding: EdgeInsets.only(
+          bottom: look == null
+              ? 0
+              : math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
+        child: FloatingActionButton(
+        tooltip: look == null ? null : getTranslated('chat', context),
         onPressed: () {
           if (!Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
             showModalBottomSheet(
@@ -223,13 +234,15 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Theme.of(context).primaryColor,
         // elevation: 4,
         shape: const CircleBorder(),
-        child: Lottie.asset(
-          'assets/lottie/chat.json',
+        child: look != null
+            ? const Icon(Icons.chat_bubble_outline_rounded, size: 24)
+            : Lottie.asset(
+          'assets/lottie/chat.json', controller: LavkooMotion.stillFrame(context),
           width: 45,
           height: 45,
           repeat: true,
         ),
-      ),
+      )),
       body: Stack(
         children: [
           SafeArea(
@@ -291,6 +304,14 @@ class _HomePageState extends State<HomePage> {
                     //   child: CategoryListWidget(isHomePage: true)
                     //       .animateSectionEntrance(index: 3),
                     // ),
+                    if (look != null) ...[
+                      LavkooHomeHeader(look: look),
+                      if (!useThemedHome) ...const [
+                        SliverToBoxAdapter(child: BannersWidget()),
+                        SliverToBoxAdapter(
+                            child: CategoryListWidget(isHomePage: true)),
+                      ],
+                    ] else
                     SliverToBoxAdapter(
                       child: Stack(
                         clipBehavior: Clip.none,

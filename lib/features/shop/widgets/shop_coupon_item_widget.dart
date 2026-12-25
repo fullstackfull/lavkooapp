@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/coupon/domain/models/coupon_item_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -233,7 +234,8 @@ class _ShopCouponItemState extends State<ShopCouponItem> {
                                                     '${getTranslated('coupon_code', context)}',
                                                     style: titilliumSemiBold
                                                         .copyWith(
-                                                      color: Colors.white,
+                                                      color:
+                                                          BrandColors.onPrimary,
                                                       fontSize: Dimensions
                                                           .fontSizeExtraSmall,
                                                     )),

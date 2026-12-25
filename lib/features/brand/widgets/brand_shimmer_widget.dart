@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class BrandShimmerWidget extends StatelessWidget {
   final bool isHomePage;
@@ -18,7 +18,7 @@ class BrandShimmerWidget extends StatelessWidget {
       physics: isHomePage ? const NeverScrollableScrollPhysics() : null,
       itemBuilder: (BuildContext context, int index) {
 
-        return Shimmer.fromColors(
+        return LookShimmer(
           baseColor: Theme.of(context).cardColor,
           highlightColor: Colors.grey[100]!,
           enabled: true,

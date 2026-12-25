@@ -1024,5 +1024,12 @@
   "marketing_consent_email": "By email",
   "marketing_consent_sms": "By SMS",
   "marketing_consent_whatsapp": "On WhatsApp",
-  "marketing_consent_push": "By app notification"
+  "marketing_consent_push": "By app notification",
+  "tab_search": "Buscar",
+  "motion_setting": "Movimiento en la app",
+  "motion_as_theme": "Como elija la tienda",
+  "motion_off": "Sin movimiento",
+  "motion_subtle": "Sutil",
+  "motion_elegant": "Elegante",
+  "motion_enhanced": "Intensificado"
 }

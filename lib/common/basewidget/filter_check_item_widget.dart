@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -41,7 +42,7 @@ class FilterCheckItemWidget extends StatelessWidget {
                               Provider.of<ThemeController>(context,
                                       listen: false)
                                   .darkTheme)
-                          ? Colors.white
+                          ? BrandColors.onPrimary
                           : Theme.of(context).hintColor.withValues(alpha: .5),
                 ),
               ]),

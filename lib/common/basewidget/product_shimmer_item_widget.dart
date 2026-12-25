@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class ProductShimmerItemWidget extends StatelessWidget {
   const ProductShimmerItemWidget({
@@ -15,7 +16,7 @@ class ProductShimmerItemWidget extends StatelessWidget {
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: Theme.of(context).highlightColor),
-      child: Shimmer.fromColors(
+      child: LookShimmer(
         baseColor: Theme.of(context).cardColor,
         highlightColor: Colors.grey[300]!,
         enabled: true,
@@ -25,7 +26,8 @@ class ProductShimmerItemWidget extends StatelessWidget {
             flex: 6,
             child: Container(
               decoration: BoxDecoration(
-                color: Provider.of<ThemeController>(context).darkTheme
+                color: Provider.of<ThemeController>(context).darkTheme &&
+                        LavkooLook.maybeOf(context) == null
                     ? Theme.of(context).primaryColor.withValues(alpha: .05)
                     : Theme.of(context).cardColor,
                 borderRadius: const BorderRadius.only(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class TopSellerShimmer extends StatelessWidget {
   const TopSellerShimmer({super.key});
@@ -30,7 +30,7 @@ class TopSellerShimmer extends StatelessWidget {
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
                 flex: 7,
-                child: Shimmer.fromColors(
+                child: LookShimmer(
                     baseColor: Colors.grey[300]!,
                     highlightColor: Colors.grey[100]!,
                     enabled: true,
@@ -49,7 +49,7 @@ class TopSellerShimmer extends StatelessWidget {
                         borderRadius: const BorderRadius.only(
                             bottomLeft: Radius.circular(10),
                             bottomRight: Radius.circular(10))),
-                    child: Shimmer.fromColors(
+                    child: LookShimmer(
                         baseColor: Colors.grey[300]!,
                         highlightColor: Colors.grey[100]!,
                         enabled: true,

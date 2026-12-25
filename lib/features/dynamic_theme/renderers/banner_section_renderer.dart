@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -63,6 +64,19 @@ class BannerSectionRenderer extends SectionRenderer {
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) {
     final cards = section.cards!;
+
+    final look = ThemeStyle.of(context).look;
+    if (look != null && section.type == 'hero_banner') {
+      return ThemeSectionShell(
+        section: section,
+        child: LavkooHero(
+          look: look,
+          section: section,
+          isTappable: _tappable,
+          onTap: (card) => _tap(context, card),
+        ),
+      );
+    }
 
     final Widget body = switch (bannerLayoutFor(section.type, section.variant,
         display: section.settings.string('display'))) {
@@ -540,13 +554,19 @@ class _CardTile extends StatelessWidget {
               // The scrim exists so white overlay text stays legible on a photograph the merchant
               // chose without knowing what would sit on top of it. Taller and softer than before:
               // it fades from readable to invisible instead of cutting a hard band mid-image.
-              const DecoratedBox(
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    stops: [0.0, 0.55, 1.0],
-                    colors: [Color(0xB3000000), Color(0x26000000), Color(0x00000000)],
+                    stops: const [0.0, 0.55, 1.0],
+                    colors: _isWrittenDark(style, card)
+                        // Dark words of the merchant's choosing want a pale mist, not a dark one.
+                        ? [
+                            for (final alpha in const [.9, .55, .0])
+                              Colors.white.withValues(alpha: alpha)
+                          ]
+                        : const [Color(0xB3000000), Color(0x26000000), Color(0x00000000)],
                   ),
                 ),
               ),
@@ -582,6 +602,12 @@ class _CardTile extends StatelessWidget {
     return Semantics(button: true, label: label, child: tile);
   }
 }
+
+/// Whether a look has to carry words the merchant wrote in a dark colour. A classic theme lays its
+/// dark scrim under every colour, as it always has.
+bool _isWrittenDark(ThemeStyle style, ThemeCard card) =>
+    style.look != null &&
+    (style.color(card.textColor)?.computeLuminance() ?? 1) < .4;
 
 class _CardText extends StatelessWidget {
   const _CardText({required this.card});

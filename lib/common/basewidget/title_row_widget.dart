@@ -131,14 +131,14 @@ class TimerBox extends StatelessWidget {
                                     listen: false)
                                 .darkTheme)
                         ? Theme.of(context).primaryColor
-                        : Colors.white,
+                        : BrandColors.onPrimary,
                 borderRadius: BorderRadius.circular(50),
               ),
               child: Text(
                 time! < 10 ? '0$time' : time.toString(),
                 style: textBold.copyWith(
                   color: (isDetailsPage ?? false)
-                      ? Colors.white
+                      ? BrandColors.onPrimary
                       : isBorder
                           ? Theme.of(context).textTheme.bodyMedium?.color
                           : Theme.of(context).primaryColor,
@@ -217,8 +217,8 @@ class FlashDealBar extends StatelessWidget {
         children: [
           if (isBackExist)
             IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 18, color: Colors.white),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 18, color: BrandColors.onPrimary),
               onPressed: () => Navigator.of(context).pop(),
             ),
           Expanded(
@@ -232,7 +232,7 @@ class FlashDealBar extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tajawalBlack.copyWith(
                     fontSize: Dimensions.fontSizeExtraLarge,
-                    color: Colors.white,
+                    color: BrandColors.onPrimary,
                   ),
                 ),
               ],
@@ -249,7 +249,7 @@ class FlashDealBar extends StatelessWidget {
             const SizedBox(width: 4),
             _FigmaTimerBox(time: seconds ?? 0),
           ] else ...[
-            const Icon(Icons.timer_outlined, color: Colors.white, size: 18),
+            Icon(Icons.timer_outlined, color: BrandColors.onPrimary, size: 18),
           ],
           if (onTap != null) ...[
             const SizedBox(width: 8),
@@ -263,11 +263,11 @@ class FlashDealBar extends StatelessWidget {
                     getTranslated('all_offers', context) ?? '',
                     style: robotoBold.copyWith(
                         fontSize: Dimensions.fontSizeSmall,
-                        color: Colors.white),
+                        color: BrandColors.onPrimary),
                   ),
                   const SizedBox(width: 3),
-                  const Icon(Icons.arrow_forward_ios_rounded,
-                      size: 12, color: Colors.white),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 12, color: BrandColors.onPrimary),
                 ]),
               ),
             ),
@@ -295,7 +295,7 @@ class _FigmaTimerBox extends StatelessWidget {
       child: Text(
         time < 10 ? '0$time' : time.toString(),
         style: textBold.copyWith(
-          color: Colors.white,
+          color: BrandColors.onPrimary,
           fontSize: Dimensions.fontSizeDefault,
           fontWeight: FontWeight.w700,
         ),

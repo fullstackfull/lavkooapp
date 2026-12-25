@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
@@ -944,7 +945,7 @@ class CategoryFilterItem extends StatelessWidget {
                                 Provider.of<ThemeController>(context,
                                         listen: false)
                                     .darkTheme)
-                            ? Colors.white
+                            ? BrandColors.onPrimary
                             : Theme.of(context)
                                 .hintColor
                                 .withValues(alpha: .5)),

@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -31,6 +32,8 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+
     return Padding(
       padding:
           padding ?? EdgeInsets.all(MediaQuery.of(context).size.height * 0.025),
@@ -40,19 +43,28 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              CustomAssetImageWidget(
-                  isNoInternet
-                      ? Images.noInternet
-                      : icon != null
-                          ? icon!
-                          : Images.noData,
-                  height: iconSize,
-                  width: iconSize,
-                  fit: BoxFit.cover),
+              Container(
+                padding:
+                    EdgeInsets.all(look == null ? 0 : (iconSize ?? 75) * .4),
+                decoration: look == null
+                    ? null
+                    : BoxDecoration(
+                        color: look.palette.surfaceAlt, shape: BoxShape.circle),
+                child: CustomAssetImageWidget(
+                    isNoInternet
+                        ? Images.noInternet
+                        : icon != null
+                            ? icon!
+                            : Images.noData,
+                    height: iconSize,
+                    width: iconSize,
+                    fit: BoxFit.cover),
+              ),
               if (isNoInternet)
                 Text(getTranslated('OPPS', context)!,
                     style: titilliumBold.copyWith(
-                        fontSize: 30, color: Colors.white)),
+                        fontSize: 30,
+                        color: look?.palette.text ?? Colors.white)),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Text(
                   isNoInternet

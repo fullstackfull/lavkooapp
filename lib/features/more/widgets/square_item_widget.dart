@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -134,7 +136,7 @@ class SquareButtonWidget extends StatelessWidget {
                             child: Text(
                               count.toString(),
                               style: textBold.copyWith(
-                                color: Colors.white,
+                                color: BrandColors.onPrimary,
                                 fontSize: 8,
                               ),
                               textAlign: TextAlign.center,

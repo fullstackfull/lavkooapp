@@ -3,7 +3,9 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class ProductDetailsShimmer extends StatelessWidget {
   final String? heroTag;
@@ -16,6 +18,7 @@ class ProductDetailsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
     final bool isDark = Provider.of<ThemeController>(context).darkTheme;
     final Color shimmerBase =
         isDark ? const Color(0xFF2A2A2A) : const Color(0xFFECECEC);
@@ -28,25 +31,32 @@ class ProductDetailsShimmer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Hero image (real image if available, else shimmer box) ──
-          Hero(
-            tag: heroTag ?? 'product-details-image-shimmer',
-            child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(30)),
-              child: image != null && image!.isNotEmpty
-                  ? CustomImageWidget(
-                      image: image!,
-                      height: MediaQuery.of(context).size.width,
-                      width: MediaQuery.of(context).size.width,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      height: MediaQuery.of(context).size.width,
-                      width: MediaQuery.of(context).size.width,
-                      color: shimmerBase,
-                    ),
+          if (look != null && (image?.isNotEmpty ?? false))
+            LavkooGallery(
+              look: look,
+              heroTag: heroTag ?? 'product-details-image-shimmer',
+              photos: [image!],
+            )
+          else
+            Hero(
+              tag: heroTag ?? 'product-details-image-shimmer',
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(30)),
+                child: image != null && image!.isNotEmpty
+                    ? CustomImageWidget(
+                        image: image!,
+                        height: MediaQuery.of(context).size.width,
+                        width: MediaQuery.of(context).size.width,
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        height: MediaQuery.of(context).size.width,
+                        width: MediaQuery.of(context).size.width,
+                        color: shimmerBase,
+                      ),
+              ),
             ),
-          ),
 
           const SizedBox(height: 16),
 
@@ -54,7 +64,7 @@ class ProductDetailsShimmer extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: Dimensions.paddingSizeDefault),
-            child: Shimmer.fromColors(
+            child: LookShimmer(
               baseColor: shimmerBase,
               highlightColor: shimmerHighlight,
               child: Column(

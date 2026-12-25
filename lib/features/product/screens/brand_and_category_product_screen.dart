@@ -279,7 +279,7 @@ class _BrandAndCategoryProductScreenState
                         overflow: TextOverflow.ellipsis,
                         style: robotoBold.copyWith(
                             fontSize: Dimensions.fontSizeSmall,
-                            color: Colors.white),
+                            color: BrandColors.onPrimary),
                       ),
                       Text(
                         '${getTranslated('ends_in', context)} $clock',
@@ -293,7 +293,7 @@ class _BrandAndCategoryProductScreenState
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: BrandColors.onPrimary,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -392,7 +392,7 @@ class _BrandAndCategoryProductScreenState
                       style: textBold.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
                           color: selected
-                              ? Colors.white
+                              ? BrandColors.onPrimary
                               : Theme.of(sheetContext)
                                   .textTheme
                                   .bodyLarge
@@ -463,7 +463,7 @@ class _BrandAndCategoryProductScreenState
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(getTranslated('apply', sheetContext) ?? '',
-                    style: robotoBold.copyWith(color: Colors.white)),
+                    style: robotoBold.copyWith(color: BrandColors.onPrimary)),
               ),
             ),
           ]),
@@ -847,7 +847,7 @@ class _BrandAndCategoryProductScreenState
                               ],
                             ),
                             child: Image.asset(Images.search,
-                                color: Colors.white,
+                                color: BrandColors.onPrimary,
                                 height: Dimensions.iconSizeSmall,
                                 width: Dimensions.iconSizeSmall,
                                 fit: BoxFit.contain),

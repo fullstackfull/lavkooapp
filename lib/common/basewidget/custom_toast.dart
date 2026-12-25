@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
@@ -24,6 +25,8 @@ class CustomToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = LavkooLook.maybeOf(context)?.palette;
+
     return Material(
       color: Colors.transparent,
       child: Padding(
@@ -32,7 +35,7 @@ class CustomToast extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: Container(
             decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.90),
+                color: palette?.text ?? Colors.black.withValues(alpha: 0.90),
                 borderRadius: BorderRadius.circular(50)),
             padding: padding,
             margin: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -52,7 +55,7 @@ class CustomToast extends StatelessWidget {
                     child: Text(text,
                         style: titilliumSemiBold.copyWith(
                             fontSize: Dimensions.fontSizeDefault,
-                            color: textColor),
+                            color: palette?.background ?? textColor),
                         maxLines: 3)),
               ],
             ),

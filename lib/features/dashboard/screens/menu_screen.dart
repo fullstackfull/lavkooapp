@@ -6,6 +6,8 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/theme/dark_theme.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
 import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
@@ -13,6 +15,13 @@ import 'package:syriapharmacy/features/address/controllers/address_controller.da
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:provider/provider.dart';
+
+/// What is written on the menu's ground: ivory on the brand's green, whichever way round a look has
+/// its primary.
+Color get _ink => WornLook.color(
+    Colors.white,
+    (palette) =>
+        WornLook.look!.isDark ? palette.text : palette.onPrimary);
 
 class MenuScreen extends StatelessWidget {
   final int selectedIndex;
@@ -68,14 +77,14 @@ class MenuScreen extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 30,
-                            backgroundColor: Colors.white24,
+                            backgroundColor: _ink.withValues(alpha: .24),
                             backgroundImage: showProfileImage
                                 ? NetworkImage(profileController
                                 .userInfoModel!.imageFullUrl!.path!)
                                 : null,
                             child: !showProfileImage
-                                ? const Icon(Icons.person,
-                                color: Colors.white, size: 30)
+                                ? Icon(Icons.person,
+                                color: _ink, size: 30)
                                 : null,
                           ),
                           const SizedBox(width: 15),
@@ -86,19 +95,19 @@ class MenuScreen extends StatelessWidget {
                                 Text(
                                   name,
                                   maxLines: 2,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: _ink,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    fontFamily: 'IBM_Plex_Sans_Arabic',
+                                    fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                                   ),
                                 ),
                                 Text(
                                   email ?? '',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: _ink.withValues(alpha: .7),
                                     fontSize: 11,
-                                    fontFamily: 'IBM_Plex_Sans_Arabic',
+                                    fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                                   ),
                                   maxLines: 2,
                                 ),
@@ -199,6 +208,19 @@ class MenuScreen extends StatelessWidget {
                       //const SizedBox(height: 10),
 
                       // Theme Switcher Widget with Ripple Animation
+                      if (WornLook.look != null)
+                        ThemeToggle(
+                          builder: (isDark, toggle) => _buildMenuItem(
+                            isDark
+                                ? Icons.light_mode_outlined
+                                : Icons.dark_mode_outlined,
+                            getTranslated(
+                                isDark ? 'light_mode' : 'dark_mode', context)!,
+                            false,
+                            toggle,
+                          ),
+                        )
+                      else
                       ThemeSwitcher.withTheme(
                         builder: (context, switcher, theme) {
                           final isDark = theme.brightness == Brightness.dark;
@@ -294,12 +316,12 @@ class MenuScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isLoggedIn
                             ? Colors.redAccent.withOpacity(0.12)
-                            : Colors.white,
+                            : _ink,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isLoggedIn
                               ? Colors.redAccent.withOpacity(0.3)
-                              : Colors.white,
+                              : _ink,
                           width: 1.5,
                         ),
                         boxShadow: [
@@ -340,7 +362,7 @@ class MenuScreen extends StatelessWidget {
                                     : menuBgColor,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
-                                fontFamily: 'IBM_Plex_Sans_Arabic',
+                                fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                               ),
                             ),
                           ),
@@ -369,8 +391,9 @@ class MenuScreen extends StatelessWidget {
       String title,
       bool isActive,
       VoidCallback onTap, {
-        Color color = Colors.white,
+        Color? tint,
       }) {
+    final color = tint ?? _ink;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
@@ -378,7 +401,7 @@ class MenuScreen extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isActive ? Colors.white.withValues(alpha: 0.15) : Colors.transparent,
+          color: isActive ? _ink.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Row(
@@ -387,7 +410,7 @@ class MenuScreen extends StatelessWidget {
             Icon(
               icon,
               color:
-              isActive ? const Color(0xFFFFBB38) : color.withValues(alpha: 0.8),
+              isActive ? WornLook.color(const Color(0xFFFFBB38), (palette) => palette.accent) : color.withValues(alpha: 0.8),
               size: 22,
             ),
             const SizedBox(width: 15),
@@ -398,7 +421,7 @@ class MenuScreen extends StatelessWidget {
                   color: color,
                   fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                   fontSize: 16,
-                  fontFamily: 'IBM_Plex_Sans_Arabic',
+                  fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

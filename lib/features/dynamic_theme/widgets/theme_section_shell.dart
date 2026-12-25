@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The frame every section shares: background, spacing, and an optional heading.
@@ -29,6 +31,16 @@ class ThemeSectionShell extends StatelessWidget {
   static double _phoneSpacing(int webPixels) =>
       (webPixels * 0.35).roundToDouble().clamp(0, 48);
 
+  /// A look says how far apart the sections of a phone's page stand. A side the merchant closed
+  /// stays closed.
+  static EdgeInsets _breathing(LavkooLook look, ThemeSettings settings) {
+    final half = look.layout.sectionSpacing / 2;
+    return EdgeInsets.only(
+      top: settings.integer('padding_top', 24) == 0 ? 0 : half,
+      bottom: settings.integer('padding_bottom', 24) == 0 ? 0 : half,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
@@ -51,7 +63,9 @@ class ThemeSectionShell extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: background,
-      padding: EdgeInsets.only(
+      padding: style.look != null
+          ? _breathing(style.look!, settings)
+          : EdgeInsets.only(
         // The stored value is WEB pixels — the builder's canvas is a desktop page, and its
         // default of 40 read as an 80px chasm between every two phone sections. The number is
         // kept as the merchant's INTENT and mapped to a phone rhythm: proportional, so more
@@ -114,15 +128,20 @@ class _Heading extends StatelessWidget {
     final compact = headingStyle == 'compact';
     final centred = editorial || alignment == 'center';
 
+    final heading =
+        LavkooLook.maybeOf(context)?.typography.headingWeight ??
+            FontWeight.w800;
+
     final titleStyle = editorial
         ? theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -.3)
+            fontWeight: heading, height: 1.15, letterSpacing: -.3)
         : compact
             ? theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700, height: 1.15)
             : theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -.2);
+                fontWeight: heading, height: 1.15, letterSpacing: -.2);
 
+    final isWorn = LavkooLook.maybeOf(context) != null;
     final text = Column(
       crossAxisAlignment:
           centred ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -133,8 +152,11 @@ class _Heading extends StatelessWidget {
             child: Text(
               eyebrow!.toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.primary,
-                letterSpacing: 1.1,
+                color: LavkooLook.maybeOf(context)?.palette.mutedText ??
+                    theme.colorScheme.primary,
+                letterSpacing: isWorn && directionOf(eyebrow!) == TextDirection.rtl
+                    ? 0
+                    : 1.1,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -142,10 +164,11 @@ class _Heading extends StatelessWidget {
         if (title != null)
           Text(
             title!,
+            textDirection: isWorn ? directionOf(title!) : null,
             textAlign: centred ? TextAlign.center : TextAlign.start,
             style: titleStyle,
           ),
-        if (title != null && !compact)
+        if (title != null && !compact && LavkooLook.maybeOf(context) == null)
           // The storefront's signature carried over: the short accent rule that marks a section
           // heading as a heading. Small enough to be a detail, present enough to be an identity.
           Padding(
@@ -164,6 +187,7 @@ class _Heading extends StatelessWidget {
             padding: const EdgeInsets.only(top: 5),
             child: Text(
               subtitle!,
+              textDirection: isWorn ? directionOf(subtitle!) : null,
               textAlign: centred ? TextAlign.center : TextAlign.start,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.hintColor,

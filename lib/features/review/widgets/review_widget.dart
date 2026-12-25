@@ -10,7 +10,7 @@ import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/rating_bar_widget.dart';
 import 'package:readmore/readmore.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class ReviewWidget extends StatelessWidget {
   final ReviewModel reviewModel;
@@ -267,7 +267,7 @@ class ReviewShimmer extends StatelessWidget {
   const ReviewShimmer({super.key});
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
+    return LookShimmer(
       baseColor: Colors.grey[300]!,
       highlightColor: Colors.grey[100]!,
       enabled: true,

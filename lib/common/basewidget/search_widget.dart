@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -114,7 +115,8 @@ class _SearchWidgetState extends State<SearchWidget> {
                       color: Theme.of(context).primaryColor,
                       borderRadius: const BorderRadius.all(
                           Radius.circular(Dimensions.paddingSizeSmall))),
-                  child: Image.asset(Images.search, color: Colors.white),
+                  child:
+                      Image.asset(Images.search, color: BrandColors.onPrimary),
                 ),
               ),
             )

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -27,7 +28,8 @@ class NotLoggedInWidget extends StatelessWidget {
             child: SizedBox(
                 width: 120,
                 height: 120,
-                child: Lottie.asset('assets/lottie/login_required.json')),
+                child: Lottie.asset('assets/lottie/login_required.json',
+                    controller: LavkooMotion.stillFrame(context))),
           ),
           Text(
             getTranslated('please_login', context)!,

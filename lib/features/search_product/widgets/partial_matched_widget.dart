@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -248,7 +249,7 @@ class _SearchSuggestionState extends State<SearchSuggestion> {
                                               padding: const EdgeInsets.all(
                                                   Dimensions.paddingSizeSmall),
                                               child: Image.asset(Images.search,
-                                                  color: Colors.white),
+                                                  color: BrandColors.onPrimary),
                                             ))),
                                   ),
                                 ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/experience_contract.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -78,6 +77,13 @@ class LavkooMotion {
             reduced: isReducedByDevice(context));
   }
 
+  /// What holds a drawing that plays for ever where nothing may move on its own: halfway through,
+  /// where it is whole. Null lets it play, as it always does under a classic theme.
+  static Animation<double>? stillFrame(BuildContext context) =>
+      LavkooLook.maybeOf(context) == null || of(context).continuous
+          ? null
+          : const AlwaysStoppedAnimation(.5);
+
   static bool isReducedByDevice(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
     return media != null &&
@@ -118,42 +124,4 @@ class LavkooMotion {
   /// When the [index]th of a row of things starts. The wait stops growing after the sixth, so the
   /// end of a long list never lags behind the finger.
   Duration startOf(int index) => delay + stagger * index.clamp(0, 6);
-}
-
-/// Something that comes into place once, as it is first built.
-class LavkooReveal extends StatelessWidget {
-  const LavkooReveal({
-    super.key,
-    required this.child,
-    this.index = 0,
-    this.feature = MotionFeature.reveal,
-    this.axis = Axis.vertical,
-  });
-
-  final Widget child;
-  final int index;
-  final MotionFeature feature;
-  final Axis axis;
-
-  @override
-  Widget build(BuildContext context) {
-    final motion = LavkooMotion.of(context);
-    if (!motion.allows(feature)) return child;
-
-    final way = motion.distance *
-        (axis == Axis.horizontal &&
-                Directionality.of(context) == TextDirection.rtl
-            ? -1
-            : 1);
-
-    return child
-        .animate(delay: motion.startOf(index))
-        .fadeIn(duration: motion.duration, curve: Curves.easeOut)
-        .move(
-          begin: axis == Axis.vertical ? Offset(0, way) : Offset(way, 0),
-          end: Offset.zero,
-          duration: motion.duration,
-          curve: motion.curve,
-        );
-  }
 }

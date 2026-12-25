@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/common/basewidget/discount_tag_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
@@ -80,6 +82,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
     ({double? end, double? start})? priceRange =
     ProductHelper.getProductPriceRange(widget.product);
     double? startingPrice = priceRange.start;
@@ -278,6 +281,104 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                         .setQuantity(cartQuantity);
                   });
                   isFirstTime = false;
+                }
+
+                // Each answers whether the server put it in the cart, or null when it was not asked.
+                Future<bool?> buyNow() async {
+                  final bool isLoggedIn = Provider.of<AuthController>(
+                    context,
+                    listen: false,
+                  ).isLoggedIn();
+
+                  if (Provider.of<SplashController>(
+                            context,
+                            listen: false,
+                          ).configModel?.guestCheckOut ==
+                          0 &&
+                      !isLoggedIn) {
+                    showModalBottomSheet(
+                      backgroundColor: Colors.transparent,
+                      context: context,
+                      builder: (_) => const NotLoggedInBottomSheetWidget(
+                        fromPage: RouterHelper.productDetailsScreen,
+                      ),
+                    );
+                  } else if (stock! < widget.product!.minimumOrderQty! &&
+                      widget.product!.productType == "physical") {
+                    showCustomSnackBarWidget(
+                      getTranslated('out_of_stock', context),
+                      context,
+                      snackBarType: SnackBarType.warning,
+                    );
+                  } else if (stock >= widget.product!.minimumOrderQty! ||
+                      widget.product!.productType == "digital") {
+                    final ApiResponseModel apiResponse =
+                        await Provider.of<CartController>(
+                          context,
+                          listen: false,
+                        ).addToCartAPI(
+                          cart,
+                          context,
+                          widget.product!.choiceOptions!,
+                          productDetailsController.variationIndex,
+                          buyNow: 1,
+                        );
+
+                    final bool isAdded =
+                        apiResponse.response?.statusCode == 200;
+                    if (isAdded) {
+                      _onTapBuyNow(
+                        cart,
+                        Get.context!,
+                        widget.product!.choiceOptions!,
+                        productDetailsController.variationIndex,
+                        apiResponse.response,
+                      );
+                    }
+                    return isAdded;
+                  }
+                  return null;
+                }
+
+                Future<bool?> addToCart() async {
+                  if ((productDetailsController.quantity ?? 0) <
+                      (widget.product?.minimumOrderQty ?? 1)) {
+                    showCustomSnackBarWidget(
+                      getTranslated(
+                        'to_order_this_item_minimum_order_quantity_is',
+                        context,
+                      ),
+                      context,
+                      snackBarType: SnackBarType.warning,
+                    );
+                    return null;
+                  }
+
+                  if (stock! < widget.product!.minimumOrderQty! &&
+                      widget.product!.productType == "physical") {
+                    showCustomSnackBarWidget(
+                      getTranslated('out_of_stock', context),
+                      context,
+                      snackBarType: SnackBarType.warning,
+                    );
+                  } else if (stock >= widget.product!.minimumOrderQty! ||
+                      widget.product!.productType == "digital") {
+                    final apiResponse =
+                        await Provider.of<CartController>(
+                          context,
+                          listen: false,
+                        ).addToCartAPI(
+                          cart,
+                          context,
+                          widget.product!.choiceOptions!,
+                          productDetailsController.variationIndex,
+                        );
+                    final bool isAdded =
+                        apiResponse.response?.statusCode == 200;
+                    if (isAdded) widget.callback?.call();
+                    return isAdded;
+                  }
+                  return null;
                 }
 
                 return Column(
@@ -1166,12 +1267,19 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                           },
                         ),
                       )
-                          : Provider.of<CartController>(context)
+                          : look == null && Provider.of<CartController>(context)
                           .addToCartLoading
                           ? const Center(
                           child: Padding(
                               padding: EdgeInsets.all(8.0),
                               child: CircularProgressIndicator()))
+                          : look != null
+                          ? _OrderButtons(
+                              look: look,
+                              isInCart: isExistInCart,
+                              onBuyNow: buyNow,
+                              onAddToCart: addToCart,
+                            )
                           : Container(
                         color:
                         Theme.of(context).colorScheme.onTertiary,
@@ -1198,75 +1306,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                                                 ? 'out_of_stock'
                                                 : 'buy_now',
                                             context),
-                                        onTap: () async {
-                                          final bool isLoggedIn =
-                                          Provider.of<AuthController>(
-                                              context,
-                                              listen: false)
-                                              .isLoggedIn();
-
-                                          if (configProvider.configModel
-                                              ?.guestCheckOut ==
-                                              0 &&
-                                              !isLoggedIn) {
-                                            showModalBottomSheet(
-                                              backgroundColor:
-                                              Colors.transparent,
-                                              context: context,
-                                              builder: (_) =>
-                                              const NotLoggedInBottomSheetWidget(
-                                                  fromPage: RouterHelper
-                                                      .productDetailsScreen),
-                                            );
-                                          } else if (stock! <
-                                              widget.product!
-                                                  .minimumOrderQty! &&
-                                              widget.product!
-                                                  .productType ==
-                                                  "physical") {
-                                            showCustomSnackBarWidget(
-                                                getTranslated(
-                                                    'out_of_stock',
-                                                    context),
-                                                context,
-                                                snackBarType:
-                                                SnackBarType.warning);
-                                          } else if (stock >=
-                                              widget.product!
-                                                  .minimumOrderQty! ||
-                                              widget.product!
-                                                  .productType ==
-                                                  "digital") {
-                                            final ApiResponseModel
-                                            apiResponse =
-                                            await Provider.of<
-                                                CartController>(
-                                                context,
-                                                listen: false)
-                                                .addToCartAPI(
-                                              cart,
-                                              context,
-                                              widget.product!
-                                                  .choiceOptions!,
-                                              productDetailsController
-                                                  .variationIndex,
-                                              buyNow: 1,
-                                            );
-
-                                            if (apiResponse.response
-                                                ?.statusCode ==
-                                                200) {
-                                              _onTapBuyNow(
-                                                  cart,
-                                                  Get.context!,
-                                                  widget.product!
-                                                      .choiceOptions!,
-                                                  productDetailsController
-                                                      .variationIndex,
-                                                  apiResponse.response);
-                                            }
-                                          }
-                                        },
+                                        onTap: buyNow,
                                       );
                                     })),
                                 const SizedBox(
@@ -1285,60 +1325,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                                               ? 'update_cart'
                                               : 'add_to_cart',
                                           context),
-                                      onTap: () {
-                                        if ((productDetailsController
-                                            .quantity ??
-                                            0) <
-                                            (widget.product
-                                                ?.minimumOrderQty ??
-                                                1)) {
-                                          showCustomSnackBarWidget(
-                                              getTranslated(
-                                                  'to_order_this_item_minimum_order_quantity_is',
-                                                  context),
-                                              context,
-                                              snackBarType:
-                                              SnackBarType.warning);
-                                          return;
-                                        }
-
-                                        if (stock! <
-                                            widget.product!
-                                                .minimumOrderQty! &&
-                                            widget.product!.productType ==
-                                                "physical") {
-                                          showCustomSnackBarWidget(
-                                              getTranslated(
-                                                  'out_of_stock',
-                                                  context),
-                                              context,
-                                              snackBarType:
-                                              SnackBarType.warning);
-                                        } else if (stock >=
-                                            widget.product!
-                                                .minimumOrderQty! ||
-                                            widget.product!.productType ==
-                                                "digital") {
-                                          Provider.of<CartController>(
-                                              context,
-                                              listen: false)
-                                              .addToCartAPI(
-                                            cart,
-                                            context,
-                                            widget
-                                                .product!.choiceOptions!,
-                                            productDetailsController
-                                                .variationIndex,
-                                          )
-                                              .then((apiResponse) {
-                                            if (apiResponse.response
-                                                ?.statusCode ==
-                                                200) {
-                                              widget.callback?.call();
-                                            }
-                                          });
-                                        }
-                                      },
+                                      onTap: addToCart,
                                     )),
                               ]),
                         ),
@@ -1411,6 +1398,64 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
       onlyDigital: !hasPhysical,
       hasPhysical: hasPhysical,
       quantity: totalQuantity,
+    );
+  }
+}
+
+/// The two ways to buy, at the foot of the sheet of a look. The one that was tapped shows how its
+/// request is going; the other waits, so one tap is one request.
+class _OrderButtons extends StatelessWidget {
+  const _OrderButtons({
+    required this.look,
+    required this.isInCart,
+    required this.onBuyNow,
+    required this.onAddToCart,
+  });
+
+  final LavkooLook look;
+  final bool isInCart;
+  final Future<bool?> Function() onBuyNow;
+  final Future<bool?> Function() onAddToCart;
+
+  @override
+  Widget build(BuildContext context) {
+    final isBusy = context.watch<CartController>().addToCartLoading;
+    final failed = getTranslated('try_again', context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.homePagePadding,
+          vertical: Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: look.palette.border))),
+      child: SafeArea(
+        top: false,
+        child: Row(children: [
+          Expanded(
+            child: LavkooOrderButton(
+              look: look,
+              label: getTranslated('buy_now', context) ?? '',
+              failedLabel: failed,
+              isQuiet: true,
+              isBusy: isBusy,
+              onOrder: onBuyNow,
+            ),
+          ),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: LavkooOrderButton(
+              look: look,
+              label: getTranslated(
+                      isInCart ? 'update_cart' : 'add_to_cart', context) ??
+                  '',
+              doneLabel: getTranslated('added_to_cart', context),
+              failedLabel: failed,
+              isBusy: isBusy,
+              onOrder: onAddToCart,
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }

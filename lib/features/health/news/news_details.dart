@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:syriapharmacy/features/health/domain/models/entities/news_model.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 class NewsDetailsScreen extends StatelessWidget {
   final NewsModel post;
 
@@ -170,7 +171,7 @@ class NewsDetailsScreen extends StatelessWidget {
               fontSize: 15.fz,
               height: 1.7,
               color: isDark ? Colors.white : Colors.black87,
-              fontFamily: 'RHZak',
+              fontFamily: WornLook.family('RHZak'),
             ),
           ),
         ],

@@ -79,7 +79,7 @@ TextStyle get tajawalBlack => TextStyle(
       fontFamily: WornLook.family('Tajawal'),
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 16,
-      fontWeight: FontWeight.w900,
+      fontWeight: WornLook.look?.typography.headingWeight ?? FontWeight.w900,
     );
 
 class ThemeShadow {

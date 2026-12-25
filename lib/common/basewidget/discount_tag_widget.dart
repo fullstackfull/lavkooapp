@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -99,6 +100,7 @@ class DiscountTagDetailsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -111,23 +113,28 @@ class DiscountTagDetailsWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeSmall, vertical: 3),
           decoration: BoxDecoration(
-              color:
+              color: look?.palette.accent ??
                   ColorHelper.darken(Theme.of(context).colorScheme.error, 0.12),
-              borderRadius: BorderRadius.only(
-                bottomRight: Radius.circular(isLtr
-                    ? bottomRightBorderRadius ??
-                        Dimensions.paddingSizeExtraSmall
-                    : 0),
-                topRight: Radius.circular(isLtr
-                    ? 0
-                    : topLeftBorderRadius ?? Dimensions.paddingSizeExtraSmall),
-                bottomLeft: Radius.circular(isLtr
-                    ? 0
-                    : topLeftBorderRadius ?? Dimensions.paddingSizeExtraSmall),
-                topLeft: Radius.circular(isLtr
-                    ? topLeftBorderRadius ?? Dimensions.paddingSizeExtraSmall
-                    : 0),
-              )),
+              borderRadius: look != null
+                  ? BorderRadius.circular(99)
+                  : BorderRadius.only(
+                      bottomRight: Radius.circular(isLtr
+                          ? bottomRightBorderRadius ??
+                              Dimensions.paddingSizeExtraSmall
+                          : 0),
+                      topRight: Radius.circular(isLtr
+                          ? 0
+                          : topLeftBorderRadius ??
+                              Dimensions.paddingSizeExtraSmall),
+                      bottomLeft: Radius.circular(isLtr
+                          ? 0
+                          : topLeftBorderRadius ??
+                              Dimensions.paddingSizeExtraSmall),
+                      topLeft: Radius.circular(isLtr
+                          ? topLeftBorderRadius ??
+                              Dimensions.paddingSizeExtraSmall
+                          : 0),
+                    )),
           child: Center(
               child: Directionality(
             textDirection: TextDirection.ltr,
@@ -144,7 +151,8 @@ class DiscountTagDetailsWidget extends StatelessWidget {
                       productModel.discount,
                       productModel.discountType),
               style: textBold.copyWith(
-                  color: Colors.white, fontSize: Dimensions.fontSizeSmall),
+                  color: look?.palette.onAccent ?? Colors.white,
+                  fontSize: Dimensions.fontSizeSmall),
               textAlign: TextAlign.center,
             ),
           )),

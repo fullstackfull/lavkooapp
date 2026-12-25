@@ -11,6 +11,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 class ProductTitleWidget extends StatelessWidget {
   final ProductDetailsModel? productModel;
@@ -57,7 +58,7 @@ class ProductTitleWidget extends StatelessWidget {
                         productModel!.name ?? '',
                         style: textBold.copyWith(
                           fontSize: Dimensions.fontSizeOverLarge,
-                          fontFamily: 'IBM_Plex_Sans_Arabic',
+                          fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                           height: 1.3,
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),

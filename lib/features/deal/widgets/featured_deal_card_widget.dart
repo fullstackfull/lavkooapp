@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/discount_tag_widget.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -303,7 +304,7 @@ class FeaturedDealWidget extends StatelessWidget {
                                         'استيلاء على الصفقة',
                                         style: textBold.copyWith(
                                           fontSize: 9.5,
-                                          color: Colors.white,
+                                          color: BrandColors.onPrimary,
                                         ),
                                       ),
                                     ),

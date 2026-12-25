@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -101,7 +102,7 @@ class MenuButtonWidget extends StatelessWidget {
                         child: Text(
                           count.toString(),
                           style: textRegular.copyWith(
-                            color: Colors.white,
+                            color: BrandColors.onPrimary,
                             fontSize: Dimensions.fontSizeSmall,
                           ),
                         ),
@@ -123,7 +124,7 @@ class MenuButtonWidget extends StatelessWidget {
                                   .toString() ??
                               '0',
                           style: textRegular.copyWith(
-                            color: Colors.white,
+                            color: BrandColors.onPrimary,
                             fontSize: Dimensions.fontSizeSmall,
                           ),
                         ),

@@ -58,7 +58,9 @@ class GlassBudget extends ChangeNotifier {
     if (_slowWindows < 2) return;
 
     _isTooSlow = true;
-    SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    if (_isWatching) {
+      SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    }
     _announce();
   }
 

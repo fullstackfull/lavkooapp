@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -15,7 +16,7 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class OrderPlaceBottomSheetWidget extends StatefulWidget {
   final bool isFailed;
@@ -209,7 +210,7 @@ class _OrderPlaceBottomSheetWidgetState
                                         style: textRegular.copyWith(
                                             fontSize:
                                                 Dimensions.fontSizeExtraLarge,
-                                            color: Colors.white
+                                            color: BrandColors.onPrimary
                                                 .withValues(alpha: 0.9))))),
                           )
                         ]))
@@ -498,7 +499,7 @@ class ShimmerOverlayWrapper extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: opacity,
-              child: Shimmer.fromColors(
+              child: LookShimmer(
                 baseColor: baseColor ?? Theme.of(context).primaryColor,
                 highlightColor: highlightColor ?? Colors.grey[100]!,
                 child: Container(color: Colors.white), // shimmer overlay

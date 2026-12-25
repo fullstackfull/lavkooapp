@@ -24,12 +24,26 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   List<WishlistModel>? get wishList => _wishList;
   List<int> addedIntoWish = [];
 
+  /// The products whose heart the server has been asked about and has not answered for yet. Leaving a
+  /// storefront or an account starts a new set, so an answer that comes after it is recognised.
+  Set<int> _asked = {};
+
+  /// The product the shopper has just put on the wishlist, once the server said it is there.
+  int? _justAdded;
+  int? get justAdded => _justAdded;
+
   void addWishList(int? productID) async {
-    addedIntoWish.add(productID!);
+    if (!_asked.add(productID!)) return;
+    final asked = _asked;
     ApiResponseModel apiResponse =
         await wishlistServiceInterface!.add(productID);
+    asked.remove(productID);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      if (identical(asked, _asked) && !addedIntoWish.contains(productID)) {
+        addedIntoWish.add(productID);
+        _justAdded = productID;
+      }
       showCustomSnackBarWidget(
           getTranslated("successfully_added_to_wishlist", Get.context!),
           Get.context!,
@@ -42,11 +56,17 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   }
 
   void removeWishList(int? productID, {int? index}) async {
-    addedIntoWish.removeAt(addedIntoWish.indexOf(productID!));
+    if (!_asked.add(productID!)) return;
+    final asked = _asked;
     ApiResponseModel apiResponse =
         await wishlistServiceInterface!.delete(productID);
+    asked.remove(productID);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      if (identical(asked, _asked)) {
+        addedIntoWish.remove(productID);
+        if (_justAdded == productID) _justAdded = null;
+      }
       getWishList('');
       showCustomSnackBarWidget(
           getTranslated("successfully_removed_from_wishlist", Get.context!),
@@ -95,6 +115,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> onStorefrontChanged(StorefrontChange change) async {
     _wishList = change.signedIn ? null : [];
     addedIntoWish = [];
+    _asked = {};
     notifyListeners();
 
     if (change.signedIn) {
@@ -105,6 +126,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   void emptyWishList() {
     _wishList = [];
     addedIntoWish = [];
+    _asked = {};
     notifyListeners();
   }
 }

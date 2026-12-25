@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
@@ -35,11 +36,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+
     return PreferredSize(
       preferredSize: const Size.fromHeight(56.0),
       child: AppBar(
         actions: showResetIcon ? [reset!] : [],
-        backgroundColor: backgroundColor ?? Theme.of(context).cardColor,
+        backgroundColor: backgroundColor ??
+            look?.palette.background ??
+            Theme.of(context).cardColor,
         toolbarHeight: 56,
         iconTheme: IconThemeData(
             color: textColor ?? Theme.of(context).textTheme.bodyLarge?.color),
@@ -64,14 +69,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         leadingWidth: isBackButtonExist ? 56 : 120,
         leading: isBackButtonExist
             ? Container(
-                margin: const EdgeInsets.all(8),
+                margin: EdgeInsets.all(look == null ? 8 : 4),
                 decoration: BoxDecoration(
                   color: backgroundColor != null
                       ? Colors.white.withValues(alpha: 0.15)
-                      : Theme.of(context).scaffoldBackgroundColor,
+                      : look?.palette.surface ??
+                          Theme.of(context).scaffoldBackgroundColor,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
+                  tooltip: look == null
+                      ? null
+                      : MaterialLocalizations.of(context).backButtonTooltip,
                   icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 16,

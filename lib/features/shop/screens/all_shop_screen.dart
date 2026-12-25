@@ -145,7 +145,7 @@ class _SellerSegmentRow extends StatelessWidget {
                 style: textBold.copyWith(
                     fontSize: Dimensions.fontSizeSmall,
                     color: active
-                        ? Colors.white
+                        ? BrandColors.onPrimary
                         : Theme.of(context).textTheme.bodyLarge?.color),
               ),
             ),

@@ -168,7 +168,7 @@ class ThemeShopHeader extends StatelessWidget {
                       getTranslated('visit_store', context) ?? '',
                       style: textBold.copyWith(
                           fontSize: Dimensions.fontSizeExtraSmall,
-                          color: Colors.white),
+                          color: BrandColors.onPrimary),
                     ),
                   ),
               ]),

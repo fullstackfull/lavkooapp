@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/widgets/change_amount_widget.dart';
@@ -168,7 +169,7 @@ class PaymentMethodBottomSheetWidgetState
                                             ? Theme.of(context).primaryColor
                                             : Theme.of(context).cardColor,
                                     textColor: checkoutController.isCODChecked
-                                        ? Colors.white
+                                        ? BrandColors.onPrimary
                                         : Theme.of(context)
                                             .textTheme
                                             .bodyLarge
@@ -197,7 +198,7 @@ class PaymentMethodBottomSheetWidgetState
                                             : Theme.of(context).cardColor,
                                     textColor:
                                         checkoutController.isWalletChecked
-                                            ? Colors.white
+                                            ? BrandColors.onPrimary
                                             : Theme.of(context)
                                                 .textTheme
                                                 .bodyLarge
@@ -357,7 +358,8 @@ class PaymentMethodBottomSheetWidgetState
                                                         borderRadius: BorderRadius
                                                             .circular(Dimensions
                                                                 .paddingSizeExtraLarge)),
-                                                    checkColor: Colors.white,
+                                                    checkColor:
+                                                        BrandColors.onPrimary,
                                                     value: checkoutController
                                                         .isOfflineChecked,
                                                     activeColor: Colors.green,

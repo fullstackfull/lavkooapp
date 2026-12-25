@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolve
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -157,8 +158,7 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
         final showStats = widget.kind == _Kind.vendor &&
             section.settings.flag('stats', true);
 
-        final Widget body = switch (
-        taxonomyLayoutFor(widget.section.type, section.variant)) {
+        final Widget body = switch (_layoutOf(context, section)) {
           TaxonomyLayout.shopCards => _CardRail(
               entries: entries,
               onTap: _open,
@@ -202,6 +202,23 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
         );
       },
     );
+  }
+
+  /// Under a look the categories are drawn as the look draws them, unless this one section was
+  /// given a style of its own that the look has no word for.
+  TaxonomyLayout _layoutOf(BuildContext context, ThemeSectionSchema section) {
+    final layout = taxonomyLayoutFor(section.type, section.variant);
+    final look = ThemeStyle.of(context).look;
+    final isTheLooks = widget.kind == _Kind.category &&
+        (layout == TaxonomyLayout.bareGrid ||
+            layout == TaxonomyLayout.circleRail);
+    if (look == null || !isTheLooks) return layout;
+
+    return switch (look.components.category) {
+      LookCategory.tiles => TaxonomyLayout.labelledGrid,
+      LookCategory.circles => TaxonomyLayout.circleRail,
+      LookCategory.pills => TaxonomyLayout.chips,
+    };
   }
 
   /// Entries out of whatever the endpoint returned.
@@ -320,7 +337,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                     child: Text(
                       getTranslated('temporarily_closed', context) ?? '',
                       style:
-                      textBold.copyWith(fontSize: 9, color: Colors.white),
+                      textBold.copyWith(fontSize: 9, color: BrandColors.onPrimary),
                     ),
                   ),
                 ),
@@ -416,7 +433,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                       getTranslated('visit_store', context) ?? '',
                       maxLines: 1,
                       style: robotoBold.copyWith(
-                          fontSize: 10.5, color: Colors.white),
+                          fontSize: 10.5, color: BrandColors.onPrimary),
                     ),
                   ),
                 ]),
@@ -574,7 +591,7 @@ class _CircleRail extends StatelessWidget {
                             ? ColoredBox(color: style.surface)
                             : containImages
                             ? ColoredBox(
-                          color: Colors.white,
+                          color: BrandColors.onPrimary,
                           child: Padding(
                             padding: EdgeInsets.all(size * 0.16),
                             child: CustomImageWidget(
@@ -690,9 +707,21 @@ class _ImageGrid extends StatelessWidget {
   final void Function(_Entry entry) onTap;
   final bool labelBelow;
 
+  /// Room for a name of two lines, so the pictures of a row are one size whatever their names.
+  double _wordsHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(12) * 1.35 * 2;
+
+  double _tileHeight(BuildContext context, int columns) {
+    final width = MediaQuery.sizeOf(context).width -
+        Dimensions.paddingSizeDefault * 2 -
+        Dimensions.paddingSizeSmall * (columns - 1);
+    return width / columns + 6 + _wordsHeight(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
+    final corners = style.look?.innerCorners ?? BorderRadius.circular(style.radius);
     final columns = section.settings.integer('columns', 3).clamp(2, 4);
 
     return Padding(
@@ -707,12 +736,15 @@ class _ImageGrid extends StatelessWidget {
           mainAxisSpacing: Dimensions.paddingSizeSmall,
           crossAxisSpacing: Dimensions.paddingSizeSmall,
           childAspectRatio: labelBelow ? 0.78 : 1,
+          mainAxisExtent: labelBelow && style.look != null
+              ? _tileHeight(context, columns)
+              : null,
         ),
         itemBuilder: (context, index) {
           final entry = entries[index];
 
           final image = ClipRRect(
-            borderRadius: BorderRadius.circular(style.radius),
+            borderRadius: corners,
             child: entry.image != null
                 ? CustomImageWidget(
               image: entry.image!,
@@ -724,7 +756,7 @@ class _ImageGrid extends StatelessWidget {
           );
 
           return InkWell(
-            borderRadius: BorderRadius.circular(style.radius),
+            borderRadius: corners,
             onTap: () => onTap(entry),
             child: labelBelow
                 ? Column(
@@ -732,7 +764,12 @@ class _ImageGrid extends StatelessWidget {
               children: [
                 Expanded(child: image),
                 const SizedBox(height: 6),
-                _EntryLabel(name: entry.name!),
+                if (style.look != null)
+                  SizedBox(
+                      height: _wordsHeight(context),
+                      child: _EntryLabel(name: entry.name!))
+                else
+                  _EntryLabel(name: entry.name!),
               ],
             )
                 : Stack(
@@ -743,7 +780,7 @@ class _ImageGrid extends StatelessWidget {
                 // merchant chose.
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(style.radius),
+                    borderRadius: corners,
                     gradient: const LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.center,

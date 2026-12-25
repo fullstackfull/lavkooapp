@@ -4,7 +4,7 @@ import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class FlashDealShimmer extends StatelessWidget {
   const FlashDealShimmer({
@@ -33,7 +33,7 @@ class FlashDealShimmer extends StatelessWidget {
                         spreadRadius: 1,
                         blurRadius: 5)
                   ]),
-              child: Shimmer.fromColors(
+              child: LookShimmer(
                 baseColor: Theme.of(context).cardColor,
                 highlightColor: Colors.grey[300]!,
                 enabled: true,
@@ -169,7 +169,7 @@ class FlashDealShimmer extends StatelessWidget {
                               .primaryColor
                               .withValues(alpha: .05)
                           : Theme.of(context).cardColor),
-                  child: Shimmer.fromColors(
+                  child: LookShimmer(
                       baseColor: Theme.of(context).cardColor,
                       highlightColor: Colors.grey[100]!,
                       enabled: true,
@@ -220,7 +220,7 @@ class FlashDealShimmer extends StatelessWidget {
                             spreadRadius: 1,
                             blurRadius: 5)
                       ]),
-                  child: Shimmer.fromColors(
+                  child: LookShimmer(
                     baseColor: Theme.of(context).cardColor,
                     highlightColor: Colors.grey[100]!,
                     enabled: true,

@@ -1,5 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/basket_flight.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart'
     show NoInternetOrDataScreenWidget;
@@ -130,6 +135,8 @@ class _ProductDetailsState extends State<ProductDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
@@ -155,6 +162,8 @@ class _ProductDetailsState extends State<ProductDetails> {
         child: Scaffold(
           // backgroundColor: Colors.white,
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          // The page runs on beneath the slab it is bought from.
+          extendBody: look != null,
           body: Stack(
           children: [
             RefreshIndicator(
@@ -188,6 +197,10 @@ class _ProductDetailsState extends State<ProductDetails> {
 
                   return SingleChildScrollView(
                     controller: _scrollController,
+                    padding: EdgeInsets.only(
+                        bottom: look == null
+                            ? 0
+                            : MediaQuery.paddingOf(context).bottom + 12),
                     physics: const BouncingScrollPhysics(),
                     child: !details.isDetails
                         ? (!details.isDetails &&
@@ -330,7 +343,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                       ),
                                     );
                                   })
-                                      .animate()
+                                      .animateEntrance()
                                       .fadeIn(delay: 200.ms, duration: 500.ms)
                                       .slideY(
                                           begin: 0.1, end: 0, duration: 500.ms),
@@ -346,7 +359,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                                 ?.averageReview ??
                                             "0",
                                       )
-                                          .animate()
+                                          .animateEntrance()
                                           .fadeIn(
                                               delay: 400.ms, duration: 500.ms)
                                           .slideY(
@@ -487,7 +500,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                                     mainAxisSize: MainAxisSize.min,
                                                     children: [
                                                       Lottie.asset(
-                                                        'assets/lottie/Whatsapp.json',
+                                                        'assets/lottie/Whatsapp.json', controller: LavkooMotion.stillFrame(context),
                                                         width: 32,
                                                         height: 32,
                                                         repeat: true,
@@ -724,6 +737,8 @@ class _ProductDetailsState extends State<ProductDetails> {
               right: 0,
               child: Consumer<ProductDetailsController>(
                 builder: (context, details, child) {
+                  if (look != null) return _wornBar(context, look, details);
+
                   final theme = Theme.of(context);
                   final topPadding = MediaQuery.of(context).padding.top;
 
@@ -881,6 +896,14 @@ class _ProductDetailsState extends State<ProductDetails> {
                   product: details.productDetailsModel,
                   cartDetailsKey: cartDetailsKey,
                   onAddToCart: () {
+                    if (look != null) {
+                      final photos =
+                          details.productDetailsModel?.imagesFullUrl;
+                      if (photos != null && photos.isNotEmpty) {
+                        flyToBasket(productImageKey, '${photos.first.path}');
+                      }
+                      return;
+                    }
                     // A product without a picture has nothing to fly to the cart.
                     if (runAddToCartAnimation != null &&
                         productImageKey.currentContext != null) {
@@ -891,6 +914,91 @@ class _ProductDetailsState extends State<ProductDetails> {
               : const SizedBox();
         }),
       ),
+      ),
+    );
+  }
+
+  /// The bar over the page: three plates on the photo, which gather into one slab as the page
+  /// scrolls under it.
+  Widget _wornBar(BuildContext context, LavkooLook look,
+      ProductDetailsController details) {
+    final palette = look.palette;
+    final product = details.productDetailsModel;
+    final isGathered = _appBarOpacity > .5;
+
+    Widget plate(Widget child) => DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: palette.surface.withValues(alpha: isGathered ? 0 : .9),
+          ),
+          child: child,
+        );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          10, MediaQuery.viewPaddingOf(context).top + 6, 10, 0),
+      child: LavkooGlass(
+        look: look,
+        place: GlassPlace.header,
+        strength: _appBarOpacity,
+        child: SizedBox(
+          height: 56,
+          child: Row(children: [
+            const SizedBox(width: 4),
+            plate(IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  RouterHelper.getDashboardRoute(
+                      action: RouteAction.pushNamedAndRemoveUntil);
+                }
+              },
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 17, color: palette.text),
+            )),
+            Expanded(
+              child: ExcludeSemantics(
+                excluding: !isGathered,
+                child: AnimatedOpacity(
+                  opacity: isGathered ? 1 : 0,
+                  duration:
+                      LavkooMotion.of(context).time(MotionFeature.header, .5),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(product?.name ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: textBold.copyWith(
+                            fontSize: 15, color: palette.text)),
+                  ),
+                ),
+              ),
+            ),
+            if (product != null) ...[
+              plate(IconButton(
+                tooltip: getTranslated('share', context),
+                onPressed: () {
+                  if (details.sharableLink != null) {
+                    SharePlus.instance
+                        .share(ShareParams(text: details.sharableLink!));
+                  }
+                },
+                icon: Icon(Icons.ios_share_rounded,
+                    size: 19, color: palette.text),
+              )),
+              const SizedBox(width: 6),
+              plate(FavouriteButtonWidget(
+                backgroundColor: Colors.transparent,
+                productId: product.id,
+                fromProductDetails: true,
+              )),
+              const SizedBox(width: 4),
+            ],
+          ]),
+        ),
       ),
     );
   }

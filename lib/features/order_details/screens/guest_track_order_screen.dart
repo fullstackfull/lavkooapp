@@ -1,6 +1,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -113,6 +114,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Lottie.asset('assets/lottie/truck.json',
+                                  controller: LavkooMotion.stillFrame(context),
                                   height: widthSize * 0.4),
                               Padding(
                                   padding: const EdgeInsets.symmetric(

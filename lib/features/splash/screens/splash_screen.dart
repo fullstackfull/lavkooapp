@@ -7,7 +7,9 @@ import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
 import 'package:syriapharmacy/features/splash/widgets/launch_transition_widget.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
@@ -94,7 +96,12 @@ class SplashScreenState extends State<SplashScreen> {
       // No backdrop of its own: the sequence's gradient block starts full-height
       // and shrinks, and what it uncovers has to be the screen underneath — an
       // opaque layer here would hide exactly what the handover is revealing.
-      builder: (_) => LaunchTransitionWidget(
+      builder: (_) => WornLook.look == null
+          ? LaunchTransitionWidget(
+        appReady: _appReady.future,
+        onFinished: _removeLaunchOverlay,
+      )
+          : LavkooLaunch(
         appReady: _appReady.future,
         onFinished: _removeLaunchOverlay,
       ),

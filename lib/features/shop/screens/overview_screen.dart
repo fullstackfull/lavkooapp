@@ -13,7 +13,7 @@ import 'package:syriapharmacy/features/shop/widgets/shop_coupon_item_widget.dart
 import 'package:syriapharmacy/features/shop/widgets/shop_featured_product_list_view.dart';
 import 'package:syriapharmacy/features/shop/widgets/shop_recommanded_product_list.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class ShopOverviewScreen extends StatefulWidget {
   final String slug;
@@ -140,7 +140,7 @@ class _ShopOverviewScreenState extends State<ShopOverviewScreen> {
                         )),
                       ])
                     : const SizedBox.shrink()
-                : Shimmer.fromColors(
+                : LookShimmer(
                     baseColor: Colors.grey[300]!,
                     highlightColor: Colors.grey[100]!,
                     enabled: couponController.couponItemModel?.coupons == null,

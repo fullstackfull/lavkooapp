@@ -9,7 +9,9 @@ import 'package:syriapharmacy/features/category/widgets/category_hero_widget.dar
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
@@ -83,6 +85,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+    final double railCardWidth = look == null ? 158 : 174;
+
     return Scaffold(
       appBar: CustomAppBar(
           title: getTranslated('CATEGORY', context), isBackButtonExist: widget.showBackButton),
@@ -113,7 +118,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         BorderSide(color: BrandColors.hairline, width: 1)),
               ),
               child: SizedBox(
-                height: 42,
+                height: look == null ? 42 : 48,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -157,8 +162,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
             Expanded(
               child: ListView(
                 physics: const BouncingScrollPhysics(),
-                padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
+                padding: EdgeInsets.only(
+                    bottom: Dimensions.paddingSizeLarge +
+                        (look == null
+                            ? 0
+                            : MediaQuery.paddingOf(context).bottom)),
                 children: [
                   CategoryHeroWidget(
                     categoryId: selected.id,
@@ -209,7 +217,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             onTap: () => _openPlp(selected),
                           ),
                           SizedBox(
-                            height: 306,
+                            height: look == null
+                                ? 306
+                                : LavkooProductCard.heightOf(
+                                        context, look, railCardWidth - 10) +
+                                    10,
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(
@@ -217,7 +229,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                               itemCount:
                                   products.length > 8 ? 8 : products.length,
                               itemBuilder: (context, index) => SizedBox(
-                                width: 158,
+                                width: railCardWidth,
                                 child: ProductWidget(
                                     productModel: products[index],
                                     productNameLine: 1),
@@ -245,13 +257,15 @@ class _AllProductsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final corners =
+        LavkooLook.maybeOf(context)?.innerCorners ?? BorderRadius.circular(12);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: corners,
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
           gradient: BrandGradients.primary,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: corners,
         ),
         padding: const EdgeInsets.all(8),
         child: Column(
@@ -259,14 +273,14 @@ class _AllProductsTile extends StatelessWidget {
           children: [
             Text(getTranslated('all', context) ?? '',
                 style: tajawalHeavy.copyWith(
-                    fontSize: 15, color: Colors.white)),
+                    fontSize: 15, color: BrandColors.onPrimary)),
             if (count != null)
               Text(
                 '$count ${getTranslated('products', context)}',
                 maxLines: 1,
                 style: textRegular.copyWith(
-                    fontSize: 9,
-                    color: Colors.white.withValues(alpha: .85)),
+                    fontSize: LavkooLook.maybeOf(context) == null ? 9 : 11,
+                    color: BrandColors.onPrimary.withValues(alpha: .85)),
               ),
           ],
         ),
@@ -286,11 +300,17 @@ class _SubCategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final look = LavkooLook.maybeOf(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: look?.innerCorners ?? BorderRadius.circular(12),
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: look != null
+            ? BoxDecoration(
+                color: look.palette.surface,
+                borderRadius: look.innerCorners,
+                border: Border.all(color: look.palette.border))
+            : BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: BrandColors.hairline),
           gradient: dark
@@ -321,14 +341,15 @@ class _SubCategoryTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: textBold.copyWith(fontSize: 10),
+              style: textBold.copyWith(fontSize: look == null ? 10 : 12),
             ),
             if (sub.totalProductCount != null)
               Text(
                 '${sub.totalProductCount} ${getTranslated('products', context)}',
                 maxLines: 1,
                 style: textRegular.copyWith(
-                    fontSize: 8.5, color: Theme.of(context).hintColor),
+                    fontSize: look == null ? 8.5 : 11,
+                    color: Theme.of(context).hintColor),
               ),
           ],
         ),

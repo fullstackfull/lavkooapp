@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import 'package:add_to_cart_animation/add_to_cart_animation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/features/product_details/widgets/cart_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/product_details/widgets/lavkoo_buy_bar.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/helper/product_helper.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
@@ -68,8 +75,74 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
     }
   }
 
+  /// The bar says "added" for a moment, once the server has the product in the cart.
+  bool _isAdded = false;
+  Timer? _said;
+
+  @override
+  void dispose() {
+    _said?.cancel();
+    super.dispose();
+  }
+
+  void _showAdded() {
+    if (!mounted || LavkooLook.maybeOf(context) == null) return;
+    setState(() => _isAdded = true);
+    _said?.cancel();
+    _said = Timer(
+        LavkooOrderButton.answerTime, () => setState(() => _isAdded = false));
+  }
+
+  void _choose() {
+    if (vacationIsOn || temporaryClose) {
+      showCustomSnackBarWidget(
+          getTranslated('this_shop_is_close_now', context), context,
+          snackBarType: SnackBarType.error);
+    } else {
+      showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0),
+          builder: (con) => CartBottomSheetWidget(
+                product: widget.product,
+                callback: () {
+                  showCustomSnackBarWidget(
+                      getTranslated('added_to_cart', context), context,
+                      snackBarType: SnackBarType.success);
+                  widget.onAddToCart?.call();
+                  _showAdded();
+                },
+              ));
+    }
+  }
+
+  String _price(BuildContext context) {
+    final product = widget.product;
+    final clearance = product?.clearanceSale;
+    final isCleared = (clearance?.discountAmount ?? 0) > 0;
+
+    return PriceConverter.convertPrice(
+      context,
+      ProductHelper.getProductPriceRange(product).start,
+      discount: isCleared ? clearance?.discountAmount : product?.discount,
+      discountType: isCleared ? clearance?.discountType : product?.discountType,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+    if (look != null) {
+      return LavkooBuyBar(
+        look: look,
+        price: _price(context),
+        isAdded: _isAdded,
+        onOpenBasket: () =>
+            RouterHelper.getCartScreenRoute(action: RouteAction.push),
+        onBuy: _choose,
+      );
+    }
+
     return Container(
       height: 75,
       padding: const EdgeInsets.symmetric(
@@ -158,28 +231,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
         const SizedBox(width: Dimensions.paddingSizeDefault),
         Expanded(
             child: InkWell(
-          onTap: () {
-            if (vacationIsOn || temporaryClose) {
-              showCustomSnackBarWidget(
-                  getTranslated('this_shop_is_close_now', context), context,
-                  snackBarType: SnackBarType.error);
-            } else {
-              showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor:
-                      Theme.of(context).primaryColor.withValues(alpha: 0),
-                  builder: (con) => CartBottomSheetWidget(
-                        product: widget.product,
-                        callback: () {
-                          showCustomSnackBarWidget(
-                              getTranslated('added_to_cart', context), context,
-                              snackBarType: SnackBarType.success);
-                          widget.onAddToCart?.call();
-                        },
-                      ));
-            }
-          },
+          onTap: _choose,
           child: Container(
             margin: const EdgeInsets.symmetric(
                 horizontal: Dimensions.paddingSizeExtraSmall),

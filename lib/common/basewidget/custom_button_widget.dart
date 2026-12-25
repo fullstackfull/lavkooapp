@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -65,8 +69,43 @@ class _CustomButtonState extends State<CustomButton>
     super.dispose();
   }
 
+  /// The same button in the shop's look, with the colours a caller asked for by hand given the role
+  /// they stand for.
+  Widget _worn(LavkooLook look) {
+    final palette = look.palette;
+    final isWhite = widget.backgroundColor == Colors.white;
+    final isDanger = widget.backgroundColor == palette.error;
+
+    return LavkooButton(
+      look: look,
+      label: widget.buttonText ?? '',
+      onTap: widget.onTap,
+      stage: widget.isLoading ? ButtonStage.working : ButtonStage.ready,
+      stageLabel: getTranslated('loading', context),
+      isQuiet: widget.isBorder || isWhite,
+      color: isWhite ? palette.surface : widget.backgroundColor,
+      borderColor: widget.borderColor,
+      textColor: isDanger
+          ? (look.isDark ? palette.background : Colors.white)
+          : widget.backgroundColor == null && widget.textColor == Colors.white
+              ? null
+              : widget.textColor,
+      icon: widget.leftIcon == null
+          ? null
+          : Image.asset(widget.leftIcon!, width: 20),
+      fontSize: widget.fontSize ?? 15,
+      // A finger needs 48; a button a caller made small on purpose sits in a row that is.
+      height: widget.buttonHeight < 45
+          ? widget.buttonHeight
+          : math.max(48, widget.buttonHeight),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.maybeOf(context);
+    if (look != null) return _worn(look);
+
     final double defaultRadius = widget.radius ??
         (widget.isBorder ? Dimensions.paddingSizeExtraSmall : 30.0);
 

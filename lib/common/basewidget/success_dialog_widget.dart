@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -42,7 +43,7 @@ class SuccessDialog extends StatelessWidget {
                   shape: BoxShape.circle),
               child: Transform.rotate(
                   angle: rotateAngle,
-                  child: Icon(icon, size: 40, color: Colors.white)),
+                  child: Icon(icon, size: 40, color: BrandColors.onPrimary)),
             ),
           ),
           Padding(

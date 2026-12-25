@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
@@ -89,7 +90,7 @@ class RestockListItemWidget extends StatelessWidget {
                                       product?.discount,
                                       product?.discountType),
                                   style: textBold.copyWith(
-                                      color: Colors.white,
+                                      color: BrandColors.onPrimary,
                                       fontSize: Dimensions.fontSizeExtraSmall),
                                   textAlign: TextAlign.center,
                                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
@@ -45,7 +46,7 @@ class ConditionCheckBox extends StatelessWidget {
                       child: Icon(Icons.done_rounded,
                           size: 14,
                           color: authController.isAcceptTerms
-                              ? Colors.white
+                              ? BrandColors.onPrimary
                               : Colors.transparent))),
             ]),
           ),
@@ -127,7 +128,7 @@ class ConditionCheckBoxTwoLine extends StatelessWidget {
                 child: Icon(Icons.done_rounded,
                     size: 14,
                     color: authController.isAcceptTerms
-                        ? Colors.white
+                        ? BrandColors.onPrimary
                         : Colors.transparent),
               ),
             ),

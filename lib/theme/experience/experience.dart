@@ -66,10 +66,26 @@ class Experience {
   /// This look moving as much as [level] allows, for a shopper who chose for themselves.
   Experience movingAs(String? level) => level == null || level == motion.level
       ? this
-      : Experience._(preset, {
-          ..._values,
-          'motion': {..._values['motion']!, 'level': level},
-        });
+      : _having('motion', 'level', level);
+
+  /// This look as one section of a page asks to be drawn in it. What it asks for that the contract
+  /// does not know (`theme` among it) is not asked.
+  Experience forSection({String? glass, String? imageRatio}) =>
+      _choosing('glass', GlassPlace.hero.key, glass)
+          ._choosing('layout', 'image_ratio', imageRatio);
+
+  Experience _choosing(String group, String key, String? option) {
+    final field = ExperienceContract.groups[group]![key]! as ChoiceField;
+    return option == null || !field.options.contains(option)
+        ? this
+        : _having(group, key, option);
+  }
+
+  Experience _having(String group, String key, Object value) =>
+      Experience._(preset, {
+        ..._values,
+        group: {..._values[group]!, key: value},
+      });
 
   /// What [fromJson] reads back as this same look, for the copy kept on the phone.
   Map<String, dynamic> toJson() => {

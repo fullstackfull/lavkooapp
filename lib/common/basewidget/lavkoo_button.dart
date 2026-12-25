@@ -1,0 +1,272 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
+
+/// What the work behind a button has come to.
+enum ButtonStage { ready, working, done, failed }
+
+/// The button of a look: filled, lit or outlined as the theme says, at least 48 dp high, and the
+/// same size whatever stage its work is at.
+class LavkooButton extends StatefulWidget {
+  const LavkooButton({
+    super.key,
+    required this.look,
+    required this.label,
+    required this.onTap,
+    this.stage = ButtonStage.ready,
+    this.stageLabel,
+    this.isQuiet = false,
+    this.icon,
+    this.color,
+    this.textColor,
+    this.borderColor,
+    this.fontSize = 15,
+    this.height = 50,
+  });
+
+  final LavkooLook look;
+  final String label;
+  final VoidCallback? onTap;
+  final ButtonStage stage;
+
+  /// What a screen reader hears, and the eye reads once the work is over, in place of [label].
+  final String? stageLabel;
+
+  /// The second button of a pair: an outline, whatever the theme's buttons are.
+  final bool isQuiet;
+  final Widget? icon;
+  final Color? color;
+  final Color? textColor;
+  final Color? borderColor;
+  final double fontSize;
+  final double height;
+
+  @override
+  State<LavkooButton> createState() => _LavkooButtonState();
+}
+
+class _LavkooButtonState extends State<LavkooButton> {
+  bool _isPressed = false;
+
+  bool get _isIdle =>
+      widget.stage == ButtonStage.ready || widget.stage == ButtonStage.failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = widget.look;
+    final palette = look.palette;
+    final motion = LavkooMotion.of(context);
+    final time = motion.duration * .6;
+    final isOff = widget.onTap == null && widget.stage == ButtonStage.ready;
+    final isOutline =
+        widget.isQuiet || look.components.button == LookButton.outline;
+    final color = switch (widget.stage) {
+      ButtonStage.failed => palette.error,
+      _ => widget.color ?? palette.primary,
+    };
+    final ink = switch (widget.stage) {
+      _ when isOff => palette.mutedText,
+      ButtonStage.failed when !isOutline =>
+        look.isDark ? palette.background : Colors.white,
+      ButtonStage.failed => palette.error,
+      _ =>
+        widget.textColor ?? (isOutline ? palette.primary : palette.onPrimary),
+    };
+    final corners = BorderRadius.circular(look.shape.radiusButton);
+    final gradient = !isOff &&
+            !isOutline &&
+            widget.color == null &&
+            widget.stage != ButtonStage.failed
+        ? look.buttonGradient
+        : null;
+
+    return Semantics(
+      button: true,
+      enabled: widget.onTap != null && _isIdle,
+      liveRegion: widget.stage != ButtonStage.ready,
+      label: widget.stage == ButtonStage.ready
+          ? widget.label
+          : widget.stageLabel ?? widget.label,
+      excludeSemantics: true,
+      onTap: _isIdle ? widget.onTap : null,
+      child: AnimatedScale(
+        scale: _isPressed && motion.distance > 0 ? .975 : 1,
+        duration: motion.duration * .3,
+        child: AnimatedContainer(
+          duration: time,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: gradient != null
+                ? null
+                : isOff
+                    ? palette.surfaceAlt
+                    : isOutline
+                        ? widget.color ?? palette.surface.withValues(alpha: 0)
+                        : color,
+            gradient: gradient,
+            borderRadius: corners,
+            border: isOutline && !isOff
+                ? Border.all(
+                    color: widget.borderColor ??
+                        (widget.stage == ButtonStage.failed
+                            ? palette.error
+                            : palette.primary),
+                    width: 1.2)
+                : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: corners,
+              // A button that is at work takes no second order.
+              onTap: _isIdle ? widget.onTap : null,
+              onHighlightChanged: (isDown) =>
+                  setState(() => _isPressed = isDown),
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: time,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: motion.distance > 0
+                        ? ScaleTransition(
+                            scale: Tween<double>(begin: .85, end: 1)
+                                .animate(animation),
+                            child: child)
+                        : child,
+                  ),
+                  child: KeyedSubtree(
+                      key: ValueKey(widget.stage), child: _face(ink)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _face(Color ink) => switch (widget.stage) {
+        ButtonStage.working => SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: ink),
+          ),
+        ButtonStage.done =>
+          _words(widget.stageLabel ?? widget.label, ink, Icons.check_rounded),
+        ButtonStage.failed =>
+          _words(widget.stageLabel ?? widget.label, ink, Icons.refresh_rounded),
+        ButtonStage.ready => _words(widget.label, ink, null),
+      };
+
+  Widget _words(String text, Color ink, IconData? mark) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (mark != null) ...[
+              Icon(mark, size: 20, color: ink),
+              const SizedBox(width: 6),
+            ] else if (widget.icon != null) ...[
+              IconTheme.merge(
+                  data: IconThemeData(size: 20, color: ink),
+                  child: widget.icon!),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              text,
+              maxLines: 1,
+              style: textBold.copyWith(fontSize: widget.fontSize, color: ink),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// A button whose work is a question to the server, and which shows its answer.
+///
+/// [onOrder] answers true when the server did it, false when it did not, and null when nothing was
+/// asked of it -- a warning was shown instead. Success is never shown before that answer, and while
+/// it is awaited no tap asks again.
+class LavkooOrderButton extends StatefulWidget {
+  const LavkooOrderButton({
+    super.key,
+    required this.look,
+    required this.label,
+    required this.onOrder,
+    this.doneLabel,
+    this.failedLabel,
+    this.isBusy = false,
+    this.isQuiet = false,
+    this.icon,
+    this.height = 50,
+  });
+
+  final LavkooLook look;
+  final String label;
+  final Future<bool?> Function() onOrder;
+  final String? doneLabel;
+  final String? failedLabel;
+
+  /// Another button is asking the same thing: this one waits without a spinner of its own.
+  final bool isBusy;
+  final bool isQuiet;
+  final Widget? icon;
+  final double height;
+
+  /// How long an answer stays on the button.
+  static const Duration answerTime = Duration(milliseconds: 1600);
+
+  @override
+  State<LavkooOrderButton> createState() => _LavkooOrderButtonState();
+}
+
+class _LavkooOrderButtonState extends State<LavkooOrderButton> {
+  ButtonStage _stage = ButtonStage.ready;
+  Timer? _answer;
+
+  @override
+  void dispose() {
+    _answer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    if (_stage == ButtonStage.working || widget.isBusy) return;
+    _answer?.cancel();
+    setState(() => _stage = ButtonStage.working);
+
+    bool? isDone = false;
+    try {
+      isDone = await widget.onOrder();
+    } finally {
+      if (mounted) {
+        setState(() => _stage = switch (isDone) {
+              true => ButtonStage.done,
+              false => ButtonStage.failed,
+              null => ButtonStage.ready,
+            });
+        _answer = Timer(LavkooOrderButton.answerTime,
+            () => setState(() => _stage = ButtonStage.ready));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LavkooButton(
+        look: widget.look,
+        label: widget.label,
+        stage: _stage,
+        stageLabel: switch (_stage) {
+          ButtonStage.done => widget.doneLabel,
+          ButtonStage.failed => widget.failedLabel,
+          _ => null,
+        },
+        isQuiet: widget.isQuiet,
+        icon: widget.icon,
+        height: widget.height,
+        onTap: widget.isBusy ? null : _ask,
+      );
+}

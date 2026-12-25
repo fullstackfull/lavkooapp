@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class NotificationShimmerWidget extends StatelessWidget {
   const NotificationShimmerWidget({super.key});
@@ -15,7 +15,7 @@ class NotificationShimmerWidget extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
             color: Theme.of(context).highlightColor,
             alignment: Alignment.center,
-            child: Shimmer.fromColors(
+            child: LookShimmer(
                 baseColor: Colors.grey[300]!,
                 highlightColor: Colors.grey[100]!,
                 enabled: true,

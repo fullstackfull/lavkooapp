@@ -23,6 +23,7 @@ import 'package:syriapharmacy/helper/network_info.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/dashboard/widgets/app_exit_card_widget.dart';
+import 'package:syriapharmacy/features/dashboard/widgets/lavkoo_nav_bar.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/features/home/screens/aster_theme_home_screen.dart';
 import 'package:syriapharmacy/features/home/screens/fashion_theme_home_screen.dart';
@@ -31,6 +32,7 @@ import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/wishlist/screens/wishlist_screen.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/health/health_home_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -145,8 +147,14 @@ class DashBoardScreenState extends State<DashBoardScreen> {
     final isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
+    final worn = Theme.of(context);
+    final look = LavkooLook.maybeOf(context);
+
     return ThemeSwitchingArea(
-      child: ZoomDrawer(
+      // The area draws its pages in the package's own theme, which is the classic one.
+      child: Builder(builder: (area) => Theme(
+        data: look == null ? Theme.of(area) : worn,
+        child: ZoomDrawer(
         controller: _drawerController,
         menuScreen: MenuScreen(
           selectedIndex: _pageIndex,
@@ -189,24 +197,37 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             },
             child: Scaffold(
               key: _scaffoldKey,
-              extendBody: false,
+              // The page runs on beneath a bar that floats, and is told how much of it the bar covers.
+              extendBody: look?.components.navFloats ?? false,
               // A customer whose chosen market the shop has closed was moved to another one during the splash, and nobody has told them
               // (I2-10.6). The notice draws its child unchanged and says so once, from here because here is where the customer is: the
               // screen that made the move is replaced a moment later.
               body: DroppedStorefrontNotice(
                 child: IndexedStack(
                   index: _pageIndex,
-                  children: _screens
-                      .map((s) => PageStorage(bucket: bucket, child: s.screen))
-                      .toList(),
+                  children: [
+                    for (final (place, tab) in _screens.indexed)
+                      TickerMode(
+                        // A tab that is not on screen does not move, and holds no pane of glass.
+                        enabled: look == null || place == _pageIndex,
+                        child: PageStorage(bucket: bucket, child: tab.screen),
+                      ),
+                  ],
                 ),
               ),
-              bottomNavigationBar: _IosGlassNavBar(
-                currentIndex: _pageIndex,
-                onTap: _setPage,
-                screens: _screens,
-                cartKey: _cartNavKey,
-              ),
+              bottomNavigationBar: look == null
+                  ? _IosGlassNavBar(
+                      currentIndex: _pageIndex,
+                      onTap: _setPage,
+                      screens: _screens,
+                      cartKey: _cartNavKey,
+                    )
+                  : LavkooNavBar(
+                      look: look,
+                      currentIndex: _pageIndex,
+                      onTap: _setPage,
+                      screens: _screens,
+                    ),
             ),
           ),
         ),
@@ -226,7 +247,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             : Theme.of(context).primaryColor,
         mainScreenScale: 0.15,
         isRtl: !isLtr,
-      ),
+      ))),
     );
   }
 

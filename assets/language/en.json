@@ -2722,5 +2722,12 @@
   "marketing_consent_email": "By email",
   "marketing_consent_sms": "By SMS",
   "marketing_consent_whatsapp": "On WhatsApp",
-  "marketing_consent_push": "By app notification"
+  "marketing_consent_push": "By app notification",
+  "tab_search": "Search",
+  "motion_setting": "Movement in the app",
+  "motion_as_theme": "As the shop chooses",
+  "motion_off": "Off",
+  "motion_subtle": "Subtle",
+  "motion_elegant": "Elegant",
+  "motion_enhanced": "Enhanced"
 }

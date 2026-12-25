@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -268,12 +269,12 @@ class ProfileScreenState extends State<ProfileScreen> {
                 child: Row(children: [
                   CupertinoNavigationBarBackButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    color: Colors.white,
+                    color: BrandColors.onPrimary,
                   ),
                   const SizedBox(width: 10),
                   Text(getTranslated('profile', context) ?? "",
                       style: textRegular.copyWith(
-                          fontSize: 20, color: Colors.white),
+                          fontSize: 20, color: BrandColors.onPrimary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
                   const Spacer(),

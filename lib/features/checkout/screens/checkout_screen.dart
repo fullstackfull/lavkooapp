@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
@@ -647,7 +648,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         ],
                       ),
                     )
-                        .animate()
+                        .animateEntrance()
                         .fadeIn(duration: 350.ms)
                         .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
                     Container(
@@ -721,7 +722,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         ],
                       ),
                     )
-                        .animate()
+                        .animateEntrance()
                         .fadeIn(duration: 350.ms)
                         .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
                     SizedBox(height: Dimensions.paddingSizeDefault),

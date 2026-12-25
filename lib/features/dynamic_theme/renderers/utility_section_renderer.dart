@@ -179,7 +179,7 @@ class _ProductTabsState extends State<_ProductTabs> {
                   return ChoiceChip(
                     label: Text(labels[index]),
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : null,
+                      color: selected ? BrandColors.onPrimary : null,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 13,
                     ),

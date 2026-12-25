@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/widgets/latest_product/latest_product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
@@ -11,59 +15,70 @@ class RelatedProductWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final look = LavkooLook.maybeOf(context);
 
     return Consumer<ProductController>(
       builder: (context, prodProvider, child) {
         return Column(children: [
           prodProvider.relatedProductList != null
               ? prodProvider.relatedProductList!.isNotEmpty
-                  ? SizedBox(
-                      height: (prodProvider.relatedProductList?.length ?? 0) > 5
-                          ? size.height * 0.35
-                          : size.height * 0.16,
-                      child: GridView.builder(
-                        clipBehavior: Clip.none,
-                        itemCount: prodProvider.relatedProductList?.length,
-                        scrollDirection: Axis.horizontal,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount:
+                  ? look != null
+                      ? _rail(context, look, prodProvider.relatedProductList!)
+                      : SizedBox(
+                          height:
                               (prodProvider.relatedProductList?.length ?? 0) > 5
-                                  ? 2
-                                  : 1,
-                          crossAxisSpacing: 0,
-                          mainAxisSpacing: 0,
-                          childAspectRatio: 0.42,
-                        ),
-                        itemBuilder: (context, index) {
-                          final int crossAxisCount =
-                              (prodProvider.relatedProductList?.length ?? 0) > 5
-                                  ? 2
-                                  : 1;
+                                  ? size.height * 0.35
+                                  : size.height * 0.16,
+                          child: GridView.builder(
+                            clipBehavior: Clip.none,
+                            itemCount: prodProvider.relatedProductList?.length,
+                            scrollDirection: Axis.horizontal,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount:
+                                  (prodProvider.relatedProductList?.length ??
+                                              0) >
+                                          5
+                                      ? 2
+                                      : 1,
+                              crossAxisSpacing: 0,
+                              mainAxisSpacing: 0,
+                              childAspectRatio: 0.42,
+                            ),
+                            itemBuilder: (context, index) {
+                              final int crossAxisCount =
+                                  (prodProvider.relatedProductList?.length ??
+                                              0) >
+                                          5
+                                      ? 2
+                                      : 1;
 
-                          final columnIndex = index ~/ crossAxisCount;
+                              final columnIndex = index ~/ crossAxisCount;
 
-                          final lastColumnIndex =
-                              ((prodProvider.relatedProductList?.length ?? 0) -
-                                      1) ~/
-                                  crossAxisCount;
+                              final lastColumnIndex =
+                                  ((prodProvider.relatedProductList?.length ??
+                                              0) -
+                                          1) ~/
+                                      crossAxisCount;
 
-                          final isLastColumn = columnIndex == lastColumnIndex;
+                              final isLastColumn =
+                                  columnIndex == lastColumnIndex;
 
-                          return SizedBox(
-                            height: 100,
-                            child: Padding(
-                                padding: EdgeInsets.only(
-                                    right: isLastColumn
-                                        ? Dimensions.paddingSizeDefault
-                                        : 0),
-                                child: LatestProductWidget(
-                                  productModel:
-                                      prodProvider.relatedProductList![index],
-                                )),
-                          );
-                        },
-                      ),
-                    )
+                              return SizedBox(
+                                height: 100,
+                                child: Padding(
+                                    padding: EdgeInsets.only(
+                                        right: isLastColumn
+                                            ? Dimensions.paddingSizeDefault
+                                            : 0),
+                                    child: LatestProductWidget(
+                                      productModel: prodProvider
+                                          .relatedProductList![index],
+                                    )),
+                              );
+                            },
+                          ),
+                        )
 
                   // RepaintBoundary(
                   //   child: MasonryGridView.count(
@@ -83,6 +98,23 @@ class RelatedProductWidget extends StatelessWidget {
                       null),
         ]);
       },
+    );
+  }
+
+  Widget _rail(BuildContext context, LavkooLook look, List<Product> products) {
+    const width = 172.0;
+
+    return SizedBox(
+      height: LavkooProductCard.heightOf(context, look, width - 10) + 10,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        padding:
+            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        itemCount: products.length,
+        itemBuilder: (_, index) => SizedBox(
+            width: width, child: ProductWidget(productModel: products[index])),
+      ),
     );
   }
 }

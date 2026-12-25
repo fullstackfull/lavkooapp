@@ -1,5 +1,7 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
@@ -263,8 +265,13 @@ class CartScreenState extends State<CartScreen> {
                     builder: (context, configProvider, _) {
                     final double bottomPad =
                         MediaQuery.of(context).padding.bottom;
-                    final double bottomPadding =
-                        bottomPad > 0 ? bottomPad + 62 : 70;
+                    final look = LavkooLook.maybeOf(context);
+                    // In a look the page is told how much of it the floating bar covers.
+                    final double bottomPadding = look != null
+                        ? bottomPad + Dimensions.paddingSizeSmall
+                        : bottomPad > 0
+                            ? bottomPad + 62
+                            : 70;
                     return Container(
                         height: cartList.isNotEmpty ? (110 + bottomPadding) : 0,
                         padding: EdgeInsets.fromLTRB(
@@ -364,11 +371,15 @@ class CartScreenState extends State<CartScreen> {
                                             top: Dimensions.paddingSizeSmall,
                                             bottom:
                                                 Dimensions.paddingSizeSmall),
-                                        child: CustomAssetImageWidget(
-                                          Images.cartBox,
-                                          height: 35,
-                                          width: 35,
-                                        ),
+                                        child: look != null
+                                            ? Icon(Icons.shopping_bag_outlined,
+                                                size: 35,
+                                                color: look.palette.text)
+                                            : CustomAssetImageWidget(
+                                                Images.cartBox,
+                                                height: 35,
+                                                width: 35,
+                                              ),
                                       ),
                                       Positioned(
                                         top: 2,
@@ -707,7 +718,9 @@ class CartScreenState extends State<CartScreen> {
                                                   : Theme.of(context)
                                                       .disabledColor,
                                               borderRadius:
-                                                  BorderRadius.circular(
+                                                  BorderRadius.circular(look
+                                                          ?.shape
+                                                          .radiusButton ??
                                                       Dimensions
                                                           .paddingSizeSmall)),
                                           child: Center(
@@ -724,7 +737,7 @@ class CartScreenState extends State<CartScreen> {
                                                       .copyWith(
                                                           fontSize: Dimensions
                                                               .fontSizeDefault,
-                                                          color: Colors.white)),
+                                                          color: BrandColors.onPrimary)),
                                             ),
                                           ),
                                         ),
@@ -968,7 +981,7 @@ class CartScreenState extends State<CartScreen> {
                                                                                 child: Checkbox(
                                                                                   visualDensity: VisualDensity.compact,
                                                                                   side: WidgetStateBorderSide.resolveWith((states) => BorderSide(width: 2, color: Theme.of(context).hintColor.withValues(alpha: 0.50))),
-                                                                                  checkColor: Colors.white,
+                                                                                  checkColor: BrandColors.onPrimary,
                                                                                   value: sellerGroupList[index].isGroupChecked,
                                                                                   onChanged: (bool? value) async {
                                                                                     List<int> ids = [];

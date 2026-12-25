@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -48,7 +49,7 @@ class OrderTypeButton extends StatelessWidget {
                 Text(text!,
                     style: titilliumBold.copyWith(
                       color: isActive
-                          ? Colors.white
+                          ? BrandColors.onPrimary
                           : Theme.of(context).textTheme.bodyLarge?.color,
                       fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                       fontSize: Dimensions.fontSizeSmall,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
@@ -154,7 +155,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                                               : Theme.of(context).cardColor,
                                       textColor:
                                           orderDetailsController.isCODChecked
-                                              ? Colors.white
+                                              ? BrandColors.onPrimary
                                               : Theme.of(context)
                                                   .textTheme
                                                   .bodyLarge
@@ -183,7 +184,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                                               : Theme.of(context).cardColor,
                                       textColor:
                                           orderDetailsController.isWalletChecked
-                                              ? Colors.white
+                                              ? BrandColors.onPrimary
                                               : Theme.of(context)
                                                   .textTheme
                                                   .bodyLarge
@@ -369,7 +370,8 @@ class OrderPaymentMethodBottomSheetWidgetState
                                                           borderRadius: BorderRadius
                                                               .circular(Dimensions
                                                                   .paddingSizeExtraLarge)),
-                                                      checkColor: Colors.white,
+                                                      checkColor:
+                                                          BrandColors.onPrimary,
                                                       value:
                                                           orderDetailsController
                                                               .isOfflineChecked,

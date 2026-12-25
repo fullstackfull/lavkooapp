@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
@@ -159,7 +160,7 @@ class _WishListScreenState extends State<WishListScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: Image.asset(Images.search,
-                                color: Colors.white,
+                                color: BrandColors.onPrimary,
                                 height: Dimensions.iconSizeSmall,
                                 width: Dimensions.iconSizeSmall,
                                 fit: BoxFit.contain),

@@ -33,6 +33,7 @@ import 'trackers/daily_steps_screen.dart';
 import 'trackers/period_tracker_screen.dart';
 import 'trackers/pregnancy_tracker_screen.dart';
 import 'trackers/sleep_tracker_screen.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 // ─── Tool Model ────────────────────────────────────────────────────────────
 class _ToolItem {
@@ -410,7 +411,7 @@ class _Header extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 22.fz,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'RHZak',
+                          fontFamily: WornLook.family('RHZak'),
                         ),
                       ),
                       GestureDetector(

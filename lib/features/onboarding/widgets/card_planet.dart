@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 class CardPlanetData {
   final String title;
@@ -41,7 +42,7 @@ class CardPlanet extends StatelessWidget {
               Text(
                 data.title.toUpperCase(),
                 style: TextStyle(
-                  fontFamily: 'IBM_Plex_Sans_Arabic',
+                  fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                   color: data.titleColor,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -53,7 +54,7 @@ class CardPlanet extends StatelessWidget {
               Text(
                 data.subtitle,
                 style: TextStyle(
-                  fontFamily: 'IBM_Plex_Sans_Arabic',
+                  fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
                   color: data.subtitleColor,
                   fontSize: 16,
                 ),

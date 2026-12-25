@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/cart/widgets/cart_quantity_button_widget.dart';
@@ -133,7 +134,7 @@ class CartWidget extends StatelessWidget {
                                       .withValues(alpha: 0.40),
                             ),
                           ),
-                          checkColor: Colors.white,
+                          checkColor: BrandColors.onPrimary,
                           value: cartModel!.isChecked!,
                           onChanged: (bool? value) async {
                             showDialog(

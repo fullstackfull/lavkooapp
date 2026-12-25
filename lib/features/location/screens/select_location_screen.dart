@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/location/controllers/location_controller.dart';
 import 'package:syriapharmacy/features/location/widgets/location_search_dialog_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -118,7 +119,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
                                 Icon(Icons.search,
                                     size: 24,
                                     color: Theme.of(context).primaryColor)
-                              ]))).animate().fade(duration: 400.ms).slideY(
+                              ]))).animateEntrance().fade(duration: 400.ms).slideY(
                           begin: -0.5, end: 0)
                       : const SizedBox.shrink(),
                   Positioned(
@@ -154,7 +155,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
                                             color:
                                                 Theme.of(context).primaryColor,
                                             size: 28)))
-                                .animate()
+                                .animateEntrance()
                                 .fade(duration: 400.ms, delay: 200.ms)
                                 .slideX(begin: 0.5, end: 0),
                             Container(
@@ -195,7 +196,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
                                           }
                                           Navigator.of(context).pop();
                                         }))
-                                .animate()
+                                .animateEntrance()
                                 .fade(duration: 500.ms, delay: 100.ms)
                                 .slideY(begin: 1, end: 0)
                           ])),

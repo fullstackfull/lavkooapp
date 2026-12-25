@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/health/domain/models/entities/news_model.dart';
 import 'package:syriapharmacy/features/health/domain/models/news_model.dart';
 import 'news_details.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 class NewsFeedScreen extends StatelessWidget {
   const NewsFeedScreen({super.key});
@@ -31,7 +32,7 @@ class NewsFeedScreen extends StatelessWidget {
             fontSize: 20.fz,
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: 'RHZak',
+            fontFamily: WornLook.family('RHZak'),
           ),
         ),
         centerTitle: true,
@@ -88,7 +89,7 @@ class NewsFeedScreen extends StatelessWidget {
                           fontSize: 16.fz,
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.white : Colors.black87,
-                          fontFamily: 'RHZak',
+                          fontFamily: WornLook.family('RHZak'),
                         ),
                       ),
                     ],
@@ -150,7 +151,7 @@ class NewsFeedScreen extends StatelessWidget {
                   color: isDark ? Colors.white : Colors.black87,
                   fontSize: 14.fz,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'RHZak',
+                  fontFamily: WornLook.family('RHZak'),
                 ),
               ),
             ),
@@ -206,7 +207,7 @@ class NewsFeedScreen extends StatelessWidget {
                     color: isDark ? Colors.white : Colors.black87,
                     fontSize: 12.fz,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'RHZak',
+                    fontFamily: WornLook.family('RHZak'),
                   ),
                 ),
               ),
@@ -269,7 +270,7 @@ class NewsFeedScreen extends StatelessWidget {
                         color: isDark ? Colors.white : Colors.black87,
                         fontSize: 13.fz,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'RHZak',
+                        fontFamily: WornLook.family('RHZak'),
                       ),
                     ),
                     const SizedBox(height: 8),

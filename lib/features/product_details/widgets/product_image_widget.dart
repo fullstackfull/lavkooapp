@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/discount_tag_widget.dart';
+import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/enums/preview_type.dart';
@@ -7,7 +8,9 @@ import 'package:syriapharmacy/features/product_details/screens/product_image_scr
 import 'package:syriapharmacy/features/product_details/widgets/audio_preview.dart';
 import 'package:syriapharmacy/features/product_details/widgets/download_preview_file.dart';
 import 'package:syriapharmacy/features/product_details/widgets/image_preview.dart';
+import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
 import 'package:syriapharmacy/features/product_details/widgets/pdf_preview_flutter.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product_details/widgets/video_preview.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
@@ -36,6 +39,12 @@ class ProductImageWidget extends StatelessWidget {
     return productModel != null
         ? Consumer<ProductDetailsController>(
             builder: (context, productController, _) {
+            final look = LavkooLook.maybeOf(context);
+            final photos = productModel!.imagesFullUrl;
+            if (look != null && photos != null && photos.isNotEmpty) {
+              return _worn(context, look, photos, productController);
+            }
+
             return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,6 +316,54 @@ class ProductImageWidget extends StatelessWidget {
                 ]);
           })
         : const SizedBox();
+  }
+
+  Widget _worn(BuildContext context, LavkooLook look,
+      List<ImageFullUrl> photos, ProductDetailsController productController) {
+    final preview = productModel!.previewFileFullUrl;
+    final hasPreview = productModel!.productType == 'digital' &&
+        (preview?.path?.isNotEmpty ?? false);
+
+    return LavkooGallery(
+      look: look,
+      heroTag: heroTag ?? 'product-image-${productModel!.id}',
+      photoKey: productImageKey,
+      photos: [for (final photo in photos) '${photo.path}'],
+      current: productController.imageSliderIndex ?? 0,
+      onTurn: productController.setImageSliderSelectedIndex,
+      label: productModel!.name,
+      onOpen: (productModel!.productImagesNull ?? false)
+          ? null
+          : () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (context) => ProductImageScreen(
+                    title: getTranslated('product_image', context),
+                    imageList: photos),
+              )),
+      above: [
+        if ((productModel!.discount ?? 0) > 0 ||
+            productModel!.clearanceSale != null)
+          DiscountTagDetailsWidget(
+            productModel: productModel!,
+            positionedTop: MediaQuery.of(context).size.width - 44,
+            positionedLeft: 16,
+            positionedRight: 16,
+            topLeftBorderRadius: 99,
+            bottomRightBorderRadius: 99,
+          ),
+        if (hasPreview)
+          PositionedDirectional(
+            end: 14,
+            bottom: 14,
+            child: ActionChip(
+              avatar: Icon(Icons.visibility_outlined,
+                  size: 18, color: look.palette.text),
+              label: Text(getTranslated('preview', context) ?? ''),
+              onPressed: () => _showPreview(preview!.path!,
+                  productModel?.name ?? '', preview.key ?? '', context),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _buildThumbnailItem(BuildContext context, int index,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
@@ -43,7 +44,7 @@ class CreateAccountWidget extends StatelessWidget {
                           color: Theme.of(context)
                               .primaryColor
                               .withValues(alpha: 0.10))),
-                  checkColor: Colors.white,
+                  checkColor: BrandColors.onPrimary,
                   value: checkoutController.isCheckCreateAccount,
                   onChanged: (bool? value) {
                     checkoutController.setIsCheckCreateAccount(value!,

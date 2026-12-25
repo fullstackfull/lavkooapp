@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -47,10 +48,10 @@ class CheckoutConditionCheckBox extends StatelessWidget {
               child: AnimatedScale(
                 duration: const Duration(milliseconds: 150),
                 scale: checkoutController.isAcceptTerms ? 1.0 : 0.0,
-                child: const Icon(
+                child: Icon(
                   CupertinoIcons.checkmark_alt,
                   size: 16,
-                  color: Colors.white,
+                  color: BrandColors.onPrimary,
                 ),
               ),
             ),

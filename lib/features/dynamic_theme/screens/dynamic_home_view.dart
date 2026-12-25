@@ -11,6 +11,8 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_reg
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The published home content, embedded INSIDE the app's own home screen.
@@ -144,6 +146,32 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
     }
   }
 
+  /// Under a look a section comes into place as the scroll brings it on screen, and is drawn in the
+  /// look with what the merchant asked for this one section alone.
+  static Widget _comingIn(BuildContext context, ThemeSectionSchema section,
+      {required Widget child}) {
+    final key = ValueKey(section.uuid);
+    final look = LavkooLook.maybeOf(context);
+    if (look == null) return KeyedSubtree(key: key, child: child);
+
+    final settings = section.settings;
+    final own = look.experience.forSection(
+      glass: settings.string('section_glass'),
+      imageRatio: settings.string('image_ratio'),
+    );
+    return LavkooReveal(
+      key: key,
+      entrance: Entrance.of(settings.string('section_motion')),
+      child: own == look.experience
+          ? child
+          : Theme(
+              data: Theme.of(context)
+                  .copyWith(extensions: [look.copyWith(experience: own)]),
+              child: child,
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DynamicThemeController>(
@@ -168,13 +196,16 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
                 ...controller.headerSections,
                 ...controller.sections,
               ])
-                SectionBoundary(
-                  key: ValueKey(section.uuid),
-                  // The anchor the impression check measures. Kept out here rather than inside the
-                  // boundary so one map holds every section's position and one pass reads them.
-                  anchor: _registerAnchor(section),
-                  section: section,
-                  registry: registry,
+                _comingIn(
+                  context,
+                  section,
+                  child: SectionBoundary(
+                    // The anchor the impression check measures. Kept out here rather than inside the
+                    // boundary so one map holds every section's position and one pass reads them.
+                    anchor: _registerAnchor(section),
+                    section: section,
+                    registry: registry,
+                  ),
                 ),
             ],
           ),

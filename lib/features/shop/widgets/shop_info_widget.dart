@@ -23,7 +23,7 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class ShopInfoWidget extends StatelessWidget {
   final String slug = '';
@@ -225,7 +225,7 @@ class ShopInfoWidget extends StatelessWidget {
                                         .replaceAll(' ', '\n'),
                                     textAlign: TextAlign.center,
                                     style: textRegular.copyWith(
-                                        color: Colors.white,
+                                        color: BrandColors.onPrimary,
                                         fontSize:
                                             Dimensions.fontSizeExtraSmall)))))
                     : vacationIsOn
@@ -237,14 +237,13 @@ class ShopInfoWidget extends StatelessWidget {
                             child: Align(
                                 alignment: Alignment.center,
                                 child: Center(
-                                    child: Text(
-                                        getTranslated(
-                                            'close_for_now', context)!,
-                                        textAlign: TextAlign.center,
-                                        style: textRegular.copyWith(
-                                            color: Colors.white,
-                                            fontSize: Dimensions
-                                                .fontSizeExtraSmall)))))
+                                    child:
+                                        Text(getTranslated('close_for_now', context)!,
+                                            textAlign: TextAlign.center,
+                                            style: textRegular.copyWith(
+                                                color: BrandColors.onPrimary,
+                                                fontSize: Dimensions
+                                                    .fontSizeExtraSmall)))))
                         : const SizedBox()
               ]),
               const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -477,7 +476,7 @@ class ShopInfoShimmerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
+    return LookShimmer(
       baseColor: Theme.of(context).cardColor,
       highlightColor: Theme.of(context).hintColor.withValues(alpha: .5),
       child: Column(

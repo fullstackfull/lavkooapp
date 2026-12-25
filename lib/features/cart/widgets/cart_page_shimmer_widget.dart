@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
 
 class CartPageShimmerWidget extends StatelessWidget {
   const CartPageShimmerWidget({super.key});
@@ -27,7 +27,7 @@ class CartPageShimmerWidget extends StatelessWidget {
                       spreadRadius: 1,
                       blurRadius: 5)
                 ]),
-            child: Shimmer.fromColors(
+            child: LookShimmer(
               baseColor: Theme.of(context).cardColor,
               highlightColor: Colors.grey[300]!,
               enabled: true,

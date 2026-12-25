@@ -2778,5 +2778,12 @@
   "marketing_consent_email": "عبر البريد الإلكتروني",
   "marketing_consent_sms": "عبر الرسائل النصية",
   "marketing_consent_whatsapp": "عبر واتساب",
-  "marketing_consent_push": "عبر إشعارات التطبيق"
+  "marketing_consent_push": "عبر إشعارات التطبيق",
+  "tab_search": "بحث",
+  "motion_setting": "الحركة في التطبيق",
+  "motion_as_theme": "كما يختار المتجر",
+  "motion_off": "بدون حركة",
+  "motion_subtle": "خفيفة",
+  "motion_elegant": "أنيقة",
+  "motion_enhanced": "معززة"
 }

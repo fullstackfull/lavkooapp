@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -493,7 +494,7 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
               onPressed: onTap,
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.primaryColor,
-                foregroundColor: Colors.white,
+                foregroundColor: BrandColors.onPrimary,
                 elevation: 2,
                 shadowColor: theme.primaryColor.withValues(alpha: 0.3),
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -505,7 +506,7 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
                 buttonText,
                 style: robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeLarge,
-                  color: Colors.white,
+                  color: BrandColors.onPrimary,
                 ),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -119,7 +120,7 @@ class ReviewAndSpecificationSectionWidget extends StatelessWidget {
                                     fontSize: 10,
                                     color: productDetailsController
                                             .isReviewSelected
-                                        ? Colors.white
+                                        ? BrandColors.onPrimary
                                         : Colors.black87,
                                   ),
                                 ),
