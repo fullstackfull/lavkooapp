@@ -10,7 +10,7 @@ By the owner's decision Signature Glass is the only look of the app. There is no
 - A theme's answer without `tokens.experience`, an unknown engine or preset, an older server, and a first start without a network are all drawn in the look the
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
-- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `1eab24713`. A test compares every group,
+- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `e598a771a`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -59,6 +59,30 @@ was written down before the redesign (2,174 entries), and a test of the whole su
 
 No change to how an order, a payment, a refund, a wallet, points, stock, tax, shipping, a sign-in or a permission works, and none to what is asked of the server.
 
+## What a merchant sets in the builder
+
+The app says it is of engine 2 and draws all 47 types of section the contract has. 14 came with this engine and are kept from older apps by the server: formatted text, a
+heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product.
+
+- **What every section carries** is applied in one place, `ThemeSectionShell` and `SectionStage`: the air above and under it, width, side, its own colours, a frame with its corners,
+  line and shadow, glass, the shape of its pictures, how its heading stands and how it comes in. `inherit` is the look of before, and a test draws every type both ways to hold it.
+- **Movement** goes through `LavkooMotion`. For somebody who asked for less of it nothing is moved, and nothing is ever hidden while it waits to come in. A film plays without sound,
+  in sight only, and not at all where movement is reduced.
+- **Formatted text** is drawn by the app's own widgets. Scripts, frames, forms and films inside it are dropped, and a link opens through `ThemeActionResolver` or not at all.
+- **Nothing is left out in silence.** `every_setting_is_drawn_test.dart` moves every setting of every type and of every thing in a section, one after another, and fails unless the
+  drawing changes. What has no meaning in an app is in `test/fixtures/website_only_settings.json` with its reason, and the test fails too when such a setting does work.
+  A choice of which only one answer says nothing in the app stands there as `setting=answer`.
+- `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
+- `the_newer_sections_test.dart` draws the 14 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
+  47 with nothing in it and with thirteen kinds of nonsense in every field.
+
+What looks different from the round before, in a theme nobody touched:
+
+- the opening picture goes on by itself, and grows slowly, at the usual level of movement, as on the website. It stood still before
+- categories set to circles or to cards are circles and cards, as on the website, whatever shape the look gives its tiles
+- the numbers of a shop stand on the look's own dark surface instead of a purple of their own
+- a look whose banners go from edge to edge draws them with square corners
+
 ## The ready-made themes
 
 The server brings six: Signature Glass, Pure Ivory, Forest, Soft Beauty, Celebration and Classic. Each is one look and its pages, for the one engine this app has; it is the shop that
@@ -86,7 +110,7 @@ These are on `main` too:
 - the discount of a clearance was counted with the product's own kind of discount at the dear end of a range of prices
 - a heart was filled before the server had answered, and a second touch asked a second time
 - "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
-- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 29 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 40 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
 
 Seen and left alone: `ApiChecker` reports a refused call through the open page, and throws into the log when the refusal comes before a page is open. Nothing is shown and nothing stops.
 
@@ -142,10 +166,12 @@ Only a real phone can close these, on Android and on iOS:
 
 On iOS the app was built and never run: no walk was taken on a simulator or a phone. There is no signed build of either system; nothing was sent to a store.
 
-And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 430 rows, all awaiting a native reader.
+And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 441 rows, all awaiting a native reader.
 
 ## Known limits
 
+- The columns and the height of a section on a phone are the ones chosen for the phone. Where none is chosen, a phone keeps the number the app always had, and a tablet takes the page's.
+- A set of products is shown with the price of each: the website's price of the whole set is not one the basket charges.
 - A first start shows the built-in home, in the same look, until the shop's theme has arrived. After that the last theme is kept.
 - The titles a shop writes in one language are shown in that language; the theme's texts in the pictures below are Arabic for that reason.
 - "Riyadh" and other names of places come from the server as it holds them.
