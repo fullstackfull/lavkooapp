@@ -366,7 +366,7 @@
   "max": "Max",
   "to": "to",
   "qty": "Qty",
-  "order_summary": "Order Summery",
+  "order_summary": "Order summary",
   "extra_inst": "(Extra Instruction / AdditionalInformation)",
   "wishList": "WishList",
   "guest": "Guest",
@@ -2738,5 +2738,11 @@
   "address_home": "Home",
   "address_office": "Work",
   "who_receives_it": "Who receives it?",
-  "delivery_address_hint": "Area, street, building"
+  "delivery_address_hint": "Area, street, building",
+  "not_read_yet": "Not read yet",
+  "sort_and_filter": "Sort and filter",
+  "no_product_found_here": "Try another word, or browse another category.",
+  "more_of_it": "Increase quantity",
+  "less_of_it": "Decrease quantity",
+  "coupon_takes_off": "(-%s off)"
 }

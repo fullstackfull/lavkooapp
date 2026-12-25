@@ -42,30 +42,35 @@ class LavkooPanel extends StatelessWidget {
           type: MaterialType.transparency,
           borderRadius: look.cardCorners,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
+          child: _touched(
+            Padding(
               padding: padding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (title != null) ...[
-                    Row(children: [
-                      if (icon != null) ...[
-                        Icon(icon, size: 20, color: palette.accent),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(title,
-                              style: tajawalHeavy.copyWith(
-                                  fontSize: 16, color: palette.text)),
+                    Padding(
+                      // Rows that reach the edges leave the title its own room.
+                      padding: padding == EdgeInsets.zero
+                          ? const EdgeInsets.fromLTRB(16, 14, 16, 0)
+                          : EdgeInsets.zero,
+                      child: Row(children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: 20, color: palette.accent),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(title,
+                                style: tajawalHeavy.copyWith(
+                                    fontSize: 16, color: palette.text)),
+                          ),
                         ),
-                      ),
-                      if (trailing != null) trailing!,
-                    ]),
-                    const SizedBox(height: 14),
+                        if (trailing != null) trailing!,
+                      ]),
+                    ),
+                    SizedBox(height: padding == EdgeInsets.zero ? 6 : 14),
                   ],
                   child,
                 ],
@@ -76,6 +81,9 @@ class LavkooPanel extends StatelessWidget {
       ),
     );
   }
+
+  Widget _touched(Widget child) =>
+      onTap == null ? child : InkWell(onTap: onTap, child: child);
 }
 
 /// The name of what follows on the page itself, outside any panel.

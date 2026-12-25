@@ -2794,5 +2794,11 @@
   "address_home": "المنزل",
   "address_office": "العمل",
   "who_receives_it": "من يستلم الطلب؟",
-  "delivery_address_hint": "الحي، الشارع، رقم المبنى"
+  "delivery_address_hint": "الحي، الشارع، رقم المبنى",
+  "not_read_yet": "غير مقروء",
+  "sort_and_filter": "الترتيب والتصفية",
+  "no_product_found_here": "جرّب كلمة أخرى، أو تصفّح قسمًا آخر.",
+  "more_of_it": "زيادة الكمية",
+  "less_of_it": "تقليل الكمية",
+  "coupon_takes_off": "(خصم %s)"
 }

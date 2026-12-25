@@ -217,7 +217,7 @@ class DateConverter {
     } else if (daysDifference >= 2 && daysDifference <= 7) {
       return '$daysDifference ${getTranslated("days_ago", Get.context!)}';
     } else {
-      return DateFormat('MM/dd/yyyy').format(parsedDate);
+      return dayOf(parsedDate);
     }
   }
 
@@ -244,7 +244,7 @@ class DateConverter {
       } else if (difference == 1) {
         return getTranslated("yesterday", context) ?? '';
       } else {
-        return DateFormat('MM/dd/yyyy').format(parsedDate);
+        return dayOf(parsedDate);
       }
     } catch (e) {
       return getTranslated("invalid_date", context) ??
