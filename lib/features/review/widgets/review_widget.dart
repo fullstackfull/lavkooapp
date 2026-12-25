@@ -27,7 +27,7 @@ class ReviewWidget extends StatelessWidget {
         Row(children: [
           ClipOval(
             child: CustomImageWidget(
-                image: '${customer?.imageFullUrl?.path ?? ''}',
+                image: customer?.imageFullUrl?.path ?? '',
                 width: 42,
                 height: 42),
           ),

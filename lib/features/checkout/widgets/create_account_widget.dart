@@ -15,6 +15,7 @@ class CreateAccountWidget extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   const CreateAccountWidget({super.key, required this.formKey});
 
+  @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
 

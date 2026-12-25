@@ -55,8 +55,8 @@ void main() {
   });
 
   test('what is said to be gone on purpose is gone, and says why', () {
-    expect(onPurpose.keys.where((one) => !notInItsPlace.containsKey(one)),
-        isEmpty,
+    expect(
+        onPurpose.keys.where((one) => !notInItsPlace.containsKey(one)), isEmpty,
         reason: 'it is back: take it off the list');
     expect(
         onPurpose.values.where((why) => (why as String).length < 20), isEmpty);

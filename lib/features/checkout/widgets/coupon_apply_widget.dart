@@ -14,6 +14,7 @@ class CouponApplyWidget extends StatelessWidget {
   const CouponApplyWidget(
       {super.key, required this.couponController, required this.orderAmount});
 
+  @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
 

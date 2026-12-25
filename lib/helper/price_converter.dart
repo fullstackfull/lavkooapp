@@ -379,10 +379,15 @@ class PriceConverter {
       double? discount, String? discountType) {
     final configModel =
         Provider.of<SplashController>(context, listen: false).configModel;
+    // A share is not a price: 15% has no need of the places a currency is written with.
+    String share(String? written) =>
+        '-${(written ?? '0').contains('.') ? written!.replaceFirst(RegExp(r'\.?0+$'), '') : written ?? '0'}%';
     if (configModel == null) {
-      return '-${discount?.toStringAsFixed(1) ?? '0.0'} %';
+      return share(discount?.toStringAsFixed(1));
     }
-    return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1)} %' : convertPrice(context, discount)}';
+    return (discountType == 'percent' || discountType == 'percentage')
+        ? share(discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1))
+        : '-${convertPrice(context, discount)}';
   }
 
   /// What [points] become in the wallet, at the rate the shop sent: how many points it asks for one unit of money.

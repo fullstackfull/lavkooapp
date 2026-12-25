@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -35,8 +34,6 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-
     return Consumer<CouponController>(builder: (context, coupon, _) {
       final offers = coupon.availableCouponList;
 

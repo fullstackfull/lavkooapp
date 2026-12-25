@@ -505,11 +505,11 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                                 .then((value) {
                                               if (value.response?.statusCode ==
                                                   200) {
-                                                if (context.mounted) {
+                                                if (mounted) {
                                                   Navigator.pop(context);
                                                 }
                                                 if (widget.fromCheckout) {
-                                                  if (context.mounted) {
+                                                  if (mounted) {
                                                     Provider.of<CheckoutController>(
                                                             context,
                                                             listen: false)

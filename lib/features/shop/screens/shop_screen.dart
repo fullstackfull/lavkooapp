@@ -286,7 +286,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 12),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Row(children: [
             Expanded(
               child: LavkooSearchField(

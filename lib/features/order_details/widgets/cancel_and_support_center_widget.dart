@@ -28,8 +28,9 @@ class OrderAction extends StatelessWidget {
       return OrderAction._(order, 'cancel_order');
     }
     if (!context.read<AuthController>().isLoggedIn()) return null;
-    if (order.orderStatus == 'delivered')
+    if (order.orderStatus == 'delivered') {
       return OrderAction._(order, 're_order');
+    }
     if (order.orderStatus == 'canceled' ||
         order.orderStatus == 'returned' ||
         order.orderStatus == 'fail_to_delivered') {

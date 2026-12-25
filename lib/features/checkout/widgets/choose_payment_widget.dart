@@ -17,6 +17,7 @@ class ChoosePaymentWidget extends StatelessWidget {
   const ChoosePaymentWidget(
       {super.key, required this.onlyDigital, required this.payableAmount});
 
+  @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
     void choose() => showModalBottomSheet(

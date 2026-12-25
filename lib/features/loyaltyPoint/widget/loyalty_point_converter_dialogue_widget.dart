@@ -52,7 +52,7 @@ class _LoyaltyPointConverterDialogueWidgetState
           snackBarType: SnackBarType.warning);
     } else {
       convert.convertPointToCurrency(context, point).then((value) {
-        if (context.mounted) {
+        if (mounted) {
           Navigator.pop(context);
           Provider.of<ProfileController>(context, listen: false)
               .getUserInfo(context);

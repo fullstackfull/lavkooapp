@@ -52,7 +52,7 @@ class ProductImageWidget extends StatelessWidget {
       photoKey: productImageKey,
       arrivedAs: arrivedAs,
       photos: photos.isEmpty
- ? ['${productModel!.thumbnailFullUrl?.path ?? ''}']
+ ? [productModel!.thumbnailFullUrl?.path ?? '']
  : [for (final photo in photos) '${photo.path}'],
       current: productController.imageSliderIndex ?? 0,
       onTurn: productController.setImageSliderSelectedIndex,

@@ -21,6 +21,7 @@ class AddFundDialogueWidget extends StatelessWidget {
   final FocusNode focusNode;
   final TextEditingController inputAmountController;
 
+  @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;

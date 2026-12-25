@@ -18,6 +18,7 @@ class OrderPlaceDialogWidget extends StatelessWidget {
       required this.title,
       required this.description});
 
+  @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;

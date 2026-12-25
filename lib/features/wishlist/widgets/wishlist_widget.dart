@@ -51,9 +51,9 @@ class WishListWidget extends StatelessWidget {
                 if (hasDiscount && product != null)
                   DiscountTagWidget(
                       productModel: product,
-                      positionedTop: 0,
-                      topLeftBorderRadius: 0,
-                      bottomRightBorderRadius: 10),
+                      positionedTop: 6,
+                      positionedLeft: 6,
+                      positionedRight: 6),
               ]),
             ),
           ),

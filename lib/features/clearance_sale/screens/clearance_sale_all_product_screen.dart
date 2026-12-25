@@ -96,8 +96,9 @@ class _ClearanceSaleAllProductScreenState
                 hint: getTranslated('search_products', context) ?? '',
                 onChanged: controller.setSearchText,
                 onSearch: (_) {
-                  if (controller.isSearchActive)
+                  if (controller.isSearchActive) {
                     controller.toggleSearchActive();
+                  }
                   onClick(context, controller, _searchController);
                 },
                 onClear: () {

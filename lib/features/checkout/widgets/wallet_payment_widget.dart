@@ -19,6 +19,7 @@ class WalletPaymentWidget extends StatelessWidget {
       required this.orderAmount,
       required this.currentBalance});
 
+  @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;

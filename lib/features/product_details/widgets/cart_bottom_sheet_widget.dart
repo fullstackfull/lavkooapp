@@ -447,7 +447,7 @@ List<String> variationFileType = [];
                 product: widget.product!,
                 detailsController: productDetailsController),
           for (final (index, choice) in widget.product!.choiceOptions!.indexed)
-            _Kind(name: '${choice.title ?? ''}'.toCapitalized(), children: [
+            _Kind(name: (choice.title ?? '').toCapitalized(), children: [
               for (final (i, option) in choice.options!.indexed)
                 LavkooChip(option.trim(),
                     isOn: productDetailsController.variationIndex![index] == i,
