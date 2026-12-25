@@ -25,11 +25,6 @@ class ThemeSectionShell extends StatelessWidget {
   /// A "view all" affordance or similar, aligned with the heading.
   final Widget? trailing;
 
-  /// A web-scale spacing value, spoken in phone. 0.35 keeps proportions (a merchant who doubles
-  /// the web spacing still gets double here) while landing the storefront default of 40 on a
-  /// calm 14.
-  static double _phoneSpacing(int webPixels) =>
-      (webPixels * 0.35).roundToDouble().clamp(0, 48);
 
   /// A look says how far apart the sections of a phone's page stand. A side the merchant closed
   /// stays closed.
@@ -63,17 +58,7 @@ class ThemeSectionShell extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: background,
-      padding: style.look != null
-          ? _breathing(style.look!, settings)
-          : EdgeInsets.only(
-        // The stored value is WEB pixels — the builder's canvas is a desktop page, and its
-        // default of 40 read as an 80px chasm between every two phone sections. The number is
-        // kept as the merchant's INTENT and mapped to a phone rhythm: proportional, so more
-        // spacing on the web is still more on the phone, but at the scale a phone breathes in.
-        // Zero stays zero, and the clamp still swallows a mistyped 4000.
-        top: _phoneSpacing(settings.integer('padding_top', 24)),
-        bottom: _phoneSpacing(settings.integer('padding_bottom', 24)),
-      ),
+      padding: _breathing(style.look, settings),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -129,8 +114,7 @@ class _Heading extends StatelessWidget {
     final centred = editorial || alignment == 'center';
 
     final heading =
-        LavkooLook.maybeOf(context)?.typography.headingWeight ??
-            FontWeight.w800;
+        LavkooLook.of(context).typography.headingWeight;
 
     final titleStyle = editorial
         ? theme.textTheme.headlineSmall?.copyWith(
@@ -141,7 +125,6 @@ class _Heading extends StatelessWidget {
             : theme.textTheme.titleLarge?.copyWith(
                 fontWeight: heading, height: 1.15, letterSpacing: -.2);
 
-    final isWorn = LavkooLook.maybeOf(context) != null;
     final text = Column(
       crossAxisAlignment:
           centred ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -152,9 +135,8 @@ class _Heading extends StatelessWidget {
             child: Text(
               eyebrow!.toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
-                color: LavkooLook.maybeOf(context)?.palette.mutedText ??
-                    theme.colorScheme.primary,
-                letterSpacing: isWorn && directionOf(eyebrow!) == TextDirection.rtl
+                color: LavkooLook.of(context).palette.mutedText,
+                letterSpacing: directionOf(eyebrow!) == TextDirection.rtl
                     ? 0
                     : 1.1,
                 fontWeight: FontWeight.w700,
@@ -164,30 +146,16 @@ class _Heading extends StatelessWidget {
         if (title != null)
           Text(
             title!,
-            textDirection: isWorn ? directionOf(title!) : null,
+            textDirection: directionOf(title!),
             textAlign: centred ? TextAlign.center : TextAlign.start,
             style: titleStyle,
-          ),
-        if (title != null && !compact && LavkooLook.maybeOf(context) == null)
-          // The storefront's signature carried over: the short accent rule that marks a section
-          // heading as a heading. Small enough to be a detail, present enough to be an identity.
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Container(
-              width: editorial ? 40 : 28,
-              height: 3,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: .85),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
           ),
         if (subtitle != null && !compact)
           Padding(
             padding: const EdgeInsets.only(top: 5),
             child: Text(
               subtitle!,
-              textDirection: isWorn ? directionOf(subtitle!) : null,
+              textDirection: directionOf(subtitle!),
               textAlign: centred ? TextAlign.center : TextAlign.start,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.hintColor,

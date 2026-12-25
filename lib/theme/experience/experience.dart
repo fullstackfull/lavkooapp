@@ -6,45 +6,29 @@ import 'package:syriapharmacy/theme/experience/experience_contract.dart';
 /// The complete look a theme on the signature engine arrives with, already read and inside its
 /// ranges: every value is one the contract allows, whatever the server sent.
 ///
-/// There is no object for a classic theme. [fromJson] answers null for it, for a payload from a
-/// server that knows nothing of looks, and for anything that is not a look; the app then draws what
-/// it has always drawn.
+/// The app has one theme, so there is always one: what the server does not say, says wrongly or, being
+/// an old one, knows nothing of is as LAVKOO Signature Glass has it.
 @immutable
 class Experience {
-  const Experience._(this.preset, this._values);
+  const Experience._(this._values);
 
   /// The contract's own defaults: LAVKOO Signature Glass.
-  static final Experience signature =
-      Experience.fromJson(const {'engine': ExperienceContract.signature})!;
+  static final Experience signature = Experience.fromJson(null);
 
-  static Experience? fromJson(Object? json) {
-    if (json is! Map || json['engine'] != ExperienceContract.signature) {
-      return null;
-    }
-
-    final preset = json['preset'];
-
-    return Experience._(
-      ExperienceContract.presets.contains(preset)
-          ? preset as String
-          : ExperienceContract.presets.first,
-      {
+  factory Experience.fromJson(Object? json) => Experience._({
         for (final group in ExperienceContract.groups.entries)
           group.key: {
             for (final field in group.value.entries)
               field.key: field.value.accept(_at(json, group.key, field.key)) ??
                   field.value.fallback,
           },
-      },
-    );
-  }
+      });
 
-  static Object? _at(Map<dynamic, dynamic> json, String group, String key) {
-    final values = json[group];
+  static Object? _at(Object? json, String group, String key) {
+    final values = json is Map ? json[group] : null;
     return values is Map ? values[key] : null;
   }
 
-  final String preset;
   final Map<String, Map<String, Object>> _values;
 
   ExperienceAppearance get appearance =>
@@ -81,8 +65,7 @@ class Experience {
         : _having(group, key, option);
   }
 
-  Experience _having(String group, String key, Object value) =>
-      Experience._(preset, {
+  Experience _having(String group, String key, Object value) => Experience._({
         ..._values,
         group: {..._values[group]!, key: value},
       });
@@ -90,8 +73,8 @@ class Experience {
   /// What [fromJson] reads back as this same look, for the copy kept on the phone.
   Map<String, dynamic> toJson() => {
         'schema_version': ExperienceContract.schemaVersion,
-        'engine': ExperienceContract.signature,
-        'preset': preset,
+        'engine': ExperienceContract.engine,
+        'preset': ExperienceContract.preset,
         ..._values,
       };
 
@@ -99,16 +82,12 @@ class Experience {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Experience &&
-          other.preset == preset &&
           _values.keys.every(
               (group) => mapEquals(_values[group], other._values[group])));
 
   @override
-  int get hashCode => Object.hash(
-      preset,
-      Object.hashAll([
-        for (final group in _values.values) ...group.values,
-      ]));
+  int get hashCode =>
+      Object.hashAll([for (final group in _values.values) ...group.values]);
 }
 
 /// One group of a look: the values under it, each already of the type its name promises.

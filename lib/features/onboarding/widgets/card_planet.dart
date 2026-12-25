@@ -42,7 +42,7 @@ class CardPlanet extends StatelessWidget {
               Text(
                 data.title.toUpperCase(),
                 style: TextStyle(
-                  fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+                  fontFamily: WornLook.family,
                   color: data.titleColor,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -54,7 +54,7 @@ class CardPlanet extends StatelessWidget {
               Text(
                 data.subtitle,
                 style: TextStyle(
-                  fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+                  fontFamily: WornLook.family,
                   color: data.subtitleColor,
                   fontSize: 16,
                 ),

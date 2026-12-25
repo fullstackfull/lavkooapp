@@ -151,8 +151,7 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   static Widget _comingIn(BuildContext context, ThemeSectionSchema section,
       {required Widget child}) {
     final key = ValueKey(section.uuid);
-    final look = LavkooLook.maybeOf(context);
-    if (look == null) return KeyedSubtree(key: key, child: child);
+    final look = LavkooLook.of(context);
 
     final settings = section.settings;
     final own = look.experience.forSection(
@@ -181,7 +180,6 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         final registry = context.read<SectionRendererRegistry>();
 
         return ThemeStyle(
-          tokens: controller.tokens,
           fallback: Theme.of(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

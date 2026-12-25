@@ -53,7 +53,7 @@ class _TabsState extends State<_Tabs> {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final names = ['home', 'categories', 'wishList', 'cart'];
     return Scaffold(
       extendBody: true,
@@ -63,21 +63,19 @@ class _TabsState extends State<_Tabs> {
               padding: const EdgeInsets.all(30),
               child: TextField(key: ValueKey(name))),
       ]),
-      bottomNavigationBar: look == null
-          ? null
-          : LavkooNavBar(
-              look: look,
-              currentIndex: _index,
-              onTap: (index) => setState(() => _index = index),
-              screens: [
-                for (final name in names)
-                  NavigationModel(
-                      name: name,
-                      icon: '',
-                      screen: const SizedBox(),
-                      showCartIcon: name == 'cart'),
-              ],
-            ),
+      bottomNavigationBar: LavkooNavBar(
+        look: look,
+        currentIndex: _index,
+        onTap: (index) => setState(() => _index = index),
+        screens: [
+          for (final name in names)
+            NavigationModel(
+                name: name,
+                icon: '',
+                screen: const SizedBox(),
+                showCartIcon: name == 'cart'),
+        ],
+      ),
     );
   }
 }
@@ -86,13 +84,11 @@ void main() {
   late _Cart server;
   late CartController cart;
 
-  Widget app(LavkooLook? look, {String language = 'en', double scale = 1}) =>
+  Widget app(LavkooLook look, {String language = 'en', double scale = 1}) =>
       ChangeNotifierProvider.value(
         value: cart,
         child: MaterialApp(
-          theme: look == null
-              ? ThemeData()
-              : signatureTheme(look, languageCode: language),
+          theme: signatureTheme(look, languageCode: language),
           themeAnimationDuration: Duration.zero,
           locale: Locale(language),
           supportedLocales: const [Locale('en'), Locale('ar')],
@@ -178,7 +174,6 @@ void main() {
         'glass': {'enabled': false},
       })),
       app(lookOf(), language: 'ar'),
-      app(null),
       app(lookOf()),
     ]) {
       await tester.pumpWidget(next);

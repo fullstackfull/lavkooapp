@@ -332,24 +332,24 @@ class ThemeSectionSchema {
 
 /// The design tokens both renderers consume — the same values the web writes as CSS properties.
 class ThemeTokens {
-  const ThemeTokens({
+  ThemeTokens({
     this.colors = const {},
     this.typography = const {},
     this.layout = const {},
     this.branding = const {},
-    this.experience,
-  });
+    Experience? experience,
+  }) : experience = experience ?? Experience.signature;
 
   final Map<String, dynamic> colors;
   final Map<String, dynamic> typography;
   final Map<String, dynamic> layout;
   final Map<String, dynamic> branding;
 
-  /// The complete look of a theme on the signature engine. Null for a classic theme and for a
-  /// server from before looks, and then the app is drawn as it always was.
-  final Experience? experience;
+  /// The look the page is drawn in, which a server from before looks says nothing of and the app
+  /// then holds itself.
+  final Experience experience;
 
-  static const ThemeTokens empty = ThemeTokens();
+  static final ThemeTokens empty = ThemeTokens();
 
   bool get isEmpty => colors.isEmpty && layout.isEmpty && typography.isEmpty;
 
@@ -370,7 +370,7 @@ class ThemeTokens {
         'typography': typography,
         'layout': layout,
         'branding': branding,
-        if (experience != null) 'experience': experience!.toJson(),
+        'experience': experience.toJson(),
       };
 }
 
@@ -421,7 +421,7 @@ class ThemePayload {
   /// a shopper, days after the merchant decided against it.
   final bool isDraft;
 
-  static const ThemePayload none = ThemePayload(
+  static final ThemePayload none = ThemePayload(
     page: 'home',
     revision: 0,
     schemaVersion: 0,

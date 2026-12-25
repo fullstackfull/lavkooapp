@@ -88,7 +88,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 
@@ -1903,14 +1902,10 @@ class FadeGoRoute extends GoRoute {
           builder
               : (context) =>
               builder(context, state).animateScreenEntrance()),
-      transitionDuration: WornLook.look == null
-          ? const Duration(milliseconds: 350)
-          : LavkooPageTransitionsBuilder.timeOf(LavkooMotion.of(context)),
+      transitionDuration: LavkooPageTransitionsBuilder.timeOf(LavkooMotion.of(context)),
       transitionsBuilder:
           (context, animation, secondaryAnimation, child) =>
-          WornLook.look == null
-              ? FadeTransition(opacity: animation, child: child)
-              : LavkooPageTransitionsBuilder.comeIn(
+          LavkooPageTransitionsBuilder.comeIn(
                   context, animation, child),
     ),
   );

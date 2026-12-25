@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 class ClearanceCustomAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -67,9 +66,8 @@ class ClearanceCustomAppBar extends StatelessWidget
                             left: Dimensions.paddingSizeDefault),
                         child: SizedBox(
                             child: LavkooPageLogo(
-                                height: 22,
-                                classic:
-                                    Image.asset(Images.logoWithNameImage))))
+                          height: 22,
+                        )))
                     : const SizedBox()));
   }
 

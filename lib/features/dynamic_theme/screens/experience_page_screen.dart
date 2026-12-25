@@ -116,7 +116,6 @@ class _ExperiencePageScreenState extends State<ExperiencePageScreen> {
     }
 
     return ThemeStyle(
-      tokens: payload.tokens,
       fallback: Theme.of(context),
       child: SingleChildScrollView(
         child: Column(

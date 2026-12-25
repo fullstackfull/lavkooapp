@@ -85,8 +85,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    final double railCardWidth = look == null ? 158 : 174;
+    final look = LavkooLook.of(context);
+    final double railCardWidth = 174;
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -118,7 +118,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         BorderSide(color: BrandColors.hairline, width: 1)),
               ),
               child: SizedBox(
-                height: look == null ? 42 : 48,
+                height: 48,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -164,9 +164,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 physics: const BouncingScrollPhysics(),
                 padding: EdgeInsets.only(
                     bottom: Dimensions.paddingSizeLarge +
-                        (look == null
-                            ? 0
-                            : MediaQuery.paddingOf(context).bottom)),
+                        (MediaQuery.paddingOf(context).bottom)),
                 children: [
                   CategoryHeroWidget(
                     categoryId: selected.id,
@@ -217,9 +215,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             onTap: () => _openPlp(selected),
                           ),
                           SizedBox(
-                            height: look == null
-                                ? 306
-                                : LavkooProductCard.heightOf(
+                            height: LavkooProductCard.heightOf(
                                         context, look, railCardWidth - 10) +
                                     10,
                             child: ListView.builder(
@@ -258,7 +254,7 @@ class _AllProductsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners =
-        LavkooLook.maybeOf(context)?.innerCorners ?? BorderRadius.circular(12);
+        LavkooLook.of(context).innerCorners;
     return InkWell(
       borderRadius: corners,
       onTap: onTap,
@@ -279,7 +275,7 @@ class _AllProductsTile extends StatelessWidget {
                 '$count ${getTranslated('products', context)}',
                 maxLines: 1,
                 style: textRegular.copyWith(
-                    fontSize: LavkooLook.maybeOf(context) == null ? 9 : 11,
+                    fontSize: 11,
                     color: BrandColors.onPrimary.withValues(alpha: .85)),
               ),
           ],
@@ -299,29 +295,15 @@ class _SubCategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     return InkWell(
-      borderRadius: look?.innerCorners ?? BorderRadius.circular(12),
+      borderRadius: look.innerCorners,
       onTap: onTap,
       child: Container(
-        decoration: look != null
-            ? BoxDecoration(
+        decoration: BoxDecoration(
                 color: look.palette.surface,
                 borderRadius: look.innerCorners,
-                border: Border.all(color: look.palette.border))
-            : BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: BrandColors.hairline),
-          gradient: dark
-              ? null
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [BrandColors.surface, Colors.white],
-                ),
-          color: dark ? Theme.of(context).cardColor : null,
-        ),
+                border: Border.all(color: look.palette.border)),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -341,14 +323,14 @@ class _SubCategoryTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: textBold.copyWith(fontSize: look == null ? 10 : 12),
+              style: textBold.copyWith(fontSize: 12),
             ),
             if (sub.totalProductCount != null)
               Text(
                 '${sub.totalProductCount} ${getTranslated('products', context)}',
                 maxLines: 1,
                 style: textRegular.copyWith(
-                    fontSize: look == null ? 8.5 : 11,
+                    fontSize: 11,
                     color: Theme.of(context).hintColor),
               ),
           ],

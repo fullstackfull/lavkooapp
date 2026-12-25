@@ -5,8 +5,8 @@ import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// The settings' row where a shopper says how much the app may move. Only a look asks: a classic
-/// theme has one way of moving. The phone's own "reduce motion" is above whatever is chosen here.
+/// The settings' row where a shopper says how much the app may move. The phone's own
+/// "reduce motion" is above whatever is chosen here.
 class MotionSettingsEntry extends StatelessWidget {
   const MotionSettingsEntry({super.key});
 
@@ -15,9 +15,9 @@ class MotionSettingsEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final motion = context.watch<ExperienceController?>();
-    if (look == null || motion == null) return const SizedBox.shrink();
+    if (motion == null) return const SizedBox.shrink();
 
     return ListTile(
       leading: Icon(Icons.motion_photos_on_outlined, color: look.palette.text),

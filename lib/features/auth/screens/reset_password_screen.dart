@@ -4,7 +4,6 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -69,9 +68,7 @@ class ResetPasswordScreenState extends State<ResetPasswordScreen> {
               const SizedBox(height: Dimensions.paddingSizeOverLarge),
               Padding(
                 padding: const EdgeInsets.all(50),
-                child: LavkooPageLogo(
-                    classic: Image.asset(Images.logoWithNameImage,
-                        height: 50, width: 140)),
+                child: const LavkooPageLogo(),
               ),
               Padding(
                   padding: const EdgeInsets.all(Dimensions.marginSizeLarge),

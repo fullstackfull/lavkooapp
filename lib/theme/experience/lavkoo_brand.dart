@@ -62,24 +62,20 @@ class LavkooBrand extends StatelessWidget {
   }
 }
 
-/// The logo at the head of a page: the approved one on a page that wears a look, in the colour its
-/// ground asks for, and [classic] on any other.
+/// The approved logo at the head of a page, in the colour its ground asks for.
 class LavkooPageLogo extends StatelessWidget {
-  const LavkooPageLogo({super.key, required this.classic, this.height = 56});
+  const LavkooPageLogo({super.key, this.height = 56});
 
-  final Widget classic;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    if (look == null) return classic;
-
     return Padding(
       padding: EdgeInsets.all(height * LavkooBrand.clearSpace),
       child: Center(
           heightFactor: 1,
-          child: LavkooBrand(height: height, onDark: look.isDark)),
+          child: LavkooBrand(
+              height: height, onDark: LavkooLook.of(context).isDark)),
     );
   }
 }

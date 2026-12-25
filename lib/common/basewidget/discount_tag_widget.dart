@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
-import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -29,7 +28,7 @@ class DiscountTagWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -42,8 +41,7 @@ class DiscountTagWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeSmall, vertical: 3),
           decoration: BoxDecoration(
-              color:
-                  look?.palette.accent ?? Theme.of(context).colorScheme.error,
+              color: look.palette.accent,
               borderRadius: BorderRadius.only(
                 bottomRight: Radius.circular(isLtr
                     ? bottomRightBorderRadius ?? Dimensions.paddingSizeSmall
@@ -73,9 +71,8 @@ class DiscountTagWidget extends StatelessWidget {
                       productModel.unitPrice,
                       productModel.discount,
                       productModel.discountType),
-              style: textBold.copyWith(
-                  color: look?.palette.onAccent ?? Colors.white,
-                  fontSize: look == null ? Dimensions.fontSizeSmall : 11),
+              style:
+                  textBold.copyWith(color: look.palette.onAccent, fontSize: 11),
               textAlign: TextAlign.center,
             ),
           )),
@@ -103,7 +100,7 @@ class DiscountTagDetailsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final bool isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -116,28 +113,8 @@ class DiscountTagDetailsWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeSmall, vertical: 3),
           decoration: BoxDecoration(
-              color: look?.palette.accent ??
-                  ColorHelper.darken(Theme.of(context).colorScheme.error, 0.12),
-              borderRadius: look != null
-                  ? BorderRadius.circular(99)
-                  : BorderRadius.only(
-                      bottomRight: Radius.circular(isLtr
-                          ? bottomRightBorderRadius ??
-                              Dimensions.paddingSizeExtraSmall
-                          : 0),
-                      topRight: Radius.circular(isLtr
-                          ? 0
-                          : topLeftBorderRadius ??
-                              Dimensions.paddingSizeExtraSmall),
-                      bottomLeft: Radius.circular(isLtr
-                          ? 0
-                          : topLeftBorderRadius ??
-                              Dimensions.paddingSizeExtraSmall),
-                      topLeft: Radius.circular(isLtr
-                          ? topLeftBorderRadius ??
-                              Dimensions.paddingSizeExtraSmall
-                          : 0),
-                    )),
+              color: look.palette.accent,
+              borderRadius: BorderRadius.circular(99)),
           child: Center(
               child: Directionality(
             textDirection: TextDirection.ltr,
@@ -154,7 +131,7 @@ class DiscountTagDetailsWidget extends StatelessWidget {
                       productModel.discount,
                       productModel.discountType),
               style: textBold.copyWith(
-                  color: look?.palette.onAccent ?? Colors.white,
+                  color: look.palette.onAccent,
                   fontSize: Dimensions.fontSizeSmall),
               textAlign: TextAlign.center,
             ),

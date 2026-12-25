@@ -3,8 +3,8 @@ import 'package:syriapharmacy/theme/experience/experience.dart';
 
 /// The look a page is drawn in, carried by its [ThemeData].
 ///
-/// Null wherever the shop's theme is a classic one, and a widget that finds null draws exactly what
-/// it drew before looks existed: that is the whole switch between the two engines.
+/// The app has one look, LAVKOO Signature Glass. A page whose theme carries none is drawn in it as
+/// the app holds it, in the light or the dark of that page.
 @immutable
 class LavkooLook extends ThemeExtension<LavkooLook> {
   const LavkooLook(this.experience, this.brightness);
@@ -12,8 +12,11 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
   final Experience experience;
   final Brightness brightness;
 
-  static LavkooLook? maybeOf(BuildContext context) =>
-      Theme.of(context).extension<LavkooLook>();
+  static LavkooLook of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<LavkooLook>() ??
+        LavkooLook(Experience.signature, theme.brightness);
+  }
 
   bool get isDark => brightness == Brightness.dark;
   ExperiencePalette get palette => experience.palette(brightness);
@@ -91,28 +94,24 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
 }
 
 /// The look the app is wearing now, for the shared constants that are read without a context: the
-/// brand palette and the text styles. Everything that has a context asks [LavkooLook.maybeOf].
+/// brand palette and the text styles. Everything that has a context asks [LavkooLook.of].
 abstract final class WornLook {
-  static LavkooLook? _look;
+  static LavkooLook _look = LavkooLook(Experience.signature, Brightness.light);
   static String _language = 'en';
 
-  static LavkooLook? get look => _look;
+  static LavkooLook get look => _look;
 
-  static void wear(LavkooLook? look, {required String languageCode}) {
+  static void wear(LavkooLook look, {required String languageCode}) {
     _look = look;
     _language = languageCode;
   }
 
-  static Color color(
-          Color classic, Color Function(ExperiencePalette palette) role) =>
-      _look == null ? classic : role(_look!.palette);
+  static ExperiencePalette get palette => _look.palette;
 
-  /// The family words are set in: the look's for the language being read, or [classic].
-  static String? family(String classic) =>
-      _look == null ? classic : _look!.typography.family(_language);
+  /// The family words are set in, in the language being read. Null is the phone's own.
+  static String? get family => _look.typography.family(_language);
 
   /// Montserrat has no Arabic letters; a name written in Arabic inside an English page takes them
   /// from Tajawal.
-  static List<String>? get familyFallback =>
-      _look == null ? null : const ['Tajawal'];
+  static const List<String> familyFallback = ['Tajawal'];
 }

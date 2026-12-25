@@ -277,25 +277,21 @@ class _RailShimmer extends StatelessWidget {
   }
 }
 
-double _railCardWidth(BuildContext context) =>
-    LavkooLook.maybeOf(context) == null ? 160 : 174;
+const double _railCardWidth = 174;
 
-/// A rail is as high as its cards: 310 in a classic theme, and in a look what its photo and its
-/// words need at the size the reader asked for.
+/// A rail is as high as its cards: what a photo and its words need at the size the reader asked for.
 double _railHeight(BuildContext context) {
-  final look = LavkooLook.maybeOf(context);
-  if (look == null) return 310;
+  final look = LavkooLook.of(context);
 
   const margin = Dimensions.paddingSizeExtraSmall * 2;
   return LavkooProductCard.heightOf(
-          context, look, _railCardWidth(context) - margin) +
+          context, look, _railCardWidth - margin) +
       margin;
 }
 
 /// One large card, [share] of the screen wide.
 double _largeHeight(BuildContext context, double share) {
-  final look = LavkooLook.maybeOf(context);
-  if (look == null) return 360;
+  final look = LavkooLook.of(context);
 
   final needed = LavkooProductCard.heightOf(
       context, look, MediaQuery.sizeOf(context).width * share);
@@ -320,11 +316,9 @@ class _Rail extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
         itemCount: products.length,
         // A floating card's shadow falls outside its own row.
-        clipBehavior: LavkooLook.maybeOf(context) == null
-            ? Clip.hardEdge
-            : Clip.none,
+        clipBehavior: Clip.none,
         itemBuilder: (context, index) => SizedBox(
-          width: _railCardWidth(context),
+          width: _railCardWidth,
           child: ProductWidget(
               productModel: products[index],
               showCartButton: showCart,
@@ -347,18 +341,14 @@ class _Grid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final width = MediaQuery.sizeOf(context).width;
     // The section's columns are of the website's page; a look has a phone's and a tablet's own.
-    final columns = look == null
-        ? section.settings.integer('columns', 2).clamp(1, 3)
-        : look.layout.columnsAt(width);
+    final columns = look.layout.columnsAt(width);
     final showCart = section.settings.flag('add_to_cart', true);
 
-    final side = look == null
-        ? Dimensions.paddingSizeSmall
-        : Dimensions.paddingSizeDefault;
-    final gap = look?.layout.gridGap ?? Dimensions.paddingSizeSmall;
+    final side = Dimensions.paddingSizeDefault;
+    final gap = look.layout.gridGap;
     final cardWidth =
         (width - side * 2 - gap * (columns - 1)) / columns;
 
@@ -366,21 +356,19 @@ class _Grid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: side),
-      clipBehavior: look == null ? Clip.hardEdge : Clip.none,
+      clipBehavior: Clip.none,
       itemCount: products.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
         childAspectRatio: 0.52,
-        mainAxisExtent: look == null
-            ? null
-            : LavkooProductCard.heightOf(context, look, cardWidth,
+        mainAxisExtent: LavkooProductCard.heightOf(context, look, cardWidth,
                 hasAction: showCart),
         mainAxisSpacing: gap,
         crossAxisSpacing: gap,
       ),
       itemBuilder: (context, index) => ProductWidget(
           productModel: products[index],
-          margin: look == null ? null : 0,
+          margin: 0,
           showCartButton: showCart,
           rank: trending && index < 3 ? index + 1 : null),
     );
@@ -543,7 +531,7 @@ class _DealCountdownState extends State<_DealCountdown> {
     if (left.isNegative) return const SizedBox.shrink();
 
     final style = ThemeStyle.of(context);
-    final ink = style.look?.palette.onPrimary ?? Colors.white;
+    final ink = style.look.palette.onPrimary;
     final days = left.inDays;
     final units = <String>[
       if (days > 0) days.toString().padLeft(2, '0'),
@@ -607,9 +595,7 @@ class _DealCountdownState extends State<_DealCountdown> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                color: style.look == null
-                    ? Colors.black.withValues(alpha: .28)
-                    : ink.withValues(alpha: .16),
+                color: ink.withValues(alpha: .16),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(

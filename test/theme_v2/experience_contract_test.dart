@@ -20,10 +20,10 @@ Map<String, dynamic> look(
 
 void main() {
   group('the app and the server read a look through the same table', () {
-    test('the same version, engines, presets and web-only values', () {
+    test('the same version, engine, preset and web-only values', () {
       expect(ExperienceContract.schemaVersion, document['schema_version']);
-      expect(ExperienceContract.engines, document['engines']);
-      expect(ExperienceContract.presets, document['presets']);
+      expect(document['engines'], contains(ExperienceContract.engine));
+      expect(document['presets'], contains(ExperienceContract.preset));
       expect(ExperienceContract.webOnly, document['web_only']);
     });
 
@@ -92,7 +92,7 @@ void main() {
 
     test('the example the server publishes is read value for value', () {
       final example = document['example'] as Map<String, dynamic>;
-      final written = Experience.fromJson(example)!.toJson();
+      final written = Experience.fromJson(example).toJson();
 
       for (final entry in example.entries) {
         entry.value is Map
@@ -104,7 +104,7 @@ void main() {
   });
 
   group('what cannot be read falls back, value by value', () {
-    test('no look, a classic theme and nonsense are all no look', () {
+    test('there is one theme, whatever the server says or does not say', () {
       for (final Object? sent in <Object?>[
         null,
         'signature',
@@ -112,23 +112,29 @@ void main() {
         <String, dynamic>{},
         <String, dynamic>{'engine': 'classic'},
         <String, dynamic>{'engine': 'from_the_future'},
+        look(),
+        look({'preset': 'neon'}),
       ]) {
-        expect(Experience.fromJson(sent), isNull, reason: '$sent');
+        expect(Experience.fromJson(sent), Experience.signature,
+            reason: '$sent');
       }
+      expect(Experience.signature.toJson()['preset'], 'signature_glass');
     });
 
-    test('a look that says nothing is the contract\'s own', () {
-      expect(Experience.fromJson(look()), Experience.signature);
-      expect(Experience.signature.preset, 'signature_glass');
-      expect(Experience.fromJson(look({'preset': 'neon'}))!.preset,
-          'signature_glass');
+    test('and its own values stand under a name the app does not know', () {
+      final read = Experience.fromJson(look({
+        'preset': 'forest',
+        'shape': {'radius_card': 6},
+      }));
+      expect(read.shape.radiusCard, 6);
+      expect(read.toJson()['light'], Experience.signature.toJson()['light']);
     });
 
     test('a number outside its range is brought to the edge of it', () {
       final read = Experience.fromJson(look({
         'glass': {'blur': 400, 'opacity': 0, 'max_live_layers': 99},
         'shape': {'radius_card': '-3', 'border_width': 1.6},
-      }))!;
+      }));
 
       expect(read.glass.blur, 30);
       expect(read.glass.opacity, .20);
@@ -144,7 +150,7 @@ void main() {
         'motion': 'fast',
         'typography': {'scale': double.nan},
         'something_new': {'field': 1},
-      }))!;
+      }));
 
       expect(read.light.word('primary'), '#053522');
       expect(read.light.word('accent'), '#ABCDEF');
@@ -159,10 +165,10 @@ void main() {
     test('a place made of glass follows the switch for all of them', () {
       final off = Experience.fromJson(look({
         'glass': {'enabled': false, 'header': 'glass', 'hero': 'inherit'},
-      }))!;
+      }));
       final on = Experience.fromJson(look({
         'glass': {'hero': 'inherit', 'buy_bar': 'solid'},
-      }))!;
+      }));
 
       expect(off.glass.isGlass(GlassPlace.header), isFalse);
       expect(off.glass.isGlass(GlassPlace.hero), isFalse);
@@ -180,18 +186,17 @@ void main() {
       final kept = ThemeTokens.fromJson(
           json.decode(json.encode(tokens.toJson())) as Map<String, dynamic>);
 
-      expect(tokens.experience, isNotNull);
       expect(kept.experience, tokens.experience);
     });
 
-    test('and a page without one is written exactly as before', () {
-      final tokens = ThemeTokens.fromJson(<String, dynamic>{
-        'colors': {'primary': '#053522'},
-      });
-
-      expect(tokens.experience, isNull);
-      expect(tokens.toJson().keys,
-          <String>['colors', 'typography', 'layout', 'branding']);
+    test('and a page of an older server is drawn in the look the app holds',
+        () {
+      expect(
+          ThemeTokens.fromJson(<String, dynamic>{
+            'colors': {'primary': '#053522'},
+          }).experience,
+          Experience.signature);
+      expect(ThemePayload.none.tokens.experience, Experience.signature);
     });
   });
 
@@ -199,7 +204,7 @@ void main() {
     LavkooMotion measured(Map<String, dynamic> motion,
             {bool reduced = false}) =>
         LavkooMotion.measured(
-            Experience.fromJson(look({'motion': motion}))!.motion,
+            Experience.fromJson(look({'motion': motion})).motion,
             reduced: reduced);
 
     test('are the server\'s for every level', () {

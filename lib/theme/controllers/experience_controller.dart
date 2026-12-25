@@ -17,7 +17,7 @@ class ExperienceController extends ChangeNotifier {
     _published = _kept();
     final chosen = sharedPreferences?.getString(_motionKey);
     _motionLevel = levels.contains(chosen) ? chosen : null;
-    themeController?.followShop(_published?.appearance);
+    themeController?.followShop(_published.appearance);
   }
 
   final SharedPreferences? sharedPreferences;
@@ -31,31 +31,31 @@ class ExperienceController extends ChangeNotifier {
   static final List<String> levels =
       ExperienceContract.motionLevels.keys.toList(growable: false);
 
-  Experience? _published;
+  Experience _published = Experience.signature;
   String? _motionLevel;
 
-  /// The look to draw, moving as the shopper chose. Null under a classic theme.
-  Experience? get experience => _published?.movingAs(_motionLevel);
+  /// The look to draw, moving as the shopper chose.
+  Experience get experience => _published.movingAs(_motionLevel);
 
   /// The shopper's own level of movement, or null while they leave it to the theme.
   String? get motionLevel => _motionLevel;
 
-  /// Wears what a page of the server says its look is; null is a classic theme. A draft is worn and
-  /// never kept: it belongs to the merchant looking at it, not to the next launch.
-  void take(Experience? look, {bool isDraft = false}) {
+  /// Wears what a page of the server says its look is. A draft is worn and never kept: it belongs to
+  /// the merchant looking at it, not to the next launch.
+  void take(Experience look, {bool isDraft = false}) {
     if (!isDraft) _keep(look);
     _wear(look);
   }
 
-  /// Wears what was last seen of the storefront the customer has come to, or nothing: the look of the
-  /// one they left is not its own, however long its answer takes.
+  /// Wears what was last seen of the storefront the customer has come to, or the look as the app holds
+  /// it: the values of the one they left are not its own, however long its answer takes.
   void wearTheStorefronts() => _wear(_kept());
 
-  void _wear(Experience? look) {
+  void _wear(Experience look) {
     if (look == _published) return;
 
     _published = look;
-    themeController?.followShop(look?.appearance);
+    themeController?.followShop(look.appearance);
     notifyListeners();
   }
 
@@ -69,21 +69,19 @@ class ExperienceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Experience? _kept() {
+  Experience _kept() {
     final written = sharedPreferences?.getString(_lookKey);
-    if (written == null) return null;
+    if (written == null) return Experience.signature;
     try {
       return Experience.fromJson(json.decode(written));
     } on FormatException {
-      return null;
+      return Experience.signature;
     }
   }
 
-  void _keep(Experience? look) {
+  void _keep(Experience look) {
     if (look == _kept()) return;
 
-    look == null
-        ? sharedPreferences?.remove(_lookKey)
-        : sharedPreferences?.setString(_lookKey, json.encode(look.toJson()));
+    sharedPreferences?.setString(_lookKey, json.encode(look.toJson()));
   }
 }

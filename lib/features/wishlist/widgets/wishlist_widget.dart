@@ -20,7 +20,7 @@ class WishListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     double ratting = (wishlistModel?.productFullInfo?.reviewsAvgRating != null)
         ? double.parse('${wishlistModel?.productFullInfo?.reviewsAvgRating}')
         : 0;
@@ -46,21 +46,9 @@ class WishListWidget extends StatelessWidget {
               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               margin: EdgeInsets.only(
                   top: Dimensions.marginSizeSmall,
-                  left: look == null ? 0 : Dimensions.paddingSizeDefault,
-                  right: look == null ? 0 : Dimensions.paddingSizeDefault),
-              decoration: look?.card ??
-                  BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          spreadRadius: 0,
-                          blurRadius: 7,
-                          offset: const Offset(0, 1)),
-                    ],
-                    color: Theme.of(context).cardColor,
-                    borderRadius:
-                        BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  ),
+                  left: Dimensions.paddingSizeDefault,
+                  right: Dimensions.paddingSizeDefault),
+              decoration: look.card,
               child: IntrinsicHeight(
                 child: Stack(
                   children: [

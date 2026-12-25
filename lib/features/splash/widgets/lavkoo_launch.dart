@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 
-/// The opening of a shop that wears a look: the approved logo in ivory on the brand's deep green,
+/// The opening of the app: the approved logo in ivory on the brand's deep green,
 /// clear of everything, until the page behind it is there.
 ///
 /// It takes over from the platform's own launch screen on the same colour, waits for the app and

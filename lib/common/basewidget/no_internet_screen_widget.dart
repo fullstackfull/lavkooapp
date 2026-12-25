@@ -32,7 +32,7 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
 
     return Padding(
       padding:
@@ -44,12 +44,9 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
                 : MainAxisAlignment.start,
             children: [
               Container(
-                padding:
-                    EdgeInsets.all(look == null ? 0 : (iconSize ?? 75) * .4),
-                decoration: look == null
-                    ? null
-                    : BoxDecoration(
-                        color: look.palette.surfaceAlt, shape: BoxShape.circle),
+                padding: EdgeInsets.all((iconSize ?? 75) * .4),
+                decoration: BoxDecoration(
+                    color: look.palette.surfaceAlt, shape: BoxShape.circle),
                 child: CustomAssetImageWidget(
                     isNoInternet
                         ? Images.noInternet
@@ -63,8 +60,7 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
               if (isNoInternet)
                 Text(getTranslated('OPPS', context)!,
                     style: titilliumBold.copyWith(
-                        fontSize: 30,
-                        color: look?.palette.text ?? Colors.white)),
+                        fontSize: 30, color: look.palette.text)),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               Text(
                   isNoInternet

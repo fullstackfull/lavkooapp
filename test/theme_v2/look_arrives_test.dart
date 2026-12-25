@@ -17,11 +17,11 @@ import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 
 import 'worn.dart';
 
-/// A look comes and goes while the app is open: what the customer was doing is not its business, and
-/// the look of one storefront is not worn in another.
+/// The look's values change while the app is open: what the customer was doing is not their business, and
+/// the values of one storefront are not worn in another.
 void main() {
   tearDown(() {
-    WornLook.wear(null, languageCode: 'en');
+    WornLook.wear(lookOf(), languageCode: 'en');
     StorefrontScope.publish(null);
   });
 
@@ -33,13 +33,12 @@ void main() {
         ]),
       ]);
 
-  Widget app(GoRouter router, LavkooLook? look) {
+  Widget app(GoRouter router, LavkooLook look) {
     WornLook.wear(look, languageCode: 'en');
     return MaterialApp.router(
       routerConfig: router,
       themeAnimationDuration: Duration.zero,
-      theme:
-          look == null ? ThemeData() : signatureTheme(look, languageCode: 'en'),
+      theme: signatureTheme(look, languageCode: 'en'),
     );
   }
 
@@ -55,7 +54,7 @@ void main() {
   }
 
   testWidgets(
-      'what is typed in an open page stays as a look arrives and leaves',
+      'what is typed in an open page stays as the look changes around it',
       (tester) async {
     final router = routerOf(Scaffold(
       body: Column(children: [
@@ -63,12 +62,19 @@ void main() {
         const TextField().animateSectionEntrance(),
       ]),
     ));
-    await tester.pumpWidget(app(router, null));
+    await tester.pumpWidget(app(router, lookOf()));
     await tester.pump(const Duration(seconds: 1));
     await tester.enterText(find.byType(TextField).first, 'Olaya street');
     await tester.enterText(find.byType(TextField).last, 'gate 4');
 
-    for (final look in [lookOf(), null, lookOf(const {}, Brightness.dark)]) {
+    for (final look in [
+      lookOf({
+        'components': {'mobile_nav': 'docked', 'button': 'outline'},
+        'shape': {'radius_card': 4},
+      }),
+      lookOf(),
+      lookOf(const {}, Brightness.dark),
+    ]) {
       await tester.pumpWidget(app(router, look));
       await drawEverythingAgain(tester);
 
@@ -78,10 +84,8 @@ void main() {
     }
   });
 
-  testWidgets(
-      'a page comes in at the pace of the look, and at once without one',
-      (tester) async {
-    Future<double> halfway(LavkooLook? look) async {
+  testWidgets('a page comes in at the pace of the look', (tester) async {
+    Future<double> halfway(LavkooLook look) async {
       final router = routerOf(const Scaffold(body: Text('first')));
       await tester.pumpWidget(app(router, look));
       await tester.pumpAndSettle();
@@ -98,7 +102,6 @@ void main() {
       return faded;
     }
 
-    expect(await halfway(null), lessThan(.5));
     expect(await halfway(lookOf()), lessThan(.9));
     expect(
         await halfway(lookOf({
@@ -113,7 +116,9 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       preferences = await SharedPreferences.getInstance();
     });
-    final ivory = experienceOf();
+    final ivory = experienceOf({
+      'shape': {'radius_card': 8}
+    });
     final docked = experienceOf({
       'components': {'mobile_nav': 'docked'}
     });
@@ -126,7 +131,7 @@ void main() {
 
       StorefrontScope.publish('AE');
       controller.wearTheStorefronts();
-      expect(controller.experience, isNull);
+      expect(controller.experience, Experience.signature);
       controller.take(docked);
 
       StorefrontScope.publish('SA');
@@ -188,7 +193,6 @@ void main() {
         Builder(
             // As the page of the theme does it: one style for the page, then each section's own look.
             builder: (context) => ThemeStyle(
-                tokens: ThemeTokens.fromJson(const {}),
                 fallback: Theme.of(context),
                 child: Theme(
                     data: Theme.of(context).copyWith(extensions: [own]),

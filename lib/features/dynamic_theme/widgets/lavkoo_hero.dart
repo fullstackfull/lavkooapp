@@ -193,14 +193,14 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     return Container(
       width: double.infinity,
-      color: framing.fit == BoxFit.contain ? look?.palette.surfaceAlt : null,
+      color: framing.fit == BoxFit.contain ? look.palette.surfaceAlt : null,
       child: card.mobileImage == null
           ? DecoratedBox(
               decoration:
-                  BoxDecoration(gradient: look?.glow(look.palette.primary)))
+                  BoxDecoration(gradient: look.glow(look.palette.primary)))
           : CustomImageWidget(
               image: card.mobileImage!,
               fit: framing.fit,

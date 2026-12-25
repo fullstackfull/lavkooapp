@@ -4,10 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:provider/provider.dart';
 
 class CustomButton extends StatefulWidget {
   final Function()? onTap;
@@ -103,113 +99,7 @@ class _CustomButtonState extends State<CustomButton>
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    if (look != null) return _worn(look);
-
-    final double defaultRadius = widget.radius ??
-        (widget.isBorder ? Dimensions.paddingSizeExtraSmall : 30.0);
-
-    return GestureDetector(
-      onTapDown: (_) {
-        if (widget.onTap != null && !widget.isLoading) {
-          _controller.reverse();
-        }
-      },
-      onTapUp: (_) {
-        if (widget.onTap != null && !widget.isLoading) {
-          _controller.forward();
-        }
-      },
-      onTapCancel: () {
-        if (widget.onTap != null && !widget.isLoading) {
-          _controller.forward();
-        }
-      },
-      child: ScaleTransition(
-        scale: _controller,
-        child: TextButton(
-          onPressed: widget.isLoading ? null : widget.onTap,
-          style: TextButton.styleFrom(padding: const EdgeInsets.all(0)),
-          child: Container(
-            height: widget.buttonHeight,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: widget.isBorder
-                  ? Border.all(
-                      color:
-                          widget.borderColor ?? Theme.of(context).primaryColor,
-                      width: widget.borderWidth ?? 1)
-                  : null,
-              color: widget.onTap == null
-                  ? Theme.of(context).disabledColor
-                  : widget.backgroundColor ?? Theme.of(context).primaryColor,
-              borderRadius: BorderRadius.circular(defaultRadius),
-              boxShadow: widget.isBuy && widget.onTap != null
-                  ? [
-                      BoxShadow(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.4),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                        offset: const Offset(0, 4),
-                      )
-                    ]
-                  : null,
-            ),
-            child: widget.isLoading
-                ? Center(
-                    child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        height: 15,
-                        width: 15,
-                        child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              widget.loadingColor!),
-                          strokeWidth: 2,
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Text(getTranslated('loading', context)!,
-                          style: textBold.copyWith(color: widget.loadingColor)),
-                    ],
-                  ))
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.leftIcon != null)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 5),
-                          child: SizedBox(
-                            width: 30,
-                            child: Padding(
-                              padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeExtraSmall),
-                              child: Image.asset(widget.leftIcon!),
-                            ),
-                          ),
-                        ),
-                      Flexible(
-                        child: Text(
-                          widget.buttonText ?? "",
-                          style: titilliumSemiBold.copyWith(
-                            fontSize: widget.fontSize ?? 16,
-                            color: widget.textColor ??
-                                (Provider.of<ThemeController>(context,
-                                            listen: false)
-                                        .darkTheme
-                                    ? Colors.white
-                                    : Theme.of(context).highlightColor),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
+    final look = LavkooLook.of(context);
+    return _worn(look);
   }
 }

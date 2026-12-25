@@ -13,7 +13,6 @@ import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
 import 'package:syriapharmacy/features/auth/widgets/only_social_login_widget.dart';
 import 'package:syriapharmacy/features/auth/widgets/social_login_widget.dart';
-import 'package:syriapharmacy/features/home/screens/aster_theme_home_screen.dart';
 import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -215,12 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    LavkooPageLogo(classic: Image.asset(
-                                      Images.logoSplash,
-                                      height: 175,
-                                      width: 350,
-                                      fit: BoxFit.contain,
-                                    )).animateSectionEntrance(index: 0),
+                                    const LavkooPageLogo().animateSectionEntrance(index: 0),
                               const SizedBox(height: 8),
                                     Container(
                                       width: width > 700 ? 500 : width,
@@ -276,7 +270,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                               context) ??
                                                           'Login',
                                                       style: TextStyle(
-                                                        fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+                                                        fontFamily: WornLook.family,
                                                         fontSize: 28,
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -295,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                                   context) ??
                                                               'Good to see you back!',
                                                           style: TextStyle(
-                                                            fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'), fontFamilyFallback: WornLook.familyFallback,
+                                                            fontFamily: WornLook.family, fontFamilyFallback: WornLook.familyFallback,
                                                             fontSize: 14,
                                                             color: Theme.of(
                                                                     context)
@@ -659,21 +653,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                           Navigator.of(
                                                                   Get.context!)
                                                               .pop();
-                                                          if (Provider.of<SplashController>(
-                                                                      Get
-                                                                          .context!,
-                                                                      listen:
-                                                                          false)
-                                                                  .configModel!
-                                                                  .activeTheme ==
-                                                              "theme_aster") {
-                                                            AsterThemeHomeScreen
-                                                                .loadData(
-                                                                    false);
-                                                          } else {
-                                                            HomePage.loadData(
-                                                                false);
-                                                          }
+                                                          HomePage.loadData(false);
                                                         }
                                                         authProvider.navigateToHome(
                                                             widget.fromPage,

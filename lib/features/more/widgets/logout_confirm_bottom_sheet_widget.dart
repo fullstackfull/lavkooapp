@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
-import 'package:syriapharmacy/features/home/screens/aster_theme_home_screen.dart';
 import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -114,15 +112,7 @@ class LogoutCustomBottomSheetWidget extends StatelessWidget {
                                   Provider.of<WishListController>(context,
                                           listen: false)
                                       .emptyWishList();
-                                  if (Provider.of<SplashController>(context,
-                                              listen: false)
-                                          .configModel!
-                                          .activeTheme ==
-                                      "theme_aster") {
-                                    AsterThemeHomeScreen.loadData(false);
-                                  } else {
-                                    HomePage.loadData(false);
-                                  }
+                                  HomePage.loadData(false);
                                   RouterHelper.getLoginRoute(
                                       action: RouteAction.push,
                                       isFromLogout: true,

@@ -265,15 +265,11 @@ class CartScreenState extends State<CartScreen> {
                     builder: (context, configProvider, _) {
                     final double bottomPad =
                         MediaQuery.of(context).padding.bottom;
-                    final look = LavkooLook.maybeOf(context);
-                    // In a look the page is told how much of it the floating bar covers.
-                    final double bottomPadding = look != null
-                        ? bottomPad + Dimensions.paddingSizeSmall
-                        : bottomPad > 0
-                            ? bottomPad + 62
-                            : 70;
+                    final look = LavkooLook.of(context);
+                    // The page is told how much of it the floating bar covers.
+                    final double bottomPadding =
+                        bottomPad + Dimensions.paddingSizeSmall;
                     return Container(
-                        height: cartList.isNotEmpty ? (110 + bottomPadding) : 0,
                         padding: EdgeInsets.fromLTRB(
                           Dimensions.paddingSizeDefault,
                           Dimensions.paddingSizeSmall,
@@ -303,7 +299,7 @@ class CartScreenState extends State<CartScreen> {
                           ),
                         ),
                         child: cartList.isNotEmpty
-                            ? Column(children: [
+                            ? Column(mainAxisSize: MainAxisSize.min, children: [
                                 Padding(
                                   padding: const EdgeInsets.only(
                                       bottom: Dimensions.paddingSizeSmall),
@@ -371,15 +367,9 @@ class CartScreenState extends State<CartScreen> {
                                             top: Dimensions.paddingSizeSmall,
                                             bottom:
                                                 Dimensions.paddingSizeSmall),
-                                        child: look != null
-                                            ? Icon(Icons.shopping_bag_outlined,
+                                        child: Icon(Icons.shopping_bag_outlined,
                                                 size: 35,
-                                                color: look.palette.text)
-                                            : CustomAssetImageWidget(
-                                                Images.cartBox,
-                                                height: 35,
-                                                width: 35,
-                                              ),
+                                                color: look.palette.text),
                                       ),
                                       Positioned(
                                         top: 2,
@@ -719,10 +709,8 @@ class CartScreenState extends State<CartScreen> {
                                                       .disabledColor,
                                               borderRadius:
                                                   BorderRadius.circular(look
-                                                          ?.shape
-                                                          .radiusButton ??
-                                                      Dimensions
-                                                          .paddingSizeSmall)),
+                                                          .shape
+                                                          .radiusButton)),
                                           child: Center(
                                             child: Padding(
                                               padding: EdgeInsets.symmetric(

@@ -165,8 +165,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           borderRadius: BorderRadius.circular(10),
                           selectedColor: ColorHelper.darken(
                               Theme.of(context).colorScheme.secondary, 0.2),
-                          selectedFillColor: WornLook.color(
-                              Colors.white, (palette) => palette.surface),
+                          selectedFillColor: WornLook.palette.surface,
                           inactiveFillColor: Theme.of(context).cardColor,
                           inactiveColor: ColorHelper.darken(
                               Theme.of(context).colorScheme.secondary, 0.2),

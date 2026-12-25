@@ -172,7 +172,7 @@ class NewsDetailsScreen extends StatelessWidget {
               fontSize: 15.fz,
               height: 1.7,
               color: isDark ? Colors.white : Colors.black87,
-              fontFamily: WornLook.family('RHZak'),
+              fontFamily: WornLook.family,
             ),
           ),
         ],

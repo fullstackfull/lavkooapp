@@ -53,24 +53,15 @@ void main() {
     expect(told, ['finished']);
   });
 
-  testWidgets('the head of a page keeps its own logo under a classic theme',
-      (tester) async {
-    await tester.pumpWidget(
-        wearing(null, const LavkooPageLogo(classic: Text('classic'))));
-
-    expect(find.text('classic'), findsOneWidget);
-    expect(find.byType(LavkooBrand), findsNothing);
-  });
-
   for (final brightness in Brightness.values) {
-    testWidgets('and the approved one for a ${brightness.name} look',
+    testWidgets(
+        'the head of a ${brightness.name} page carries the approved logo',
         (tester) async {
       await tester.pumpWidget(Provider<DynamicThemeController?>.value(
           value: null,
-          child: wearing(lookOf(const {}, brightness),
-              const LavkooPageLogo(classic: Text('classic')))));
+          child:
+              wearing(lookOf(const {}, brightness), const LavkooPageLogo())));
 
-      expect(find.text('classic'), findsNothing);
       expect(tester.widget<LavkooBrand>(find.byType(LavkooBrand)).onDark,
           brightness == Brightness.dark);
     });

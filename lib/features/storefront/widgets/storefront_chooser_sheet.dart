@@ -119,9 +119,7 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.vertical(
-            top: Radius.circular(
-                LavkooLook.maybeOf(context)?.shape.radiusCard ??
-                    Dimensions.paddingSizeDefault)),
+            top: Radius.circular(LavkooLook.of(context).shape.radiusCard)),
       ),
       child: SafeArea(
         top: false,
@@ -244,8 +242,7 @@ class _StorefrontOption extends StatelessWidget {
           ),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: LavkooLook.maybeOf(context)?.innerCorners ??
-                  BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+              borderRadius: LavkooLook.of(context).innerCorners,
               color: selected
                   ? primaryColor.withValues(alpha: .1)
                   : Theme.of(context).cardColor,

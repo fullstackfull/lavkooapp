@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/google_login_controller.dart';
@@ -129,16 +128,7 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(height: size.height * 0.05),
-                    LavkooPageLogo(
-                        classic: const Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: CustomAssetImageWidget(
-                        Images.logoWithNameImage,
-                        height: 100,
-                        width: 150,
-                        // fit: BoxFit.scaleDown,
-                      ),
-                    )),
+                    const LavkooPageLogo(),
                     SizedBox(
                       height: size.height * 0.07,
                     ),

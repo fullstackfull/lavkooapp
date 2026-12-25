@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
-import 'package:syriapharmacy/features/home/widgets/aster_theme/order_again_list_view_widget.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/order/domain/services/order_service_interface.dart';
@@ -20,8 +19,6 @@ import 'package:syriapharmacy/features/order_details/domain/services/order_detai
 import 'package:syriapharmacy/features/order_details/widgets/order_amount_calculation.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_details_widget.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_info_widget.dart';
-import 'package:syriapharmacy/features/reorder/controllers/re_order_controller.dart';
-import 'package:syriapharmacy/features/reorder/domain/services/re_order_service_interface.dart';
 import 'package:syriapharmacy/features/review/widgets/review_dialog_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -110,12 +107,6 @@ class _OrderAnswers implements OrderDetailsServiceInterface {
 }
 
 class _NoOrderServer implements OrderServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _NoReOrderServer implements ReOrderServiceInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -788,47 +779,5 @@ void main() {
 
       expect(find.text('SR23'), findsOneWidget);
     });
-  });
-
-  group('the order again card', () {
-    Future<void> pumpCard(
-        WidgetTester tester, Map<String, dynamic> order) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final SharedPreferences preferences =
-          await SharedPreferences.getInstance();
-
-      await _pump(tester,
-          child: OrderAgainCard(orders: Orders.fromJson(order)),
-          providers: <SingleChildWidget>[
-            ChangeNotifierProvider<ReOrderController>.value(
-                value: ReOrderController(
-                    reOrderServiceInterface: _NoReOrderServer())),
-            ChangeNotifierProvider<ThemeController>.value(
-                value: ThemeController(sharedPreferences: preferences)),
-          ]);
-    }
-
-    testWidgets('writes the total of an order in the currency of the order',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order(snapshot: _snapshot('KW')));
-
-      expect(find.textContaining('KD 12.500'), findsOneWidget);
-    }, skip: !StorefrontConfig.enabled);
-
-    testWidgets(
-        'writes the total of an order that says nothing of what it was sold in as before',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order());
-
-      expect(find.textContaining(': SR47'), findsOneWidget);
-    }, skip: !StorefrontConfig.enabled);
-
-    testWidgets(
-        'writes the total of an order as the app always has with storefronts off, whatever the order says',
-        (WidgetTester tester) async {
-      await pumpCard(tester, _order(snapshot: _snapshot('KW')));
-
-      expect(find.textContaining(': SR47'), findsOneWidget);
-    }, skip: StorefrontConfig.enabled);
   });
 }

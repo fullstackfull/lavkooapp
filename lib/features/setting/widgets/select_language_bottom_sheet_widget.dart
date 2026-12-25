@@ -47,7 +47,7 @@ class _SelectLanguageBottomSheetWidgetState
           decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.vertical(
- top: Radius.circular(LavkooLook.maybeOf(context)?.shape.radiusCard ?? Dimensions.paddingSizeDefault))),
+ top: Radius.circular(LavkooLook.of(context).shape.radiusCard))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
                 width: 40,
@@ -89,7 +89,7 @@ class _SelectLanguageBottomSheetWidgetState
                               Dimensions.paddingSizeSmall),
                           child: Container(
                               decoration: BoxDecoration(
-                                  borderRadius: LavkooLook.maybeOf(context)?.innerCorners ?? BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                                  borderRadius: LavkooLook.of(context).innerCorners,
                                   color: selectedIndex == index
                                       ? Theme.of(context)
                                           .primaryColor

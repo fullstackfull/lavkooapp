@@ -1,4 +1,3 @@
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'dart:async';
 
 import 'package:add_to_cart_animation/add_to_cart_animation.dart';
@@ -14,10 +13,6 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -87,7 +82,7 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
   }
 
   void _showAdded() {
-    if (!mounted || LavkooLook.maybeOf(context) == null) return;
+    if (!mounted) return;
     setState(() => _isAdded = true);
     _said?.cancel();
     _said = Timer(
@@ -132,132 +127,14 @@ class _BottomCartWidgetState extends State<BottomCartWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    if (look != null) {
-      return LavkooBuyBar(
-        look: look,
-        price: _price(context),
-        isAdded: _isAdded,
-        onOpenBasket: () =>
-            RouterHelper.getCartScreenRoute(action: RouteAction.push),
-        onBuy: _choose,
-      );
-    }
-
-    return Container(
-      height: 75,
-      padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 20,
-            spreadRadius: 1,
-            offset: const Offset(0, -6),
-          ),
-        ],
-      ),
-      child: Row(children: [
-        AddToCartIcon(
-          key: widget.cartDetailsKey ?? GlobalKey<CartIconKey>(),
-          badgeOptions: const BadgeOptions(active: false),
-          icon: InkWell(
-            onTap: () =>
-                RouterHelper.getCartScreenRoute(action: RouteAction.push),
-            borderRadius: BorderRadius.circular(50),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.15),
-                        width: 1.5),
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      Images.cartArrowDownImage,
-                      color: Theme.of(context).primaryColor,
-                      width: 22,
-                      height: 22,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: -2,
-                  right: -2,
-                  child:
-                      Consumer<CartController>(builder: (context, cart, child) {
-                    if (cart.cartList.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Container(
-                      height: 18,
-                      width: 18,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Theme.of(context).primaryColor,
-                        border: Border.all(
-                            color: Theme.of(context).cardColor, width: 1.5),
-                      ),
-                      child: Center(
-                        child: Text(
-                          cart.cartList.length.toString(),
-                          style: textBold.copyWith(
-                            fontSize: 9,
-                            color: BrandColors.onPrimary,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                )
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: Dimensions.paddingSizeDefault),
-        Expanded(
-            child: InkWell(
-          onTap: _choose,
-          child: Container(
-            margin: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeExtraSmall),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Theme.of(context).primaryColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Text(
-              getTranslated('add_to_cart', context)!,
-              style: titilliumSemiBold.copyWith(
-                fontSize: Dimensions.fontSizeLarge,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        )),
-      ]),
+    final look = LavkooLook.of(context);
+    return LavkooBuyBar(
+      look: look,
+      price: _price(context),
+      isAdded: _isAdded,
+      onOpenBasket: () =>
+          RouterHelper.getCartScreenRoute(action: RouteAction.push),
+      onBuy: _choose,
     );
   }
 }

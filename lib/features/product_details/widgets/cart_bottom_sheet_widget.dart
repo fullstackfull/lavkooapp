@@ -82,7 +82,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     ({double? end, double? start})? priceRange =
     ProductHelper.getProductPriceRange(widget.product);
     double? startingPrice = priceRange.start;
@@ -1267,69 +1267,12 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                           },
                         ),
                       )
-                          : look == null && Provider.of<CartController>(context)
-                          .addToCartLoading
-                          ? const Center(
-                          child: Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: CircularProgressIndicator()))
-                          : look != null
-                          ? _OrderButtons(
+                          : _OrderButtons(
                               look: look,
                               isInCart: isExistInCart,
                               onBuyNow: buyNow,
                               onAddToCart: addToCart,
-                            )
-                          : Container(
-                        color:
-                        Theme.of(context).colorScheme.onTertiary,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.homePagePadding,
-                              vertical: Dimensions.paddingSizeSmall),
-                          child: Row(
-                              mainAxisAlignment:
-                              MainAxisAlignment.center,
-                              children: [
-                                Expanded(child:
-                                Consumer<SplashController>(
-                                    builder: (context,
-                                        configProvider, _) {
-                                      return CustomButton(
-                                        isBuy: true,
-                                        radius: 6,
-                                        buttonText: getTranslated(
-                                            stock == 0 &&
-                                                widget.product!
-                                                    .productType ==
-                                                    "physical"
-                                                ? 'out_of_stock'
-                                                : 'buy_now',
-                                            context),
-                                        onTap: buyNow,
-                                      );
-                                    })),
-                                const SizedBox(
-                                    width: Dimensions
-                                        .paddingSizeDefault),
-                                Expanded(
-                                    child: CustomButton(
-                                      radius: 6,
-                                      buttonText: getTranslated(
-                                          stock == 0 &&
-                                              widget.product!
-                                                  .productType ==
-                                                  "physical"
-                                              ? 'out_of_stock'
-                                              : isExistInCart
-                                              ? 'update_cart'
-                                              : 'add_to_cart',
-                                          context),
-                                      onTap: addToCart,
-                                    )),
-                              ]),
-                        ),
-                      ),
+                            ),
                     ]);
               },
             ),

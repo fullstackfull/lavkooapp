@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -135,7 +134,7 @@ class _ProductDetailsState extends State<ProductDetails> {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
 
     return PopScope(
       canPop: Navigator.canPop(context),
@@ -163,7 +162,7 @@ class _ProductDetailsState extends State<ProductDetails> {
           // backgroundColor: Colors.white,
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           // The page runs on beneath the slab it is bought from.
-          extendBody: look != null,
+          extendBody: true,
           body: Stack(
           children: [
             RefreshIndicator(
@@ -198,9 +197,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   return SingleChildScrollView(
                     controller: _scrollController,
                     padding: EdgeInsets.only(
-                        bottom: look == null
-                            ? 0
-                            : MediaQuery.paddingOf(context).bottom + 12),
+                        bottom: MediaQuery.paddingOf(context).bottom + 12),
                     physics: const BouncingScrollPhysics(),
                     child: !details.isDetails
                         ? (!details.isDetails &&
@@ -738,152 +735,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               right: 0,
               child: Consumer<ProductDetailsController>(
                 builder: (context, details, child) {
-                  if (look != null) return _wornBar(context, look, details);
-
-                  final theme = Theme.of(context);
-                  final topPadding = MediaQuery.of(context).padding.top;
-
-                  return ClipRRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX:
-                            _appBarOpacity > 0.1 ? 15.0 * _appBarOpacity : 0.0,
-                        sigmaY:
-                            _appBarOpacity > 0.1 ? 15.0 * _appBarOpacity : 0.0,
-                      ),
-                      child: Container(
-                        height: topPadding + 56,
-                        padding: EdgeInsets.only(
-                            top: topPadding, left: 16, right: 16),
-                        decoration: BoxDecoration(
-                          color: theme.cardColor
-                              .withValues(alpha: _appBarOpacity * 0.8),
-                          boxShadow: _appBarOpacity > 0.1
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.05),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 2),
-                                  )
-                                ]
-                              : [],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Back Button
-                            InkWell(
-                              onTap: () {
-                                if (Navigator.of(context).canPop()) {
-                                  Navigator.of(context).pop();
-                                } else {
-                                  RouterHelper.getDashboardRoute(
-                                      action:
-                                          RouteAction.pushNamedAndRemoveUntil);
-                                }
-                              },
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: _appBarOpacity > 0.5
-                                      ? Colors.transparent
-                                      : Colors.black.withValues(alpha: 0.4),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 16,
-                                  color: _appBarOpacity > 0.5
-                                      ? theme.textTheme.bodyLarge?.color
-                                      : Colors.white,
-                                ),
-                              ),
-                            ),
-
-                            // Title
-                            Expanded(
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                child: Center(
-                                  child: _appBarOpacity > 0.5 &&
-                                          details.productDetailsModel != null
-                                      ? Text(
-                                          details.productDetailsModel?.name ??
-                                              '',
-                                          style: textBold.copyWith(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            color: theme
-                                                .textTheme.bodyLarge?.color,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.center,
-                                        )
-                                      : const SizedBox.shrink(),
-                                ),
-                              ),
-                            ),
-
-                            // Trailing Buttons
-                            details.productDetailsModel != null
-                                ? Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // Share Button
-                                      InkWell(
-                                        onTap: () {
-                                          if (details.sharableLink != null) {
-                                            SharePlus.instance.share(
-                                              ShareParams(
-                                                text: details.sharableLink!,
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        child: Container(
-                                          width: 38,
-                                          height: 38,
-                                          decoration: BoxDecoration(
-                                            color: _appBarOpacity > 0.5
-                                                ? Colors.transparent
-                                                : Colors.black
-                                                    .withValues(alpha: 0.4),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(
-                                            Icons.share_outlined,
-                                            size: 18,
-                                            color: _appBarOpacity > 0.5
-                                                ? theme.primaryColor
-                                                : Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      // Wishlist/Favorite Button
-                                      FavouriteButtonWidget(
-                                        backgroundColor: _appBarOpacity > 0.5
-                                            ? Colors.transparent
-                                            : Colors.black
-                                                .withValues(alpha: 0.4),
-                                        iconColor: _appBarOpacity > 0.5
-                                            ? theme.primaryColor
-                                            : Colors.white,
-                                        productId:
-                                            details.productDetailsModel?.id,
-                                        fromProductDetails: true,
-                                      ),
-                                    ],
-                                  )
-                                : const SizedBox(
-                                    width: 84), // Spacer to balance back button
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
+                  return _wornBar(context, look, details);
                 },
               ),
             ),
@@ -897,19 +749,12 @@ class _ProductDetailsState extends State<ProductDetails> {
                   product: details.productDetailsModel,
                   cartDetailsKey: cartDetailsKey,
                   onAddToCart: () {
-                    if (look != null) {
-                      final photos =
+                    final photos =
                           details.productDetailsModel?.imagesFullUrl;
                       if (photos != null && photos.isNotEmpty) {
                         flyToBasket(productImageKey, '${photos.first.path}');
                       }
                       return;
-                    }
-                    // A product without a picture has nothing to fly to the cart.
-                    if (runAddToCartAnimation != null &&
-                        productImageKey.currentContext != null) {
-                      runAddToCartAnimation!(productImageKey);
-                    }
                   },
                 )
               : const SizedBox();

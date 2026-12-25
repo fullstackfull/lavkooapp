@@ -25,7 +25,7 @@ class CustomToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.maybeOf(context)?.palette;
+    final palette = LavkooLook.of(context).palette;
 
     return Material(
       color: Colors.transparent,
@@ -35,8 +35,7 @@ class CustomToast extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: Container(
             decoration: BoxDecoration(
-                color: palette?.text ?? Colors.black.withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(50)),
+                color: palette.text, borderRadius: BorderRadius.circular(50)),
             padding: padding,
             margin: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Row(
@@ -55,7 +54,7 @@ class CustomToast extends StatelessWidget {
                     child: Text(text,
                         style: titilliumSemiBold.copyWith(
                             fontSize: Dimensions.fontSizeDefault,
-                            color: palette?.background ?? textColor),
+                            color: palette.background),
                         maxLines: 3)),
               ],
             ),

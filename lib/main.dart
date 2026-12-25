@@ -1,4 +1,4 @@
-// assets/lottie copy/chat.json assets/lottie copy/empty.json assets/lottie copy/fire.json assets/lottie copy/getnotification.json assets/lottie copy/succes.json assets/lottie copy/Whatsapp.json
+// assets/lottie copy/empty.json assets/lottie copy/fire.json assets/lottie copy/getnotification.json assets/lottie copy/succes.json assets/lottie copy/Whatsapp.json
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -75,7 +75,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 import 'package:syriapharmacy/theme/experience/theme_reveal.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -216,7 +215,7 @@ Future<void> main() async {
           create: (context) => di.sl<LocalizationController>(),
         ),
         ChangeNotifierProvider(create: (context) => di.sl<ThemeController>()),
-        ChangeNotifierProvider<ExperienceController?>(
+        ChangeNotifierProvider<ExperienceController>(
           create: (context) => di.sl<ExperienceController>(),
         ),
         ChangeNotifierProvider(
@@ -316,17 +315,12 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
-  ThemeData? _initialTheme;
   LavkooLook? _wornLook;
   String? _wornLanguage;
 
-  /// Changes when a look is taken off, so the classic theme starts from light or dark as it is now
-  /// and not as it was when the app opened.
-  int _classicStarts = 0;
-
   /// The theme of [_wornLook] in [_wornLanguage]. Made once: a new one never equals the last, and every
   /// widget that reads the theme would draw again whenever the settings of the shop are told of.
-  ThemeData? _wornTheme;
+  late ThemeData _wornTheme;
 
   @override
   void initState() {
@@ -347,40 +341,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangePlatformBrightness() =>
       Provider.of<ThemeController>(context, listen: false).followDevice();
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Initialize once — never rebuilt by ThemeController
-    _initialTheme ??= _resolveTheme(
-      Provider.of<ThemeController>(context, listen: false),
-    );
-  }
-
-  /// The theme the app wears, or null under a classic theme: its own switcher holds that one.
-  ThemeData? _signatureTheme(
-      {required Experience? experience,
+  /// The theme the app wears.
+  ThemeData _themeOf(
+      {required Experience experience,
       required bool isDark,
       required String languageCode}) {
-    final look = experience == null
-        ? null
-        : LavkooLook(experience, isDark ? Brightness.dark : Brightness.light);
+    final look =
+        LavkooLook(experience, isDark ? Brightness.dark : Brightness.light);
     if (look != _wornLook || languageCode != _wornLanguage) {
-      if (look == null && _wornLook != null) {
-        WornLook.wear(null, languageCode: languageCode);
-        _initialTheme = _resolveTheme(
-            Provider.of<ThemeController>(context, listen: false));
-        _classicStarts++;
-      }
-      if (_wornLook != null || look != null) {
-        SchedulerBinding.instance
-            .addPostFrameCallback((_) => _drawEverythingAgain());
-      }
       _wornLook = look;
       _wornLanguage = languageCode;
       WornLook.wear(look, languageCode: languageCode);
-      _wornTheme = look == null
-          ? null
-          : signatureTheme(look, languageCode: languageCode);
+      _wornTheme = signatureTheme(look, languageCode: languageCode);
+      SchedulerBinding.instance
+          .addPostFrameCallback((_) => _drawEverythingAgain());
     }
 
     return _wornTheme;
@@ -399,22 +373,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   /// Words as large as the phone asks for, up to what the screens hold, at the scale of the look.
-  /// Under a classic theme the app has always kept its own size.
   TextScaler _textScaler(BuildContext context) {
-    final look = _wornLook;
-    if (look == null) return TextScaler.noScaling;
-
     final asked = MediaQuery.textScalerOf(context).scale(16) / 16;
-    return TextScaler.linear(asked.clamp(1, 1.3) * look.typography.scale);
-  }
-
-  ThemeData _resolveTheme(ThemeController tc) {
-    return appTheme(
-      isDark: tc.darkTheme,
-      languageCode: _wornLanguage ?? 'en',
-      primaryColor: tc.selectedPrimaryColor,
-      secondaryColor: tc.selectedSecondaryColor,
-    );
+    return TextScaler.linear(
+        asked.clamp(1, 1.3) * WornLook.look.typography.scale);
   }
 
   void _loadData() async {
@@ -463,50 +425,35 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       locals.add(Locale(language.languageCode!, language.countryCode));
     }
 
-    // Initialise on first build if didChangeDependencies hasn't run yet
-    _initialTheme ??= _resolveTheme(
-      Provider.of<ThemeController>(context, listen: false),
-    );
-
-    final experience = context.watch<ExperienceController?>()?.experience;
-    final isDark = context.select<ThemeController, bool>(
-        (controller) => experience != null && controller.darkTheme);
+    final experience = context.watch<ExperienceController>().experience;
+    final isDark = context
+        .select<ThemeController, bool>((controller) => controller.darkTheme);
 
     return Consumer<SplashController>(
       builder: (context, splashController, _) {
         if ((widget.route != null && splashController.configModel == null)) {
-          // Splash screen — use ThemeController directly (no animation needed)
-          return Consumer<ThemeController>(
-            builder: (context, themeController, _) => Theme(
-              data: _signatureTheme(
-                    experience: experience,
-                    isDark: isDark,
-                    languageCode: Provider.of<LocalizationController>(
-                      context,
-                      listen: false,
-                    ).locale.languageCode,
-                  ) ??
-                  _resolveTheme(themeController),
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: MediaQuery(
-                  data: MediaQueryData.fromView(View.of(context)),
-                  child: SplashWidget(),
-                ),
+          return Theme(
+            data: _themeOf(
+              experience: experience,
+              isDark: isDark,
+              languageCode: Provider.of<LocalizationController>(
+                context,
+                listen: false,
+              ).locale.languageCode,
+            ),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: MediaQueryData.fromView(View.of(context)),
+                child: SplashWidget(),
               ),
             ),
           );
         }
 
-        // ThemeProvider is created ONCE — ripple animation works correctly
-        return ThemeProvider(
-          key: ValueKey(_classicStarts),
-          initTheme: _initialTheme!,
-          duration: const Duration(milliseconds: 700),
-          builder: (_, theme) {
             return Consumer<LocalizationController>(
               builder: (context, localizationController, _) {
-                final signature = _signatureTheme(
+                final theme = _themeOf(
                   experience: experience,
                   isDark: isDark,
                   languageCode: localizationController.locale.languageCode,
@@ -516,11 +463,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   routerConfig: RouterHelper.goRoutes,
                   title: AppConstants.appName,
                   debugShowCheckedModeBanner: false,
-                  theme: signature ?? theme,
+                  theme: theme,
                   // The reveal is the movement; beneath it the colours change at once.
-                  themeAnimationDuration: signature == null
-                      ? kThemeAnimationDuration
-                      : Duration.zero,
+                  themeAnimationDuration: Duration.zero,
                   locale: localizationController.locale,
                   localizationsDelegates: [
                     AppLocalization.delegate,
@@ -536,8 +481,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       child: ThemeReveal(
                         child: ColoredBox(
                           // Under the phone's own bar at the bottom the look's page goes on.
-                          color: signature?.scaffoldBackgroundColor ??
-                              Colors.transparent,
+                          color: theme.scaffoldBackgroundColor,
                           child: SafeArea(top: false, child: child!),
                         ),
                       ),
@@ -547,8 +491,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 );
               },
             );
-          },
-        );
       },
     );
   }

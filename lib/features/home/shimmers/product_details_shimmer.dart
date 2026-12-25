@@ -18,10 +18,9 @@ class ProductDetailsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final bool isDark = Provider.of<ThemeController>(context).darkTheme;
-    final Color shimmerBase = look?.palette.surfaceAlt ??
-        (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFECECEC));
+    final Color shimmerBase = look.palette.surfaceAlt;
     final Color shimmerHighlight =
         isDark ? const Color(0xFF3A3A3A) : Colors.white;
 
@@ -31,7 +30,7 @@ class ProductDetailsShimmer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Hero image (real image if available, else shimmer box) ──
-          if (look != null && (image?.isNotEmpty ?? false))
+          if ((image?.isNotEmpty ?? false))
             LavkooGallery(
               look: look,
               heroTag: heroTag ?? 'product-details-image-shimmer',

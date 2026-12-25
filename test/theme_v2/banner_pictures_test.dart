@@ -54,7 +54,6 @@ void main() {
       look,
       Builder(
         builder: (context) => ThemeStyle(
-          tokens: ThemeTokens.fromJson(const {}),
           fallback: Theme.of(context),
           child: ListView(children: [
             Builder(
@@ -113,7 +112,8 @@ void main() {
           const PictureFraming());
     });
 
-    for (final look in [null, lookOf()]) {
+    for (final brightness in Brightness.values) {
+      final look = lookOf(const {}, brightness);
       for (final type in const [
         'hero_banner',
         'promotional_banner',
@@ -123,7 +123,7 @@ void main() {
         'store_banner',
       ]) {
         testWidgets(
-            'in a $type ${look == null ? 'of a classic theme' : 'of a look'}, '
+            'in a ${brightness.name} $type, '
             'from its own left also where the page is read from the right',
             (tester) async {
           for (final language in ['ar', 'en']) {

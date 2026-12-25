@@ -28,6 +28,7 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
@@ -189,6 +190,9 @@ class TheAppAsItStarts {
                         dioClient: client, sharedPreferences: preferences)))),
         ChangeNotifierProvider<ThemeController>(
             create: (_) => ThemeController(sharedPreferences: preferences)),
+        ChangeNotifierProvider<ExperienceController>(
+            create: (_) =>
+                ExperienceController(sharedPreferences: preferences)),
         ChangeNotifierProvider<LocalizationController>(
             create: (_) => LocalizationController(
                 sharedPreferences: preferences, dioClient: client)),

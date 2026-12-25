@@ -411,7 +411,7 @@ class _Header extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 22.fz,
                           fontWeight: FontWeight.bold,
-                          fontFamily: WornLook.family('RHZak'),
+                          fontFamily: WornLook.family,
                         ),
                       ),
                       GestureDetector(

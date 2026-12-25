@@ -68,8 +68,8 @@ class BannerSectionRenderer extends SectionRenderer {
     final cards = section.cards!;
 
     // From the context, where a section with a look of its own puts it.
-    final look = LavkooLook.maybeOf(context);
-    if (look != null && section.type == 'hero_banner') {
+    final look = LavkooLook.of(context);
+    if (section.type == 'hero_banner') {
       return ThemeSectionShell(
         section: section,
         child: LavkooHero(
@@ -92,7 +92,7 @@ class BannerSectionRenderer extends SectionRenderer {
           section: section,
           cards: cards,
           forcedColumns:
-              look != null && MediaQuery.sizeOf(context).width < 600 ? 1 : 2),
+              MediaQuery.sizeOf(context).width < 600 ? 1 : 2),
       BannerLayout.rail => _Row(section: section, cards: cards),
       BannerLayout.swipe => _Row(section: section, cards: cards, paged: true),
       BannerLayout.overlap =>
@@ -549,8 +549,7 @@ class _CardTile extends StatelessWidget {
             if (framing.fit == BoxFit.contain && image != null)
               ColoredBox(
                   color: style.color(card.background) ??
-                      style.look?.palette.surfaceAlt ??
-                      Theme.of(context).cardColor),
+                      style.look.palette.surfaceAlt),
             if (frames.length > 1)
             // The web crossfades a card's extra frames; the same campaign card cycles here.
               _FrameCycler(
@@ -591,21 +590,17 @@ class _CardTile extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    stops: style.look == null
-                        ? const [0.0, 0.55, 1.0]
-                        : const [0.0, 0.7, 1.0],
+                    stops: const [0.0, 0.7, 1.0],
                     colors: _isWrittenDark(style, card)
                         // Dark words of the merchant's choosing want a pale mist, not a dark one.
                         ? [
                             for (final alpha in const [.9, .55, .0])
                               Colors.white.withValues(alpha: alpha)
                           ]
-                        : style.look == null
-                            ? const [Color(0xB3000000), Color(0x26000000), Color(0x00000000)]
-                            : [
+                        : [
                                 for (final alpha in const [.86, .6, .0])
                                   // The shop's own night rather than black.
-                                  style.look!.experience.dark.background
+                                  style.look.experience.dark.background
                                       .withValues(alpha: alpha)
                               ],
                   ),
@@ -644,10 +639,8 @@ class _CardTile extends StatelessWidget {
   }
 }
 
-/// Whether a look has to carry words the merchant wrote in a dark colour. A classic theme lays its
-/// dark scrim under every colour, as it always has.
+/// Whether the merchant wrote the words over a photo in a dark colour.
 bool _isWrittenDark(ThemeStyle style, ThemeCard card) =>
-    style.look != null &&
     (style.color(card.textColor)?.computeLuminance() ?? 1) < .4;
 
 class _CardText extends StatelessWidget {

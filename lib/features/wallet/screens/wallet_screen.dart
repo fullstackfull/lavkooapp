@@ -4,7 +4,7 @@ import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
 import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/home/screens/aster_theme_home_screen.dart';
+import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/home/shimmers/transaction_shimmer.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';

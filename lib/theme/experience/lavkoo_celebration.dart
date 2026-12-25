@@ -38,8 +38,7 @@ class _LavkooCelebrationState extends State<LavkooCelebration>
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.maybeOf(context)?.palette;
-    if (palette == null) return widget.child;
+    final palette = LavkooLook.of(context).palette;
 
     return CustomPaint(
       painter: _Petals(

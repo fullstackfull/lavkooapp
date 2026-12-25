@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
@@ -7,14 +6,10 @@ import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
@@ -25,7 +20,6 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// The compositions one product card can take.
 ///
@@ -69,348 +63,13 @@ class _ProductWidgetState extends State<ProductWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLtr =
-        Provider.of<LocalizationController>(context, listen: false).isLtr;
-    double ratting = (widget.productModel.rating?.isNotEmpty ?? false)
-        ? double.parse('${widget.productModel.rating?[0].average}')
-        : 0;
     final String finalHeroTag =
         widget.heroTag ?? 'product-image-${widget.productModel.id}-$hashCode';
     final bool outOfStock = (widget.productModel.currentStock ?? 0) == 0 &&
         widget.productModel.productType == 'physical';
 
-    final look = LavkooLook.maybeOf(context);
-    if (look != null) return _worn(context, look, finalHeroTag, outOfStock);
-
-    if (widget.style == ProductCardStyle.horizontal) {
-      return _horizontal(context, ratting, finalHeroTag, outOfStock);
-    }
-
-    final bool large = widget.style == ProductCardStyle.large;
-    final bool compact = widget.style == ProductCardStyle.compact;
-    // The standard card is the COMPLETE commerce card: a product name gets two
-    // readable lines. Only the compact variant, for genuinely dense rails,
-    // trades a line away — and it says so in its name.
-    final int nameLines = compact
-        ? widget.productNameLine
-        : (widget.productNameLine < 2 ? 2 : widget.productNameLine);
-    final Widget? imageBadge = _imageBadge(context);
-
-    // The details column's height is deterministic — meta, name, price row and
-    // their padding — so where the card is given a fixed height (a themed
-    // carousel, a rail) the image takes what is left instead of overflowing.
-    final double margin = widget.margin ?? Dimensions.paddingSizeExtraSmall;
-    // Reserved areas, in order: meta, name, price, the discount line, the
-    // action, and the padding around them. Every card in a grid reserves the
-    // same, so images, titles, prices and buttons line up across a row whatever
-    // each product happens to carry.
-    final double detailsHeight = 15 +
-        (18.0 * nameLines) +
-        21 +
-        (compact ? 0 : 15) +
-        (compact ? 0 : 36) +
-        16;
-
-    return LayoutBuilder(builder: (context, cardConstraints) {
-      final double? imageCap = cardConstraints.maxHeight.isFinite
-          ? (cardConstraints.maxHeight - (margin * 2) - 2 - detailsHeight)
-          .clamp(56.0, double.infinity)
-          .toDouble()
-          : null;
-
-      return InkWell(
-        onTap: () {
-          RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push,
-            productId: widget.productModel.id,
-            slug: widget.productModel.slug,
-            heroTag: finalHeroTag,
-            image: widget.productModel.thumbnailFullUrl?.path,
-          );
-        },
-        child: Container(
-          margin:
-          EdgeInsets.all(widget.margin ?? Dimensions.paddingSizeExtraSmall),
-          // Direction B card: hairline ink border, flat white field — no drop shadow.
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: BrandColors.hairline, width: 1),
-            color: Theme.of(context).highlightColor,
-          ),
-          child: Stack(children: [
-            SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                LayoutBuilder(
-                    builder: (context, boxConstraint) => ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
-                      ),
-                      child: Stack(children: [
-                        Hero(
-                          tag: finalHeroTag,
-                          child: ColoredBox(
-                            color: Theme.of(context).brightness ==
-                                Brightness.dark
-                                ? Colors.white.withValues(alpha: .04)
-                                : BrandColors.surface,
-                            // Packaged products sit contained on the lilac
-                            // field, per the approved photography treatment.
-                            child: SizedBox(
-                              height: imageCap == null
-                                  ? boxConstraint.maxWidth
-                                  : (boxConstraint.maxWidth < imageCap
-                                  ? boxConstraint.maxWidth
-                                  : imageCap),
-                              width: boxConstraint.maxWidth,
-                              child: Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: CustomImageWidget(
-                                  key: productImageKey,
-                                  image:
-                                  '${widget.productModel.thumbnailFullUrl?.path}',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (imageBadge != null)
-                        // One pill rides the image's top-start corner, by the
-                        // approved priority: ink «#N» rank, magenta «−40%»
-                        // saving, or blue «جديد».
-                          PositionedDirectional(
-                            top: 7,
-                            start: 8,
-                            child: imageBadge,
-                          ),
-                        if (outOfStock) ...[
-                          Positioned.fill(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.18),
-                              ),
-                              child: Center(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(30),
-                                  child: BackdropFilter(
-                                    filter:
-                                    ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        color:
-                                        Colors.black.withValues(alpha: 0.5),
-                                        borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.15),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 5,
-                                            height: 5,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFFFF3B30),
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            getTranslated(
-                                                'out_of_stock', context) ??
-                                                '',
-                                            style: textBold.copyWith(
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              letterSpacing: 0.1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ]),
-                    )),
-
-                // Product Details — the areas the card always reserves, so a
-                // longer name can never push the price or the button out of view.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      Dimensions.paddingSizeSmall, 6,
-                      Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Brand and rating: «★ 4.8 (214) · CERAVE». Unreviewed
-                        // products keep the brand alone rather than «(0) 0.0»,
-                        // and the row keeps its height either way.
-                        SizedBox(
-                          height: 15,
-                          child: Row(children: [
-                            if ((widget.productModel.reviewCount ?? 0) > 0) ...[
-                              const Icon(Icons.star_rate_rounded,
-                                  color: BrandColors.star, size: 13),
-                              const SizedBox(width: 2),
-                            ],
-                            Flexible(
-                              child: Text(
-                                _metaLine(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textRegular.copyWith(
-                                    fontSize: 10,
-                                    color: Theme.of(context).hintColor),
-                              ),
-                            ),
-                          ]),
-                        ),
-
-                        // The name gets its two lines on a standard card.
-                        SizedBox(
-                          height: 18.0 * nameLines,
-                          child: Text(widget.productModel.name ?? '',
-                              textAlign: TextAlign.start,
-                              style: textMedium.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                height: 1.25,
-                                color:
-                                Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                              maxLines: nameLines,
-                              overflow: TextOverflow.ellipsis),
-                        ),
-
-                        // The selling price, always present and always the
-                        // loudest thing under the name.
-                        SizedBox(
-                          height: 21,
-                          child: Builder(
-                            builder: (context) {
-                              // ignore: unused_local_variable
-                              final splash = context.watch<SplashController>();
-                              return FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Text(
-                                  PriceConverter.convertPrice(
-                                    context,
-                                    widget.productModel.unitPrice,
-                                    discountType: (widget.productModel
-                                        .clearanceSale?.discountAmount ??
-                                        0) >
-                                        0
-                                        ? widget.productModel.clearanceSale
-                                        ?.discountType
-                                        : widget.productModel.discountType,
-                                    discount: (widget.productModel.clearanceSale
-                                        ?.discountAmount ??
-                                        0) >
-                                        0
-                                        ? widget.productModel.clearanceSale
-                                        ?.discountAmount
-                                        : widget.productModel.discount,
-                                  ),
-                                  maxLines: 1,
-                                  style: robotoBold.copyWith(
-                                      color: hasDiscount()
-                                          ? BrandColors.magenta
-                                          : Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color,
-                                      fontSize: large ? 18 : 16),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-
-                        // What it used to cost, and how much is off.
-                        if (!compact)
-                          SizedBox(
-                            height: 15,
-                            child: hasDiscount()
-                                ? Row(children: [
-                              Flexible(
-                                child: Text(
-                                  PriceConverter.convertPrice(context,
-                                      widget.productModel.unitPrice),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: titleRegular.copyWith(
-                                    color: Theme.of(context).hintColor,
-                                    decoration: TextDecoration.lineThrough,
-                                    decorationColor:
-                                    Theme.of(context).hintColor,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                              if (_discountPercent() != null)
-                                Container(
-                                  margin: const EdgeInsetsDirectional.only(
-                                      start: 5),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 5, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: BrandColors.magenta
-                                        .withValues(alpha: .12),
-                                    borderRadius:
-                                    BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    '−${_discountPercent()}%',
-                                    style: textBold.copyWith(
-                                        fontSize: 9,
-                                        color: BrandColors.magenta),
-                                  ),
-                                ),
-                            ])
-                                : const SizedBox.shrink(),
-                          ),
-
-                        // The purchase action: its own full-width row, so it is
-                        // never squeezed by a long price or a long name.
-                        if (!compact) ...[
-                          const SizedBox(height: 6),
-                          SizedBox(
-                            height: 30,
-                            child: outOfStock
-                                ? _soldOutButton(context)
-                                : (widget.showCartButton
-                                ? _addStates(context)
-                                : const SizedBox.shrink()),
-                          ),
-                        ],
-                      ]),
-                ),
-              ]),
-            ),
-            Positioned(
-              top: Dimensions.paddingSizeSmall,
-              right: isLtr ? Dimensions.paddingSizeSmall : null,
-              left: !isLtr ? Dimensions.paddingSizeSmall : null,
-              child: FavouriteButtonWidget(
-                sellerNavigationModel: widget.sellerNavigationModel,
-                backgroundColor: Theme.of(context).cardColor,
-                productId: widget.productModel.id,
-              ),
-            ),
-          ]),
-        ),
-      ).animateCardEntrance();
-    });
+    final look = LavkooLook.of(context);
+    return _worn(context, look, finalHeroTag, outOfStock);
   }
 
   /// The same product, prices, heart and basket in the shop's look.
@@ -493,223 +152,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     return null;
   }
 
-  /// The row-shaped card: image beside text, for sections a shopper scans down a list.
-  ///
-  /// Same data, different geometry — the vertical card's hierarchy (name, price, saving, add)
-  /// kept, but laid out for reading. Used by the builder's "list" style; nothing else changes.
-  Widget _horizontal(BuildContext context, double ratting, String heroTag,
-      bool outOfStock) {
-    final theme = Theme.of(context);
-    final int? percentOff = _discountPercent();
 
-    return InkWell(
-      onTap: () {
-        RouterHelper.getProductDetailsRoute(
-          action: RouteAction.push,
-          productId: widget.productModel.id,
-          slug: widget.productModel.slug,
-          heroTag: heroTag,
-          image: widget.productModel.thumbnailFullUrl?.path,
-        );
-      },
-      child: Container(
-        margin:
-        EdgeInsets.all(widget.margin ?? Dimensions.paddingSizeExtraSmall),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: BrandColors.hairline, width: 1),
-          color: theme.highlightColor,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              child: SizedBox(
-                width: 96,
-                height: 96,
-                child: Stack(fit: StackFit.expand, children: [
-                  ColoredBox(
-                    color: theme.brightness == Brightness.dark
-                        ? Colors.white.withValues(alpha: .04)
-                        : BrandColors.surface,
-                    child: Hero(
-                      tag: heroTag,
-                      child: CustomImageWidget(
-                        key: productImageKey,
-                        image:
-                        '${widget.productModel.thumbnailFullUrl?.path}',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  if (outOfStock)
-                    Container(
-                      color: Colors.black.withValues(alpha: .35),
-                      alignment: Alignment.center,
-                      child: Text(
-                        getTranslated('out_of_stock', context) ?? '',
-                        textAlign: TextAlign.center,
-                        style: textBold.copyWith(
-                            color: Colors.white, fontSize: 9),
-                      ),
-                    ),
-                ]),
-              ),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.productModel.name ?? '',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textMedium.copyWith(
-                        fontSize: Dimensions.fontSizeDefault, height: 1.2),
-                  ),
-                  const SizedBox(height: 3),
-                  SizedBox(
-                    height: 15,
-                    child: Row(children: [
-                      if ((widget.productModel.reviewCount ?? 0) > 0) ...[
-                        const Icon(Icons.star_rate_rounded,
-                            color: BrandColors.star, size: 14),
-                        const SizedBox(width: 2),
-                      ],
-                      Flexible(
-                        child: Text(
-                          _metaLine(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textRegular.copyWith(
-                              fontSize: 10, color: theme.hintColor),
-                        ),
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: 4),
-                  if (hasDiscount())
-                    Text(
-                        PriceConverter.convertPrice(
-                            context, widget.productModel.unitPrice),
-                        style: titleRegular.copyWith(
-                          color: theme.hintColor,
-                          decoration: TextDecoration.lineThrough,
-                          decorationColor: theme.hintColor,
-                          fontSize: Dimensions.fontSizeSmall,
-                        )),
-                  Row(children: [
-                    Flexible(
-                      child: Text(
-                        PriceConverter.convertPrice(
-                          context,
-                          widget.productModel.unitPrice,
-                          discountType: (widget.productModel.clearanceSale
-                              ?.discountAmount ??
-                              0) >
-                              0
-                              ? widget
-                              .productModel.clearanceSale?.discountType
-                              : widget.productModel.discountType,
-                          discount: (widget.productModel.clearanceSale
-                              ?.discountAmount ??
-                              0) >
-                              0
-                              ? widget
-                              .productModel.clearanceSale?.discountAmount
-                              : widget.productModel.discount,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoBold.copyWith(
-                            color: hasDiscount()
-                                ? BrandColors.magenta
-                                : theme.textTheme.bodyLarge?.color,
-                            fontSize: Dimensions.fontSizeDefault),
-                      ),
-                    ),
-                    if (percentOff != null)
-                      Container(
-                        margin: const EdgeInsetsDirectional.only(start: 6),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: BrandColors.magenta,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '−$percentOff%',
-                          style: textBold.copyWith(
-                            fontSize: 10,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                  ]),
-                ],
-              ),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                FavouriteButtonWidget(
-                  sellerNavigationModel: widget.sellerNavigationModel,
-                  backgroundColor: theme.cardColor,
-                  productId: widget.productModel.id,
-                ),
-                const SizedBox(height: 24),
-                if (!outOfStock && widget.showCartButton)
-                  Material(
-                    color: theme.cardColor,
-                    shape: const CircleBorder(),
-                    elevation: 2,
-                    shadowColor: Colors.black.withValues(alpha: .3),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => _openCartSheet(context),
-                      child: Padding(
-                        padding: const EdgeInsets.all(7),
-                        child: Icon(Icons.add_shopping_cart_outlined,
-                            size: 16,
-                            color: theme.textTheme.bodyLarge?.color),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ).animateCardEntrance();
-  }
-
-  /// An out-of-stock product keeps the action row so the grid stays level, and
-  /// spends it saying the one thing that matters.
-  Widget _soldOutButton(BuildContext context) => Container(
-    width: double.infinity,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: Theme.of(context).disabledColor.withValues(alpha: .10),
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Text(
-      getTranslated('out_of_stock', context) ?? '',
-      maxLines: 1,
-      style: robotoBold.copyWith(
-          fontSize: 11, color: Theme.of(context).hintColor),
-    ),
-  );
 
   /// «★ 4.8 (214) · BRAND», «BRAND» alone when unreviewed, or nothing.
   String _metaLine() {
@@ -727,31 +170,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     return hasBrand ? brandName! : '';
   }
 
-  /// The one pill an image carries, by the approved priority: ink «#N» rank,
-  /// magenta «−40%» saving, blue «جديد» for a recent arrival — or none.
-  Widget? _imageBadge(BuildContext context) {
-    if (widget.rank != null) {
-      return _badgePill('#${widget.rank}', BrandColors.inkSoft);
-    }
-    final int? percentOff = _discountPercent();
-    if (percentOff != null) {
-      return _badgePill('−$percentOff%', BrandColors.magenta);
-    }
-    if (_isNewArrival()) {
-      return _badgePill(getTranslated('new_badge', context) ?? '', BrandColors.blue);
-    }
-    return null;
-  }
 
-  Widget _badgePill(String text, Color color) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(text,
-        style: textBold.copyWith(fontSize: 10, color: Colors.white)),
-  );
 
   bool _isNewArrival() {
     final created = DateTime.tryParse(widget.productModel.createdAt ?? '');
@@ -763,30 +182,12 @@ class _ProductWidgetState extends State<ProductWidget> {
   /// cart, the quantity stepper for a simple product already there, and an
   /// outlined «✔ في السلة» chip for a variation product whose line is edited
   /// through the cart sheet. Same guards as the cart screen's own buttons.
-  Widget _addStates(BuildContext context, {LavkooLook? look}) {
+  Widget _addStates(BuildContext context, {required LavkooLook look}) {
     return Consumer<CartController>(builder: (context, cart, _) {
       final int index = cart.cartList
           .indexWhere((item) => item.productId == widget.productModel.id);
       if (index == -1) {
-        if (look != null) {
-          return _wornAction(look, getTranslated('add_to_cart', context) ?? '');
-        }
-        return InkWell(
-          borderRadius: BorderRadius.circular(9),
-          onTap: () => _openCartSheet(context),
-          child: Container(
-            width: double.infinity,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: BrandGradients.primary,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              getTranslated('add', context) ?? '',
-              style: robotoBold.copyWith(fontSize: 12, color: Colors.white),
-            ),
-          ),
-        );
+        return _wornAction(look, getTranslated('add_to_cart', context) ?? '');
       }
 
       final CartModel item = cart.cartList[index];
@@ -799,26 +200,8 @@ class _ProductWidgetState extends State<ProductWidget> {
               widget.productModel.productType == 'digital';
 
       if (hasVariations) {
-        if (look != null) {
-          return _wornAction(look, getTranslated('in_cart', context) ?? '',
+        return _wornAction(look, getTranslated('in_cart', context) ?? '',
               icon: const Icon(Icons.check_rounded), isQuiet: true);
-        }
-        return InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () => _openCartSheet(context),
-          child: Container(
-            width: double.infinity,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: Border.all(color: BrandColors.blue),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              '✔ ${getTranslated('in_cart', context) ?? ''}',
-              style: robotoBold.copyWith(fontSize: 11, color: BrandColors.blue),
-            ),
-          ),
-        );
       }
 
       final int quantity = item.quantity ?? 1;
@@ -862,8 +245,7 @@ class _ProductWidgetState extends State<ProductWidget> {
         }
       }
 
-      if (look != null) {
-        return LavkooStepper(
+      return LavkooStepper(
           look: look,
           quantity: quantity,
           isRemoving: quantity <= minQty,
@@ -871,55 +253,6 @@ class _ProductWidgetState extends State<ProductWidget> {
           onLess: less,
           onMore: more,
         );
-      }
-
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? Colors.white.withValues(alpha: .06)
-              : BrandColors.surface,
-          border: Border.all(color: BrandColors.hairline),
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Same order as the cart screen's own stepper — decrement at the
-              // reading edge — so one gesture never means two different things.
-              // At the minimum it turns into the cart screen's delete affordance
-              // instead of silently dropping the line.
-              InkWell(
-                onTap: less,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                  child: quantity > minQty
-                      ? Text('−',
-                      style: robotoBold.copyWith(
-                          fontSize: 15, color: Theme.of(context).hintColor))
-                      : Icon(Icons.delete_outline_rounded,
-                      size: 15, color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: Text('$quantity',
-                    style: robotoBold.copyWith(
-                        fontSize: 13,
-                        color: Theme.of(context).textTheme.bodyLarge?.color)),
-              ),
-              InkWell(
-                onTap: more,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                  child: Text('＋',
-                      style: robotoBold.copyWith(
-                          fontSize: 15, color: BrandColors.primary)),
-                ),
-              ),
-            ]),
-      );
     });
   }
 
@@ -1019,12 +352,8 @@ class _ProductWidgetState extends State<ProductWidget> {
           showCustomSnackBarWidget(getTranslated('added_to_cart', msgContext)!, msgContext,
               snackBarType: SnackBarType.success);
           // By now the server has it in the cart.
-          if (WornLook.look != null) {
-            flyToBasket(productImageKey,
+          flyToBasket(productImageKey,
                 '${widget.productModel.thumbnailFullUrl?.path}');
-          } else {
-            AppConstants.runAddToCartAnimation?.call(productImageKey);
-          }
         },
       ),
     );

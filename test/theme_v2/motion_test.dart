@@ -43,8 +43,10 @@ void main() {
         reduced.duration, lessThanOrEqualTo(const Duration(milliseconds: 120)));
   });
 
-  testWidgets('a classic theme moves nothing of ours', (tester) async {
-    expect(await motionIn(tester, null), LavkooMotion.still);
+  testWidgets('a page that says nothing of a look moves as the app\'s own does',
+      (tester) async {
+    expect((await motionIn(tester, null)).duration,
+        LavkooMotion.measured(Experience.signature.motion).duration);
   });
 
   test(
@@ -57,35 +59,39 @@ void main() {
         'motion': {'level': 'elegant'}
       }))
       ..chooseMotion('off');
-    expect(controller.experience!.motion.level, 'off');
+    expect(controller.experience.motion.level, 'off');
 
     final reopened = ExperienceController(sharedPreferences: preferences);
     expect(reopened.motionLevel, 'off');
-    expect(reopened.experience!.motion.level, 'off');
+    expect(reopened.experience.motion.level, 'off');
 
     reopened.chooseMotion(null);
-    expect(reopened.experience!.motion.level, 'elegant');
+    expect(reopened.experience.motion.level, 'elegant');
     expect(ExperienceController(sharedPreferences: preferences).motionLevel,
         isNull);
   });
 
-  test('a look is kept for the next launch, a draft and a classic one are not',
+  test('the published look is kept for the next launch, and a draft is not',
       () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     ExperienceController open() =>
         ExperienceController(sharedPreferences: preferences);
+    final published = experienceOf({
+      'shape': {'radius_card': 8}
+    });
 
-    expect(open().experience, isNull, reason: 'the app starts classic');
+    expect(open().experience, Experience.signature,
+        reason: 'the first launch wears the look the app holds');
 
-    open().take(experienceOf(), isDraft: true);
-    expect(open().experience, isNull);
+    open().take(published, isDraft: true);
+    expect(open().experience, Experience.signature);
 
-    open().take(experienceOf());
-    expect(open().experience, experienceOf());
+    open().take(published);
+    expect(open().experience, published);
 
-    open().take(null);
-    expect(open().experience, isNull);
+    preferences.setString('lavkoo_look', 'not a look');
+    expect(open().experience, Experience.signature);
   });
 
   test('what the shopper chose of light and dark stands above the shop',
@@ -110,6 +116,7 @@ void main() {
     expect(theme.darkTheme, isTrue, reason: 'the shop leaves no choice');
 
     theme.followShop(null);
-    expect(theme.darkTheme, isFalse, reason: 'classic: only the choice');
+    expect(theme.darkTheme, isFalse,
+        reason: 'before the look is known: only the choice');
   });
 }

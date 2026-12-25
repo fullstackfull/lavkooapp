@@ -1,12 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
-import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/common/basewidget/title_row_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -48,11 +44,8 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
-import 'package:lottie/lottie.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
@@ -191,17 +184,15 @@ class _HomePageState extends State<HomePage> {
 
     final ConfigModel? configModel =
         Provider.of<SplashController>(context, listen: true).configModel;
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       // The page runs on under a floating bottom bar, and this stands above the bar.
       floatingActionButton: Padding(padding: EdgeInsets.only(
-          bottom: look == null
-              ? 0
-              : math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
+          bottom: math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
         child: FloatingActionButton(
-        tooltip: look == null ? null : getTranslated('chat', context),
+        tooltip: getTranslated('chat', context),
         onPressed: () {
           if (!Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
             showModalBottomSheet(
@@ -234,14 +225,7 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Theme.of(context).primaryColor,
         // elevation: 4,
         shape: const CircleBorder(),
-        child: look != null
-            ? const Icon(Icons.chat_bubble_outline_rounded, size: 24)
-            : Lottie.asset(
-          'assets/lottie/chat.json', controller: LavkooMotion.stillFrame(context),
-          width: 45,
-          height: 45,
-          repeat: true,
-        ),
+        child: const Icon(Icons.chat_bubble_outline_rounded, size: 24),
       )),
       body: Stack(
         children: [
@@ -304,261 +288,14 @@ class _HomePageState extends State<HomePage> {
                     //   child: CategoryListWidget(isHomePage: true)
                     //       .animateSectionEntrance(index: 3),
                     // ),
-                    if (look != null) ...[
+                    ...[
                       LavkooHomeHeader(look: look),
                       if (!useThemedHome) ...const [
                         SliverToBoxAdapter(child: BannersWidget()),
                         SliverToBoxAdapter(
                             child: CategoryListWidget(isHomePage: true)),
                       ],
-                    ] else
-                    SliverToBoxAdapter(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          if (!useThemedHome)
-                            BannersWidget().animateSectionEntrance(index: 2),
-
-                          // الهيدر فوق البنر - يبقى دائما. مع ثيم منشور البنر تحته يختفي،
-                          // فيأخذ الهيدر خلفية التدرج المعتمد (بنفسجي ← أزرق 140°) ويجلس
-                          // البحث داخله كبطاقة بيضاء، كما في التصميم المعتمد Direction B.
-                          Container(
-                            decoration: useThemedHome
-                                ? BoxDecoration(
-                                    gradient: BrandGradients.primary,
-                                    borderRadius: BorderRadius.vertical(
-                                        bottom: Radius.circular(18)),
-                                  )
-                                : null,
-                            child: SafeArea(
-                            top: useThemedHome,
-                            bottom: false,
-                            child: Padding(
-                              padding: useThemedHome
-                                  ? const EdgeInsets.fromLTRB(16, 12, 16, 16)
-                                  : const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 60),
-                              child: Column(children: [
-                                if (useThemedHome) ...[
-                                  // صف الهوية المعتمد: شعار + اسم المتجر +
-                                  // «التوصيل إلى» فوق البحث، وبجانبه المفضلة
-                                  // والسلة بعدّادها والإشعارات والقائمة.
-                                  Row(children: [
-                                    Container(
-                                      width: 34,
-                                      height: 34,
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.18),
-                                        borderRadius: BorderRadius.circular(9),
-                                        border: Border.all(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.35)),
-                                      ),
-                                      // The mark the launch sequence lands on:
-                                      // the butterfly alone, legible at 30px,
-                                      // where the full lockup was unreadable.
-                                      child: SvgPicture.asset(
-                                          'assets/launch/butterfly_mono_white.svg',
-                                          fit: BoxFit.contain),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            Provider.of<SplashController>(
-                                                        context,
-                                                        listen: false)
-                                                    .configModel
-                                                    ?.companyName ??
-                                                AppConstants.appName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: tajawalHeavy.copyWith(
-                                                fontSize: 13.5,
-                                                color: Colors.white),
-                                          ),
-                                          InkWell(
-                                            onTap: () =>
-                                                RouterHelper
-                                                    .getAddressListScreen(
-                                                        action:
-                                                            RouteAction.push),
-                                            child: Consumer<AddressController>(
-                                                builder: (context, address,
-                                                    child) {
-                                              final String? city = (address
-                                                              .addressList
-                                                              ?.isNotEmpty ??
-                                                          false)
-                                                  ? address
-                                                      .addressList![address
-                                                                  .selectAddressIndex <
-                                                              address
-                                                                  .addressList!
-                                                                  .length
-                                                          ? address
-                                                              .selectAddressIndex
-                                                          : 0]
-                                                      .city
-                                                  : null;
-                                              return Text(
-                                                city != null
-                                                    ? '${getTranslated('delivery_to', context)}: $city ▾'
-                                                    : '${getTranslated('select_delivery_address', context)} ▾',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: textRegular.copyWith(
-                                                    fontSize: 9.5,
-                                                    color: Colors.white
-                                                        .withValues(
-                                                            alpha: 0.85)),
-                                              );
-                                            }),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    _HeaderActionButton(
-                                      icon: Icons.favorite_border_rounded,
-                                      onGradient: true,
-                                      onTap: () => RouterHelper.getWishListRoute(
-                                          action: RouteAction.push),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    _HeaderActionButton(
-                                      icon: Icons.shopping_cart_outlined,
-                                      onGradient: true,
-                                      showBadge: true,
-                                      onTap: () =>
-                                          RouterHelper.getCartScreenRoute(
-                                              action: RouteAction.push),
-                                    ),
-                                    // Notifications live in the account hub with
-                                    // the orders and the addresses. A fifth icon
-                                    // here squeezed the brand name to an ellipsis
-                                    // on a 360dp handset, and the name is what
-                                    // the approved header is built around.
-                                    const SizedBox(width: 4),
-                                    // The account hub: orders, profile, addresses,
-                                    // coupons, the policies, support — and the
-                                    // language and currency inside it. The tab
-                                    // that held all of it went when the bar was
-                                    // cut to the approved four, and the screen
-                                    // was left in the codebase reachable by
-                                    // nothing at all.
-                                    _HeaderActionButton(
-                                      icon: Icons.person_outline_rounded,
-                                      onGradient: true,
-                                      onTap: () => RouterHelper.getMoreRoute(
-                                          action: RouteAction.push),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    _HeaderActionButton(
-                                      icon: Icons.menu_rounded,
-                                      onGradient: true,
-                                      onTap: () =>
-                                          ZoomDrawer.of(context)?.toggle(),
-                                    ),
-                                  ]),
-                                  const SizedBox(height: 12),
-                                ],
-                                Row(
-                                  children: [
-                                    // حقل البحث — بطاقة بيضاء بعرض كامل
-                                  Expanded(
-                                    child: InkWell(
-                                      onTap: () => RouterHelper.getSearchRoute(action: RouteAction.push),
-                                      borderRadius: BorderRadius.circular(12),
-                                      // بطاقة البحث البيضاء المعتمدة: حقل أبيض مصمت
-                                      // بأيقونة بنفسجية فوق تدرج الهيدر.
-                                      child: Container(
-                                        height: 42,
-                                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).brightness == Brightness.dark
-                                              ? Colors.white.withValues(alpha: 0.12)
-                                              : Colors.white,
-                                          borderRadius: BorderRadius.circular(12),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: BrandColors.ink.withValues(alpha: 0.18),
-                                              blurRadius: 14,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.search_rounded,
-                                              size: 18,
-                                              color: BrandColors.primary,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              getTranslated('search_products_hint', context) ?? '',
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                color: BrandColors.mutedText,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                    if (!useThemedHome) ...[
-                                      const SizedBox(width: 4),
-                                      _HeaderActionButton(
-                                        icon:
-                                            Icons.notifications_none_outlined,
-                                        onTap: () =>
-                                            RouterHelper.getNotificationRoute(
-                                                action: RouteAction.push),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      _HeaderActionButton(
-                                        icon: Icons.menu_rounded,
-                                        onTap: () =>
-                                            ZoomDrawer.of(context)?.toggle(),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ]),
-                            ),
-                          ),
-                          ),
-
-                          // الكاتيغوري معلق تحت البنر
-                          // الكاتيغوري معلق تحت البنر مع خلفية زجاجية (blur)
-                          if (!useThemedHome)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: -80,
-                            child: ClipRRect(
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  // شفافية بالكامل تقريباً مع لمسة بسيطة جداً
-                                  color: Theme.of(context).brightness == Brightness.dark
-                                      ? Colors.black.withValues(alpha: 0.02)
-                                      : Colors.white.withValues(alpha: 0.05),
-                                ),
-                                child: CategoryListWidget(isHomePage: true)
-                                    .animateSectionEntrance(index: 3),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                     // const SliverToBoxAdapter(child: SizedBox(height: 90)),
 
                     // The Theme Builder controls the home CONTENT only: when a theme is
@@ -850,102 +587,4 @@ class SliverSearchDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-class _HeaderActionButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool showBadge;
 
-  /// True when the button sits on the approved gradient header: translucent
-  /// white chip with a white icon, per the design's header actions.
-  final bool onGradient;
-
-  const _HeaderActionButton({
-    required this.icon,
-    required this.onTap,
-    this.showBadge = false,
-    this.onGradient = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: onGradient
-              ? Colors.white.withValues(alpha: 0.18)
-              : isDark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: onGradient
-                ? Colors.white.withValues(alpha: 0.35)
-                : isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.05),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: onGradient
-                  ? Colors.white
-                  : Theme.of(context)
-                      .textTheme
-                      .bodyLarge
-                      ?.color
-                      ?.withValues(alpha: 0.8),
-            ),
-            if (showBadge)
-              // The approved cart badge: a magenta count riding the icon.
-              PositionedDirectional(
-                top: 3,
-                end: 3,
-                child: Consumer<CartController>(
-                  builder: (context, cart, child) {
-                    return cart.cartList.isNotEmpty
-                        ? Container(
-                            constraints: const BoxConstraints(
-                                minWidth: 14, minHeight: 14),
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 3),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: BrandColors.magenta,
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(999)),
-                            ),
-                            child: Text(
-                              cart.cartList.length > 9
-                                  ? '9+'
-                                  : '${cart.cartList.length}',
-                              style: robotoBold.copyWith(
-                                  fontSize: 7, color: Colors.white),
-                            ),
-                          )
-                        : const SizedBox.shrink();
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}

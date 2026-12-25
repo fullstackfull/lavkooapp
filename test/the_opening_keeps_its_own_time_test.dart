@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:syriapharmacy/features/splash/widgets/launch_transition_widget.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 
 /// The opening hands over once the app is ready and it has been on the screen for its shortest time, counted by a timer of its own: a phone
 /// that corrects its clock while the app opens neither cuts the opening short nor holds it.
@@ -8,7 +8,9 @@ void main() {
   Future<List<String>> openWith(WidgetTester tester) async {
     final List<String> told = <String>[];
     await tester.pumpWidget(MaterialApp(
-        home: LaunchTransitionWidget(onFinished: () => told.add('finished'))));
+        home: LavkooLaunch(
+            appReady: Future<void>.value(),
+            onFinished: () => told.add('finished'))));
 
     return told;
   }
@@ -19,15 +21,13 @@ void main() {
     final List<String> told = await openWith(tester);
 
     await tester.pump(const Duration(milliseconds: 599));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 330));
     expect(told, isEmpty, reason: 'the handover had not begun at 599');
 
     await tester.pump(const Duration(milliseconds: 10));
-    await tester.pump(const Duration(milliseconds: 260));
+    await tester.pump(const Duration(milliseconds: 330));
     await tester.pump();
     expect(told, <String>['finished']);
-
-    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('and leaves no timer behind when it is taken away before that',

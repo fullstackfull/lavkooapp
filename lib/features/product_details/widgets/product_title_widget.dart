@@ -58,7 +58,7 @@ class ProductTitleWidget extends StatelessWidget {
                         productModel!.name ?? '',
                         style: textBold.copyWith(
                           fontSize: Dimensions.fontSizeOverLarge,
-                          fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+                          fontFamily: WornLook.family,
                           height: 1.3,
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),

@@ -19,20 +19,8 @@ class LavkooMotion {
     required this.curve,
     required this.sharedImages,
     required this.continuous,
-    required ExperienceMotion? theme,
+    required ExperienceMotion theme,
   }) : _theme = theme;
-
-  /// Nothing moves: a classic theme leaves its widgets to their own animations.
-  static const LavkooMotion still = LavkooMotion._(
-    duration: Duration.zero,
-    stagger: Duration.zero,
-    delay: Duration.zero,
-    distance: 0,
-    curve: Curves.linear,
-    sharedImages: false,
-    continuous: false,
-    theme: null,
-  );
 
   static const Duration _reducedFade = Duration(milliseconds: 120);
 
@@ -69,20 +57,14 @@ class LavkooMotion {
     );
   }
 
-  static LavkooMotion of(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    return look == null
-        ? still
-        : LavkooMotion.measured(look.experience.motion,
-            reduced: isReducedByDevice(context));
-  }
+  static LavkooMotion of(BuildContext context) =>
+      LavkooMotion.measured(LavkooLook.of(context).experience.motion,
+          reduced: isReducedByDevice(context));
 
   /// What holds a drawing that plays for ever where nothing may move on its own: halfway through,
-  /// where it is whole. Null lets it play, as it always does under a classic theme.
+  /// where it is whole. Null lets it play.
   static Animation<double>? stillFrame(BuildContext context) =>
-      LavkooLook.maybeOf(context) == null || of(context).continuous
-          ? null
-          : const AlwaysStoppedAnimation(.5);
+      of(context).continuous ? null : const AlwaysStoppedAnimation(.5);
 
   static bool isReducedByDevice(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
@@ -109,10 +91,10 @@ class LavkooMotion {
   /// Whether anything may keep moving on its own. It still stops with the page it is on: its ticker
   /// is muted on a covered route and while the app is in the background.
   final bool continuous;
-  final ExperienceMotion? _theme;
+  final ExperienceMotion _theme;
 
   bool allows(MotionFeature feature) =>
-      duration > Duration.zero && (_theme?.allows(feature) ?? false);
+      duration > Duration.zero && _theme.allows(feature);
 
   /// Whether [feature] may travel and scale, and not only fade.
   bool moves(MotionFeature feature) => allows(feature) && distance > 0;

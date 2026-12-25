@@ -10,33 +10,22 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 class BrandColors {
   BrandColors._();
 
-  static Color get primary =>
-      WornLook.color(const Color(0xFF063523), (look) => look.primary);
+  static Color get primary => WornLook.palette.primary;
 
   /// What is chosen on a dark sheet, where the app has always drawn it in white.
-  static Color get chosenOnDark =>
-      WornLook.color(Colors.white, (look) => look.primary);
+  static Color get chosenOnDark => WornLook.palette.primary;
 
   /// Words and icons on [primary] and on the brand gradients.
-  static Color get onPrimary =>
-      WornLook.color(Colors.white, (look) => look.onPrimary);
-  static Color get blue =>
-      WornLook.color(const Color(0xFF1F7A55), (look) => look.success);
-  static Color get magenta =>
-      WornLook.color(const Color(0xFF0B5A3A), (look) => look.primary);
-  static Color get ink =>
-      WornLook.color(const Color(0xFF04170F), (look) => look.text);
-  static Color get inkSoft =>
-      WornLook.color(const Color(0xFF0F2E22), (look) => look.text);
-  static Color get surface =>
-      WornLook.color(const Color(0xFFF4F8F6), (look) => look.surfaceAlt);
-  static Color get surfaceDeep =>
-      WornLook.color(const Color(0xFFE6F0EB), (look) => look.surfaceAlt);
-  static Color get mutedText =>
-      WornLook.color(const Color(0xFF7A8B83), (look) => look.mutedText);
+  static Color get onPrimary => WornLook.palette.onPrimary;
+  static Color get blue => WornLook.palette.success;
+  static Color get magenta => WornLook.palette.primary;
+  static Color get ink => WornLook.palette.text;
+  static Color get inkSoft => WornLook.palette.text;
+  static Color get surface => WornLook.palette.surfaceAlt;
+  static Color get surfaceDeep => WornLook.palette.surfaceAlt;
+  static Color get mutedText => WornLook.palette.mutedText;
   static const Color star = Color(0xFFF5A623);
-  static Color get hairline => WornLook.color(
-      const Color(0x1704170F), (look) => look.border); // rgba(20,8,46,.09)
+  static Color get hairline => WornLook.palette.border; // rgba(20,8,46,.09)
 }
 
 /// The three approved gradients from the brand guidelines.
@@ -74,6 +63,6 @@ class BrandGradients {
   static LinearGradient? _worn(
       LinearGradient Function(LavkooLook look) gradient) {
     final look = WornLook.look;
-    return look == null ? null : gradient(look);
+    return gradient(look);
   }
 }

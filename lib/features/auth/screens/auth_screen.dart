@@ -6,7 +6,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/features/auth/widgets/sign_up_widget.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 
@@ -133,13 +132,8 @@ class _AuthScreenState extends State<AuthScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              LavkooPageLogo(
-                                  classic: Image.asset(
-                                Images.logoSplash,
-                                height: 175,
-                                width: 350,
-                                fit: BoxFit.contain,
-                              )).animateSectionEntrance(index: 0),
+                              const LavkooPageLogo()
+                                  .animateSectionEntrance(index: 0),
                               const SizedBox(height: 8),
                               Container(
                                 width: width > 700 ? 500 : width,
@@ -189,8 +183,7 @@ class _AuthScreenState extends State<AuthScreen>
                                             getTranslated('sign_up', context) ??
                                                 'Sign Up',
                                             style: TextStyle(
-                                              fontFamily: WornLook.family(
-                                                  'IBM_Plex_Sans_Arabic'),
+                                              fontFamily: WornLook.family,
                                               fontFamilyFallback:
                                                   WornLook.familyFallback,
                                               fontSize: 28,
@@ -210,8 +203,7 @@ class _AuthScreenState extends State<AuthScreen>
                                                         context) ??
                                                     'Create an account to continue',
                                                 style: TextStyle(
-                                                  fontFamily: WornLook.family(
-                                                      'IBM_Plex_Sans_Arabic'),
+                                                  fontFamily: WornLook.family,
                                                   fontFamilyFallback:
                                                       WornLook.familyFallback,
                                                   fontSize: 14,

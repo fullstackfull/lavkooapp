@@ -39,11 +39,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
     reason:
         'the cards of what is due on an edited order and of what is to be returned',
   ),
-  'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['orders.market'],
-    reason: 'the total of a delivered order on the order again card',
-  ),
   'lib/features/order_details/widgets/order_payment_info_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['orderProvider.orders?.market'],
@@ -121,13 +116,9 @@ void main() {
     'tracking',
     'reorder',
   ];
-  const String orderAgainCard =
-      'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart';
 
-  bool showsAnOrder(String path) =>
-      path == orderAgainCard ||
-      features
-          .any((String feature) => path.startsWith('lib/features/$feature/'));
+  bool showsAnOrder(String path) => features
+      .any((String feature) => path.startsWith('lib/features/$feature/'));
 
   final RegExp writer = RegExp(r'PriceConverter\s*\.\s*(\w+)\s*\(');
 

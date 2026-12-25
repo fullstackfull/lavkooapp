@@ -88,7 +88,7 @@ class NetworkInfo {
                           ? getTranslated('connected', Get.context!)!
                           : getTranslated('no_connection', Get.context!)!,
                       style: TextStyle(
-                        fontFamily: WornLook.family('SF-Pro-Rounded-Regular'),
+                        fontFamily: WornLook.family,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: textColor,

@@ -1,30 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/dark_theme.dart';
-import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
-
-/// The app's theme: the shop's look where it published one, and the app's own where it did not.
-ThemeData appTheme({
-  required bool isDark,
-  required String languageCode,
-  Experience? experience,
-  Color? primaryColor,
-  Color? secondaryColor,
-}) {
-  if (experience == null) {
-    return isDark
-        ? dark(primaryColor: primaryColor, secondaryColor: secondaryColor)
-        : light(primaryColor: primaryColor, secondaryColor: secondaryColor);
-  }
-
-  return signatureTheme(
-    LavkooLook(experience, isDark ? Brightness.dark : Brightness.light),
-    languageCode: languageCode,
-  );
-}
 
 /// Every control of Material, dressed in a look.
 ///

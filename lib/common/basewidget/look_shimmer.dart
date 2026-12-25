@@ -4,9 +4,8 @@ import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 
-/// The placeholder shapes of a page that is loading. In a look they shimmer, breathe or simply
-/// wait, as the theme says and as the phone allows, in the look's own colours; in a classic theme
-/// they are the [Shimmer] they were.
+/// The placeholder shapes of a page that is loading. They shimmer, breathe or simply wait, as the
+/// theme says and as the phone allows, in the look's own colours.
 class LookShimmer extends StatefulWidget {
   const LookShimmer({
     super.key,
@@ -38,15 +37,7 @@ class _LookShimmerState extends State<LookShimmer>
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.maybeOf(context);
-    if (look == null) {
-      return Shimmer.fromColors(
-        baseColor: widget.baseColor,
-        highlightColor: widget.highlightColor,
-        enabled: widget.enabled,
-        child: widget.child,
-      );
-    }
+    final look = LavkooLook.of(context);
 
     final palette = look.palette;
     final base = Color.lerp(palette.surfaceAlt, palette.border, .35)!;

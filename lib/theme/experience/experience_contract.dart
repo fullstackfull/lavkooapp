@@ -92,15 +92,10 @@ class MotionLevelRule {
 
 abstract final class ExperienceContract {
   static const int schemaVersion = 2;
-  static const String signature = 'signature';
-  static const List<String> engines = ['classic', signature];
-  static const List<String> presets = [
-    'signature_glass',
-    'pure_ivory',
-    'forest',
-    'soft_beauty',
-    'celebration',
-  ];
+
+  /// The one engine and the one preset there are, LAVKOO Signature Glass.
+  static const String engine = 'signature';
+  static const String preset = 'signature_glass';
 
   /// What only the website draws. The server leaves these out of the app's payload.
   static const Map<String, List<String>> webOnly = {

@@ -48,8 +48,8 @@ class CustomImageWidget extends StatelessWidget {
   /// In a look the place of a photo that is not there is the look's own quiet ground, and not a grey
   /// picture of a picture.
   Widget _placeholder(BuildContext context, BoxFit fit) {
-    final look = LavkooLook.maybeOf(context);
-    if (look != null && (placeholder ?? Images.placeholder) == Images.placeholder) {
+    final look = LavkooLook.of(context);
+    if ((placeholder ?? Images.placeholder) == Images.placeholder) {
       return Container(
         height: height,
         width: width,

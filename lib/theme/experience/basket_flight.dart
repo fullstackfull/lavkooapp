@@ -56,9 +56,9 @@ class _BasketMarkState extends State<BasketMark> {
 void flyToBasket(GlobalKey photo, String image) {
   final from = photo.currentContext;
   if (from == null) return;
-  final look = LavkooLook.maybeOf(from);
+  final look = LavkooLook.of(from);
   final motion = LavkooMotion.of(from);
-  if (look == null || !motion.moves(MotionFeature.addToCart)) return;
+  if (!motion.moves(MotionFeature.addToCart)) return;
 
   final box = from.findRenderObject();
   final basket = BasketMark._visible;

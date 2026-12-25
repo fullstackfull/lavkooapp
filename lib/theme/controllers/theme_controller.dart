@@ -12,7 +12,7 @@ class ThemeController with ChangeNotifier {
   bool _darkTheme = false;
   bool get darkTheme => _darkTheme;
 
-  /// What the shop's look says about light and dark. Null under a classic theme, which says nothing.
+  /// What the shop's look says about light and dark, once it is known.
   ExperienceAppearance? _shop;
 
   bool get canToggle => _shop?.allowToggle ?? true;
@@ -50,24 +50,8 @@ class ThemeController with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Persists the theme WITHOUT notifying listeners (avoids rebuilding ThemeProvider).
-  void toggleThemeSilent() {
-    _darkTheme = !_darkTheme;
-    sharedPreferences!.setBool(AppConstants.theme, _darkTheme);
-  }
-
   void _loadCurrentTheme() async {
     _darkTheme = sharedPreferences!.getBool(AppConstants.theme) ?? false;
-    notifyListeners();
-  }
-
-  Color? selectedPrimaryColor;
-  Color? selectedSecondaryColor;
-
-  void setThemeColor({Color? primaryColor, Color? secondaryColor}) {
-    selectedPrimaryColor = primaryColor;
-    selectedSecondaryColor = secondaryColor;
-
     notifyListeners();
   }
 }

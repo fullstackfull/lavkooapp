@@ -209,11 +209,11 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
   /// given a style of its own that the look has no word for.
   TaxonomyLayout _layoutOf(BuildContext context, ThemeSectionSchema section) {
     final layout = taxonomyLayoutFor(section.type, section.variant);
-    final look = LavkooLook.maybeOf(context);
+    final look = LavkooLook.of(context);
     final isTheLooks = widget.kind == _Kind.category &&
         (layout == TaxonomyLayout.bareGrid ||
             layout == TaxonomyLayout.circleRail);
-    if (look == null || !isTheLooks) return layout;
+    if (!isTheLooks) return layout;
 
     return switch (look.components.category) {
       LookCategory.tiles => TaxonomyLayout.labelledGrid,
@@ -530,7 +530,7 @@ class _Entry {
   }
 }
 
-/// Round shortcuts in a scrolling row — the classic category rail.
+/// Round shortcuts in a scrolling row — the category rail.
 class _CircleRail extends StatelessWidget {
   const _CircleRail({
     required this.entries,
@@ -722,7 +722,7 @@ class _ImageGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
-    final corners = style.look?.innerCorners ?? BorderRadius.circular(style.radius);
+    final corners = style.look.innerCorners;
     final columns = section.settings.integer('columns', 3).clamp(2, 4);
 
     return Padding(
@@ -737,7 +737,7 @@ class _ImageGrid extends StatelessWidget {
           mainAxisSpacing: Dimensions.paddingSizeSmall,
           crossAxisSpacing: Dimensions.paddingSizeSmall,
           childAspectRatio: labelBelow ? 0.78 : 1,
-          mainAxisExtent: labelBelow && style.look != null
+          mainAxisExtent: labelBelow
               ? _tileHeight(context, columns)
               : null,
         ),
@@ -765,12 +765,9 @@ class _ImageGrid extends StatelessWidget {
               children: [
                 Expanded(child: image),
                 const SizedBox(height: 6),
-                if (style.look != null)
-                  SizedBox(
+                SizedBox(
                       height: _wordsHeight(context),
-                      child: _EntryLabel(name: entry.name!))
-                else
-                  _EntryLabel(name: entry.name!),
+                      child: _EntryLabel(name: entry.name!)),
               ],
             )
                 : Stack(

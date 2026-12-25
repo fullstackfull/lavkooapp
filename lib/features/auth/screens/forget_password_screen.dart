@@ -12,7 +12,6 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
@@ -72,8 +71,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                       Center(
                           child: Padding(
                               padding: const EdgeInsets.all(50),
-                              child: LavkooPageLogo(classic: Image.asset(Images.logoWithNameImage,
-                                  height: 150, width: 150)))),
+                              child: const LavkooPageLogo())),
                       Text(getTranslated('forget_password', context)!,
                           textAlign: TextAlign.center,
                           style: textBold.copyWith(

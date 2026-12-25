@@ -41,9 +41,9 @@ class ProductImageWidget extends StatelessWidget {
     return productModel != null
         ? Consumer<ProductDetailsController>(
             builder: (context, productController, _) {
-            final look = LavkooLook.maybeOf(context);
+            final look = LavkooLook.of(context);
             final photos = productModel!.imagesFullUrl;
-            if (look != null && photos != null && photos.isNotEmpty) {
+            if (photos != null && photos.isNotEmpty) {
               return _worn(context, look, photos, productController);
             }
 

@@ -4,38 +4,38 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 
 TextStyle get titilliumRegular => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontWeight: FontWeight.w400,
       fontSize: 12,
     );
 TextStyle get titleRegular => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontWeight: FontWeight.w500,
       fontSize: 14,
     );
 TextStyle get titleHeader => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontWeight: FontWeight.w600,
       fontSize: 16,
     );
 TextStyle get titilliumSemiBold => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 12,
       fontWeight: FontWeight.w600,
     );
 
 TextStyle get titilliumBold => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 14,
       fontWeight: FontWeight.w700,
     );
 TextStyle get titilliumItalic => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 14,
       fontWeight: FontWeight.w400,
@@ -43,43 +43,43 @@ TextStyle get titilliumItalic => TextStyle(
     );
 
 TextStyle get textRegular => TextStyle(
-      fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontWeight: FontWeight.w400,
       fontSize: 14,
     );
 
 TextStyle get textMedium => TextStyle(
-    fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+    fontFamily: WornLook.family,
     fontFamilyFallback: WornLook.familyFallback,
     fontSize: 14,
     fontWeight: FontWeight.w500);
 TextStyle get textBold => TextStyle(
-    fontFamily: WornLook.family('IBM_Plex_Sans_Arabic'),
+    fontFamily: WornLook.family,
     fontFamilyFallback: WornLook.familyFallback,
     fontSize: 14,
     fontWeight: FontWeight.w600);
 
 // Direction B: Tajawal carries prices, CTAs and headlines; IBM Plex stays the body voice.
 TextStyle get robotoBold => TextStyle(
-      fontFamily: WornLook.family('Tajawal'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 14,
       fontWeight: FontWeight.w700,
     );
 
 TextStyle get tajawalHeavy => TextStyle(
-      fontFamily: WornLook.family('Tajawal'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 16,
       fontWeight: FontWeight.w800,
     );
 
 TextStyle get tajawalBlack => TextStyle(
-      fontFamily: WornLook.family('Tajawal'),
+      fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,
       fontSize: 16,
-      fontWeight: WornLook.look?.typography.headingWeight ?? FontWeight.w900,
+      fontWeight: WornLook.look.typography.headingWeight,
     );
 
 class ThemeShadow {
