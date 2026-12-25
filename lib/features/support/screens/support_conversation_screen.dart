@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/features/chat/widgets/talk.dart';
@@ -99,6 +100,11 @@ class _SupportConversationScreenState extends State<SupportConversationScreen> {
                         fit: BoxFit.cover),
                   ),
                 ),
+              ),
+            if (support.pickedImageFileStored.isNotEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: MediaGuidanceWidget(of: 'refund_photo'),
               ),
           ],
         ),

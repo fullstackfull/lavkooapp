@@ -2828,5 +2828,17 @@
   "subscribe": "اشترك",
   "the_address_was_not_sent": "لم يُرسل بريدك. حاول مرة أخرى.",
   "from_the_blog": "من المدونة",
-  "closed_now": "مغلق الآن"
+  "closed_now": "مغلق الآن",
+  "curated_for_you": "مختارة لك",
+  "all_brands": "جميع العلامات التجارية",
+  "customer_voices": "آراء العملاء",
+  "shop_the_deal": "تسوّق العرض",
+  "grab_the_best_offers_before_time_runs_out": "اغتنم أفضل العروض قبل انتهاء الوقت",
+  "featured_deal": "عروض مميزة",
+  "minimum_purchase": "الحد الأدنى للشراء",
+  "frequently_asked_questions": "الأسئلة الشائعة",
+  "best_size": "أفضل مقاس",
+  "pixels": "بكسل",
+  "file_types": "الصيغ",
+  "at_most": "لا يزيد عن"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
@@ -11,7 +12,8 @@ class CustomImagePickBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LavkooSheet(
         title: getTranslated('attachment', context),
-        child: Column(children: [
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LavkooRow(
               icon: Icons.photo_library_outlined,
               title: getTranslated('from_gallery', context)!,
@@ -26,6 +28,10 @@ class CustomImagePickBottomSheet extends StatelessWidget {
                 chatController.pickMultipleMedia(false, openCamera: true);
                 Navigator.pop(context);
               }),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: MediaGuidanceWidget(of: 'chat_media'),
+          ),
           LavkooRow(
               icon: Icons.insert_drive_file_outlined,
               title: getTranslated('file', context)!,
@@ -33,6 +39,10 @@ class CustomImagePickBottomSheet extends StatelessWidget {
                 chatController.pickOtherFile(false);
                 Navigator.pop(context);
               }),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: MediaGuidanceWidget(of: 'chat_file'),
+          ),
         ]),
       );
 }

@@ -2772,5 +2772,17 @@
   "subscribe": "Subscribe",
   "the_address_was_not_sent": "Your address was not sent. Please try again.",
   "from_the_blog": "From the blog",
-  "closed_now": "Closed now"
+  "closed_now": "Closed now",
+  "curated_for_you": "Curated for you",
+  "all_brands": "All brands",
+  "customer_voices": "Customer voices",
+  "shop_the_deal": "Shop the deal",
+  "grab_the_best_offers_before_time_runs_out": "Grab the best offers before time runs out",
+  "featured_deal": "Featured deals",
+  "minimum_purchase": "Minimum purchase",
+  "frequently_asked_questions": "Frequently asked questions",
+  "best_size": "Best size",
+  "pixels": "pixels",
+  "file_types": "Formats",
+  "at_most": "At most"
 }

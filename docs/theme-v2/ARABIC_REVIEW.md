@@ -2,7 +2,7 @@
 
 401 words and sentences of `assets/language/ar.json` were rewritten, 379 in the first round and 22 with the redesigned pages, all of them on screens a customer meets while shopping. They were written by the assistant that did this work. **No human reader has approved them yet.** Every row waits for one; the last column is where that reader writes "yes" or the better word.
 
-No key was removed. 50 keys are new and stand in a table of their own at the end. The other languages kept their words, but for one misspelling in English ("Order Summery"). `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
+No key was removed. 62 keys are new and stand in a table of their own at the end. The other languages kept their words, but for one misspelling in English ("Order Summery"). `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
 
 ## Read these first
 
@@ -496,3 +496,15 @@ The redesigned pages needed them. Each was written in English and in Arabic at o
 | `the_address_was_not_sent` | Your address was not sent. Please try again. | لم يُرسل بريدك. حاول مرة أخرى. | awaiting |
 | `from_the_blog` | From the blog | من المدونة | awaiting |
 | `closed_now` | Closed now | مغلق الآن | awaiting |
+| `curated_for_you` | Curated for you | مختارة لك | awaiting |
+| `all_brands` | All brands | جميع العلامات التجارية | awaiting |
+| `customer_voices` | Customer voices | آراء العملاء | awaiting |
+| `shop_the_deal` | Shop the deal | تسوّق العرض | awaiting |
+| `grab_the_best_offers_before_time_runs_out` | Grab the best offers before time runs out | اغتنم أفضل العروض قبل انتهاء الوقت | awaiting |
+| `featured_deal` | Featured deals | عروض مميزة | awaiting |
+| `minimum_purchase` | Minimum purchase | الحد الأدنى للشراء | awaiting |
+| `frequently_asked_questions` | Frequently asked questions | الأسئلة الشائعة | awaiting |
+| `best_size` | Best size | أفضل مقاس | awaiting |
+| `pixels` | pixels | بكسل | awaiting |
+| `file_types` | Formats | الصيغ | awaiting |
+| `at_most` | At most | لا يزيد عن | awaiting |
