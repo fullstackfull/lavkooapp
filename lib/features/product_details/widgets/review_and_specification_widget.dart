@@ -19,7 +19,7 @@ class ReviewAndSpecificationSectionWidget extends StatelessWidget {
     return LavkooSegments(
       labels: [
         getTranslated('specification', context)!,
-        '${getTranslated('reviews', context)} · ${context.watch<ReviewController>().totalReviews}',
+        '${getTranslated('reviews', context)} · ${context.watch<ReviewController>().countedReviews ?? details.productDetailsModel?.reviewsCount ?? 0}',
       ],
       index: details.isReviewSelected ? 1 : 0,
       onSelect: (index) => details.selectReviewSection(index == 1),

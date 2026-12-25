@@ -34,13 +34,17 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<AuthController>(context, listen: false).setCountryCode(
-        CountryCode.fromCountryCode(
-                Provider.of<SplashController>(context, listen: false)
-                    .configModel!
-                    .countryCode!)
-            .dialCode!,
-        notify: false);
+    // A shop that has set no country of its own leaves the one that was chosen last.
+    final country = Provider.of<SplashController>(context, listen: false)
+        .configModel
+        ?.countryCode;
+    final dialCode = country == null
+        ? null
+        : CountryCode.fromCountryCode(country).dialCode;
+    if (dialCode != null) {
+      Provider.of<AuthController>(context, listen: false)
+          .setCountryCode(dialCode, notify: false);
+    }
   }
 
   @override

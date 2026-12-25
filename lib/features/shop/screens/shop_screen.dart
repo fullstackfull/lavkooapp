@@ -248,8 +248,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                     temporaryClose: isClosed,
                     totalReview: widget.totalReview,
                     totalProduct: widget.totalProduct,
-                    rating:
-                        widget.rating ?? info?.seller?.totalRating?.toString()),
+                    rating: widget.rating),
           ),
           LavkooPinned(
             height: 68,

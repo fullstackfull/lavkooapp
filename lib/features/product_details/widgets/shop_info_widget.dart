@@ -91,7 +91,7 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
                                   icon: Icons.star_rounded,
                                   isStar: true,
                                   label: [
-                                    if (average > 0) '$average',
+                                    if (average > 0) average.toStringAsFixed(1),
                                     '$reviews ${getTranslated('reviews', context)}',
                                   ].join(' · ')),
                             ShopFact(

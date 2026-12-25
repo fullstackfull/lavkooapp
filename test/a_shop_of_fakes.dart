@@ -119,7 +119,9 @@ class FakeThemeService implements DynamicThemeServiceInterface {
         'current_stock': 10,
         'min_qty': 1,
         'reviews_count': 3,
-        'rating': const [],
+        'rating': [
+          {'average': '4.500000000000', 'product_id': id}
+        ],
       };
 }
 
