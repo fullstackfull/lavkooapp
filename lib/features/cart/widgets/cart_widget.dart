@@ -177,23 +177,27 @@ class CartWidget extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              // Quick delete action
-                              IconButton(
-                                constraints: const BoxConstraints(),
-                                padding: EdgeInsets.zero,
-                                icon: Icon(
-                                  CupertinoIcons.trash,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .error
-                                      .withValues(alpha: 0.8),
-                                  size: 18,
-                                ),
-                                onPressed: () {
-                                  cartProvider.removeFromCartAPI(
-                                      cartModel?.id, index);
-                                },
-                              ),
+                              // At the smallest quantity the minus of the pill is a bin already.
+                              if (cartModel?.quantity !=
+                                  cartModel?.productInfo?.minimumOrderQty)
+                                IconButton(
+                                  constraints: const BoxConstraints(),
+                                  padding: EdgeInsets.zero,
+                                  icon: Icon(
+                                    CupertinoIcons.trash,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .error
+                                        .withValues(alpha: 0.8),
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    cartProvider.removeFromCartAPI(
+                                        cartModel?.id, index);
+                                  },
+                                )
+                              else
+                                const SizedBox.shrink(),
 
                               // Symmetrical Quantity Pill
                               _CartQuantityControlsWidget(

@@ -67,11 +67,14 @@ class ChoosePaymentWidget extends StatelessWidget {
                                   .withValues(alpha: 0.08),
                               shape: BoxShape.circle,
                             ),
-                            child: CustomAssetImageWidget(
-                              Images.paymentMethodSelectIcon,
-                              height: 20,
-                              width: 20,
-                              color: Theme.of(context).primaryColor,
+                            child: SizedBox.square(
+                              dimension: 20,
+                              child: CustomAssetImageWidget(
+                                Images.paymentMethodSelectIcon,
+                                height: 20,
+                                width: 20,
+                                color: Theme.of(context).primaryColor,
+                              ),
                             ),
                           ),
                           const SizedBox(width: Dimensions.paddingSizeSmall),

@@ -464,7 +464,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     SizedBox(height: Dimensions.paddingSizeSmall),
                     Padding(
                       padding: const EdgeInsets.only(
-                          bottom: Dimensions.paddingSizeDefault),
+                          bottom: Dimensions.paddingSizeSmall),
                       child: ShippingDetailsWidget(
                         hasPhysical: widget.hasPhysical,
                         billingAddress: _billingAddress,
@@ -651,6 +651,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         .animateEntrance()
                         .fadeIn(duration: 350.ms)
                         .slideY(begin: 0.05, end: 0, curve: Curves.easeOutQuad),
+                    SizedBox(height: Dimensions.paddingSizeSmall),
                     Container(
                       margin: const EdgeInsets.symmetric(
                           horizontal: Dimensions.paddingSizeDefault,
