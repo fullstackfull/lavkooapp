@@ -182,6 +182,9 @@ class ExperienceLayout extends _Group {
   const ExperienceLayout._(super.values);
 
   double get sectionSpacing => number('section_spacing_mobile');
+
+  /// The most of the screen's height that a hero may take.
+  double get heroMost => part('hero_height_mobile');
   double get gridGap => number('grid_gap');
   int get columns => number('columns_mobile').round();
 

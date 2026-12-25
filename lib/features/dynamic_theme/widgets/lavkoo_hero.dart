@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
@@ -42,7 +45,7 @@ class _LavkooHeroState extends State<LavkooHero> {
     final card = cards[_slide.clamp(0, cards.length - 1)];
     final kind = look.components.hero;
     final motion = LavkooMotion.of(context);
-    final width = MediaQuery.sizeOf(context).width;
+    final screen = MediaQuery.sizeOf(context);
 
     final isImmersive = kind == LookHero.immersive;
     final asked =
@@ -52,16 +55,22 @@ class _LavkooHeroState extends State<LavkooHero> {
       LookHero.editorial => .74,
       LookHero.immersive => 1.3,
     };
-    // The shop's height is for a wide page: a phone never draws a hero taller, only shorter.
-    final height =
-        (width * share).clamp(200.0, asked.clamp(200, 640).toDouble());
+    // The shop's height is for a wide page: a phone never draws a hero taller, only shorter, and
+    // never one that leaves nothing of the page in sight under it.
+    final height = math.min(
+      (screen.width * share).clamp(200.0, asked.clamp(200, 640).toDouble()),
+      math.max(180.0, screen.height * look.layout.heroMost),
+    );
     final corners = isImmersive
         ? BorderRadius.vertical(bottom: Radius.circular(look.shape.radiusCard))
         : look.cardCorners;
 
     final photos = CarouselSlider.builder(
       itemCount: cards.length,
-      itemBuilder: (context, index, _) => _Photo(card: cards[index]),
+      itemBuilder: (context, index, _) => _Photo(
+        card: cards[index],
+        framing: PictureFraming.of(widget.section, cards[index]),
+      ),
       options: CarouselOptions(
         height: height,
         viewportFraction: 1,
@@ -126,7 +135,9 @@ class _LavkooHeroState extends State<LavkooHero> {
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [
-              _tappable(card, photos),
+              // Large words on a small phone may need more than the photo's height, and get it.
+              Positioned.fill(child: _tappable(card, photos)),
+              SizedBox(height: height),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -175,20 +186,26 @@ class _LavkooHeroState extends State<LavkooHero> {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.card});
+  const _Photo({required this.card, required this.framing});
 
   final ThemeCard card;
+  final PictureFraming framing;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.maybeOf(context);
-    return SizedBox(
+    return Container(
       width: double.infinity,
+      color: framing.fit == BoxFit.contain ? look?.palette.surfaceAlt : null,
       child: card.mobileImage == null
           ? DecoratedBox(
               decoration:
                   BoxDecoration(gradient: look?.glow(look.palette.primary)))
-          : CustomImageWidget(image: card.mobileImage!, fit: BoxFit.cover),
+          : CustomImageWidget(
+              image: card.mobileImage!,
+              fit: framing.fit,
+              alignment: framing.alignment,
+            ),
     );
   }
 }

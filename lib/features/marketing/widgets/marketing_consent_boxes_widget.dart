@@ -135,7 +135,8 @@ class _ChannelBox extends StatelessWidget {
                 ),
                 child: Icon(Icons.done_rounded,
                     size: 14,
-                    color: isTicked ? BrandColors.onPrimary : Colors.transparent),
+                    color:
+                        isTicked ? BrandColors.onPrimary : Colors.transparent),
               ),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),

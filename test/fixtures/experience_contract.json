@@ -291,6 +291,13 @@
                 "max": 96,
                 "unit": "px"
             },
+            "hero_height_mobile": {
+                "type": "number",
+                "default": 52,
+                "min": 30,
+                "max": 80,
+                "unit": "%"
+            },
             "grid_gap": {
                 "type": "number",
                 "default": 20,
@@ -768,6 +775,7 @@
         },
         "layout": {
             "section_spacing_mobile": 40,
+            "hero_height_mobile": 52,
             "grid_gap": 20,
             "columns_mobile": 2,
             "image_ratio": "square"

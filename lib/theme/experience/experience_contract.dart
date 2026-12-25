@@ -202,6 +202,7 @@ abstract final class ExperienceContract {
       'container_width': NumberField(1280, 960, 1600),
       'section_spacing': NumberField(72, 16, 160),
       'section_spacing_mobile': NumberField(40, 8, 96),
+      'hero_height_mobile': NumberField(52, 30, 80),
       'grid_gap': NumberField(20, 4, 48),
       'columns_desktop': NumberField(4, 2, 6),
       'columns_tablet': NumberField(3, 2, 4),

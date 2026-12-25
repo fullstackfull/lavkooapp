@@ -8,6 +8,7 @@ import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
@@ -227,6 +228,7 @@ class _Row extends StatelessWidget {
               right: index == cards.length - 1 ? _kBannerSidePadding : 0,
             ),
             child: _CardTile(
+                section: section,
                 card: cards[index],
                 radius: radius,
                 overlayText: overlay,
@@ -250,6 +252,7 @@ class _Row extends StatelessWidget {
           child: SizedBox(
             width: cardWidth,
             child: _CardTile(
+              section: section,
               card: cards[index],
               radius: radius,
               overlayText: overlay,
@@ -304,6 +307,7 @@ class _CarouselState extends State<_Carousel> {
             CarouselSlider.builder(
               itemCount: cards.length,
               itemBuilder: (context, index, _) => _CardTile(
+                section: widget.section,
                 card: cards[index],
                 radius: ThemeStyle.of(context).radius,
                 overlayText: true,
@@ -364,6 +368,7 @@ class _Strip extends StatelessWidget {
         itemBuilder: (context, index) => SizedBox(
           width: width,
           child: _CardTile(
+              section: section,
               card: cards[index],
               radius: radius,
               overlayText: true,
@@ -393,6 +398,7 @@ class _Mosaic extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: _CardTile(
+              section: section,
               card: cards.first,
               radius: radius,
               overlayText: true,
@@ -413,6 +419,7 @@ class _Mosaic extends StatelessWidget {
             Expanded(
               flex: 3,
               child: _CardTile(
+                  section: section,
                   card: lead,
                   radius: radius,
                   overlayText: true,
@@ -427,6 +434,7 @@ class _Mosaic extends StatelessWidget {
                     if (index > 0) SizedBox(height: gap),
                     Expanded(
                       child: _CardTile(
+                        section: section,
                         card: rest[index],
                         radius: radius,
                         overlayText: true,
@@ -483,6 +491,7 @@ class _Grid extends StatelessWidget {
           childAspectRatio: ratio,
         ),
         itemBuilder: (context, index) => _CardTile(
+          section: section,
           card: cards[index],
           radius: radius,
           overlayText: settings.flag('overlay', true),
@@ -496,12 +505,14 @@ class _Grid extends StatelessWidget {
 /// One banner: its image, its optional text overlay, and its tap.
 class _CardTile extends StatelessWidget {
   const _CardTile({
+    required this.section,
     required this.card,
     required this.radius,
     required this.overlayText,
     this.rotateMs = 4000,
   });
 
+  final ThemeSectionSchema section;
   final ThemeCard card;
   final double radius;
   final bool overlayText;
@@ -514,6 +525,7 @@ class _CardTile extends StatelessWidget {
     final style = ThemeStyle.of(context);
     final image = card.mobileImage;
     final frames = card.frames;
+    final framing = PictureFraming.of(section, card);
     final hasText = card.title != null || card.subtitle != null;
 
     final content = Container(
@@ -534,11 +546,24 @@ class _CardTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (framing.fit == BoxFit.contain && image != null)
+              ColoredBox(
+                  color: style.color(card.background) ??
+                      style.look?.palette.surfaceAlt ??
+                      Theme.of(context).cardColor),
             if (frames.length > 1)
             // The web crossfades a card's extra frames; the same campaign card cycles here.
-              _FrameCycler(images: frames, rotateMs: rotateMs.clamp(1500, 20000))
+              _FrameCycler(
+                images: frames,
+                rotateMs: rotateMs.clamp(1500, 20000),
+                framing: framing,
+              )
             else if (image != null)
-              CustomImageWidget(image: image, fit: BoxFit.cover)
+              CustomImageWidget(
+                image: image,
+                fit: framing.fit,
+                alignment: framing.alignment,
+              )
             else if (style.color(card.background) != null)
                 ColoredBox(color: style.color(card.background)!)
               else
@@ -702,10 +727,15 @@ class _CardText extends StatelessWidget {
 ///
 /// Exists only when there is more than one frame — a single-image card never pays for a timer.
 class _FrameCycler extends StatefulWidget {
-  const _FrameCycler({required this.images, required this.rotateMs});
+  const _FrameCycler({
+    required this.images,
+    required this.rotateMs,
+    required this.framing,
+  });
 
   final List<String> images;
   final int rotateMs;
+  final PictureFraming framing;
 
   @override
   State<_FrameCycler> createState() => _FrameCyclerState();
@@ -738,7 +768,8 @@ class _FrameCyclerState extends State<_FrameCycler> {
       child: CustomImageWidget(
         key: ValueKey(_frame),
         image: widget.images[_frame % widget.images.length],
-        fit: BoxFit.cover,
+        fit: widget.framing.fit,
+        alignment: widget.framing.alignment,
       ),
     );
   }

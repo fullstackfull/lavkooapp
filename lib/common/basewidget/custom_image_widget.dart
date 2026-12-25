@@ -8,6 +8,9 @@ class CustomImageWidget extends StatelessWidget {
   final double? height;
   final double? width;
   final BoxFit? fit;
+
+  /// The part of the image that stays in sight where it is cut.
+  final Alignment alignment;
   final String? placeholder;
 
   /// What stands in its place until it is loaded, instead of [placeholder].
@@ -18,6 +21,7 @@ class CustomImageWidget extends StatelessWidget {
         this.height,
         this.width,
         this.fit = BoxFit.cover,
+        this.alignment = Alignment.center,
         this.placeholder = Images.placeholder,
         this.meanwhile});
 
@@ -34,6 +38,7 @@ class CustomImageWidget extends StatelessWidget {
           meanwhile ?? _placeholder(context, BoxFit.cover),
       imageUrl: url,
       fit: fit ?? BoxFit.cover,
+      alignment: alignment,
       height: height,
       width: width,
       errorWidget: (context, _, __) => _placeholder(context, BoxFit.cover),
