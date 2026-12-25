@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
+import 'package:syriapharmacy/helper/payment_method_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -39,10 +40,7 @@ class PaymentInfoWidget extends StatelessWidget {
                     style: titilliumRegular.copyWith(
                         fontSize: Dimensions.fontSizeSmall,
                         color: Theme.of(context).textTheme.bodyLarge?.color)),
-                Text(
-                    order!.orders!.paymentMethod!
-                        .replaceAll('_', ' ')
-                        .capitalize(),
+                Text(paymentMethodWords(context, order!.orders!.paymentMethod!),
                     style: titilliumBold.copyWith(
                         color: Theme.of(context).primaryColor)),
               ])

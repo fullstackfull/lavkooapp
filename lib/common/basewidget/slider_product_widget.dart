@@ -210,6 +210,7 @@ class SliderProductWidget extends StatelessWidget {
                               ),
                               child: Text(
                                 '−${_discountPercent(product)}%',
+                                textDirection: TextDirection.ltr,
                                 style: textBold.copyWith(
                                     fontSize: 10, color: Colors.white),
                               ),

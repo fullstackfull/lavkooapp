@@ -153,6 +153,7 @@ class ProductTitleWidget extends StatelessWidget {
                                   productModel!.discountType == 'percent'
                                       ? '-${productModel!.discount}%'
                                       : '-${PriceConverter.convertPrice(context, productModel!.discount)}',
+                                  textDirection: TextDirection.ltr,
                                   style: textBold.copyWith(
                                       color: Colors.red, fontSize: 11),
                                 ),

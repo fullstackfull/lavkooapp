@@ -201,12 +201,15 @@ class _Place extends StatelessWidget {
               ]),
               const SizedBox(height: 2),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                // Inside the pill, which is 4 narrower than its place on each side.
+                padding: const EdgeInsets.symmetric(horizontal: 9),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     label,
                     maxLines: 1,
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.2),
                     style: TextStyle(
                       color: color,
                       fontSize: 10.5,

@@ -82,8 +82,11 @@ class LavkooProductCard extends StatelessWidget {
 
   static const double _photoInset = 6;
 
+  /// Between the last line of the words and what can be pressed under them.
+  static const double _aboveTheAction = 4;
+
   /// Every line a card may have is always given its room, so the prices and the buttons of a row
-  /// stand level whatever each product has.
+  /// stand level whatever each product has. The room a product does not use lies above its price.
   static double _wordsHeight(BuildContext context, {required bool isCompact}) {
     final scaler = MediaQuery.textScalerOf(context);
     return scaler.scale(11) * 1.35 +
@@ -91,7 +94,7 @@ class LavkooProductCard extends StatelessWidget {
         scaler.scale(13.5) * 1.3 * 2 +
         4 +
         scaler.scale(16) * 1.3 +
-        (isCompact ? 0 : scaler.scale(11.5) * 1.3 + 2);
+        (isCompact ? 0 : scaler.scale(11.5) * 1.3 + 2 + _aboveTheAction);
   }
 
   @override
@@ -200,26 +203,29 @@ class LavkooProductCard extends StatelessWidget {
       {required bool hasRoomForOld, bool isLoose = false}) {
     final palette = look.palette;
     final scaler = MediaQuery.textScalerOf(context);
+    final hasMeta = isRated || meta.isNotEmpty;
 
     return [
-      SizedBox(
-        height: scaler.scale(11) * 1.35,
-        child: Row(children: [
-          if (isRated) ...[
-            Icon(Icons.star_rounded,
-                size: scaler.scale(12), color: palette.warning),
-            const SizedBox(width: 3),
-          ],
-          Flexible(
-            child: Text(meta,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textRegular.copyWith(
-                    fontSize: 11, height: 1.35, color: palette.mutedText)),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 2),
+      if (hasMeta) ...[
+        SizedBox(
+          height: scaler.scale(11) * 1.35,
+          child: Row(children: [
+            if (isRated) ...[
+              Icon(Icons.star_rounded,
+                  size: scaler.scale(12), color: palette.warning),
+              const SizedBox(width: 3),
+            ],
+            Flexible(
+              child: Text(meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textRegular.copyWith(
+                      fontSize: 11, height: 1.35, color: palette.mutedText)),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 2),
+      ],
       SizedBox(
         height: isLoose ? null : scaler.scale(13.5) * 1.3 * 2,
         child: Text(name,
@@ -228,7 +234,8 @@ class LavkooProductCard extends StatelessWidget {
             style: textMedium.copyWith(
                 fontSize: 13.5, height: 1.3, color: palette.text)),
       ),
-      const SizedBox(height: 4),
+      SizedBox(
+          height: hasMeta || isLoose ? 4 : 4 + scaler.scale(11) * 1.35 + 2),
       SizedBox(
         height: scaler.scale(16) * 1.3,
         child: FittedBox(
@@ -262,6 +269,7 @@ class LavkooProductCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 6),
                       child: Text(saving!,
+                          textDirection: TextDirection.ltr,
                           style: textBold.copyWith(
                               fontSize: 11.5,
                               height: 1.3,
@@ -355,12 +363,16 @@ class _Tag extends StatelessWidget {
   final Color ink;
   final BorderRadius corners;
 
+  /// "−15%" and "#1" are read from the left in every language, with the sign before the number.
+  static final RegExp _isANumber = RegExp(r'^[#−\d%]+$');
+
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(color: color, borderRadius: corners),
         child: Text(text,
             maxLines: 1,
+            textDirection: _isANumber.hasMatch(text) ? TextDirection.ltr : null,
             style: textBold.copyWith(fontSize: 11, height: 1.3, color: ink)),
       );
 }

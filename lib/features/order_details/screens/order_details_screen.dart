@@ -28,6 +28,7 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
 import 'package:syriapharmacy/features/home/shimmers/order_details_shimmer.dart';
+import 'package:syriapharmacy/helper/payment_method_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -383,11 +384,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                                   .titleMedium
                                                                   ?.color)),
                                                       Text(
-                                                          orderProvider.orders!
-                                                              .paymentMethod!
-                                                              .replaceAll(
-                                                                  '_', ' ')
-                                                              .capitalize(),
+                                                          paymentMethodWords(
+                                                              context,
+                                                              orderProvider
+                                                                  .orders!
+                                                                  .paymentMethod!),
                                                           style: textMedium.copyWith(
                                                               fontSize: Dimensions
                                                                   .fontSizeDefault,
@@ -591,14 +592,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                                       .titleMedium
                                                                       ?.color)),
                                                           Text(
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderDuePaymentMethod!
-                                                                  .replaceAll(
-                                                                      '_', ' ')
-                                                                  .capitalize(),
+                                                              paymentMethodWords(
+                                                                  context,
+                                                                  orderProvider
+                                                                      .orderDetails![
+                                                                          0]
+                                                                      .latestEditHistory!
+                                                                      .orderDuePaymentMethod!),
                                                               style: textMedium.copyWith(
                                                                   fontSize:
                                                                       Dimensions
@@ -673,14 +673,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                                       .titleMedium
                                                                       ?.color)),
                                                           Text(
-                                                              orderProvider
-                                                                  .orderDetails![
-                                                                      0]
-                                                                  .latestEditHistory!
-                                                                  .orderReturnPaymentMethod!
-                                                                  .replaceAll(
-                                                                      '_', ' ')
-                                                                  .capitalize(),
+                                                              paymentMethodWords(
+                                                                  context,
+                                                                  orderProvider
+                                                                      .orderDetails![
+                                                                          0]
+                                                                      .latestEditHistory!
+                                                                      .orderReturnPaymentMethod!),
                                                               style: textMedium.copyWith(
                                                                   fontSize:
                                                                       Dimensions

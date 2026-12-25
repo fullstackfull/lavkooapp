@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:provider/provider.dart';
@@ -695,6 +697,34 @@ class _CardRail extends StatelessWidget {
 }
 
 /// A fixed grid of images — "cards" carries the label below, "tiles" overlays it on the image.
+/// The number of [columns] a grid was given, or as many fewer, down to two, as it takes for no word of its names to be cut in the middle
+/// on a narrow phone or under large text.
+int columnsThatHoldWholeWords(
+  BuildContext context, {
+  required Iterable<String> names,
+  required TextStyle? style,
+  required int columns,
+  required double Function(int columns) tileWidth,
+}) {
+  double widest = 0;
+  for (final name in names) {
+    final words = TextPainter(
+      text: TextSpan(
+          text: name, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    widest = math.max(widest, words.minIntrinsicWidth);
+    words.dispose();
+  }
+  int fitting = columns;
+  while (fitting > 2 && tileWidth(fitting) < widest) {
+    fitting--;
+  }
+
+  return fitting;
+}
+
 class _ImageGrid extends StatelessWidget {
   const _ImageGrid({
     required this.section,
@@ -712,18 +742,29 @@ class _ImageGrid extends StatelessWidget {
   double _wordsHeight(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(12) * 1.35 * 2;
 
-  double _tileHeight(BuildContext context, int columns) {
-    final width = MediaQuery.sizeOf(context).width -
-        Dimensions.paddingSizeDefault * 2 -
-        Dimensions.paddingSizeSmall * (columns - 1);
-    return width / columns + 6 + _wordsHeight(context);
-  }
+  double _tileWidth(BuildContext context, int columns) =>
+      (MediaQuery.sizeOf(context).width -
+          Dimensions.paddingSizeDefault * 2 -
+          Dimensions.paddingSizeSmall * (columns - 1)) /
+      columns;
+
+  double _tileHeight(BuildContext context, int columns) =>
+      _tileWidth(context, columns) + 6 + _wordsHeight(context);
 
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
     final corners = style.look.innerCorners;
-    final columns = section.settings.integer('columns', 3).clamp(2, 4);
+    final asked = section.settings.integer('columns', 3).clamp(2, 4);
+    final columns = labelBelow
+        ? columnsThatHoldWholeWords(
+            context,
+            names: entries.map((entry) => entry.name!),
+            style: _EntryLabel.styleOf(context),
+            columns: asked,
+            tileWidth: (columns) => _tileWidth(context, columns),
+          )
+        : asked;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -923,6 +964,12 @@ class _EntryLabel extends StatelessWidget {
   final String name;
   final int maxLines;
 
+  static TextStyle? styleOf(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1.15,
+      );
+
   @override
   Widget build(BuildContext context) {
     return Text(
@@ -930,10 +977,7 @@ class _EntryLabel extends StatelessWidget {
       maxLines: maxLines,
       textAlign: TextAlign.center,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        fontWeight: FontWeight.w600,
-        height: 1.15,
-      ),
+      style: styleOf(context),
     );
   }
 }
