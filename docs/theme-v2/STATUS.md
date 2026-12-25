@@ -66,7 +66,7 @@ heading, buttons, a line, a film, columns, tabs, a clock, links to the networks,
 
 - **What every section carries** is applied in one place, `ThemeSectionShell` and `SectionStage`: the air above and under it, width, side, its own colours, a frame with its corners,
   line and shadow, glass, the shape of its pictures, how its heading stands and how it comes in. `inherit` is the look of before, and a test draws every type both ways to hold it.
-- **Movement** goes through `LavkooMotion`. For somebody who asked for less of it nothing is moved, and nothing is ever hidden while it waits to come in. A film plays without sound,
+- **Movement** goes through `LavkooMotion`, and what goes on by itself does so only while it is on the screen. For somebody who asked for less of it nothing is moved, and nothing is ever hidden while it waits to come in. A film plays without sound,
   in sight only, and not at all where movement is reduced.
 - **Formatted text** is drawn by the app's own widgets. Scripts, frames, forms and films inside it are dropped, and a link opens through `ThemeActionResolver` or not at all.
 - **Nothing is left out in silence.** `every_setting_is_drawn_test.dart` moves every setting of every type and of every thing in a section, one after another, and fails unless the
@@ -120,8 +120,8 @@ On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1941 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2028 passed, 60 skipped, 0 failed |
+| Whole suite, storefronts off | 1944 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2031 passed, 60 skipped, 0 failed |
 | The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
 | `flutter analyze` | 124 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
 | The walk through the look, on a computer against the real server of the branch | passed before the newer sections came, and not taken again since. 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
@@ -136,10 +136,10 @@ nothing for a store. What is recorded so far:
 
 | Job | Result |
 |---|---|
-| iOS, `flutter build ios --simulator --debug`, no signature | **built**, last at `50c90e0` ([51798918268](https://github.com/fullstackfull/lavkooapp/actions/runs/51798918268)) |
+| iOS, `flutter build ios --simulator --debug`, no signature | **built**, last at `d4914ca` ([51806698272](https://github.com/fullstackfull/lavkooapp/actions/runs/51806698272)). At `715848c` GitHub had no macOS machine to give, so nothing ran |
 | Android, debug APK for arm64 and x86_64 | **built** in the same run. The arm64 one is in the artifact `the-look-on-a-phone`: test key, nobody's Firebase, for looking only |
-| Android, the whole purchase, on an emulator | **passed** at `50c90e0`, on the redesigned pages |
-| Android, the look, on an emulator | **passed** at `9930aea` ([51775044832](https://github.com/fullstackfull/lavkooapp/actions/runs/51775044832)), before the redesign. At `50c90e0` it went through 24 of its stops and then looked for the way of payment on the first screen of an order, where it no longer stands. The walk now looks for it on the way down the page; on a computer it passes |
+| Android, the whole purchase, on an emulator | **passed** at `715848c`, on the redesigned pages |
+| Android, the look, on an emulator | **passed** at `715848c`, with the newer sections in the app ([51822179498](https://github.com/fullstackfull/lavkooapp/actions/runs/51822179498)) |
 
 The run on the last commit came after this file; its result is in the description of [pull request 38](https://github.com/fullstackfull/lavkooapp/pull/38).
 
@@ -153,7 +153,19 @@ The home scrolled down and up, median of two rounds each. These are software pic
 | Where | Building a frame, with glass | without | Drawing it, with glass | without |
 |---|---:|---:|---:|---:|
 | Emulator on a machine without a graphics card, `9930aea` | 2.0 to 2.1 ms | 1.8 to 1.9 ms | 109 to 120 ms | 100 to 107 ms |
-| Test on a computer, this code | 1.1 to 1.6 ms | 1.0 to 1.1 ms | not measured | not measured |
+| The same, with the newer sections, `715848c`, before the repair below | 3.2 to 5.4 ms | 2.7 to 3.3 ms | 83 to 85 ms | 81 to 82 ms |
+| Test on a computer, before the newer sections | 1.1 to 1.6 ms | 1.0 to 1.1 ms | not measured | not measured |
+
+The opening picture had begun to go on by itself, and went on under a page that had been scrolled past it. Now whatever goes on by itself stands still out of sight
+(`WhileInSight`, held by `while_in_sight_test.dart`). A whole frame of a home scrolled in a test on one computer, median of each round after a first one to warm up:
+
+| Home | Before the newer sections | With them | After the repair |
+|---|---:|---:|---:|
+| Signature Glass | 2.6 to 2.8 ms | 3.0 to 3.7 ms | 2.6 to 3.0 ms |
+| Celebration, whose page is longer than it was | 1.7 to 1.9 ms | 2.1 to 2.4 ms | 2.1 to 2.8 ms |
+| Forest | 1.6 to 1.9 ms | 1.5 to 1.6 ms | 1.6 to 1.8 ms |
+
+The computer had other work to do at the time, so differences of a few tenths mean nothing. What the emulator measures after the repair is in the description of the pull request.
 
 ## What remains open
 
