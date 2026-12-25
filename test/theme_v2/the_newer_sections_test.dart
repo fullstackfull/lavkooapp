@@ -12,8 +12,9 @@ import 'worn.dart';
 /// The sections that came with the second and the third generation of the builder.
 const Map<int, List<String>> _byGeneration = {2: _ofTheSecond, 3: _ofTheThird};
 const List<String> _ofTheThird = [
-  'brand_directory', 'campaign_takeover', 'compare_products', //
-  'editorial_collection', 'floating_strip', 'ticker',
+  'blog_posts', 'brand_directory', 'campaign_takeover', 'compare_products', //
+  'editorial_collection', 'floating_strip', 'newsletter', 'recently_viewed',
+  'ticker', 'trending_searches', 'vendor_showcase',
 ];
 const List<String> _ofTheSecond = [
   'brand_story', 'button_group', 'content_columns', 'content_tabs', //
@@ -21,6 +22,9 @@ const List<String> _ofTheSecond = [
   'routine', 'section_heading', 'shop_the_look', 'social_links',
   'video_banner',
 ];
+
+/// The row that stands for a screen of the app is drawn by that screen, see `around_the_screens_test.dart`.
+const String _aScreenItself = 'page_core';
 
 /// A strip that comes after a while is waited for elsewhere.
 const Map<String, dynamic> _atOnce = {'after_seconds': 0};
@@ -59,10 +63,14 @@ void main() {
     for (final MapEntry(key: engine, value: newer) in _byGeneration.entries) {
       expect(
           types.where(
-              (type) => components['sections'][type]['engine'] == engine),
+              (type) =>
+                  type != _aScreenItself &&
+                  components['sections'][type]['engine'] == engine),
           unorderedEquals(newer));
       expect(ThemeCapabilities.components, containsAll(newer));
     }
+    expect(components['sections'][_aScreenItself]['engine'], 3);
+    expect(ThemeCapabilities.components, contains(_aScreenItself));
     expect(ThemeCapabilities.engineVersion, 3);
   });
 

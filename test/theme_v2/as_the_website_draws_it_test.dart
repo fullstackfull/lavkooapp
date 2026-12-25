@@ -481,6 +481,12 @@ void main() {
       expect(find.text('Three days of night cream'), findsNothing);
       await leave(tester);
     });
+
+    testWidgets('says of its clock that it runs until the end', (tester) async {
+      await page(tester, only(running({'title': 'Tonight'})));
+      expect(find.bySemanticsLabel(RegExp('^Ends in')), findsOneWidget);
+      await leave(tester);
+    });
   });
 
   group('a card of a product', () {

@@ -838,7 +838,6 @@ class _CouponStrip extends StatelessWidget {
         .toList();
     if (coupons.isEmpty) return const SizedBox.shrink();
 
-    final side = EdgeInsets.symmetric(horizontal: SectionEdge.of(context));
     final tickets = [
       for (final coupon in coupons)
         _Ticket(
@@ -851,38 +850,42 @@ class _CouponStrip extends StatelessWidget {
     return ThemeSectionShell(
       section: section,
       hasParts: true,
-      child: line
-          ? SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: side,
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (index, ticket) in tickets.indexed) ...[
-                      if (index > 0) const SizedBox(width: 12),
-                      SectionPart(
-                        index: index,
-                        child: SizedBox(
-                          width: (MediaQuery.sizeOf(context).width * .6)
-                              .clamp(230, 300),
-                          child: ticket,
+      child: Builder(builder: (context) {
+        final side =
+            EdgeInsets.symmetric(horizontal: SectionEdge.of(context));
+        return line
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: side,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, ticket) in tickets.indexed) ...[
+                        if (index > 0) const SizedBox(width: 12),
+                        SectionPart(
+                          index: index,
+                          child: SizedBox(
+                            width: (MediaQuery.sizeOf(context).width * .6)
+                                .clamp(230, 300),
+                            child: ticket,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            )
-          : Padding(
-              padding: side,
-              child: SectionColumns(
-                columns: _columns(context),
-                gap: 16,
-                isLevel: true,
-                children: tickets,
-              ),
-            ),
+              )
+            : Padding(
+                padding: side,
+                child: SectionColumns(
+                  columns: _columns(context),
+                  gap: 16,
+                  isLevel: true,
+                  children: tickets,
+                ),
+              );
+      }),
     );
   }
 

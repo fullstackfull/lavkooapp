@@ -177,7 +177,10 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      for (final style in ['rail', 'circles', 'tiles']) {
+      // Words the builder does not offer fall back to the running strip, which shows the marks alone, as the
+      // website does, and tells their names. The other two of the builder write them.
+      const written = ['grid', 'story'];
+      for (final style in ['rail', 'circles', 'tiles', 'marquee', ...written]) {
         await pumpSection(
           tester,
           _section('brand_slider', settings: {'style': style}, source: const {
@@ -187,7 +190,10 @@ void main() {
           }),
         );
         expect(tester.takeException(), isNull, reason: 'brand_slider/$style threw');
-        expect(find.text('Brand 1'), findsWidgets);
+        expect(
+            written.contains(style) ? find.text('Brand 1') : find.bySemanticsLabel('Brand 1'),
+            findsWidgets,
+            reason: 'brand_slider/$style');
       }
 
       for (final style in ['cards', 'rail', 'compact']) {

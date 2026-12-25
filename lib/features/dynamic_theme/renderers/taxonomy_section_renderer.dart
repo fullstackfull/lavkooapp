@@ -727,7 +727,9 @@ class _LogoStrip extends StatelessWidget {
     final palette = look.palette;
     final corners = BorderRadius.circular(4);
 
-    return ShaderMask(
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: ShaderMask(
       // Both ends of it fade into the page.
       blendMode: BlendMode.dstIn,
       shaderCallback: (room) => const LinearGradient(
@@ -781,6 +783,7 @@ class _LogoStrip extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }

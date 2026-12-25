@@ -303,16 +303,21 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('leaves no product alone in its row beside the picture',
-        (tester) async {
-      await draw(
-          tester, aSection('editorial_collection', settings: {'limit': 3}));
-      expect(find.byType(ProductWidget), findsNWidgets(2));
-      await draw(
-          tester,
-          aSection('editorial_collection',
-              settings: {'limit': 3, 'layout': 'wide'}));
-      expect(find.byType(ProductWidget), findsNWidgets(3));
+    testWidgets('leaves no product alone in a row of two', (tester) async {
+      final beside = aSection('editorial_collection', settings: {'limit': 3});
+      final under = aSection('editorial_collection',
+          settings: {'limit': 3, 'layout': 'wide'});
+      for (final (section, screen, shown) in [
+        (beside, const Size(360, 1600), 2),
+        (beside, const Size(900, 1600), 2),
+        (under, const Size(360, 1600), 2),
+        // Four stand in a row here, and three of them leave no hole.
+        (under, const Size(900, 1600), 3),
+      ]) {
+        await draw(tester, section, screen: screen);
+        expect(find.byType(ProductWidget), findsNWidgets(shown),
+            reason: '${section['settings']['layout']} on ${screen.width}');
+      }
       await leave(tester);
     });
   });

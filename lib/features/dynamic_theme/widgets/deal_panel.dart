@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
@@ -96,13 +97,18 @@ class DealPanel extends StatelessWidget {
               isCounting: true,
               builder: (context, left) => left! <= Duration.zero
                   ? const SizedBox.shrink()
-                  : ThemeClock(
-                      left: left,
-                      ink: _ink,
-                      quiet: _ink,
-                      cell: _ivory,
-                      hasDays: hasDays,
-                      isSmall: true,
+                  : MergeSemantics(
+                      child: Semantics(
+                        label: getTranslated('ends_in', context),
+                        child: ThemeClock(
+                          left: left,
+                          ink: _ink,
+                          quiet: _ink,
+                          cell: _ivory,
+                          hasDays: hasDays,
+                          isSmall: true,
+                        ),
+                      ),
                     ),
             ),
           ),

@@ -97,7 +97,7 @@ The last round brought what a customer has looked at, a sign-up for letters, art
   drawing changes. What has no meaning in an app is in `test/fixtures/website_only_settings.json` with its reason, and the test fails too when such a setting does work.
   A choice of which only one answer says nothing in the app stands there as `setting=answer`.
 - `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
-- `the_newer_sections_test.dart` draws the 20 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
+- `the_newer_sections_test.dart` draws the 25 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
   59 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
 
 What looks different from the round before, in a theme nobody touched:
@@ -135,7 +135,6 @@ These are on `main` too:
 - a heart was filled before the server had answered, and a second touch asked a second time
 - "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
 - word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 62 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
-
 - a shop that never saved its maintenance settings kept the app on its first picture for ever
 - the contact page threw where the settings carry no country code
 
