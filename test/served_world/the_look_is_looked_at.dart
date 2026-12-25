@@ -113,14 +113,21 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
 
   RouterHelper.getOrderDetailsScreenRoute(
       action: RouteAction.push, orderId: 100001);
-  await customer.see(find.text(customer.words('payment_info')));
+  await customer.see(find.textContaining('#100001'));
+  await customer.see(find.text('275.00 AED'));
   await customer.wait(3000);
   await seen('order');
+  bool isTheWayToPayTold = false;
   await _scrollThrough(
-      customer,
-      () => _scrollOf(find.byType(OrderDetailsScreen)),
-      (step) => seen('order-$step'),
-      most: 6);
+      customer, () => _scrollOf(find.byType(OrderDetailsScreen)), (step) {
+    isTheWayToPayTold |= find
+        .text(customer.words('payment_info'))
+        .hitTestable()
+        .evaluate()
+        .isNotEmpty;
+    return seen('order-$step');
+  }, most: 6);
+  expect(isTheWayToPayTold, isTrue, reason: 'on the way down the order');
   await customer.goBack();
 
   await _theTimeOfAFrame(customer, witness);
