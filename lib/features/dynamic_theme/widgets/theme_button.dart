@@ -18,6 +18,8 @@ class ThemeButton extends StatelessWidget {
     required this.fontSize,
     required this.color,
     required this.ink,
+    required this.isOnPicture,
+    required this.isWide,
   });
 
   final String label;
@@ -30,6 +32,14 @@ class ThemeButton extends StatelessWidget {
   /// quiet one is letters only, in its own colour.
   final Color? color;
   final Color? ink;
+
+  /// Whether it stands on a picture, whose colours it is kept apart from by a line.
+  final bool isOnPicture;
+
+  /// Whether it fills the room it is given. Any other is as wide as its words need.
+  final bool isWide;
+
+  static const Color _ivory = Color(0xFFFFFDF7);
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
 
@@ -46,6 +56,8 @@ class ThemeButton extends StatelessWidget {
     double fontSize = 15,
     Color? color,
     Color? ink,
+    bool isOnPicture = false,
+    bool isWide = false,
   }) {
     final leads =
         settings.action.isNone ? action ?? ThemeAction.none : settings.action;
@@ -59,6 +71,8 @@ class ThemeButton extends StatelessWidget {
       fontSize: fontSize,
       color: color,
       ink: ink,
+      isOnPicture: isOnPicture,
+      isWide: isWide,
     );
   }
 
@@ -68,7 +82,7 @@ class ThemeButton extends StatelessWidget {
     void go() => _actions.go(context, action);
 
     if (kind != ThemeButtonKind.quiet) {
-      return LavkooButton(
+      final button = LavkooButton(
         look: style.look,
         label: label,
         onTap: go,
@@ -77,7 +91,14 @@ class ThemeButton extends StatelessWidget {
         fontSize: fontSize,
         color: color,
         textColor: ink,
+        rim: isOnPicture ? _ivory : null,
+        air: 24,
       );
+      return isWide
+          ? button
+          : ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 96),
+              child: IntrinsicWidth(child: button));
     }
 
     final letters = color ?? style.primary;

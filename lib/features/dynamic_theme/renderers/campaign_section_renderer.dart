@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
@@ -59,7 +60,6 @@ class CampaignSectionRenderer extends SectionRenderer {
 }
 
 const Color _ivory = Color(0xFFFFFDF7);
-const Color _forest = Color(0xFF053522);
 
 /// Whether there is room for a picture and its words side by side.
 bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
@@ -93,7 +93,7 @@ class _Takeover extends StatelessWidget {
   Widget _drawn(BuildContext context, bool isOver) {
     final look = ThemeStyle.of(context).look;
     final settings = section.settings;
-    final edge = SectionEdge.of(context, 12);
+    final edge = SectionEdge.of(context);
     final isWide = _isWide(context);
     final share = settings.integer('screen_share', 86).clamp(50, 100) / 100;
     final height = math.max(
@@ -239,9 +239,7 @@ class _Words extends StatelessWidget {
     final ink = isOpen ? _ivory : palette.text;
     final quiet = isOpen ? _ivory : palette.mutedText;
     final button = ThemeButton.of(context, settings,
-        usual: 'shop_now',
-        color: isOpen ? _ivory : null,
-        ink: isOpen ? _forest : null);
+        usual: 'shop_now', isOnPicture: isOpen);
     final second = ThemeButton.of(
       context,
       ThemeSettings({...settings.raw, 'action': settings.raw['second_action']}),
@@ -272,13 +270,13 @@ class _Words extends StatelessWidget {
         if (section.eyebrow case final eyebrow?)
           Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: line(eyebrow, 12.5, quiet, FontWeight.w700, 1.35)),
+              child: line(eyebrow, 14, quiet, FontWeight.w500, 1.35)),
         if (section.title case final title?)
           line(title, 29, ink, look.typography.headingWeight, 1.25),
         if (section.subtitle case final subtitle?)
           Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: line(subtitle, 15.5, quiet, FontWeight.w400,
+              child: line(subtitle, 17, quiet, FontWeight.w400,
                   look.typography.lineHeight)),
         if (section.endsAt != null && !isOver)
           Padding(
@@ -541,10 +539,16 @@ class _FloatingStripState extends State<_FloatingStrip> {
 ///
 /// Somebody who asked for less movement, or who listens to the page, is given them once and in
 /// their place, in a row that is swiped.
-class _Ticker extends StatefulWidget {
+class _Ticker extends StatelessWidget {
   const _Ticker({required this.section});
 
   final ThemeSectionSchema section;
+
+  static const ThemeActionResolver _actions = ThemeActionResolver();
+
+  /// As many as are run past in one round, as on the website: the speed is the same whether a
+  /// merchant wrote one message or eight.
+  static const int _inARound = 8;
 
   static List<ThemeSettings> messagesOf(ThemeSectionSchema section) => [
         for (final block in section.blocks)
@@ -552,67 +556,16 @@ class _Ticker extends StatefulWidget {
       ];
 
   @override
-  State<_Ticker> createState() => _TickerState();
-}
-
-class _TickerState extends State<_Ticker> with SingleTickerProviderStateMixin {
-  static const ThemeActionResolver _actions = ThemeActionResolver();
-
-  /// As many as are run past in one round, as on the website: the speed is the same whether a
-  /// merchant wrote one message or eight.
-  static const int _inARound = 8;
-
-  late final AnimationController _round = AnimationController(vsync: this);
-  bool _isHeld = false;
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _start();
-  }
-
-  @override
-  void didUpdateWidget(_Ticker old) {
-    super.didUpdateWidget(old);
-    _start();
-  }
-
-  void _start() {
-    _runs = LavkooMotion.of(context).allowsAutoplay;
-    final time = Duration(
-        seconds: widget.section.settings.integer('seconds', 40).clamp(10, 120));
-    if (!_runs || _isHeld) {
-      _round.stop();
-    } else if (!_round.isAnimating || _round.duration != time) {
-      _round
-        ..duration = time
-        ..repeat();
-    }
-  }
-
-  void _hold(bool isHeld) {
-    _isHeld = isHeld;
-    _start();
-  }
-
-  @override
-  void dispose() {
-    _round.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final look = ThemeStyle.of(context).look;
     final palette = look.palette;
-    final settings = widget.section.settings;
+    final settings = section.settings;
     final (size, air, weight) = switch (settings.string('size')) {
       'medium' => (19.0, 14.0, FontWeight.w600),
       'large' => (27.0, 20.0, look.typography.headingWeight),
       _ => (14.0, 10.0, FontWeight.w600),
     };
-    final variant = widget.section.variant;
+    final variant = section.variant;
     final isLight = variant == 'light';
     final isPlain = variant == 'plain';
     final style = TextStyle(
@@ -620,7 +573,7 @@ class _TickerState extends State<_Ticker> with SingleTickerProviderStateMixin {
         fontSize: size,
         height: 1.35,
         fontWeight: weight);
-    final messages = _Ticker.messagesOf(widget.section);
+    final messages = messagesOf(section);
 
     return Material(
       color: isPlain
@@ -637,64 +590,18 @@ class _TickerState extends State<_Ticker> with SingleTickerProviderStateMixin {
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: air),
-          child: _runs
-              ? _running(context, messages, style)
-              : SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final message in messages)
-                      ..._one(context, message, style),
-                  ]),
-                ),
-        ),
-      ),
-    );
-  }
-
-  Widget _running(
-      BuildContext context, List<ThemeSettings> messages, TextStyle style) {
-    final times = math.max(1, (_inARound / messages.length).ceil());
-    final isReversed = widget.section.settings.flag('reverse', false);
-    final whole = Tween(
-        begin: Offset(isReversed ? -.5 : 0, 0),
-        end: Offset(isReversed ? 0 : -.5, 0));
-
-    return Semantics(
-      label: messages.map((message) => message.string('text')).join('. '),
-      container: true,
-      excludeSemantics: true,
-      // Under a finger it stands still, so that what is pressed is what was meant.
-      child: Listener(
-        onPointerDown: (_) => _hold(true),
-        onPointerUp: (_) => _hold(false),
-        onPointerCancel: (_) => _hold(false),
-        child: LayoutBuilder(
-          builder: (context, room) => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const NeverScrollableScrollPhysics(),
-            child: SlideTransition(
-              position: whole.animate(_round),
-              textDirection: Directionality.of(context),
-              child: RepaintBoundary(
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  for (var half = 0; half < 2; half++)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: room.maxWidth),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          for (var time = 0; time < times; time++)
-                            for (final message in messages)
-                              Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: _one(context, message, style)),
-                        ],
-                      ),
-                    ),
-                ]),
-              ),
-            ),
+          child: RunningStrip(
+            time: Duration(
+                seconds: settings.integer('seconds', 40).clamp(10, 120)),
+            times: math.max(1, (_inARound / messages.length).ceil()),
+            isReversed: settings.flag('reverse', false),
+            label: messages.map((message) => message.string('text')).join('. '),
+            children: [
+              for (final message in messages)
+                Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: _one(context, message, style)),
+            ],
           ),
         ),
       ),
@@ -712,19 +619,19 @@ class _TickerState extends State<_Ticker> with SingleTickerProviderStateMixin {
           ? InkWell(
               onTap: () => _actions.go(context, message.action), child: words)
           : words,
-      _between(style.fontSize!),
+      _between(context, style.fontSize!),
     ];
   }
 
   /// What stands between two messages.
-  Widget _between(double size) {
-    final mark = switch (widget.section.settings.string('separator')) {
+  Widget _between(BuildContext context, double size) {
+    final mark = switch (section.settings.string('separator')) {
       'line' => SizedBox(width: 1, height: size),
       'star' => SizedBox.square(dimension: size * .85),
       'none' => const SizedBox(width: 5),
       _ => const SizedBox.square(dimension: 5),
     };
-    final shape = switch (widget.section.settings.string('separator')) {
+    final shape = switch (section.settings.string('separator')) {
       'line' => const RoundedRectangleBorder(),
       'star' => const StarBorder(points: 4, innerRadiusRatio: .28),
       'none' => null,

@@ -24,6 +24,8 @@ class LavkooButton extends StatefulWidget {
     this.color,
     this.textColor,
     this.borderColor,
+    this.rim,
+    this.air = 12,
     this.fontSize = 15,
     this.height = 50,
   });
@@ -42,6 +44,12 @@ class LavkooButton extends StatefulWidget {
   final Color? color;
   final Color? textColor;
   final Color? borderColor;
+
+  /// A line round a filled button, which keeps it apart from the picture it stands on.
+  final Color? rim;
+
+  /// The air on each side of its words.
+  final double air;
   final double fontSize;
   final double height;
 
@@ -122,7 +130,9 @@ class _LavkooButtonState extends State<LavkooButton> {
                 ? Border.all(
                     color: (isThemeOutline ? null : widget.borderColor) ?? line,
                     width: 1.2)
-                : null,
+                : widget.rim == null
+                    ? null
+                    : Border.all(color: widget.rim!),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -168,7 +178,7 @@ class _LavkooButtonState extends State<LavkooButton> {
       };
 
   Widget _words(String text, Color ink, IconData? mark) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: EdgeInsets.symmetric(horizontal: widget.air),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisSize: MainAxisSize.min, children: [

@@ -212,6 +212,7 @@ class _Buttons extends StatelessWidget {
           usual: 'read_more',
           height: height,
           fontSize: letters,
+          isWide: settings.string('arrangement') == 'fill',
           kind: switch (block.settings.string('style')) {
             'outline' => ThemeButtonKind.outline,
             'quiet' => ThemeButtonKind.quiet,
@@ -389,28 +390,33 @@ class _TextColumn extends StatelessWidget {
     final link = ThemeButton.of(context, column,
         usual: 'read_more', kind: ThemeButtonKind.quiet);
 
-    final words = Column(
-      crossAxisAlignment: side.cross,
-      children: [
-        if (column.string('image') != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+    // In a card it reaches the card's own edges.
+    final isCard = section.variant == 'card';
+    final picture = column.string('image') == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: isCard ? 0 : 16),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(style.radius),
+              borderRadius: isCard ? BorderRadius.zero : look.innerCorners,
               child: AspectRatio(
-                aspectRatio: look.layout.imageAspect,
+                aspectRatio: 3 / 2,
                 child:
                     ThemePicture(settings: column, section: section.settings),
               ),
             ),
-          ),
+          );
+
+    final words = Column(
+      crossAxisAlignment: side.cross,
+      children: [
+        if (picture != null && !isCard) picture,
         if (title != null)
           Text(title,
               textDirection: directionOf(title),
               textAlign: side.text,
               style: TextStyle(
                   color: style.textPrimary,
-                  fontSize: 18,
+                  fontSize: 19,
                   height: 1.3,
                   fontWeight: look.typography.headingWeight)),
         if (body != null)
@@ -421,7 +427,7 @@ class _TextColumn extends StatelessWidget {
                 textAlign: side.text,
                 style: TextStyle(
                     color: style.mutedText,
-                    fontSize: 15,
+                    fontSize: 16,
                     height: look.typography.lineHeight)),
           ),
         if (link != null) link,
@@ -431,9 +437,14 @@ class _TextColumn extends StatelessWidget {
     return switch (section.variant) {
       'card' => Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(18),
           decoration: look.card,
-          child: words,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (picture != null) picture,
+                Padding(padding: const EdgeInsets.all(20), child: words),
+              ]),
         ),
       'line' => Container(
           width: double.infinity,

@@ -245,6 +245,31 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('what is under a screen follows right after an empty list',
+      (tester) async {
+    const nothing = SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(key: Key('nothing'), child: Text('Nothing here')));
+    const screen = LavkooPage(
+        title: 'The screen', screen: 'shop-wishlist', slivers: [nothing]);
+    const size = Size(390, 844);
+
+    // Alone it has the whole screen to itself.
+    final alone = _Shop('shop-wishlist', [_itself()]);
+    await open(tester, alone, screen);
+    await answer(tester, alone);
+    expect(tester.getSize(find.byKey(const Key('nothing'))).height,
+        greaterThan(size.height / 2));
+    await leave(tester);
+
+    final shop = _Shop('shop-wishlist', [_itself(), _words('After')]);
+    await open(tester, shop, screen);
+    await answer(tester, shop);
+    expect(find.text('Nothing here'), findsOneWidget);
+    expect(tester.getTopLeft(text('After')).dy, lessThan(size.height * 2 / 3));
+    await leave(tester);
+  });
+
   testWidgets('whoever has read on stays where they are', (tester) async {
     final shop = _Shop('shop-orders', [_words('Before'), _itself()]);
     await open(tester, shop, const _Screen(slug: 'shop-orders', rows: 30));

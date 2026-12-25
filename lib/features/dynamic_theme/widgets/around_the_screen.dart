@@ -61,6 +61,21 @@ class ScreenParts {
     );
   }
 
+  bool get _hasBelow => _state?._below.isNotEmpty ?? false;
+
+  /// A page with nothing to show says so over its whole height. Where sections stand under it, it
+  /// takes what it needs, so that they are not a screen away.
+  Widget fitted(Widget sliver) => switch (sliver) {
+        SliverFillRemaining(hasScrollBody: false, :final child)
+            when _hasBelow =>
+          SliverToBoxAdapter(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 200),
+                child: child),
+          ),
+        _ => sliver,
+      };
+
   /// What the strips over the foot of the screen would otherwise hide of its end.
   Widget get foot => SliverToBoxAdapter(
         child: _state == null

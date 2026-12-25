@@ -22,14 +22,20 @@ class ThemeSectionShell extends StatelessWidget {
     required this.section,
     required this.child,
     this.trailing,
+    this.lead,
     this.mark,
     this.usualTitle,
+    this.usualEyebrow,
     this.hasHeading = true,
+    this.isCentred = false,
     this.hasParts = false,
   });
 
   final ThemeSectionSchema section;
   final Widget child;
+
+  /// What stands above the heading, such as the banner of the category it is about.
+  final Widget? lead;
 
   /// A small picture before the heading, such as the mark of the brand it is about.
   final Widget? mark;
@@ -37,11 +43,17 @@ class ThemeSectionShell extends StatelessWidget {
   /// The title of a section its merchant gave none.
   final String? usualTitle;
 
+  /// The small line above it, where its merchant wrote none.
+  final String? usualEyebrow;
+
   /// A "view all" affordance or similar, aligned with the heading.
   final Widget? trailing;
 
   /// False for a section whose words are its own drawing, and not a heading above it.
   final bool hasHeading;
+
+  /// Whether the heading stands in the middle unless its merchant put it at the far end.
+  final bool isCentred;
 
   /// Whether [child] wraps each thing it holds in a [SectionPart].
   final bool hasParts;
@@ -56,6 +68,19 @@ class ThemeSectionShell extends StatelessWidget {
 
   /// How wide a narrow section grows on a wide screen, as on the website.
   static const double _narrow = 820;
+
+  /// The kinds whose heading, where it stands in the middle, has a short line of the brand under it.
+  static const Set<String> _ruled = {
+    'testimonials',
+    'stats_bar',
+    'before_after',
+    'category_grid',
+  };
+
+  String _alignment(ThemeSettings settings) {
+    final asked = settings.string('alignment') ?? 'start';
+    return isCentred && asked == 'start' ? 'center' : asked;
+  }
 
   static double _side(LavkooLook look, ThemeSettings settings, String key) {
     final asked = settings.integer(key, _untouched);
@@ -73,17 +98,11 @@ class ThemeSectionShell extends StatelessWidget {
     final hasOwnColours =
         const {'light', 'dark', 'brand'}.contains(settings.string('section_scheme'));
 
-    // The flash deal reads as a MOMENT, not another white band: with no merchant background it
-    // sits on a soft brand wash — the one deliberate interruption in the page's rhythm.
     final asked = style.color(settings.string('background'));
     final band = (isBoxed ? null : asked) ??
-        (hasOwnColours
-            ? look.palette.background
-            : section.type == 'flash_deal' && !isBoxed
-                ? style.primary.withValues(alpha: .05)
-                : null);
+        (hasOwnColours ? look.palette.background : null);
     final title = hasHeading ? section.title ?? usualTitle : null;
-    final eyebrow = hasHeading ? section.eyebrow : null;
+    final eyebrow = hasHeading ? section.eyebrow ?? usualEyebrow : null;
     final subtitle = hasHeading ? section.subtitle : null;
 
     final page = MediaQuery.sizeOf(context);
@@ -91,6 +110,12 @@ class ThemeSectionShell extends StatelessWidget {
         ? math.min(page.width, _narrow)
         : page.width;
     final inside = isBoxed ? widest - _aroundBox * 2 : widest;
+
+    // A look whose banners go from edge to edge, but for one that stands in a box.
+    final isBare = settings.string('width') == 'full' ||
+        !isBoxed &&
+            !look.components.bannerIsSoft &&
+            const {'split_banner', 'banner_strip'}.contains(section.type);
 
     final whole = SectionParts(
       hasParts: hasParts,
@@ -108,29 +133,34 @@ class ThemeSectionShell extends StatelessWidget {
                   padding: const EdgeInsets.only(
                     left: Dimensions.paddingSizeDefault,
                     right: Dimensions.paddingSizeDefault,
-                    bottom: 12,
+                    bottom: 18,
                   ),
                   child: _Heading(
                     eyebrow: eyebrow,
                     title: title,
                     subtitle: subtitle,
-                    alignment: settings.string('alignment') ?? 'start',
+                    alignment: _alignment(settings),
+                    hasRule: _ruled.contains(section.type),
                     headingStyle: settings.string('heading_style') ?? 'standard',
                     trailing: trailing,
                     mark: mark,
                   ),
                 ),
       body: SectionEdge(
-        isBare: settings.string('width') == 'full' ||
-            // A look whose banners go from edge to edge, but for one that stands in a box.
-            !isBoxed &&
-                !look.components.bannerIsSoft &&
-                const {'split_banner', 'banner_strip'}.contains(section.type),
+        isBare: isBare,
         child: child,
       ),
-      frame: (inside) => isBoxed
-          ? _Box(settings: settings, background: asked, child: inside)
-          : inside,
+      frame: (inside) {
+        final held = lead == null
+            ? inside
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [SectionEdge(isBare: isBare, child: lead!), inside],
+              );
+        return isBoxed
+            ? _Box(settings: settings, background: asked, child: held)
+            : held;
+      },
     );
 
     return Container(
@@ -235,9 +265,13 @@ class _Heading extends StatelessWidget {
     required this.headingStyle,
     required this.trailing,
     required this.mark,
+    this.hasRule = false,
   });
 
   final Widget? mark;
+
+  /// Whether a line stands under the title where it is in the middle.
+  final bool hasRule;
 
   final String? eyebrow;
   final String? title;
@@ -268,12 +302,12 @@ class _Heading extends StatelessWidget {
 
     final titleStyle = editorial
         ? theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: heading, height: 1.15, letterSpacing: -.3)
+            fontSize: 26, fontWeight: heading, height: 1.3, letterSpacing: 0)
         : compact
             ? theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700, height: 1.15)
+                fontSize: 17, fontWeight: heading, height: 1.3)
             : theme.textTheme.titleLarge?.copyWith(
-                fontWeight: heading, height: 1.15, letterSpacing: -.2);
+                fontSize: 24, fontWeight: heading, height: 1.3, letterSpacing: 0);
 
     final words = Column(
       crossAxisAlignment:
@@ -287,13 +321,15 @@ class _Heading extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(
-              eyebrow!.toUpperCase(),
+              eyebrow!,
+              textDirection: directionOf(eyebrow!),
+              textAlign: aligned,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: LavkooLook.of(context).palette.mutedText,
-                letterSpacing: directionOf(eyebrow!) == TextDirection.rtl
-                    ? 0
-                    : 1.1,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                letterSpacing: 0,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -304,6 +340,16 @@ class _Heading extends StatelessWidget {
             textAlign: aligned,
             style: titleStyle,
           ),
+        if (title != null && hasRule && centred && !compact)
+          Container(
+            width: 64,
+            height: 3,
+            margin: const EdgeInsets.only(top: 14, bottom: 2),
+            decoration: BoxDecoration(
+              color: LavkooLook.of(context).palette.primary,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
         if (subtitle != null && !compact)
           Padding(
             padding: const EdgeInsets.only(top: 5),
@@ -313,7 +359,8 @@ class _Heading extends StatelessWidget {
               textAlign: aligned,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.hintColor,
-                height: 1.3,
+                fontSize: 14,
+                height: 1.5,
               ),
             ),
           ),
@@ -332,29 +379,26 @@ class _Heading extends StatelessWidget {
       return centred ? Center(child: text) : text;
     }
 
-    // What stands at the far end has no room beside it for the link, which goes beneath it.
-    if (atEnd) {
+    // A heading that does not begin its row has its link beneath it: beside it, the two would
+    // fight for the row, and a centred one would not stand in the middle.
+    if (centred || atEnd) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment:
+            centred ? CrossAxisAlignment.center : CrossAxisAlignment.end,
         children: [text, const SizedBox(height: 4), trailing!],
       );
     }
 
-    // The editorial head is a centred statement; its link sits beneath it rather than
-    // fighting the big title for the same row.
-    if (editorial) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [text, const SizedBox(height: 4), trailing!],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(child: text),
-        trailing!,
-      ],
+    // The link is beside the title where both have room, and beneath it where they have not.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 4,
+        children: [text, trailing!],
+      ),
     );
   }
 }

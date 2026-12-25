@@ -74,6 +74,8 @@ class ThemeClock extends StatelessWidget {
     required this.quiet,
     required this.cell,
     this.hasSeconds = true,
+    this.hasDays = true,
+    this.isSmall = false,
   });
 
   final Duration left;
@@ -83,11 +85,15 @@ class ThemeClock extends StatelessWidget {
   final Color quiet;
   final Color cell;
   final bool hasSeconds;
+  final bool hasDays;
+
+  /// Whether it stands beside other words, and is not the point of its section.
+  final bool isSmall;
 
   @override
   Widget build(BuildContext context) {
     final units = [
-      ('days', left.inDays),
+      if (hasDays) ('days', left.inDays),
       ('hours', left.inHours % 24),
       ('minutes', left.inMinutes % 60),
       if (hasSeconds) ('seconds', left.inSeconds % 60),
@@ -102,7 +108,7 @@ class ThemeClock extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             for (final (unit, count) in units)
               Container(
-                constraints: const BoxConstraints(minWidth: 62),
+                constraints: BoxConstraints(minWidth: isSmall ? 54 : 62),
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 decoration: BoxDecoration(
@@ -111,11 +117,12 @@ class ThemeClock extends StatelessWidget {
                   Text('$count'.padLeft(2, '0'),
                       style: TextStyle(
                           color: ink,
-                          fontSize: 24,
+                          fontSize: isSmall ? 15 : 24,
                           fontWeight: FontWeight.w800,
                           fontFeatures: const [FontFeature.tabularFigures()])),
                   Text(getTranslated(unit, context) ?? '',
-                      style: TextStyle(color: quiet, fontSize: 12)),
+                      style: TextStyle(
+                          color: quiet, fontSize: isSmall ? 10.5 : 12)),
                 ]),
               ),
           ]),

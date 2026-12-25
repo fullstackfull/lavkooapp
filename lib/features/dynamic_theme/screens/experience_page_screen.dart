@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
@@ -59,7 +60,7 @@ class _ExperiencePageScreenState extends State<ExperiencePageScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(widget.title ?? _titleFrom(widget.slug)),
+            title: Text(payload?.title ?? widget.title ?? _heading(payload)),
             elevation: 0,
           ),
           body: _body(context, controller, payload, registry),
@@ -142,7 +143,13 @@ class _ExperiencePageScreenState extends State<ExperiencePageScreen> {
     );
   }
 
-  /// A readable name from a slug, for the moment before the page has told us its own.
-  String _titleFrom(String slug) =>
-      slug.replaceAll('-', ' ').replaceAll('_', ' ');
+  /// What the page begins with, for a shop that sends no title of the page itself. Its address is
+  /// not a name to show a customer.
+  String _heading(ThemePayload? payload) =>
+      payload?.sections
+          .map((section) =>
+              section.title ?? section.cards?.firstOrNull?.title)
+          .nonNulls
+          .firstOrNull ??
+      '';
 }

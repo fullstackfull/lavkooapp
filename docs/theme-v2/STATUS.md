@@ -10,7 +10,8 @@ By the owner's decision Signature Glass is the only look of the app. There is no
 - A theme's answer without `tokens.experience`, an unknown engine or preset, an older server, and a first start without a network are all drawn in the look the
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
-- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `0280c5025`. A test compares every group,
+- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, as it stood on the server's branch on
+  25 December, on top of `6c3e4fdf1`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -61,7 +62,7 @@ No change to how an order, a payment, a refund, a wallet, points, stock, tax, sh
 
 ## What a merchant sets in the builder
 
-The app says it is of engine 3 and draws all 53 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
+The app says it is of engine 3 and draws all 59 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
 heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product. Six came with engine 3:
 
 - **A campaign that fills the screen**, on glass, on the picture itself or on a ground beside it, with a clock and two ways in. Over, it goes, or stays without its clock. What it
@@ -77,6 +78,16 @@ The hero has two more styles (`glass`, `fullscreen`), the categories two (`rail`
 round for one direction of reading. The points on such a picture go with it.
 
 
+The last round brought what a customer has looked at, a sign-up for letters, articles, what others search for, shops, and the row that stands for a screen itself:
+
+- **Sections around the app's own screens.** 19 screens (`shop-products` to `shop-content`) carry what a merchant arranged above and below them, by one widget, `AroundTheScreen`.
+  The screen is there at once and does not wait for them, and stays alone where the shop cannot be reached. A list that goes on goes on; under an empty one they follow at once.
+  Beside checkout stands nothing that leads away from it, and beside what is the customer's alone no markup of a merchant's own.
+- **As the website draws it.** Every page of the theme Beauty House was laid beside its picture of the website at 390 wide in Arabic, and what differed without a reason was repaired:
+  the heading and its link, the tiles, the coupons, the deals, the help panel, the running strip, the routine, the banners of a department. `as_the_website_draws_it_test.dart` holds it.
+- **A rating is told or left out.** Where the shop's answer has no average there are no stars, and never 0.0.
+- Beside every place where a customer adds a picture or a file stands what fits it, from `/api/v1/media-specifications`.
+
 - **What every section carries** is applied in one place, `ThemeSectionShell` and `SectionStage`: the air above and under it, width, side, its own colours, a frame with its corners,
   line and shadow, glass, the shape of its pictures, how its heading stands and how it comes in. `inherit` is the look of before, and a test draws every type both ways to hold it.
 - **Movement** goes through `LavkooMotion`, and what goes on by itself does so only while it is on the screen. For somebody who asked for less of it nothing is moved, and nothing is ever hidden while it waits to come in. A film plays without sound,
@@ -87,7 +98,7 @@ round for one direction of reading. The points on such a picture go with it.
   A choice of which only one answer says nothing in the app stands there as `setting=answer`.
 - `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
 - `the_newer_sections_test.dart` draws the 20 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
-  53 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
+  59 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
 
 What looks different from the round before, in a theme nobody touched:
 
@@ -123,7 +134,10 @@ These are on `main` too:
 - the discount of a clearance was counted with the product's own kind of discount at the dear end of a range of prices
 - a heart was filled before the server had answered, and a second touch asked a second time
 - "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
-- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 46 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 62 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+
+- a shop that never saved its maintenance settings kept the app on its first picture for ever
+- the contact page threw where the settings carry no country code
 
 Seen and left alone: `ApiChecker` reports a refused call through the open page, and throws into the log when the refusal comes before a page is open. Nothing is shown and nothing stops.
 

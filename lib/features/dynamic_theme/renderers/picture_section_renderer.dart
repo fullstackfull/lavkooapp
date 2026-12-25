@@ -17,8 +17,6 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/theme/experience/experience.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -126,7 +124,6 @@ class _VideoBanner extends StatelessWidget {
 
   static const Color _night = Color(0xFF04231A);
   static const Color _ivory = Color(0xFFFFFDF7);
-  static const Color _forest = Color(0xFF053522);
 
   /// As light as the shade under the words may be made and still let them be read over a white
   /// picture.
@@ -136,13 +133,13 @@ class _VideoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
     final settings = section.settings;
-    final edge = SectionEdge.of(context, 12);
+    final edge = SectionEdge.of(context);
     final video = settings.string('video');
     final hasFilm = ThemeFilm.addressOf(video) != null;
     final framing = PictureFraming.chosen([settings]);
     final still = ThemePicture(settings: settings);
     final button = ThemeButton.of(context, settings,
-        usual: 'discover', color: _ivory, ink: _forest);
+        usual: 'discover', isOnPicture: true);
     final hasWords = section.title != null ||
         section.subtitle != null ||
         section.eyebrow != null;
@@ -247,11 +244,13 @@ class _BrandStory extends StatelessWidget {
     final settings = section.settings;
     final brand = settings.part('brand');
     final side = SectionSide.of(settings);
-    final edge = SectionEdge.of(context, 12);
+    final edge = SectionEdge.of(context);
     final hasPicture = settings.string('image') != null;
     final isOver = section.variant == 'over' && hasPicture;
     final logo = settings.flag('logo', true) ? brand.string('image') : null;
-    final title = section.title ?? brand.string('name');
+    // The logo says whose story it is; without one the name does.
+    final title =
+        section.title ?? (logo == null ? brand.string('name') : null);
     final button = ThemeButton.of(
       context,
       settings,
@@ -266,7 +265,7 @@ class _BrandStory extends StatelessWidget {
     );
 
     final words = Padding(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(isOver ? 28 : 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: side.cross,
@@ -337,15 +336,17 @@ class _BrandStory extends StatelessWidget {
                 Positioned.fill(child: ThemePicture(settings: settings)),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                      12,
+                      20,
                       _heightOf(context, settings, untouched: 420, share: .85) *
-                          .5,
-                      12,
-                      12),
-                  child: LavkooGlass(
-                    look: look,
-                    place: GlassPlace.hero,
-                    corners: look.innerCorners,
+                          .7,
+                      20,
+                      20),
+                  // On paper and not on glass: a whole story is read here.
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: style.surface,
+                      borderRadius: BorderRadius.circular(look.glass.radius),
+                    ),
                     child: wide,
                   ),
                 ),
@@ -704,14 +705,17 @@ class _Routine extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       padding: const EdgeInsets.all(4),
-      alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, color: palette.primary),
-      child: Text('${index + 1}',
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-              color: palette.onPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w800)),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text('${index + 1}',
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(
+                color: palette.onPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800)),
+      ),
     );
   }
 

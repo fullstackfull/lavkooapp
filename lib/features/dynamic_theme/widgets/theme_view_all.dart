@@ -16,9 +16,12 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 /// [ThemeActionResolver], the same routing a banner tap goes through, so a section's heading link
 /// and its cards can never disagree about where the section leads.
 class ThemeViewAll extends StatelessWidget {
-  const ThemeViewAll._({required this.action});
+  const ThemeViewAll._({required this.action, required this.words});
 
   final ThemeAction action;
+
+  /// The key of what the link says.
+  final String words;
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
 
@@ -32,7 +35,9 @@ class ThemeViewAll extends StatelessWidget {
     final action = _destinationOf(section);
     if (action == null || !_actions.isNavigable(action)) return null;
 
-    return ThemeViewAll._(action: action);
+    return ThemeViewAll._(
+        action: action,
+        words: section.type == 'brand_slider' ? 'all_brands' : 'view_all');
   }
 
   /// Where each section's heading leads.
@@ -81,10 +86,10 @@ class ThemeViewAll extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(
-            getTranslated('view_all', context) ?? 'View all',
+            getTranslated(words, context) ?? 'View all',
             style: textBold.copyWith(
               color: color,
-              fontSize: Dimensions.fontSizeSmall,
+              fontSize: 14.5,
             ),
           ),
           const SizedBox(width: 3),

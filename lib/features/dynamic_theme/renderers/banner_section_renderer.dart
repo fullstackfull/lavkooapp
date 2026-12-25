@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
@@ -195,14 +196,21 @@ class _Row extends StatelessWidget {
   Widget _buildRow(BuildContext context, double width) {
     final settings = section.settings;
     final radius = ThemeStyle.of(context).bannerRadius;
+    // More of them than two a row are read one after another on the website's phone, each large
+    // enough for its words, unless the merchant chose how many a phone shows.
+    final isMany = section.type == 'promotional_banner' &&
+        settings.forScreen(context, 'columns') == null &&
+        settings.integer('columns', 2) > 2;
     // What the merchant moved for this section stands before the measures at the top of this file.
     final gap = settings
             .moved('gap', untouched: section.type == 'store_banner' ? 16 : 24)
             ?.clamp(0, 48)
             .toDouble() ??
-        _kBannerGap;
+        (isMany ? 12 : _kBannerGap);
     final overlay = settings.flag('overlay', true);
-    final side = SectionEdge.of(context, _kBannerSidePadding);
+    final side = isMany
+        ? SectionEdge.of(context)
+        : SectionEdge.of(context, _kBannerSidePadding);
 
     // A paged row shows one banner; a free rail shows the next one peeking, which is what tells a
     // shopper it moves at all.
@@ -210,12 +218,14 @@ class _Row extends StatelessWidget {
         settings.forScreen(context, 'columns')?.clamp(1, 4) ?? _kBannerColumns;
     final cardWidth = paged
         ? width - side * 2
-        : (width - side - gap * columns) /
+        : isMany
+            ? (width - side * 2) * .74
+            : (width - side - gap * columns) /
         (columns + _kBannerPeek);
     final ratio = switch (settings.string('ratio')) {
       'square' => 1.0,
       'portrait' => 0.75,
-      _ => _kBannerRatio,
+      _ => isMany ? 16 / 9 : _kBannerRatio,
     };
     final asked = section.type == 'store_banner'
         ? settings.forScreen(context, 'height')
@@ -247,7 +257,7 @@ class _Row extends StatelessWidget {
               left: side,
               right: index == cards.length - 1 ? side : 0,
             ),
-            child: _CardTile(
+            child: PictureTile(
                 section: section,
                 card: cards[index],
                 radius: radius,
@@ -273,7 +283,7 @@ class _Row extends StatelessWidget {
               index: index,
               child: SizedBox(
             width: cardWidth,
-            child: _CardTile(
+            child: PictureTile(
               section: section,
               card: cards[index],
               radius: radius,
@@ -304,9 +314,6 @@ class _CarouselState extends State<_Carousel> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final calculatedHeight = (screenWidth * 0.5); // غير 0.5 إلى 0.71 إذا كنت لا تزال تريد النسبة القديمة
-    // debugPrint('📏 مقاس الكونتينر الفعلي: العرض = $screenWidth | الارتفاع = $calculatedHeight');
     final settings = widget.section.settings;
     final cards = widget.cards;
 
@@ -328,7 +335,7 @@ class _CarouselState extends State<_Carousel> {
           children: [
             CarouselSlider.builder(
               itemCount: cards.length,
-              itemBuilder: (context, index, _) => _CardTile(
+              itemBuilder: (context, index, _) => PictureTile(
                 section: widget.section,
                 card: cards[index],
                 radius: ThemeStyle.of(context).bannerRadius,
@@ -384,7 +391,13 @@ class _Strip extends StatelessWidget {
     final side = SectionEdge.of(context);
     // One card has nothing after it to give a glimpse of.
     final width = cards.length == 1 ? page - side * 2 : page * 0.75;
-    final height = section.settings.forScreen(context, 'height');
+    // A strip of the page is as high as its merchant made it, though never higher than a phone's
+    // page has room to show whole.
+    final height = section.settings.forScreen(context, 'height') ??
+        (section.type == 'banner_strip'
+            ? math.min(
+                section.settings.integer('height', 320), (page * 1.2).round())
+            : null);
 
     return SizedBox(
       height: height?.clamp(120, 640).toDouble() ?? width * 0.42,
@@ -396,7 +409,7 @@ class _Strip extends StatelessWidget {
             SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) => SizedBox(
           width: width,
-          child: _CardTile(
+          child: PictureTile(
               section: section,
               card: cards[index],
               radius: side == 0 ? 0 : radius,
@@ -437,7 +450,7 @@ class _Mosaic extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: side),
         child: AspectRatio(
           aspectRatio: 16 / 9,
-          child: _CardTile(
+          child: PictureTile(
               section: section,
               card: cards.first,
               radius: radius,
@@ -462,7 +475,7 @@ class _Mosaic extends StatelessWidget {
           children: [
             Expanded(
               flex: 3,
-              child: _CardTile(
+              child: PictureTile(
                   section: section,
                   card: lead,
                   radius: radius,
@@ -477,7 +490,7 @@ class _Mosaic extends StatelessWidget {
                   for (var index = 0; index < rest.length; index++) ...[
                     if (index > 0) SizedBox(height: gap),
                     Expanded(
-                      child: _CardTile(
+                      child: PictureTile(
                         section: section,
                         card: rest[index],
                         radius: radius,
@@ -501,13 +514,12 @@ class _Mosaic extends StatelessWidget {
       {required double radius, required double gap}) {
     final settings = section.settings;
     final row = (settings.forScreen(context, 'height')?.toDouble() ??
-            math.min(settings.decimal('height', 240),
-                MediaQuery.sizeOf(context).width * .5))
+            settings.integer('height', 240))
         .clamp(120, 480)
         .toDouble();
     double high(int rows) => row * rows + gap * (rows - 1);
 
-    Widget tile(ThemeCard card) => _CardTile(
+    Widget tile(ThemeCard card) => PictureTile(
           section: section,
           card: card,
           radius: radius,
@@ -587,8 +599,7 @@ class _Splits extends StatelessWidget {
         : _kBannerGap;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-          horizontal: SectionEdge.of(context, _kBannerSidePadding)),
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: Column(children: [
         for (final (index, card) in cards.indexed) ...[
           if (index > 0) SizedBox(height: gap),
@@ -613,7 +624,7 @@ class _Split extends StatelessWidget {
     final page = MediaQuery.sizeOf(context).width;
     final isWide = page >= 600;
     final corners = BorderRadius.circular(
-        SectionEdge.of(context, 1) == 0 ? 0 : style.bannerRadius);
+        SectionEdge.of(context, 1) == 0 ? 0 : look.glass.radius * 1.15);
     final hasWords = card.title != null ||
         card.subtitle != null ||
         card.eyebrow != null ||
@@ -622,12 +633,12 @@ class _Split extends StatelessWidget {
     final height = (settings.forScreen(context, 'height') ??
             (isWide
                 ? math.min(settings.integer('height', 460), 460)
-                : page / _kBannerRatio))
+                : math.min(settings.integer('height', 460), (page * 1.18).round())))
         .clamp(120, 900)
         .toDouble();
     final picture = SizedBox(
       height: height,
-      child: _CardTile(
+      child: PictureTile(
         section: section,
         card: card,
         radius: 0,
@@ -642,7 +653,7 @@ class _Split extends StatelessWidget {
     final ground = asked ?? look.palette.surfaceAlt;
     final isTappable = BannerSectionRenderer._tappable(card);
     final words = Padding(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+      padding: const EdgeInsets.all(26),
       child: _SplitWords(
         card: card,
         ink: style.inkOn(ground),
@@ -729,7 +740,7 @@ class _SplitWords extends StatelessWidget {
           Text(eyebrow,
               textDirection: directionOf(eyebrow),
               style: TextStyle(
-                  color: soft, fontSize: 12, fontWeight: FontWeight.w700)),
+                  color: soft, fontSize: 14, fontWeight: FontWeight.w500)),
         if (card.title case final title?)
           Text(title,
               textDirection: directionOf(title),
@@ -777,8 +788,9 @@ AlignmentDirectional? _placeOf(ThemeSectionSchema section) =>
           };
 
 /// One banner: its image, its optional text overlay, and its tap.
-class _CardTile extends StatelessWidget {
-  const _CardTile({
+class PictureTile extends StatelessWidget {
+  const PictureTile({
+    super.key,
     required this.section,
     required this.card,
     required this.radius,
@@ -801,9 +813,11 @@ class _CardTile extends StatelessWidget {
   /// How dark the merchant wants the photo, in per cent, with where the builder starts it. A
   /// section says it for a strip, and a tile for itself.
   (int, int)? get _askedVeil {
-    final (settings, start) = section.type == 'banner_strip'
-        ? (section.settings, 45)
-        : (card.settings, 30);
+    final (settings, start) = switch (section.type) {
+      'banner_strip' => (section.settings, 45),
+      'interest_tiles' => (card.settings, 35),
+      _ => (card.settings, 30),
+    };
     final asked = int.tryParse(settings.string('overlay') ?? '');
     return asked == null ? null : (asked.clamp(0, 90), start);
   }
@@ -829,6 +843,7 @@ class _CardTile extends StatelessWidget {
     final frames = card.frames;
     final framing = PictureFraming.of(section, card);
     final hasText = card.title != null || card.subtitle != null;
+    final place = _placeOf(section);
 
     final content = Container(
       // A soft ambient shadow separates the banner from the page the way the storefront's card
@@ -893,52 +908,50 @@ class _CardTile extends StatelessWidget {
                   color: style.look.experience.dark.background
                       .withValues(alpha: _wash)),
             if (overlayText && hasText) ...[
-              // The scrim exists so white overlay text stays legible on a photograph the merchant
-              // chose without knowing what would sit on top of it. Taller and softer than before:
-              // it fades from readable to invisible instead of cutting a hard band mid-image.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    stops: const [0.0, 0.7, 1.0],
-                    colors: _isWrittenDark(style, card)
-                        // Dark words of the merchant's choosing want a pale mist, not a dark one.
-                        ? [
-                            for (final alpha in const [.9, .55, .0])
-                              Colors.white.withValues(alpha: alpha)
-                          ]
-                        : [
-                            for (final alpha in [.86, .6 * _middle, .0])
-                              // The shop's own night rather than black.
-                              style.look.experience.dark.background
-                                  .withValues(alpha: alpha)
-                          ],
-                  ),
-                ),
-              ),
-              if (_placeOf(section) case final place?)
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 26),
-                    child: LayoutBuilder(
-                      builder: (context, room) => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: place.resolve(Directionality.of(context)),
-                        child: SizedBox(
-                          width: math.min(room.maxWidth, 620),
-                          child: _CardText(card: card, isLarge: true),
+              // The shade exists so white overlay text stays legible on a photograph the merchant
+              // chose without knowing what would sit on top of it.
+              Positioned.fill(
+                  child: LayoutBuilder(
+                    builder: (context, room) => Align(
+                      alignment: Alignment.bottomCenter,
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(maxHeight: room.maxHeight),
+                        // It lies under the words and fades out above them: the rest of the photo
+                        // is seen as it was taken.
+                        child: ShadeUnderWords(
+                          takesRoom: false,
+                          reach: _middle,
+                          // Dark words of the merchant's choosing want a pale mist, not a dark one.
+                          color: _isWrittenDark(style, card)
+                              ? Colors.white
+                              : ShadeUnderWords.night,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.bottomStart
+                                .resolve(Directionality.of(context)),
+                            child: SizedBox(
+                              width: room.maxWidth,
+                              child: Align(
+                                alignment: place ?? Alignment.center,
+                                child: Container(
+                                  width: place == null
+                                      ? room.maxWidth
+                                      : math.min(room.maxWidth, 620),
+                                  padding: place == null
+                                      ? const EdgeInsets.all(16)
+                                      : const EdgeInsets.fromLTRB(
+                                          22, 14, 22, 26),
+                                  child: _CardText(
+                                      card: card, isLarge: place != null),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                )
-              else
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  bottom: 14,
-                  child: _CardText(card: card),
                 ),
             ],
             if (card.badge case final badge?)
@@ -1027,8 +1040,8 @@ class _CardText extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colour.withValues(alpha: .85),
-              fontSize: Dimensions.fontSizeExtraSmall,
-              fontWeight: FontWeight.w600,
+              fontSize: isLarge ? 14 : 12.5,
+              fontWeight: FontWeight.w500,
             ),
           ),
         if (card.title != null)
@@ -1038,44 +1051,49 @@ class _CardText extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colour,
-              fontSize: isLarge ? 29 : Dimensions.fontSizeLarge,
-              height: isLarge ? 1.25 : null,
+              fontSize: isLarge ? 29 : 17,
+              height: isLarge ? 1.25 : 1.35,
               fontWeight: isLarge
                   ? style.look.typography.headingWeight
                   : FontWeight.w700,
             ),
           ),
-        if (card.subtitle != null)
+        if (card.subtitle != null) ...[
+          if (isLarge && card.title != null) const SizedBox(height: 14),
           Text(
             card.subtitle!,
             maxLines: isLarge ? 3 : 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colour.withValues(alpha: .9),
-              fontSize: isLarge ? 16 : Dimensions.fontSizeSmall,
+              fontSize: isLarge ? 16 : 13,
               height: isLarge ? 1.6 : null,
             ),
           ),
+        ],
         if (card.buttonText != null)
         // The merchant's call to action as a real pill — a hero that says "Shop now"
         // instead of hoping the whole rectangle reads as tappable.
           Container(
-            margin: EdgeInsets.only(top: isLarge ? 14 : 8),
+            margin: EdgeInsets.only(top: isLarge ? 14 : 10),
             padding: isLarge
-                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 11)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
+                : const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+            // The look's own button, kept apart from the photo by a line.
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .94),
-              borderRadius: BorderRadius.circular(999),
+              color: style.primary,
+              borderRadius:
+                  BorderRadius.circular(style.look.shape.radiusButton),
+              border: Border.all(color: const Color(0xFFFFFDF7)),
             ),
             child: Text(
               card.buttonText!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Colors.black87,
+                color: style.look.palette.onPrimary,
                 fontWeight: FontWeight.w700,
-                fontSize: isLarge ? 15 : 12,
+                fontSize: isLarge ? 15 : 14,
               ),
             ),
           ),

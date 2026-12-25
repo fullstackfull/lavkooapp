@@ -60,7 +60,6 @@ class _EditorialCollection extends StatelessWidget {
   final ThemeSectionSchema section;
 
   static const Color _ivory = Color(0xFFFFFDF7);
-  static const Color _forest = Color(0xFF053522);
 
   /// How far the products come up over the picture in the arrangement that lays them on it.
   static const double _overlap = 120;
@@ -81,32 +80,39 @@ class _EditorialCollection extends StatelessWidget {
             hasHeading: false,
             hasParts: true,
             child: Builder(
-                builder: (context) => _drawn(context, _shown(products))),
+                builder: (context) =>
+                    _drawn(context, _shown(context, products))),
           );
         },
       );
 
-  /// Beside the picture the products stand in rows of two, where a last one alone would leave a
-  /// hole.
-  List<Product> _shown(List<Product>? products) {
+  /// On a phone, and beside the picture, the products stand in rows of two, where a last one alone
+  /// would leave a hole.
+  List<Product> _shown(BuildContext context, List<Product>? products) {
     final all = [
       ...?products?.take(section.settings.integer('limit', 4).clamp(1, 12))
     ];
-    return section.variant == 'side' && all.length > 2 && all.length.isOdd
+    final isInTwos = section.variant == 'side' || _across(context) == 2;
+    return isInTwos && all.length > 2 && all.length.isOdd
         ? all.sublist(0, all.length - 1)
         : all;
   }
 
+  int _across(BuildContext context) =>
+      section.settings.forScreen(context, 'columns')?.clamp(1, 6) ??
+      (_isWide(context)
+          ? section.settings.integer('columns', 4).clamp(1, 6)
+          : 2);
+
   Widget _drawn(BuildContext context, List<Product> products) {
     final settings = section.settings;
     final look = ThemeStyle.of(context).look;
-    final edge = SectionEdge.of(context, 12);
+    final edge = SectionEdge.of(context);
     final gap = look.layout.gridGap;
     final room = MediaQuery.sizeOf(context).width - edge * 2;
     final corners =
         BorderRadius.circular(edge == 0 ? 0 : look.glass.radius * 1.15);
-    final columns = settings.forScreen(context, 'columns')?.clamp(1, 6) ??
-        (_isWide(context) ? settings.integer('columns', 4).clamp(1, 6) : 2);
+    final columns = _across(context);
 
     if (section.variant == 'side' && _isWide(context)) {
       const across = 2;
@@ -217,10 +223,7 @@ class _EditorialCollection extends StatelessWidget {
     final ink = isOver ? _ivory : style.textPrimary;
     final quiet = isOver ? _ivory : style.mutedText;
     final button = ThemeButton.of(context, section.settings,
-        usual: 'view_all',
-        action: section.viewAll,
-        color: isOver ? _ivory : null,
-        ink: isOver ? _forest : null);
+        usual: 'view_all', action: section.viewAll, isOnPicture: isOver);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>
@@ -239,14 +242,15 @@ class _EditorialCollection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (section.eyebrow case final eyebrow?)
-            line(eyebrow, 12.5, quiet, FontWeight.w700, 1.35),
+            line(eyebrow, 14, quiet.withValues(alpha: isOver ? .85 : 1),
+                FontWeight.w500, 1.35),
           if (section.title case final title?)
-            line(title, 26, ink, type.headingWeight, 1.3),
+            line(title, 24, ink, type.headingWeight, 1.3),
           if (section.subtitle case final subtitle?)
             Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: line(
-                    subtitle, 15, quiet, FontWeight.w400, type.lineHeight)),
+                    subtitle, 14, quiet, FontWeight.w400, type.lineHeight)),
           if (button != null)
             Padding(padding: const EdgeInsets.only(top: 16), child: button),
         ],
@@ -509,7 +513,7 @@ class _LetterOfBrands extends StatefulWidget {
   static const double gap = 12;
 
   static TextStyle nameStyle(Color color) => TextStyle(
-      color: color, fontSize: 15, height: 1.35, fontWeight: FontWeight.w600);
+      color: color, fontSize: 15, height: 1.35, fontWeight: FontWeight.w500);
 
   @override
   State<_LetterOfBrands> createState() => _LetterOfBrandsState();

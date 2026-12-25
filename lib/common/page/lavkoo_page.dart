@@ -89,7 +89,7 @@ class LavkooPage extends StatelessWidget {
           ),
         ),
         parts.above(),
-        ...slivers,
+        ...slivers.map(parts.fitted),
         parts.below(),
         parts.foot,
         SliverToBoxAdapter(

@@ -211,8 +211,7 @@ void main() {
     });
 
     // `around_the_screens_test.dart` has the bar to buy from, which a strip stands above.
-    test('is only ever over what scrolls on a screen',
-        () {
+    test('is only ever over what scrolls on a screen', () {
       final hosts = [
         for (final file in Directory('lib').listSync(recursive: true))
           if (file is File &&
@@ -220,12 +219,11 @@ void main() {
               file.readAsStringSync().contains('FloatingStrips('))
             file.path.split('/').last,
       ];
-      expect(hosts.toSet()..remove('floating_strips.dart'),
-          {
-            'home_screens.dart',
-            'experience_page_screen.dart',
-            'around_the_screen.dart',
-          });
+      expect(hosts.toSet()..remove('floating_strips.dart'), {
+        'home_screens.dart',
+        'experience_page_screen.dart',
+        'around_the_screen.dart',
+      });
     });
   });
 

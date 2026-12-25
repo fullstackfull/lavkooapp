@@ -71,6 +71,7 @@ class SectionSource {
     this.params = const {},
     this.note,
     this.endsAt,
+    this.title,
     this.tabs = const [],
   });
 
@@ -82,6 +83,9 @@ class SectionSource {
   /// When this source's urgency expires — a flash deal's end — or the moment the section was told
   /// to end on. Null for everything timeless.
   final DateTime? endsAt;
+
+  /// What the shop calls what is behind it, as a flash deal has a name of its own.
+  final String? title;
 
   /// One source per tab, for a tabbed section — in tab order.
   final List<SectionSource> tabs;
@@ -95,6 +99,7 @@ class SectionSource {
         params: {...params, 'limit': limit},
         note: note,
         endsAt: endsAt,
+        title: title,
         tabs: tabs,
       );
 
@@ -144,6 +149,7 @@ class SectionSource {
       endsAt: DateTime.tryParse(_asString(json['ends_at']) ??
           _asString(json['deal_ends_at']) ??
           ''),
+      title: _asString(json['title']),
       tabs: _asList(json['tabs'])
           .map((tab) => SectionSource.fromJson(_asMap(tab)))
           .toList(growable: false),
@@ -531,9 +537,13 @@ class ThemePayload {
     required this.withheld,
     this.screens = const {},
     this.isDraft = false,
+    this.title,
   });
 
   final String page;
+
+  /// What its merchant called the page, in the language it was asked for in.
+  final String? title;
 
   /// Monotonic, one step per publish. `0` means nothing has ever been published.
   final int revision;
@@ -590,6 +600,7 @@ class ThemePayload {
 
     return ThemePayload(
       page: _asString(json['page']) ?? 'home',
+      title: _asString(json['title']),
       revision: _asInt(json['revision']) ?? 0,
       schemaVersion: _asInt(json['schema_version']) ?? 0,
       engineVersion: _asInt(json['engine_version']) ?? 0,

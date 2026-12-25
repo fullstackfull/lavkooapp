@@ -198,6 +198,10 @@ class SectionBoundary extends StatelessWidget {
     this.anchor,
   });
 
+  /// Whether [context] is drawn inside a section of the theme, and not on a screen of the app's own.
+  static bool isAround(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<SectionBoundary>() != null;
+
   final ThemeSectionSchema section;
   final SectionRendererRegistry registry;
 
