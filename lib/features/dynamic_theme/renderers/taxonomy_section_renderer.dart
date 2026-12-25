@@ -25,7 +25,7 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 ///
 /// One renderer, and every display style the builder offers for each:
 ///
-///   category_grid   circles · cards · tiles · chips
+///   category_grid   circles · cards · tiles · chips · rail · mosaic
 ///   brand_slider    tiles · circles · rail
 ///   vendor_slider   cards · rail · compact
 ///
@@ -58,6 +58,8 @@ enum TaxonomyLayout {
   nameCards,
   chips,
   compactList,
+  tileRail,
+  mosaic,
 }
 
 /// The layout a taxonomy section's display style asks for.
@@ -86,6 +88,8 @@ TaxonomyLayout taxonomyLayoutFor(String type, String? variant) {
       'cards' => TaxonomyLayout.nameCards,
       'tiles' => TaxonomyLayout.bareGrid,
       'chips' => TaxonomyLayout.chips,
+      'rail' => TaxonomyLayout.tileRail,
+      'mosaic' => TaxonomyLayout.mosaic,
       _ => TaxonomyLayout.circleRail,
     },
   };
@@ -199,6 +203,8 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
           TaxonomyLayout.bareGrid => _ImageGrid(
               section: section, entries: entries, onTap: _open, labelBelow: false),
           TaxonomyLayout.chips => _Chips(entries: entries, onTap: _open),
+          TaxonomyLayout.tileRail => _TileRail(entries: entries, onTap: _open),
+          TaxonomyLayout.mosaic => _Mosaic(entries: entries, onTap: _open),
           TaxonomyLayout.nameCards => _NameCards(
               section: section, entries: entries, onTap: _open),
           TaxonomyLayout.circleRail => _CircleRail(
@@ -1019,6 +1025,213 @@ class _NameCards extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// A category as a card: its picture, and its name on the card's own ground under it.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({required this.entry, required this.onTap});
+
+  final _Entry entry;
+  final VoidCallback onTap;
+
+  /// Room for a name of two lines, so that the pictures of a row are one size.
+  static double namesHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(13) * 1.3 * 2 + 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+
+    return Material(
+      color: style.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: style.look.cardCorners,
+        side: BorderSide(color: style.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ExcludeSemantics(
+                  child: entry.image == null
+                      ? ColoredBox(
+                          color: style.look.palette.surfaceAlt,
+                          child: Center(
+                            child: Text(entry.name!.characters.first,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                    color: style.primary,
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                        )
+                      : CustomImageWidget(
+                          image: entry.image!,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                ),
+              ),
+              Container(
+                height: namesHeight(context),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(entry.name!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: style.textPrimary,
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ]),
+      ),
+    );
+  }
+}
+
+/// The cards of the categories in one row that is swiped.
+class _TileRail extends StatelessWidget {
+  const _TileRail({required this.entries, required this.onTap});
+
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // Two and the edge of a third on a phone, so that the row is seen to go on.
+    final width =
+        (MediaQuery.sizeOf(context).width * .4).clamp(120.0, 200.0);
+
+    return SizedBox(
+      height: width + _CategoryTile.namesHeight(context),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+        itemCount: entries.length,
+        separatorBuilder: (_, __) =>
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+        itemBuilder: (context, index) => SectionPart(
+          index: index,
+          child: SizedBox(
+            width: width,
+            child: _CategoryTile(
+                entry: entries[index], onTap: () => onTap(entries[index])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The cards of the categories in sizes that take turns, six by six: a large one, two small ones, a
+/// wide one, and two small ones again. Whatever is left alone in its row has all of it.
+class _Mosaic extends StatelessWidget {
+  const _Mosaic({required this.entries, required this.onTap});
+
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  static const double _gap = Dimensions.paddingSizeSmall;
+  static const int _inATurn = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final low = 118 + _CategoryTile.namesHeight(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: Column(children: [
+        for (var first = 0; first < entries.length; first += _inATurn) ...[
+          if (first > 0) const SizedBox(height: _gap),
+          ...isWide ? _wide(first, low) : _narrow(first, low),
+        ],
+      ]),
+    );
+  }
+
+  /// Those from [first] that there are, [most] at most.
+  List<int> _from(int first, int most) => [
+        for (var at = first; at < math.min(first + most, entries.length); at++)
+          at
+      ];
+
+  Widget _tile(int at) => SectionPart(
+        index: at,
+        child: _CategoryTile(
+            entry: entries[at], onTap: () => onTap(entries[at])),
+      );
+
+  Widget _row(List<int> places, double height) => SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (count, at) in places.indexed) ...[
+              if (count > 0) const SizedBox(width: _gap),
+              Expanded(child: _tile(at)),
+            ],
+          ],
+        ),
+      );
+
+  Iterable<Widget> _spaced(List<Widget> rows) sync* {
+    for (final (at, row) in rows.indexed) {
+      if (at > 0) yield const SizedBox(height: _gap);
+      yield row;
+    }
+  }
+
+  Iterable<Widget> _narrow(int first, double low) {
+    final pairs = [
+      (_from(first, 1), low * 2 + _gap),
+      (_from(first + 1, 2), low),
+      (_from(first + 3, 1), low),
+      (_from(first + 4, 2), low),
+    ];
+    return _spaced([
+      for (final (places, height) in pairs)
+        if (places.isNotEmpty) _row(places, height),
+    ]);
+  }
+
+  /// Where there is room, the small ones stand beside the large one.
+  Iterable<Widget> _wide(int first, double low) {
+    final small = _from(first + 1, 2);
+    final broad = _from(first + 3, 1);
+    final last = _from(first + 4, 2);
+
+    return _spaced([
+      SizedBox(
+        height: low * 2 + _gap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _tile(first)),
+            if (small.isNotEmpty) ...[
+              const SizedBox(width: _gap),
+              Expanded(
+                child: Column(children: [
+                  Expanded(
+                      child: _row(small, double.infinity)),
+                  if (broad.isNotEmpty) ...[
+                    const SizedBox(height: _gap),
+                    Expanded(child: _row(broad, double.infinity)),
+                  ],
+                ]),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (last.isNotEmpty) _row(last, low),
+    ]);
   }
 }
 

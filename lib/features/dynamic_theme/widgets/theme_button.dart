@@ -26,7 +26,8 @@ class ThemeButton extends StatelessWidget {
   final double height;
   final double fontSize;
 
-  /// The button's own colour and its letters', on a ground where the look's button is not seen.
+  /// The button's own colour and its letters', on a ground where the look's button is not seen. A
+  /// quiet one is letters only, in its own colour.
   final Color? color;
   final Color? ink;
 
@@ -79,22 +80,23 @@ class ThemeButton extends StatelessWidget {
       );
     }
 
+    final letters = color ?? style.primary;
     return TextButton(
       onPressed: go,
       style: TextButton.styleFrom(
         minimumSize: Size(48, height < 48 ? 48 : height),
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        foregroundColor: style.primary,
+        foregroundColor: letters,
       ),
       child: Text(
         label,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: style.primary,
+          color: letters,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
           decoration: TextDecoration.underline,
-          decorationColor: style.primary,
+          decorationColor: letters,
         ),
       ),
     );

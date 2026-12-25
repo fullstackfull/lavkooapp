@@ -31,7 +31,7 @@ List<Product> productsFrom(dynamic data) {
 }
 
 /// The products a section names, asked for once it is built.
-class SectionProducts extends StatefulWidget {
+class SectionProducts extends StatelessWidget {
   const SectionProducts(
       {super.key, required this.section, required this.builder});
 
@@ -41,27 +41,49 @@ class SectionProducts extends StatefulWidget {
   final Widget Function(BuildContext context, List<Product>? products) builder;
 
   @override
-  State<SectionProducts> createState() => _SectionProductsState();
+  Widget build(BuildContext context) => !section.source.isApi
+      ? builder(context, const [])
+      : SectionAnswer(
+          section: section,
+          builder: (context, isAnswered, data) =>
+              builder(context, isAnswered ? productsFrom(data) : null),
+        );
 }
 
-class _SectionProductsState extends State<SectionProducts> {
-  @override
-  Widget build(BuildContext context) {
-    final section = widget.section;
-    if (!section.source.isApi) return widget.builder(context, const []);
+/// What the shop answered to the address a section names, asked for once it is built.
+class SectionAnswer extends StatefulWidget {
+  const SectionAnswer(
+      {super.key, required this.section, this.source, required this.builder});
 
-    return Consumer<DynamicThemeController>(
-      builder: (context, controller, _) {
-        final response = controller.dataFor(section);
-        if (response == null || !response.isSuccess) {
-          // After the frame: asking tells whoever listens, which a build may not do.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) controller.loadSectionData(section);
-          });
-        }
-        return widget.builder(context,
-            response == null ? null : productsFrom(response.response?.data));
-      },
-    );
-  }
+  final ThemeSectionSchema section;
+
+  /// What is asked in place of the section's own address, for more of the same.
+  final SectionSource? source;
+
+  /// Given no data where the shop could not answer.
+  final Widget Function(BuildContext context, bool isAnswered, dynamic data)
+      builder;
+
+  @override
+  State<SectionAnswer> createState() => _SectionAnswerState();
+}
+
+class _SectionAnswerState extends State<SectionAnswer> {
+  @override
+  Widget build(BuildContext context) => Consumer<DynamicThemeController>(
+        builder: (context, controller, _) {
+          final section = widget.section;
+          final response = controller.dataFor(section);
+          if (response == null || !response.isSuccess) {
+            // After the frame: asking tells whoever listens, which a build may not do.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              controller.loadKeyedData(
+                  section.uuid, widget.source ?? section.source);
+            });
+          }
+          return widget.builder(
+              context, response != null, response?.response?.data);
+        },
+      );
 }

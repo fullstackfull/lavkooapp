@@ -107,6 +107,8 @@ class BannerSectionRenderer extends SectionRenderer {
       section: section,
       // What is one drawing arrives as one; what stands in a row arrives piece by piece.
       hasParts: body is _Row && !body.paged || body is _Splits,
+      // Words that were given a side of the picture are not written over it as well.
+      hasHeading: _placeOf(section) == null,
       child: body,
     );
   }
@@ -763,6 +765,17 @@ class _SplitWords extends StatelessWidget {
   }
 }
 
+/// The side of a strip its merchant moved the words to, where they are written large. In the middle,
+/// where the builder starts them, they are written as on every other banner.
+AlignmentDirectional? _placeOf(ThemeSectionSchema section) =>
+    section.type != 'banner_strip'
+        ? null
+        : switch (section.settings.string('place')) {
+            'start' => AlignmentDirectional.bottomStart,
+            'end' => AlignmentDirectional.bottomEnd,
+            _ => null,
+          };
+
 /// One banner: its image, its optional text overlay, and its tap.
 class _CardTile extends StatelessWidget {
   const _CardTile({
@@ -848,10 +861,13 @@ class _CardTile extends StatelessWidget {
                 framing: framing,
               )
             else if (image != null)
-              CustomImageWidget(
-                image: image,
-                fit: framing.fit,
-                alignment: framing.alignment,
+              framing.turn(
+                context,
+                CustomImageWidget(
+                  image: image,
+                  fit: framing.fit,
+                  alignment: framing.alignment,
+                ),
               )
             else if (style.color(card.background) != null)
                 ColoredBox(color: style.color(card.background)!)
@@ -901,12 +917,29 @@ class _CardTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                left: 14,
-                right: 14,
-                bottom: 14,
-                child: _CardText(card: card),
-              ),
+              if (_placeOf(section) case final place?)
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 26),
+                    child: LayoutBuilder(
+                      builder: (context, room) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: place.resolve(Directionality.of(context)),
+                        child: SizedBox(
+                          width: math.min(room.maxWidth, 620),
+                          child: _CardText(card: card, isLarge: true),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 14,
+                  child: _CardText(card: card),
+                ),
             ],
             if (card.badge case final badge?)
               PositionedDirectional(
@@ -973,9 +1006,10 @@ bool _isWrittenDark(ThemeStyle style, ThemeCard card) =>
     (style.color(card.textColor)?.computeLuminance() ?? 1) < .4;
 
 class _CardText extends StatelessWidget {
-  const _CardText({required this.card});
+  const _CardText({required this.card, this.isLarge = false});
 
   final ThemeCard card;
+  final bool isLarge;
 
   @override
   Widget build(BuildContext context) {
@@ -1000,30 +1034,36 @@ class _CardText extends StatelessWidget {
         if (card.title != null)
           Text(
             card.title!,
-            maxLines: 2,
+            maxLines: isLarge ? 3 : 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colour,
-              fontSize: Dimensions.fontSizeLarge,
-              fontWeight: FontWeight.w700,
+              fontSize: isLarge ? 29 : Dimensions.fontSizeLarge,
+              height: isLarge ? 1.25 : null,
+              fontWeight: isLarge
+                  ? style.look.typography.headingWeight
+                  : FontWeight.w700,
             ),
           ),
         if (card.subtitle != null)
           Text(
             card.subtitle!,
-            maxLines: 1,
+            maxLines: isLarge ? 3 : 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colour.withValues(alpha: .9),
-              fontSize: Dimensions.fontSizeSmall,
+              fontSize: isLarge ? 16 : Dimensions.fontSizeSmall,
+              height: isLarge ? 1.6 : null,
             ),
           ),
         if (card.buttonText != null)
         // The merchant's call to action as a real pill — a hero that says "Shop now"
         // instead of hoping the whole rectangle reads as tappable.
           Container(
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            margin: EdgeInsets.only(top: isLarge ? 14 : 8),
+            padding: isLarge
+                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 11)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .94),
               borderRadius: BorderRadius.circular(999),
@@ -1032,10 +1072,10 @@ class _CardText extends StatelessWidget {
               card.buttonText!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.black87,
                 fontWeight: FontWeight.w700,
-                fontSize: 12,
+                fontSize: isLarge ? 15 : 12,
               ),
             ),
           ),

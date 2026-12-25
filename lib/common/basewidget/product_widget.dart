@@ -61,6 +61,19 @@ class ProductWidget extends StatefulWidget {
         this.showRating = true,
         this.style = ProductCardStyle.standard});
 
+  /// What [product] is sold for, with whatever is taken off it, as its card writes it.
+  static String sellingPrice(BuildContext context, Product product) {
+    final clearance = product.clearanceSale;
+    final isCleared = (clearance?.discountAmount ?? 0) > 0;
+
+    return PriceConverter.convertPrice(
+      context,
+      product.unitPrice,
+      discountType: isCleared ? clearance?.discountType : product.discountType,
+      discount: isCleared ? clearance?.discountAmount : product.discount,
+    );
+  }
+
   @override
   State<ProductWidget> createState() => _ProductWidgetState();
 }
@@ -99,7 +112,7 @@ class _ProductWidgetState extends State<ProductWidget> {
         meta: _metaLine(),
         isRated:
             widget.showRating && (widget.productModel.reviewCount ?? 0) > 0,
-        price: _sellingPrice(context),
+        price: ProductWidget.sellingPrice(context, widget.productModel),
         oldPrice: hasDiscount()
             ? PriceConverter.convertPrice(
             context, widget.productModel.unitPrice)
@@ -135,20 +148,6 @@ class _ProductWidgetState extends State<ProductWidget> {
         ),
       ),
     ).animateCardEntrance();
-  }
-
-  String _sellingPrice(BuildContext context) {
-    final clearance = widget.productModel.clearanceSale;
-    final isCleared = (clearance?.discountAmount ?? 0) > 0;
-
-    return PriceConverter.convertPrice(
-      context,
-      widget.productModel.unitPrice,
-      discountType:
-      isCleared ? clearance?.discountType : widget.productModel.discountType,
-      discount:
-      isCleared ? clearance?.discountAmount : widget.productModel.discount,
-    );
   }
 
   (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {

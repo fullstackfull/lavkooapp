@@ -2818,5 +2818,11 @@
   "play_the_film": "تشغيل الفيديو",
   "stop_the_film": "إيقاف الفيديو مؤقتًا",
   "the_time_is_over": "انتهى الوقت",
-  "get_the_app": "حمّل التطبيق"
+  "get_the_app": "حمّل التطبيق",
+  "search_brands": "ابحث عن علامة تجارية",
+  "a_field_to_find_a_brand": "ابحث عن علامة تجارية باسمها",
+  "letters_to_jump_by": "انتقل إلى حرف",
+  "no_brand_has_this_name": "لا توجد علامة تجارية بهذا الاسم",
+  "no_ratings_yet": "لا توجد تقييمات بعد",
+  "brand_of_the_product": "العلامة التجارية"
 }

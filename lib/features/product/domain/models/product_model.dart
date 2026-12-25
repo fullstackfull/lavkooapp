@@ -101,6 +101,9 @@ class Product {
   int? _minimumOrderQty;
   int? wishList;
   Brand? brand;
+
+  /// The name of its category, where the answer holds it and not only the category's number.
+  String? categoryName;
   ImageFullUrl? digitalFileReadyFullUrl;
   List<DigitalVariation>? digitalVariation;
   ImageFullUrl? previewFileFullUrl;
@@ -410,6 +413,7 @@ class Product {
       }
     }
     brand = json['brand'] != null ? Brand.fromJson(json['brand']) : null;
+    if (json['category'] case {'name': final String name}) categoryName = name;
     _thumbnailFullUrl = json['thumbnail_full_url'] != null
         ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
         : null;

@@ -2762,5 +2762,11 @@
   "play_the_film": "Play the video",
   "stop_the_film": "Pause the video",
   "the_time_is_over": "The time is over",
-  "get_the_app": "Get the app"
+  "get_the_app": "Get the app",
+  "search_brands": "Search brands",
+  "a_field_to_find_a_brand": "Find a brand by its name",
+  "letters_to_jump_by": "Go to a letter",
+  "no_brand_has_this_name": "No brand has this name",
+  "no_ratings_yet": "No ratings yet",
+  "brand_of_the_product": "Brand"
 }

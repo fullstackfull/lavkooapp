@@ -79,7 +79,8 @@ class SectionSource {
   final Map<String, dynamic> params;
   final String? note;
 
-  /// When this source's urgency expires — a flash deal's end. Null for everything timeless.
+  /// When this source's urgency expires — a flash deal's end — or the moment the section was told
+  /// to end on. Null for everything timeless.
   final DateTime? endsAt;
 
   /// One source per tab, for a tabbed section — in tab order.
@@ -124,7 +125,9 @@ class SectionSource {
       endpoint: _asString(json['endpoint']),
       params: _asMap(json['params']),
       note: _asString(json['note']),
-      endsAt: DateTime.tryParse(_asString(json['deal_ends_at']) ?? ''),
+      endsAt: DateTime.tryParse(_asString(json['ends_at']) ??
+          _asString(json['deal_ends_at']) ??
+          ''),
       tabs: _asList(json['tabs'])
           .map((tab) => SectionSource.fromJson(_asMap(tab)))
           .toList(growable: false),
@@ -362,6 +365,24 @@ class ThemeSectionSchema {
   String? get title => settings.string('title');
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
+
+  /// Whether it lies over the foot of the page and not in it.
+  bool get floats => type == 'floating_strip';
+
+  /// The moment its merchant told it to end on, or null where it has none. The server says it with
+  /// its own hour's distance from Greenwich; a moment without one is read on this phone's clock.
+  DateTime? get endsAt =>
+      source.endsAt ?? DateTime.tryParse(settings.string('ends_on') ?? '');
+
+  /// What its impression reports as: a stored section's row id, or a campaign overlay's
+  /// `campaign-{id}` — the one non-numeric identity the shop's ingest accepts. A section with
+  /// neither has no identity to count.
+  String? get countedAs {
+    if (id > 0) return '$id';
+
+    final match = RegExp(r'^campaign-(\d+)').firstMatch(uuid);
+    return match == null ? null : 'campaign-${match.group(1)}';
+  }
 
   /// This section as a dark page shows it: with the pictures its merchant kept for the dark.
   ThemeSectionSchema get inTheDark => ThemeSectionSchema(

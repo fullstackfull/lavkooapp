@@ -451,11 +451,14 @@ class _Gallery extends StatelessWidget {
                 label: picture.string('image_alt') ?? title,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 80),
-                  child: CustomImageWidget(
-                    image: picture.string('image_mobile') ??
-                        picture.string('image')!,
-                    fit: BoxFit.fitWidth,
-                    width: double.infinity,
+                  child: PictureFraming.chosen([section.settings]).turn(
+                    context,
+                    CustomImageWidget(
+                      image: picture.string('image_mobile') ??
+                          picture.string('image')!,
+                      fit: BoxFit.fitWidth,
+                      width: double.infinity,
+                    ),
                   ),
                 ),
               )
@@ -582,10 +585,13 @@ class _TheLook extends StatelessWidget {
         },
       );
 
-  /// A point is measured from the picture's left in every language: the picture is not turned.
+  /// A point is measured from the picture's left in every language, and goes with the picture where
+  /// that is turned round.
   Iterable<Widget> _points(
       BuildContext context, List<Product> products, Size size) sync* {
     final palette = ThemeStyle.of(context).look.palette;
+    final isTurned =
+        PictureFraming.chosen([section.settings]).isTurned(context);
 
     for (final block in section.blocks) {
       final product = products
@@ -600,7 +606,8 @@ class _TheLook extends StatelessWidget {
       if (product == null || at.length != 2) continue;
 
       yield Positioned(
-        left: (size.width * at[0] / 100 - _point / 2)
+        left: (size.width * (isTurned ? 100 - at[0] : at[0]) / 100 -
+                _point / 2)
             .clamp(0, math.max(0, size.width - _point)),
         top: (size.height * at[1] / 100 - _point / 2)
             .clamp(0, math.max(0, size.height - _point)),
