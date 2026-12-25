@@ -1,0 +1,95 @@
+{
+  "look": {
+    "layout.container_width": "It is how wide the page of a computer grows; a phone's page is as wide as the phone.",
+    "layout.columns_desktop": "It counts the columns on a computer; the app follows the number for phones.",
+    "layout.columns_tablet": "It counts the columns of the website on a tablet; the app follows the number for phones.",
+    "layout.section_spacing": "It is the distance on a computer; the app follows the distance for phones.",
+    "components.footer": "The app has its tabs at the foot of the screen, and no footer.",
+    "glass.drawer": "The menu of the app stands beside the page and not over it, so there is nothing for a glass to show.",
+    "glass.chips": "The chips of the app are plain, so that no more than a few panes on a page have to blur."
+  },
+  "every_section": {
+    "visible": "Whether a section is shown at all is decided by the server, which does not send the app one that is hidden.",
+    "markets": "Which countries see a section is decided by the server, which sends the app only those of the customer's country."
+  },
+  "announcement_bar": {
+    "padding_top": "The announcement is one plain bar across the page, on the website as in the app.",
+    "padding_bottom": "The announcement is one plain bar across the page, on the website as in the app.",
+    "width": "The announcement is one plain bar across the page, on the website as in the app.",
+    "alignment": "The announcement is one plain bar across the page, on the website as in the app.",
+    "heading_style": "The announcement is one plain bar across the page, on the website as in the app.",
+    "frame": "The announcement is one plain bar across the page, on the website as in the app.",
+    "frame_radius": "The announcement is one plain bar across the page, on the website as in the app.",
+    "frame_border": "The announcement is one plain bar across the page, on the website as in the app.",
+    "frame_shadow": "The announcement is one plain bar across the page, on the website as in the app.",
+    "section_glass": "The announcement is one plain bar across the page, on the website as in the app.",
+    "image_ratio": "The announcement is one plain bar across the page, on the website as in the app."
+  },
+  "product_slider": {
+    "arrows": "A row is swiped with a finger on a phone, so it has no arrows to press."
+  },
+  "promotional_banner": {
+    "style=rail": "The app shows the tiles as a row that is swiped already, so there is no second row to choose.",
+    "ratio=auto": "The pictures of a row are one height on a phone, so none of them keeps the proportions it was made in."
+  },
+  "banner_mosaic": {
+    "layout_lock": "It keeps the wide page's arrangement on narrow screens, where the tiles would be too small to read or to press."
+  },
+  "banner_strip": {
+    "parallax": "The picture stands still on a phone, where a background that lags behind the page makes scrolling stutter."
+  },
+  "store_banner": {
+    "width=full": "Its slideshow reaches both edges of a phone whatever is chosen; the other arrangements follow the choice."
+  },
+  "brand_slider": {
+    "style=story": "The app shows the brands as circles in the first style already."
+  },
+  "look_point": {
+    "title": "It is the merchant's own note for finding the point in the builder; a customer sees the name of the product."
+  },
+  "bundle": {
+    "discount": "The website shows a price of the whole set that the basket does not charge, so the app shows the price of each product only.",
+    "button_text": "Each product of the set has its own button for the basket in the app."
+  },
+  "app_download": {
+    "qr": "The code is there to be scanned with a phone, and the customer already holds the phone and the app."
+  },
+  "rich_text": {
+    "text_columns=two": "Two columns of text beside each other cannot be read on a phone; the website puts them under each other there as well.",
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "spacer": {
+    "padding_top": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "padding_bottom": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "width": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "section_scheme": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "frame": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "frame_radius": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "frame_border": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "frame_shadow": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "section_glass": "The app leaves exactly the height that was chosen, without the air and the box other sections have.",
+    "section_motion": "The app leaves exactly the height that was chosen, without the air and the box other sections have."
+  },
+  "content_tabs": {
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "social_links": {
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "custom_html": {
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "section_heading": {
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "button_group": {
+    "width=full": "It holds words only, and letters against the edge of a phone cannot be read; a narrow section is narrow on a tablet."
+  },
+  "slide": {
+    "text_color": "The words of a slide stand on a pane of their own, in the ink that can be read on it by day and by night, on the website as in the app."
+  },
+  "interest": {
+    "text_color": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them.",
+    "overlay": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them."
+  }
+}
