@@ -164,7 +164,7 @@ class _IconRow extends StatelessWidget {
     dress == _Dress.boxed ? Border.all(color: style.border) : null;
 
     return SizedBox(
-      height: 92,
+      height: rowHeight(context, fixed: 28, letters: 64),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -337,7 +337,7 @@ class _BubbleRow extends StatelessWidget {
     const size = 74.0;
 
     return SizedBox(
-      height: size + 44,
+      height: rowHeight(context, fixed: size + 8, letters: 36),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -407,7 +407,7 @@ class _TestimonialRail extends StatelessWidget {
     final theme = Theme.of(context);
 
     return SizedBox(
-      height: compact ? 104 : 148,
+      height: rowHeight(context, fixed: 34, letters: compact ? 70 : 114),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
@@ -739,9 +739,6 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // اطبع الحقول الجاية من السيرفر لتعرف أسماءها إذا الرقم ما ظهر.
-    debugPrint('STAT block settings: ${settings.raw}');
-
     var value = _StatsPanel._first(settings, _StatsPanel._valueKeys);
     final label = _StatsPanel._first(
       settings,

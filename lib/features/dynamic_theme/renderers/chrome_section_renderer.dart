@@ -40,7 +40,11 @@ class AnnouncementSectionRenderer extends SectionRenderer {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: style.color(settings.string('text_color')) ?? Colors.white,
+          color: style.color(settings.string('text_color')) ??
+              // On a bar of the look's own colour, the letters the look puts on it.
+              (settings.string('background') == null
+                  ? style.look.palette.onPrimary
+                  : Colors.white),
           fontSize: Dimensions.fontSizeSmall,
           fontWeight: FontWeight.w600,
         ),

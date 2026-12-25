@@ -68,3 +68,9 @@ class ThemeStyle extends InheritedWidget {
   @override
   bool updateShouldNotify(ThemeStyle oldWidget) => oldWidget.fallback != fallback;
 }
+
+/// How high a row that scrolls sideways is: [fixed] for its picture and its margins, and [letters] for its words, which grow with the size
+/// of the letters the customer reads in.
+double rowHeight(BuildContext context,
+        {required double fixed, required double letters}) =>
+    fixed + letters * MediaQuery.textScalerOf(context).scale(14) / 14;

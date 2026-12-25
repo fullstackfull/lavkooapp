@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -202,7 +203,7 @@ class _ProductTabsState extends State<_ProductTabs> {
             const SizedBox(height: Dimensions.paddingSizeSmall),
             if (activeIsApi && (response == null || controller.isKeyLoading(key)))
               SizedBox(
-                height: 250,
+                height: productRowHeight(context, 160),
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
@@ -223,9 +224,13 @@ class _ProductTabsState extends State<_ProductTabs> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisExtent: 250,
+                  mainAxisExtent: productRowHeight(
+                      context,
+                      (MediaQuery.sizeOf(context).width -
+                              Dimensions.paddingSizeSmall * 3) /
+                          2),
                   crossAxisSpacing: Dimensions.paddingSizeSmall,
                   mainAxisSpacing: Dimensions.paddingSizeSmall,
                 ),
@@ -235,7 +240,7 @@ class _ProductTabsState extends State<_ProductTabs> {
               )
             else
               SizedBox(
-                height: 250,
+                height: productRowHeight(context, 160),
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),

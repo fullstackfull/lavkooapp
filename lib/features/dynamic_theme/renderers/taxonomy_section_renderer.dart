@@ -555,7 +555,7 @@ class _CircleRail extends StatelessWidget {
     final style = ThemeStyle.of(context);
 
     return SizedBox(
-      height: size + 44,
+      height: rowHeight(context, fixed: size + 8, letters: 36),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),

@@ -355,7 +355,11 @@ class _Strip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = ThemeStyle.of(context).radius;
-    final width = MediaQuery.sizeOf(context).width * 0.75;
+    final page = MediaQuery.sizeOf(context).width;
+    // One card has nothing after it to give a glimpse of.
+    final width = cards.length == 1
+        ? page - Dimensions.paddingSizeDefault * 2
+        : page * 0.75;
 
     return SizedBox(
       height: width * 0.42,

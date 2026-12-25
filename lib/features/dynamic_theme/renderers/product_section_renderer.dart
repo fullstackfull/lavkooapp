@@ -279,13 +279,16 @@ class _RailShimmer extends StatelessWidget {
 
 const double _railCardWidth = 174;
 
-/// A rail is as high as its cards: what a photo and its words need at the size the reader asked for.
-double _railHeight(BuildContext context) {
+double _railHeight(BuildContext context) =>
+    productRowHeight(context, _railCardWidth);
+
+/// A row is as high as its cards of [width]: what a photo and its words need at the size the reader asked for.
+double productRowHeight(BuildContext context, double width) {
   final look = LavkooLook.of(context);
 
   const margin = Dimensions.paddingSizeExtraSmall * 2;
   return LavkooProductCard.heightOf(
-          context, look, _railCardWidth - margin) +
+          context, look, width - margin) +
       margin;
 }
 
