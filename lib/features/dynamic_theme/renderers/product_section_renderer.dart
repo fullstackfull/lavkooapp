@@ -2,17 +2,23 @@ import 'dart:async';
 
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_shop_header.dart';
@@ -117,11 +123,12 @@ class _ProductSectionState extends State<_ProductSection> {
           return ThemeSectionShell(
             section: section,
             trailing: ThemeViewAll.forSection(section),
+            usualTitle: section.settings.part('brand').string('name'),
             child: const _RailShimmer(),
           );
         }
 
-        final products = _productsFrom(response.response?.data).take(limit).toList();
+        final products = productsFrom(response.response?.data).take(limit).toList();
 
         // A rail that resolved to nothing disappears entirely. The merchant sees why in the
         // builder's readiness panel; a shopper should never meet a titled band with no contents.
@@ -132,6 +139,8 @@ class _ProductSectionState extends State<_ProductSection> {
           children: [
             if (section.type == 'vendor_showcase')
               ThemeShopHeader(section: section),
+            if (section.type == 'category_showcase')
+              SectionPart(child: _CategoryIntro(section: section)),
             if (showClock)
               Padding(
                 padding: const EdgeInsets.only(
@@ -146,9 +155,18 @@ class _ProductSectionState extends State<_ProductSection> {
           ],
         );
 
+        final brand = section.settings.part('brand');
+
         return ThemeSectionShell(
           section: section,
           trailing: ThemeViewAll.forSection(section),
+          hasParts: !showClock,
+          usualTitle: brand.string('name'),
+          mark: section.type == 'brand_showcase' &&
+                  section.settings.flag('logo', true) &&
+                  brand.string('image') != null
+              ? _BrandMark(brand: brand)
+              : null,
           // A deal with a live clock is the approved flash band: one
           // blue→magenta field carrying the countdown and the white cards.
           child: showClock
@@ -157,7 +175,7 @@ class _ProductSectionState extends State<_ProductSection> {
                       horizontal: Dimensions.paddingSizeSmall),
                   child: Container(
                     decoration: BoxDecoration(
-                      gradient: BrandGradients.flash,
+                      gradient: _flashOf(ThemeStyle.of(context).look),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     padding: const EdgeInsets.symmetric(
@@ -170,6 +188,17 @@ class _ProductSectionState extends State<_ProductSection> {
       },
     );
   }
+
+  /// The look's own colour going into its darkest, under the letters the look puts on it.
+  static LinearGradient _flashOf(LavkooLook look) => LinearGradient(
+        colors: [
+          look.palette.primary,
+          Color.lerp(look.palette.primary,
+              look.isDark ? Colors.white : Colors.black, .22)!,
+        ],
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+      );
 
   Widget _layout(ThemeSectionSchema section, List<Product> products) {
     final showCart = section.settings.flag('add_to_cart', true);
@@ -186,34 +215,12 @@ class _ProductSectionState extends State<_ProductSection> {
       ProductLayout.spotlight =>
         _Spotlight(products: products, showCart: showCart),
       ProductLayout.rail =>
-        _Rail(products: products, showCart: showCart, trending: trending),
+        _Rail(
+            products: products,
+            showCart: showCart,
+            trending: trending,
+            settings: section.settings),
     };
-  }
-
-  /// Products out of whatever shape the endpoint returned.
-  ///
-  /// The catalogue endpoints are consistent today — `{total_size, products: [...]}` — but this
-  /// renderer follows a URL the server chose, and one endpoint returning a bare list must cost
-  /// that rail and nothing more. Every branch that cannot produce products produces none.
-  List<Product> _productsFrom(dynamic data) {
-    try {
-      final raw = switch (data) {
-        {'products': final List<dynamic> items} => items,
-        List<dynamic> items => items,
-        {'data': final List<dynamic> items} => items,
-        // Deal-of-the-day answers with ONE formatted product, not a wrapper —
-        // a bare object with an id is that product.
-        Map<String, dynamic> single when single.containsKey('id') => [single],
-        _ => const <dynamic>[],
-      };
-
-      return raw
-          .whereType<Map<String, dynamic>>()
-          .map(Product.fromJson)
-          .toList(growable: false);
-    } catch (_) {
-      return const [];
-    }
   }
 }
 
@@ -301,34 +308,125 @@ double _largeHeight(BuildContext context, double share) {
   return needed.clamp(360, 470);
 }
 
-/// The default: a horizontally scrolling row of cards.
-class _Rail extends StatelessWidget {
-  const _Rail({required this.products, this.showCart = true, this.trending = false});
+/// The default: a horizontally scrolling row of cards, which goes on by itself where its merchant
+/// asked for that and the customer's phone allows movement.
+class _Rail extends StatefulWidget {
+  const _Rail({
+    required this.products,
+    this.showCart = true,
+    this.trending = false,
+    this.settings = ThemeSettings.empty,
+  });
 
   final bool trending;
 
   final List<Product> products;
   final bool showCart;
+  final ThemeSettings settings;
+
+  @override
+  State<_Rail> createState() => _RailState();
+}
+
+class _RailState extends State<_Rail> {
+  final ScrollController _scroll = ScrollController();
+  Timer? _timer;
+  int _first = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _runOrRest();
+  }
+
+  @override
+  void didUpdateWidget(_Rail old) {
+    super.didUpdateWidget(old);
+    _runOrRest();
+  }
+
+  void _runOrRest() {
+    _timer?.cancel();
+    final settings = widget.settings;
+    final motion = LavkooMotion.of(context);
+    if (!settings.flag('autoplay', false) ||
+        widget.products.length < 2 ||
+        !motion.allowsAutoplay ||
+        !TickerMode.valuesOf(context).enabled) {
+      return;
+    }
+    _timer = Timer.periodic(
+      Duration(
+          milliseconds: settings.integer('interval', 4000).clamp(2000, 20000)),
+      (_) => _goOn(),
+    );
+  }
+
+  void _goOn() {
+    if (!mounted || !_scroll.hasClients) return;
+    final place = _scroll.position;
+    // A customer who is looking through the row themselves is not hurried along.
+    if (place.isScrollingNotifier.value) return;
+    final next = place.pixels + _railCardWidth;
+    _scroll.animateTo(
+      place.pixels >= place.maxScrollExtent - 1
+          ? 0
+          : next.clamp(0, place.maxScrollExtent),
+      duration: LavkooMotion.of(context).duration * 2,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  bool _follow(ScrollNotification moved) {
+    final first = (moved.metrics.pixels / _railCardWidth)
+        .round()
+        .clamp(0, widget.products.length - 1);
+    if (first != _first) setState(() => _first = first);
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final products = widget.products;
+    final showDots =
+        widget.settings.flag('pagination', false) && products.length > 1;
+    final row = SizedBox(
       height: _railHeight(context),
       child: ListView.builder(
+        controller: _scroll,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        padding: EdgeInsets.symmetric(
+            horizontal:
+                SectionEdge.of(context, Dimensions.paddingSizeSmall)),
         itemCount: products.length,
         // A floating card's shadow falls outside its own row.
         clipBehavior: Clip.none,
-        itemBuilder: (context, index) => SizedBox(
-          width: _railCardWidth,
-          child: ProductWidget(
-              productModel: products[index],
-              showCartButton: showCart,
-              rank: trending && index < 3 ? index + 1 : null),
+        itemBuilder: (context, index) => SectionPart(
+          index: index,
+          child: SizedBox(
+            width: _railCardWidth,
+            child: ProductWidget(
+                productModel: products[index],
+                showCartButton: widget.showCart,
+                rank: widget.trending && index < 3 ? index + 1 : null),
+          ),
         ),
       ),
     );
+    if (!showDots) return row;
+
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      NotificationListener<ScrollNotification>(onNotification: _follow, child: row),
+      const SizedBox(height: Dimensions.paddingSizeSmall),
+      ThemeCarouselDots(count: products.length, activeIndex: _first),
+    ]);
   }
 }
 
@@ -342,15 +440,21 @@ class _Grid extends StatelessWidget {
   final ThemeSectionSchema section;
   final List<Product> products;
 
+  /// More than this, and a card has no room for its price.
+  static const int _mostColumns = 4;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    // The section's columns are of the website's page; a look has a phone's and a tablet's own.
-    final columns = look.layout.columnsAt(width);
+    // The section's columns are of the website's page; a look has a phone's and a tablet's own,
+    // and gives way to the number the merchant wrote for this very screen.
+    final columns =
+        section.settings.forScreen(context, 'columns')?.clamp(1, _mostColumns) ??
+            look.layout.columnsAt(width);
     final showCart = section.settings.flag('add_to_cart', true);
 
-    final side = Dimensions.paddingSizeDefault;
+    final side = SectionEdge.of(context);
     final gap = look.layout.gridGap;
     final cardWidth =
         (width - side * 2 - gap * (columns - 1)) / columns;
@@ -369,11 +473,14 @@ class _Grid extends StatelessWidget {
         mainAxisSpacing: gap,
         crossAxisSpacing: gap,
       ),
-      itemBuilder: (context, index) => ProductWidget(
-          productModel: products[index],
-          margin: 0,
-          showCartButton: showCart,
-          rank: trending && index < 3 ? index + 1 : null),
+      itemBuilder: (context, index) => SectionPart(
+        index: index,
+        child: ProductWidget(
+            productModel: products[index],
+            margin: 0,
+            showCartButton: showCart,
+            rank: trending && index < 3 ? index + 1 : null),
+      ),
     );
   }
 }
@@ -402,7 +509,8 @@ class _CarouselState extends State<_Carousel> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CarouselSlider.builder(
+        SectionPart(
+            child: CarouselSlider.builder(
           itemCount: products.length,
           itemBuilder: (context, index, _) => Padding(
             padding: const EdgeInsets.symmetric(
@@ -417,7 +525,9 @@ class _CarouselState extends State<_Carousel> {
             viewportFraction: 0.62,
             enlargeCenterPage: true,
             enlargeFactor: 0.18,
-            autoPlay: settings.flag('autoplay', false) && products.length > 1,
+            autoPlay: settings.flag('autoplay', false) &&
+                products.length > 1 &&
+                LavkooMotion.of(context).allowsAutoplay,
             autoPlayInterval: Duration(
               milliseconds: settings.integer('interval', 4000).clamp(2000, 20000),
             ),
@@ -425,7 +535,7 @@ class _CarouselState extends State<_Carousel> {
             onPageChanged:
                 showDots ? (index, _) => setState(() => _slide = index) : null,
           ),
-        ),
+        )),
         if (showDots) ...[
           const SizedBox(height: Dimensions.paddingSizeSmall),
           ThemeCarouselDots(count: products.length, activeIndex: _slide),
@@ -450,8 +560,9 @@ class _Spotlight extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        SectionPart(
+            child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
           child: SizedBox(
             height: _largeHeight(context, 1),
             child: ProductWidget(
@@ -460,7 +571,7 @@ class _Spotlight extends StatelessWidget {
                 showCartButton: showCart,
                 style: ProductCardStyle.large),
           ),
-        ),
+        )),
         if (rest.isNotEmpty) ...[
           const SizedBox(height: Dimensions.paddingSizeSmall),
           _Rail(products: rest, showCart: showCart),
@@ -482,16 +593,199 @@ class _List extends StatelessWidget {
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+      padding: EdgeInsets.symmetric(
+          horizontal: SectionEdge.of(context, Dimensions.paddingSizeSmall)),
       itemCount: products.length,
-      itemBuilder: (context, index) => ProductWidget(
-          productModel: products[index],
-          showCartButton: showCart,
-          style: ProductCardStyle.horizontal),
+      itemBuilder: (context, index) => SectionPart(
+        index: index,
+        child: ProductWidget(
+            productModel: products[index],
+            showCartButton: showCart,
+            style: ProductCardStyle.horizontal),
+      ),
     );
   }
 }
 
+/// The mark of the brand a section is about, on the light plate its artwork was drawn for.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({required this.brand});
+
+  final ThemeSettings brand;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+
+    return Container(
+      width: 52,
+      height: 52,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: style.look.innerCorners,
+        border: Border.all(color: style.border),
+      ),
+      child: ExcludeSemantics(
+        child: CustomImageWidget(
+            image: brand.string('image')!, fit: BoxFit.contain),
+      ),
+    );
+  }
+}
+
+/// What a category says of itself above its products: its own banner, and the categories inside it.
+class _CategoryIntro extends StatelessWidget {
+  const _CategoryIntro({required this.section});
+
+  final ThemeSectionSchema section;
+
+  static const ThemeActionResolver _actions = ThemeActionResolver();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final settings = section.settings;
+    final showcase = settings.part('showcase');
+    final banner = showcase.part('banner');
+    final picture = banner.string('image_mobile') ?? banner.string('image');
+    final inner = settings.flag('sub_categories', true)
+        ? showcase
+            .parts('sub_categories')
+            .where((category) => category.string('name') != null)
+            .toList(growable: false)
+        : const <ThemeSettings>[];
+    final hasBanner = settings.flag('banner', true) && picture != null;
+    if (!hasBanner && inner.isEmpty) return const SizedBox.shrink();
+
+    final edge = SectionEdge.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasBanner)
+          Padding(
+            padding: EdgeInsets.fromLTRB(edge, 0, edge, 12),
+            child: _banner(context, banner, picture,
+                BorderRadius.circular(edge == 0 ? 0 : style.bannerRadius)),
+          ),
+        if (inner.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault),
+              child: Row(children: [
+                for (final category in inner)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ActionChip(
+                      label: Text(category.string('name')!),
+                      labelStyle: TextStyle(
+                          color: style.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13),
+                      backgroundColor: style.surface,
+                      side: BorderSide(color: style.border),
+                      shape: const StadiumBorder(),
+                      onPressed: () => _actions.go(
+                        context,
+                        ThemeAction(
+                          type: 'category',
+                          id: category.integer('id', 0),
+                          slug: category.string('slug'),
+                          label: category.string('name'),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The banner at the proportions it was drawn in, since it carries its own words, with what the
+  /// merchant wrote beside it under it.
+  Widget _banner(BuildContext context, ThemeSettings banner, String picture,
+      BorderRadius corners) {
+    final style = ThemeStyle.of(context);
+    final link = banner.string('link');
+    final action = !banner.action.isNone
+        ? banner.action
+        : link == null
+            ? section.viewAll
+            : ThemeAction(type: 'url', url: link);
+    final title = banner.string('title');
+    final subtitle = banner.string('subtitle');
+    final button = banner.string('button_text');
+
+    final drawn = ClipRRect(
+      borderRadius: corners,
+      child: ColoredBox(
+        color: style.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: 72,
+                  maxHeight: MediaQuery.sizeOf(context).width * 1.2),
+              child: Semantics(
+                image: true,
+                label: title ?? section.title,
+                child: CustomImageWidget(
+                    image: picture,
+                    fit: BoxFit.fitWidth,
+                    width: double.infinity),
+              ),
+            ),
+            if (title != null || subtitle != null || button != null)
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null)
+                      Text(title,
+                          textDirection: directionOf(title),
+                          style: TextStyle(
+                              color: style.textPrimary,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700)),
+                    if (subtitle != null)
+                      Text(subtitle,
+                          textDirection: directionOf(subtitle),
+                          style:
+                              TextStyle(color: style.mutedText, fontSize: 13)),
+                    if (button != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(button,
+                            style: TextStyle(
+                                color: style.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    return !_actions.isNavigable(action)
+        ? drawn
+        : InkWell(
+            borderRadius: corners,
+            onTap: () => _actions.go(context, action),
+            child: drawn,
+          );
+  }
+}
 
 /// The clock that makes a flash deal a flash deal.
 ///

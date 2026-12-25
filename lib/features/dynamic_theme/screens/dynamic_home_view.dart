@@ -10,8 +10,8 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -146,29 +146,13 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
     }
   }
 
-  /// Under a look a section comes into place as the scroll brings it on screen, and is drawn in the
-  /// look with what the merchant asked for this one section alone.
-  static Widget _comingIn(BuildContext context, ThemeSectionSchema section,
-      {required Widget child}) {
+  /// A section comes into place as the scroll brings it on screen, the way the theme lets things
+  /// come in. One that asks for a way of its own brings its own parts in.
+  static Widget _comingIn(ThemeSectionSchema section, {required Widget child}) {
     final key = ValueKey(section.uuid);
-    final look = LavkooLook.of(context);
-
-    final settings = section.settings;
-    final own = look.experience.forSection(
-      glass: settings.string('section_glass'),
-      imageRatio: settings.string('image_ratio'),
-    );
-    return LavkooReveal(
-      key: key,
-      entrance: Entrance.of(settings.string('section_motion')),
-      child: own == look.experience
-          ? child
-          : Theme(
-              data: Theme.of(context)
-                  .copyWith(extensions: [look.copyWith(experience: own)]),
-              child: child,
-            ),
-    );
+    return arrivalOf(section.settings) == null
+        ? LavkooReveal(key: key, child: child)
+        : KeyedSubtree(key: key, child: child);
   }
 
   @override
@@ -195,7 +179,6 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
                 ...controller.sections,
               ])
                 _comingIn(
-                  context,
                   section,
                   child: SectionBoundary(
                     // The anchor the impression check measures. Kept out here rather than inside the
@@ -240,7 +223,11 @@ class SectionBoundary extends StatelessWidget {
     // subtree to nothing; debug builds keep Flutter's red screen so developers see the error).
     // A builder swapped here and restored in a finally never covered them: descendants build
     // later in the frame, after the restore.
-    final rendered = registry.render(context, section) ?? const SizedBox.shrink();
+    final rendered = SectionStage(
+      section: section,
+      builder: (context, section) =>
+          registry.render(context, section) ?? const SizedBox.shrink(),
+    );
 
     // The anchor wraps rather than replaces: a KeyedSubtree adds no box and no layout, so a
     // section measures exactly what it drew.

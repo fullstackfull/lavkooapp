@@ -20,6 +20,7 @@ class LavkooMotion {
     required this.sharedImages,
     required this.continuous,
     required ExperienceMotion theme,
+    this.isReduced = false,
   }) : _theme = theme;
 
   static const Duration _reducedFade = Duration(milliseconds: 120);
@@ -39,6 +40,7 @@ class LavkooMotion {
         sharedImages: false,
         continuous: false,
         theme: theme,
+        isReduced: true,
       );
     }
 
@@ -91,7 +93,14 @@ class LavkooMotion {
   /// Whether anything may keep moving on its own. It still stops with the page it is on: its ticker
   /// is muted on a covered route and while the app is in the background.
   final bool continuous;
+
+  /// Whether the phone asked for less movement. Then nothing travels, whoever asks for it.
+  final bool isReduced;
   final ExperienceMotion _theme;
+
+  /// Whether a row may go on by itself once its merchant asked for that: the phone and the theme
+  /// must both allow movement at all.
+  bool get allowsAutoplay => !isReduced && duration > Duration.zero;
 
   bool allows(MotionFeature feature) =>
       duration > Duration.zero && _theme.allows(feature);

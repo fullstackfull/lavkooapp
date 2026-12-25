@@ -7,6 +7,8 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -34,6 +36,25 @@ class LavkooHero extends StatefulWidget {
   State<LavkooHero> createState() => _LavkooHeroState();
 }
 
+/// The arrangements a section may choose for its hero; the first three are a theme's own too.
+enum HeroStyle {
+  stage,
+  editorial,
+  immersive,
+  split,
+  centered;
+
+  static HeroStyle of(ThemeSettings settings, LavkooLook look) =>
+      values
+          .where((style) => style.name == settings.string('hero_style'))
+          .firstOrNull ??
+      switch (look.components.hero) {
+        LookHero.stage => stage,
+        LookHero.editorial => editorial,
+        LookHero.immersive => immersive,
+      };
+}
+
 class _LavkooHeroState extends State<LavkooHero> {
   int _slide = 0;
 
@@ -43,17 +64,17 @@ class _LavkooHeroState extends State<LavkooHero> {
     final settings = widget.section.settings;
     final cards = widget.section.cards!;
     final card = cards[_slide.clamp(0, cards.length - 1)];
-    final kind = look.components.hero;
+    final kind = HeroStyle.of(settings, look);
     final motion = LavkooMotion.of(context);
     final screen = MediaQuery.sizeOf(context);
 
-    final isImmersive = kind == LookHero.immersive;
+    final isImmersive = kind == HeroStyle.immersive;
     final asked =
         settings.integer('height_mobile', settings.integer('height', 560));
     final share = switch (kind) {
-      LookHero.stage => 1.12,
-      LookHero.editorial => .74,
-      LookHero.immersive => 1.3,
+      HeroStyle.stage || HeroStyle.centered => 1.12,
+      HeroStyle.editorial || HeroStyle.split => .74,
+      HeroStyle.immersive => 1.3,
     };
     // The shop's height is for a wide page: a phone never draws a hero taller, only shorter, and
     // never one that leaves nothing of the page in sight under it.
@@ -70,12 +91,22 @@ class _LavkooHeroState extends State<LavkooHero> {
       itemBuilder: (context, index, _) => _Photo(
         card: cards[index],
         framing: PictureFraming.of(widget.section, cards[index]),
+        // The words stand on their own pane where nothing else lies over the photo; only the
+        // wide arrangements shade it, as they do on the website.
+        hasVeil: isImmersive || kind == HeroStyle.centered,
+        grows: settings.flag('ken_burns', true) &&
+            motion.allowsAutoplay &&
+            index == _slide,
+        time: Duration(
+            milliseconds:
+                settings.integer('interval', 5000).clamp(3000, 20000)),
       ),
       options: CarouselOptions(
         height: height,
         viewportFraction: 1,
-        // It moves on its own only while it is being looked at, and only if the look still does.
-        autoPlay: motion.continuous &&
+        // It goes on by itself only while it is being looked at, and never where the phone or the
+        // theme stands still.
+        autoPlay: motion.allowsAutoplay &&
             TickerMode.valuesOf(context).enabled &&
             settings.flag('autoplay', true) &&
             cards.length > 1,
@@ -95,20 +126,46 @@ class _LavkooHeroState extends State<LavkooHero> {
       duration: motion.duration,
       layoutBuilder: (current, previous) => Stack(
         alignment: AlignmentDirectional.bottomStart,
+        fit: StackFit.passthrough,
         children: [...previous, if (current != null) current],
       ),
       child: _Words(
         key: ValueKey(_slide),
         look: look,
         card: card,
+        isCentred: kind == HeroStyle.centered ||
+            kind != HeroStyle.split &&
+                card.settings.string('align') == 'center',
         onTap: widget.isTappable(card) ? () => widget.onTap(card) : null,
       ),
     );
     final dots = ThemeCarouselDots(count: cards.length, activeIndex: _slide);
 
-    if (kind == LookHero.editorial) {
+    if (kind == HeroStyle.split) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context, 12)),
+        child: ClipRRect(
+          borderRadius: corners,
+          child: ColoredBox(
+            color: look.palette.surfaceAlt,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _tappable(card, photos),
+                if (cards.length > 1)
+                  Padding(padding: const EdgeInsets.only(top: 12), child: dots),
+                if (hasWords)
+                  Padding(padding: const EdgeInsets.all(18), child: words),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (kind == HeroStyle.editorial) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context, 16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -125,15 +182,34 @@ class _LavkooHeroState extends State<LavkooHero> {
       );
     }
 
+    // On a wide page the pane is a card at the side its merchant chose, which is a side of the
+    // photo and not of the language: the photo is not mirrored either.
+    final isWide = screen.width >= 768;
+    Widget placed(Widget pane) => !isWide
+        ? pane
+        : Align(
+            alignment: switch (card.settings.string('align')) {
+              _ when kind == HeroStyle.centered => Alignment.center,
+              'center' => Alignment.center,
+              'end' => Alignment.centerLeft,
+              _ => Alignment.centerRight,
+            },
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480), child: pane),
+          );
+
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isImmersive ? 0 : 12),
+      padding: EdgeInsets.symmetric(
+          horizontal: isImmersive ? 0 : SectionEdge.of(context, 12)),
       child: DecoratedBox(
         decoration:
             BoxDecoration(borderRadius: corners, boxShadow: look.cardShadow),
         child: ClipRRect(
           borderRadius: corners,
           child: Stack(
-            alignment: Alignment.bottomCenter,
+            alignment: kind == HeroStyle.centered
+                ? Alignment.center
+                : Alignment.bottomCenter,
             children: [
               // Large words on a small phone may need more than the photo's height, and get it.
               Positioned.fill(child: _tappable(card, photos)),
@@ -150,7 +226,7 @@ class _LavkooHeroState extends State<LavkooHero> {
                           onImage: true),
                     ),
                   if (hasWords)
-                    LavkooGlass(
+                    placed(LavkooGlass(
                       look: look,
                       place: GlassPlace.hero,
                       corners: look.innerCorners,
@@ -166,7 +242,7 @@ class _LavkooHeroState extends State<LavkooHero> {
                           ),
                         ),
                       ),
-                    ),
+                    )),
                 ]),
               ),
             ],
@@ -186,27 +262,73 @@ class _LavkooHeroState extends State<LavkooHero> {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.card, required this.framing});
+  const _Photo({
+    required this.card,
+    required this.framing,
+    required this.hasVeil,
+    required this.grows,
+    required this.time,
+  });
 
   final ThemeCard card;
   final PictureFraming framing;
 
+  /// Whether the photo is shaded as dark as the merchant moved it from where the builder starts.
+  final bool hasVeil;
+
+  /// Whether the photo grows slowly while it is looked at.
+  final bool grows;
+
+  /// How long the slide is seen, which its pictures share.
+  final Duration time;
+
+  static const int _veilStart = 35;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    return Container(
+    final frames = card.frames;
+    final veil = (card.settings.integer('overlay', _veilStart).clamp(0, 90) -
+            _veilStart) /
+        100;
+
+    final photo = switch (frames) {
+      [] => DecoratedBox(
+          decoration: BoxDecoration(gradient: look.glow(look.palette.primary))),
+      [final only] => CustomImageWidget(
+          image: only, fit: framing.fit, alignment: framing.alignment),
+      _ => PictureFrames(
+          images: frames,
+          time: time ~/ frames.length,
+          framing: framing,
+        ),
+    };
+    final framed = Container(
       width: double.infinity,
       color: framing.fit == BoxFit.contain ? look.palette.surfaceAlt : null,
-      child: card.mobileImage == null
-          ? DecoratedBox(
-              decoration:
-                  BoxDecoration(gradient: look.glow(look.palette.primary)))
-          : CustomImageWidget(
-              image: card.mobileImage!,
-              fit: framing.fit,
-              alignment: framing.alignment,
-            ),
+      child: grows
+          ? TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1, end: 1.08),
+              duration: const Duration(seconds: 14),
+              curve: Curves.easeOut,
+              builder: (context, size, child) =>
+                  Transform.scale(scale: size, child: child),
+              child: photo,
+            )
+          : photo,
     );
+    final shaded = !hasVeil || veil <= 0
+        ? framed
+        : DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+                color: look.experience.dark.background.withValues(alpha: veil)),
+            child: framed,
+          );
+
+    return card.imageAlt == null
+        ? shaded
+        : Semantics(image: true, label: card.imageAlt, child: shaded);
   }
 }
 
@@ -215,21 +337,25 @@ class _Words extends StatelessWidget {
     super.key,
     required this.look,
     required this.card,
+    required this.isCentred,
     required this.onTap,
   });
 
   final LavkooLook look;
   final ThemeCard card;
+  final bool isCentred;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = look.palette;
     final type = look.typography;
+    final aligned = isCentred ? TextAlign.center : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          isCentred ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         if (card.eyebrow != null)
           Padding(
@@ -237,6 +363,7 @@ class _Words extends StatelessWidget {
             child: Text(
               card.eyebrow!,
               textDirection: directionOf(card.eyebrow!),
+              textAlign: aligned,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -249,6 +376,7 @@ class _Words extends StatelessWidget {
           Text(
             card.title!,
             textDirection: directionOf(card.title!),
+            textAlign: aligned,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -264,6 +392,7 @@ class _Words extends StatelessWidget {
             child: Text(
               card.subtitle!,
               textDirection: directionOf(card.subtitle!),
+              textAlign: aligned,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

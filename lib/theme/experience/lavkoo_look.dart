@@ -67,6 +67,21 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
     );
   }
 
+  /// This look as one section of a page asks for it: in light or dark colours whatever the page
+  /// wears, or on the brand's own colour. What a section does not ask for is as the page has it.
+  LavkooLook forSection({String? scheme, String? glass, String? imageRatio}) {
+    final own = experience.forSection(glass: glass, imageRatio: imageRatio);
+    return switch (scheme) {
+      'light' => LavkooLook(own, Brightness.light),
+      'dark' => LavkooLook(own, Brightness.dark),
+      'brand' => LavkooLook(
+          own.onBrand,
+          isDarkColor(own.light.primary) ? Brightness.dark : Brightness.light,
+        ),
+      _ => LavkooLook(own, brightness),
+    };
+  }
+
   /// The decoration of an ordinary card of this look.
   BoxDecoration get card => BoxDecoration(
         color: palette.surface,

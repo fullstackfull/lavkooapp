@@ -42,6 +42,10 @@ class ThemeStyle extends InheritedWidget {
   Color get border => look.palette.border;
   double get radius => look.shape.radiusCard;
 
+  /// A banner is a card of the page, or, in a look whose banners go from edge to edge, a picture
+  /// with square corners.
+  double get bannerRadius => look.components.bannerIsSoft ? radius : 0;
+
   /// A colour from a token or a section setting, or null when there isn't one.
   ///
   /// Accepts `#RGB`, `#RRGGBB` and `#AARRGGBB`, with or without the hash — all four reach here
@@ -64,6 +68,14 @@ class ThemeStyle extends InheritedWidget {
     return parsed == null ? null : Color(parsed);
   }
 
+  /// Letters that can be read on [ground]: the look's own where they can, else dark or white ones.
+  Color inkOn(Color ground) => [
+        textPrimary,
+        look.palette.onPrimary,
+        const Color(0xFF14221B),
+        Colors.white,
+      ].firstWhere((ink) => contrastOf(ink, ground) >= 4.5,
+          orElse: () => isDarkColor(ground) ? Colors.white : Colors.black);
 
   @override
   bool updateShouldNotify(ThemeStyle oldWidget) => oldWidget.fallback != fallback;

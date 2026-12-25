@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -39,6 +40,7 @@ class ThemeShopHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
     final Map<String, dynamic>? shop = _shop;
     if (shop == null) {
       return const SizedBox.shrink();
@@ -69,7 +71,7 @@ class ThemeShopHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: BrandColors.hairline),
+            border: Border.all(color: style.border),
           ),
           child: Column(children: [
             if (showCover)
@@ -122,7 +124,7 @@ class ThemeShopHeader extends StatelessWidget {
                         if (official) ...[
                           const SizedBox(width: 4),
                           Icon(Icons.verified_rounded,
-                              size: 15, color: BrandColors.blue),
+                              size: 15, color: style.look.palette.success),
                         ],
                       ]),
                       if (showStats)
@@ -149,7 +151,7 @@ class ThemeShopHeader extends StatelessWidget {
                               '$products ${getTranslated('products', context)}',
                               style: textRegular.copyWith(
                                   fontSize: Dimensions.fontSizeExtraSmall,
-                                  color: BrandColors.mutedText),
+                                  color: style.mutedText),
                             ),
                           ]),
                         ),
@@ -161,14 +163,14 @@ class ThemeShopHeader extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: Dimensions.paddingSizeSmall, vertical: 7),
                     decoration: BoxDecoration(
-                      gradient: BrandGradients.primary,
+                      gradient: style.look.glow(style.primary),
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
                       getTranslated('visit_store', context) ?? '',
                       style: textBold.copyWith(
                           fontSize: Dimensions.fontSizeExtraSmall,
-                          color: BrandColors.onPrimary),
+                          color: style.look.palette.onPrimary),
                     ),
                   ),
               ]),

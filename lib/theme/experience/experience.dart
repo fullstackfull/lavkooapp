@@ -54,9 +54,57 @@ class Experience {
 
   /// This look as one section of a page asks to be drawn in it. What it asks for that the contract
   /// does not know (`theme` among it) is not asked.
-  Experience forSection({String? glass, String? imageRatio}) =>
-      _choosing('glass', GlassPlace.hero.key, glass)
-          ._choosing('layout', 'image_ratio', imageRatio);
+  Experience forSection({String? glass, String? imageRatio}) {
+    final own = _choosing('glass', GlassPlace.hero.key, glass);
+    return _sectionRatios.contains(imageRatio)
+        ? own._having('layout', 'image_ratio', imageRatio!)
+        : own;
+  }
+
+  /// A theme has no landscape photos, for its product cards are made for upright ones. A section
+  /// may.
+  static const Set<String> _sectionRatios = {
+    'square',
+    'portrait',
+    'tall',
+    'landscape',
+  };
+
+  /// This look standing on the brand's own colour: the light palette turned round, as the website
+  /// turns it (`ExperienceStyles::brand`). Warnings and errors come from the palette that is read
+  /// on such a ground.
+  Experience get onBrand {
+    final ground = light.primary;
+    final ink = light.onPrimary;
+    Color mixed(int share) => Color.lerp(ground, ink, share / 100)!;
+    // Quiet words are the ink with a little of the ground in it, and no more of it than leaves
+    // them readable.
+    final quiet = [78, 86, 94]
+        .map(mixed)
+        .where((color) => contrastOf(color, mixed(15)) >= 4.5)
+        .firstOrNull;
+    final signs = isDarkColor(ground) ? dark : light;
+    final colors = <String, Object>{
+      ..._values['light']!,
+      'primary': _written(ink),
+      'on_primary': _written(ground),
+      'background': _written(ground),
+      'surface': _written(mixed(9)),
+      'surface_alt': _written(mixed(15)),
+      'text': _written(ink),
+      'muted_text': _written(quiet ?? ink),
+      'border': _written(mixed(26)),
+      'glass_tint': _written(mixed(12)),
+      'success': _written(signs.success),
+      'warning': _written(signs.warning),
+      'error': _written(signs.error),
+    };
+
+    return Experience._({..._values, 'light': colors, 'dark': colors});
+  }
+
+  static String _written(Color color) =>
+      '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   Experience _choosing(String group, String key, String? option) {
     final field = ExperienceContract.groups[group]![key]! as ChoiceField;
@@ -103,6 +151,18 @@ abstract class _Group {
   double part(String key) => number(key) / 100;
   bool flag(String key) => _values[key]! as bool;
 }
+
+/// How much two colours differ in light, as WCAG measures it.
+double contrastOf(Color one, Color other) {
+  final light = one.computeLuminance() + .05;
+  final dark = other.computeLuminance() + .05;
+  return light > dark ? light / dark : dark / light;
+}
+
+/// Whether pale words are the ones to be read on [ground].
+bool isDarkColor(Color ground) =>
+    contrastOf(ground, const Color(0xFFFFFFFF)) >
+    contrastOf(ground, const Color(0xFF000000));
 
 enum LookColorMode { light, dark, system }
 
@@ -175,6 +235,7 @@ class ExperienceLayout extends _Group {
   double get imageAspect => switch (word('image_ratio')) {
         'portrait' => 4 / 5,
         'tall' => 3 / 4,
+        'landscape' => 4 / 3,
         _ => 1,
       };
 }
@@ -191,12 +252,12 @@ class ExperienceShape extends _Group {
   double get gradient => part('gradient');
 }
 
-/// The places that may be made of glass.
+/// The places that may be made of glass. The menu is not one of them: it stands beside the page and
+/// not over it, so there is nothing for a glass to show.
 enum GlassPlace {
   header('header'),
   mobileNav('mobile_nav'),
   hero('hero'),
-  drawer('drawer'),
   buyBar('buy_bar');
 
   const GlassPlace(this.key);

@@ -42,6 +42,11 @@ class ProductWidget extends StatefulWidget {
   /// image corner instead of the «جديد» badge.
   final int? rank;
 
+  /// Whether the line above the name tells the brand, and what customers gave the product. A
+  /// section about one product lets its merchant leave either out; everywhere else both stand.
+  final bool showBrand;
+  final bool showRating;
+
   final ProductCardStyle style;
   const ProductWidget(
       {super.key,
@@ -52,6 +57,8 @@ class ProductWidget extends StatefulWidget {
         this.heroTag,
         this.showCartButton = true,
         this.rank,
+        this.showBrand = true,
+        this.showRating = true,
         this.style = ProductCardStyle.standard});
 
   @override
@@ -90,7 +97,8 @@ class _ProductWidgetState extends State<ProductWidget> {
         photo: '${widget.productModel.thumbnailFullUrl?.path}',
         name: widget.productModel.name ?? '',
         meta: _metaLine(),
-        isRated: (widget.productModel.reviewCount ?? 0) > 0,
+        isRated:
+            widget.showRating && (widget.productModel.reviewCount ?? 0) > 0,
         price: _sellingPrice(context),
         oldPrice: hasDiscount()
             ? PriceConverter.convertPrice(
@@ -156,8 +164,10 @@ class _ProductWidgetState extends State<ProductWidget> {
 
   /// «★ 4.8 (214) · BRAND», «BRAND» alone when unreviewed, or nothing.
   String _metaLine() {
-    final int reviews = widget.productModel.reviewCount ?? 0;
-    final String? brandName = widget.productModel.brand?.name;
+    final int reviews =
+        widget.showRating ? widget.productModel.reviewCount ?? 0 : 0;
+    final String? brandName =
+        widget.showBrand ? widget.productModel.brand?.name : null;
     final bool hasBrand = brandName?.isNotEmpty ?? false;
     final double average = (widget.productModel.rating?.isNotEmpty ?? false)
         ? double.tryParse('${widget.productModel.rating?[0].average}') ?? 0

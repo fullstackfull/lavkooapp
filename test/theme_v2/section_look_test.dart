@@ -32,8 +32,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(wearing(
           lookOf(),
-          LavkooReveal(
-              entrance: entrance,
+          LavkooReveal.asked(
+              arrival: Arrival(entrance: entrance),
               child: const SizedBox(height: 90, width: 90, child: Text('x'))),
           isReduced: isReduced));
       await tester.pump(const Duration(milliseconds: 1));

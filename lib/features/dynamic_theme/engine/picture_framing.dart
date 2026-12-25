@@ -12,14 +12,15 @@ class PictureFraming {
     this.alignment = Alignment.center,
   });
 
-  factory PictureFraming.of(ThemeSectionSchema section, ThemeCard card) {
-    final chosen = [card.settings, section.settings];
+  factory PictureFraming.of(ThemeSectionSchema section, ThemeCard card) =>
+      PictureFraming.chosen([card.settings, section.settings]);
 
-    return PictureFraming(
-      fit: chosen.map(_fitOf).nonNulls.firstOrNull ?? BoxFit.cover,
-      alignment: chosen.map(_pointOf).nonNulls.firstOrNull ?? Alignment.center,
-    );
-  }
+  /// What the first of [chosen] that says so asks for.
+  factory PictureFraming.chosen(List<ThemeSettings> chosen) => PictureFraming(
+        fit: chosen.map(_fitOf).nonNulls.firstOrNull ?? BoxFit.cover,
+        alignment:
+            chosen.map(_pointOf).nonNulls.firstOrNull ?? Alignment.center,
+      );
 
   final BoxFit fit;
 

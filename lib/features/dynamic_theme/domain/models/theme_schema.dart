@@ -87,6 +87,16 @@ class SectionSource {
 
   static const SectionSource inline = SectionSource(kind: 'inline');
 
+  /// This source asked for up to [limit] rows.
+  SectionSource askingFor(int limit) => SectionSource(
+        kind: kind,
+        endpoint: endpoint,
+        params: {...params, 'limit': limit},
+        note: note,
+        endsAt: endsAt,
+        tabs: tabs,
+      );
+
   bool get isApi => kind == 'api' && (endpoint?.isNotEmpty ?? false);
   bool get isInline => kind == 'inline';
 
@@ -156,11 +166,21 @@ class ThemeCard {
 
   /// Every visual the card carries, the phone-preferred one first. A card with extra frames
   /// crossfades through them the way the storefront does; most cards have exactly one.
-  List<String> get frames => [
-        mobileImage,
-        settings.string('image_2'),
-        settings.string('image_3'),
-      ].whereType<String>().toList();
+  ///
+  /// The server sends them as the list `images`, whose first is the card's own picture.
+  List<String> get frames {
+    final sent = settings.raw['images'];
+    final more = sent is List
+        ? sent.skip(1).map((image) => '$image'.trim())
+        : [settings.string('image_2'), settings.string('image_3')].nonNulls;
+
+    return [
+      if (mobileImage case final first?) first,
+      ...more.where((image) => image.isNotEmpty && image != 'null'),
+    ];
+  }
+
+  String? get imageAlt => settings.string('image_alt');
   String? get title => settings.string('title');
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
@@ -207,6 +227,25 @@ class ThemeSettings {
     return text.isEmpty ? null : text;
   }
 
+  /// The same settings with each picture kept for dark pages in the place of the one it stands in
+  /// for, or these very ones where there is none.
+  ThemeSettings get inTheDark {
+    const mark = '_dark';
+    final pictures = {
+      for (final key in _values.keys)
+        if (key.endsWith(mark) && string(key) != null)
+          key.substring(0, key.length - mark.length): _values[key],
+    };
+    if (pictures.isEmpty) return this;
+
+    return ThemeSettings({
+      ..._values,
+      ...pictures,
+      // A picture made for phones is made for them by daylight.
+      if (pictures.containsKey('image')) 'image_mobile': pictures['image'],
+    });
+  }
+
   int integer(String key, int fallback) => _asInt(_values[key]) ?? fallback;
 
   double decimal(String key, double fallback) =>
@@ -227,6 +266,25 @@ class ThemeSettings {
   }
 
   ThemeAction get action => ThemeAction.fromJson(_asMap(_values['action']));
+
+  /// The rows a merchant picked by hand, in their order, or none where they picked none.
+  List<int> ids(String key) {
+    final value = _values[key];
+    final written = value is List ? value : '${value ?? ''}'.split(',');
+    return [
+      for (final id in written.map(_asInt).nonNulls)
+        if (id > 0) id,
+    ];
+  }
+
+  /// What the server found for this section in the shop, under [key]; empty where it found nothing.
+  ThemeSettings part(String key) => ThemeSettings(_asMap(_values[key]));
+
+  /// The same for a list of things.
+  List<ThemeSettings> parts(String key) => [
+        for (final item in _asList(_values[key]))
+          if (item is Map) ThemeSettings(_asMap(item)),
+      ];
 }
 
 /// One section of a page: its type, its look, its children, and where its data comes from.
@@ -297,6 +355,30 @@ class ThemeSectionSchema {
   String? get title => settings.string('title');
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
+
+  /// This section as a dark page shows it: with the pictures its merchant kept for the dark.
+  ThemeSectionSchema get inTheDark => ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings.inTheDark,
+        blocks: [
+          for (final block in blocks)
+            ThemeBlock(
+                id: block.id,
+                type: block.type,
+                settings: block.settings.inTheDark),
+        ],
+        cards: cards
+            ?.map((card) =>
+                ThemeCard(settings: card.settings.inTheDark, action: card.action))
+            .toList(growable: false),
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
 
   factory ThemeSectionSchema.fromJson(Map<String, dynamic> json) {
     final cardsRaw = json['cards'];
