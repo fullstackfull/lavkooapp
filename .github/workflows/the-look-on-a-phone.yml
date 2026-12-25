@@ -122,6 +122,7 @@ jobs:
           PHONE: emulator-5554
           LONGEST_RUN: 2400
         run: |
+          set -o pipefail
           adb logcat -c
           if [ '${{ matrix.walk }}' = 'the look' ]; then
             bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept"
