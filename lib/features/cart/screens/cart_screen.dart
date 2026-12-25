@@ -1442,12 +1442,12 @@ class CartScreenState extends State<CartScreen> {
                                                         SizedBox(
                                                             height: Dimensions
                                                                 .paddingSizeDefault),
-                                                        Row(
+                                                        Expanded(child: Row(
                                                             mainAxisAlignment:
                                                                 MainAxisAlignment
                                                                     .end,
                                                             children: [
-                                                              Text(
+                                                              Flexible(child: Text(
                                                                 (shippingController
                                                                                 .shippingList ==
                                                                             null ||
@@ -1477,7 +1477,7 @@ class CartScreenState extends State<CartScreen> {
                                                                 overflow:
                                                                     TextOverflow
                                                                         .ellipsis,
-                                                              ),
+                                                              )),
                                                               const SizedBox(
                                                                   width: Dimensions
                                                                       .paddingSizeExtraSmall),
@@ -1487,7 +1487,7 @@ class CartScreenState extends State<CartScreen> {
                                                                   color: Theme.of(
                                                                           context)
                                                                       .primaryColor),
-                                                            ]),
+                                                            ])),
                                                       ]),
                                                 ),
                                               ),
