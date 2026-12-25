@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -24,6 +25,8 @@ class LavkooPage extends StatelessWidget {
     this.bottom,
     this.floating,
     this.keepsKeyboardOver = false,
+    this.screen,
+    this.foot = 0,
   });
 
   final String title;
@@ -45,11 +48,20 @@ class LavkooPage extends StatelessWidget {
   /// Whether the page keeps its height when the keyboard opens, for a page without a field near its end.
   final bool keepsKeyboardOver;
 
+  /// The name its merchant arranges sections around the page by, see [AroundTheScreen].
+  final String? screen;
+
+  /// What the page keeps free at its very end, under everything on it.
+  final double foot;
+
   /// The space on either side of what a page holds.
   static const double gutter = 16;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AroundTheScreen(slug: screen, builder: _drawn);
+
+  Widget _drawn(BuildContext context, ScreenParts parts) {
     final page = CustomScrollView(
       controller: controller,
       physics:
@@ -73,12 +85,17 @@ class LavkooPage extends StatelessWidget {
                       )
                     : null),
             actions: actions,
+            heading: parts.heading,
           ),
         ),
+        parts.above(),
         ...slivers,
+        parts.below(),
+        parts.foot,
         SliverToBoxAdapter(
           child: SizedBox(
               height: 24 +
+                  foot +
                   (bottom == null ? MediaQuery.paddingOf(context).bottom : 0)),
         ),
       ],
@@ -89,7 +106,8 @@ class LavkooPage extends StatelessWidget {
       resizeToAvoidBottomInset: !keepsKeyboardOver,
       floatingActionButton: floating,
       bottomNavigationBar: bottom,
-      body: onRefresh == null
+      body: StripsOverTheScreen(
+        child: onRefresh == null
           ? page
           : RefreshIndicator(
               onRefresh: onRefresh!,
@@ -98,6 +116,7 @@ class LavkooPage extends StatelessWidget {
               backgroundColor: LavkooLook.of(context).palette.primary,
               child: page,
             ),
+      ),
     );
   }
 }
@@ -111,6 +130,7 @@ class _Header extends SliverPersistentHeaderDelegate {
     required this.text,
     required this.leading,
     required this.actions,
+    required this.heading,
   });
 
   final LavkooLook look;
@@ -120,13 +140,16 @@ class _Header extends SliverPersistentHeaderDelegate {
   final TextScaler text;
   final Widget? leading;
   final List<Widget> actions;
+  final ScreenHeading heading;
 
   static const double _row = 60;
   static const double _large = 28;
   static const double _small = 17;
 
   /// A centred header keeps its name in the middle of the bar, as such a header does everywhere else in the look.
-  bool get _isCentred => look.components.header == LookHeader.centered;
+  bool get _isCentred =>
+      heading == ScreenHeading.center ||
+      look.components.header == LookHeader.centered;
 
   double get _name => _isCentred
       ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
@@ -144,7 +167,9 @@ class _Header extends SliverPersistentHeaderDelegate {
     final gathered = (shrink / math.max(1, _name)).clamp(0.0, 1.0);
     final isUnder = overlaps || shrink > _name;
     final strength = isUnder ? 1.0 : gathered;
-    final isCapsule = look.components.header == LookHeader.capsule;
+    final isPlain = heading == ScreenHeading.plain;
+    final isCapsule =
+        !isPlain && look.components.header == LookHeader.capsule;
     final inset = isCapsule ? 8.0 * strength : 0.0;
     final ends = 16.0 + actions.length * 48;
     final starts = leading == null ? 20.0 : 68.0;
@@ -166,13 +191,17 @@ class _Header extends SliverPersistentHeaderDelegate {
         right: inset,
         top: isCapsule ? top + 2 : 0,
         height: isCapsule ? _row - 4 : top + _row,
-        child: LavkooGlass(
-          look: look,
-          place: GlassPlace.header,
-          strength: strength,
-          corners: isCapsule ? null : BorderRadius.zero,
-          child: const SizedBox.expand(),
-        ),
+        child: isPlain
+            ? ColoredBox(
+                color:
+                    look.palette.background.withValues(alpha: strength * .96))
+            : LavkooGlass(
+                look: look,
+                place: GlassPlace.header,
+                strength: strength,
+                corners: isCapsule ? null : BorderRadius.zero,
+                child: const SizedBox.expand(),
+              ),
       ),
       PositionedDirectional(
         start: 10,
@@ -244,7 +273,8 @@ class _Header extends SliverPersistentHeaderDelegate {
       old.top != top ||
       old.text != text ||
       old.leading != leading ||
-      old.actions != actions;
+      old.actions != actions ||
+      old.heading != heading;
 }
 
 /// A round button of a header: 48 for the finger, 40 for the eye.

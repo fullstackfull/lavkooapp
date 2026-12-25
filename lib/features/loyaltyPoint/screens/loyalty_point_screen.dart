@@ -63,6 +63,7 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
     final model = loyalty.loyaltyPointModel;
 
     return LavkooPage(
+      screen: 'shop-loyalty',
       title: getTranslated('loyalty_point', context)!,
       controller: _scroll,
       onRefresh: isGuest ? null : () => loyalty.getLoyaltyPointList(context, 1),

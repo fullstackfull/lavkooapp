@@ -48,6 +48,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     final palette = LavkooLook.of(context).palette;
 
     return LavkooPage(
+      screen: 'shop-contact',
       title: getTranslated('contact_us', context)!,
       bottom: Consumer<ContactUsController>(
         builder: (context, profileProvider, _) => LavkooActionBar(

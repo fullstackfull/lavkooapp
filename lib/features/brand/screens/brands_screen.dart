@@ -34,6 +34,7 @@ class _BrandsViewState extends State<BrandsView> {
     final total = brands.brandModel?.totalSize;
 
     return LavkooPage(
+      screen: 'shop-brands',
       title: getTranslated('all_brand', context)!,
       controller: _scrollController,
       slivers: [

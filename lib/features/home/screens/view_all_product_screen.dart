@@ -43,6 +43,7 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
     final found = controller.allProductModel;
 
     return LavkooPage(
+      screen: 'shop-products',
       title: getTranslated(_getTitle(widget.productType), context) ?? '',
       controller: _scrollController,
       slivers: [

@@ -529,6 +529,7 @@ class ThemePayload {
     required this.tokens,
     required this.sections,
     required this.withheld,
+    this.screens = const {},
     this.isDraft = false,
   });
 
@@ -552,6 +553,10 @@ class ThemePayload {
 
   /// Section types the server withheld from this build, mapped to why — surfaced in diagnostics.
   final Map<String, String> withheld;
+
+  /// The screens of the app its merchant arranged something around, by the names the shop knows them
+  /// by. What stands there is a page of its own under the same name.
+  final Set<String> screens;
 
   /// Whether the server marked this page an unpublished DRAFT rather than the live one: the
   /// `preview: true` of `ThemeDelivery::previewPayload`, answered only to a request that carried a
@@ -592,6 +597,10 @@ class ThemePayload {
         contentStamp: _asString(json['content_stamp']),
       publishedAt: _asString(json['published_at']),
       tokens: ThemeTokens.fromJson(_asMap(json['tokens'])),
+      screens: {
+        for (final screen in _asList(json['screens']))
+          if (_asString(screen) case final slug?) slug,
+      },
       sections: _asList(json['sections'])
           .map((section) => ThemeSectionSchema.fromJson(_asMap(section)))
           .where((section) => section.type.isNotEmpty)

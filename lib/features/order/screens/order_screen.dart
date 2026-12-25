@@ -65,6 +65,7 @@ class _OrderScreenState extends State<OrderScreen> {
         if (widget.fromPlaceOrder) _leave();
       },
       child: LavkooPage(
+        screen: 'shop-orders',
         title: getTranslated('orders', context)!,
         controller: scrollController,
         hasBack: widget.isBacButtonExist,

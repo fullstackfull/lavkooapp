@@ -101,7 +101,8 @@ class _SearchScreenState extends State<SearchScreen> {
         if (!didPop) _back();
       },
       child: LavkooPage(
-          title: getTranslated('search_product', context)!,
+        screen: 'shop-search',
+        title: getTranslated('search_product', context)!,
         controller: scrollController,
         onBack: _back,
         slivers: [

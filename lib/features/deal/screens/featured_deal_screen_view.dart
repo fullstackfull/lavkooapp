@@ -15,6 +15,7 @@ class FeaturedDealScreenView extends StatelessWidget {
         context.watch<FeaturedDealController>().featuredDealProductList;
 
     return LavkooPage(
+      screen: 'shop-offers',
       title: getTranslated('featured_deals', context) ?? '',
       onRefresh: () async =>
           await context.read<FeaturedDealController>().getFeaturedDealList(),

@@ -104,6 +104,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
     if (list.isEmpty) {
       return LavkooPage(
+          screen: 'shop-categories',
           title: title,
           hasBack: widget.showBackButton,
           actions: [toSearch],
@@ -118,6 +119,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final parts = selected.subCategories ?? const <SubCategory>[];
 
     return LavkooPage(
+      screen: 'shop-categories',
       title: title,
       controller: _scrollController,
       hasBack: widget.showBackButton,

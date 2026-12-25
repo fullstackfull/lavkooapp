@@ -1,5 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/helper/debounce_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
@@ -64,6 +65,32 @@ class _PaginatedListViewState extends State<PaginatedListView> {
         }
       });
     }
+  }
+
+  void Function(Object list, {required bool isMore})? _tell;
+
+  bool get _hasMore =>
+      widget.enabledPagination &&
+      widget.totalSize != null &&
+      (widget.offset ?? 1) * (widget.limit ?? 10) < widget.totalSize!;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tell = AroundTheScreen.listsOf(context);
+    _tell?.call(this, isMore: _hasMore);
+  }
+
+  @override
+  void didUpdateWidget(PaginatedListView old) {
+    super.didUpdateWidget(old);
+    _tell?.call(this, isMore: _hasMore);
+  }
+
+  @override
+  void dispose() {
+    _tell?.call(this, isMore: false);
+    super.dispose();
   }
 
   void _paginate() async {

@@ -8,8 +8,8 @@ import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.d
 
 /// The strips of a page that lie over its foot, above whatever bar the screen has there.
 ///
-/// To be put in the [Stack] of a screen whose sections scroll. No other screen has them: the bar a
-/// product is bought from, and the way to the till, are never covered.
+/// To be put in the [Stack] of what scrolls on a screen, which ends above the bar a product is
+/// bought from, or says by its padding how far that reaches: such a bar is never covered.
 class FloatingStrips extends StatelessWidget {
   const FloatingStrips({super.key, required this.sections, this.height});
 

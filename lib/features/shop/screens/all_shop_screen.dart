@@ -49,6 +49,7 @@ class _AllTopSellerScreenState extends State<AllTopSellerScreen> {
     final sellers = model?.sellers;
 
     return LavkooPage(
+      screen: 'shop-vendors',
       title: getTranslated(
               widget.title.isNotEmpty ? widget.title : 'our_vendors',
               context) ??

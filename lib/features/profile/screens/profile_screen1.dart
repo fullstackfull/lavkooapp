@@ -248,6 +248,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-account',
         title: getTranslated('profile', context)!,
         subtitle: user?.email,
         onBack: () {

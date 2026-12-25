@@ -202,6 +202,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-vendor',
         title: name,
         controller: _scrollController,
         actions: [

@@ -115,5 +115,12 @@
     "motion_trigger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
     "motion_repeat": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
     "motion_stagger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it."
+  },
+  "page_core": {
+    "side=start": "It is the side of the filters and the summary beside a page on a computer; on a phone they stand under each other or behind a button, on the website as in the app.",
+    "side=end": "It is the side of the filters and the summary beside a page on a computer; on a phone they stand under each other or behind a button, on the website as in the app.",
+    "page_width=narrow": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
+    "page_width=wide": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
+    "page_width=full": "It is how wide the page grows on a computer; a phone's page is as wide as the phone."
   }
 }

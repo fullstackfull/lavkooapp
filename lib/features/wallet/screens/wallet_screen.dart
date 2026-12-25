@@ -66,6 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final model = wallet.walletTransactionModel;
 
     return LavkooPage(
+      screen: 'shop-wallet',
       title: getTranslated('wallet', context)!,
       controller: scrollController,
       onRefresh: () => wallet.getTransactionList(1),

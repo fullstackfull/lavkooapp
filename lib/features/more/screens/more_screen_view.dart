@@ -183,12 +183,13 @@ class _MoreScreenState extends State<MoreScreen> {
         style: textRegular.copyWith(
             fontSize: 12.5, color: LavkooLook.of(context).palette.mutedText),
       ),
-      // The bar of the app floats over the end of the page.
-      const SizedBox(height: 90),
     ];
 
     return LavkooPage(
       title: getTranslated('my_account', context)!,
+      screen: 'shop-account',
+      // The bar of the app floats over the end of the page.
+      foot: 90,
       hasBack: Navigator.canPop(context),
       actions: [
         ThemeToggle(

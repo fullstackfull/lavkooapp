@@ -210,7 +210,8 @@ void main() {
       await leave(tester);
     });
 
-    test('is only ever over a page of sections, never over a bar to buy from',
+    // `around_the_screens_test.dart` has the bar to buy from, which a strip stands above.
+    test('is only ever over what scrolls on a screen',
         () {
       final hosts = [
         for (final file in Directory('lib').listSync(recursive: true))
@@ -220,7 +221,11 @@ void main() {
             file.path.split('/').last,
       ];
       expect(hosts.toSet()..remove('floating_strips.dart'),
-          {'home_screens.dart', 'experience_page_screen.dart'});
+          {
+            'home_screens.dart',
+            'experience_page_screen.dart',
+            'around_the_screen.dart',
+          });
     });
   });
 

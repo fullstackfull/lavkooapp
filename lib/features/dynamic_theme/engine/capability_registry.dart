@@ -115,6 +115,9 @@ class ThemeCapabilities {
     // Layout primitives.
     'spacer',
     'divider',
+
+    // Stands for a screen of the app, among the sections arranged around it.
+    'page_core',
   ];
 
   /// The headers a theme request carries.

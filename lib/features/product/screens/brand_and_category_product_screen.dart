@@ -382,6 +382,7 @@ class _BrandAndCategoryProductScreenState
         banner.toLowerCase() != 'null';
 
     return LavkooPage(
+      screen: widget.isBrand ? 'shop-brand' : 'shop-category',
       title: widget.name ?? '',
       subtitle: model?.totalSize == null
           ? null

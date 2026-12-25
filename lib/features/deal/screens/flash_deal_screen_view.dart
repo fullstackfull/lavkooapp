@@ -20,6 +20,7 @@ class _FlashDealScreenViewState extends State<FlashDealScreenView> {
     final deal = context.watch<FlashDealController>();
 
     return LavkooPage(
+      screen: 'shop-offers',
       title: getTranslated('flash_deal', context) ?? '',
       onRefresh: () async => await context
           .read<FlashDealController>()

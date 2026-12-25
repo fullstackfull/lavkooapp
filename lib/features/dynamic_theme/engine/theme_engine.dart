@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/reading_section_r
 import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/utility_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/words_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 
 /// Where the engine is assembled.
 ///
@@ -42,6 +43,7 @@ class ThemeEngine {
     ReadingSectionRenderer(),
     AnnouncementSectionRenderer(),
     SpacerSectionRenderer(),
+    ScreenItselfRenderer(),
   ];
 
   static SectionRendererRegistry buildRegistry() =>
