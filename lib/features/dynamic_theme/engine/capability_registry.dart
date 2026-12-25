@@ -24,7 +24,7 @@ class ThemeCapabilities {
   static const int schemaVersion = 1;
 
   /// The renderer generation compiled into this build.
-  static const int engineVersion = 2;
+  static const int engineVersion = 3;
 
   /// Header names the server reads to negotiate. Values are computed from the live registry, so
   /// deleting a renderer automatically stops the server sending its sections.
@@ -98,9 +98,26 @@ class ThemeCapabilities {
     'routine',
     'featured_product',
 
+    // A campaign, a strip over the page, messages that run, and what a beauty shop lays side by side.
+    'campaign_takeover',
+    'floating_strip',
+    'ticker',
+    'editorial_collection',
+    'brand_directory',
+    'compare_products',
+
+    // What this phone's customer looked at, what all of them look for, and what the shop writes.
+    'recently_viewed',
+    'trending_searches',
+    'blog_posts',
+    'newsletter',
+
     // Layout primitives.
     'spacer',
     'divider',
+
+    // Stands for a screen of the app, among the sections arranged around it.
+    'page_core',
   ];
 
   /// The headers a theme request carries.

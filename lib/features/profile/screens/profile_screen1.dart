@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
@@ -248,6 +249,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-account',
         title: getTranslated('profile', context)!,
         subtitle: user?.email,
         onBack: () {
@@ -271,6 +273,11 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
           else
             SliverList.list(children: [
               Center(child: _picture(look, user)),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 10, 24, 0),
+                child: MediaGuidanceWidget(
+                    of: 'person', textAlign: TextAlign.center),
+              ),
               const SizedBox(height: 22),
               LavkooPanel(
                 title: getTranslated('personal_info', context),

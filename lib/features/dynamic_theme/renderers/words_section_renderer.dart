@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -13,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -49,7 +48,7 @@ class WordsSectionRenderer extends SectionRenderer {
           .any((block) => _actions.isNavigable(block.settings.action)),
       'content_columns' => section.blocks.isNotEmpty,
       'content_tabs' => _Tabs.panelsOf(section).isNotEmpty,
-      'countdown' => _Countdown.endOf(section) != null,
+      'countdown' => section.endsAt != null,
       'social_links' => _Accounts.of(section).isNotEmpty,
       _ => true,
     };
@@ -213,6 +212,7 @@ class _Buttons extends StatelessWidget {
           usual: 'read_more',
           height: height,
           fontSize: letters,
+          isWide: settings.string('arrangement') == 'fill',
           kind: switch (block.settings.string('style')) {
             'outline' => ThemeButtonKind.outline,
             'quiet' => ThemeButtonKind.quiet,
@@ -390,28 +390,33 @@ class _TextColumn extends StatelessWidget {
     final link = ThemeButton.of(context, column,
         usual: 'read_more', kind: ThemeButtonKind.quiet);
 
-    final words = Column(
-      crossAxisAlignment: side.cross,
-      children: [
-        if (column.string('image') != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+    // In a card it reaches the card's own edges.
+    final isCard = section.variant == 'card';
+    final picture = column.string('image') == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: isCard ? 0 : 16),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(style.radius),
+              borderRadius: isCard ? BorderRadius.zero : look.innerCorners,
               child: AspectRatio(
-                aspectRatio: look.layout.imageAspect,
+                aspectRatio: 3 / 2,
                 child:
                     ThemePicture(settings: column, section: section.settings),
               ),
             ),
-          ),
+          );
+
+    final words = Column(
+      crossAxisAlignment: side.cross,
+      children: [
+        if (picture != null && !isCard) picture,
         if (title != null)
           Text(title,
               textDirection: directionOf(title),
               textAlign: side.text,
               style: TextStyle(
                   color: style.textPrimary,
-                  fontSize: 18,
+                  fontSize: 19,
                   height: 1.3,
                   fontWeight: look.typography.headingWeight)),
         if (body != null)
@@ -422,7 +427,7 @@ class _TextColumn extends StatelessWidget {
                 textAlign: side.text,
                 style: TextStyle(
                     color: style.mutedText,
-                    fontSize: 15,
+                    fontSize: 16,
                     height: look.typography.lineHeight)),
           ),
         if (link != null) link,
@@ -432,9 +437,13 @@ class _TextColumn extends StatelessWidget {
     return switch (section.variant) {
       'card' => Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(18),
           decoration: look.card,
-          child: words,
+          clipBehavior: Clip.antiAlias,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (picture != null) picture,
+            Padding(padding: const EdgeInsets.all(20), child: words),
+          ]),
         ),
       'line' => Container(
           width: double.infinity,
@@ -569,43 +578,20 @@ class _TabsState extends State<_Tabs> {
 }
 
 /// The time left until a moment the merchant chose.
-class _Countdown extends StatefulWidget {
+class _Countdown extends StatelessWidget {
   const _Countdown({required this.section});
 
   final ThemeSectionSchema section;
 
-  /// The moment it counts to. The server says it with its own hour's distance from Greenwich; a
-  /// moment without one is read on this phone's clock.
-  static DateTime? endOf(ThemeSectionSchema section) =>
-      section.source.endsAt ??
-      DateTime.tryParse(section.settings.string('ends_on') ?? '');
-
   @override
-  State<_Countdown> createState() => _CountdownState();
-}
+  Widget build(BuildContext context) => TimeLeft(
+        until: section.endsAt,
+        isCounting: true,
+        builder: (context, left) => _drawn(context, left!),
+      );
 
-class _CountdownState extends State<_Countdown> {
-  Timer? _second;
-
-  @override
-  void initState() {
-    super.initState();
-    _second = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _second?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final section = widget.section;
+  Widget _drawn(BuildContext context, Duration left) {
     final settings = section.settings;
-    final left = _Countdown.endOf(section)!.difference(DateTime.now());
     final isOver = left <= Duration.zero;
     if (isOver && settings.string('when_over') != 'message') {
       return const SizedBox.shrink();
@@ -653,10 +639,15 @@ class _CountdownState extends State<_Countdown> {
             ink,
             FontWeight.w700)
       else
-        _clock(context, left, ink, quiet,
-            cell: isStrip
-                ? palette.onPrimary.withValues(alpha: .12)
-                : palette.surfaceAlt),
+        ThemeClock(
+          left: left,
+          ink: ink,
+          quiet: quiet,
+          cell: isStrip
+              ? palette.onPrimary.withValues(alpha: .12)
+              : palette.surfaceAlt,
+          hasSeconds: settings.flag('show_seconds', true),
+        ),
       if (button != null) ...[const SizedBox(height: 16), button],
     ]);
     final corners = BorderRadius.circular(
@@ -678,47 +669,6 @@ class _CountdownState extends State<_Countdown> {
                     : null,
             child: whole,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _clock(BuildContext context, Duration left, Color ink, Color quiet,
-      {required Color cell}) {
-    final units = [
-      ('days', left.inDays),
-      ('hours', left.inHours % 24),
-      ('minutes', left.inMinutes % 60),
-      if (widget.section.settings.flag('show_seconds', true))
-        ('seconds', left.inSeconds % 60),
-    ];
-
-    return MergeSemantics(
-      child: Directionality(
-        // A clock is read from the left in every language.
-        textDirection: TextDirection.ltr,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final (unit, count) in units)
-              Container(
-                constraints: const BoxConstraints(minWidth: 62),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                decoration: BoxDecoration(
-                    color: cell, borderRadius: BorderRadius.circular(12)),
-                child: Column(children: [
-                  Text('$count'.padLeft(2, '0'),
-                      style: TextStyle(
-                          color: ink,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: const [FontFeature.tabularFigures()])),
-                  Text(getTranslated(unit, context) ?? '',
-                      style: TextStyle(color: quiet, fontSize: 12)),
-                ]),
-              ),
-          ]),
         ),
       ),
     );

@@ -5,6 +5,8 @@
     "layout.columns_tablet": "It counts the columns of the website on a tablet; the app follows the number for phones.",
     "layout.section_spacing": "It is the distance on a computer; the app follows the distance for phones.",
     "components.footer": "The app has its tabs at the foot of the screen, and no footer.",
+    "components.search": "The head of the app has its own field that opens the search, and no bar of a website around it.",
+    "components.departments": "The departments of the app stand on a tab of their own, and not in a menu that opens over the page.",
     "glass.drawer": "The menu of the app stands beside the page and not over it, so there is nothing for a glass to show.",
     "glass.chips": "The chips of the app are plain, so that no more than a few panes on a page have to blur."
   },
@@ -40,9 +42,6 @@
   },
   "store_banner": {
     "width=full": "Its slideshow reaches both edges of a phone whatever is chosen; the other arrangements follow the choice."
-  },
-  "brand_slider": {
-    "style=story": "The app shows the brands as circles in the first style already."
   },
   "look_point": {
     "title": "It is the merchant's own note for finding the point in the builder; a customer sees the name of the product."
@@ -88,8 +87,35 @@
   "slide": {
     "text_color": "The words of a slide stand on a pane of their own, in the ink that can be read on it by day and by night, on the website as in the app."
   },
-  "interest": {
-    "text_color": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them.",
-    "overlay": "The app writes the words of a tile under its picture and not over it, so that no picture has to be darkened for them."
+  "floating_strip": {
+    "background": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "padding_top": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "padding_bottom": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "width": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "alignment": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "heading_style": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_scheme": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_glass": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "image_ratio": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_radius": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_border": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "frame_shadow": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "section_motion": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_direction": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_intensity": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_duration": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_delay": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_easing": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_trigger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_repeat": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it.",
+    "motion_stagger": "The strip lies over the foot of the page in a shape of its own, on the website as in the app, and the editor does not offer this for it."
+  },
+  "page_core": {
+    "side=start": "It is the side of the filters and the summary beside a page on a computer; on a phone they stand under each other or behind a button, on the website as in the app.",
+    "side=end": "It is the side of the filters and the summary beside a page on a computer; on a phone they stand under each other or behind a button, on the website as in the app.",
+    "page_width=narrow": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
+    "page_width=wide": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
+    "page_width=full": "It is how wide the page grows on a computer; a phone's page is as wide as the phone."
   }
 }

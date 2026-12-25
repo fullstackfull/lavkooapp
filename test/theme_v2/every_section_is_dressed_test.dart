@@ -62,7 +62,11 @@ void main() {
     await readTheAppsLetters();
   });
 
-  final types = (components['sections'] as Map<String, dynamic>).keys;
+  // The row that stands for a screen of the app is no section: the screen is drawn in its place, and
+  // the server gives it none of what every section carries.
+  final types = (components['sections'] as Map<String, dynamic>)
+      .keys
+      .where((type) => type != 'page_core');
 
   test('nothing that every section carries is left out of this file', () {
     expect({

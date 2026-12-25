@@ -44,6 +44,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
     final tickets = support.supportTicketList;
 
     return LavkooPage(
+      screen: 'shop-account',
       title: getTranslated('support_ticket', context) ?? '',
       onRefresh:
           isKnown ? () async => await support.getSupportTicketList() : null,

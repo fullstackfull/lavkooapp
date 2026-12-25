@@ -72,14 +72,16 @@ class ProductTitleWidget extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.star_rounded,
-                        size: 20, color: BrandColors.star),
-                    const SizedBox(width: 4),
-                    Text(rating.toStringAsFixed(1),
-                        style: tajawalHeavy.copyWith(
-                            fontSize: 15, color: palette.text)),
-                    if (reviews > 0) ...[
+                    if (rating > 0) ...[
+                      const Icon(Icons.star_rounded,
+                          size: 20, color: BrandColors.star),
+                      const SizedBox(width: 4),
+                      Text(rating.toStringAsFixed(1),
+                          style: tajawalHeavy.copyWith(
+                              fontSize: 15, color: palette.text)),
                       const SizedBox(width: 8),
+                    ],
+                    if (reviews > 0) ...[
                       Flexible(
                         child: Text(
                             '$reviews ${getTranslated('reviews', context)}',

@@ -42,6 +42,9 @@ class ReviewController extends ChangeNotifier {
   ReviewResponseModel? get reviewResponse => _reviewResponse;
   int get currentPage => _currentPage;
   int get totalReviews => _totalReviews;
+
+  /// How many reviews the shop answered with, or null until it did.
+  int? get countedReviews => _reviewResponse?.totalSize;
   String? get averageRating => _reviewResponse?.averageRating;
 
   int getStarCount(int star) {

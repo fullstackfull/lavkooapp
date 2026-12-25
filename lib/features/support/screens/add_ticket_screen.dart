@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -101,32 +102,40 @@ class AddTicketScreenState extends State<AddTicketScreen> {
             ),
             LavkooPanel(
               title: getTranslated('images', context),
-              child: Wrap(spacing: 10, runSpacing: 10, children: [
-                for (final (index, photo)
-                    in support.pickedImageFileStored.indexed)
-                  TalkPicture(
-                      onRemove: () =>
-                          support.pickMultipleImage(true, index: index),
-                      child: Image.file(File(photo.path), fit: BoxFit.cover)),
-                Semantics(
-                  button: true,
-                  label: getTranslated('attachment', context),
-                  child: InkWell(
-                    onTap: () => support.pickMultipleImage(false),
-                    borderRadius: look.innerCorners,
-                    child: Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                          color: palette.surfaceAlt,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(spacing: 10, runSpacing: 10, children: [
+                      for (final (index, photo)
+                          in support.pickedImageFileStored.indexed)
+                        TalkPicture(
+                            onRemove: () =>
+                                support.pickMultipleImage(true, index: index),
+                            child: Image.file(File(photo.path),
+                                fit: BoxFit.cover)),
+                      Semantics(
+                        button: true,
+                        label: getTranslated('attachment', context),
+                        child: InkWell(
+                          onTap: () => support.pickMultipleImage(false),
                           borderRadius: look.innerCorners,
-                          border: Border.all(color: palette.border)),
-                      child: Icon(Icons.add_photo_alternate_outlined,
-                          color: palette.primary),
-                    ),
-                  ),
-                ),
-              ]),
+                          child: Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                                color: palette.surfaceAlt,
+                                borderRadius: look.innerCorners,
+                                border: Border.all(color: palette.border)),
+                            child: Icon(Icons.add_photo_alternate_outlined,
+                                color: palette.primary),
+                          ),
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    // Support takes the same photos as a return does.
+                    const MediaGuidanceWidget(of: 'refund_photo'),
+                  ]),
             ),
           ]),
         ),

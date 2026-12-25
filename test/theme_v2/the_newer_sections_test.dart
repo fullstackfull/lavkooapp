@@ -9,13 +9,25 @@ import 'a_section_of_each_type.dart';
 import 'what_is_drawn.dart';
 import 'worn.dart';
 
-/// The sections that came with the second generation of the builder.
-const List<String> _newer = [
+/// The sections that came with the second and the third generation of the builder.
+const Map<int, List<String>> _byGeneration = {2: _ofTheSecond, 3: _ofTheThird};
+const List<String> _ofTheThird = [
+  'blog_posts', 'brand_directory', 'campaign_takeover', 'compare_products', //
+  'editorial_collection', 'floating_strip', 'newsletter', 'recently_viewed',
+  'ticker', 'trending_searches', 'vendor_showcase',
+];
+const List<String> _ofTheSecond = [
   'brand_story', 'button_group', 'content_columns', 'content_tabs', //
   'countdown', 'divider', 'featured_product', 'image_gallery', 'rich_text',
   'routine', 'section_heading', 'shop_the_look', 'social_links',
   'video_banner',
 ];
+
+/// The row that stands for a screen of the app is drawn by that screen, see `around_the_screens_test.dart`.
+const String _aScreenItself = 'page_core';
+
+/// A strip that comes after a while is waited for elsewhere.
+const Map<String, dynamic> _atOnce = {'after_seconds': 0};
 
 /// Every arrangement a type offers, one drawing each.
 Iterable<Map<String, dynamic>> _arrangementsOf(String type) sync* {
@@ -48,13 +60,20 @@ void main() {
   final types = (components['sections'] as Map<String, dynamic>).keys;
 
   test('they are the ones the server keeps for apps of this generation', () {
-    expect(types.where((type) => components['sections'][type]['engine'] == 2),
-        unorderedEquals(_newer));
-    expect(ThemeCapabilities.engineVersion, 2);
-    expect(ThemeCapabilities.components, containsAll(_newer));
+    for (final MapEntry(key: engine, value: newer) in _byGeneration.entries) {
+      expect(
+          types.where((type) =>
+              type != _aScreenItself &&
+              components['sections'][type]['engine'] == engine),
+          unorderedEquals(newer));
+      expect(ThemeCapabilities.components, containsAll(newer));
+    }
+    expect(components['sections'][_aScreenItself]['engine'], 3);
+    expect(ThemeCapabilities.components, contains(_aScreenItself));
+    expect(ThemeCapabilities.engineVersion, 3);
   });
 
-  for (final type in _newer) {
+  for (final type in _byGeneration.values.expand((types) => types)) {
     testWidgets('$type fits a small phone in both languages, by day and night',
         (tester) async {
       for (final settings in _arrangementsOf(type)) {
@@ -64,7 +83,8 @@ void main() {
           ('en', Brightness.light, 2.0),
           ('en', Brightness.dark, 1.0),
         ]) {
-          final drawn = await draw(tester, aSection(type, settings: settings),
+          final drawn = await draw(
+              tester, aSection(type, settings: {..._atOnce, ...settings}),
               look: lookOf(const {}, brightness),
               language: language,
               textScale: letters);

@@ -31,6 +31,11 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the average rating of a product card'),
   'lib/features/compare/screens/compare_product_screen.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
+  'lib/features/dynamic_theme/renderers/collection_section_renderer.dart':
+      _Looked(
+          count: 1,
+          use: _Use.rating,
+          reason: 'what customers gave a product that is compared'),
   'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
       _Looked(
           count: 2,
@@ -79,6 +84,18 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       use: _Use.rating,
       reason:
           'the rating of the product in the sheet that adds it to the cart; its prices go through PriceConverter.convertPrice'),
+  'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average rating of the shop of a product'),
+  'lib/features/home/widgets/home_sections.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average rating of a product; its prices go through PriceConverter'),
+  'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
+      count: 1,
+      use: _Use.fileSize,
+      reason: 'how large a file to upload may be, in megabytes'),
   'lib/features/product_details/widgets/product_title_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/restock/widgets/restock_list_item_widget.dart':

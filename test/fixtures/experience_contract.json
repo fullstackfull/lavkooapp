@@ -18,7 +18,9 @@
             "section_spacing"
         ],
         "components": [
-            "footer"
+            "footer",
+            "search",
+            "departments"
         ],
         "glass": [
             "chips",
@@ -634,6 +636,24 @@
                     "centered"
                 ]
             },
+            "search": {
+                "type": "select",
+                "default": "field",
+                "options": [
+                    "field",
+                    "own_line",
+                    "round"
+                ]
+            },
+            "departments": {
+                "type": "select",
+                "default": "shelf",
+                "options": [
+                    "shelf",
+                    "pictures",
+                    "columns"
+                ]
+            },
             "hero": {
                 "type": "select",
                 "default": "stage",
@@ -933,6 +953,50 @@
             }
         },
         "sections": {
+            "page_core": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "screen"
+                ],
+                "blocks": [],
+                "settings": {
+                    "side": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "start",
+                            "end"
+                        ]
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": null,
+                        "min": 2,
+                        "max": 5
+                    },
+                    "page_width": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "narrow",
+                            "wide",
+                            "full"
+                        ]
+                    },
+                    "page_heading": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "center",
+                            "plain"
+                        ]
+                    }
+                }
+            },
             "announcement_bar": {
                 "version": 1,
                 "engine": 1,
@@ -955,6 +1019,58 @@
                     }
                 }
             },
+            "ticker": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home",
+                    "header"
+                ],
+                "blocks": [
+                    "message"
+                ],
+                "settings": {
+                    "style": {
+                        "type": "select",
+                        "default": "solid",
+                        "options": [
+                            "solid",
+                            "light",
+                            "plain"
+                        ]
+                    },
+                    "size": {
+                        "type": "select",
+                        "default": "small",
+                        "options": [
+                            "small",
+                            "medium",
+                            "large"
+                        ]
+                    },
+                    "separator": {
+                        "type": "select",
+                        "default": "dot",
+                        "options": [
+                            "dot",
+                            "line",
+                            "star",
+                            "none"
+                        ]
+                    },
+                    "seconds": {
+                        "type": "number",
+                        "default": 40,
+                        "min": 10,
+                        "max": 120,
+                        "step": 5
+                    },
+                    "reverse": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                }
+            },
             "hero_banner": {
                 "version": 1,
                 "engine": 1,
@@ -974,7 +1090,9 @@
                             "editorial",
                             "immersive",
                             "split",
-                            "centered"
+                            "centered",
+                            "glass",
+                            "fullscreen"
                         ]
                     },
                     "autoplay": {
@@ -1011,6 +1129,190 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
+            "campaign_takeover": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "button_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "second_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "second_button_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "ends_on": {
+                        "type": "datetime",
+                        "default": null
+                    },
+                    "when_over": {
+                        "type": "select",
+                        "default": "hide",
+                        "options": [
+                            "hide",
+                            "keep"
+                        ]
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "glass",
+                        "options": [
+                            "glass",
+                            "open",
+                            "panel"
+                        ]
+                    },
+                    "place": {
+                        "type": "select",
+                        "default": "start",
+                        "options": [
+                            "start",
+                            "center",
+                            "end"
+                        ]
+                    },
+                    "screen_share": {
+                        "type": "number",
+                        "default": 86,
+                        "min": 50,
+                        "max": 100,
+                        "step": 2
+                    },
+                    "overlay": {
+                        "type": "number",
+                        "default": 20,
+                        "min": 0,
+                        "max": 90,
+                        "step": 5
+                    },
+                    "image_fit": {
+                        "type": "select",
+                        "default": "cover",
+                        "options": [
+                            "cover",
+                            "contain"
+                        ]
+                    },
+                    "focal_point": {
+                        "type": "focal",
+                        "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
+            "floating_strip": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "detail": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "button_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "ends_on": {
+                        "type": "datetime",
+                        "default": null
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "glass",
+                        "options": [
+                            "glass",
+                            "solid",
+                            "light"
+                        ]
+                    },
+                    "place": {
+                        "type": "select",
+                        "default": "center",
+                        "options": [
+                            "start",
+                            "center",
+                            "end"
+                        ]
+                    },
+                    "after_seconds": {
+                        "type": "number",
+                        "default": 3,
+                        "min": 0,
+                        "max": 60
+                    },
+                    "closed_for_days": {
+                        "type": "number",
+                        "default": 7,
+                        "min": 1,
+                        "max": 60
                     }
                 }
             },
@@ -1097,6 +1399,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1129,7 +1440,9 @@
                             "circles",
                             "cards",
                             "tiles",
-                            "chips"
+                            "chips",
+                            "rail",
+                            "mosaic"
                         ]
                     },
                     "limit": {
@@ -1249,6 +1562,128 @@
                     }
                 }
             },
+            "editorial_collection": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "button_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "source": {
+                        "type": "source",
+                        "default": "featured",
+                        "options": [
+                            "featured",
+                            "best_selling",
+                            "new_arrival",
+                            "top_rated",
+                            "category",
+                            "brand",
+                            "manual",
+                            "collection"
+                        ]
+                    },
+                    "source_id": {
+                        "type": "resource",
+                        "default": null
+                    },
+                    "product_ids": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "product",
+                        "multiple": true
+                    },
+                    "collection_id": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "product_collection"
+                    },
+                    "layout": {
+                        "type": "select",
+                        "default": "side",
+                        "options": [
+                            "side",
+                            "over",
+                            "wide"
+                        ]
+                    },
+                    "media_side": {
+                        "type": "select",
+                        "default": "start",
+                        "options": [
+                            "start",
+                            "end"
+                        ]
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 12
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 6,
+                        "responsive": true
+                    },
+                    "add_to_cart": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "image_fit": {
+                        "type": "select",
+                        "default": "cover",
+                        "options": [
+                            "cover",
+                            "contain"
+                        ]
+                    },
+                    "focal_point": {
+                        "type": "focal",
+                        "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
             "featured_product": {
                 "version": 1,
                 "engine": 2,
@@ -1365,6 +1800,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1404,6 +1848,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1462,6 +1915,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1497,6 +1959,15 @@
                         "type": "text",
                         "default": ""
                     },
+                    "place": {
+                        "type": "select",
+                        "default": "center",
+                        "options": [
+                            "start",
+                            "center",
+                            "end"
+                        ]
+                    },
                     "height": {
                         "type": "number",
                         "default": 320,
@@ -1531,6 +2002,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1617,6 +2097,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -1678,6 +2167,58 @@
                         "default": 12,
                         "min": 1,
                         "max": 24
+                    }
+                }
+            },
+            "brand_directory": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "names",
+                        "options": [
+                            "names",
+                            "logos"
+                        ]
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 6,
+                        "responsive": true
+                    },
+                    "letters": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "with_search": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 200,
+                        "min": 10,
+                        "max": 400,
+                        "step": 10
                     }
                 }
             },
@@ -2068,6 +2609,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -2330,6 +2880,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -2358,6 +2917,50 @@
                             "bubbles",
                             "cards"
                         ]
+                    }
+                }
+            },
+            "blog_posts": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "cards",
+                        "options": [
+                            "cards",
+                            "list",
+                            "featured"
+                        ]
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 3,
+                        "min": 1,
+                        "max": 12
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 3,
+                        "min": 1,
+                        "max": 8,
+                        "responsive": true
+                    },
+                    "view_all": {
+                        "type": "boolean",
+                        "default": true
                     }
                 }
             },
@@ -2512,6 +3115,66 @@
                         "default": true
                     },
                     "view_all": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                }
+            },
+            "vendor_showcase": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "shop_id": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "shop"
+                    },
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "cover": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "stats": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "rail",
+                        "options": [
+                            "rail",
+                            "grid"
+                        ]
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 10,
+                        "min": 1,
+                        "max": 24
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 5,
+                        "min": 1,
+                        "max": 8,
+                        "responsive": true
+                    },
+                    "view_all": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "add_to_cart": {
                         "type": "boolean",
                         "default": true
                     }
@@ -2673,6 +3336,15 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -2816,6 +3488,54 @@
                     }
                 }
             },
+            "compare_products": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "product_ids": {
+                        "type": "resource",
+                        "default": null,
+                        "resource": "product",
+                        "multiple": true
+                    },
+                    "show_brand": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "show_category": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "show_rating": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "show_stock": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "add_to_cart": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                }
+            },
             "content_columns": {
                 "version": 1,
                 "engine": 2,
@@ -2874,6 +3594,53 @@
                     "focal_point": {
                         "type": "focal",
                         "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
+            "trending_searches": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "days": {
+                        "type": "number",
+                        "default": 30,
+                        "min": 1,
+                        "max": 365
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 10,
+                        "min": 1,
+                        "max": 24
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "chips",
+                        "options": [
+                            "chips",
+                            "ranked"
+                        ]
                     }
                 }
             },
@@ -2899,6 +3666,49 @@
                             "pills",
                             "side"
                         ]
+                    }
+                }
+            },
+            "recently_viewed": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "limit": {
+                        "type": "number",
+                        "default": 8,
+                        "min": 1,
+                        "max": 24
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 5,
+                        "min": 1,
+                        "max": 8,
+                        "responsive": true
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "rail",
+                        "options": [
+                            "rail",
+                            "grid"
+                        ]
+                    },
+                    "add_to_cart": {
+                        "type": "boolean",
+                        "default": true
                     }
                 }
             },
@@ -3098,6 +3908,34 @@
                         "max": 64,
                         "step": 2,
                         "responsive": true
+                    }
+                }
+            },
+            "newsletter": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home",
+                    "footer"
+                ],
+                "blocks": [],
+                "settings": {
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "panel",
+                        "options": [
+                            "panel",
+                            "inline",
+                            "split"
+                        ]
                     }
                 }
             },
@@ -3681,6 +4519,16 @@
                 },
                 "content": {
                     "type": "textarea",
+                    "default": ""
+                }
+            },
+            "message": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
                     "default": ""
                 }
             },

@@ -69,6 +69,7 @@ class _WishListScreenState extends State<WishListScreen> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-wishlist',
         title: getTranslated('wishList', context)!,
         subtitle: isLoggedIn && (list?.isNotEmpty ?? false)
             ? '${list!.length} ${getTranslated('products', context)}'

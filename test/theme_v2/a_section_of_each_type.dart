@@ -34,6 +34,7 @@ dynamic written(String key, Fields field) => switch (field['type']) {
           'phone' => '+966500000000',
           'hours' => '9 - 22',
           'suffix' => '+',
+          'detail' => 'Two more words',
           _ => 'The $key',
         },
       'richtext' => '<p>Written <strong>with care</strong>.</p>',
@@ -67,6 +68,19 @@ const Map<String, Map<String, dynamic>> _sources = {
   'shop_the_look': _products,
   'routine': _products,
   'bundle': _products,
+  'editorial_collection': _products,
+  'compare_products': _products,
+  'vendor_showcase': _products,
+  'recently_viewed': {
+    'kind': 'device',
+    'endpoint': '/api/v1/products/by-ids',
+    'params': {'guest_id': 1},
+  },
+  'newsletter': {
+    'kind': 'form',
+    'endpoint': '/api/v1/newsletter',
+    'params': <String, dynamic>{},
+  },
   'flash_deal': {
     'kind': 'api',
     'endpoint': '/api/v1/flash-deals/products/1',
@@ -81,6 +95,7 @@ const Map<String, Map<String, dynamic>> _sources = {
   },
   'category_grid': {'kind': 'api', 'endpoint': '/api/v1/categories'},
   'brand_slider': {'kind': 'api', 'endpoint': '/api/v1/brands'},
+  'brand_directory': {'kind': 'api', 'endpoint': '/api/v1/brands'},
   'vendor_slider': {'kind': 'api', 'endpoint': '/api/v1/seller/list/all'},
   'coupon_strip': {'kind': 'api', 'endpoint': '/api/v1/coupon/list'},
   'product_tabs': {
@@ -96,7 +111,7 @@ const Map<String, dynamic> _brand = {
   'slug': 'lavkoo-care',
   'image': 'https://pictures.test/brand.png',
 };
-const Map<String, Map<String, dynamic>> _found = {
+final Map<String, Map<String, dynamic>> _found = {
   'social_links': {
     'accounts': [
       {'name': 'instagram', 'link': 'https://www.instagram.com/lavkoo'},
@@ -104,6 +119,47 @@ const Map<String, Map<String, dynamic>> _found = {
     ],
   },
   'brand_story': {'brand': _brand},
+  'vendor_showcase': {
+    'shop': {
+      'id': 4,
+      'seller_id': 7,
+      'name': 'House of Oud',
+      'slug': 'house-of-oud',
+      'image_full_url': {
+        'key': 'logo.png',
+        'path': 'https://pictures.test/shop.png',
+        'status': 200,
+      },
+      'banner_full_url': {
+        'key': 'cover.png',
+        'path': 'https://pictures.test/cover.png',
+        'status': 200,
+      },
+      'average_rating': 4.6,
+      'review_count': 31,
+      'products_count': 12,
+      'temporary_close': 0,
+      'vacation_status': 0,
+    },
+  },
+  'blog_posts': {
+    'posts': [
+      for (final (at, name) in ['A morning', 'An evening', 'A week'].indexed)
+        {
+          'title': '$name routine',
+          'image': 'https://pictures.test/post$at.png',
+          'published_at': '2026-0${at + 1}-14T09:00:00+03:00',
+          'action': {'type': 'url', 'url': 'https://shop.test/blog/$at'},
+        },
+    ],
+  },
+  'trending_searches': {
+    'terms': [
+      {'term': 'serum', 'searches': 41},
+      {'term': 'عطر', 'searches': 30},
+      {'term': 'sun cream', 'searches': 12},
+    ],
+  },
   'brand_showcase': {'brand': _brand},
   'category_showcase': {
     'showcase': {
@@ -123,6 +179,9 @@ Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
       ...settings,
       if (settings.containsKey('link'))
         'action': '${settings['link'] ?? ''}'.isEmpty ? null : _toAProduct,
+      if (settings.containsKey('second_link'))
+        'second_action':
+            '${settings['second_link'] ?? ''}'.isEmpty ? null : _toAProduct,
     };
 
 /// A section of [type] as a phone is sent it, with [settings] of its own, and with [ofBlock] on the
@@ -210,7 +269,8 @@ Map<String, dynamic> aSection(
     },
     'source':
         isBare ? {'kind': 'none'} : _sources[type] ?? const {'kind': 'inline'},
-    'view_all': _sources.containsKey(type) && own['view_all'] != false
+    'view_all': (_sources.containsKey(type) || type == 'blog_posts') &&
+            own['view_all'] != false
         ? const {
             'type': 'collection',
             'collection': 'all',

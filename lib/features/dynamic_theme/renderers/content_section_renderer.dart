@@ -10,8 +10,10 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -62,7 +64,10 @@ class ContentSectionRenderer extends SectionRenderer {
     // «ثقتكم بالأرقام»: نفس شكل الموقع (لوحة بنفسجية داكنة + أيقونة + رقم + وصف)
     if (section.type == 'stats_bar') {
       return ThemeSectionShell(
-          section: section, hasParts: true, child: _StatsPanel(section: section));
+          section: section,
+          hasParts: true,
+          isCentred: true,
+          child: _StatsPanel(section: section));
     }
     if (section.type == 'app_download') {
       return ThemeSectionShell(
@@ -74,18 +79,20 @@ class ContentSectionRenderer extends SectionRenderer {
 
     final Widget body = switch (contentLayoutFor(section.type, section.variant)) {
       ContentLayout.faqPanel =>
-          _FaqMore(section: section, child: _FaqList(section: section)),
-      ContentLayout.faqColumns => _FaqMore(
+          _FaqIntro(section: section, child: _FaqList(section: section)),
+      ContentLayout.faqColumns => _FaqIntro(
           section: section, child: _FaqList(section: section, columns: true)),
       ContentLayout.faqCards =>
-          _FaqMore(section: section, child: _FaqCards(section: section)),
-      ContentLayout.quoteCards => _TestimonialRail(section: section),
+          _FaqIntro(section: section, child: _FaqCards(section: section)),
+      ContentLayout.quoteCards =>
+          _TestimonialWall(section: section, isInRows: true),
       ContentLayout.quoteCompact =>
-          _TestimonialRail(section: section, compact: true),
+          _TestimonialRail(section: section),
       ContentLayout.quoteWall => _TestimonialWall(section: section),
       ContentLayout.circleRow => _BubbleRow(section: section),
-      ContentLayout.tileRail => _TileGrid(section: section, rail: true),
-      ContentLayout.tileGrid => _TileGrid(section: section),
+      ContentLayout.tileRail => _InterestTiles(section: section, isRail: true),
+      ContentLayout.tileGrid => _InterestTiles(section: section),
+      ContentLayout.priceGrid => _PriceTiles(section: section),
       ContentLayout.iconPlain =>
           _IconRow(section: section, showLabels: true, dress: _Dress.plain),
       ContentLayout.iconDark =>
@@ -94,7 +101,17 @@ class ContentSectionRenderer extends SectionRenderer {
           _IconRow(section: section, showLabels: true, dress: _Dress.boxed),
     };
 
-    return ThemeSectionShell(section: section, hasParts: true, child: body);
+    return ThemeSectionShell(
+      section: section,
+      hasParts: true,
+      // The questions are introduced by a panel of their own.
+      hasHeading: section.type != 'faq',
+      usualEyebrow: section.type == 'testimonials'
+          ? getTranslated('customer_voices', context)
+          : null,
+      isCentred: section.type == 'testimonials',
+      child: body,
+    );
   }
 
   static void _tap(BuildContext context, ThemeSettings settings) =>
@@ -162,6 +179,7 @@ enum ContentLayout {
   tileGrid,
   circleRow,
   tileRail,
+  priceGrid,
   quoteCards,
   quoteWall,
   quoteCompact,
@@ -192,7 +210,7 @@ ContentLayout contentLayoutFor(String type, String? variant) {
       'rail' => ContentLayout.tileRail,
       _ => ContentLayout.tileGrid,
     },
-    'price_tiles' => ContentLayout.tileGrid,
+    'price_tiles' => ContentLayout.priceGrid,
   // usp_strip, stats_bar and the app-download strip are one row in three dresses.
     _ => switch (variant) {
       'plain' => ContentLayout.iconPlain,
@@ -219,41 +237,29 @@ class _IconRow extends StatelessWidget {
   final bool showLabels;
   final _Dress dress;
 
-  static const double _gap = Dimensions.paddingSizeSmall;
+  static const double _gap = 16;
 
   @override
   Widget build(BuildContext context) {
     final side = SectionEdge.of(context);
-    final columns = section.settings.forScreen(context, 'columns');
+    final columns = section.settings.forScreen(context, 'columns') ??
+        (MediaQuery.sizeOf(context).width < 600
+            ? 2
+            : math.min(section.settings.integer('columns', 4),
+                math.max(1, section.blocks.length)));
 
-    // Swiped along, as many across a phone leave each unreadable; a merchant who wrote a number
-    // of columns for phones has it.
-    if (columns != null) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: side),
-        child: SectionColumns(
-          columns: columns.clamp(1, 6),
-          gap: _gap,
-          isLevel: true,
-          children: [
-            for (final block in section.blocks) _badge(context, block.settings),
-          ],
-        ),
-      );
-    }
-
-    return SizedBox(
-      height: rowHeight(context, fixed: 28, letters: 64),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: side),
-        itemCount: section.blocks.length,
-        separatorBuilder: (_, __) => const SizedBox(width: _gap),
-        itemBuilder: (context, index) => SectionPart(
-          index: index,
-          child: SizedBox(
-              width: 172, child: _badge(context, section.blocks[index].settings)),
-        ),
+    // Two beside each other on a phone, under large letters each on a row of its own.
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: side),
+      child: SectionColumns(
+        columns: columns == 2 && MediaQuery.textScalerOf(context).scale(1) > 1.4
+            ? 1
+            : columns.clamp(1, 6),
+        gap: _gap,
+        isLevel: true,
+        children: [
+          for (final block in section.blocks) _badge(context, block.settings),
+        ],
       ),
     );
   }
@@ -280,42 +286,60 @@ class _IconRow extends StatelessWidget {
     final icon =
         ContentSectionRenderer._iconNamed(settings.string('icon'));
 
-    final words = Padding(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      child: Row(
-        children: [
-          if (image != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: CustomImageWidget(image: image, height: 34, width: 34),
-            )
-          else if (icon != null)
-            Icon(icon,
-                size: 26,
-                color: dress == _Dress.dark
+    final isDark = dress == _Dress.dark;
+    final sign = image != null
+        ? ClipOval(
+            child: CustomImageWidget(image: image, height: 26, width: 26))
+        : icon == null
+            ? null
+            : Icon(icon,
+                size: 22,
+                color: isDark
                     ? style.look.experience.dark.accent
-                    : style.primary),
-          if (image != null || icon != null) const SizedBox(width: 8),
+                    : style.primary);
+
+    final words = Padding(
+      padding: dress == _Dress.plain
+          ? EdgeInsets.zero
+          : const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (sign != null) ...[
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark
+                    ? style.look.experience.dark.background
+                    : style.primary.withValues(alpha: .09),
+              ),
+              child: sign,
+            ),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (title != null)
                   Text(
                     title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    textDirection: directionOf(title),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700, color: titleColor),
+                        fontSize: 15.5,
+                        height: 1.45,
+                        fontWeight: FontWeight.w700,
+                        color: titleColor),
                   ),
                 if (showLabels && subtitle != null)
                   Text(
                     subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: subtitleColor),
+                    textDirection: directionOf(subtitle),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13.5, height: 1.5, color: subtitleColor),
                   ),
               ],
             ),
@@ -353,124 +377,143 @@ class _IconRow extends StatelessWidget {
   }
 }
 
-/// Interest and price tiles: a picture with a label, two or three across.
-class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.section, this.rail = false});
+/// Interest tiles: a picture with its words on its foot, two across on a phone.
+class _InterestTiles extends StatelessWidget {
+  const _InterestTiles({required this.section, this.isRail = false});
 
   final ThemeSectionSchema section;
 
-  /// The builder's "rail" style: the same tiles, scrolled sideways instead of wrapped. A grid of
-  /// nine on a phone is three rows of thumbnails; a rail says "there is more" and costs one line.
-  final bool rail;
-
-  /// How wide a tile is for its height, its name with it, and how much of that the name takes.
-  static const double _shape = .85;
-  static const double _name = 24;
+  /// The builder's "rail" style: the same tiles, scrolled sideways instead of wrapped.
+  final bool isRail;
 
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
     final side = SectionEdge.of(context);
-    final columns = settings.forScreen(context, 'columns')?.clamp(1, 6) ??
-        settings.integer('columns', 3).clamp(2, 4);
-    final gap = section.type == 'interest_tiles'
-        ? settings.moved('gap', untouched: 16)?.clamp(0, 64).toDouble() ??
-            Dimensions.paddingSizeSmall
-        : Dimensions.paddingSizeSmall;
-    final high = settings.forScreen(context, 'height')?.clamp(80, 900);
+    final page = MediaQuery.sizeOf(context).width;
+    final asked = settings.forScreen(context, 'columns')?.clamp(1, 6);
+    final gap = settings.integer('gap', 16).clamp(0, 64).toDouble();
+    final height =
+        (settings.forScreen(context, 'height') ?? settings.integer('height', 260))
+            .clamp(80, 900)
+            .toDouble();
 
-    if (rail) {
-      // Sized so the next tile peeks: a rail that ends flush at the screen edge reads as a grid
-      // that happens to be one row, and nobody swipes it.
-      final width = MediaQuery.sizeOf(context).width / (columns + 0.35);
-
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: side),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (index, block) in section.blocks.indexed) ...[
-              if (index > 0) SizedBox(width: gap),
-              SectionPart(
-                index: index,
-                child: SizedBox(
-                  width: width,
-                  child: _tile(context, block.settings,
-                      high?.toDouble() ?? width / _shape),
-                ),
-              ),
-            ],
-          ],
+    if (isRail) {
+      return SizedBox(
+        height: height,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: side),
+          itemCount: section.blocks.length,
+          separatorBuilder: (_, __) => SizedBox(width: gap),
+          itemBuilder: (context, index) => SectionPart(
+            index: index,
+            child: SizedBox(
+              // The edge of the next is in sight, which is what says that the row moves.
+              width: asked == null
+                  ? (page * .6).clamp(180, 320)
+                  : page / (asked + .35),
+              child: _tile(context, section.blocks[index].settings),
+            ),
+          ),
         ),
       );
     }
 
-    final width = SectionColumns.widthOf(
-        MediaQuery.sizeOf(context).width - side * 2, columns, gap);
-
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: SectionColumns(
-        columns: columns,
+        columns: asked ?? _columnsOf(context, settings, 3),
         gap: gap,
         children: [
           for (final block in section.blocks)
-            _tile(context, block.settings,
-                high?.toDouble() ?? math.max(40, width / _shape - _name)),
+            SizedBox(height: height, child: _tile(context, block.settings)),
         ],
       ),
     );
   }
 
-  Widget _tile(BuildContext context, ThemeSettings settings, double height) {
-    final style = ThemeStyle.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final corners = BorderRadius.circular(style.bannerRadius);
-    final title = ContentSectionRenderer._nameOf(context, settings);
-    final eyebrow = settings.string('eyebrow');
-    final subtitle = settings.string('subtitle');
+  Widget _tile(BuildContext context, ThemeSettings settings) => PictureTile(
+        section: section,
+        card: ThemeCard(
+            settings: settings,
+            action: ContentSectionRenderer._actionOf(settings)),
+        radius: ThemeStyle.of(context).bannerRadius,
+        overlayText: true,
+      );
+}
 
-    final tile = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ClipRRect(
-          borderRadius: corners,
-          child: SizedBox(
-            height: height,
-            width: double.infinity,
-            child: settings.string('image') != null
-                ? ThemePicture(settings: settings)
-                : ColoredBox(color: style.surface),
-          ),
+/// How many of a section's things stand beside each other where its merchant said it for the wide
+/// page only: two on a phone, and there as many as they said.
+int _columnsOf(BuildContext context, ThemeSettings settings, int usual) =>
+    MediaQuery.sizeOf(context).width < 768
+        ? 2
+        : settings.integer('columns', usual).clamp(1, 6);
+
+/// What a customer can spend, a tile in the colour of the brand for each band of it.
+class _PriceTiles extends StatelessWidget {
+  const _PriceTiles({required this.section});
+
+  final ThemeSectionSchema section;
+
+  static const double _least = 118;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+        child: SectionColumns(
+          columns: section.settings.forScreen(context, 'columns')?.clamp(1, 6) ??
+              _columnsOf(context, section.settings, 4),
+          gap: 16,
+          isLevel: true,
+          children: [
+            for (final block in section.blocks) _tile(context, block.settings),
+          ],
         ),
-        if (eyebrow != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(eyebrow,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: small?.copyWith(color: style.mutedText, fontSize: 11)),
+      );
+
+  Widget _tile(BuildContext context, ThemeSettings settings) {
+    final style = ThemeStyle.of(context);
+    final corners = BorderRadius.circular(style.bannerRadius);
+    final hasPicture = settings.string('image') != null;
+    final name = ContentSectionRenderer._nameOf(context, settings);
+
+    final tile = ClipRRect(
+      borderRadius: corners,
+      child: Stack(
+        alignment: Alignment.center,
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: hasPicture
+                ? ThemePicture(settings: settings)
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                        gradient: style.look.glow(style.primary))),
           ),
-        if (title != null)
-          Padding(
-            padding: EdgeInsets.only(top: eyebrow == null ? 6 : 1),
+          if (hasPicture)
+            Positioned.fill(
+              child: ColoredBox(
+                  color: ShadeUnderWords.night.withValues(alpha: .66)),
+            ),
+          Container(
+            constraints: const BoxConstraints(minHeight: _least),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(12),
             child: Text(
-              title,
-              maxLines: 2,
+              name ?? '',
               textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: small,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color:
+                        hasPicture ? Colors.white : style.look.palette.onPrimary,
+                    fontSize: 17,
+                    height: 1.4,
+                    fontWeight: FontWeight.w800,
+                  ),
             ),
           ),
-        if (subtitle != null)
-          Text(subtitle,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: small?.copyWith(color: style.mutedText, fontSize: 11)),
-      ],
+        ],
+      ),
     );
 
     if (!ContentSectionRenderer._tappable(settings)) return tile;
@@ -554,13 +597,9 @@ class _BubbleRow extends StatelessWidget {
 
 /// Customer quotes, one card at a time.
 class _TestimonialRail extends StatelessWidget {
-  const _TestimonialRail({required this.section, this.compact = false});
+  const _TestimonialRail({required this.section});
 
   final ThemeSectionSchema section;
-
-  /// The builder's "compact" style: tighter cards for a page where the quotes are seasoning,
-  /// not the dish. ("wall" renders as cards too — a masonry wall has no phone-width reading.)
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -581,9 +620,9 @@ class _TestimonialRail extends StatelessWidget {
                 child: SizedBox(
                   // As many beside each other as were asked for on a phone, the next in sight.
                   width: columns == null
-                      ? page * (compact ? 0.55 : 0.72)
+                      ? page * 0.55
                       : page / (columns.clamp(1, 3) + .2),
-                  child: _Quote(settings: block.settings, lines: compact ? 2 : 4),
+                  child: _Quote(settings: block.settings, lines: 2),
                 ),
               ),
             ],
@@ -613,9 +652,12 @@ class _Quote extends StatelessWidget {
     final product = said == null ? null : settings.string('subtitle');
     final stars = settings.decimal('rating', 0).round().clamp(0, 5);
 
+    // A short one stands beside others and keeps to its words.
+    final isShort = lines != null;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.all(isShort ? 15 : 20),
       decoration: BoxDecoration(
         color: style.surface,
         borderRadius: BorderRadius.circular(style.radius),
@@ -625,9 +667,19 @@ class _Quote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (!isShort)
+            Container(
+              width: 36,
+              height: 36,
+              margin: const EdgeInsets.only(bottom: 11),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle, color: style.look.palette.surfaceAlt),
+              child: Icon(Icons.format_quote_rounded,
+                  size: 20, color: style.primary),
+            ),
           if (stars > 0)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Semantics(
                 label: '$stars / 5',
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -646,26 +698,54 @@ class _Quote extends StatelessWidget {
               quote,
               textDirection: directionOf(quote),
               maxLines: lines,
-              overflow: lines == null ? null : TextOverflow.ellipsis,
-              style: small,
+              overflow: isShort ? TextOverflow.ellipsis : null,
+              style: small?.copyWith(fontSize: 14, height: 1.6),
             ),
-          if (author != null)
+          if (author != null || product != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                author,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: small?.copyWith(
-                    fontWeight: FontWeight.w700, color: style.primary),
-              ),
-            ),
-          if (product != null)
-            Text(
-              product,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: small?.copyWith(color: style.mutedText),
+              padding: EdgeInsets.only(top: isShort ? 6 : 14),
+              child: Row(children: [
+                if (author != null && !isShort) ...[
+                  CircleAvatar(
+                    radius: 17,
+                    backgroundColor: style.primary,
+                    child: ExcludeSemantics(
+                      child: Text(author.characters.first,
+                          textScaler: TextScaler.noScaling,
+                          style: small?.copyWith(
+                              color: style.look.palette.onPrimary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (author != null)
+                        Text(
+                          author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: small?.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: style.textPrimary),
+                        ),
+                      if (product != null)
+                        Text(
+                          product,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: small?.copyWith(
+                              fontSize: 12, color: style.mutedText),
+                        ),
+                    ],
+                  ),
+                ),
+              ]),
             ),
         ],
       ),
@@ -728,13 +808,17 @@ class _FaqList extends StatelessWidget {
               // A press is drawn on this, over whatever ground the section stands on.
               child: Material(
                 type: MaterialType.transparency,
+                shape: Border(bottom: BorderSide(color: style.border)),
                 child: ExpansionTile(
+                  // The first answer shows what the rows hold, beside a panel as on the website.
+                  initiallyExpanded: !columns && index == 0,
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: const EdgeInsets.only(bottom: 8),
                   title: Text(
                     question,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   children: [
@@ -764,10 +848,10 @@ String? _questionOf(ThemeSettings settings) =>
 String? _answerOf(ThemeSettings settings) =>
     settings.string('answer') ?? settings.string('body');
 
-/// The way on from the questions: the link the merchant gave, or the shop's contacts where they
-/// only wrote what the button says.
-class _FaqMore extends StatelessWidget {
-  const _FaqMore({required this.section, required this.child});
+/// What stands over the questions: whose they are, and the way on from them, which is the link the
+/// merchant gave or the shop's contacts where they only wrote what the button says.
+class _FaqIntro extends StatelessWidget {
+  const _FaqIntro({required this.section, required this.child});
 
   final ThemeSectionSchema section;
   final Widget child;
@@ -775,29 +859,85 @@ class _FaqMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
+    final style = ThemeStyle.of(context);
+    final night = style.look.experience.dark;
+    final words = Theme.of(context).textTheme;
+    final side = SectionSide.of(settings);
     final hasLink = ContentSectionRenderer._tappable(settings);
     final label = settings.string('button_text');
-    if (label == null && !hasLink) return child;
+    final eyebrow = section.eyebrow ?? getTranslated('help_center', context);
+    final title =
+        section.title ?? getTranslated('frequently_asked_questions', context);
+    final subtitle = section.subtitle;
 
-    return Column(children: [
-      child,
-      Padding(
-        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 12,
-            Dimensions.paddingSizeDefault, 0),
-        child: SectionPart(
-          index: section.blocks.length,
-          child: LavkooButton(
-            look: ThemeStyle.of(context).look,
-            label: label ?? getTranslated('read_more', context) ?? '',
-            isQuiet: true,
-            onTap: () => hasLink
-                ? ContentSectionRenderer._tap(context, settings)
-                : RouterHelper.getContactUsScreenRoute(
-                    action: RouteAction.push),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+          child: SectionPart(
+            child: Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                gradient: style.look.glow(night.surface),
+                borderRadius: BorderRadius.circular(style.bannerRadius),
+              ),
+              child: Column(
+                crossAxisAlignment: side.cross,
+                children: [
+                  if (eyebrow != null)
+                    Text(eyebrow,
+                        textAlign: side.text,
+                        style: words.bodySmall?.copyWith(
+                            color: night.mutedText,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500)),
+                  if (title != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(title,
+                          textAlign: side.text,
+                          style: words.titleMedium?.copyWith(
+                              color: night.text,
+                              fontSize: 20,
+                              height: 1.4,
+                              fontWeight:
+                                  style.look.typography.headingWeight)),
+                    ),
+                  if (subtitle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(subtitle,
+                          textAlign: side.text,
+                          style: words.bodySmall?.copyWith(
+                              color: night.mutedText,
+                              fontSize: 14,
+                              height: 1.6)),
+                    ),
+                  if (label != null || hasLink)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: LavkooButton(
+                        look: style.look,
+                        label: label ?? getTranslated('read_more', context) ?? '',
+                        color: night.text,
+                        textColor: night.background,
+                        air: 24,
+                        onTap: () => hasLink
+                            ? ContentSectionRenderer._tap(context, settings)
+                            : RouterHelper.getContactUsScreenRoute(
+                                action: RouteAction.push),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    ]);
+        const SizedBox(height: 20),
+        child,
+      ],
+    );
   }
 }
 
@@ -862,17 +1002,24 @@ class _FaqCards extends StatelessWidget {
 /// on whether the reviews are the point of the section or the seasoning on it, and that is the
 /// merchant's call, not the renderer's.
 class _TestimonialWall extends StatelessWidget {
-  const _TestimonialWall({required this.section});
+  const _TestimonialWall({required this.section, this.isInRows = false});
 
   final ThemeSectionSchema section;
+
+  /// Whether those beside each other are cards of one height, and not a wall of any height.
+  final bool isInRows;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         child: SectionColumns(
           columns:
-              section.settings.forScreen(context, 'columns')?.clamp(1, 3) ?? 1,
-          gap: Dimensions.paddingSizeSmall,
+              section.settings.forScreen(context, 'columns')?.clamp(1, 3) ??
+                  (isInRows && MediaQuery.sizeOf(context).width >= 768
+                      ? section.settings.integer('columns', 3).clamp(1, 3)
+                      : 1),
+          gap: 13,
+          isLevel: isInRows,
           children: [
             for (final block in section.blocks) _Quote(settings: block.settings),
           ],
@@ -880,15 +1027,14 @@ class _TestimonialWall extends StatelessWidget {
       );
 }
 
-/// «ثقتكم بالأرقام» بنفس شكل الموقع: تم إزالة الكونتينر الخارجي، وأصبح السكرول يمتد لعرض الشاشة
+/// «ثقتكم بالأرقام» بنفس شكل الموقع: بطاقتان في الصف على الهاتف
 class _StatsPanel extends StatelessWidget {
   const _StatsPanel({required this.section});
 
   final ThemeSectionSchema section;
 
   /// حجم البطاقة الواحدة بالصف الأفقي.
-  static const double _tileWidth = 130;
-  static const double _tileHeight = 140;
+  static const double _tileHeight = 148;
 
   /// أسماء الحقول المحتملة من السيرفر (أول واحد موجود يُستعمل).
   static const _valueKeys = ['value', 'number', 'count', 'stat', 'counter', 'total', 'amount'];
@@ -939,42 +1085,24 @@ class _StatsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final blocks = section.blocks;
 
-    final side = SectionEdge.of(context);
-    final columns = section.settings.forScreen(context, 'columns');
-    Widget tile(int index) => SizedBox(
-          height: _tileHeight,
-          child: _StatTile(
-            settings: blocks[index].settings,
-            index: index,
-            isDark: section.variant == 'dark',
-            counts: section.settings.flag('animate', true),
-          ),
-        );
-
-    if (columns != null) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: side),
-        child: SectionColumns(
-          columns: columns.clamp(1, 4),
-          gap: 10,
-          children: [for (var i = 0; i < blocks.length; i++) tile(i)],
-        ),
-      );
-    }
-
-    // تم إزالة الـ Container الخارجي الذي كان يلف القائمة
-    // وأصبح الـ ListView يمتد مباشرة مع إضافة الـ padding له لضمان هوامش مناسبة عند بداية ونهاية السكرول
-    return SizedBox(
-      height: _tileHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: side),
-        itemCount: blocks.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, i) => SectionPart(
-          index: i,
-          child: SizedBox(width: _tileWidth, child: tile(i)),
-        ),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: SectionColumns(
+        columns: section.settings.forScreen(context, 'columns')?.clamp(1, 4) ??
+            _columnsOf(context, section.settings, 4),
+        gap: 16,
+        children: [
+          for (final (index, block) in blocks.indexed)
+            SizedBox(
+              height: _tileHeight,
+              child: _StatTile(
+                settings: block.settings,
+                index: index,
+                isDark: section.variant == 'dark',
+                counts: section.settings.flag('animate', true),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -1047,7 +1175,7 @@ class _StatTile extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: palette.primary,
+                    color: isDark ? palette.primary : palette.surfaceAlt,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: image != null
@@ -1055,7 +1183,9 @@ class _StatTile extends StatelessWidget {
                     padding: const EdgeInsets.all(10),
                     child: CustomImageWidget(image: image, fit: BoxFit.contain),
                   )
-                      : Icon(icon, color: palette.onPrimary, size: 25),
+                      : Icon(icon,
+                          color: isDark ? palette.onPrimary : palette.primary,
+                          size: 26),
                 ),
                 if (value != null) ...[
                   const SizedBox(height: 12),

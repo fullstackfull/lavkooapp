@@ -66,7 +66,8 @@ class ThemeActionResolver {
         );
 
       case 'search':
-        RouterHelper.getSearchRoute(action: RouteAction.push);
+        RouterHelper.getSearchRoute(
+            action: RouteAction.push, words: action.query);
 
       case 'cart':
         RouterHelper.getCartScreenRoute(

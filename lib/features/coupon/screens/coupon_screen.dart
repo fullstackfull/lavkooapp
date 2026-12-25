@@ -42,6 +42,7 @@ class _CouponListState extends State<CouponList> {
     final coupons = context.watch<CouponController>().couponList;
 
     return LavkooPage(
+      screen: 'shop-account',
       title: getTranslated('coupons', context)!,
       onRefresh: isSignedIn
           ? () async =>

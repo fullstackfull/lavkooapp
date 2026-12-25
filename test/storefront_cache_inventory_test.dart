@@ -142,6 +142,10 @@ void main() {
           'not storefront data: the sign-in',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.userLoginToken':
           'not storefront data: the sign-in',
+      'lib/features/dynamic_theme/domain/services/recently_viewed.dart::_here':
+          'storefront-aware: the numbers of the products looked at, under a key that ends with the storefront',
+      'lib/features/dynamic_theme/renderers/campaign_section_renderer.dart::_closedUntil':
+          'not storefront data: until when a strip the shopper closed stays closed, under the strip\'s own number',
       'lib/features/search_product/domain/repositories/search_product_repository.dart::AppConstants.searchProductName':
           'not storefront data: what the customer typed in earlier searches',
       'lib/features/splash/controllers/splash_controller.dart::\'isNewPricingMode\'':

@@ -73,6 +73,7 @@ class _ClearanceSaleAllProductScreenState
     final found = controller.clearanceSearchProductModel;
 
     return LavkooPage(
+      screen: 'shop-offers',
       title: getTranslated('clearance_sale', context) ?? '',
       controller: _scrollController,
       actions: [

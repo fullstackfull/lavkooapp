@@ -191,6 +191,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     }
 
     return LavkooPage(
+      screen: 'shop-account',
       title: getTranslated(
           widget.isEnableUpdate ? 'update_address' : 'add_new_address',
           context)!,

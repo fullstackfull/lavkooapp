@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -21,18 +22,60 @@ import '../a_shop_of_fakes.dart';
 import 'a_film_that_plays.dart';
 import 'worn.dart';
 
+/// How a shop fails a section: it has none of what is asked for, or cannot be reached.
+enum WhatIsWrong { nothing, broken }
+
 /// The shop of the tests, which remembers what it was asked for.
 class _AskedShop extends FakeThemeService {
+  _AskedShop(
+      {this.goesWrong, this.knowsLittle = false, this.brandsHaveLogos = false});
+
+  final WhatIsWrong? goesWrong;
+
+  /// Whether its products are sent with their names and prices and nothing else.
+  final bool knowsLittle;
+  final bool brandsHaveLogos;
   final Set<String> asked = {};
 
   @override
   Future<ApiResponseModel> getSectionData(SectionSource source) async {
     asked.add('${source.requestPath}');
+    if (goesWrong == WhatIsWrong.broken) {
+      return ApiResponseModel.withError('nobody answers');
+    }
+    if (goesWrong == WhatIsWrong.nothing) {
+      return ApiResponseModel.withSuccess(
+          FakeResponse(<String, dynamic>{'products': [], 'brands': []}));
+    }
     final answer = await super.getSectionData(source);
-    // Its products are of a brand.
+    if (knowsLittle) return answer;
+    // Its brands do not all begin with one letter.
+    if (answer.response?.data case final List brands
+        when '${source.requestPath}'.contains('brands')) {
+      brands.add({
+        'id': 9,
+        'name': 'Aesop',
+        'slug': 'aesop',
+        if (brandsHaveLogos)
+          'image_full_url': {'path': 'https://pictures.test/aesop.png'},
+      });
+    }
+    // Its products are of a brand and of a category, and customers rated them.
     if (answer.response?.data case {'products': final List products}) {
       for (final product in products.cast<Map<String, dynamic>>()) {
         product['brand'] = {'id': 5, 'name': 'Lavkoo Care'};
+        product['category'] = {'id': 9, 'name': 'Serums'};
+        product['product_type'] = 'physical';
+        product['reviews'] = [
+          for (final rating in const [4, 5])
+            {
+              'id': rating,
+              'product_id': product['id'],
+              'customer_id': rating,
+              'rating': rating,
+              'status': 1,
+            },
+        ];
       }
     }
     return answer;
@@ -69,15 +112,26 @@ Future<List<String>> draw(
   String? pressed,
   double above = 0,
   double below = 0,
+  WhatIsWrong? goesWrong,
+  bool knowsLittle = false,
+  bool brandsHaveLogos = false,
   List<Duration> at = const [
     Duration.zero,
     Duration(milliseconds: 120),
     Duration(milliseconds: 900),
   ],
 }) async {
-  final shop = _AskedShop();
+  final shop = _AskedShop(
+      goesWrong: goesWrong,
+      knowsLittle: knowsLittle,
+      brandsHaveLogos: brandsHaveLogos);
   final controller = DynamicThemeController(dynamicThemeServiceInterface: shop);
   final prefs = await SharedPreferences.getInstance();
+  if (section['type'] == 'recently_viewed') {
+    for (final id in const [4, 3, 2, 1]) {
+      await RecentlyViewed.add(id);
+    }
+  }
   final registry = ThemeEngine.buildRegistry();
   tester.view.physicalSize = screen;
   tester.view.devicePixelRatio = 1;

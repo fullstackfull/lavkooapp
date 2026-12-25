@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart'
+    show OpenProduct;
+import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -160,20 +163,35 @@ class _ProductDetailsState extends State<ProductDetails> {
           extendBody: true,
           body: Stack(
           children: [
-            RefreshIndicator(
-              onRefresh: () async => _loadData(context),
-              child: Consumer<ProductDetailsController>(
-                builder: (context, details, _) => CustomScrollView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics()),
-                  slivers: [
-                    ..._slivers(context, details),
-                    SliverToBoxAdapter(
-                        child: SizedBox(
-                            height:
-                                MediaQuery.paddingOf(context).bottom + 12)),
-                  ],
+            AroundTheScreen(
+              slug: 'shop-product',
+              builder: (context, parts) => StripsOverTheScreen(
+                child: RefreshIndicator(
+                  onRefresh: () async => _loadData(context),
+                  child: Consumer<ProductDetailsController>(
+                    builder: (context, details, _) => OpenProduct(
+                      id: details.productDetailsModel?.id,
+                      child: CustomScrollView(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics()),
+                        slivers: [
+                          // Clear of the bar over the page.
+                          parts.above(
+                              clear: MediaQuery.viewPaddingOf(context).top +
+                                  _bar +
+                                  12),
+                          ..._slivers(context, details, parts),
+                          parts.foot,
+                          SliverToBoxAdapter(
+                              child: SizedBox(
+                                  height:
+                                      MediaQuery.paddingOf(context).bottom +
+                                          12)),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -214,25 +232,30 @@ class _ProductDetailsState extends State<ProductDetails> {
     );
   }
 
-  List<Widget> _slivers(
-      BuildContext context, ProductDetailsController details) {
+  /// The height of the bar over the page.
+  static const double _bar = 56;
+
+  List<Widget> _slivers(BuildContext context, ProductDetailsController details,
+      ScreenParts parts) {
     if (details.isDetails) {
       return [
         SliverToBoxAdapter(
             child: ProductDetailsShimmer(
                 heroTag: widget.heroTag, image: widget.image)),
+        parts.below(),
       ];
     }
     final product = details.productDetailsModel;
     if (product?.userId == null) {
-      return const [
-        SliverFillRemaining(
+      return [
+        const SliverFillRemaining(
           hasScrollBody: false,
           child: NoInternetOrDataScreenWidget(
               isNoInternet: false,
               icon: Images.noProduct,
               message: 'no_product_found'),
         ),
+        parts.below(),
       ];
     }
     final average = double.tryParse(product!.averageReview ?? '0') ?? 0;
@@ -298,9 +321,12 @@ class _ProductDetailsState extends State<ProductDetails> {
                       ]),
           ),
           const RelatedProductWidget(),
-          _MoreHeading(product: product),
         ]),
       ),
+      // The shop's other products go on as they are read, so what a merchant put under the product
+      // stands before them.
+      parts.below(goesOn: true),
+      SliverToBoxAdapter(child: _MoreHeading(product: product)),
       ShopMoreProductViewList(
           scrollController: _scrollController,
           sellerId: product.userId!,
@@ -341,7 +367,7 @@ class _ProductDetailsState extends State<ProductDetails> {
         place: GlassPlace.header,
         strength: _appBarOpacity,
         child: SizedBox(
-          height: 56,
+          height: _bar,
           child: Row(children: [
             const SizedBox(width: 4),
             plate(IconButton(

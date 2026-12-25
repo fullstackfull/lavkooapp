@@ -124,6 +124,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-orders',
         title: isReady
             ? '${getTranslated('order', context)} #${orderProvider.orders!.id}'
             : getTranslated('order_details', context)!,

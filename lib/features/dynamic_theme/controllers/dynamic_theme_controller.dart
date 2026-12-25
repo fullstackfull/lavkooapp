@@ -245,6 +245,11 @@ class DynamicThemeController extends ChangeNotifier
     }
   }
 
+  /// The first [sync] of a run, for a screen that needs to know the theme and is not the home.
+  Future<void> syncOnce() async {
+    if (!_hasSyncedThisSession) await sync();
+  }
+
   Future<void> _revalidate({
     required String page,
     required bool force,

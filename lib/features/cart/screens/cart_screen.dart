@@ -245,6 +245,7 @@ class CartScreenState extends State<CartScreen> {
           final hasItems = !cart.cartLoading && cartList.isNotEmpty;
 
           return LavkooPage(
+            screen: 'shop-cart',
             title: getTranslated('my_cart', context)!,
             subtitle: hasItems ? countOfItems(context, cartList.length) : null,
             hasBack: widget.showBackButton,

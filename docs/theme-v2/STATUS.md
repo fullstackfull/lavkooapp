@@ -10,7 +10,8 @@ By the owner's decision Signature Glass is the only look of the app. There is no
 - A theme's answer without `tokens.experience`, an unknown engine or preset, an older server, and a first start without a network are all drawn in the look the
   app carries in itself. Values the server sends are laid over it, each held within its bounds.
 - A shopper still chooses light, dark or the phone's own setting, and how much moves. Nothing else about the look is theirs to choose.
-- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, at `0280c5025`. A test compares every group,
+- `test/fixtures/experience_contract.json` is the server's `docs/theme-v2/experience-contract.json`, byte for byte, as it stood on the server's branch on
+  25 December, at `0795af1a7`. A test compares every group,
   field, range, option, easing and motion level with the app's own.
 - Apps already installed are not affected: the server goes on sending the older fields.
 
@@ -61,8 +62,31 @@ No change to how an order, a payment, a refund, a wallet, points, stock, tax, sh
 
 ## What a merchant sets in the builder
 
-The app says it is of engine 2 and draws all 47 types of section the contract has. 14 came with this engine and are kept from older apps by the server: formatted text, a
-heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product.
+The app says it is of engine 3 and draws all 59 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
+heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product. Six came with engine 3:
+
+- **A campaign that fills the screen**, on glass, on the picture itself or on a ground beside it, with a clock and two ways in. Over, it goes, or stays without its clock. What it
+  ends on is the server's `source.ends_at` where that is sent, as for the clock that was there before.
+- **A strip over the page**, above the tabs, on the home page and on pages made in the builder and nowhere else: a bar to buy from is never covered. It comes after its seconds;
+  whoever closes it does not see it again for its days, which the phone remembers. The button for messages stands above it.
+- **Messages that run**. They stop under a finger, out of sight, and for whoever asked for less movement, who swipes them. A screen reader hears them once.
+- **A story with its products**: beside them, under them, or with them laid over the picture.
+- **Every brand under its letter**, with the letters to jump by and a field to find one. The Arabic article and the forms of alef are put in order as the server does it.
+- **Products side by side** with price, brand, category, rating and availability. A fact the shop's answer holds of none of them has no row.
+
+The hero has two more styles (`glass`, `fullscreen`), the categories two (`rail`, `mosaic`), a strip of a banner a side for its words, and every section with a picture can turn it
+round for one direction of reading. The points on such a picture go with it.
+
+
+The last round brought what a customer has looked at, a sign-up for letters, articles, what others search for, shops, and the row that stands for a screen itself:
+
+- **Sections around the app's own screens.** 19 screens (`shop-products` to `shop-content`) carry what a merchant arranged above and below them, by one widget, `AroundTheScreen`.
+  The screen is there at once and does not wait for them, and stays alone where the shop cannot be reached. A list that goes on goes on; under an empty one they follow at once.
+  Beside checkout stands nothing that leads away from it, and beside what is the customer's alone no markup of a merchant's own.
+- **As the website draws it.** Every page of the theme Beauty House was laid beside its picture of the website at 390 wide in Arabic, and what differed without a reason was repaired:
+  the heading and its link, the tiles, the coupons, the deals, the help panel, the running strip, the routine, the banners of a department. `as_the_website_draws_it_test.dart` holds it.
+- **A rating is told or left out.** Where the shop's answer has no average there are no stars, and never 0.0.
+- Beside every place where a customer adds a picture or a file stands what fits it, from `/api/v1/media-specifications`.
 
 - **What every section carries** is applied in one place, `ThemeSectionShell` and `SectionStage`: the air above and under it, width, side, its own colours, a frame with its corners,
   line and shadow, glass, the shape of its pictures, how its heading stands and how it comes in. `inherit` is the look of before, and a test draws every type both ways to hold it.
@@ -73,8 +97,8 @@ heading, buttons, a line, a film, columns, tabs, a clock, links to the networks,
   drawing changes. What has no meaning in an app is in `test/fixtures/website_only_settings.json` with its reason, and the test fails too when such a setting does work.
   A choice of which only one answer says nothing in the app stands there as `setting=answer`.
 - `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
-- `the_newer_sections_test.dart` draws the 14 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
-  47 with nothing in it and with thirteen kinds of nonsense in every field.
+- `the_newer_sections_test.dart` draws the 25 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
+  59 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
 
 What looks different from the round before, in a theme nobody touched:
 
@@ -110,7 +134,9 @@ These are on `main` too:
 - the discount of a clearance was counted with the product's own kind of discount at the dear end of a range of prices
 - a heart was filled before the server had answered, and a second touch asked a second time
 - "15%−" in Arabic, "SAR67" without a space, an order's way of payment in English on an Arabic page
-- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 40 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+- word-for-word Arabic ("الشروع في الخروج", "في الأوراق المالية" for "in stock"): 401 texts rewritten and 62 new ones written, see `ARABIC_REVIEW.md`. **No human reader has approved them yet**
+- a shop that never saved its maintenance settings kept the app on its first picture for ever
+- the contact page threw where the settings carry no country code
 
 Seen and left alone: `ApiChecker` reports a refused call through the open page, and throws into the log when the refusal comes before a page is open. Nothing is shown and nothing stops.
 
@@ -120,10 +146,10 @@ On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 1944 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2031 passed, 60 skipped, 0 failed |
+| Whole suite, storefronts off | 2111 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2198 passed, 60 skipped, 0 failed |
 | The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
-| `flutter analyze` | 124 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
+| `flutter analyze` | 122 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
 | The walk through the look, on a computer against the real server of the branch | passed before the newer sections came, and not taken again since. 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |
 
 The skipped ones are those that need a served world, or the other setting of a switch; they skip on `main` in the same way.
@@ -178,12 +204,13 @@ Only a real phone can close these, on Android and on iOS:
 
 On iOS the app was built and never run: no walk was taken on a simulator or a phone. There is no signed build of either system; nothing was sent to a store.
 
-And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 441 rows, all awaiting a native reader.
+And a person has to read `ARABIC_REVIEW.md` and approve or change its words: 475 rows, all awaiting a native reader.
 
 ## Known limits
 
 - The columns and the height of a section on a phone are the ones chosen for the phone. Where none is chosen, a phone keeps the number the app always had, and a tablet takes the page's.
-- The newer sections were drawn by tests, from sections written after the server's contract. No page a merchant built with them was opened on a running app yet.
+- Every page of the ready-made theme Beauty House was drawn by the app's own code from the answers of a test server and laid beside the website, at the width of a phone, in Arabic, by day. No
+  phone has opened them yet.
 - A set of products is shown with the price of each: the website's price of the whole set is not one the basket charges.
 - A first start shows the built-in home, in the same look, until the shop's theme has arrived. After that the last theme is kept.
 - The titles a shop writes in one language are shown in that language; the theme's texts in the pictures below are Arabic for that reason.

@@ -36,6 +36,7 @@ class _AddressListScreenState extends State<AddressListScreen> {
     final addresses = addressController.addressList;
 
     return LavkooPage(
+      screen: 'shop-account',
       title: getTranslated('addresses', context)!,
       onRefresh: () => addressController.getAddressList(all: true),
       bottom: LavkooActionBar(

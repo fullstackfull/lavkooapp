@@ -9,10 +9,10 @@ import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What a badge on a product's photo is about, which decides its colour.
-enum BadgeRole { rank, saving, fresh }
+enum BadgeRole { saving, fresh }
 
-/// A product in the shop's look: `signature` lays the photo in a floating card, `framed` in a drawn
-/// frame it fills to the edge, and `minimal` leaves both out.
+/// A product in the shop's look: `signature` is a floating card, `framed` has a drawn frame, and
+/// `minimal` leaves both out. The photo reaches the edge of the card, as on the website.
 ///
 /// It draws and nothing else. What a tap, the heart and the basket do belongs to the `ProductWidget`
 /// that fills it in. No glass and no blur here: there is one of these per product.
@@ -71,17 +71,11 @@ class LavkooProductCard extends StatelessWidget {
   /// The height a card of [width] needs, words at the size the reader asked for.
   static double heightOf(BuildContext context, LavkooLook look, double width,
       {bool isCompact = false, bool hasAction = true}) {
-    final frame = look.components.productCard == LookProductCard.signature
-        ? _photoInset * 2
-        : 0;
-    return (width - frame) / look.layout.imageAspect +
-        frame +
+    return width / look.layout.imageAspect +
         _wordsHeight(context, isCompact: isCompact) +
         (hasAction && !isCompact ? actionHeight : 0) +
         _wordsPadding * 2;
   }
-
-  static const double _photoInset = 6;
 
   /// Between the last line of the words and what can be pressed under them.
   static const double _aboveTheAction = 4;
@@ -94,7 +88,7 @@ class LavkooProductCard extends StatelessWidget {
         2 +
         scaler.scale(13.5) * 1.3 * 2 +
         4 +
-        scaler.scale(16) * 1.3 +
+        scaler.scale(17) * 1.3 +
         (isCompact ? 0 : scaler.scale(11.5) * 1.3 + 2 + _aboveTheAction);
   }
 
@@ -104,19 +98,16 @@ class LavkooProductCard extends StatelessWidget {
 
   Widget _column(BuildContext context) {
     final style = look.components.productCard;
-    final isFloating = style == LookProductCard.signature;
     final isBare = style == LookProductCard.minimal;
     final photoCorners = switch (style) {
-      LookProductCard.signature => look.innerCorners,
       LookProductCard.minimal => look.cardCorners,
-      LookProductCard.framed => BorderRadius.vertical(
-          top: Radius.circular(
-              (look.shape.radiusCard - 1).clamp(0, double.infinity))),
+      LookProductCard.signature ||
+      LookProductCard.framed =>
+        BorderRadius.vertical(
+            top: Radius.circular(
+                (look.shape.radiusCard - 1).clamp(0, double.infinity))),
     };
-    final picture = Padding(
-      padding: EdgeInsets.all(isFloating ? _photoInset : 0),
-      child: _photo(context, photoCorners),
-    );
+    final picture = _photo(context, photoCorners);
 
     return DecoratedBox(
       decoration: switch (style) {
@@ -179,7 +170,7 @@ class LavkooProductCard extends StatelessWidget {
             borderRadius: look.cardCorners,
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(_photoInset + 2),
+              padding: const EdgeInsets.all(8),
               child: Row(children: [
                 SizedBox.square(
                   dimension: 104,
@@ -238,14 +229,14 @@ class LavkooProductCard extends StatelessWidget {
       SizedBox(
           height: hasMeta || isLoose ? 4 : 4 + scaler.scale(11) * 1.35 + 2),
       SizedBox(
-        height: scaler.scale(16) * 1.3,
+        height: scaler.scale(17) * 1.3,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: Text(price,
               maxLines: 1,
               style: robotoBold.copyWith(
-                  fontSize: isLarge ? 17 : 15.5, color: palette.text)),
+                  fontSize: isLarge ? 18 : 16.5, color: palette.primary)),
         ),
       ),
       if (hasRoomForOld) ...[
@@ -322,9 +313,8 @@ class LavkooProductCard extends StatelessWidget {
     final palette = look.palette;
     final (text, role) = badge;
     final (color, ink) = switch (role) {
-      BadgeRole.saving => (palette.accent, palette.onAccent),
+      BadgeRole.saving => (palette.highlight, look.experience.light.text),
       BadgeRole.fresh => (palette.primary, palette.onPrimary),
-      BadgeRole.rank => (palette.text, palette.background),
     };
 
     return switch (look.components.badge) {

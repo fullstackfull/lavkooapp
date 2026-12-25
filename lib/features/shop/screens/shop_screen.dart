@@ -202,6 +202,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
         }
       },
       child: LavkooPage(
+        screen: 'shop-vendor',
         title: name,
         controller: _scrollController,
         actions: [
@@ -247,8 +248,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                     temporaryClose: isClosed,
                     totalReview: widget.totalReview,
                     totalProduct: widget.totalProduct,
-                    rating:
-                        widget.rating ?? info?.seller?.totalRating?.toString()),
+                    rating: widget.rating),
           ),
           LavkooPinned(
             height: 68,

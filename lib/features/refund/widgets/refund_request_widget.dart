@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -139,6 +140,8 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
                       inputAction: TextInputAction.done),
                   const SizedBox(height: 14),
                   const RefundImageSelectionWidget(),
+                  const SizedBox(height: 8),
+                  const MediaGuidanceWidget(of: 'refund_photo'),
                 ]),
           ),
         ]),

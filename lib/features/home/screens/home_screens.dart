@@ -22,6 +22,7 @@ import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
 import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
@@ -160,6 +161,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _pageLength = ValueNotifier<double>(0);
+  final ValueNotifier<double> _stripsHeight = ValueNotifier<double>(0);
   late final Listenable _pageMovesOrGrows =
       Listenable.merge([_scrollController, _pageLength]);
 
@@ -190,8 +192,11 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       // The page runs on under a floating bottom bar, and this stands above the bar.
-      floatingActionButton: Padding(padding: EdgeInsets.only(
-          bottom: math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
+      floatingActionButton: ValueListenableBuilder<double>(
+        valueListenable: _stripsHeight,
+        builder: (context, strips, button) => Padding(padding: EdgeInsets.only(
+          bottom: strips + math.max(0, MediaQuery.paddingOf(context).bottom - MediaQuery.viewPaddingOf(context).bottom)),
+          child: button),
         child: LavkooStepsAside(
           page: _pageMovesOrGrows,
           child: FloatingActionButton(
@@ -259,6 +264,10 @@ class _HomePageState extends State<HomePage> {
                   ],
                 )),
               )).animateScreenEntrance(),
+          if (useThemedHome)
+            FloatingStrips(
+                sections: context.watch<DynamicThemeController>().sections,
+                height: _stripsHeight),
         ],
       ),
     );

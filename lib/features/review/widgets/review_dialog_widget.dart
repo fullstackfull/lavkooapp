@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -161,6 +162,8 @@ class _ReviewDialogState extends State<ReviewDialog> {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          const MediaGuidanceWidget(of: 'review_photo'),
           if (reviewController.errorText case final trouble?
               when trouble.isNotEmpty)
             Padding(

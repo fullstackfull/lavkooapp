@@ -5,12 +5,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
@@ -25,8 +26,11 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The section types that closed the web/app parity gap: tabs, stories, branches, before/after,
@@ -55,7 +59,8 @@ class UtilitySectionRenderer extends SectionRenderer {
         'product_tabs' => section.source.tabs.any((tab) => tab.isApi),
         'stories' || 'branches' || 'before_after' => section.blocks.isNotEmpty,
         'shipping_cutoff' => section.settings.string('cutoff') != null,
-        'coupon_strip' => section.source.isApi,
+        // Which coupons there are may depend on who asks, see [_CouponStrip].
+        'coupon_strip' => true,
         'custom_html' => section.settings.string('content') != null,
         _ => false,
       };
@@ -76,6 +81,9 @@ class UtilitySectionRenderer extends SectionRenderer {
       UtilityLayout.html => _MerchantHtml(section: section),
     };
 
+    // A strip that has no coupons for whoever looks is not there, its heading with it.
+    if (body is _CouponStrip) return body;
+
     return ThemeSectionShell(
       section: section,
       // These lay their things out themselves; the others come in as one.
@@ -83,6 +91,7 @@ class UtilitySectionRenderer extends SectionRenderer {
           .contains(section.type),
       // The words of the countdown are around its clock.
       hasHeading: section.type != 'shipping_cutoff',
+      isCentred: section.type == 'before_after',
       child: body,
     );
   }
@@ -178,7 +187,7 @@ class _ProductTabsState extends State<_ProductTabs> {
         final showCart = settings.flag('add_to_cart', true);
         final columns =
             settings.forScreen(context, 'columns')?.clamp(1, 4) ?? 2;
-        final side = SectionEdge.of(context, Dimensions.paddingSizeSmall);
+        final side = SectionEdge.of(context);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,11 +208,10 @@ class _ProductTabsState extends State<_ProductTabs> {
                   // segmented control instead of a row of chips with checkmarks.
                   return ChoiceChip(
                     label: Text(labels[index]),
-                    labelStyle: TextStyle(
+                    labelStyle: (selected ? textBold : textMedium).copyWith(
                       color: selected
                           ? style.look.palette.onPrimary
                           : style.textPrimary,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 13,
                     ),
                     selected: selected,
@@ -224,18 +232,7 @@ class _ProductTabsState extends State<_ProductTabs> {
             ),
             const SizedBox(height: Dimensions.paddingSizeSmall),
             if (activeIsApi && (response == null || controller.isKeyLoading(key)))
-              SizedBox(
-                height: productRowHeight(context, 160),
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  itemCount: 4,
-                  itemBuilder: (context, index) => const Padding(
-                    padding: EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                    child: SizedBox(width: 160, child: ProductShimmerItemWidget()),
-                  ),
-                ),
-              )
+              const ProductRailShimmer()
             else if (products.isEmpty)
               const SizedBox.shrink()
             else if (widget.section.variant == 'grid' ||
@@ -262,19 +259,7 @@ class _ProductTabsState extends State<_ProductTabs> {
                     productModel: products[index], showCartButton: showCart),
               )
             else
-              SizedBox(
-                height: productRowHeight(context, 160),
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: side),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) => SizedBox(
-                    width: 160,
-                    child: ProductWidget(
-                        productModel: products[index], showCartButton: showCart),
-                  ),
-                ),
-              ),
+              ProductRail(products: products, showCart: showCart),
           ],
         );
       },
@@ -799,22 +784,28 @@ class _CouponStrip extends StatelessWidget {
 
   final ThemeSectionSchema section;
 
-  /// The builder's "cards" style: full-width coupons down the page instead of a swiped row. Worth
-  /// the height when the coupons ARE the offer rather than a reminder that some exist.
+  /// The builder's "cards" style: plain cards with a whole line round them.
   final bool stacked;
 
-  /// The builder's "strip" style: one line of codes, for a shop that keeps a standing discount and
-  /// wants it mentioned rather than presented.
+  /// The builder's "strip" style: one row, swiped sideways.
   final bool line;
 
   @override
   Widget build(BuildContext context) {
+    // The shop sends the coupons anybody may use with the page itself.
+    if (section.settings.raw['coupons'] case final List<dynamic> sent) {
+      return _drawn(context, sent);
+    }
+
+    final source = _sourceFor(context);
+    if (source == null) return const SizedBox.shrink();
+
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
         final held = controller.keyedData(section.uuid);
         if (held == null || !held.isSuccess) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            controller.loadKeyedData(section.uuid, section.source);
+            controller.loadKeyedData(section.uuid, source);
           });
         }
 
@@ -822,166 +813,92 @@ class _CouponStrip extends StatelessWidget {
         // An error here is almost always 401 — a guest. Nothing to show, nothing to say.
         if (response == null || !response.isSuccess) return const SizedBox.shrink();
 
-        final coupons = _couponsFrom(response.response?.data)
-            .take(section.settings.integer('limit', 4).clamp(1, 20))
-            .toList();
-        if (coupons.isEmpty) return const SizedBox.shrink();
-
-        final style = ThemeStyle.of(context);
-        final theme = Theme.of(context);
-
-        if (line) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Wrap(
-              spacing: Dimensions.paddingSizeSmall,
-              runSpacing: 6,
-              children: [
-                for (final coupon in coupons)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(style.radius),
-                    onTap: () => _copy(context, coupon),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: style.primary.withValues(alpha: .06),
-                        borderRadius: BorderRadius.circular(style.radius),
-                        border: Border.all(color: style.primary.withValues(alpha: .3)),
-                      ),
-                      child: Text(
-                        coupon.code,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: style.primary,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        }
-
-        final columns = section.settings.forScreen(context, 'columns');
-        if (stacked) {
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-            child: SectionColumns(
-              columns: columns?.clamp(1, 3) ?? 1,
-              gap: Dimensions.paddingSizeSmall,
-              children: [
-                for (final coupon in coupons)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(style.radius),
-                      onTap: () => _copy(context, coupon),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        decoration: BoxDecoration(
-                          color: style.primary.withValues(alpha: .06),
-                          borderRadius: BorderRadius.circular(style.radius),
-                          border: Border.all(color: style.primary.withValues(alpha: .3)),
-                        ),
-                        child: Row(children: [
-                          Expanded(
-                            child: Text(coupon.label,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall),
-                          ),
-                          Flexible(
-                            child: Text(coupon.code,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                  color: style.primary,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1)),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(Icons.copy, size: 14, color: style.primary),
-                        ]),
-                      ),
-                    ),
-              ],
-            ),
-          );
-        }
-
-        return SizedBox(
-          height: rowHeight(context, fixed: 38, letters: 54),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-            itemCount: coupons.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-            itemBuilder: (context, index) {
-              final coupon = coupons[index];
-
-              return InkWell(
-                borderRadius: BorderRadius.circular(style.radius),
-                onTap: () => _copy(context, coupon),
-                child: ClipPath(
-                  clipper: _TicketClipper(radius: style.radius, notchCenter: 56),
-                  child: Container(
-                  // As many tickets beside each other as were asked for on a phone.
-                  width: columns == null
-                      ? 216
-                      : MediaQuery.sizeOf(context).width /
-                          (columns.clamp(1, 2) + .2),
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    color: style.primary.withValues(alpha: .07),
-                    borderRadius: BorderRadius.circular(style.radius),
-                  ),
-                  child: Row(children: [
-                    // The badge is what makes a ticket read as an OFFER at rail speed — a
-                    // bordered box of text reads as a form field.
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: style.primary.withValues(alpha: .12),
-                      ),
-                      child: Icon(Icons.percent, size: 18, color: style.primary),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(coupon.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(height: 1.1)),
-                          const SizedBox(height: 3),
-                          Row(children: [
-                            Expanded(
-                              child: Text(coupon.code,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                      color: style.primary,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1)),
-                            ),
-                            Icon(Icons.copy, size: 14, color: style.primary),
-                          ]),
-                        ],
-                      ),
-                    ),
-                  ]),
-                  ),
-                ),
-              );
-            },
-          ),
-        );
+        return _drawn(context, response.response?.data);
       },
     );
+  }
+
+  /// Where the coupons are asked for: where the shop says, else the customer's own list, which a
+  /// guest has none of.
+  SectionSource? _sourceFor(BuildContext context) {
+    if (section.source.isApi) return section.source;
+    final isKnown = context.watch<AuthController?>()?.isLoggedIn() ?? false;
+
+    return isKnown
+        ? const SectionSource(
+            kind: 'api',
+            endpoint: '/api/v1/coupon/list',
+            params: {'limit': 20, 'offset': 1})
+        : null;
+  }
+
+  Widget _drawn(BuildContext context, dynamic data) {
+    final coupons = _couponsFrom(data)
+        .take(section.settings.integer('limit', 4).clamp(1, 20))
+        .toList();
+    if (coupons.isEmpty) return const SizedBox.shrink();
+
+    final tickets = [
+      for (final coupon in coupons)
+        _Ticket(
+          coupon: coupon,
+          isWhole: stacked,
+          onTap: () => _copy(context, coupon),
+        ),
+    ];
+
+    return ThemeSectionShell(
+      section: section,
+      hasParts: true,
+      child: Builder(builder: (context) {
+        final side =
+            EdgeInsets.symmetric(horizontal: SectionEdge.of(context));
+        return line
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: side,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, ticket) in tickets.indexed) ...[
+                        if (index > 0) const SizedBox(width: 12),
+                        SectionPart(
+                          index: index,
+                          child: SizedBox(
+                            width: (MediaQuery.sizeOf(context).width * .6)
+                                .clamp(230, 300),
+                            child: ticket,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              )
+            : Padding(
+                padding: side,
+                child: SectionColumns(
+                  columns: _columns(context),
+                  gap: 16,
+                  isLevel: true,
+                  children: tickets,
+                ),
+              );
+      }),
+    );
+  }
+
+  /// As many beside each other as were asked for, or two on a phone. Under large letters a ticket
+  /// has the whole row.
+  int _columns(BuildContext context) {
+    final settings = section.settings;
+    final asked = settings.forScreen(context, 'columns')?.clamp(1, 4) ??
+        (MediaQuery.sizeOf(context).width < 768
+            ? 2
+            : settings.integer('columns', 4).clamp(1, 4));
+
+    return MediaQuery.textScalerOf(context).scale(1) > 1.4 ? 1 : asked;
   }
 
   /// Copying IS the interaction — a coupon a shopper has to retype is a coupon they abandon.
@@ -1011,9 +928,12 @@ class _CouponStrip extends StatelessWidget {
             final title = '${json['title'] ?? ''}'.trim();
             return _Coupon(
               code: code,
-              label: title.isNotEmpty && title != 'null'
-                  ? title
-                  : (type == 'percentage' ? '$discount%' : discount),
+              title: title.isEmpty || title == 'null' ? null : title,
+              isFreeDelivery: json['coupon_type'] == 'free_delivery',
+              isAPart: const {'percent', 'percentage'}.contains(type),
+              discount: double.tryParse(discount) ?? 0,
+              least: double.tryParse('${json['min_purchase'] ?? ''}') ?? 0,
+              until: DateTime.tryParse('${json['expire_date'] ?? ''}'),
             );
           })
           .where((coupon) => coupon.code.isNotEmpty && coupon.code != 'null')
@@ -1025,9 +945,180 @@ class _CouponStrip extends StatelessWidget {
 }
 
 class _Coupon {
-  const _Coupon({required this.code, required this.label});
+  const _Coupon({
+    required this.code,
+    required this.title,
+    required this.isFreeDelivery,
+    required this.isAPart,
+    required this.discount,
+    required this.least,
+    required this.until,
+  });
+
   final String code;
-  final String label;
+  final String? title;
+  final bool isFreeDelivery;
+
+  /// Whether [discount] is a part of the price, in per cent, and not an amount of money.
+  final bool isAPart;
+  final double discount;
+
+  /// What must be bought for before it counts, or nothing.
+  final double least;
+  final DateTime? until;
+
+  String worth(BuildContext context) => isFreeDelivery
+      ? getTranslated('free_delivery', context) ?? ''
+      : isAPart
+          ? '${discount.truncate()}%'
+          : PriceConverter.convertPrice(context, discount);
+}
+
+/// One coupon: what it is worth, when it counts, and its code, which a tap copies.
+class _Ticket extends StatelessWidget {
+  const _Ticket(
+      {required this.coupon, required this.isWhole, required this.onTap});
+
+  final _Coupon coupon;
+
+  /// Whether it is a plain card, with no holes and a whole line round it.
+  final bool isWhole;
+  final VoidCallback onTap;
+
+  static const double _corner = 15;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final palette = style.look.palette;
+    final words = Theme.of(context).textTheme;
+    final small = words.bodySmall
+        ?.copyWith(color: palette.mutedText, fontSize: 12, height: 1.55);
+    final until = coupon.until;
+
+    return CustomPaint(
+      painter: _TicketPaper(
+        paper: style.surface,
+        line: isWhole ? style.border : style.primary,
+        isWhole: isWhole,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              coupon.worth(context),
+              style: words.titleLarge?.copyWith(
+                  color: style.primary,
+                  fontSize: 25,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            if (coupon.title case final title?)
+              Text(title,
+                  textDirection: directionOf(title),
+                  style: words.bodySmall?.copyWith(
+                      color: palette.text,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700)),
+            if (coupon.least > 0)
+              Text(
+                  '${getTranslated('minimum_purchase', context)}: '
+                  '${PriceConverter.convertPrice(context, coupon.least)}',
+                  style: small),
+            if (until != null)
+              Text(
+                  '${getTranslated('valid_till', context)} '
+                  '${until.day} '
+                  '${DateFormat('MMM', Localizations.localeOf(context).languageCode).format(until)} '
+                  '${until.year}',
+                  style: small),
+            const SizedBox(height: 12),
+            const Spacer(),
+            Material(
+              color: palette.surfaceAlt,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(coupon.code,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: words.bodySmall?.copyWith(
+                                color: palette.text,
+                                fontSize: 13.5,
+                                letterSpacing: .8,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(Icons.copy_rounded, size: 16, color: palette.text),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The paper of a ticket: a card with a broken line round it and a hole bitten out of each side.
+class _TicketPaper extends CustomPainter {
+  const _TicketPaper(
+      {required this.paper, required this.line, required this.isWhole});
+
+  final Color paper;
+  final Color line;
+  final bool isWhole;
+
+  static const double _hole = 9;
+  static const double _dash = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final card = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Offset.zero & size, const Radius.circular(_Ticket._corner)));
+    final shape = isWhole
+        ? card
+        : Path.combine(
+            PathOperation.difference,
+            card,
+            Path()
+              ..addOval(Rect.fromCircle(
+                  center: Offset(0, size.height / 2), radius: _hole))
+              ..addOval(Rect.fromCircle(
+                  center: Offset(size.width, size.height / 2),
+                  radius: _hole)));
+    canvas.drawPath(shape, Paint()..color = paper);
+
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = line;
+    if (isWhole) {
+      canvas.drawPath(shape, pen);
+      return;
+    }
+    for (final edge in shape.computeMetrics()) {
+      for (var at = 0.0; at < edge.length; at += _dash * 2) {
+        canvas.drawPath(edge.extractPath(at, at + _dash), pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TicketPaper old) =>
+      old.paper != paper || old.line != line || old.isWhole != isWhole;
 }
 
 /// The merchant's own markup, drawn by the script-free native HTML builder the app already ships
@@ -1053,31 +1144,3 @@ class _MerchantHtml extends StatelessWidget {
 }
 
 
-/// The coupon silhouette every marketplace taught shoppers: rounded card with two half-circle
-/// notches where a paper ticket would tear. The notch line separates the badge from the offer.
-class _TicketClipper extends CustomClipper<Path> {
-  const _TicketClipper({required this.radius, required this.notchCenter});
-
-  final double radius;
-
-  /// Distance from the leading edge to the tear line.
-  final double notchCenter;
-
-  @override
-  Path getClip(Size size) {
-    const notch = 5.0;
-    final card = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-          Offset.zero & size, Radius.circular(radius)));
-
-    final holes = Path()
-      ..addOval(Rect.fromCircle(center: Offset(notchCenter, 0), radius: notch))
-      ..addOval(Rect.fromCircle(center: Offset(notchCenter, size.height), radius: notch));
-
-    return Path.combine(PathOperation.difference, card, holes);
-  }
-
-  @override
-  bool shouldReclip(_TicketClipper oldClipper) =>
-      oldClipper.radius != radius || oldClipper.notchCenter != notchCenter;
-}

@@ -43,7 +43,9 @@ enum HeroStyle {
   editorial,
   immersive,
   split,
-  centered;
+  centered,
+  glass,
+  fullscreen;
 
   static HeroStyle of(ThemeSettings settings, LavkooLook look) =>
       values
@@ -57,6 +59,8 @@ enum HeroStyle {
 }
 
 class _LavkooHeroState extends State<LavkooHero> {
+  static const double _mostOfTheScreen = .78;
+
   int _slide = 0;
 
   @override
@@ -72,22 +76,30 @@ class _LavkooHeroState extends State<LavkooHero> {
     final screen = MediaQuery.sizeOf(context);
 
     final isImmersive = kind == HeroStyle.immersive;
+    final isFullscreen = kind == HeroStyle.fullscreen;
     final asked =
         settings.integer('height_mobile', settings.integer('height', 560));
     final share = switch (kind) {
-      HeroStyle.stage || HeroStyle.centered => 1.12,
+      HeroStyle.stage || HeroStyle.centered || HeroStyle.glass => 1.12,
       HeroStyle.editorial || HeroStyle.split => .74,
-      HeroStyle.immersive => 1.3,
+      HeroStyle.immersive || HeroStyle.fullscreen => 1.3,
     };
     // The shop's height is for a wide page: a phone never draws a hero taller, only shorter, and
     // never one that leaves nothing of the page in sight under it.
-    final height = math.min(
-      (screen.width * share).clamp(200.0, asked.clamp(200, 640).toDouble()),
-      math.max(180.0, screen.height * look.layout.heroMost),
-    );
-    final corners = isImmersive
-        ? BorderRadius.vertical(bottom: Radius.circular(look.shape.radiusCard))
-        : look.cardCorners;
+    final height = isFullscreen
+        // It was asked to fill the screen; the rest of it is where the page is seen to go on.
+        ? math.max(320.0, screen.height * _mostOfTheScreen)
+        : math.min(
+            (screen.width * share)
+                .clamp(200.0, asked.clamp(200, 640).toDouble()),
+            math.max(180.0, screen.height * look.layout.heroMost),
+          );
+    final corners = isFullscreen
+        ? BorderRadius.zero
+        : isImmersive
+            ? BorderRadius.vertical(
+                bottom: Radius.circular(look.shape.radiusCard))
+            : look.cardCorners;
 
     final photos = CarouselSlider.builder(
       itemCount: cards.length,
@@ -96,7 +108,7 @@ class _LavkooHeroState extends State<LavkooHero> {
         framing: PictureFraming.of(widget.section, cards[index]),
         // The words stand on their own pane where nothing else lies over the photo; only the
         // wide arrangements shade it, as they do on the website.
-        hasVeil: isImmersive || kind == HeroStyle.centered,
+        hasVeil: isImmersive || isFullscreen || kind == HeroStyle.centered,
         grows: settings.flag('ken_burns', true) &&
             motion.allowsAutoplay &&
             index == _slide,
@@ -138,7 +150,9 @@ class _LavkooHeroState extends State<LavkooHero> {
         card: card,
         isCentred: kind == HeroStyle.centered ||
             kind != HeroStyle.split &&
+                kind != HeroStyle.glass &&
                 card.settings.string('align') == 'center',
+        isInARow: kind == HeroStyle.glass && screen.width >= 768,
         onTap: widget.isTappable(card) ? () => widget.onTap(card) : null,
       ),
     );
@@ -192,18 +206,22 @@ class _LavkooHeroState extends State<LavkooHero> {
         ? pane
         : Align(
             alignment: switch (card.settings.string('align')) {
-              _ when kind == HeroStyle.centered => Alignment.center,
+              _ when kind == HeroStyle.centered || kind == HeroStyle.glass =>
+                Alignment.center,
               'center' => Alignment.center,
               'end' => Alignment.centerLeft,
               _ => Alignment.centerRight,
             },
             child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480), child: pane),
+                constraints: BoxConstraints(
+                    maxWidth: kind == HeroStyle.glass ? 860 : 480),
+                child: pane),
           );
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: isImmersive ? 0 : SectionEdge.of(context, 12)),
+          horizontal:
+              isImmersive || isFullscreen ? 0 : SectionEdge.of(context, 12)),
       child: DecoratedBox(
         decoration:
             BoxDecoration(borderRadius: corners, boxShadow: look.cardShadow),
@@ -298,8 +316,10 @@ class _Photo extends StatelessWidget {
     final photo = switch (frames) {
       [] => DecoratedBox(
           decoration: BoxDecoration(gradient: look.glow(look.palette.primary))),
-      [final only] => CustomImageWidget(
-          image: only, fit: framing.fit, alignment: framing.alignment),
+      [final only] => framing.turn(
+          context,
+          CustomImageWidget(
+              image: only, fit: framing.fit, alignment: framing.alignment)),
       _ => PictureFrames(
           images: frames,
           time: time ~/ frames.length,
@@ -341,12 +361,16 @@ class _Words extends StatelessWidget {
     required this.look,
     required this.card,
     required this.isCentred,
+    required this.isInARow,
     required this.onTap,
   });
 
   final LavkooLook look;
   final ThemeCard card;
   final bool isCentred;
+
+  /// Whether the button stands beside the words and not under them.
+  final bool isInARow;
   final VoidCallback? onTap;
 
   @override
@@ -355,7 +379,14 @@ class _Words extends StatelessWidget {
     final type = look.typography;
     final aligned = isCentred ? TextAlign.center : null;
 
-    return Column(
+    final button = card.buttonText == null
+        ? null
+        : FilledButton(
+            onPressed: onTap ?? () {},
+            child: Text(card.buttonText!,
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+          );
+    final words = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment:
           isCentred ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -405,16 +436,17 @@ class _Words extends StatelessWidget {
               ),
             ),
           ),
-        if (card.buttonText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: FilledButton(
-              onPressed: onTap ?? () {},
-              child: Text(card.buttonText!,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-          ),
+        if (button != null && !isInARow)
+          Padding(padding: const EdgeInsets.only(top: 12), child: button),
       ],
     );
+
+    return button == null || !isInARow
+        ? words
+        : Row(children: [
+            Expanded(child: words),
+            const SizedBox(width: 24),
+            Flexible(child: button),
+          ]);
   }
 }

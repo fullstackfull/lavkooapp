@@ -92,9 +92,7 @@ class _RestockListScreenState extends State<RestockListScreen> {
 
                   return RestockListItemWidget(
                           product: product,
-                          ratting: product?.rating?.isNotEmpty ?? false
-                              ? double.parse('${product?.rating?[0].average}')
-                              : 0,
+                          ratting: product?.averageRating ?? 0,
                           data: data,
                           index: index)
                       .animateListEntrance(index);

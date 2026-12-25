@@ -354,9 +354,8 @@ class _Stars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
-    final average = double.parse(product.rating?.isNotEmpty ?? false
-        ? product.rating![0].average!
-        : '0');
+    final average = product.averageRating;
+    if (average == null) return const _Words('—');
 
     return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
       const Icon(Icons.star_rounded, color: BrandColors.star, size: 18),

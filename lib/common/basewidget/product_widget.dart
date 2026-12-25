@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
+import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -11,6 +12,7 @@ import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
+import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/product_details/widgets/cart_bottom_sheet_widget.dart';
@@ -38,10 +40,6 @@ class ProductWidget extends StatefulWidget {
   /// The theme builder's per-section add_to_cart toggle; everywhere else the button stays.
   final bool showCartButton;
 
-  /// Trending position (1-based). When set, the approved ink «#N» pill rides the
-  /// image corner instead of the «جديد» badge.
-  final int? rank;
-
   /// Whether the line above the name tells the brand, and what customers gave the product. A
   /// section about one product lets its merchant leave either out; everywhere else both stand.
   final bool showBrand;
@@ -56,10 +54,22 @@ class ProductWidget extends StatefulWidget {
         this.sellerNavigationModel,
         this.heroTag,
         this.showCartButton = true,
-        this.rank,
         this.showBrand = true,
         this.showRating = true,
         this.style = ProductCardStyle.standard});
+
+  /// What [product] is sold for, with whatever is taken off it, as its card writes it.
+  static String sellingPrice(BuildContext context, Product product) {
+    final clearance = product.clearanceSale;
+    final isCleared = (clearance?.discountAmount ?? 0) > 0;
+
+    return PriceConverter.convertPrice(
+      context,
+      product.unitPrice,
+      discountType: isCleared ? clearance?.discountType : product.discountType,
+      discount: isCleared ? clearance?.discountAmount : product.discount,
+    );
+  }
 
   @override
   State<ProductWidget> createState() => _ProductWidgetState();
@@ -96,10 +106,10 @@ class _ProductWidgetState extends State<ProductWidget> {
         photoKey: productImageKey,
         photo: '${widget.productModel.thumbnailFullUrl?.path}',
         name: widget.productModel.name ?? '',
-        meta: _metaLine(),
+        meta: _metaLine(context),
         isRated:
-            widget.showRating && (widget.productModel.reviewCount ?? 0) > 0,
-        price: _sellingPrice(context),
+            _average != null,
+        price: ProductWidget.sellingPrice(context, widget.productModel),
         oldPrice: hasDiscount()
             ? PriceConverter.convertPrice(
             context, widget.productModel.unitPrice)
@@ -137,24 +147,10 @@ class _ProductWidgetState extends State<ProductWidget> {
     ).animateCardEntrance();
   }
 
-  String _sellingPrice(BuildContext context) {
-    final clearance = widget.productModel.clearanceSale;
-    final isCleared = (clearance?.discountAmount ?? 0) > 0;
-
-    return PriceConverter.convertPrice(
-      context,
-      widget.productModel.unitPrice,
-      discountType:
-      isCleared ? clearance?.discountType : widget.productModel.discountType,
-      discount:
-      isCleared ? clearance?.discountAmount : widget.productModel.discount,
-    );
-  }
-
   (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {
-    if (widget.rank != null) return ('#${widget.rank}', BadgeRole.rank);
     if (percentOff != null) return ('−$percentOff%', BadgeRole.saving);
-    if (_isNewArrival()) {
+    // A section of the theme wears no more than the website's own card does.
+    if (!SectionBoundary.isAround(context) && _isNewArrival()) {
       return (getTranslated('new_badge', context) ?? '', BadgeRole.fresh);
     }
     return null;
@@ -162,17 +158,20 @@ class _ProductWidgetState extends State<ProductWidget> {
 
 
 
+  /// What customers gave it, where the card tells it and the shop knows it.
+  double? get _average => widget.showRating &&
+          (widget.productModel.reviewCount ?? 0) > 0
+      ? widget.productModel.averageRating
+      : null;
+
   /// «★ 4.8 (214) · BRAND», «BRAND» alone when unreviewed, or nothing.
-  String _metaLine() {
-    final int reviews =
-        widget.showRating ? widget.productModel.reviewCount ?? 0 : 0;
+  String _metaLine(BuildContext context) {
+    final int reviews = widget.productModel.reviewCount ?? 0;
+    final average = _average;
     final String? brandName =
-        widget.showBrand ? widget.productModel.brand?.name : null;
+        widget.showBrand ? _brandName(context) : null;
     final bool hasBrand = brandName?.isNotEmpty ?? false;
-    final double average = (widget.productModel.rating?.isNotEmpty ?? false)
-        ? double.tryParse('${widget.productModel.rating?[0].average}') ?? 0
-        : 0;
-    if (reviews > 0) {
+    if (average != null) {
       final String rating =
           '${average.toStringAsFixed(1)} (${PriceConverter.longToShortPrice(reviews.toDouble(), withDecimalPoint: false)})';
       return hasBrand ? '$rating · $brandName' : rating;
@@ -181,6 +180,21 @@ class _ProductWidgetState extends State<ProductWidget> {
   }
 
 
+
+  /// The brand the product came with, or the one the shop's list of brands holds under its number.
+  String? _brandName(BuildContext context) {
+    final named = widget.productModel.brand?.name;
+    final id = widget.productModel.brandId;
+    if (named != null || id == null) return named;
+
+    return context
+        .watch<BrandController?>()
+        ?.brandModel
+        ?.brands
+        ?.where((brand) => brand.id == id)
+        .firstOrNull
+        ?.name;
+  }
 
   bool _isNewArrival() {
     final created = DateTime.tryParse(widget.productModel.createdAt ?? '');
@@ -197,7 +211,8 @@ class _ProductWidgetState extends State<ProductWidget> {
       final int index = cart.cartList
           .indexWhere((item) => item.productId == widget.productModel.id);
       if (index == -1) {
-        return _wornAction(look, getTranslated('add_to_cart', context) ?? '');
+        return _wornAction(look, getTranslated('add_to_cart', context) ?? '',
+            icon: const Icon(Icons.shopping_bag_outlined), isQuiet: true);
       }
 
       final CartModel item = cart.cartList[index];

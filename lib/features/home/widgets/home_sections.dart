@@ -314,9 +314,7 @@ class HomeDealOfTheDay extends StatelessWidget {
     final isCleared = (product.clearanceSale?.discountAmount ?? 0) > 0;
     final discount =
         isCleared ? product.clearanceSale?.discountAmount : product.discount;
-    final average = (product.rating?.isNotEmpty ?? false)
-        ? double.tryParse(product.rating!.first.average ?? '') ?? 0
-        : 0.0;
+    final average = product.averageRating;
     final isGone =
         product.currentStock == 0 && product.productType == 'physical';
     void open() => RouterHelper.getProductDetailsRoute(
@@ -349,12 +347,13 @@ class HomeDealOfTheDay extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (average > 0) ...[
+              if (average != null) ...[
                 Row(children: [
                   const Icon(Icons.star_rounded,
                       size: 18, color: BrandColors.star),
                   const SizedBox(width: 4),
-                  Text('$average (${product.reviewCount ?? 0})',
+                  Text(
+                      '${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
                       style: textMedium.copyWith(
                           fontSize: 13, color: palette.mutedText)),
                 ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
@@ -18,6 +19,7 @@ class LavkooProducts extends StatelessWidget {
   final Widget Function(Product product)? card;
 
   static int columnsOf(BuildContext context) =>
+      AroundTheScreen.columnsOf(context) ??
       switch (MediaQuery.sizeOf(context).width) {
         < 560 => 2,
         < 900 => 3,
@@ -80,9 +82,19 @@ class _LavkooPagerState extends State<LavkooPager> {
     _lookAfterFrame();
   }
 
+  void Function(Object list, {required bool isMore})? _tell;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tell = AroundTheScreen.listsOf(context);
+    _tell?.call(this, isMore: _hasMore);
+  }
+
   @override
   void didUpdateWidget(LavkooPager old) {
     super.didUpdateWidget(old);
+    _tell?.call(this, isMore: _hasMore);
     if (old.controller != widget.controller) {
       old.controller.removeListener(_look);
       widget.controller.addListener(_look);
@@ -94,6 +106,7 @@ class _LavkooPagerState extends State<LavkooPager> {
 
   @override
   void dispose() {
+    _tell?.call(this, isMore: false);
     widget.controller.removeListener(_look);
     super.dispose();
   }

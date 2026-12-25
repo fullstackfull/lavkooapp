@@ -40,12 +40,15 @@ class ThemePicture extends StatelessWidget {
         PictureFraming.chosen([settings, if (section != null) section!]);
     final picture = ColoredBox(
       color: look.palette.surfaceAlt,
-      child: CustomImageWidget(
-        image: image,
-        fit: framing.fit,
-        alignment: framing.alignment,
-        width: double.infinity,
-        height: double.infinity,
+      child: framing.turn(
+        context,
+        CustomImageWidget(
+          image: image,
+          fit: framing.fit,
+          alignment: framing.alignment,
+          width: double.infinity,
+          height: double.infinity,
+        ),
       ),
     );
     final name = settings.string('image_alt');
@@ -106,15 +109,18 @@ class _PictureFramesState extends State<PictureFrames> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 600),
-        child: CustomImageWidget(
-          key: ValueKey(_frame),
-          image: widget.images[_frame % widget.images.length],
-          fit: widget.framing.fit,
-          alignment: widget.framing.alignment,
-          width: double.infinity,
-          height: double.infinity,
+  Widget build(BuildContext context) => widget.framing.turn(
+        context,
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 600),
+          child: CustomImageWidget(
+            key: ValueKey(_frame),
+            image: widget.images[_frame % widget.images.length],
+            fit: widget.framing.fit,
+            alignment: widget.framing.alignment,
+            width: double.infinity,
+            height: double.infinity,
+          ),
         ),
       );
 }

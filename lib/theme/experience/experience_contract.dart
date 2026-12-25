@@ -105,7 +105,7 @@ abstract final class ExperienceContract {
       'columns_tablet',
       'section_spacing',
     ],
-    'components': ['footer'],
+    'components': ['footer', 'search', 'departments'],
     'glass': ['chips', 'drawer'],
   };
 
@@ -254,6 +254,8 @@ abstract final class ExperienceContract {
     },
     'components': {
       'header': ChoiceField('capsule', ['capsule', 'bar', 'centered']),
+      'search': ChoiceField('field', ['field', 'own_line', 'round']),
+      'departments': ChoiceField('shelf', ['shelf', 'pictures', 'columns']),
       'hero': ChoiceField('stage', ['stage', 'editorial', 'immersive']),
       'product_card':
           ChoiceField('signature', ['signature', 'minimal', 'framed']),

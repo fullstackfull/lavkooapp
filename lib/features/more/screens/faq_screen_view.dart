@@ -21,6 +21,7 @@ class FaqScreenState extends State<FaqScreen> {
         context.watch<SplashController>().configModel?.faq ?? const [];
 
     return LavkooPage(
+      screen: 'shop-content',
       title: widget.title ?? '',
       slivers: [
         if (asked.isEmpty)

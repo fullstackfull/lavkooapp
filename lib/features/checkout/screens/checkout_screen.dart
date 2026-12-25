@@ -319,6 +319,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
     return LavkooPage(
       key: _scaffoldKey,
+      screen: 'shop-checkout',
       title: getTranslated('checkout', context)!,
       bottom: LavkooActionBar(
         summary: Column(children: [

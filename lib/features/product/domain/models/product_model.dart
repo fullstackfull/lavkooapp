@@ -101,6 +101,12 @@ class Product {
   int? _minimumOrderQty;
   int? wishList;
   Brand? brand;
+
+  /// The number of its brand, which a list of products carries without the brand's name.
+  int? brandId;
+
+  /// The name of its category, where the answer holds it and not only the category's number.
+  String? categoryName;
   ImageFullUrl? digitalFileReadyFullUrl;
   List<DigitalVariation>? digitalVariation;
   ImageFullUrl? previewFileFullUrl;
@@ -258,6 +264,22 @@ class Product {
   List<Reviews>? get reviews => _reviews;
   String? get reviewsAvgRating => _reviewsAvgRating;
 
+  /// What customers gave it on average, or null where the shop did not say. Some of its lists send
+  /// every review in place of the average.
+  double? get averageRating {
+    final sent = double.tryParse(
+        _rating?.firstOrNull?.average ?? _reviewsAvgRating ?? '');
+    if (sent != null) return sent > 0 ? sent : null;
+
+    final given = [
+      for (final review in _reviews ?? const <Reviews>[])
+        if (review.rating case final stars?) stars,
+    ];
+    return given.isEmpty || given.length != _reviewCount
+        ? null
+        : given.reduce((all, stars) => all + stars) / given.length;
+  }
+
   Product.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
     _addedBy = json['added_by'];
@@ -410,6 +432,8 @@ class Product {
       }
     }
     brand = json['brand'] != null ? Brand.fromJson(json['brand']) : null;
+    brandId = int.tryParse('${json['brand_id'] ?? ''}');
+    if (json['category'] case {'name': final String name}) categoryName = name;
     _thumbnailFullUrl = json['thumbnail_full_url'] != null
         ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
         : null;
@@ -433,7 +457,7 @@ class Product {
         _reviews!.add(Reviews.fromJson(v));
       });
     }
-    _reviewsAvgRating = json['reviews_avg_rating'];
+    _reviewsAvgRating = json['reviews_avg_rating']?.toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -486,6 +510,7 @@ class Product {
     data['minimum_order_qty'] = _minimumOrderQty;
     data['wish_list_count'] = wishList;
     if (brand != null) data['brand'] = brand!.toJson();
+    if (brandId != null) data['brand_id'] = brandId;
     if (digitalFileReadyFullUrl != null)
       data['digital_file_ready_full_url'] = digitalFileReadyFullUrl!.toJson();
     if (previewFileFullUrl != null)

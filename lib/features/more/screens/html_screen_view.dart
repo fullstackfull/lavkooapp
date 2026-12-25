@@ -14,6 +14,7 @@ class HtmlViewScreen extends StatelessWidget {
     final title = page?.title ?? '';
 
     return LavkooPage(
+      screen: 'shop-content',
       title: title,
       slivers: [
         SliverToBoxAdapter(

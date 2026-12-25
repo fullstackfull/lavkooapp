@@ -38,6 +38,7 @@ class _OfferProductListScreenState extends State<OfferProductListScreen> {
     final found = controller.discountedProductModel;
 
     return LavkooPage(
+      screen: 'shop-offers',
       title: getTranslated('offers', context) ?? '',
       hasBack: widget.showBackButton,
       controller: scrollController,

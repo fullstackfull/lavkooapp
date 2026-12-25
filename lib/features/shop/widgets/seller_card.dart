@@ -40,6 +40,7 @@ class SellerCard extends StatelessWidget {
         vacationStatus: shop?.vacationStatus,
         isInHouseSeller: isOwn);
     final reviews = sellerModel?.ratingCount ?? 0;
+    final average = sellerModel?.averageRating ?? 0;
     final cover = isHomePage ? 72.0 : 104.0;
     const mark = 64.0;
 
@@ -144,8 +145,9 @@ class SellerCard extends StatelessWidget {
                                 ShopFact(
                                     icon: Icons.star_rounded,
                                     isStar: true,
-                                    label:
-                                        '${sellerModel?.averageRating?.toStringAsFixed(1)} ($reviews)'),
+                                    label: average > 0
+                                        ? '${average.toStringAsFixed(1)} ($reviews)'
+                                        : '$reviews ${getTranslated('reviews', context)}'),
                               ShopFact(
                                   icon: Icons.inventory_2_outlined,
                                   label:
