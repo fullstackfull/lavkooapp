@@ -106,6 +106,12 @@ class ThemeCapabilities {
     'brand_directory',
     'compare_products',
 
+    // What this phone's customer looked at, what all of them look for, and what the shop writes.
+    'recently_viewed',
+    'trending_searches',
+    'blog_posts',
+    'newsletter',
+
     // Layout primitives.
     'spacer',
     'divider',

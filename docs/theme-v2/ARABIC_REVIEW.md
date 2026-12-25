@@ -2,7 +2,7 @@
 
 401 words and sentences of `assets/language/ar.json` were rewritten, 379 in the first round and 22 with the redesigned pages, all of them on screens a customer meets while shopping. They were written by the assistant that did this work. **No human reader has approved them yet.** Every row waits for one; the last column is where that reader writes "yes" or the better word.
 
-No key was removed. 46 keys are new and stand in a table of their own at the end. The other languages kept their words, but for one misspelling in English ("Order Summery"). `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
+No key was removed. 50 keys are new and stand in a table of their own at the end. The other languages kept their words, but for one misspelling in English ("Order Summery"). `test/theme_v2/arabic_words_test.dart` holds the words of the first table so that they do not drift.
 
 ## Read these first
 
@@ -492,3 +492,7 @@ The redesigned pages needed them. Each was written in English and in Arabic at o
 | `no_brand_has_this_name` | No brand has this name | لا توجد علامة تجارية بهذا الاسم | awaiting |
 | `no_ratings_yet` | No ratings yet | لا توجد تقييمات بعد | awaiting |
 | `brand_of_the_product` | Brand | العلامة التجارية | awaiting |
+| `subscribe` | Subscribe | اشترك | awaiting |
+| `the_address_was_not_sent` | Your address was not sent. Please try again. | لم يُرسل بريدك. حاول مرة أخرى. | awaiting |
+| `from_the_blog` | From the blog | من المدونة | awaiting |
+| `closed_now` | Closed now | مغلق الآن | awaiting |

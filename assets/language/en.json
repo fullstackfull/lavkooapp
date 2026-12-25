@@ -2768,5 +2768,9 @@
   "letters_to_jump_by": "Go to a letter",
   "no_brand_has_this_name": "No brand has this name",
   "no_ratings_yet": "No ratings yet",
-  "brand_of_the_product": "Brand"
+  "brand_of_the_product": "Brand",
+  "subscribe": "Subscribe",
+  "the_address_was_not_sent": "Your address was not sent. Please try again.",
+  "from_the_blog": "From the blog",
+  "closed_now": "Closed now"
 }

@@ -19,7 +19,10 @@ import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:provider/provider.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.words});
+
+  /// What is looked for as soon as the page opens.
+  final String? words;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -59,6 +62,15 @@ class _SearchScreenState extends State<SearchScreen> {
         .selectedAuthorIds
         .clear();
     super.initState();
+    if (widget.words?.trim() case final words? when words.isNotEmpty) {
+      // After the frame: the field of the page is there then, and shows what is looked for.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<SearchProductController>()
+          ..saveSearchAddress(words)
+          ..searchProduct(query: words, offset: 1);
+      });
+    }
   }
 
   @override
@@ -89,7 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (!didPop) _back();
       },
       child: LavkooPage(
-        title: getTranslated('search_product', context)!,
+          title: getTranslated('search_product', context)!,
         controller: scrollController,
         onBack: _back,
         slivers: [

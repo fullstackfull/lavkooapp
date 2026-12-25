@@ -2824,5 +2824,9 @@
   "letters_to_jump_by": "انتقل إلى حرف",
   "no_brand_has_this_name": "لا توجد علامة تجارية بهذا الاسم",
   "no_ratings_yet": "لا توجد تقييمات بعد",
-  "brand_of_the_product": "العلامة التجارية"
+  "brand_of_the_product": "العلامة التجارية",
+  "subscribe": "اشترك",
+  "the_address_was_not_sent": "لم يُرسل بريدك. حاول مرة أخرى.",
+  "from_the_blog": "من المدونة",
+  "closed_now": "مغلق الآن"
 }

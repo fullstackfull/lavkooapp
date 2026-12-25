@@ -32,6 +32,9 @@ const Set<(String, String)> _answeredByTheServer = {
   ('stat', 'source'),
   ('tab', 'source'),
   ('category_showcase', 'view_all'),
+  ('blog_posts', 'limit'),
+  ('trending_searches', 'limit'),
+  ('trending_searches', 'days'),
 };
 
 /// What `the_beauty_sections_test.dart` proves: one only shows after days, the other only in where
@@ -39,6 +42,9 @@ const Set<(String, String)> _answeredByTheServer = {
 const Set<(String, String)> _seenElsewhere = {
   ('floating_strip', 'closed_for_days'),
   ('editorial_collection', 'link'),
+  // `around_the_screens_test.dart` has the row that stands for a screen.
+  ('page_core', 'columns'),
+  ('page_core', 'page_heading'),
 };
 
 /// Choices that are what stands there already: the look of the tests has a hero of its own, and a
@@ -77,6 +83,8 @@ const Map<String, Map<String, dynamic>> _beside = {
   'campaign_takeover.overlay': {'style': 'glass'},
   'floating_strip.ends_on': {'ends_on': '2020-01-01T00:00:00+03:00'},
   'editorial_collection.columns': {'layout': 'wide'},
+  'recently_viewed.columns': _aGrid,
+  'vendor_showcase.columns': _aGrid,
 };
 
 /// Where a clock runs, no two moments are painted alike.

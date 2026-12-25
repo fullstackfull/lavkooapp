@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -126,6 +127,11 @@ Future<List<String>> draw(
       brandsHaveLogos: brandsHaveLogos);
   final controller = DynamicThemeController(dynamicThemeServiceInterface: shop);
   final prefs = await SharedPreferences.getInstance();
+  if (section['type'] == 'recently_viewed') {
+    for (final id in const [4, 3, 2, 1]) {
+      await RecentlyViewed.add(id);
+    }
+  }
   final registry = ThemeEngine.buildRegistry();
   tester.view.physicalSize = screen;
   tester.view.devicePixelRatio = 1;

@@ -862,8 +862,11 @@ class RouterHelper {
         route: action);
   }
 
-  static String getSearchRoute({RouteAction? action}) {
-    return _navigateRoute(searchScreen, route: action);
+  /// The search page, which looks for [words] at once where some are given.
+  static String getSearchRoute({RouteAction? action, String? words}) {
+    final query =
+        words == null ? '' : '?words=${Uri.encodeQueryComponent(words)}';
+    return _navigateRoute('$searchScreen$query', route: action);
   }
 
   static String getAllTopSellerRoute(
@@ -1728,7 +1731,8 @@ class RouterHelper {
         ),
         FadeGoRoute(
           path: RouterHelper.searchScreen,
-          builder: (context, state) => const SearchScreen(),
+          builder: (context, state) =>
+              SearchScreen(words: state.uri.queryParameters['words']),
         ),
         FadeGoRoute(
           path: allTopSellerScreen,

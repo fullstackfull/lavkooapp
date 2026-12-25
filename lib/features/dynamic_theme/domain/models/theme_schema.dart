@@ -98,6 +98,22 @@ class SectionSource {
         tabs: tabs,
       );
 
+  /// Whether the phone itself knows which rows are asked for, see [askingForThese].
+  bool get isDevice => kind == 'device' && _isOurs;
+
+  /// Whether it is where a form of the section is sent, and asks for nothing.
+  bool get isForm => kind == 'form' && _isOurs;
+
+  /// What a customer wrote or looked at goes to the shop itself and nowhere else.
+  bool get _isOurs => endpoint?.startsWith('/api/') ?? false;
+
+  /// The rows named by [ids], asked for in their order.
+  SectionSource askingForThese(List<int> ids) => SectionSource(
+        kind: 'api',
+        endpoint: endpoint,
+        params: {...params, 'ids': ids.join(',')},
+      );
+
   bool get isApi => kind == 'api' && (endpoint?.isNotEmpty ?? false);
   bool get isInline => kind == 'inline';
 
@@ -383,6 +399,22 @@ class ThemeSectionSchema {
     final match = RegExp(r'^campaign-(\d+)').firstMatch(uuid);
     return match == null ? null : 'campaign-${match.group(1)}';
   }
+
+  /// This section with what [source] answers, held under [uuid].
+  ThemeSectionSchema fedBy(SectionSource source, {required String uuid}) =>
+      ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings,
+        blocks: blocks,
+        cards: cards,
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
 
   /// This section as a dark page shows it: with the pictures its merchant kept for the dark.
   ThemeSectionSchema get inTheDark => ThemeSectionSchema(

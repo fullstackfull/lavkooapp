@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
@@ -12,6 +13,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
@@ -53,21 +55,103 @@ class ProductSectionRenderer extends SectionRenderer {
         // One shop and what it is selling: the same rail, introduced by the
         // shop it belongs to.
         'vendor_showcase',
+        // What this phone's customer opened, asked for by number.
+        'recently_viewed',
       ];
 
   /// A rail whose source names no endpoint has nothing to fetch and nothing inline to show.
   @override
-  bool canRender(ThemeSectionSchema section) => section.source.isApi;
+  bool canRender(ThemeSectionSchema section) =>
+      section.source.isApi ||
+      section.type == 'recently_viewed' && section.source.isDevice;
 
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) =>
-      _ProductSection(section: section);
+      section.type == 'recently_viewed'
+          ? _RecentlyViewedProducts(
+              key: ValueKey(section.uuid), section: section)
+          : _ProductSection(section: section);
+}
+
+/// The products opened on this phone, or nothing where none was.
+class _RecentlyViewedProducts extends StatefulWidget {
+  const _RecentlyViewedProducts({super.key, required this.section});
+
+  final ThemeSectionSchema section;
+
+  @override
+  State<_RecentlyViewedProducts> createState() =>
+      _RecentlyViewedProductsState();
+}
+
+class _RecentlyViewedProductsState extends State<_RecentlyViewedProducts> {
+  List<int> _ids = const [];
+  bool _isInSight = true;
+
+  @override
+  void initState() {
+    super.initState();
+    RecentlyViewed.changes.addListener(_look);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page that lies under another is not asked for again until it is back.
+    _isInSight = ModalRoute.of(context)?.isCurrent ?? true;
+    _look();
+  }
+
+  @override
+  void dispose() {
+    RecentlyViewed.changes.removeListener(_look);
+    super.dispose();
+  }
+
+  Future<void> _look() async {
+    if (!_isInSight) return;
+    final ids = await RecentlyViewed.ids();
+    if (mounted && !listEquals(ids, _ids)) setState(() => _ids = ids);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final section = widget.section;
+    final here = OpenProduct.of(context);
+    final asked = _ids
+        .where((id) => id != here)
+        .take(section.settings.integer('limit', 8).clamp(1, RecentlyViewed.most))
+        .toList();
+    if (asked.isEmpty) return const SizedBox.shrink();
+
+    return _ProductSection(
+      section: section.fedBy(section.source.askingForThese(asked),
+          uuid: '${section.uuid}#${asked.join('-')}'),
+      usualTitle: getTranslated('recentlyViewed', context),
+    );
+  }
+}
+
+/// The product a page is about, which its own list of opened products leaves out.
+class OpenProduct extends InheritedWidget {
+  const OpenProduct({super.key, required this.id, required super.child});
+
+  final int? id;
+
+  static int? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OpenProduct>()?.id;
+
+  @override
+  bool updateShouldNotify(OpenProduct old) => old.id != id;
 }
 
 class _ProductSection extends StatefulWidget {
-  const _ProductSection({required this.section});
+  const _ProductSection({required this.section, this.usualTitle});
 
   final ThemeSectionSchema section;
+
+  /// The title of a section its merchant gave none.
+  final String? usualTitle;
 
   @override
   State<_ProductSection> createState() => _ProductSectionState();
@@ -120,12 +204,20 @@ class _ProductSectionState extends State<_ProductSection> {
         final response = controller.dataFor(section);
         if (response == null) _ensureDataRequested();
 
+        final isOfAShop = section.type == 'vendor_showcase';
+        final usualTitle = widget.usualTitle ??
+            section.settings.part('brand').string('name');
+
         if (response == null || controller.isSectionLoading(section)) {
           return ThemeSectionShell(
             section: section,
-            trailing: ThemeViewAll.forSection(section),
-            usualTitle: section.settings.part('brand').string('name'),
-            child: const _RailShimmer(),
+            hasHeading: !isOfAShop,
+            trailing: isOfAShop ? null : ThemeViewAll.forSection(section),
+            usualTitle: usualTitle,
+            child: Column(children: [
+              if (isOfAShop) ThemeShopHeader(section: section),
+              const _RailShimmer(),
+            ]),
           );
         }
 
@@ -133,13 +225,20 @@ class _ProductSectionState extends State<_ProductSection> {
 
         // A rail that resolved to nothing disappears entirely. The merchant sees why in the
         // builder's readiness panel; a shopper should never meet a titled band with no contents.
-        if (products.isEmpty) return const SizedBox.shrink();
+        // A shop is shown by itself where it sells nothing just now.
+        if (products.isEmpty) {
+          return !isOfAShop || section.settings.part('shop').raw.isEmpty
+              ? const SizedBox.shrink()
+              : ThemeSectionShell(
+                  section: section,
+                  hasHeading: false,
+                  child: ThemeShopHeader(section: section));
+        }
 
         final Widget content = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (section.type == 'vendor_showcase')
-              ThemeShopHeader(section: section),
+            if (isOfAShop) ThemeShopHeader(section: section),
             if (section.type == 'category_showcase')
               SectionPart(child: _CategoryIntro(section: section)),
             if (showClock)
@@ -160,9 +259,10 @@ class _ProductSectionState extends State<_ProductSection> {
 
         return ThemeSectionShell(
           section: section,
-          trailing: ThemeViewAll.forSection(section),
+          hasHeading: !isOfAShop,
+          trailing: isOfAShop ? null : ThemeViewAll.forSection(section),
           hasParts: !showClock,
-          usualTitle: brand.string('name'),
+          usualTitle: usualTitle,
           mark: section.type == 'brand_showcase' &&
                   section.settings.flag('logo', true) &&
                   brand.string('image') != null

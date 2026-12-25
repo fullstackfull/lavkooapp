@@ -153,6 +153,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/repositories/dynamic
 import 'package:syriapharmacy/features/dynamic_theme/domain/repositories/dynamic_theme_repository_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service_interface.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/section_forms.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/splash/domain/repositories/splash_repository.dart';
@@ -597,6 +598,7 @@ Future<void> init() async {
   DynamicThemeRepositoryInterface dynamicThemeRepositoryInterface =
       DynamicThemeRepository(dioClient: sl());
   sl.registerLazySingleton(() => dynamicThemeRepositoryInterface);
+  sl.registerLazySingleton(() => SectionForms(dioClient: sl()));
   DynamicThemeServiceInterface dynamicThemeServiceInterface =
       DynamicThemeService(dynamicThemeRepositoryInterface: sl());
   sl.registerLazySingleton(() => dynamicThemeServiceInterface);
