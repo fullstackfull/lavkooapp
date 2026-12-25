@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
-import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -37,84 +37,70 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
+    final ink = textColor ?? look.palette.text;
+    final isCentred = look.components.header == LookHeader.centered;
 
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(56.0),
-      child: AppBar(
-        actions: showResetIcon ? [reset!] : [],
-        backgroundColor: backgroundColor ?? look.palette.background,
-        toolbarHeight: 56,
-        iconTheme: IconThemeData(
-            color: textColor ?? Theme.of(context).textTheme.bodyLarge?.color),
-        automaticallyImplyLeading: false,
-        title: Text(
-          title ?? '',
-          style: textBold.copyWith(
-            fontSize: fontSize ?? Dimensions.fontSizeExtraLarge,
-            color: textColor ?? Theme.of(context).textTheme.bodyLarge?.color,
-            fontWeight: FontWeight.w700,
-          ),
-          maxLines: 1,
-          textAlign: TextAlign.start,
-          overflow: TextOverflow.ellipsis,
-        ),
-        centerTitle: centerTitle,
-        excludeHeaderSemantics: true,
-        titleSpacing: isBackButtonExist ? 0 : Dimensions.paddingSizeDefault,
-        elevation: 0,
-        clipBehavior: Clip.none,
-        shadowColor: Theme.of(context).primaryColor.withValues(alpha: .05),
-        leadingWidth: isBackButtonExist ? 56 : 120,
-        leading: isBackButtonExist
-            ? Container(
-                margin: EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: backgroundColor != null
-                      ? Colors.white.withValues(alpha: 0.15)
-                      : look.palette.surface,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 16,
-                    color: textColor ??
-                        Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                  onPressed: () => onBackPressed != null
-                      ? onBackPressed!()
-                      : Navigator.pop(context),
-                ),
-              )
-            : (showLogo)
-                ? Padding(
-                    padding: const EdgeInsets.only(
-                        left: Dimensions.paddingSizeDefault),
-                    child: SizedBox(
-                        child: LavkooPageLogo(
-                      height: 22,
-                    )),
-                  )
-                : Builder(
-                    builder: (context) {
-                      final drawer = ZoomDrawer.of(context);
-                      if (drawer != null) {
-                        return IconButton(
-                          icon: Icon(
-                            Icons.menu,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                          ),
-                          onPressed: () => drawer.toggle(),
-                        );
-                      }
-                      return const SizedBox();
-                    },
-                  ),
+    return AppBar(
+      actions: [
+        if (showResetIcon && reset != null) reset!,
+        const SizedBox(width: 8),
+      ],
+      backgroundColor: backgroundColor ?? look.palette.background,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: _height,
+      automaticallyImplyLeading: false,
+      iconTheme: IconThemeData(color: ink),
+      title: Text(
+        title ?? '',
+        style: tajawalBlack.copyWith(
+            fontSize: fontSize ?? 20, height: 1.3, color: ink),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
+      centerTitle: isCentred && centerTitle,
+      titleSpacing: isBackButtonExist ? 4 : 20,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shape: Border(
+          bottom: BorderSide(
+              color: look.palette.border.withValues(alpha: .5), width: .8)),
+      leadingWidth: isBackButtonExist
+          ? 60
+          : showLogo
+              ? 120
+              : ZoomDrawer.of(context) == null
+                  ? 0
+                  : 56,
+      leading: isBackButtonExist
+          ? Center(
+              child: LavkooRoundButton(
+                icon: Icons.arrow_back_ios_new_rounded,
+                label: MaterialLocalizations.of(context).backButtonTooltip,
+                onTap: () => onBackPressed != null
+                    ? onBackPressed!()
+                    : Navigator.pop(context),
+              ),
+            )
+          : showLogo
+              ? const Padding(
+                  padding: EdgeInsetsDirectional.only(start: 16),
+                  child: LavkooPageLogo(height: 22),
+                )
+              : Builder(builder: (context) {
+                  final drawer = ZoomDrawer.of(context);
+                  if (drawer == null) return const SizedBox.shrink();
+                  return IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).openAppDrawerTooltip,
+                    icon: Icon(Icons.menu_rounded, color: ink),
+                    onPressed: () => drawer.toggle(),
+                  );
+                }),
     );
   }
 
+  static const double _height = 60;
+
   @override
-  Size get preferredSize => Size(MediaQuery.of(Get.context!).size.width, 50);
+  Size get preferredSize => const Size.fromHeight(_height);
 }

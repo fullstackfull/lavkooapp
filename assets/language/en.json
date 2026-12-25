@@ -2729,5 +2729,14 @@
   "motion_off": "Off",
   "motion_subtle": "Subtle",
   "motion_elegant": "Elegant",
-  "motion_enhanced": "Enhanced"
+  "motion_enhanced": "Enhanced",
+  "admin_bonus": "Bonus from the shop",
+  "items_one": "1 item",
+  "items_two": "2 items",
+  "items_few": "%s items",
+  "items_many": "%s items",
+  "address_home": "Home",
+  "address_office": "Work",
+  "who_receives_it": "Who receives it?",
+  "delivery_address_hint": "Area, street, building"
 }
