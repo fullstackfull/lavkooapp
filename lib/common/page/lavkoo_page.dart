@@ -66,12 +66,8 @@ class LavkooPage extends StatelessWidget {
   static const double gutter = 16;
 
   @override
-  Widget build(BuildContext context) =>
-      AroundTheScreen(
-          slug: screen,
-          subject: subject,
-          isEmpty: isEmpty,
-          builder: _drawn);
+  Widget build(BuildContext context) => AroundTheScreen(
+      slug: screen, subject: subject, isEmpty: isEmpty, builder: _drawn);
 
   Widget _drawn(BuildContext context, ScreenParts parts) {
     final page = CustomScrollView(

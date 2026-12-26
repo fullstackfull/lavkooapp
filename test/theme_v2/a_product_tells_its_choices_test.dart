@@ -150,8 +150,8 @@ void main() {
     await tester.tap(find.text('+${_shades - shown}'));
     await tester.pumpAndSettle();
     final list = find.byType(EveryShadeSheet);
-    expect(
-        find.descendant(of: list, matching: find.text('SR 135.00')), findsWidgets,
+    expect(find.descendant(of: list, matching: find.text('SR 135.00')),
+        findsWidgets,
         reason: 'the price of the small size, a tenth less');
     expect(
         find.descendant(
