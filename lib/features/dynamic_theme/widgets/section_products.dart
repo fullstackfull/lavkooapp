@@ -78,8 +78,7 @@ class _SectionAnswerState extends State<SectionAnswer> {
             // After the frame: asking tells whoever listens, which a build may not do.
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
-              controller.loadKeyedData(
-                  section.uuid, widget.source ?? section.source);
+              controller.loadSectionData(section, source: widget.source);
             });
           }
           return widget.builder(

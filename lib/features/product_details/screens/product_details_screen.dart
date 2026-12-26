@@ -165,6 +165,7 @@ class _ProductDetailsState extends State<ProductDetails> {
           children: [
             AroundTheScreen(
               slug: 'shop-product',
+              subject: {if (widget.slug case final slug?) 'product_slug': slug},
               builder: (context, parts) => StripsOverTheScreen(
                 child: RefreshIndicator(
                   onRefresh: () async => _loadData(context),

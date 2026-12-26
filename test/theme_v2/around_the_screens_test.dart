@@ -29,9 +29,12 @@ const Set<String> _screens = {
 /// A shop whose merchant arranged [around] the screen [slug], and whose answer is held until
 /// [answers] is let go.
 class _Shop extends FakeThemeService {
-  _Shop(this.slug, this.around);
+  _Shop(this.slug, this.around, {this.bySubject = false});
 
   final String slug;
+
+  /// Whether what stands there differs by what the screen shows.
+  final bool bySubject;
   List<Map<String, dynamic>>? around;
   final Completer<void> answers = Completer();
   final List<String> asked = [];
@@ -42,6 +45,7 @@ class _Shop extends FakeThemeService {
         'page': page,
         'revision': 3,
         'screens': [slug],
+        if (bySubject) 'screens_by_subject': [slug],
         'sections': sections,
       };
 
@@ -231,6 +235,63 @@ void main() {
 
     expect(shop.asked, ['home']);
     expect(text('After'), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets(
+      'the shop is told the brand of the screen only where that decides what stands there',
+      (tester) async {
+    const page = LavkooPage(
+        title: 'A brand',
+        screen: 'shop-brand',
+        subject: {'brand_id': '5'},
+        slivers: []);
+
+    final same = _Shop('shop-brand', [_words('Of every brand')]);
+    await open(tester, same, page);
+    await answer(tester, same);
+    expect(same.asked, ['home', 'shop-brand']);
+    await leave(tester);
+
+    final own =
+        _Shop('shop-brand', [_words('Of this brand')], bySubject: true);
+    await open(tester, own, page);
+    await answer(tester, own);
+    expect(own.asked, ['home', 'shop-brand&brand_id=5']);
+    expect(text('Of this brand'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('another department on the same screen brings its own sections',
+      (tester) async {
+    final shop =
+        _Shop('shop-category', [_words('Kept for some')], bySubject: true);
+    final department = ValueNotifier('3');
+    addTearDown(department.dispose);
+    await open(
+        tester,
+        shop,
+        ValueListenableBuilder<String>(
+            valueListenable: department,
+            builder: (context, id, _) => LavkooPage(
+                title: 'A department',
+                screen: 'shop-category',
+                subject: {'category_id': id},
+                slivers: const [])));
+    await answer(tester, shop);
+    expect(text('Kept for some'), findsOneWidget);
+
+    shop.around = [_itself()];
+    department.value = '4';
+    for (var step = 0; step < 3; step++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(shop.asked, [
+      'home',
+      'shop-category&category_id=3',
+      'shop-category&category_id=4',
+    ]);
+    expect(text('Kept for some'), findsNothing);
     await leave(tester);
   });
 

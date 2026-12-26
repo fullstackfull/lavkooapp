@@ -536,6 +536,7 @@ class ThemePayload {
     required this.sections,
     required this.withheld,
     this.screens = const {},
+    this.screensBySubject = const {},
     this.isDraft = false,
     this.title,
   });
@@ -567,6 +568,10 @@ class ThemePayload {
   /// The screens of the app its merchant arranged something around, by the names the shop knows them
   /// by. What stands there is a page of its own under the same name.
   final Set<String> screens;
+
+  /// Those of them where what stands there differs by the brand, the department or the product the
+  /// screen shows. The shop is told which one it is.
+  final Set<String> screensBySubject;
 
   /// Whether the server marked this page an unpublished DRAFT rather than the live one: the
   /// `preview: true` of `ThemeDelivery::previewPayload`, answered only to a request that carried a
@@ -610,6 +615,10 @@ class ThemePayload {
       tokens: ThemeTokens.fromJson(_asMap(json['tokens'])),
       screens: {
         for (final screen in _asList(json['screens']))
+          if (_asString(screen) case final slug?) slug,
+      },
+      screensBySubject: {
+        for (final screen in _asList(json['screens_by_subject']))
           if (_asString(screen) case final slug?) slug,
       },
       sections: _asList(json['sections'])
