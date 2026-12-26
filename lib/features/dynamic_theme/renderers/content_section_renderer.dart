@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/icon_and_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -80,11 +81,11 @@ class ContentSectionRenderer extends SectionRenderer {
 
     final Widget body = switch (contentLayoutFor(section.type, section.variant)) {
       ContentLayout.faqPanel =>
-          _FaqIntro(section: section, child: _FaqList(section: section)),
-      ContentLayout.faqColumns => _FaqIntro(
-          section: section, child: _FaqList(section: section, columns: true)),
+          _asked(section, (found) => _FaqList(section: found)),
+      ContentLayout.faqColumns =>
+          _asked(section, (found) => _FaqList(section: found, columns: true)),
       ContentLayout.faqCards =>
-          _FaqIntro(section: section, child: _FaqCards(section: section)),
+          _asked(section, (found) => _FaqCards(section: found)),
       ContentLayout.quoteCards =>
           _TestimonialWall(section: section, isInRows: true),
       ContentLayout.quoteCompact =>
@@ -114,6 +115,12 @@ class ContentSectionRenderer extends SectionRenderer {
       child: body,
     );
   }
+
+  static Widget _asked(ThemeSectionSchema section,
+          Widget Function(ThemeSectionSchema found) questions) =>
+      _FaqIntro(
+          section: section,
+          child: _FaqFinder(section: section, builder: questions));
 
   static void _tap(BuildContext context, ThemeSettings settings) =>
       _actions.go(context, _actionOf(settings));
@@ -738,13 +745,14 @@ class _FaqList extends StatelessWidget {
     final asked = [
       for (final block in blocks)
         if (_questionOf(block.settings) case final question?)
-          (question, _answerOf(block.settings)),
+          (block, question, _answerOf(block.settings)),
     ];
 
     return Column(
       children: [
-        for (final (index, (question, answer)) in asked.indexed)
+        for (final (index, (block, question, answer)) in asked.indexed)
           SectionPart(
+            key: ObjectKey(block),
             index: index,
             child: Theme(
               // ExpansionTile draws its own dividers over the card border, which reads as a
@@ -784,6 +792,87 @@ class _FaqList extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// The questions a customer is looking for: those of one subject, those with some words, or both.
+class _FaqFinder extends StatefulWidget {
+  const _FaqFinder({required this.section, required this.builder});
+
+  final ThemeSectionSchema section;
+  final Widget Function(ThemeSectionSchema found) builder;
+
+  static String _subjectOf(ThemeBlock block) =>
+      block.settings.string('subject') ?? '';
+
+  @override
+  State<_FaqFinder> createState() => _FaqFinderState();
+}
+
+class _FaqFinderState extends State<_FaqFinder> {
+  String _subject = '';
+  String _wanted = '';
+
+  bool _isFound(ThemeBlock block) =>
+      (_subject.isEmpty || _FaqFinder._subjectOf(block) == _subject) &&
+      plainWords('${_questionOf(block.settings)} ${_answerOf(block.settings) ?? ''}')
+          .contains(plainWords(_wanted));
+
+  @override
+  Widget build(BuildContext context) {
+    final section = widget.section;
+    final asked = [
+      for (final block in section.blocks)
+        if (_questionOf(block.settings) != null) block,
+    ];
+    final subjects = {for (final block in asked) _FaqFinder._subjectOf(block)};
+    final hasSubjects = subjects.length > 1;
+    final hasField = section.settings.flag('with_search', false);
+    if (!hasSubjects && !hasField) return widget.builder(section);
+
+    final edge = SectionEdge.of(context);
+    final found = asked.where(_isFound).toList();
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (hasField)
+        Padding(
+          padding: EdgeInsets.fromLTRB(edge, 0, edge, 14),
+          child: FindField(
+            label: 'search_in_the_questions',
+            hint: 'search_in_the_questions',
+            onWanted: (words) => setState(() => _wanted = words),
+          ),
+        ),
+      if (hasSubjects)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.fromLTRB(edge, 0, edge, 10),
+          child: Row(children: [
+            for (final subject in {'', ...subjects})
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: ChoicePill(
+                  name: subject.isEmpty
+                      ? getTranslated('all', context) ?? ''
+                      : subject,
+                  isChosen: subject == _subject,
+                  onTap: () => setState(() => _subject = subject),
+                ),
+              ),
+          ]),
+        ),
+      if (found.isEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: edge, vertical: 18),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(getTranslated('no_question_was_found', context) ?? '',
+                style: TextStyle(color: ThemeStyle.of(context).mutedText)),
+          ),
+        )
+      else
+        widget.builder(section.withBlocks(found)),
+    ]);
   }
 }
 
@@ -1244,22 +1333,85 @@ class _AppDownload extends StatelessWidget {
             ),
           );
 
+    final score = settings.string('store_score');
+    final downloads = settings.string('downloads');
+    final told = score == null && downloads == null
+        ? null
+        : Wrap(
+            alignment:
+                isStrip ? WrapAlignment.start : WrapAlignment.spaceEvenly,
+            spacing: 28,
+            runSpacing: 8,
+            children: [
+              if (score != null)
+                _Told(figure: score, meaning: 'app_rating', isScore: true),
+              if (downloads != null)
+                _Told(figure: downloads, meaning: 'downloads'),
+            ],
+          );
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: isStrip
-          ? Row(children: [
-              if (picture != null) ...[picture, const SizedBox(width: 12)],
-              if (button != null) Expanded(child: button),
-            ])
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (told != null) ...[told, const SizedBox(height: 12)],
+                Row(children: [
+                  if (picture != null) ...[picture, const SizedBox(width: 12)],
+                  if (button != null) Expanded(child: button),
+                ]),
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (picture != null) picture,
-                if (picture != null && button != null)
+                if (told != null)
+                  Padding(
+                      padding: EdgeInsets.only(top: picture == null ? 0 : 14),
+                      child: told),
+                if ((picture != null || told != null) && button != null)
                   const SizedBox(height: 12),
                 if (button != null) button,
               ],
             ),
+    );
+  }
+}
+
+/// A figure the merchant took from the phone's store, and what it counts.
+class _Told extends StatelessWidget {
+  const _Told(
+      {required this.figure, required this.meaning, this.isScore = false});
+
+  final String figure;
+  final String meaning;
+  final bool isScore;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+
+    return MergeSemantics(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          if (isScore) ...[
+            Icon(Icons.star_rounded, size: 20, color: style.accent),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(figure,
+                textDirection: directionOf(figure),
+                style: TextStyle(
+                    color: style.textPrimary,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        Text(getTranslated(meaning, context) ?? '',
+            style: TextStyle(color: style.mutedText, fontSize: 13.5)),
+      ]),
     );
   }
 }

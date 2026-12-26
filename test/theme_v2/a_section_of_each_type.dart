@@ -193,6 +193,28 @@ Iterable<(String, int)> _standingIn(String type, List<String> kinds) =>
               for (var at = 1; at <= 3; at++) (kind, at),
           ];
 
+/// One that is on, one that is over and one that is coming.
+const List<Map<String, dynamic>> _datesOfAnOffer = [
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2090-03-04T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '4 March 2090',
+  },
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2020-02-02T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '2 February 2020',
+  },
+  {
+    'starts_at': '2089-05-06T00:00:00+03:00',
+    'ends_at': null,
+    'starts_said': '6 May 2089',
+    'ends_said': null,
+  },
+];
+
 Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
       ...settings,
       if (settings.containsKey('link'))
@@ -237,6 +259,7 @@ Map<String, dynamic> aSection(
           },
           // The first area is not as high as the one beside it.
           if (kind == 'text' && at == 2) 'content': 'One more line\n' * 6,
+          if (kind == 'calendar_offer') ..._datesOfAnOffer[at - 1],
           if (at == 1 && (ofKind ?? kind) == kind) ...ofBlock,
         }),
       },

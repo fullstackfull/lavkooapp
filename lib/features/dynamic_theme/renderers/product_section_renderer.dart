@@ -28,6 +28,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.d
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_shop_header.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -344,8 +345,22 @@ class _ProductSectionState extends State<_ProductSection> {
   }
 
   Widget _layout(ThemeSectionSchema section, List<Product> products) {
+    final layout = productLayoutFor(section.type, section.variant);
+    final goesOn = section.settings.flag('autoplay', false) &&
+        products.length > 1 &&
+        (layout == ProductLayout.rail || layout == ProductLayout.carousel);
+    return goesOn
+        ? HeldByHand(
+            goesOnByItself: true,
+            isUnder: true,
+            builder: (_) => _arranged(layout, section, products))
+        : _arranged(layout, section, products);
+  }
+
+  Widget _arranged(ProductLayout layout, ThemeSectionSchema section,
+      List<Product> products) {
     final showCart = section.settings.flag('add_to_cart', true);
-    return switch (productLayoutFor(section.type, section.variant)) {
+    return switch (layout) {
       ProductLayout.grid =>
         _Grid(section: section, products: products),
       ProductLayout.list => _List(products: products, showCart: showCart),
@@ -506,6 +521,7 @@ class _ProductRailState extends State<ProductRail> {
     final motion = LavkooMotion.of(context);
     if (!settings.flag('autoplay', false) ||
         widget.products.length < 2 ||
+        HeldByHand.of(context) ||
         !motion.allowsAutoplay ||
         !TickerMode.valuesOf(context).enabled) {
       return;
@@ -681,6 +697,7 @@ class _CarouselState extends State<_Carousel> {
             enlargeCenterPage: true,
             enlargeFactor: 0.18,
             autoPlay: settings.flag('autoplay', false) &&
+                !HeldByHand.of(context) &&
                 products.length > 1 &&
                 TickerMode.valuesOf(context).enabled &&
                 LavkooMotion.of(context).allowsAutoplay,

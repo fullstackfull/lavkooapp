@@ -104,6 +104,7 @@ class AroundTheScreen extends StatefulWidget {
       {super.key,
       required this.slug,
       this.subject = const {},
+      this.isEmpty = false,
       required this.builder});
 
   /// The name the shop knows the screen by, or null for one nothing is arranged around.
@@ -112,6 +113,9 @@ class AroundTheScreen extends StatefulWidget {
   /// The brand, the department or the product it shows, by the names the shop asks for them under.
   /// Told to the shop only where it says that this decides what stands there.
   final Map<String, String> subject;
+
+  /// Whether the screen has nothing of the customer's to show, which some sections wait for.
+  final bool isEmpty;
 
   final Widget Function(BuildContext context, ScreenParts parts) builder;
 
@@ -157,6 +161,9 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
       'product_slider',
       'recently_viewed',
       'bundle',
+      'category_grid',
+      'interest_tiles',
+      'banner_strip',
     },
   };
 
@@ -213,6 +220,7 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
     if (old.slug != widget.slug || !mapEquals(old.subject, widget.subject)) {
       _look();
     }
+    if (old.isEmpty != widget.isEmpty) _take(_page);
   }
 
   @override
@@ -261,7 +269,10 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
   void _take(ThemePayload? page) {
     final sections = [
       for (final section in page?.sections ?? const <ThemeSectionSchema>[])
-        if (_mayStand(section.type)) section,
+        if (_mayStand(section.type) &&
+            (widget.isEmpty ||
+                !section.settings.flag('only_in_an_empty_basket', false)))
+          section,
     ];
     final place = sections.indexWhere((section) => section.type == _theScreen);
     List<ThemeSectionSchema> inThePage(Iterable<ThemeSectionSchema> some) =>

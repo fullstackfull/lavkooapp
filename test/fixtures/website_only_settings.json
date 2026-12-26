@@ -14,7 +14,8 @@
     "visible": "Whether a section is shown at all is decided by the server, which does not send the app one that is hidden.",
     "markets": "Which countries see a section is decided by the server, which sends the app only those of the customer's country.",
     "only_brands": "Which brands a section is kept for is decided by the server, which the app tells the brand or the product of its screen.",
-    "only_departments": "Which departments a section is kept for is decided by the server, which the app tells the department or the product of its screen."
+    "only_departments": "Which departments a section is kept for is decided by the server, which the app tells the department or the product of its screen.",
+    "only_in_an_empty_basket": "It is offered around the basket alone, where around_the_screens_test looks at it."
   },
   "announcement_bar": {
     "padding_top": "The announcement is one plain bar across the page, on the website as in the app.",
@@ -52,7 +53,7 @@
     "title": "It is the merchant's own note for finding the point in the builder; a customer sees the name of the product."
   },
   "bundle": {
-    "discount": "The website shows a price of the whole set that the basket does not charge, so the app shows the price of each product only.",
+    "discount": "The app shows the price of each product of the set, and its basket takes the discount off.",
     "button_text": "Each product of the set has its own button for the basket in the app."
   },
   "app_download": {

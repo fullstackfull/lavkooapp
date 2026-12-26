@@ -42,6 +42,12 @@ void main() {
                     'default': field.fallback,
                     'options': field.options,
                   },
+                final LinesField field => {
+                    'type': 'lines',
+                    'default': field.fallback,
+                    'most': field.most,
+                    'longest': field.longest,
+                  },
                 final FlagField field => {
                     'type': 'boolean',
                     'default': field.fallback,

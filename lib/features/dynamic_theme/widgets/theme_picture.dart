@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -88,6 +89,7 @@ class _PictureFramesState extends State<PictureFrames> {
     super.didChangeDependencies();
     final isStill = LavkooMotion.of(context).duration == Duration.zero ||
         LavkooMotion.isReducedByDevice(context) ||
+        HeldByHand.of(context) ||
         !TickerMode.valuesOf(context).enabled;
     if (isStill) {
       _timer?.cancel();

@@ -40,4 +40,24 @@ void main() {
           : expect(logo.left, search.left);
     });
   }
+
+  testWidgets('its field shows the examples the merchant wrote, one at a time',
+      (WidgetTester tester) async {
+    final look = lookOf({
+      'search': {'examples': 'سيروم\nعطر'}
+    });
+    await tester.pumpWidget(ChangeNotifierProvider<AddressController>(
+      create: (_) => AddressController(addressServiceInterface: _Addresses()),
+      child: wearing(look,
+          CustomScrollView(slivers: <Widget>[LavkooHomeHeader(look: look)]),
+          language: 'ar'),
+    ));
+    await tester.pump();
+    expect(find.text('سيروم'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 3700));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('عطر'), findsOneWidget);
+    expect(find.text('سيروم'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

@@ -6,6 +6,7 @@ import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_price.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -538,10 +539,9 @@ List<String> variationFileType = [];
     return cost == null
         ? null
         : CustomDirectionalityWidget(
-            child: Text(cost.price,
-                style: cost.isThere
-                    ? null
-                    : const TextStyle(decoration: TextDecoration.lineThrough)));
+            child: cost.isThere
+                ? Text(cost.price)
+                : CrossedOutText(cost.price));
   }
 
   Widget _quantityField(ProductDetailsController details, int stock) {

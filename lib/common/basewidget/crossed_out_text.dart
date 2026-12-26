@@ -8,7 +8,10 @@ import 'package:flutter/rendering.dart';
 /// The line is drawn here because the letters of the shop say where one goes and put it at their feet, where it reads as underlined.
 class CrossedOutText extends StatelessWidget {
   const CrossedOutText(this.text,
-      {super.key, required this.style, this.maxLines, this.overflow});
+      {super.key,
+      this.style = const TextStyle(),
+      this.maxLines,
+      this.overflow});
 
   final String text;
   final TextStyle style;

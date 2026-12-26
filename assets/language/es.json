@@ -1036,5 +1036,16 @@
   "choose_your_shade": "Elige tu tono",
   "choose_this_shade": "Elegir este tono",
   "see_all_shades": "Ver todos los tonos",
-  "about_this_sign": "Sobre este aviso"
+  "about_this_sign": "Sobre este aviso",
+  "on_now": "Disponible ahora",
+  "coming_on": "Empieza el",
+  "until": "Hasta",
+  "this_offer_is_over": "Esta oferta terminó",
+  "search_in_the_questions": "Busca en las preguntas",
+  "no_question_was_found": "Ninguna pregunta tiene estas palabras",
+  "stop_the_movement": "Detener el movimiento",
+  "let_it_move_again": "Reanudar el movimiento",
+  "app_rating": "Valoración de la app",
+  "downloads": "Descargas",
+  "read_more": "Leer más"
 }

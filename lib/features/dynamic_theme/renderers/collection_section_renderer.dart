@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -349,7 +350,11 @@ class _BrandDirectoryState extends State<_BrandDirectory> {
       if (settings.flag('with_search', true))
         Padding(
           padding: EdgeInsets.fromLTRB(edge, 0, edge, 14),
-          child: _field(context),
+          child: FindField(
+            label: 'a_field_to_find_a_brand',
+            hint: 'search_brands',
+            onWanted: (words) => setState(() => _wanted = words),
+          ),
         ),
       if (settings.flag('letters', true) && all.length > 1)
         Padding(
@@ -401,36 +406,6 @@ class _BrandDirectoryState extends State<_BrandDirectory> {
     return fitting == 2 && MediaQuery.textScalerOf(context).scale(1) > 1.6
         ? 1
         : fitting;
-  }
-
-  Widget _field(BuildContext context) {
-    final style = ThemeStyle.of(context);
-    OutlineInputBorder line(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-            borderRadius: BorderRadius.circular(999),
-            borderSide: BorderSide(color: color, width: width));
-
-    return Semantics(
-      label: getTranslated('a_field_to_find_a_brand', context),
-      child: TextField(
-        onChanged: (words) => setState(() => _wanted = words.trim()),
-        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-        textInputAction: TextInputAction.search,
-        autocorrect: false,
-        style: TextStyle(color: style.textPrimary, fontSize: 15),
-        decoration: InputDecoration(
-          hintText: getTranslated('search_brands', context),
-          hintStyle: TextStyle(color: style.mutedText, fontSize: 15),
-          prefixIcon: Icon(Icons.search_rounded, color: style.mutedText),
-          filled: true,
-          fillColor: style.surface,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          enabledBorder: line(style.border),
-          focusedBorder: line(style.primary, 2),
-        ),
-      ),
-    );
   }
 
   Widget _letters(BuildContext context, Iterable<String> letters,

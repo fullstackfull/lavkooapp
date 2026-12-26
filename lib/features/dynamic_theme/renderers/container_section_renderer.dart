@@ -333,6 +333,7 @@ class _AreaView extends StatelessWidget {
         ThemeStyle.of(context).look.components.button == LookButton.outline;
     final kind = switch (button.string('style')) {
       'quiet' => ThemeButtonKind.quiet,
+      'underlined' => ThemeButtonKind.underlined,
       'outline' => ThemeButtonKind.outline,
       _ when isOutlined => ThemeButtonKind.outline,
       _ => ThemeButtonKind.primary,

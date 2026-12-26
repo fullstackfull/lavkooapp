@@ -2789,5 +2789,15 @@
   "choose_your_shade": "Choose your shade",
   "choose_this_shade": "Choose this shade",
   "see_all_shades": "See all shades",
-  "about_this_sign": "About this sign"
+  "about_this_sign": "About this sign",
+  "on_now": "On now",
+  "coming_on": "Starts on",
+  "until": "Until",
+  "this_offer_is_over": "This offer is over",
+  "search_in_the_questions": "Search the questions",
+  "no_question_was_found": "No question has these words",
+  "stop_the_movement": "Stop the movement",
+  "let_it_move_again": "Let it move again",
+  "app_rating": "App rating",
+  "downloads": "Downloads"
 }
