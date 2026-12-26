@@ -12,6 +12,7 @@
   },
   "every_section": {
     "visible": "Whether a section is shown at all is decided by the server, which does not send the app one that is hidden.",
+    "only_in_an_empty_basket": "It is offered around the basket alone, where around_the_screens_test looks at it.",
     "markets": "Which countries see a section is decided by the server, which sends the app only those of the customer's country."
   },
   "announcement_bar": {

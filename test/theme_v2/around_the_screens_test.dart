@@ -78,7 +78,10 @@ Map<String, dynamic> _itself([Map<String, dynamic> settings = const {}]) =>
 
 /// A screen of the app: it has something typed into it, a list that goes on, and a bar below.
 class _Screen extends StatefulWidget {
-  const _Screen({required this.slug, this.rows = 3, this.total, this.next});
+  const _Screen(
+      {required this.slug, this.rows = 3, this.total, this.next, this.isEmpty});
+
+  final ValueNotifier<bool>? isEmpty;
 
   final String slug;
   final int rows;
@@ -94,9 +97,14 @@ class _ScreenState extends State<_Screen> {
   late int _rows = widget.rows;
 
   @override
-  Widget build(BuildContext context) => LavkooPage(
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: Listenable.merge([widget.isEmpty]),
+      builder: (context, _) => _page(context));
+
+  Widget _page(BuildContext context) => LavkooPage(
         title: 'The screen',
         screen: widget.slug,
+        isEmpty: widget.isEmpty?.value ?? false,
         controller: _scroll,
         bottom: const SizedBox(height: 70, child: Text('Buy')),
         slivers: [
@@ -324,6 +332,34 @@ void main() {
           reason: slug);
       await leave(tester);
     }
+  });
+
+  testWidgets('what waits for an empty basket comes and goes with it',
+      (tester) async {
+    final shop = _Shop('shop-cart', [
+      _itself(),
+      _words('After'),
+      {
+        ..._words('Have a look at these'),
+        'settings': {
+          ..._words('Have a look at these')['settings'] as Map<String, dynamic>,
+          'only_in_an_empty_basket': true,
+        },
+      },
+    ]);
+    final isEmpty = ValueNotifier(false);
+    addTearDown(isEmpty.dispose);
+    await open(tester, shop, _Screen(slug: 'shop-cart', isEmpty: isEmpty),
+        size: const Size(390, 2400));
+    await answer(tester, shop);
+    for (final now in const [false, true, false]) {
+      isEmpty.value = now;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(text('After'), findsOneWidget);
+      expect(text('Have a look at these'), now ? findsOneWidget : findsNothing);
+    }
+    await leave(tester);
   });
 
   testWidgets('nobody’s own markup stands beside what is a customer’s alone',
