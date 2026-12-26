@@ -28,8 +28,9 @@ class ThemeButton extends StatelessWidget {
   final double height;
   final double fontSize;
 
-  /// The button's own colour and its letters', on a ground where the look's button is not seen. A
-  /// quiet one is letters only, in its own colour.
+  /// The button's own colour and its letters', on a ground where the look's button is not seen. An
+  /// outlined one has its line in the colour of its letters, and a quiet one is letters only, in its
+  /// own colour.
   final Color? color;
   final Color? ink;
 
@@ -91,6 +92,7 @@ class ThemeButton extends StatelessWidget {
         fontSize: fontSize,
         color: color,
         textColor: ink,
+        borderColor: ink,
         rim: isOnPicture ? _ivory : null,
         air: 24,
       );

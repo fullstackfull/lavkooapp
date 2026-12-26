@@ -86,6 +86,7 @@ class ThemeCapabilities {
     'section_heading',
     'button_group',
     'content_columns',
+    'container',
     'content_tabs',
     'countdown',
     'social_links',

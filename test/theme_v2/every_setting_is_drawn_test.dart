@@ -52,6 +52,9 @@ const Set<(String, String)> _seenElsewhere = {
 const Set<(String, String)> _asItStands = {
   ('hero_style', 'stage'),
   ('image_fit', 'cover'),
+  // A section begins at the start; `the_areas_of_a_container_test.dart` has an area in one that
+  // does not.
+  ('alignment', 'start'),
   // The pages of this test are read from the left; `the_beauty_sections_test.dart` has both.
   ('mirror', 'in_right_to_left'),
 };
@@ -68,6 +71,7 @@ const Map<String, Map<String, dynamic>> _beside = {
   'clearance_sale.columns': _aGrid,
   'product_tabs.columns': _aGrid,
   'category_grid.columns': {'style': 'tiles'},
+  'interest_tiles.arrangement': {'style': 'circles'},
   // Without a link and a word of its own there is no button under the questions.
   'faq.link': {'button_text': ''},
   'store_banner.columns': {'layout': 'grid'},
@@ -247,7 +251,9 @@ void main() {
               settingsOfBlock(block),
               _besideInBlock,
               (own) => aSection(type,
-                  settings: _around[block] ?? const {}, ofBlock: own)),
+                  settings: _around[block] ?? const {},
+                  ofBlock: own,
+                  ofKind: block)),
       }..removeWhere((owner, settings) => settings.isEmpty);
 
       expect(

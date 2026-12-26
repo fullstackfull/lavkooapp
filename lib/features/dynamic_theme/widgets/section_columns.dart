@@ -12,6 +12,7 @@ class SectionColumns extends StatelessWidget {
     required this.children,
     this.alignment = CrossAxisAlignment.start,
     this.isLevel = false,
+    this.shares = const [],
   });
 
   final int columns;
@@ -22,6 +23,10 @@ class SectionColumns extends StatelessWidget {
   /// Whether what stands in one row is made as high as the highest of it. What it holds must be
   /// able to say how high it is before it is laid out.
   final bool isLevel;
+
+  /// How much of a row's width each column takes beside the others, or nothing where they are
+  /// alike.
+  final List<int> shares;
 
   /// How wide one of [columns] is on [room] to stand in.
   static double widthOf(double room, int columns, double gap) =>
@@ -45,6 +50,7 @@ class SectionColumns extends StatelessWidget {
         for (var place = 0; place < columns; place++) ...[
           if (place > 0) SizedBox(width: gap),
           Expanded(
+            flex: shares.isEmpty ? 1 : shares[place],
             child: first + place < children.length
                 ? SectionPart(
                     index: first + place, child: children[first + place])
