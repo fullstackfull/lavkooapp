@@ -196,6 +196,72 @@ void main() {
     await leave(tester);
   });
 
+  group('what goes on by itself', () {
+    final withAButton = lookOf({
+      'motion': {'pause_button': true}
+    });
+    Finder button() => find.byIcon(Icons.pause_rounded);
+
+    testWidgets('has a button only where the theme asks for one',
+        (tester) async {
+      for (final (look, isReduced, count) in [
+        (lookOf(), false, 0),
+        (withAButton, false, 1),
+        (withAButton, true, 0),
+      ]) {
+        for (final type in const ['hero_banner', 'product_slider']) {
+          await draw(tester, aSection(type, settings: {'autoplay': true}),
+              look: look, isReduced: isReduced, screen: const Size(390, 900));
+          expect(button(), findsNWidgets(count), reason: '$type $isReduced');
+        }
+      }
+      final still = aSection('hero_banner', settings: {'autoplay': false});
+      for (final card in (still['cards'] as List).cast<Map>()) {
+        card['images'] = [card['image']];
+      }
+      await draw(tester, still, look: withAButton);
+      expect(button(), findsNothing, reason: 'nothing moves');
+      await leave(tester);
+    });
+
+    testWidgets('stands still once it was stopped, and goes on again',
+        (tester) async {
+      await draw(tester, aSection('hero_banner', settings: {'interval': 3000}),
+          look: withAButton, screen: const Size(390, 900));
+      expect(find.bySemanticsLabel('Stop the movement'), findsOneWidget);
+      expect(
+          tester.getSize(
+              find.ancestor(of: button(), matching: find.byType(InkWell))),
+          const Size.square(44));
+      await tester.tap(button());
+      await tester.pump(const Duration(seconds: 1));
+      for (var second = 0; second < 8; second++) {
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('The title 1'), findsOneWidget);
+      }
+      await tester.tap(find.bySemanticsLabel('Let it move again'));
+      for (var half = 0; half < 10; half++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text('The title 1'), findsNothing);
+      await leave(tester);
+    });
+  });
+
+  testWidgets('a slide leads to a second place where one was given',
+      (tester) async {
+    final section = aSection('hero_banner');
+    final slide = (section['cards'] as List).first as Map;
+    slide['second_button_text'] = 'Our brands';
+    slide['second_action'] = {'type': 'url', 'url': 'https://shop.test/brands'};
+    await draw(tester, section);
+    expect(find.text('Our brands'), findsOneWidget);
+    slide.remove('second_action');
+    await draw(tester, section);
+    expect(find.text('Our brands'), findsNothing);
+    await leave(tester);
+  });
+
   group('what may be searched for', () {
     const written = {
       'search': {

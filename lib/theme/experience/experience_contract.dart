@@ -272,6 +272,7 @@ abstract final class ExperienceContract {
       'theme_reveal': FlagField(true),
       'mobile_nav': FlagField(true),
       'celebration': FlagField(false),
+      'pause_button': FlagField(false),
     },
     'components': {
       'header': ChoiceField('capsule', ['capsule', 'bar', 'centered']),

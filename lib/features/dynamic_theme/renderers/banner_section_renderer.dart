@@ -17,6 +17,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -108,13 +109,22 @@ class BannerSectionRenderer extends SectionRenderer {
       BannerLayout.grid => _Row(section: section, cards: cards),
     };
 
+    final isOneByOne = body is WhileInSight;
+    final moves = cards.any((card) => card.frames.length > 1) ||
+        isOneByOne &&
+            section.settings.flag('autoplay', true) &&
+            cards.length > 1;
+
     return ThemeSectionShell(
       section: section,
       // What is one drawing arrives as one; what stands in a row arrives piece by piece.
       hasParts: body is _Row && !body.paged || body is _Splits,
       // Words that were given a side of the picture are not written over it as well.
       hasHeading: _placeOf(section) == null,
-      child: body,
+      child: moves
+          ? HeldByHand(
+              goesOnByItself: true, isUnder: !isOneByOne, builder: (_) => body)
+          : body,
     );
   }
 
@@ -365,6 +375,7 @@ class _CarouselState extends State<_Carousel> {
                 // slide about 8% of the screen and made the main banner look inset on a phone.
                 viewportFraction: 1,
                 autoPlay: settings.flag('autoplay', true) &&
+                    !HeldByHand.of(context) &&
                     cards.length > 1 &&
                     TickerMode.valuesOf(context).enabled &&
                     LavkooMotion.of(context).allowsAutoplay,

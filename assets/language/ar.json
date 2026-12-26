@@ -2847,5 +2847,7 @@
   "until": "حتى",
   "this_offer_is_over": "انتهى العرض",
   "search_in_the_questions": "ابحث في الأسئلة",
-  "no_question_was_found": "لا يوجد سؤال بهذه الكلمات"
+  "no_question_was_found": "لا يوجد سؤال بهذه الكلمات",
+  "stop_the_movement": "إيقاف الحركة",
+  "let_it_move_again": "متابعة الحركة"
 }

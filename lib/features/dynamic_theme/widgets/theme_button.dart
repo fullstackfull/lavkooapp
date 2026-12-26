@@ -76,6 +76,20 @@ class ThemeButton extends StatelessWidget {
     );
   }
 
+  /// The quieter button beside the first one, leading to its own place.
+  static Widget? second(BuildContext context, ThemeSettings settings,
+          {Color? color, double fontSize = 15}) =>
+      of(
+        context,
+        ThemeSettings(
+            {...settings.raw, 'action': settings.raw['second_action']}),
+        usual: 'read_more',
+        labelKey: 'second_button_text',
+        kind: ThemeButtonKind.quiet,
+        color: color,
+        fontSize: fontSize,
+      );
+
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);

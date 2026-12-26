@@ -295,7 +295,8 @@ enum MotionFeature {
   gallery('gallery'),
   themeReveal('theme_reveal'),
   mobileNav('mobile_nav'),
-  celebration('celebration');
+  celebration('celebration'),
+  pauseButton('pause_button');
 
   const MotionFeature(this.key);
 

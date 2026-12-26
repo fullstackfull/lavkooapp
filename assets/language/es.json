@@ -1038,5 +1038,7 @@
   "until": "Hasta",
   "this_offer_is_over": "Esta oferta terminó",
   "search_in_the_questions": "Busca en las preguntas",
-  "no_question_was_found": "Ninguna pregunta tiene estas palabras"
+  "no_question_was_found": "Ninguna pregunta tiene estas palabras",
+  "stop_the_movement": "Detener el movimiento",
+  "let_it_move_again": "Reanudar el movimiento"
 }

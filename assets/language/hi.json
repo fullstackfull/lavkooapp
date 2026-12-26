@@ -1040,5 +1040,7 @@
   "until": "तक",
   "this_offer_is_over": "यह ऑफ़र खत्म हो गया",
   "search_in_the_questions": "सवालों में खोजें",
-  "no_question_was_found": "इन शब्दों वाला कोई सवाल नहीं है"
+  "no_question_was_found": "इन शब्दों वाला कोई सवाल नहीं है",
+  "stop_the_movement": "चलना रोकें",
+  "let_it_move_again": "फिर से चलने दें"
 }
