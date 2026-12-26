@@ -26,7 +26,7 @@ concurrency:
 
 env:
   # The branch of the server that knows the look; `main` once it is merged and gone.
-  LAVKOO_BRANCH: feature/lavkoo-theme-studio-v2
+  LAVKOO_BRANCH: claude/system-validation
 
 jobs:
   android:
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        walk: [the look, the whole purchase]
+        walk: [the look, the whole purchase, an update]
         include:
           - walk: the look
             target: integration_test/the_look_on_a_phone.dart
@@ -44,6 +44,9 @@ jobs:
           - walk: the whole purchase
             target: integration_test/the_whole_app_test.dart
             kept: the-purchase-on-a-phone
+          - walk: an update
+            target: lib/main.dart
+            kept: the-update-on-a-phone
     env:
       PHONE_IMAGE: system-images;android-30;default;x86_64
     steps:
@@ -76,6 +79,12 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - name: The version of main, for the update
+        if: matrix.walk == 'an update'
+        run: |
+          git clone --quiet --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY.git" ../before
+          bash ../lavkoo/scripts/ci/the-firebase-project-of-nobody.sh ../before/android/app/google-services.json
+          git -C ../before log -1 --format='%H %s'
       - name: Build the app before the phone takes its share of the machine
         run: |
           # The build's own processes end with the build: left alive they keep up to five gigabytes beside a phone that needs four.
@@ -95,6 +104,10 @@ jobs:
             # The app itself for a phone in a hand: debug, with the test key and nobody's Firebase, so it is for looking and for no store.
             build --target-platform android-arm64 --target lib/main.dart
             mv build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/kept/lavkoo-debug-arm64.apk"
+          fi
+          if [ '${{ matrix.walk }}' = 'an update' ]; then
+            (cd ../before && flutter pub get > /dev/null && build --target-platform android-x64)
+            mv ../before/build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/before.apk"
           fi
           build --target-platform android-x64 --target '${{ matrix.target }}' --dart-define=GCC_STOREFRONTS_ENABLED=true
           df -h "$RUNNER_TEMP" | tail -1
@@ -129,6 +142,8 @@ jobs:
             status=0
             if [ '${{ matrix.walk }}' = 'the look' ]; then
               bash scripts/ci/look-at-the-app-on-a-phone.sh ../lavkoo "$RUNNER_TEMP/kept" || status=$?
+            elif [ '${{ matrix.walk }}' = 'an update' ]; then
+              bash scripts/ci/update-the-app-on-a-phone.sh "$RUNNER_TEMP/before.apk" build/app/outputs/flutter-apk/app-debug.apk com.lavkoo.app "$RUNNER_TEMP/kept" || status=$?
             else
               SERVED_WORLD_LOOK=signature_glass bash ../lavkoo/scripts/ci/the-apps-against-this-server.sh "$GITHUB_WORKSPACE" '' > "$RUNNER_TEMP/kept/walk.txt" 2>&1 || status=$?
               cat "$RUNNER_TEMP/kept/walk.txt"
