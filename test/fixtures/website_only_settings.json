@@ -133,5 +133,8 @@
     "tile_link": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
     "tile_color": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
     "tile_position": "The app loads its lists piece by piece on its own screens and has no tile among the products."
+  },
+  "interest_tiles": {
+    "arrangement=rail": "The app always swipes them, so a row that is swiped is what stands there already."
   }
 }
