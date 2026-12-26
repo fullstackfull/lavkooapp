@@ -2,5 +2,5 @@ The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_cus
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
 backend branch: claude/system-validation
-backend commit: 58ed8155b6921ea437b2f0f83e419d7cd78e24b5
+backend commit: dabc6b1a55905de772113059ab66b7481dbee1d8
 copied files:   12

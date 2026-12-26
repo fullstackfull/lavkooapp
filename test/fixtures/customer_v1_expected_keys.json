@@ -164,6 +164,7 @@
     "company_phone: string",
     "company_reliability: null",
     "country_code: null",
+    "currency_decimals.SAR: int",
     "currency_list.[].code: string",
     "currency_list.[].created_at: null",
     "currency_list.[].exchange_rate: string",
