@@ -1032,5 +1032,20 @@
   "motion_subtle": "হালকা",
   "motion_elegant": "মার্জিত",
   "motion_enhanced": "বেশি",
-  "shades": "শেড"
+  "shades": "শেড",
+  "choose_your_shade": "আপনার শেড বাছুন",
+  "choose_this_shade": "এই শেডটি বাছুন",
+  "see_all_shades": "সব শেড দেখুন",
+  "about_this_sign": "এই চিহ্ন সম্পর্কে",
+  "on_now": "এখন চলছে",
+  "coming_on": "শুরু",
+  "until": "পর্যন্ত",
+  "this_offer_is_over": "এই অফার শেষ",
+  "search_in_the_questions": "প্রশ্নে খুঁজুন",
+  "no_question_was_found": "এই কথায় কোনো প্রশ্ন নেই",
+  "stop_the_movement": "চলা থামান",
+  "let_it_move_again": "আবার চলতে দিন",
+  "app_rating": "অ্যাপ রেটিং",
+  "downloads": "ডাউনলোড",
+  "read_more": "আরও পড়ুন"
 }

@@ -10,7 +10,12 @@ final Map<String, dynamic> components = (json.decode(
 
 typedef Fields = Map<String, dynamic>;
 
-Fields settingsOf(String type) => components['sections'][type]['settings'];
+/// PHP writes a type that has no settings of its own as an empty list.
+Fields settingsOf(String type) =>
+    switch (components['sections'][type]['settings']) {
+      final Fields settings => settings,
+      _ => const {},
+    };
 List<String> blocksOf(String type) =>
     (components['sections'][type]['blocks'] as List).cast<String>();
 Fields settingsOfBlock(String type) => components['blocks'][type];
@@ -175,6 +180,41 @@ final Map<String, Map<String, dynamic>> _found = {
   },
 };
 
+/// The things in a section, by their kind and their number: three of each, or two areas with one of
+/// each kind in them.
+Iterable<(String, int)> _standingIn(String type, List<String> kinds) =>
+    type == 'container'
+        ? [
+            for (var at = 1; at <= 2; at++)
+              for (final kind in kinds) (kind, at),
+          ]
+        : [
+            for (final kind in kinds)
+              for (var at = 1; at <= 3; at++) (kind, at),
+          ];
+
+/// One that is on, one that is over and one that is coming.
+const List<Map<String, dynamic>> _datesOfAnOffer = [
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2090-03-04T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '4 March 2090',
+  },
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2020-02-02T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '2 February 2020',
+  },
+  {
+    'starts_at': '2089-05-06T00:00:00+03:00',
+    'ends_at': null,
+    'starts_said': '6 May 2089',
+    'ends_said': null,
+  },
+];
+
 Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
       ...settings,
       if (settings.containsKey('link'))
@@ -185,11 +225,13 @@ Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
     };
 
 /// A section of [type] as a phone is sent it, with [settings] of its own, and with [ofBlock] on the
-/// first of the things it holds. [isBare] is a section its merchant put on the page and left.
+/// first of the things it holds, or of those of [ofKind] alone. [isBare] is a section its merchant
+/// put on the page and left.
 Map<String, dynamic> aSection(
   String type, {
   Map<String, dynamic> settings = const {},
   Map<String, dynamic> ofBlock = const {},
+  String? ofKind,
   bool isBare = false,
 }) {
   final own = <String, dynamic>{
@@ -199,27 +241,28 @@ Map<String, dynamic> aSection(
   };
   final kinds = isBare ? const <String>[] : blocksOf(type);
   final blocks = [
-    for (final kind in kinds)
-      for (var at = 1; at <= 3; at++)
-        {
-          'id': at,
-          'type': kind,
-          'settings': _shaped({
-            for (final MapEntry(:key, :value) in settingsOfBlock(kind).entries)
-              key: written(key, value),
-            if (settingsOfBlock(kind).containsKey('title'))
-              'title': 'The title $at',
-            if (settingsOfBlock(kind).containsKey('product_id'))
-              'product_id': at,
-            if (type == 'faq') ...{
-              'question': 'Question $at',
-              'answer': 'Answer $at',
-              'title': 'Question $at',
-              'body': 'Answer $at',
-            },
-            if (at == 1) ...ofBlock,
-          }),
-        },
+    for (final (kind, at) in _standingIn(type, kinds))
+      {
+        'id': at,
+        'type': kind,
+        'settings': _shaped({
+          for (final MapEntry(:key, :value) in settingsOfBlock(kind).entries)
+            key: written(key, value),
+          if (settingsOfBlock(kind).containsKey('title'))
+            'title': 'The title $at',
+          if (settingsOfBlock(kind).containsKey('product_id')) 'product_id': at,
+          if (type == 'faq') ...{
+            'question': 'Question $at',
+            'answer': 'Answer $at',
+            'title': 'Question $at',
+            'body': 'Answer $at',
+          },
+          // The first area is not as high as the one beside it.
+          if (kind == 'text' && at == 2) 'content': 'One more line\n' * 6,
+          if (kind == 'calendar_offer') ..._datesOfAnOffer[at - 1],
+          if (at == 1 && (ofKind ?? kind) == kind) ...ofBlock,
+        }),
+      },
     if (type == 'testimonials' && !isBare)
       for (var at = 1; at <= 3; at++)
         {

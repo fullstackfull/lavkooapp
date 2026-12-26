@@ -86,9 +86,12 @@ class ThemeCapabilities {
     'section_heading',
     'button_group',
     'content_columns',
+    'container',
     'content_tabs',
     'countdown',
     'social_links',
+    'quote',
+    'offer_calendar',
 
     // Pictures, a film, and what the shop sells beside them.
     'video_banner',
@@ -102,6 +105,7 @@ class ThemeCapabilities {
     'campaign_takeover',
     'floating_strip',
     'ticker',
+    'product_signs',
     'editorial_collection',
     'brand_directory',
     'compare_products',

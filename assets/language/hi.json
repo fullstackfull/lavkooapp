@@ -1034,5 +1034,20 @@
   "motion_subtle": "हल्की",
   "motion_elegant": "सुरुचिपूर्ण",
   "motion_enhanced": "अधिक",
-  "shades": "शेड"
+  "shades": "शेड",
+  "choose_your_shade": "अपना शेड चुनें",
+  "choose_this_shade": "यह शेड चुनें",
+  "see_all_shades": "सभी शेड देखें",
+  "about_this_sign": "इस संकेत के बारे में",
+  "on_now": "अभी चल रहा है",
+  "coming_on": "शुरुआत",
+  "until": "तक",
+  "this_offer_is_over": "यह ऑफ़र खत्म हो गया",
+  "search_in_the_questions": "सवालों में खोजें",
+  "no_question_was_found": "इन शब्दों वाला कोई सवाल नहीं है",
+  "stop_the_movement": "चलना रोकें",
+  "let_it_move_again": "फिर से चलने दें",
+  "app_rating": "ऐप रेटिंग",
+  "downloads": "डाउनलोड",
+  "read_more": "और पढ़ें"
 }

@@ -73,6 +73,27 @@ class NumberField extends LookField {
   }
 }
 
+/// Short lines of plain text, [most] of them and none longer than [longest].
+class LinesField extends LookField {
+  const LinesField({required this.most, required this.longest});
+
+  @override
+  final String fallback = '';
+  final int most;
+  final int longest;
+
+  @override
+  String? accept(Object? value) => value is! String
+      ? null
+      : value
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty)
+          .take(most)
+          .map((line) => String.fromCharCodes(line.runes.take(longest)))
+          .join('\n');
+}
+
 /// What each level of movement allows. [time] and [distance] are per cent of what the theme chose.
 class MotionLevelRule {
   const MotionLevelRule({
@@ -251,6 +272,7 @@ abstract final class ExperienceContract {
       'theme_reveal': FlagField(true),
       'mobile_nav': FlagField(true),
       'celebration': FlagField(false),
+      'pause_button': FlagField(false),
     },
     'components': {
       'header': ChoiceField('capsule', ['capsule', 'bar', 'centered']),
@@ -259,7 +281,9 @@ abstract final class ExperienceContract {
       'hero': ChoiceField('stage', ['stage', 'editorial', 'immersive']),
       'product_card':
           ChoiceField('signature', ['signature', 'minimal', 'framed']),
-      'shades': ChoiceField('count', ['count', 'dots', 'none']),
+      'card_pictures': ChoiceField('single', ['single', 'swipe']),
+      'sold_out': ChoiceField('sign', ['sign', 'tell_me']),
+      'shades': ChoiceField('count', ['count', 'dots', 'pick', 'none']),
       'category': ChoiceField('tiles', ['tiles', 'circles', 'pills']),
       'banner': ChoiceField('soft', ['soft', 'edge']),
       'footer': ChoiceField('brand', ['brand', 'light', 'compact']),
@@ -267,7 +291,13 @@ abstract final class ExperienceContract {
       'badge': ChoiceField('pill', ['pill', 'soft', 'corner']),
       'mobile_nav': ChoiceField('floating', ['floating', 'docked']),
       'gallery': ChoiceField('thumbnails', ['thumbnails', 'dots']),
+      'page_shades': ChoiceField('all', ['all', 'sheet']),
+      'option_prices': ChoiceField('none', ['none', 'inside']),
       'loading': ChoiceField('shimmer', ['shimmer', 'pulse', 'none']),
+    },
+    'search': {
+      'examples': LinesField(most: 8, longest: 60),
+      'examples_en': LinesField(most: 8, longest: 60),
     },
   };
 }

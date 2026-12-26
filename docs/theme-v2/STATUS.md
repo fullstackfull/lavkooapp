@@ -62,7 +62,7 @@ No change to how an order, a payment, a refund, a wallet, points, stock, tax, sh
 
 ## What a merchant sets in the builder
 
-The app says it is of engine 3 and draws all 59 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
+The app says it is of engine 3 and draws all 63 types of section the contract has for it. The server keeps the newer ones from older apps. 14 came with engine 2: formatted text, a
 heading, buttons, a line, a film, columns, tabs, a clock, links to the networks, the story of a brand, a gallery, shop the look, a routine and one product. Six came with engine 3:
 
 - **A campaign that fills the screen**, on glass, on the picture itself or on a ground beside it, with a clock and two ways in. Over, it goes, or stays without its clock. What it
@@ -98,7 +98,7 @@ The last round brought what a customer has looked at, a sign-up for letters, art
   A choice of which only one answer says nothing in the app stands there as `setting=answer`.
 - `every_section_is_dressed_test.dart` holds the shared settings on every type, and the contrast of a section's own colours by day and by night.
 - `the_newer_sections_test.dart` draws the 25 newer types in each arrangement at 360 wide, light and dark, Arabic and English, with letters of twice the size, and every type of the
-  59 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
+  63 with nothing in it and with thirteen kinds of nonsense in every field. `the_beauty_sections_test.dart` holds what the six of engine 3 do beyond being drawn.
 
 What looks different from the round before, in a theme nobody touched:
 
@@ -106,6 +106,18 @@ What looks different from the round before, in a theme nobody touched:
 - categories set to circles or to cards are circles and cards, as on the website, whatever shape the look gives its tiles
 - the numbers of a shop stand on the look's own dark surface instead of a purple of their own
 - a look whose banners go from edge to edge draws them with square corners
+
+## From the shops that were read
+
+The server's `docs/theme-v2/REFERENCE_STUDY.md` lists the shops, what was taken from each as an idea, and where it stands. In the app:
+
+- **Four sections more**: areas side by side (`container`), a sentence of a named person (`quote`), offers with their dates (`offer_calendar`) and the merchant's own signs on products (`product_signs`).
+- **On a card**: pictures that are swiped, a shade that is picked, and "tell me when it is back". Each is asked for in the theme and is off until then.
+- **On the page of a product**: all shades or a line with a list, and the price inside each option, which is the price the page computes already.
+- **A section for some brands and departments only.** A screen names the brand, department or product it shows, and only where the server says that this decides something.
+- **What moves by itself has a button to stop it**, where the merchant turns that on.
+
+The merchant's own links in the menu, a campaign among the products of a list, the head of a list beside a picture and the pair at one total are drawn by the website alone, and the editor says so.
 
 ## The ready-made themes
 

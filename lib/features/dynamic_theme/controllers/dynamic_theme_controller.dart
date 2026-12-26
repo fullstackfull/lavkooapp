@@ -349,17 +349,25 @@ class DynamicThemeController extends ChangeNotifier
   // -------------------------------------------------------------------------------------------
 
   /// The data a section's own source produced, or null while it is still being fetched.
-  ApiResponseModel? dataFor(ThemeSectionSchema section) => _sectionData[section.uuid];
+  ApiResponseModel? dataFor(ThemeSectionSchema section) =>
+      _sectionData[_keyOf(section)];
+
+  /// The same section shows other products on the page of another brand, so its own address is part
+  /// of the name its data is kept under.
+  static String _keyOf(ThemeSectionSchema section) =>
+      '${section.uuid} ${section.source.requestPath ?? ''}';
 
   bool isSectionLoading(ThemeSectionSchema section) =>
-      _sectionsLoading.contains(section.uuid);
+      _sectionsLoading.contains(_keyOf(section));
 
   /// Fetch one section's data, once.
   ///
   /// Called by a renderer the first time it builds. Idempotent: a rebuild, a scroll back, or two
   /// renderers sharing a section will not fetch twice.
-  Future<void> loadSectionData(ThemeSectionSchema section) =>
-      loadKeyedData(section.uuid, section.source);
+  /// [source] is asked in place of the section's own address, for more of the same.
+  Future<void> loadSectionData(ThemeSectionSchema section,
+          {SectionSource? source}) =>
+      loadKeyedData(_keyOf(section), source ?? section.source);
 
   /// The same idempotent fetch, addressed by an explicit key — for sections that hold several
   /// sources at once (product_tabs keeps one result per tab: `uuid#0`, `uuid#1`, …).

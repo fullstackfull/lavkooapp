@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
@@ -99,10 +100,22 @@ class ScreenParts {
 /// The screen is there at once and stays as it is: it does not wait for the sections, keeps its
 /// state when they come, and is alone where the shop sends none or cannot be reached.
 class AroundTheScreen extends StatefulWidget {
-  const AroundTheScreen({super.key, required this.slug, required this.builder});
+  const AroundTheScreen(
+      {super.key,
+      required this.slug,
+      this.subject = const {},
+      this.isEmpty = false,
+      required this.builder});
 
   /// The name the shop knows the screen by, or null for one nothing is arranged around.
   final String? slug;
+
+  /// The brand, the department or the product it shows, by the names the shop asks for them under.
+  /// Told to the shop only where it says that this decides what stands there.
+  final Map<String, String> subject;
+
+  /// Whether the screen has nothing of the customer's to show, which some sections wait for.
+  final bool isEmpty;
 
   final Widget Function(BuildContext context, ScreenParts parts) builder;
 
@@ -148,6 +161,9 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
       'product_slider',
       'recently_viewed',
       'bundle',
+      'category_grid',
+      'interest_tiles',
+      'banner_strip',
     },
   };
 
@@ -201,7 +217,10 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
   @override
   void didUpdateWidget(AroundTheScreen old) {
     super.didUpdateWidget(old);
-    if (old.slug != widget.slug) _look();
+    if (old.slug != widget.slug || !mapEquals(old.subject, widget.subject)) {
+      _look();
+    }
+    if (old.isEmpty != widget.isEmpty) _take(_page);
   }
 
   @override
@@ -221,29 +240,39 @@ class _AroundTheScreenState extends State<AroundTheScreen> {
     if (controller == null || slug == null) return false;
 
     final isArranged = controller.payload.screens.contains(slug);
-    final page = isArranged ? controller.page(slug) : null;
+    final address = controller.payload.screensBySubject.contains(slug)
+        ? [
+            slug,
+            for (final MapEntry(:key, :value) in widget.subject.entries)
+              '$key=${Uri.encodeQueryComponent(value)}',
+          ].join('&')
+        : slug;
+    final page = isArranged ? controller.page(address) : null;
     if (isArranged &&
         page == null &&
-        !controller.isPageLoading(slug) &&
-        !controller.pageFailed(slug)) {
-      _ask(controller, slug);
+        !controller.isPageLoading(address) &&
+        !controller.pageFailed(address)) {
+      _ask(controller, address);
     }
     if (identical(page, _page)) return false;
     _take(page);
     return true;
   }
 
-  void _ask(DynamicThemeController controller, String slug) {
+  void _ask(DynamicThemeController controller, String address) {
     // After the frame: asking tells whoever listens, which a build may not do.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) controller.loadPage(slug);
+      if (mounted) controller.loadPage(address);
     });
   }
 
   void _take(ThemePayload? page) {
     final sections = [
       for (final section in page?.sections ?? const <ThemeSectionSchema>[])
-        if (_mayStand(section.type)) section,
+        if (_mayStand(section.type) &&
+            (widget.isEmpty ||
+                !section.settings.flag('only_in_an_empty_basket', false)))
+          section,
     ];
     final place = sections.indexWhere((section) => section.type == _theScreen);
     List<ThemeSectionSchema> inThePage(Iterable<ThemeSectionSchema> some) =>

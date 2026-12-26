@@ -147,12 +147,12 @@ void main() {
           reason: 'the single-product response must render, not vanish');
     });
 
-    testWidgets('category styles: circles, cards, tiles, chips', (tester) async {
+    testWidgets('category styles: circles, cards, tiles, chips, rows', (tester) async {
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      for (final style in ['circles', 'cards', 'tiles', 'chips']) {
+      for (final style in ['circles', 'cards', 'tiles', 'chips', 'rows']) {
         await pumpSection(
           tester,
           _section('category_grid', settings: {

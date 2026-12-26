@@ -12,7 +12,10 @@
   },
   "every_section": {
     "visible": "Whether a section is shown at all is decided by the server, which does not send the app one that is hidden.",
-    "markets": "Which countries see a section is decided by the server, which sends the app only those of the customer's country."
+    "markets": "Which countries see a section is decided by the server, which sends the app only those of the customer's country.",
+    "only_brands": "Which brands a section is kept for is decided by the server, which the app tells the brand or the product of its screen.",
+    "only_departments": "Which departments a section is kept for is decided by the server, which the app tells the department or the product of its screen.",
+    "only_in_an_empty_basket": "It is offered around the basket alone, where around_the_screens_test looks at it."
   },
   "announcement_bar": {
     "padding_top": "The announcement is one plain bar across the page, on the website as in the app.",
@@ -40,6 +43,9 @@
   "banner_strip": {
     "parallax": "The picture stands still on a phone, where a background that lags behind the page makes scrolling stutter."
   },
+  "interest_tiles": {
+    "arrangement=rail": "The app shows the circles as one row that is swiped already, so there is no second way to choose."
+  },
   "store_banner": {
     "width=full": "Its slideshow reaches both edges of a phone whatever is chosen; the other arrangements follow the choice."
   },
@@ -47,7 +53,7 @@
     "title": "It is the merchant's own note for finding the point in the builder; a customer sees the name of the product."
   },
   "bundle": {
-    "discount": "The website shows a price of the whole set that the basket does not charge, so the app shows the price of each product only.",
+    "discount": "The app shows the price of each product of the set, and its basket takes the discount off.",
     "button_text": "Each product of the set has its own button for the basket in the app."
   },
   "app_download": {
@@ -116,6 +122,20 @@
     "side=end": "It is the side of the filters and the summary beside a page on a computer; on a phone they stand under each other or behind a button, on the website as in the app.",
     "page_width=narrow": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
     "page_width=wide": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
-    "page_width=full": "It is how wide the page grows on a computer; a phone's page is as wide as the phone."
+    "page_width=full": "It is how wide the page grows on a computer; a phone's page is as wide as the phone.",
+    "bought_together=pair": "The app has no panel of what is bought together, so there is nothing to arrange.",
+    "related_products=compact": "The app shows similar products on its own product screen, where the website's low cards under the buy box have no place.",
+    "heading_text": "The app writes the name of a list in its own bar; the head beside a picture is the website's.",
+    "heading_image": "The app writes the name of a list in its own bar; the head beside a picture is the website's.",
+    "heading_image_alt": "The app writes the name of a list in its own bar; the head beside a picture is the website's.",
+    "heading_link": "The app writes the name of a list in its own bar; the head beside a picture is the website's.",
+    "shopper_may_change_columns": "It is a button of the website's list, and the shopper's browser remembers it.",
+    "tile_image": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_image_alt": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_title": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_text": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_link": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_color": "The app loads its lists piece by piece on its own screens and has no tile among the products.",
+    "tile_position": "The app loads its lists piece by piece on its own screens and has no tile among the products."
   }
 }

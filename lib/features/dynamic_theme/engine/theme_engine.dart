@@ -5,10 +5,13 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_re
 import 'package:syriapharmacy/features/dynamic_theme/renderers/campaign_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/chrome_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/collection_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/container_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/content_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/offer_calendar_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/newsletter_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/picture_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/reading_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/utility_section_renderer.dart';
@@ -36,12 +39,15 @@ class ThemeEngine {
     ContentSectionRenderer(),
     UtilitySectionRenderer(),
     WordsSectionRenderer(),
+    ContainerSectionRenderer(),
     PictureSectionRenderer(),
     CampaignSectionRenderer(),
+    OfferCalendarSectionRenderer(),
     CollectionSectionRenderer(),
     NewsletterSectionRenderer(),
     ReadingSectionRenderer(),
     AnnouncementSectionRenderer(),
+    ProductSignsRenderer(),
     SpacerSectionRenderer(),
     ScreenItselfRenderer(),
   ];

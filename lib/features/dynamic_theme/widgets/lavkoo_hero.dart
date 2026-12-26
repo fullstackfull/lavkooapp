@@ -6,9 +6,11 @@ import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
@@ -64,7 +66,12 @@ class _LavkooHeroState extends State<LavkooHero> {
   int _slide = 0;
 
   @override
-  Widget build(BuildContext context) => WhileInSight(builder: _hero);
+  Widget build(BuildContext context) => HeldByHand(
+        goesOnByItself: widget.section.settings.flag('autoplay', true) &&
+                widget.section.cards!.length > 1 ||
+            widget.section.cards!.any((card) => card.frames.length > 1),
+        builder: (_) => WhileInSight(builder: _hero),
+      );
 
   Widget _hero(BuildContext context) {
     final look = widget.look;
@@ -110,6 +117,7 @@ class _LavkooHeroState extends State<LavkooHero> {
         // wide arrangements shade it, as they do on the website.
         hasVeil: isImmersive || isFullscreen || kind == HeroStyle.centered,
         grows: settings.flag('ken_burns', true) &&
+            !HeldByHand.of(context) &&
             motion.allowsAutoplay &&
             index == _slide,
         time: Duration(
@@ -123,6 +131,7 @@ class _LavkooHeroState extends State<LavkooHero> {
         // theme stands still.
         autoPlay: motion.allowsAutoplay &&
             TickerMode.valuesOf(context).enabled &&
+            !HeldByHand.of(context) &&
             settings.flag('autoplay', true) &&
             cards.length > 1,
         autoPlayInterval: Duration(
@@ -135,8 +144,12 @@ class _LavkooHeroState extends State<LavkooHero> {
       ),
     );
 
-    final hasWords =
-        card.title != null || card.subtitle != null || card.buttonText != null;
+    final second = ThemeButton.second(context, card.settings,
+        color: look.palette.text, fontSize: 14);
+    final hasWords = card.title != null ||
+        card.subtitle != null ||
+        card.buttonText != null ||
+        second != null;
     final words = AnimatedSwitcher(
       duration: motion.duration,
       layoutBuilder: (current, previous) => Stack(
@@ -152,6 +165,7 @@ class _LavkooHeroState extends State<LavkooHero> {
             kind != HeroStyle.split &&
                 kind != HeroStyle.glass &&
                 card.settings.string('align') == 'center',
+        second: second,
         isInARow: kind == HeroStyle.glass && screen.width >= 768,
         onTap: widget.isTappable(card) ? () => widget.onTap(card) : null,
       ),
@@ -361,6 +375,7 @@ class _Words extends StatelessWidget {
     required this.look,
     required this.card,
     required this.isCentred,
+    required this.second,
     required this.isInARow,
     required this.onTap,
   });
@@ -368,6 +383,9 @@ class _Words extends StatelessWidget {
   final LavkooLook look;
   final ThemeCard card;
   final bool isCentred;
+
+  /// A quieter way on beside the button, where the merchant gave one.
+  final Widget? second;
 
   /// Whether the button stands beside the words and not under them.
   final bool isInARow;
@@ -379,12 +397,20 @@ class _Words extends StatelessWidget {
     final type = look.typography;
     final aligned = isCentred ? TextAlign.center : null;
 
-    final button = card.buttonText == null
+    final first = card.buttonText == null
         ? null
         : FilledButton(
             onPressed: onTap ?? () {},
             child: Text(card.buttonText!,
                 maxLines: 1, overflow: TextOverflow.ellipsis),
+          );
+    final button = second == null
+        ? first
+        : Wrap(
+            spacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: isCentred ? WrapAlignment.center : WrapAlignment.start,
+            children: [if (first != null) first, second!],
           );
     final words = Column(
       mainAxisSize: MainAxisSize.min,

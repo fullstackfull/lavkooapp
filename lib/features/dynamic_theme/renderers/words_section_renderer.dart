@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/folded_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/merchant_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -35,6 +36,7 @@ class WordsSectionRenderer extends SectionRenderer {
         'content_tabs',
         'countdown',
         'social_links',
+        'quote',
       ];
 
   @override
@@ -50,6 +52,8 @@ class WordsSectionRenderer extends SectionRenderer {
       'content_tabs' => _Tabs.panelsOf(section).isNotEmpty,
       'countdown' => section.endsAt != null,
       'social_links' => _Accounts.of(section).isNotEmpty,
+      'quote' =>
+        settings.string('words') != null && settings.string('name') != null,
       _ => true,
     };
   }
@@ -61,7 +65,8 @@ class WordsSectionRenderer extends SectionRenderer {
         'countdown' => _Countdown(section: section),
         _ => ThemeSectionShell(
             section: section,
-            hasHeading: section.type != 'section_heading',
+            hasHeading:
+                !const {'section_heading', 'quote'}.contains(section.type),
             hasParts: const {'button_group', 'content_columns', 'social_links'}
                 .contains(section.type),
             child: switch (section.type) {
@@ -71,6 +76,7 @@ class WordsSectionRenderer extends SectionRenderer {
               'content_columns' => _TextColumns(section: section),
               'content_tabs' => _Tabs(section: section),
               'social_links' => _Accounts(section: section),
+              'quote' => _Saying(section: section),
               _ => _Line(section: section),
             },
           ),
@@ -90,24 +96,128 @@ class _RichText extends StatelessWidget {
     final settings = section.settings;
     final side = SectionSide.of(settings);
     final button = ThemeButton.of(context, settings, usual: 'read_more');
+    final size = switch (settings.string('text_size')) {
+      'small' => 15.0,
+      'large' => 19.0,
+      _ => 16.5,
+    };
+    final words = SizedBox(
+      width: double.infinity,
+      child: MerchantWords(settings.string('content')!,
+          align: side.text, size: size),
+    );
+    final lines = settings.integer('fold_after', 0).clamp(0, 30);
 
     return Padding(
       padding: _besideWords,
       child: Column(crossAxisAlignment: side.cross, children: [
-        SizedBox(
-          width: double.infinity,
-          child: MerchantWords(
-            settings.string('content')!,
-            align: side.text,
-            size: switch (settings.string('text_size')) {
-              'small' => 15,
-              'large' => 19,
-              _ => 16.5,
-            },
+        if (lines == 0)
+          words
+        else
+          FoldedWords(
+            height: MediaQuery.textScalerOf(context).scale(size) *
+                ThemeStyle.of(context).look.typography.lineHeight *
+                lines,
+            side: side.cross,
+            child: words,
           ),
-        ),
         if (button != null) ...[const SizedBox(height: 14), button],
       ]),
+    );
+  }
+}
+
+/// What somebody said, as the merchant wrote it down, and who that was.
+class _Saying extends StatelessWidget {
+  const _Saying({required this.section});
+
+  final ThemeSectionSchema section;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final settings = section.settings;
+    final side = SectionSide.of(settings);
+    final isBand = section.variant != 'plain';
+    final own = isBand ? style.color(settings.string('band_color')) : null;
+    final ink = own == null ? style.textPrimary : style.inkOn(own);
+    final words = settings.string('words')!;
+    final name = settings.string('name')!;
+    final role = settings.string('role');
+    final hasPortrait = settings.string('image') != null;
+    final isBeside = hasPortrait &&
+        side != SectionSide.center &&
+        MediaQuery.sizeOf(context).width >= 768;
+    final portrait = SizedBox.square(
+      dimension: isBeside ? 150 : 84,
+      child: ClipOval(child: ThemePicture(settings: settings)),
+    );
+
+    final saying = Column(crossAxisAlignment: side.cross, children: [
+      if (hasPortrait && !isBeside) ...[portrait, const SizedBox(height: 14)],
+      Icon(Icons.format_quote_rounded,
+          size: 38,
+          color: own == null ? style.accent : ink.withValues(alpha: .55)),
+      Text(words,
+          textDirection: directionOf(words),
+          textAlign: side.text,
+          style: TextStyle(
+              color: ink,
+              fontSize: switch (settings.string('size')) {
+                'small' => 17,
+                'large' => 25,
+                _ => 20.5,
+              },
+              height: 1.6,
+              fontWeight: FontWeight.w500)),
+      const SizedBox(height: 16),
+      Text(name,
+          textDirection: directionOf(name),
+          textAlign: side.text,
+          style: TextStyle(
+              color: ink, fontSize: 16.5, fontWeight: FontWeight.w700)),
+      if (role != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(role,
+              textDirection: directionOf(role),
+              textAlign: side.text,
+              style: TextStyle(
+                  color: own == null ? style.mutedText : ink, fontSize: 14.5)),
+        ),
+    ]);
+    final whole = !isBeside
+        ? saying
+        : Row(children: [
+            if (side == SectionSide.start) ...[
+              portrait,
+              const SizedBox(width: 32),
+            ],
+            Expanded(child: saying),
+            if (side == SectionSide.end) ...[
+              const SizedBox(width: 32),
+              portrait,
+            ],
+          ]);
+
+    return Padding(
+      padding: isBand
+          ? EdgeInsets.symmetric(horizontal: SectionEdge.of(context))
+          : _besideWords,
+      child: Container(
+        width: double.infinity,
+        padding: isBand
+            ? const EdgeInsets.symmetric(horizontal: 24, vertical: 28)
+            : null,
+        decoration: isBand
+            ? BoxDecoration(
+                color: own ?? style.look.palette.surfaceAlt,
+                borderRadius: BorderRadius.circular(
+                    SectionEdge.of(context, 1) == 0 ? 0 : style.radius),
+              )
+            : null,
+        child: MergeSemantics(child: whole),
+      ),
     );
   }
 }
@@ -216,12 +326,29 @@ class _Buttons extends StatelessWidget {
           kind: switch (block.settings.string('style')) {
             'outline' => ThemeButtonKind.outline,
             'quiet' => ThemeButtonKind.quiet,
+            'underlined' => ThemeButtonKind.underlined,
             _ => ThemeButtonKind.primary,
           },
         )
             case final button?)
           button,
     ];
+    if (settings.string('arrangement') == 'swipe') {
+      return Align(
+        alignment: side.place,
+        heightFactor: 1,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _besideWords,
+          child: Row(children: [
+            for (final (index, button) in buttons.indexed) ...[
+              if (index > 0) SizedBox(width: gap),
+              SectionPart(index: index, child: button),
+            ],
+          ]),
+        ),
+      );
+    }
     final parts = [
       for (final (index, button) in buttons.indexed)
         SectionPart(index: index, child: button),
@@ -356,7 +483,15 @@ class _TextColumns extends StatelessWidget {
             : settings.integer('columns', 3).clamp(1, 3));
     final vertical = settings.string('vertical');
     if (settings.string('arrangement') == 'rail') {
-      return _ColumnRail(section: section, inView: columns);
+      return SectionRail(
+        inView: columns,
+        gap: settings.integer('gap', 20).clamp(0, 80).toDouble(),
+        children: [
+          for (final block in section.blocks)
+            _TextColumn(
+                section: section, column: block.settings, isLevel: true),
+        ],
+      );
     }
 
     return Padding(
@@ -374,53 +509,6 @@ class _TextColumns extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// The same in one row that is swiped, all of them as high as the highest.
-class _ColumnRail extends StatelessWidget {
-  const _ColumnRail({required this.section, required this.inView});
-
-  final ThemeSectionSchema section;
-  final int inView;
-
-  @override
-  Widget build(BuildContext context) {
-    final gap = section.settings.integer('gap', 20).clamp(0, 80).toDouble();
-    final edge = SectionEdge.of(context);
-
-    return LayoutBuilder(builder: (context, box) {
-      final room = box.maxWidth - edge * 2;
-      // On a phone the edge of the next one is seen, so that the row is seen to go on.
-      final width = MediaQuery.sizeOf(context).width < 768
-          ? room * .86 / inView
-          : SectionColumns.widthOf(room, inView, gap);
-
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: edge),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, block) in section.blocks.indexed) ...[
-                if (index > 0) SizedBox(width: gap),
-                SizedBox(
-                  width: width,
-                  child: SectionPart(
-                    index: index,
-                    child: _TextColumn(
-                        section: section,
-                        column: block.settings,
-                        isLevel: true),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    });
   }
 }
 

@@ -34,7 +34,18 @@ const Set<(String, String)> _answeredByTheServer = {
   ('category_showcase', 'view_all'),
   ('blog_posts', 'limit'),
   ('trending_searches', 'limit'),
+  // It is sent the moments themselves, and what they are called.
+  ('calendar_offer', 'starts_on'),
+  ('calendar_offer', 'ends_on'),
   ('trending_searches', 'days'),
+  ('brand_story', 'subject_from'),
+  ('brand_showcase', 'subject_from'),
+  ('category_showcase', 'subject_from'),
+  ('product_slider', 'subject_from'),
+  ('trending_searches', 'terms_from'),
+  // They reach the app among the terms of their section.
+  ('phrase', 'text'),
+  ('phrase', 'link'),
 };
 
 /// What `the_beauty_sections_test.dart` proves: one only shows after days, the other only in where
@@ -47,11 +58,18 @@ const Set<(String, String)> _seenElsewhere = {
   ('page_core', 'page_heading'),
 };
 
+/// Drawn on the cards of the products it was written for, not in its place on a page:
+/// `the_card_of_a_product_test.dart` has all it says.
+const String _onTheCards = 'product_signs';
+
 /// Choices that are what stands there already: the look of the tests has a hero of its own, and a
 /// picture fills its place until somebody asks otherwise.
 const Set<(String, String)> _asItStands = {
   ('hero_style', 'stage'),
   ('image_fit', 'cover'),
+  // A section begins at the start; `the_areas_of_a_container_test.dart` has an area in one that
+  // does not.
+  ('alignment', 'start'),
   // The pages of this test are read from the left; `the_beauty_sections_test.dart` has both.
   ('mirror', 'in_right_to_left'),
 };
@@ -68,6 +86,9 @@ const Map<String, Map<String, dynamic>> _beside = {
   'clearance_sale.columns': _aGrid,
   'product_tabs.columns': _aGrid,
   'category_grid.columns': {'style': 'tiles'},
+  'interest_tiles.arrangement': {'style': 'circles'},
+  'category_grid.row_colors': {'style': 'rows'},
+  'category_grid.row_columns': {'style': 'rows'},
   // Without a link and a word of its own there is no button under the questions.
   'faq.link': {'button_text': ''},
   'store_banner.columns': {'layout': 'grid'},
@@ -82,6 +103,7 @@ const Map<String, Map<String, dynamic>> _beside = {
   'campaign_takeover.when_over': {'ends_on': '2020-01-01T00:00:00+03:00'},
   'campaign_takeover.overlay': {'style': 'glass'},
   'floating_strip.ends_on': {'ends_on': '2020-01-01T00:00:00+03:00'},
+  'offer_calendar.sort_by': {'show_over': true},
   'editorial_collection.columns': {'layout': 'wide'},
   'recently_viewed.columns': _aGrid,
   'vendor_showcase.columns': _aGrid,
@@ -227,7 +249,8 @@ void main() {
     return without;
   }
 
-  for (final type in components['sections'].keys as Iterable<String>) {
+  for (final type in (components['sections'].keys as Iterable<String>)
+      .where((type) => type != _onTheCards)) {
     testWidgets('$type draws what its merchant set', (tester) async {
       // Where a clock runs, a second may pass between the two.
       var isSteady = false;
@@ -247,7 +270,9 @@ void main() {
               settingsOfBlock(block),
               _besideInBlock,
               (own) => aSection(type,
-                  settings: _around[block] ?? const {}, ofBlock: own)),
+                  settings: _around[block] ?? const {},
+                  ofBlock: own,
+                  ofKind: block)),
       }..removeWhere((owner, settings) => settings.isEmpty);
 
       expect(

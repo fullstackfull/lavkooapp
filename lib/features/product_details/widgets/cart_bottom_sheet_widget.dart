@@ -6,6 +6,7 @@ import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_price.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -17,6 +18,7 @@ import 'package:syriapharmacy/features/product_details/controllers/product_detai
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/widgets/min_order_quanty_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/shipping_method_dialog.dart';
+import 'package:syriapharmacy/features/product_details/widgets/what_a_choice_costs.dart';
 import 'package:syriapharmacy/features/shipping/domain/models/shipping_method_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -34,8 +36,11 @@ import 'package:provider/provider.dart';
 class CartBottomSheetWidget extends StatefulWidget {
   final ProductDetailsModel? product;
   final Function? callback;
+
+  /// The code of the colour it opens with, where one was picked before.
+  final String? color;
   const CartBottomSheetWidget(
-      {super.key, required this.product, this.callback});
+      {super.key, required this.product, this.callback, this.color});
 
   @override
   CartBottomSheetWidgetState createState() => CartBottomSheetWidgetState();
@@ -57,7 +62,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
   void initState() {
     super.initState();
     _detailsController = Provider.of<ProductDetailsController>(context, listen: false);
-    _detailsController.initData(widget.product!, widget.product?.minimumOrderQty ?? 1, context);
+    _detailsController.initData(widget.product!, widget.product?.minimumOrderQty ?? 1, context, color: widget.color);
     _detailsController.initDigitalVariationIndex();
     productQuantityController.text = (widget.product?.minimumOrderQty ?? 1).toString();
     _detailsController.addListener(_syncQuantity);
@@ -450,6 +455,7 @@ List<String> variationFileType = [];
             _Kind(name: (choice.title ?? '').toCapitalized(), children: [
               for (final (i, option) in choice.options!.indexed)
                 LavkooChip(option.trim(),
+                    note: _costOf(option: i, of: index),
                     isOn: productDetailsController.variationIndex![index] == i,
                     onTap: () {
                   productDetailsController.setCartVariationIndex(
@@ -518,6 +524,24 @@ List<String> variationFileType = [];
         ]),
       );
     });
+  }
+
+  /// What the kind costs with this option in place of the one that is chosen, where the look asks for it.
+  Widget? _costOf({required int option, required int of}) {
+    if (!LavkooLook.of(context).components.pricesOptions ||
+        (widget.product!.variation?.isEmpty ?? true)) {
+      return null;
+    }
+    final cost = ChoiceCost.of(context, widget.product!,
+        shade: _detailsController.variantIndex ?? 0,
+        options: [..._detailsController.variationIndex!]..[of] = option);
+
+    return cost == null
+        ? null
+        : CustomDirectionalityWidget(
+            child: cost.isThere
+                ? Text(cost.price)
+                : CrossedOutText(cost.price));
   }
 
   Widget _quantityField(ProductDetailsController details, int stock) {

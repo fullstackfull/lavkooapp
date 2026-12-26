@@ -240,14 +240,7 @@ class _Words extends StatelessWidget {
     final quiet = isOpen ? _ivory : palette.mutedText;
     final button = ThemeButton.of(context, settings,
         usual: 'shop_now', isOnPicture: isOpen);
-    final second = ThemeButton.of(
-      context,
-      ThemeSettings({...settings.raw, 'action': settings.raw['second_action']}),
-      usual: 'read_more',
-      labelKey: 'second_button_text',
-      kind: ThemeButtonKind.quiet,
-      color: ink,
-    );
+    final second = ThemeButton.second(context, settings, color: ink);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>

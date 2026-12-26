@@ -2841,5 +2841,19 @@
   "pixels": "بكسل",
   "file_types": "الصيغ",
   "at_most": "لا يزيد عن",
-  "shades": "الدرجات"
+  "shades": "الدرجات",
+  "choose_your_shade": "اختر درجتك",
+  "choose_this_shade": "اختيار هذه الدرجة",
+  "see_all_shades": "كل الدرجات",
+  "about_this_sign": "تفاصيل الشارة",
+  "on_now": "متاح الآن",
+  "coming_on": "يبدأ في",
+  "until": "حتى",
+  "this_offer_is_over": "انتهى العرض",
+  "search_in_the_questions": "ابحث في الأسئلة",
+  "no_question_was_found": "لا يوجد سؤال بهذه الكلمات",
+  "stop_the_movement": "إيقاف الحركة",
+  "let_it_move_again": "متابعة الحركة",
+  "app_rating": "تقييم التطبيق",
+  "downloads": "مرات التنزيل"
 }

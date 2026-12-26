@@ -13,18 +13,22 @@ import 'worn.dart';
 const Map<int, List<String>> _byGeneration = {2: _ofTheSecond, 3: _ofTheThird};
 const List<String> _ofTheThird = [
   'blog_posts', 'brand_directory', 'campaign_takeover', 'compare_products', //
-  'editorial_collection', 'floating_strip', 'newsletter', 'recently_viewed',
+  'editorial_collection', 'floating_strip', 'newsletter', 'offer_calendar',
+  'quote', 'recently_viewed',
   'ticker', 'trending_searches', 'vendor_showcase',
 ];
 const List<String> _ofTheSecond = [
-  'brand_story', 'button_group', 'content_columns', 'content_tabs', //
-  'countdown', 'divider', 'featured_product', 'image_gallery', 'rich_text',
-  'routine', 'section_heading', 'shop_the_look', 'social_links',
+  'brand_story', 'button_group', 'container', 'content_columns', //
+  'content_tabs', 'countdown', 'divider', 'featured_product', 'image_gallery',
+  'rich_text', 'routine', 'section_heading', 'shop_the_look', 'social_links',
   'video_banner',
 ];
 
 /// The row that stands for a screen of the app is drawn by that screen, see `around_the_screens_test.dart`.
 const String _aScreenItself = 'page_core';
+
+/// Drawn on the cards of the products, see `the_card_of_a_product_test.dart`.
+const String _onTheCards = 'product_signs';
 
 /// A strip that comes after a while is waited for elsewhere.
 const Map<String, dynamic> _atOnce = {'after_seconds': 0};
@@ -64,12 +68,14 @@ void main() {
       expect(
           types.where((type) =>
               type != _aScreenItself &&
+              type != _onTheCards &&
               components['sections'][type]['engine'] == engine),
           unorderedEquals(newer));
       expect(ThemeCapabilities.components, containsAll(newer));
     }
     expect(components['sections'][_aScreenItself]['engine'], 3);
-    expect(ThemeCapabilities.components, contains(_aScreenItself));
+    expect(ThemeCapabilities.components,
+        containsAll([_aScreenItself, _onTheCards]));
     expect(ThemeCapabilities.engineVersion, 3);
   });
 

@@ -29,9 +29,12 @@ const Set<String> _screens = {
 /// A shop whose merchant arranged [around] the screen [slug], and whose answer is held until
 /// [answers] is let go.
 class _Shop extends FakeThemeService {
-  _Shop(this.slug, this.around);
+  _Shop(this.slug, this.around, {this.bySubject = false});
 
   final String slug;
+
+  /// Whether what stands there differs by what the screen shows.
+  final bool bySubject;
   List<Map<String, dynamic>>? around;
   final Completer<void> answers = Completer();
   final List<String> asked = [];
@@ -42,6 +45,7 @@ class _Shop extends FakeThemeService {
         'page': page,
         'revision': 3,
         'screens': [slug],
+        if (bySubject) 'screens_by_subject': [slug],
         'sections': sections,
       };
 
@@ -78,7 +82,10 @@ Map<String, dynamic> _itself([Map<String, dynamic> settings = const {}]) =>
 
 /// A screen of the app: it has something typed into it, a list that goes on, and a bar below.
 class _Screen extends StatefulWidget {
-  const _Screen({required this.slug, this.rows = 3, this.total, this.next});
+  const _Screen(
+      {required this.slug, this.rows = 3, this.total, this.next, this.isEmpty});
+
+  final ValueNotifier<bool>? isEmpty;
 
   final String slug;
   final int rows;
@@ -94,9 +101,14 @@ class _ScreenState extends State<_Screen> {
   late int _rows = widget.rows;
 
   @override
-  Widget build(BuildContext context) => LavkooPage(
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: Listenable.merge([widget.isEmpty]),
+      builder: (context, _) => _page(context));
+
+  Widget _page(BuildContext context) => LavkooPage(
         title: 'The screen',
         screen: widget.slug,
+        isEmpty: widget.isEmpty?.value ?? false,
         controller: _scroll,
         bottom: const SizedBox(height: 70, child: Text('Buy')),
         slivers: [
@@ -234,6 +246,63 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets(
+      'the shop is told the brand of the screen only where that decides what stands there',
+      (tester) async {
+    const page = LavkooPage(
+        title: 'A brand',
+        screen: 'shop-brand',
+        subject: {'brand_id': '5'},
+        slivers: []);
+
+    final same = _Shop('shop-brand', [_words('Of every brand')]);
+    await open(tester, same, page);
+    await answer(tester, same);
+    expect(same.asked, ['home', 'shop-brand']);
+    await leave(tester);
+
+    final own =
+        _Shop('shop-brand', [_words('Of this brand')], bySubject: true);
+    await open(tester, own, page);
+    await answer(tester, own);
+    expect(own.asked, ['home', 'shop-brand&brand_id=5']);
+    expect(text('Of this brand'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('another department on the same screen brings its own sections',
+      (tester) async {
+    final shop =
+        _Shop('shop-category', [_words('Kept for some')], bySubject: true);
+    final department = ValueNotifier('3');
+    addTearDown(department.dispose);
+    await open(
+        tester,
+        shop,
+        ValueListenableBuilder<String>(
+            valueListenable: department,
+            builder: (context, id, _) => LavkooPage(
+                title: 'A department',
+                screen: 'shop-category',
+                subject: {'category_id': id},
+                slivers: const [])));
+    await answer(tester, shop);
+    expect(text('Kept for some'), findsOneWidget);
+
+    shop.around = [_itself()];
+    department.value = '4';
+    for (var step = 0; step < 3; step++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(shop.asked, [
+      'home',
+      'shop-category&category_id=3',
+      'shop-category&category_id=4',
+    ]);
+    expect(text('Kept for some'), findsNothing);
+    await leave(tester);
+  });
+
   testWidgets('without a row for the screen everything stands under it',
       (tester) async {
     final shop = _Shop('shop-orders', [_words('Some'), _words('More')]);
@@ -324,6 +393,34 @@ void main() {
           reason: slug);
       await leave(tester);
     }
+  });
+
+  testWidgets('what waits for an empty basket comes and goes with it',
+      (tester) async {
+    final shop = _Shop('shop-cart', [
+      _itself(),
+      _words('After'),
+      {
+        ..._words('Have a look at these'),
+        'settings': {
+          ..._words('Have a look at these')['settings'] as Map<String, dynamic>,
+          'only_in_an_empty_basket': true,
+        },
+      },
+    ]);
+    final isEmpty = ValueNotifier(false);
+    addTearDown(isEmpty.dispose);
+    await open(tester, shop, _Screen(slug: 'shop-cart', isEmpty: isEmpty),
+        size: const Size(390, 2400));
+    await answer(tester, shop);
+    for (final now in const [false, true, false]) {
+      isEmpty.value = now;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(text('After'), findsOneWidget);
+      expect(text('Have a look at these'), now ? findsOneWidget : findsNothing);
+    }
+    await leave(tester);
   });
 
   testWidgets('nobody’s own markup stands beside what is a customer’s alone',

@@ -26,6 +26,8 @@ class LavkooPage extends StatelessWidget {
     this.floating,
     this.keepsKeyboardOver = false,
     this.screen,
+    this.subject = const {},
+    this.isEmpty = false,
     this.foot = 0,
   });
 
@@ -51,6 +53,12 @@ class LavkooPage extends StatelessWidget {
   /// The name its merchant arranges sections around the page by, see [AroundTheScreen].
   final String? screen;
 
+  /// The brand or the department the page shows, see [AroundTheScreen].
+  final Map<String, String> subject;
+
+  /// Whether it has nothing of the customer's to show.
+  final bool isEmpty;
+
   /// What the page keeps free at its very end, under everything on it.
   final double foot;
 
@@ -59,7 +67,11 @@ class LavkooPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AroundTheScreen(slug: screen, builder: _drawn);
+      AroundTheScreen(
+          slug: screen,
+          subject: subject,
+          isEmpty: isEmpty,
+          builder: _drawn);
 
   Widget _drawn(BuildContext context, ScreenParts parts) {
     final page = CustomScrollView(

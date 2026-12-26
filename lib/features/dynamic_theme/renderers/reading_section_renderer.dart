@@ -225,15 +225,23 @@ class _PostInALine extends StatelessWidget {
 }
 
 class _Term {
-  const _Term(this.words, this.searches);
+  const _Term(this.words, this.searches, this.action);
 
   final String words;
-  final int searches;
+
+  /// How often it was searched for, or null for a phrase the merchant wrote.
+  final int? searches;
+
+  /// Where a phrase the merchant wrote leads, where it does not search for itself.
+  final ThemeAction action;
 
   static List<_Term> of(ThemeSectionSchema section) => [
         for (final term in section.settings.parts('terms'))
           if (term.string('term') case final words?)
-            _Term(words, term.integer('searches', 0)),
+            _Term(
+                words,
+                term.has('searches') ? term.integer('searches', 0) : null,
+                term.action),
       ];
 }
 
@@ -243,8 +251,13 @@ class _TrendingSearches extends StatelessWidget {
   final ThemeSectionSchema section;
   final List<_Term> terms;
 
-  static void _look(_Term term) =>
-      RouterHelper.getSearchRoute(action: RouteAction.push, words: term.words);
+  static const ThemeActionResolver _actions = ThemeActionResolver();
+
+  static void _look(BuildContext context, _Term term) =>
+      _actions.isNavigable(term.action)
+          ? _actions.go(context, term.action)
+          : RouterHelper.getSearchRoute(
+              action: RouteAction.push, words: term.words);
 
   @override
   Widget build(BuildContext context) => ThemeSectionShell(
@@ -262,7 +275,7 @@ class _TrendingSearches extends StatelessWidget {
                         _RankedTerm(
                             term: term,
                             rank: place + 1,
-                            onTap: () => _look(term)),
+                            onTap: () => _look(context, term)),
                     ],
                   )
                 : Wrap(spacing: 8, runSpacing: 8, children: [
@@ -270,7 +283,8 @@ class _TrendingSearches extends StatelessWidget {
                       SectionPart(
                           index: place,
                           child: _TermChip(
-                              words: term.words, onTap: () => _look(term))),
+                              words: term.words,
+                              onTap: () => _look(context, term))),
                   ]),
           ),
         ),
@@ -368,9 +382,11 @@ class _RankedTerm extends StatelessWidget {
                         height: 1.35,
                         fontWeight: FontWeight.w600)),
               ),
-              const SizedBox(width: 12),
-              Text('${term.searches}',
-                  style: TextStyle(color: style.mutedText, fontSize: 13)),
+              if (term.searches case final searches?) ...[
+                const SizedBox(width: 12),
+                Text('$searches',
+                    style: TextStyle(color: style.mutedText, fontSize: 13)),
+              ],
             ]),
           ),
         ),
