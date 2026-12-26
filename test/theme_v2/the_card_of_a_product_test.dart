@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
@@ -14,7 +15,6 @@ import 'package:syriapharmacy/features/product_details/domain/models/product_det
 
 import '../a_shop_of_fakes.dart';
 import '../the_apps_letters.dart';
-import 'a_section_of_each_type.dart';
 import 'what_is_drawn.dart';
 import 'worn.dart';
 
@@ -38,9 +38,23 @@ void main() {
         'current_stock': stock,
         'min_qty': 1,
         'thumbnail_full_url': {
+          'key': 'front.jpg',
           'path': 'http://shop.test/front.jpg',
           'status': 200
         },
+        'images_full_url': [
+          for (final (name, status) in [
+            ('front', 200),
+            ('side', 200),
+            ('lost', 404),
+            ('back', 200)
+          ])
+            {
+              'key': '$name.jpg',
+              'path': 'http://shop.test/$name.jpg',
+              'status': status
+            },
+        ],
         'colors_formatted': [
           for (var at = 0; at < shades; at++)
             {
@@ -85,10 +99,87 @@ void main() {
   String photo(WidgetTester tester) =>
       tester.widget<CustomImageWidget>(find.byType(CustomImageWidget).first).image;
 
+  group('the pictures of a product', () {
+    List<String> drawn(WidgetTester tester) => [
+          for (final image in tester
+              .widgetList<CustomImageWidget>(find.byType(CustomImageWidget)))
+            image.image.split('/').last
+        ];
+
+    for (final (language, pull) in [('en', -150.0), ('ar', 150.0)]) {
+      testWidgets('are swiped inside its card in $language, each when asked',
+          (tester) async {
+        await page(tester, {'card_pictures': 'swipe'}, card(aProduct()),
+            language: language);
+        expect(drawn(tester), ['front.jpg'],
+            reason: 'the second is not fetched before a finger pulls it in');
+
+        await tester.drag(find.byType(LavkooCardPhotos), Offset(pull, 0));
+        await tester.pumpAndSettle();
+        expect(drawn(tester), ['side.jpg']);
+
+        await tester.drag(find.byType(LavkooCardPhotos), Offset(pull, 0));
+        await tester.pumpAndSettle();
+        expect(drawn(tester), ['back.jpg'],
+            reason: 'one that is not there is left out');
+        expect(tester.takeException(), isNull);
+        await leave(tester);
+      });
+    }
+
+    testWidgets('leave the finger to the page and to a row that is swiped',
+        (tester) async {
+      final across = ScrollController(), down = ScrollController();
+      final cards = [
+        for (var at = 0; at < 4; at++)
+          SizedBox(
+              width: 172,
+              height: 380,
+              child: ProductWidget(productModel: Product.fromJson(aProduct())))
+      ];
+      await page(
+          tester,
+          {'card_pictures': 'swipe'},
+          SingleChildScrollView(
+            controller: down,
+            child: Column(children: [
+              cards.first,
+              SingleChildScrollView(
+                  controller: across,
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: cards)),
+              const SizedBox(height: 900),
+            ]),
+          ));
+      expect(find.byType(PageView), findsOneWidget);
+      await tester.drag(
+          find.byType(LavkooCardPhotos).at(1), const Offset(-120, 0));
+      await tester.pumpAndSettle();
+      expect(across.offset, greaterThan(60));
+      expect(drawn(tester).toSet(), {'front.jpg'});
+
+      await tester.drag(
+          find.byType(LavkooCardPhotos).first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(down.offset, greaterThan(60));
+      await leave(tester);
+    });
+
+    testWidgets('are one, until the look says otherwise', (tester) async {
+      await page(tester, const {}, card(aProduct()));
+      expect(find.byType(PageView), findsNothing);
+      await leave(tester);
+    });
+  });
+
   group('shades that are picked on the card', () {
     testWidgets('are three and how many more, and each shows its own photo',
         (tester) async {
-      await page(tester, {'shades': 'pick'}, card(aProduct(shades: 6)));
+      await page(tester, {'shades': 'pick', 'card_pictures': 'swipe'},
+          card(aProduct(shades: 6)));
+      await tester.drag(find.byType(LavkooCardPhotos), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(photo(tester), 'http://shop.test/side.jpg');
       expect(find.text('Shades: 6'), findsNothing,
           reason: 'not told a second time on the photo');
       expect(find.text('+3'), findsOneWidget);

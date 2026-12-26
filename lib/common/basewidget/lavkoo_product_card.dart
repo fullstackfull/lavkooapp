@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -34,6 +35,7 @@ class LavkooProductCard extends StatelessWidget {
     this.saving,
     this.badge,
     this.action,
+    this.morePhotos = const [],
     this.shades = const [],
     this.shadePicker,
     this.isSoldOut = false,
@@ -47,6 +49,9 @@ class LavkooProductCard extends StatelessWidget {
   final String heroTag;
   final GlobalKey photoKey;
   final String photo;
+
+  /// The product's further photos, in the look that lets them be swiped.
+  final List<String> morePhotos;
   final String name;
   final String meta;
   final bool isRated;
@@ -301,10 +306,14 @@ class LavkooProductCard extends StatelessWidget {
       child: Stack(fit: StackFit.expand, children: [
         ColoredBox(
           color: palette.surfaceAlt,
-          child: SharedPhoto(
-            tag: heroTag,
-            child: CustomImageWidget(
-                key: photoKey, image: photo, fit: BoxFit.contain),
+          child: LavkooCardPhotos(
+            firstAddress: photo,
+            more: morePhotos,
+            first: SharedPhoto(
+              tag: heroTag,
+              child: CustomImageWidget(
+                  key: photoKey, image: photo, fit: BoxFit.contain),
+            ),
           ),
         ),
         if (isSoldOut)

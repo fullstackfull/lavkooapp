@@ -328,6 +328,8 @@ enum LookButton { solid, gradient, outline }
 enum LookBadge { pill, soft, corner }
 
 /// How a card tells the colours its product comes in.
+enum LookCardPictures { single, swipe }
+
 enum LookShades { count, dots, pick, none }
 
 enum LookLoading { shimmer, pulse, none }
@@ -342,6 +344,8 @@ class ExperienceComponents extends _Group {
   LookCategory get category => LookCategory.values.byName(word('category'));
   bool get bannerIsSoft => word('banner') == 'soft';
   LookButton get button => LookButton.values.byName(word('button'));
+  LookCardPictures get cardPictures =>
+      LookCardPictures.values.byName(word('card_pictures'));
   LookShades get shades => LookShades.values.byName(word('shades'));
   LookBadge get badge => LookBadge.values.byName(word('badge'));
   bool get navFloats => word('mobile_nav') == 'floating';

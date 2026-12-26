@@ -132,6 +132,9 @@ class _ProductWidgetState extends State<ProductWidget> {
           for (final color in widget.productModel.colors ?? const [])
             ColorHelper.hexCodeToColor(color.code),
         ],
+        morePhotos: look.components.cardPictures == LookCardPictures.swipe
+            ? _morePhotos
+            : const [],
         shadePicker: _shadePicker(context, look, outOfStock),
         isSoldOut: outOfStock,
         keepsActionRoom: widget.showCartButton,
@@ -168,6 +171,13 @@ class _ProductWidgetState extends State<ProductWidget> {
       ?.where((color) => color.code == _shade)
       .firstOrNull
       ?.picture;
+
+  List<String> get _morePhotos => {
+        for (final photo in widget.productModel.imagesFullUrl ?? const [])
+          if (photo.status == 200 &&
+              photo.key != widget.productModel.thumbnailFullUrl?.key)
+            if (photo.path case final String path) path,
+      }.take(4).toList();
 
   /// One shade is no choice, and what is sold out offers none.
   Widget? _shadePicker(BuildContext context, LavkooLook look, bool outOfStock) {
