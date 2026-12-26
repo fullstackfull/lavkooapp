@@ -355,6 +355,9 @@ class _TextColumns extends StatelessWidget {
             ? 1
             : settings.integer('columns', 3).clamp(1, 3));
     final vertical = settings.string('vertical');
+    if (settings.string('arrangement') == 'rail') {
+      return _ColumnRail(section: section, inView: columns);
+    }
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
@@ -374,11 +377,62 @@ class _TextColumns extends StatelessWidget {
   }
 }
 
+/// The same in one row that is swiped, all of them as high as the highest.
+class _ColumnRail extends StatelessWidget {
+  const _ColumnRail({required this.section, required this.inView});
+
+  final ThemeSectionSchema section;
+  final int inView;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = section.settings.integer('gap', 20).clamp(0, 80).toDouble();
+    final edge = SectionEdge.of(context);
+
+    return LayoutBuilder(builder: (context, box) {
+      final room = box.maxWidth - edge * 2;
+      // On a phone the edge of the next one is seen, so that the row is seen to go on.
+      final width = MediaQuery.sizeOf(context).width < 768
+          ? room * .86 / inView
+          : SectionColumns.widthOf(room, inView, gap);
+
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: edge),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, block) in section.blocks.indexed) ...[
+                if (index > 0) SizedBox(width: gap),
+                SizedBox(
+                  width: width,
+                  child: SectionPart(
+                    index: index,
+                    child: _TextColumn(
+                        section: section,
+                        column: block.settings,
+                        isLevel: true),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
 class _TextColumn extends StatelessWidget {
-  const _TextColumn({required this.section, required this.column});
+  const _TextColumn(
+      {required this.section, required this.column, this.isLevel = false});
 
   final ThemeSectionSchema section;
   final ThemeSettings column;
+
+  /// Whether it is given the height of its neighbours, so that its link can stand at its foot.
+  final bool isLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -387,11 +441,14 @@ class _TextColumn extends StatelessWidget {
     final side = SectionSide.of(section.settings);
     final title = column.string('title');
     final body = column.string('body');
+    // A colour of its own makes a card of it, whatever the others are.
+    final ground = style.color(column.string('background'));
+    final ink = ground == null ? null : style.inkOn(ground);
     final link = ThemeButton.of(context, column,
-        usual: 'read_more', kind: ThemeButtonKind.quiet);
+        usual: 'read_more', kind: ThemeButtonKind.quiet, color: ink);
 
     // In a card it reaches the card's own edges.
-    final isCard = section.variant == 'card';
+    final isCard = section.variant == 'card' || ground != null;
     final picture = column.string('image') == null
         ? null
         : Padding(
@@ -406,6 +463,7 @@ class _TextColumn extends StatelessWidget {
             ),
           );
 
+    final standsAtFoot = isLevel && ground != null;
     final words = Column(
       crossAxisAlignment: side.cross,
       children: [
@@ -415,7 +473,7 @@ class _TextColumn extends StatelessWidget {
               textDirection: directionOf(title),
               textAlign: side.text,
               style: TextStyle(
-                  color: style.textPrimary,
+                  color: ink ?? style.textPrimary,
                   fontSize: 19,
                   height: 1.3,
                   fontWeight: look.typography.headingWeight)),
@@ -426,23 +484,27 @@ class _TextColumn extends StatelessWidget {
                 textDirection: directionOf(body),
                 textAlign: side.text,
                 style: TextStyle(
-                    color: style.mutedText,
+                    color: ink ?? style.mutedText,
                     fontSize: 16,
                     height: look.typography.lineHeight)),
           ),
-        if (link != null) link,
+        if (link != null) ...[if (standsAtFoot) const Spacer(), link],
       ],
     );
 
-    return switch (section.variant) {
+    final inside = Padding(padding: const EdgeInsets.all(20), child: words);
+
+    return switch (isCard ? 'card' : section.variant) {
       'card' => Container(
           width: double.infinity,
-          decoration: look.card,
+          decoration: ground == null
+              ? look.card
+              : BoxDecoration(color: ground, borderRadius: look.cardCorners),
           clipBehavior: Clip.antiAlias,
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (picture != null) picture,
-            Padding(padding: const EdgeInsets.all(20), child: words),
+            standsAtFoot ? Expanded(child: inside) : inside,
           ]),
         ),
       'line' => Container(

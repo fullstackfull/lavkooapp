@@ -590,6 +590,83 @@ void main() {
     });
   });
 
+  group('the shades on a card', () {
+    Widget card(String shades, int colours,
+            {int stock = 9, String language = 'en'}) =>
+        wearing(
+          lookOf({
+            'components': {'shades': shades}
+          }),
+          language: language,
+          Center(
+            child: SizedBox(
+              width: 180,
+              height: 330,
+              child: ProductWidget(
+                productModel: Product.fromJson({
+                  'id': 1,
+                  'name': 'Lip colour',
+                  'slug': 'lip',
+                  'product_type': 'physical',
+                  'unit_price': 56,
+                  'discount': 0,
+                  'discount_type': 'flat',
+                  'current_stock': stock,
+                  'min_qty': 1,
+                  'colors_formatted': [
+                    for (var at = 0; at < colours; at++)
+                      {
+                        'name': 'Shade $at',
+                        'code': '#${(0x7A1F2B + at * 512).toRadixString(16)}'
+                      },
+                  ],
+                }),
+              ),
+            ),
+          ),
+        );
+    Finder dots() => find.byWidgetPredicate((widget) =>
+        widget is Container &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration! as BoxDecoration).shape == BoxShape.circle &&
+        (widget.decoration! as BoxDecoration).border != null &&
+        widget.constraints?.maxWidth == 14);
+
+    testWidgets('are counted, drawn or left out, as the look says',
+        (tester) async {
+      await page(tester, card('count', 12));
+      expect(find.text('Shades: 12'), findsOneWidget);
+      expect(dots(), findsNothing);
+      await leave(tester);
+
+      await page(tester, card('dots', 12));
+      expect(find.text('Shades: 12'), findsNothing);
+      expect(dots(), findsNWidgets(4));
+      expect(find.text('+8'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Shades: 12')), findsOneWidget);
+      await leave(tester);
+
+      await page(tester, card('none', 12));
+      expect(find.textContaining('Shades'), findsNothing);
+      expect(dots(), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('are said only where there is something to choose from',
+        (tester) async {
+      for (final nothing in [
+        card('count', 0),
+        card('count', 1),
+        card('count', 6, stock: 0),
+      ]) {
+        await page(tester, nothing);
+        expect(find.text('Lip colour'), findsOneWidget);
+        expect(find.textContaining('Shades'), findsNothing);
+        await leave(tester);
+      }
+    });
+  });
+
   test('a shop that never set its maintenance opens', () {
     final config = MaintenanceMode.fromJson(const {
       'maintenance_status': 0,

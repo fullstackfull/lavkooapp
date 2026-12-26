@@ -16,6 +16,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dar
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 
 import '../a_shop_of_fakes.dart';
 import '../the_apps_letters.dart';
@@ -33,6 +34,86 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
   const past = '2020-01-01T00:00:00+03:00';
+
+  group('cards of campaigns in a row', () {
+    Map<String, dynamic> campaigns(String arrangement,
+            [List<String?> colours = const [
+              '#F3D9DC',
+              '#053522',
+              null,
+              '#7A1F2B'
+            ]]) =>
+        {
+          ...aSection('content_columns',
+              settings: {'arrangement': arrangement}),
+          'blocks': [
+            for (final (index, colour) in colours.indexed)
+              {
+                'id': index,
+                'type': 'column',
+                'settings': {
+                  'title': 'Campaign $index',
+                  'body': 'Words ' * (index + 1) * 5,
+                  'action': const {
+                    'type': 'product',
+                    'id': 3,
+                    'slug': 'serum',
+                    'url': 'https://shop.test/product/serum',
+                  },
+                  'button_text': 'See $index',
+                  'background': colour,
+                },
+              },
+          ],
+        };
+
+    testWidgets('are swiped, are level and show the edge of the next',
+        (tester) async {
+      for (final language in const ['en', 'ar']) {
+        await draw(tester, campaigns('rail'),
+            language: language, screen: const Size(390, 844));
+        Rect card(int index) => tester.getRect(find
+            .ancestor(
+                of: find.text('Campaign $index'),
+                matching: find.byType(Container))
+            .first);
+
+        expect(card(0).height, card(1).height);
+        expect(card(1).height, card(3).height);
+        final isMirrored = language == 'ar';
+        expect(isMirrored ? card(1).right : card(1).left,
+            inInclusiveRange(1, 389));
+        expect(isMirrored ? card(1).left < 0 : card(1).right > 390, isTrue);
+
+        final before = card(1).left;
+        await tester.drag(
+            find.text('Campaign 0'), Offset(isMirrored ? 200 : -200, 0));
+        await tester.pump();
+        expect((card(1).left - before).abs(), greaterThan(150));
+        await leave(tester);
+      }
+    });
+
+    testWidgets('have words that are read on the colour of each',
+        (tester) async {
+      for (final arrangement in const ['rail', 'grid']) {
+        await draw(tester, campaigns(arrangement));
+        for (final (index, ground) in const [
+          (0, Color(0xFFF3D9DC)),
+          (1, Color(0xFF053522)),
+          (3, Color(0xFF7A1F2B)),
+        ]) {
+          for (final words in ['Campaign $index', 'See $index']) {
+            final text = tester.widget<Text>(find.text(words));
+            expect(contrastOf(text.style!.color!, ground),
+                greaterThanOrEqualTo(4.5),
+                reason: '$words in a $arrangement');
+          }
+        }
+        await leave(tester);
+      }
+    });
+  });
 
   group('the end of a campaign', () {
     test('is what the server worked out, or what the merchant wrote', () {
