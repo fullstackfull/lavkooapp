@@ -34,7 +34,7 @@ class StorefrontChooserSheet extends StatefulWidget {
     );
   }
 
-  /// The language-file key of the name of each country the shop is known to serve. A country the app has no name for is shown by its code.
+  /// The language-file key of the name of each country the shop is known to serve. A country opened later is shown by the name the shop gives it.
   static const Map<String, String> nameKeys = <String, String>{
     'SA': 'storefront_name_sa',
     'AE': 'storefront_name_ae',
@@ -44,11 +44,21 @@ class StorefrontChooserSheet extends StatefulWidget {
     'OM': 'storefront_name_om',
   };
 
-  /// The name of the country with [code] in the language of the app, or the code itself when the app has no name for it.
+  /// The name of the country with [code] in the language of the app: the one the shop gives it, then the one this app has, and the code itself
+  /// when neither names it.
   static String nameOf(BuildContext context, String code) {
     final String? key = nameKeys[code];
+    final String? own = key == null ? null : getTranslated(key, context);
+    final StorefrontCountry? served =
+        Provider.of<StorefrontController?>(context, listen: false)
+            ?.listed(code);
 
-    return (key == null ? null : getTranslated(key, context)) ?? code;
+    return (served == null
+            ? own
+            : served.servedName.inLanguage(
+                Localizations.maybeLocaleOf(context)?.languageCode,
+                orOwn: own)) ??
+        code;
   }
 
   @override
