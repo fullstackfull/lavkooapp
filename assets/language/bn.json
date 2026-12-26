@@ -1036,5 +1036,7 @@
   "on_now": "এখন চলছে",
   "coming_on": "শুরু",
   "until": "পর্যন্ত",
-  "this_offer_is_over": "এই অফার শেষ"
+  "this_offer_is_over": "এই অফার শেষ",
+  "search_in_the_questions": "প্রশ্নে খুঁজুন",
+  "no_question_was_found": "এই কথায় কোনো প্রশ্ন নেই"
 }

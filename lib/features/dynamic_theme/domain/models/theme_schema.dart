@@ -422,6 +422,21 @@ class ThemeSectionSchema {
         experimentTag: experimentTag,
       );
 
+  /// This section with [blocks] of all it holds.
+  ThemeSectionSchema withBlocks(List<ThemeBlock> blocks) => ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings,
+        blocks: blocks,
+        cards: cards,
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
+
   /// This section as a dark page shows it: with the pictures its merchant kept for the dark.
   ThemeSectionSchema get inTheDark => ThemeSectionSchema(
         uuid: uuid,

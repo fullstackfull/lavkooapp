@@ -2845,5 +2845,7 @@
   "on_now": "متاح الآن",
   "coming_on": "يبدأ في",
   "until": "حتى",
-  "this_offer_is_over": "انتهى العرض"
+  "this_offer_is_over": "انتهى العرض",
+  "search_in_the_questions": "ابحث في الأسئلة",
+  "no_question_was_found": "لا يوجد سؤال بهذه الكلمات"
 }

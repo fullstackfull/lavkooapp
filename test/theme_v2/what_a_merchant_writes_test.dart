@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/page/search_examples.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
@@ -108,6 +109,62 @@ void main() {
       expect(isDrawn(section), isFalse);
       (section['settings'] as Map)['show_over'] = true;
       expect(isDrawn(section), isTrue);
+    });
+  });
+
+  group('the questions', () {
+    Map<String, dynamic> asked(Map<String, dynamic> settings) {
+      final section = aSection('faq', settings: settings);
+      for (final (index, words) in [
+        ('Delivery', 'When does it arrive?', 'In the morning'),
+        ('Perfumes', 'هل العِطرُ أصلي؟', 'Yes'),
+        ('Perfumes', 'May I try one?', 'A small one'),
+      ].indexed) {
+        ((section['blocks'] as List)[index] as Map)['settings'] = {
+          'subject': words.$1,
+          'question': words.$2,
+          'answer': words.$3,
+        };
+      }
+      return section;
+    }
+
+    testWidgets('are narrowed to one subject, and to some words',
+        (tester) async {
+      await draw(tester, asked({'with_search': true}),
+          screen: const Size(500, 1600));
+      final field = find.byType(TextField);
+      expect(find.byType(ExpansionTile), findsNWidgets(3));
+
+      await tester.tap(find.widgetWithText(ChoicePill, 'Perfumes'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpansionTile), findsNWidgets(2));
+      expect(find.text('When does it arrive?'), findsNothing);
+
+      await tester.enterText(field, 'العطر اصلي');
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpansionTile), findsOneWidget);
+
+      await tester.enterText(field, 'small');
+      await tester.pumpAndSettle();
+      expect(find.text('May I try one?'), findsOneWidget,
+          reason: 'an answer has the words as well');
+
+      await tester.enterText(field, 'morning');
+      await tester.pumpAndSettle();
+      expect(find.text('No question has these words'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoicePill, 'All'));
+      await tester.pumpAndSettle();
+      expect(find.text('When does it arrive?'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('are as they were where nothing sorts them', (tester) async {
+      await draw(tester, aSection('faq'), screen: const Size(500, 1600));
+      expect(find.byType(ChoicePill), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(ExpansionTile), findsNWidgets(3));
+      await leave(tester);
     });
   });
 
