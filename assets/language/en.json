@@ -2785,5 +2785,8 @@
   "pixels": "pixels",
   "file_types": "Formats",
   "at_most": "At most",
-  "shades": "Shades"
+  "shades": "Shades",
+  "choose_your_shade": "Choose your shade",
+  "choose_this_shade": "Choose this shade",
+  "see_every_shade": "See every shade"
 }

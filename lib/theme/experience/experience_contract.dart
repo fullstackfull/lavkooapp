@@ -267,6 +267,8 @@ abstract final class ExperienceContract {
       'badge': ChoiceField('pill', ['pill', 'soft', 'corner']),
       'mobile_nav': ChoiceField('floating', ['floating', 'docked']),
       'gallery': ChoiceField('thumbnails', ['thumbnails', 'dots']),
+      'page_shades': ChoiceField('all', ['all', 'sheet']),
+      'option_prices': ChoiceField('none', ['none', 'inside']),
       'loading': ChoiceField('shimmer', ['shimmer', 'pulse', 'none']),
     },
   };

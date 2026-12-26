@@ -150,7 +150,7 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
           : section.source.askingFor(_everyShop);
       context
           .read<DynamicThemeController>()
-          .loadKeyedData(section.uuid, source);
+          .loadSectionData(section, source: source);
     });
   }
 

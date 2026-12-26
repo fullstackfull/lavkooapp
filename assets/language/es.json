@@ -1032,5 +1032,8 @@
   "motion_subtle": "Sutil",
   "motion_elegant": "Elegante",
   "motion_enhanced": "Intensificado",
-  "shades": "Tonos"
+  "shades": "Tonos",
+  "choose_your_shade": "Elige tu tono",
+  "choose_this_shade": "Elegir este tono",
+  "see_every_shade": "Ver todos los tonos"
 }

@@ -263,12 +263,19 @@ class LavkooConfirm extends StatelessWidget {
 /// A word that can be on or off among others: a kind, a source, a size.
 class LavkooChip extends StatelessWidget {
   const LavkooChip(this.label,
-      {super.key, required this.isOn, required this.onTap, this.leading});
+      {super.key,
+      required this.isOn,
+      required this.onTap,
+      this.leading,
+      this.note});
 
   final String label;
   final bool isOn;
   final VoidCallback? onTap;
   final Widget? leading;
+
+  /// A small line under the label, what it costs for instance.
+  final Widget? note;
 
   @override
   Widget build(BuildContext context) {
@@ -297,11 +304,20 @@ class LavkooChip extends StatelessWidget {
               const SizedBox(width: 8),
             ],
             Flexible(
-              child: Text(label,
-                  style: textBold.copyWith(
-                      fontSize: 13.5,
-                      height: 1.3,
-                      color: isOn ? palette.onPrimary : palette.text)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(label,
+                    style: textBold.copyWith(
+                        fontSize: 13.5,
+                        height: 1.3,
+                        color: isOn ? palette.onPrimary : palette.text)),
+                if (note case final note?)
+                  DefaultTextStyle.merge(
+                      style: textRegular.copyWith(
+                          fontSize: 12,
+                          height: 1.4,
+                          color: isOn ? palette.onPrimary : palette.mutedText),
+                      child: note),
+              ]),
             ),
           ]),
         ),

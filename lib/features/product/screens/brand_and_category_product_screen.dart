@@ -383,6 +383,10 @@ class _BrandAndCategoryProductScreenState
 
     return LavkooPage(
       screen: widget.isBrand ? 'shop-brand' : 'shop-category',
+      subject: {
+        if (productController.selectedCategoryId ?? widget.id case final id?)
+          widget.isBrand ? 'brand_id' : 'category_id': '$id',
+      },
       title: widget.name ?? '',
       subtitle: model?.totalSize == null
           ? null

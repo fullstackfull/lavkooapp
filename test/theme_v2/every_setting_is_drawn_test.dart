@@ -35,6 +35,10 @@ const Set<(String, String)> _answeredByTheServer = {
   ('blog_posts', 'limit'),
   ('trending_searches', 'limit'),
   ('trending_searches', 'days'),
+  ('brand_story', 'subject_from'),
+  ('brand_showcase', 'subject_from'),
+  ('category_showcase', 'subject_from'),
+  ('product_slider', 'subject_from'),
 };
 
 /// What `the_beauty_sections_test.dart` proves: one only shows after days, the other only in where
