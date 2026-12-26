@@ -51,6 +51,10 @@ const Set<(String, String)> _seenElsewhere = {
   ('page_core', 'page_heading'),
 };
 
+/// Drawn on the cards of the products it was written for, not in its place on a page:
+/// `the_card_of_a_product_test.dart` has all it says.
+const String _onTheCards = 'product_signs';
+
 /// Choices that are what stands there already: the look of the tests has a hero of its own, and a
 /// picture fills its place until somebody asks otherwise.
 const Set<(String, String)> _asItStands = {
@@ -235,7 +239,8 @@ void main() {
     return without;
   }
 
-  for (final type in components['sections'].keys as Iterable<String>) {
+  for (final type in (components['sections'].keys as Iterable<String>)
+      .where((type) => type != _onTheCards)) {
     testWidgets('$type draws what its merchant set', (tester) async {
       // Where a clock runs, a second may pass between the two.
       var isSteady = false;

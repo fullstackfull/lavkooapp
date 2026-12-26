@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
@@ -10,6 +12,7 @@ import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
@@ -79,6 +82,15 @@ class ProductWidget extends StatefulWidget {
 class _ProductWidgetState extends State<ProductWidget> {
   final GlobalKey productImageKey = GlobalKey();
 
+  /// The code of the shade picked on this card. It goes along into the sheet of the basket.
+  String? _shade;
+
+  @override
+  void didUpdateWidget(ProductWidget old) {
+    super.didUpdateWidget(old);
+    if (old.productModel.id != widget.productModel.id) _shade = null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final String finalHeroTag =
@@ -105,7 +117,7 @@ class _ProductWidgetState extends State<ProductWidget> {
         look: look,
         heroTag: heroTag,
         photoKey: productImageKey,
-        photo: '${widget.productModel.thumbnailFullUrl?.path}',
+        photo: _photoOfShade ?? '${widget.productModel.thumbnailFullUrl?.path}',
         name: widget.productModel.name ?? '',
         meta: _metaLine(context),
         isRated:
@@ -121,6 +133,11 @@ class _ProductWidgetState extends State<ProductWidget> {
           for (final color in widget.productModel.colors ?? const [])
             ColorHelper.hexCodeToColor(color.code),
         ],
+        morePhotos: look.components.cardPictures == LookCardPictures.swipe
+            ? _morePhotos
+            : const [],
+        shadePicker: _shadePicker(context, look, outOfStock),
+        signs: ProductSigns.of(context, look, widget.productModel),
         isSoldOut: outOfStock,
         keepsActionRoom: widget.showCartButton,
         isLarge: widget.style == ProductCardStyle.large,
@@ -131,15 +148,26 @@ class _ProductWidgetState extends State<ProductWidget> {
           backgroundColor: look.palette.surface,
           productId: widget.productModel.id,
         ),
-        action: outOfStock || !widget.showCartButton
+        action: !widget.showCartButton ||
+                outOfStock && !look.components.tellsWhenBack
             ? null
             : isRow
             ? IconButton(
-          tooltip: getTranslated('add_to_cart', context),
+          tooltip: getTranslated(
+              outOfStock ? 'request_restock' : 'add_to_cart', context),
           color: look.palette.primary,
           onPressed: () => _openCartSheet(context),
-          icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
+          icon: Icon(
+              outOfStock
+                  ? Icons.notifications_none_rounded
+                  : Icons.add_shopping_cart_rounded,
+              size: 20),
         )
+            : outOfStock
+            // The sheet asks for it, with the choice that is waited for and the sign-in it needs.
+            ? _wornAction(look, getTranslated('request_restock', context) ?? '',
+                icon: const Icon(Icons.notifications_none_rounded),
+                isQuiet: true)
             : _addStates(context, look: look),
         onTap: () => RouterHelper.getProductDetailsRoute(
           action: RouteAction.push,
@@ -150,6 +178,36 @@ class _ProductWidgetState extends State<ProductWidget> {
         ),
       ),
     ).animateCardEntrance();
+  }
+
+  String? get _photoOfShade => widget.productModel.colors
+      ?.where((color) => color.code == _shade)
+      .firstOrNull
+      ?.picture;
+
+  List<String> get _morePhotos => {
+        for (final photo in widget.productModel.imagesFullUrl ?? const [])
+          if (photo.status == 200 &&
+              photo.key != widget.productModel.thumbnailFullUrl?.key)
+            if (photo.path case final String path) path,
+      }.take(4).toList();
+
+  /// One shade is no choice, and what is sold out offers none.
+  Widget? _shadePicker(BuildContext context, LavkooLook look, bool outOfStock) {
+    final shades = widget.productModel.colors ?? const <ProductColors>[];
+    if (look.components.shades != LookShades.pick ||
+        shades.length < 2 ||
+        outOfStock) {
+      return null;
+    }
+
+    return LavkooShadePicker(
+      look: look,
+      shades: shades,
+      picked: _shade,
+      onPick: (shade) => setState(() => _shade = shade),
+      onMore: () => _openCartSheet(context),
+    );
   }
 
   (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {
@@ -374,6 +432,7 @@ class _ProductWidgetState extends State<ProductWidget> {
       backgroundColor: Colors.transparent,
       builder: (con) => CartBottomSheetWidget(
         product: sheetProduct,
+        color: _shade,
         callback: () {
           if (Navigator.of(con).canPop()) {
             Navigator.of(con).pop();

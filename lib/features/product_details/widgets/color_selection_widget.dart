@@ -71,7 +71,7 @@ class _ColorSelectionWidgetState extends State<ColorSelectionWidget> {
       if (!isWhole)
         Semantics(
           button: true,
-          label: getTranslated('see_every_shade', context),
+          label: getTranslated('see_all_shades', context),
           excludeSemantics: true,
           child: InkWell(
             onTap: _openTheList,

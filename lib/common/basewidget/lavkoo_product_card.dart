@@ -1,6 +1,8 @@
 import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -33,7 +35,10 @@ class LavkooProductCard extends StatelessWidget {
     this.saving,
     this.badge,
     this.action,
+    this.morePhotos = const [],
     this.shades = const [],
+    this.shadePicker,
+    this.signs,
     this.isSoldOut = false,
     this.keepsActionRoom = false,
     this.isLarge = false,
@@ -45,6 +50,9 @@ class LavkooProductCard extends StatelessWidget {
   final String heroTag;
   final GlobalKey photoKey;
   final String photo;
+
+  /// The product's further photos, in the look that lets them be swiped.
+  final List<String> morePhotos;
   final String name;
   final String meta;
   final bool isRated;
@@ -58,6 +66,12 @@ class LavkooProductCard extends StatelessWidget {
 
   /// The colours it comes in, one for each, null where its code is not one that can be drawn.
   final List<Color?> shades;
+
+  /// The same to choose from, in the look that asks for it.
+  final Widget? shadePicker;
+
+  /// What the shop wrote for this product, under the badge.
+  final Widget? signs;
   final bool isSoldOut;
 
   /// Leaves the button's place empty when there is nothing to do, so that a sold out product's photo
@@ -77,9 +91,13 @@ class LavkooProductCard extends StatelessWidget {
       {bool isCompact = false, bool hasAction = true}) {
     return width / look.layout.imageAspect +
         _wordsHeight(context, isCompact: isCompact) +
+        (_hasPicker(look) && !isCompact ? LavkooShadePicker.height : 0) +
         (hasAction && !isCompact ? actionHeight : 0) +
         _wordsPadding * 2;
   }
+
+  static bool _hasPicker(LavkooLook look) =>
+      look.components.shades == LookShades.pick;
 
   /// Between the last line of the words and what can be pressed under them.
   static const double _aboveTheAction = 4;
@@ -152,6 +170,12 @@ class LavkooProductCard extends StatelessWidget {
                         ),
                       ),
                       if (!isCompact &&
+                          (shadePicker != null ||
+                              _hasPicker(look) && box.hasBoundedHeight))
+                        SizedBox(
+                            height: LavkooShadePicker.height,
+                            child: shadePicker),
+                      if (!isCompact &&
                           (action != null ||
                               keepsActionRoom && box.hasBoundedHeight))
                         SizedBox(height: actionHeight, child: action),
@@ -184,8 +208,10 @@ class LavkooProductCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        _words(context, hasRoomForOld: true, isLoose: true),
+                    children: [
+                      ..._words(context, hasRoomForOld: true, isLoose: true),
+                      if (shadePicker != null) shadePicker!,
+                    ],
                   ),
                 ),
                 Column(children: [heart, if (action != null) action!]),
@@ -284,10 +310,14 @@ class LavkooProductCard extends StatelessWidget {
       child: Stack(fit: StackFit.expand, children: [
         ColoredBox(
           color: palette.surfaceAlt,
-          child: SharedPhoto(
-            tag: heroTag,
-            child: CustomImageWidget(
-                key: photoKey, image: photo, fit: BoxFit.contain),
+          child: LavkooCardPhotos(
+            firstAddress: photo,
+            more: morePhotos,
+            first: SharedPhoto(
+              tag: heroTag,
+              child: CustomImageWidget(
+                  key: photoKey, image: photo, fit: BoxFit.contain),
+            ),
           ),
         ),
         if (isSoldOut)
@@ -308,9 +338,20 @@ class LavkooProductCard extends StatelessWidget {
             start: look.components.badge == LookBadge.corner ? 0 : 8,
             child: _badge(context, badge!),
           ),
+        if (signs case final signs?)
+          PositionedDirectional(
+            top: badge == null ? 2 : 32,
+            start: 4,
+            end: badge == null ? 48 : 4,
+            child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: signs),
+          ),
         // One colour is no choice, and what is sold out offers none.
         if (shades.length > 1 &&
             !isSoldOut &&
+            !_hasPicker(look) &&
             look.components.shades != LookShades.none)
           PositionedDirectional(
               bottom: 8,

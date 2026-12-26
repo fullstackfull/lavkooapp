@@ -342,6 +342,18 @@ class Product {
         });
       }
     }
+    for (final found in json['color_images_full_url'] is List
+        ? json['color_images_full_url'] as List
+        : const []) {
+      final picture = found is Map ? found['image_name'] : null;
+      final path = picture is Map ? picture['path'] : null;
+      for (final color in _colors ?? const <ProductColors>[]) {
+        if (path is String &&
+            color.code?.toLowerCase() == '#${found['color']}'.toLowerCase()) {
+          color.picture = path;
+        }
+      }
+    }
     if (json['attributes'] != null && json['attributes'] != "null") {
       try {
         _attributes = json['attributes'].cast<String>();
@@ -527,7 +539,10 @@ class Product {
 class CategoryIds {
   int? _position;
 
-  CategoryIds({int? position}) {
+  /// The department itself. Older rows of the shop hold it as text.
+  int? id;
+
+  CategoryIds({int? position, this.id}) {
     _position = position;
   }
 
@@ -535,16 +550,20 @@ class CategoryIds {
 
   CategoryIds.fromJson(Map<String, dynamic> json) {
     _position = json['position'];
+    id = int.tryParse('${json['id'] ?? ''}');
   }
 
   Map<String, dynamic> toJson() {
-    return {'position': _position};
+    return {'position': _position, if (id != null) 'id': '$id'};
   }
 }
 
 class ProductColors {
   String? _name;
   String? _code;
+
+  /// The address of the product's own photo in this colour, where the shop has one.
+  String? picture;
 
   ProductColors({String? name, String? code}) {
     _name = name;

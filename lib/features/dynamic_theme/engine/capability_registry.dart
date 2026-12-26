@@ -103,6 +103,7 @@ class ThemeCapabilities {
     'campaign_takeover',
     'floating_strip',
     'ticker',
+    'product_signs',
     'editorial_collection',
     'brand_directory',
     'compare_products',
