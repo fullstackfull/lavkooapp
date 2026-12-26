@@ -1040,5 +1040,8 @@
   "search_in_the_questions": "Busca en las preguntas",
   "no_question_was_found": "Ninguna pregunta tiene estas palabras",
   "stop_the_movement": "Detener el movimiento",
-  "let_it_move_again": "Reanudar el movimiento"
+  "let_it_move_again": "Reanudar el movimiento",
+  "app_rating": "Valoración de la app",
+  "downloads": "Descargas",
+  "read_more": "Leer más"
 }

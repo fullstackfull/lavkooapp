@@ -2793,5 +2793,7 @@
   "search_in_the_questions": "Search the questions",
   "no_question_was_found": "No question has these words",
   "stop_the_movement": "Stop the movement",
-  "let_it_move_again": "Let it move again"
+  "let_it_move_again": "Let it move again",
+  "app_rating": "App rating",
+  "downloads": "Downloads"
 }

@@ -55,6 +55,54 @@ void main() {
     });
   });
 
+  testWidgets('a long text folds after the lines its merchant said',
+      (tester) async {
+    Map<String, dynamic> text(String words, int lines) =>
+        aSection('rich_text', settings: {
+          'content': '<p>$words</p>',
+          'fold_after': lines,
+          'button_text': '',
+          'link': ''
+        });
+    final long = List.filled(120, 'word').join(' ');
+    double height() =>
+        tester.getSize(find.byType(SingleChildScrollView).last).height;
+
+    await draw(tester, text(long, 0));
+    expect(find.byType(TextButton), findsNothing);
+    await draw(tester, text('short', 3));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextButton), findsNothing);
+
+    await draw(tester, text(long, 3));
+    await tester.pumpAndSettle();
+    final folded = height();
+    expect(tester.getSize(find.byType(TextButton)).height,
+        greaterThanOrEqualTo(48));
+    await tester.tap(find.byType(TextButton));
+    await tester.pumpAndSettle();
+    expect(height(), greaterThan(folded * 2));
+    await tester.tap(find.byType(TextButton));
+    await tester.pumpAndSettle();
+    expect(height(), folded);
+    await leave(tester);
+  });
+
+  testWidgets('the figures of the app are only what was typed', (tester) async {
+    await draw(
+        tester,
+        aSection('app_download',
+            settings: {'store_score': '', 'downloads': ''}));
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
+    await draw(
+        tester,
+        aSection('app_download',
+            settings: {'store_score': '4.8', 'downloads': '10,000'}));
+    expect(find.text('4.8'), findsOneWidget);
+    expect(find.text('10,000'), findsOneWidget);
+    await leave(tester);
+  });
+
   testWidgets('a phrase that was written has no number of searches',
       (tester) async {
     await draw(tester, {

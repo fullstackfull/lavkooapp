@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/folded_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/merchant_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -95,22 +96,31 @@ class _RichText extends StatelessWidget {
     final settings = section.settings;
     final side = SectionSide.of(settings);
     final button = ThemeButton.of(context, settings, usual: 'read_more');
+    final size = switch (settings.string('text_size')) {
+      'small' => 15.0,
+      'large' => 19.0,
+      _ => 16.5,
+    };
+    final words = SizedBox(
+      width: double.infinity,
+      child: MerchantWords(settings.string('content')!,
+          align: side.text, size: size),
+    );
+    final lines = settings.integer('fold_after', 0).clamp(0, 30);
 
     return Padding(
       padding: _besideWords,
       child: Column(crossAxisAlignment: side.cross, children: [
-        SizedBox(
-          width: double.infinity,
-          child: MerchantWords(
-            settings.string('content')!,
-            align: side.text,
-            size: switch (settings.string('text_size')) {
-              'small' => 15,
-              'large' => 19,
-              _ => 16.5,
-            },
+        if (lines == 0)
+          words
+        else
+          FoldedWords(
+            height: MediaQuery.textScalerOf(context).scale(size) *
+                ThemeStyle.of(context).look.typography.lineHeight *
+                lines,
+            side: side.cross,
+            child: words,
           ),
-        ),
         if (button != null) ...[const SizedBox(height: 14), button],
       ]),
     );
@@ -316,12 +326,29 @@ class _Buttons extends StatelessWidget {
           kind: switch (block.settings.string('style')) {
             'outline' => ThemeButtonKind.outline,
             'quiet' => ThemeButtonKind.quiet,
+            'underlined' => ThemeButtonKind.underlined,
             _ => ThemeButtonKind.primary,
           },
         )
             case final button?)
           button,
     ];
+    if (settings.string('arrangement') == 'swipe') {
+      return Align(
+        alignment: side.place,
+        heightFactor: 1,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _besideWords,
+          child: Row(children: [
+            for (final (index, button) in buttons.indexed) ...[
+              if (index > 0) SizedBox(width: gap),
+              SectionPart(index: index, child: button),
+            ],
+          ]),
+        ),
+      );
+    }
     final parts = [
       for (final (index, button) in buttons.indexed)
         SectionPart(index: index, child: button),

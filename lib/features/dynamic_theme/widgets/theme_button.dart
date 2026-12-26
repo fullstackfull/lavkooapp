@@ -6,7 +6,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
 /// How loudly a button of a section speaks.
-enum ThemeButtonKind { primary, outline, quiet }
+enum ThemeButtonKind { primary, outline, quiet, underlined }
 
 /// The button of a section, or of one thing in it, which leads where the server says its link does.
 class ThemeButton extends StatelessWidget {
@@ -95,7 +95,7 @@ class ThemeButton extends StatelessWidget {
     final style = ThemeStyle.of(context);
     void go() => _actions.go(context, action);
 
-    if (kind != ThemeButtonKind.quiet) {
+    if (kind == ThemeButtonKind.primary || kind == ThemeButtonKind.outline) {
       final button = LavkooButton(
         look: style.look,
         label: label,
@@ -115,25 +115,35 @@ class ThemeButton extends StatelessWidget {
               child: IntrinsicWidth(child: button));
     }
 
-    final letters = color ?? style.primary;
+    final isUnderlined = kind == ThemeButtonKind.underlined;
+    final letters = color ?? (isUnderlined ? style.textPrimary : style.primary);
+    final words = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: letters,
+        fontSize: fontSize,
+        fontWeight: FontWeight.w700,
+        decoration: isUnderlined ? null : TextDecoration.underline,
+        decorationColor: letters,
+      ),
+    );
     return TextButton(
       onPressed: go,
       style: TextButton.styleFrom(
         minimumSize: Size(48, height < 48 ? 48 : height),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: EdgeInsets.symmetric(horizontal: isUnderlined ? 2 : 8),
         foregroundColor: letters,
       ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: letters,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w700,
-          decoration: TextDecoration.underline,
-          decorationColor: letters,
-        ),
-      ),
+      child: isUnderlined
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(color: style.accent, width: 2))),
+              child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4), child: words),
+            )
+          : words,
     );
   }
 }

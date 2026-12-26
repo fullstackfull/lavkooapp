@@ -1404,22 +1404,85 @@ class _AppDownload extends StatelessWidget {
             ),
           );
 
+    final score = settings.string('store_score');
+    final downloads = settings.string('downloads');
+    final told = score == null && downloads == null
+        ? null
+        : Wrap(
+            alignment:
+                isStrip ? WrapAlignment.start : WrapAlignment.spaceEvenly,
+            spacing: 28,
+            runSpacing: 8,
+            children: [
+              if (score != null)
+                _Told(figure: score, meaning: 'app_rating', isScore: true),
+              if (downloads != null)
+                _Told(figure: downloads, meaning: 'downloads'),
+            ],
+          );
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: isStrip
-          ? Row(children: [
-              if (picture != null) ...[picture, const SizedBox(width: 12)],
-              if (button != null) Expanded(child: button),
-            ])
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (told != null) ...[told, const SizedBox(height: 12)],
+                Row(children: [
+                  if (picture != null) ...[picture, const SizedBox(width: 12)],
+                  if (button != null) Expanded(child: button),
+                ]),
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (picture != null) picture,
-                if (picture != null && button != null)
+                if (told != null)
+                  Padding(
+                      padding: EdgeInsets.only(top: picture == null ? 0 : 14),
+                      child: told),
+                if ((picture != null || told != null) && button != null)
                   const SizedBox(height: 12),
                 if (button != null) button,
               ],
             ),
+    );
+  }
+}
+
+/// A figure the merchant took from the phone's store, and what it counts.
+class _Told extends StatelessWidget {
+  const _Told(
+      {required this.figure, required this.meaning, this.isScore = false});
+
+  final String figure;
+  final String meaning;
+  final bool isScore;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+
+    return MergeSemantics(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          if (isScore) ...[
+            Icon(Icons.star_rounded, size: 20, color: style.accent),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(figure,
+                textDirection: directionOf(figure),
+                style: TextStyle(
+                    color: style.textPrimary,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        Text(getTranslated(meaning, context) ?? '',
+            style: TextStyle(color: style.mutedText, fontSize: 13.5)),
+      ]),
     );
   }
 }
