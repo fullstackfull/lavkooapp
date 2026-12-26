@@ -1023,14 +1023,81 @@
                             "full"
                         ]
                     },
+                    "bought_together": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "pair"
+                        ]
+                    },
+                    "related_products": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "compact"
+                        ]
+                    },
                     "page_heading": {
                         "type": "select",
                         "default": "theme",
                         "options": [
                             "theme",
                             "center",
-                            "plain"
+                            "plain",
+                            "beside"
                         ]
+                    },
+                    "heading_text": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "heading_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "heading_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "heading_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "shopper_may_change_columns": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "tile_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "tile_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "tile_color": {
+                        "type": "color",
+                        "default": null
+                    },
+                    "tile_position": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 20
                     }
                 }
             },
@@ -1523,6 +1590,7 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
@@ -1649,6 +1717,7 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
@@ -4542,6 +4611,7 @@
                     "options": [
                         "featured",
                         "best_selling",
+                        "trending",
                         "new_arrival",
                         "top_rated",
                         "category",
