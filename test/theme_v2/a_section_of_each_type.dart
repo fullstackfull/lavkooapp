@@ -175,6 +175,28 @@ final Map<String, Map<String, dynamic>> _found = {
   },
 };
 
+/// One that is on, one that is over and one that is coming.
+const List<Map<String, dynamic>> _datesOfAnOffer = [
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2090-03-04T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '4 March 2090',
+  },
+  {
+    'starts_at': '2020-01-01T00:00:00+03:00',
+    'ends_at': '2020-02-02T00:00:00+03:00',
+    'starts_said': '1 January 2020',
+    'ends_said': '2 February 2020',
+  },
+  {
+    'starts_at': '2089-05-06T00:00:00+03:00',
+    'ends_at': null,
+    'starts_said': '6 May 2089',
+    'ends_said': null,
+  },
+];
+
 Map<String, dynamic> _shaped(Map<String, dynamic> settings) => {
       ...settings,
       if (settings.containsKey('link'))
@@ -217,6 +239,7 @@ Map<String, dynamic> aSection(
               'title': 'Question $at',
               'body': 'Answer $at',
             },
+            if (kind == 'calendar_offer') ..._datesOfAnOffer[at - 1],
             if (at == 1) ...ofBlock,
           }),
         },

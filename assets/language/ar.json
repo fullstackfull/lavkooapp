@@ -2841,5 +2841,9 @@
   "pixels": "بكسل",
   "file_types": "الصيغ",
   "at_most": "لا يزيد عن",
-  "shades": "الدرجات"
+  "shades": "الدرجات",
+  "on_now": "متاح الآن",
+  "coming_on": "يبدأ في",
+  "until": "حتى",
+  "this_offer_is_over": "انتهى العرض"
 }

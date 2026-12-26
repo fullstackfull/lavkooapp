@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/page/search_examples.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 import '../the_apps_letters.dart';
@@ -73,6 +74,41 @@ void main() {
     expect(find.text('41'), findsOneWidget);
     expect(find.text('0'), findsNothing);
     await leave(tester);
+  });
+
+  group('the calendar of offers', () {
+    testWidgets('says by itself what is on and what is coming, soonest first',
+        (tester) async {
+      await draw(tester, aSection('offer_calendar'),
+          screen: const Size(900, 1600));
+      expect(find.text('On now'), findsOneWidget);
+      expect(find.text('Until 4 March 2090'), findsOneWidget);
+      expect(find.text('Starts on 6 May 2089'), findsOneWidget);
+      expect(find.text('This offer is over'), findsNothing);
+      expect(tester.getTopLeft(find.text('The title 1')).dx,
+          lessThan(tester.getTopLeft(find.text('The title 3')).dx));
+      await leave(tester);
+    });
+
+    testWidgets('keeps what is over where the merchant asked for it',
+        (tester) async {
+      await draw(
+          tester, aSection('offer_calendar', settings: {'show_over': true}),
+          screen: const Size(900, 1600));
+      expect(find.text('This offer is over'), findsOneWidget);
+      expect(find.byType(ThemeButton), findsNWidgets(2),
+          reason: 'what is over leads nowhere');
+      await leave(tester);
+    });
+
+    test('is not there when every offer is over', () {
+      final section = aSection('offer_calendar');
+      final blocks = section['blocks'] as List;
+      section['blocks'] = [blocks[1]];
+      expect(isDrawn(section), isFalse);
+      (section['settings'] as Map)['show_over'] = true;
+      expect(isDrawn(section), isTrue);
+    });
   });
 
   group('what may be searched for', () {

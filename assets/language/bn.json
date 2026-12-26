@@ -1032,5 +1032,9 @@
   "motion_subtle": "হালকা",
   "motion_elegant": "মার্জিত",
   "motion_enhanced": "বেশি",
-  "shades": "শেড"
+  "shades": "শেড",
+  "on_now": "এখন চলছে",
+  "coming_on": "শুরু",
+  "until": "পর্যন্ত",
+  "this_offer_is_over": "এই অফার শেষ"
 }

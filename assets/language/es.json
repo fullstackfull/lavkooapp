@@ -1032,5 +1032,9 @@
   "motion_subtle": "Sutil",
   "motion_elegant": "Elegante",
   "motion_enhanced": "Intensificado",
-  "shades": "Tonos"
+  "shades": "Tonos",
+  "on_now": "Disponible ahora",
+  "coming_on": "Empieza el",
+  "until": "Hasta",
+  "this_offer_is_over": "Esta oferta terminó"
 }

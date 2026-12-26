@@ -34,6 +34,9 @@ const Set<(String, String)> _answeredByTheServer = {
   ('category_showcase', 'view_all'),
   ('blog_posts', 'limit'),
   ('trending_searches', 'limit'),
+  // It is sent the moments themselves, and what they are called.
+  ('calendar_offer', 'starts_on'),
+  ('calendar_offer', 'ends_on'),
   ('trending_searches', 'days'),
   ('trending_searches', 'terms_from'),
   // They reach the app among the terms of their section.
@@ -86,6 +89,7 @@ const Map<String, Map<String, dynamic>> _beside = {
   'campaign_takeover.when_over': {'ends_on': '2020-01-01T00:00:00+03:00'},
   'campaign_takeover.overlay': {'style': 'glass'},
   'floating_strip.ends_on': {'ends_on': '2020-01-01T00:00:00+03:00'},
+  'offer_calendar.sort_by': {'show_over': true},
   'editorial_collection.columns': {'layout': 'wide'},
   'recently_viewed.columns': _aGrid,
   'vendor_showcase.columns': _aGrid,

@@ -2785,5 +2785,9 @@
   "pixels": "pixels",
   "file_types": "Formats",
   "at_most": "At most",
-  "shades": "Shades"
+  "shades": "Shades",
+  "on_now": "On now",
+  "coming_on": "Starts on",
+  "until": "Until",
+  "this_offer_is_over": "This offer is over"
 }

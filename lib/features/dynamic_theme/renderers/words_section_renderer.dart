@@ -456,7 +456,15 @@ class _TextColumns extends StatelessWidget {
             : settings.integer('columns', 3).clamp(1, 3));
     final vertical = settings.string('vertical');
     if (settings.string('arrangement') == 'rail') {
-      return _ColumnRail(section: section, inView: columns);
+      return SectionRail(
+        inView: columns,
+        gap: settings.integer('gap', 20).clamp(0, 80).toDouble(),
+        children: [
+          for (final block in section.blocks)
+            _TextColumn(
+                section: section, column: block.settings, isLevel: true),
+        ],
+      );
     }
 
     return Padding(
@@ -474,53 +482,6 @@ class _TextColumns extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// The same in one row that is swiped, all of them as high as the highest.
-class _ColumnRail extends StatelessWidget {
-  const _ColumnRail({required this.section, required this.inView});
-
-  final ThemeSectionSchema section;
-  final int inView;
-
-  @override
-  Widget build(BuildContext context) {
-    final gap = section.settings.integer('gap', 20).clamp(0, 80).toDouble();
-    final edge = SectionEdge.of(context);
-
-    return LayoutBuilder(builder: (context, box) {
-      final room = box.maxWidth - edge * 2;
-      // On a phone the edge of the next one is seen, so that the row is seen to go on.
-      final width = MediaQuery.sizeOf(context).width < 768
-          ? room * .86 / inView
-          : SectionColumns.widthOf(room, inView, gap);
-
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: edge),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, block) in section.blocks.indexed) ...[
-                if (index > 0) SizedBox(width: gap),
-                SizedBox(
-                  width: width,
-                  child: SectionPart(
-                    index: index,
-                    child: _TextColumn(
-                        section: section,
-                        column: block.settings,
-                        isLevel: true),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    });
   }
 }
 

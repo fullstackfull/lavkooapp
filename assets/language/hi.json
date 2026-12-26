@@ -1034,5 +1034,9 @@
   "motion_subtle": "हल्की",
   "motion_elegant": "सुरुचिपूर्ण",
   "motion_enhanced": "अधिक",
-  "shades": "शेड"
+  "shades": "शेड",
+  "on_now": "अभी चल रहा है",
+  "coming_on": "शुरुआत",
+  "until": "तक",
+  "this_offer_is_over": "यह ऑफ़र खत्म हो गया"
 }

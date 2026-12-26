@@ -90,6 +90,7 @@ class ThemeCapabilities {
     'countdown',
     'social_links',
     'quote',
+    'offer_calendar',
 
     // Pictures, a film, and what the shop sells beside them.
     'video_banner',
