@@ -168,6 +168,34 @@ void main() {
     });
   });
 
+  testWidgets('the picture chosen for a phone comes first there and alone',
+      (tester) async {
+    final section = aSection('banner_mosaic');
+    ((section['cards'] as List)[2] as Map)['first_on_phone'] = true;
+    Offset placeOf(int at) => tester.getTopLeft(find.text('The title $at'));
+
+    await draw(tester, section, screen: const Size(390, 1600));
+    expect(placeOf(3).dy, lessThan(placeOf(1).dy));
+    await draw(tester, section, screen: const Size(900, 1600));
+    expect(placeOf(3).dy, greaterThanOrEqualTo(placeOf(1).dy));
+    await leave(tester);
+  });
+
+  testWidgets('words below a picture are written in the ink of the page',
+      (tester) async {
+    Color? ink() => tester.widget<Text>(find.text('The title 1')).style?.color;
+
+    await draw(tester, aSection('banner_mosaic'),
+        screen: const Size(390, 1600));
+    final over = ink();
+    await draw(
+        tester, aSection('banner_mosaic', settings: {'words_place': 'below'}),
+        screen: const Size(390, 1600));
+    expect(over, const Color(0xFFFFFFFF));
+    expect(ink(), experienceOf().light.text);
+    await leave(tester);
+  });
+
   group('what may be searched for', () {
     const written = {
       'search': {

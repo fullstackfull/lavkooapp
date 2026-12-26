@@ -94,10 +94,14 @@ class BannerSectionRenderer extends SectionRenderer {
       BannerLayout.carousel => WhileInSight(
           builder: (_) => _Carousel(section: section, cards: cards)),
       BannerLayout.strip => _Strip(section: section, cards: cards),
-      BannerLayout.mosaic => _Mosaic(section: section, cards: cards),
+      BannerLayout.mosaic =>
+        _Mosaic(section: section, cards: _asOnThisScreen(context, cards)),
       BannerLayout.split => _Splits(section: section, cards: cards),
       BannerLayout.rail => _Row(section: section, cards: cards),
-      BannerLayout.swipe => _Row(section: section, cards: cards, paged: true),
+      BannerLayout.swipe => _Row(
+          section: section,
+          cards: _asOnThisScreen(context, cards),
+          paged: true),
       BannerLayout.overlap =>
           _Row(section: section, cards: cards, stagger: true),
     // كانت شبكة ثابتة؛ صارت صف أفقي: مستطيلين كاملين + جزء من الثالث
@@ -113,6 +117,19 @@ class BannerSectionRenderer extends SectionRenderer {
       child: body,
     );
   }
+
+  /// [cards] with those their merchant wants first on a phone before the others there.
+  static List<ThemeCard> _asOnThisScreen(
+          BuildContext context, List<ThemeCard> cards) =>
+      MediaQuery.sizeOf(context).width < 768 && cards.any(_isFirstOnAPhone)
+          ? [
+              ...cards.where(_isFirstOnAPhone),
+              ...cards.where((card) => !_isFirstOnAPhone(card)),
+            ]
+          : cards;
+
+  static bool _isFirstOnAPhone(ThemeCard card) =>
+      card.settings.flag('first_on_phone', false);
 
   static void _tap(BuildContext context, ThemeCard card) {
     // Counted before the navigation: a banner placed by the theme builder is the same banner row
@@ -438,7 +455,11 @@ class _Mosaic extends StatelessWidget {
     final gap = section.settings.integer('gap', 12).clamp(0, 32).toDouble();
     final side = SectionEdge.of(context);
 
-    if (cards.length > 3 || cards.any((card) => card.span != 'small')) {
+    if (cards.length > 3 ||
+        section.settings.string('words_place') == 'below' ||
+        cards.any((card) =>
+            card.span != 'small' ||
+            BannerSectionRenderer._isFirstOnAPhone(card))) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: side),
         child: _spans(context, radius: radius, gap: gap),
@@ -559,8 +580,10 @@ class _Mosaic extends StatelessWidget {
       sides = ([], []);
     }
 
+    final isPhone = MediaQuery.sizeOf(context).width < 768;
     for (final card in cards) {
-      if (const {'wide', 'large', 'strip'}.contains(card.span)) {
+      if (const {'wide', 'large', 'strip'}.contains(card.span) ||
+          isPhone && BannerSectionRenderer._isFirstOnAPhone(card)) {
         finish();
         bands.add(SizedBox(
             width: double.infinity,
@@ -836,8 +859,62 @@ class PictureTile extends StatelessWidget {
         _ => 1,
       };
 
+  /// The same tile with its words on the page under the picture.
+  Widget _withWordsBelow(BuildContext context) {
+    final tile = LayoutBuilder(
+      builder: (context, room) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: PictureTile(
+              section: section,
+              card: card,
+              radius: radius,
+              overlayText: false,
+              isBare: true,
+              rotateMs: rotateMs,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: room.maxHeight * .55),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.topStart
+                  .resolve(Directionality.of(context)),
+              child: SizedBox(
+                width: room.maxWidth,
+                child: Padding(
+                  // A row that is swiped reaches the edge of the screen.
+                  padding: EdgeInsets.symmetric(
+                      horizontal:
+                          section.settings.string('display') == 'swipe'
+                              ? 14
+                              : 2),
+                  child: _CardText(card: card, isBelow: true),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return BannerSectionRenderer._tappable(card)
+        ? InkWell(
+            onTap: () => BannerSectionRenderer._tap(context, card),
+            child: tile)
+        : tile;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final standsBelow = overlayText &&
+        section.type == 'banner_mosaic' &&
+        section.settings.string('words_place') == 'below' &&
+        (card.eyebrow ?? card.title ?? card.buttonText) != null;
+    if (standsBelow) return _withWordsBelow(context);
+
     final style = ThemeStyle.of(context);
     final image = card.mobileImage;
     final frames = card.frames;
@@ -1019,15 +1096,21 @@ bool _isWrittenDark(ThemeStyle style, ThemeCard card) =>
     (style.color(card.textColor)?.computeLuminance() ?? 1) < .4;
 
 class _CardText extends StatelessWidget {
-  const _CardText({required this.card, this.isLarge = false});
+  const _CardText(
+      {required this.card, this.isLarge = false, this.isBelow = false});
 
   final ThemeCard card;
   final bool isLarge;
 
+  /// Whether they stand on the page and not on a picture.
+  final bool isBelow;
+
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
-    final colour = style.color(card.textColor) ?? Colors.white;
+    final colour = isBelow
+        ? style.textPrimary
+        : style.color(card.textColor) ?? Colors.white;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1071,7 +1154,19 @@ class _CardText extends StatelessWidget {
             ),
           ),
         ],
-        if (card.buttonText != null)
+        if (card.buttonText != null && isBelow)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(card.buttonText!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: style.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.underline)),
+          )
+        else if (card.buttonText != null)
         // The merchant's call to action as a real pill — a hero that says "Shop now"
         // instead of hoping the whole rectangle reads as tappable.
           Container(
