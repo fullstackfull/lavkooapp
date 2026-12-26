@@ -75,6 +75,8 @@ const Map<String, Map<String, dynamic>> _beside = {
   'clearance_sale.columns': _aGrid,
   'product_tabs.columns': _aGrid,
   'category_grid.columns': {'style': 'tiles'},
+  'category_grid.row_colors': {'style': 'rows'},
+  'category_grid.row_columns': {'style': 'rows'},
   // Without a link and a word of its own there is no button under the questions.
   'faq.link': {'button_text': ''},
   'store_banner.columns': {'layout': 'grid'},

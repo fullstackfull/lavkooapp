@@ -28,7 +28,7 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 ///
 /// One renderer, and every display style the builder offers for each:
 ///
-///   category_grid   circles · cards · tiles · chips · rail · mosaic
+///   category_grid   circles · cards · tiles · chips · rail · mosaic · rows
 ///   brand_slider    marquee · grid · story
 ///   vendor_slider   cards · rail · compact
 ///
@@ -63,6 +63,7 @@ enum TaxonomyLayout {
   compactList,
   tileRail,
   mosaic,
+  rows,
   logoStrip,
   logoGrid,
 }
@@ -96,6 +97,7 @@ TaxonomyLayout taxonomyLayoutFor(String type, String? variant) {
       'chips' => TaxonomyLayout.chips,
       'rail' => TaxonomyLayout.tileRail,
       'mosaic' => TaxonomyLayout.mosaic,
+      'rows' => TaxonomyLayout.rows,
       _ => TaxonomyLayout.circleRail,
     },
   };
@@ -212,6 +214,8 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
           TaxonomyLayout.chips => _Chips(entries: entries, onTap: _open),
           TaxonomyLayout.tileRail => _TileRail(entries: entries, onTap: _open),
           TaxonomyLayout.mosaic => _Mosaic(entries: entries, onTap: _open),
+          TaxonomyLayout.rows => _TintedRows(
+              section: section, entries: entries, onTap: _open),
           TaxonomyLayout.nameCards => _NameCards(
               section: section, entries: entries, onTap: _open),
           TaxonomyLayout.circleRail => _CircleRail(
@@ -1177,6 +1181,92 @@ class _NameCards extends StatelessWidget {
                         size: 18, color: style.mutedText),
                   ]),
                 ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Categories as calm rows, the name of each on one side and its picture on the other.
+class _TintedRows extends StatelessWidget {
+  const _TintedRows(
+      {required this.section, required this.entries, required this.onTap});
+
+  final ThemeSectionSchema section;
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  /// The colours a row stands on, as the stylesheet of the website mixes them.
+  List<Color> _tones(ExperiencePalette palette) {
+    Color tint(Color color, double part) =>
+        Color.alphaBlend(color.withValues(alpha: part), palette.surface);
+
+    return section.settings.string('row_colors') == 'palette_in_turn'
+        ? [
+            tint(palette.accent, .26),
+            tint(palette.primary, .11),
+            tint(palette.highlight, .3),
+            palette.surfaceAlt,
+          ]
+        : [palette.surfaceAlt];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final tones = _tones(style.look.palette);
+    final isPhone = MediaQuery.sizeOf(context).width < 768;
+    final columns = isPhone
+        ? 1
+        : section.settings.integer('row_columns', 2).clamp(1, 3);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: SectionColumns(
+        columns: columns,
+        gap: isPhone ? 10 : 16,
+        isLevel: true,
+        children: [
+          for (final (index, entry) in entries.indexed)
+            Material(
+              color: tones[index % tones.length],
+              borderRadius: style.look.cardCorners,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onTap(entry),
+                child: Row(children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 16),
+                      child: Text(entry.name!,
+                          style: TextStyle(
+                              color: style.textPrimary,
+                              fontSize: 18,
+                              height: 1.4,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  SizedBox.square(
+                    dimension: 112,
+                    child: entry.image == null
+                        ? Center(
+                            child: ExcludeSemantics(
+                              child: Text(entry.name!.characters.first,
+                                  textScaler: TextScaler.noScaling,
+                                  style: TextStyle(
+                                      color:
+                                          style.primary.withValues(alpha: .5),
+                                      fontSize: 40,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                          )
+                        : CustomImageWidget(
+                            image: entry.image!, fit: BoxFit.cover),
+                  ),
+                ]),
               ),
             ),
         ],
