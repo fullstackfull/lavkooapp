@@ -35,6 +35,7 @@ class WordsSectionRenderer extends SectionRenderer {
         'content_tabs',
         'countdown',
         'social_links',
+        'quote',
       ];
 
   @override
@@ -50,6 +51,8 @@ class WordsSectionRenderer extends SectionRenderer {
       'content_tabs' => _Tabs.panelsOf(section).isNotEmpty,
       'countdown' => section.endsAt != null,
       'social_links' => _Accounts.of(section).isNotEmpty,
+      'quote' =>
+        settings.string('words') != null && settings.string('name') != null,
       _ => true,
     };
   }
@@ -61,7 +64,8 @@ class WordsSectionRenderer extends SectionRenderer {
         'countdown' => _Countdown(section: section),
         _ => ThemeSectionShell(
             section: section,
-            hasHeading: section.type != 'section_heading',
+            hasHeading:
+                !const {'section_heading', 'quote'}.contains(section.type),
             hasParts: const {'button_group', 'content_columns', 'social_links'}
                 .contains(section.type),
             child: switch (section.type) {
@@ -71,6 +75,7 @@ class WordsSectionRenderer extends SectionRenderer {
               'content_columns' => _TextColumns(section: section),
               'content_tabs' => _Tabs(section: section),
               'social_links' => _Accounts(section: section),
+              'quote' => _Saying(section: section),
               _ => _Line(section: section),
             },
           ),
@@ -108,6 +113,101 @@ class _RichText extends StatelessWidget {
         ),
         if (button != null) ...[const SizedBox(height: 14), button],
       ]),
+    );
+  }
+}
+
+/// What somebody said, as the merchant wrote it down, and who that was.
+class _Saying extends StatelessWidget {
+  const _Saying({required this.section});
+
+  final ThemeSectionSchema section;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final settings = section.settings;
+    final side = SectionSide.of(settings);
+    final isBand = section.variant != 'plain';
+    final own = isBand ? style.color(settings.string('band_color')) : null;
+    final ink = own == null ? style.textPrimary : style.inkOn(own);
+    final words = settings.string('words')!;
+    final name = settings.string('name')!;
+    final role = settings.string('role');
+    final hasPortrait = settings.string('image') != null;
+    final isBeside = hasPortrait &&
+        side != SectionSide.center &&
+        MediaQuery.sizeOf(context).width >= 768;
+    final portrait = SizedBox.square(
+      dimension: isBeside ? 150 : 84,
+      child: ClipOval(child: ThemePicture(settings: settings)),
+    );
+
+    final saying = Column(crossAxisAlignment: side.cross, children: [
+      if (hasPortrait && !isBeside) ...[portrait, const SizedBox(height: 14)],
+      Icon(Icons.format_quote_rounded,
+          size: 38,
+          color: own == null ? style.accent : ink.withValues(alpha: .55)),
+      Text(words,
+          textDirection: directionOf(words),
+          textAlign: side.text,
+          style: TextStyle(
+              color: ink,
+              fontSize: switch (settings.string('size')) {
+                'small' => 17,
+                'large' => 25,
+                _ => 20.5,
+              },
+              height: 1.6,
+              fontWeight: FontWeight.w500)),
+      const SizedBox(height: 16),
+      Text(name,
+          textDirection: directionOf(name),
+          textAlign: side.text,
+          style: TextStyle(
+              color: ink, fontSize: 16.5, fontWeight: FontWeight.w700)),
+      if (role != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(role,
+              textDirection: directionOf(role),
+              textAlign: side.text,
+              style: TextStyle(
+                  color: own == null ? style.mutedText : ink, fontSize: 14.5)),
+        ),
+    ]);
+    final whole = !isBeside
+        ? saying
+        : Row(children: [
+            if (side == SectionSide.start) ...[
+              portrait,
+              const SizedBox(width: 32),
+            ],
+            Expanded(child: saying),
+            if (side == SectionSide.end) ...[
+              const SizedBox(width: 32),
+              portrait,
+            ],
+          ]);
+
+    return Padding(
+      padding: isBand
+          ? EdgeInsets.symmetric(horizontal: SectionEdge.of(context))
+          : _besideWords,
+      child: Container(
+        width: double.infinity,
+        padding: isBand
+            ? const EdgeInsets.symmetric(horizontal: 24, vertical: 28)
+            : null,
+        decoration: isBand
+            ? BoxDecoration(
+                color: own ?? style.look.palette.surfaceAlt,
+                borderRadius: BorderRadius.circular(
+                    SectionEdge.of(context, 1) == 0 ? 0 : style.radius),
+              )
+            : null,
+        child: MergeSemantics(child: whole),
+      ),
     );
   }
 }

@@ -89,6 +89,7 @@ class ThemeCapabilities {
     'content_tabs',
     'countdown',
     'social_links',
+    'quote',
 
     // Pictures, a film, and what the shop sells beside them.
     'video_banner',
