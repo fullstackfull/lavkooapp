@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
@@ -437,11 +438,8 @@ void main() {
       expect(find.textContaining('storefront_'), findsNothing);
     });
 
-    for (final (String language, String egypt, String kuwait) in <(
-      String,
-      String,
-      String
-    )>[
+    for (final (String language, String egypt, String kuwait)
+        in <(String, String, String)>[
       ('en', 'Egypt', 'Kuwait'),
       ('ar', 'مصر', 'متجر الكويت'),
     ]) {
@@ -474,12 +472,16 @@ void main() {
         expect(find.text(kuwait), findsOneWidget);
         expect(
             find.text(_words(language, 'storefront_name_sa')), findsOneWidget);
-        expect(find.text('EG'), findsNothing);
+        expect(
+            find.byWidgetPredicate((Widget widget) =>
+                widget is LavkooChoice && widget.title == 'EG'),
+            findsNothing,
+            reason:
+                'the code stands on the mark beside the name, never in its place');
       });
     }
 
-    testWidgets('shows a country nobody has named by its code',
-        (tester) async {
+    testWidgets('shows a country nobody has named by its code', (tester) async {
       await pumpSheet(
         tester,
         controller: await controllerWith(answered: <StorefrontCountry>[
