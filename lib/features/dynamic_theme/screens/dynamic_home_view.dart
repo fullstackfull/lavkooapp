@@ -10,7 +10,9 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The published home content, embedded INSIDE the app's own home screen.
@@ -35,7 +37,7 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   final Map<String, String> _experimentTags = {};
 
   GlobalKey? _registerAnchor(ThemeSectionSchema section) {
-    final entity = _entityFor(section);
+    final entity = section.countedAs;
     if (entity == null) return null;
 
     final tag = section.experimentTag;
@@ -46,16 +48,6 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
     }
 
     return _anchors.putIfAbsent(entity, GlobalKey.new);
-  }
-
-  /// What this section's impression reports as: a stored section's row id, or a campaign
-  /// overlay's `campaign-{id}` — the one non-numeric identity the shop's ingest accepts. A
-  /// section with neither has no identity to count.
-  static String? _entityFor(ThemeSectionSchema section) {
-    if (section.id > 0) return '${section.id}';
-
-    final match = RegExp(r'^campaign-(\d+)').firstMatch(section.uuid);
-    return match == null ? null : 'campaign-${match.group(1)}';
   }
 
   /// One key per section id, so the impression check can ask where each one actually is.
@@ -144,6 +136,15 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
     }
   }
 
+  /// A section comes into place as the scroll brings it on screen, the way the theme lets things
+  /// come in. One that asks for a way of its own brings its own parts in.
+  static Widget _comingIn(ThemeSectionSchema section, {required Widget child}) {
+    final key = ValueKey(section.uuid);
+    return arrivalOf(section.settings) == null
+        ? LavkooReveal(key: key, child: child)
+        : KeyedSubtree(key: key, child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DynamicThemeController>(
@@ -153,7 +154,6 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         final registry = context.read<SectionRendererRegistry>();
 
         return ThemeStyle(
-          tokens: controller.tokens,
           fallback: Theme.of(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,14 +167,16 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
               for (final section in [
                 ...controller.headerSections,
                 ...controller.sections,
-              ])
-                SectionBoundary(
-                  key: ValueKey(section.uuid),
-                  // The anchor the impression check measures. Kept out here rather than inside the
-                  // boundary so one map holds every section's position and one pass reads them.
-                  anchor: _registerAnchor(section),
-                  section: section,
-                  registry: registry,
+              ].where((section) => !section.floats))
+                _comingIn(
+                  section,
+                  child: SectionBoundary(
+                    // The anchor the impression check measures. Kept out here rather than inside the
+                    // boundary so one map holds every section's position and one pass reads them.
+                    anchor: _registerAnchor(section),
+                    section: section,
+                    registry: registry,
+                  ),
                 ),
             ],
           ),
@@ -196,6 +198,10 @@ class SectionBoundary extends StatelessWidget {
     this.anchor,
   });
 
+  /// Whether [context] is drawn inside a section of the theme, and not on a screen of the app's own.
+  static bool isAround(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<SectionBoundary>() != null;
+
   final ThemeSectionSchema section;
   final SectionRendererRegistry registry;
 
@@ -211,7 +217,11 @@ class SectionBoundary extends StatelessWidget {
     // subtree to nothing; debug builds keep Flutter's red screen so developers see the error).
     // A builder swapped here and restored in a finally never covered them: descendants build
     // later in the frame, after the restore.
-    final rendered = registry.render(context, section) ?? const SizedBox.shrink();
+    final rendered = SectionStage(
+      section: section,
+      builder: (context, section) =>
+          registry.render(context, section) ?? const SizedBox.shrink(),
+    );
 
     // The anchor wraps rather than replaces: a KeyedSubtree adds no box and no layout, so a
     // section measures exactly what it drew.

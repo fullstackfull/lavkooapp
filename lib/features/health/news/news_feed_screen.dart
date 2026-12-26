@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -10,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/health/domain/models/entities/news_model.dart';
 import 'package:syriapharmacy/features/health/domain/models/news_model.dart';
 import 'news_details.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 class NewsFeedScreen extends StatelessWidget {
   const NewsFeedScreen({super.key});
@@ -30,8 +32,8 @@ class NewsFeedScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 20.fz,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontFamily: 'RHZak',
+            color: BrandColors.onPrimary,
+            fontFamily: WornLook.family,
           ),
         ),
         centerTitle: true,
@@ -88,7 +90,7 @@ class NewsFeedScreen extends StatelessWidget {
                           fontSize: 16.fz,
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.white : Colors.black87,
-                          fontFamily: 'RHZak',
+                          fontFamily: WornLook.family,
                         ),
                       ),
                     ],
@@ -150,7 +152,7 @@ class NewsFeedScreen extends StatelessWidget {
                   color: isDark ? Colors.white : Colors.black87,
                   fontSize: 14.fz,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'RHZak',
+                  fontFamily: WornLook.family,
                 ),
               ),
             ),
@@ -206,7 +208,7 @@ class NewsFeedScreen extends StatelessWidget {
                     color: isDark ? Colors.white : Colors.black87,
                     fontSize: 12.fz,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'RHZak',
+                    fontFamily: WornLook.family,
                   ),
                 ),
               ),
@@ -269,7 +271,7 @@ class NewsFeedScreen extends StatelessWidget {
                         color: isDark ? Colors.white : Colors.black87,
                         fontSize: 13.fz,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'RHZak',
+                        fontFamily: WornLook.family,
                       ),
                     ),
                     const SizedBox(height: 8),

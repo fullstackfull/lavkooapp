@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -16,9 +16,12 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 /// [ThemeActionResolver], the same routing a banner tap goes through, so a section's heading link
 /// and its cards can never disagree about where the section leads.
 class ThemeViewAll extends StatelessWidget {
-  const ThemeViewAll._({required this.action});
+  const ThemeViewAll._({required this.action, required this.words});
 
   final ThemeAction action;
+
+  /// The key of what the link says.
+  final String words;
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
 
@@ -32,7 +35,9 @@ class ThemeViewAll extends StatelessWidget {
     final action = _destinationOf(section);
     if (action == null || !_actions.isNavigable(action)) return null;
 
-    return ThemeViewAll._(action: action);
+    return ThemeViewAll._(
+        action: action,
+        words: section.type == 'brand_slider' ? 'all_brands' : 'view_all');
   }
 
   /// Where each section's heading leads.
@@ -68,6 +73,8 @@ class ThemeViewAll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = ThemeStyle.of(context).primary;
+
     // The approved header link, identical to the one the native sections draw:
     // plain violet with a chevron, no underline. Two styles on one page read as
     // two different controls, and the underlined one was neither Direction B's
@@ -79,15 +86,15 @@ class ThemeViewAll extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(
-            getTranslated('view_all', context) ?? 'View all',
+            getTranslated(words, context) ?? 'View all',
             style: textBold.copyWith(
-              color: BrandColors.primary,
-              fontSize: Dimensions.fontSizeSmall,
+              color: color,
+              fontSize: 14.5,
             ),
           ),
           const SizedBox(width: 3),
           Icon(forwardChevron(context),
-              size: Dimensions.fontSizeDefault, color: BrandColors.primary),
+              size: Dimensions.fontSizeDefault, color: color),
         ]),
       ),
     );

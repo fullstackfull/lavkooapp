@@ -1,21 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/google_login_controller.dart';
 import 'package:syriapharmacy/features/auth/widgets/existing_account_bottom_sheet.dart';
 import 'package:syriapharmacy/features/auth/widgets/social_login_widget.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
-import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
-import 'package:syriapharmacy/helper/responsive_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
@@ -80,9 +77,6 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.of(context).size.width;
-    final Size size = MediaQuery.of(context).size;
-
     final socialLogin = Provider.of<SplashController>(context, listen: false)
         .configModel
         ?.customerLogin
@@ -92,309 +86,44 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-
         Navigator.pop(context);
       },
-      child: Scaffold(
-        body: Column(children: [
-          SizedBox(
-            height: size.height * 0.08,
+      child: Door(
+        title:
+            "${getTranslated('on_boarding_title_one', context)!} ${AppConstants.appName}",
+        onBack: Navigator.canPop(context) ? () => Navigator.pop(context) : null,
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (socialLogin?.google == 1) ...[
+            DoorElsewhere(
+                image: Images.google,
+                label: getTranslated('continue_with_google', context)!,
+                onTap: () => googleLogin(
+                    context, widget.fromPage, widget.onLoginSuccess)),
+            const SizedBox(height: 12),
+          ],
+          if (socialLogin?.apple == 1 &&
+              defaultTargetPlatform == TargetPlatform.iOS) ...[
+            DoorElsewhere(
+                image: Images.appleLogo,
+                tint: LavkooLook.of(context).palette.text,
+                label: getTranslated('continue_with_apple', context)!,
+                onTap: () => appleLogin(
+                    context, widget.fromPage, widget.onLoginSuccess)),
+          ],
+          DoorOr(getTranslated('OR', context)!),
+          DoorAsGuest(
+            onTap: () => {
+              if (!Provider.of<AuthController>(context, listen: false)
+                  .isLoading)
+                {
+                  Provider.of<AuthController>(context, listen: false)
+                      .getGuestIdUrl(),
+                  RouterHelper.getDashboardRoute(
+                      action: RouteAction.pushNamedAndRemoveUntil),
+                }
+            },
           ),
-          Center(
-            child: Container(
-              width: width > 700 ? 450 : width,
-              margin: const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
-              padding: width > 700
-                  ? const EdgeInsets.all(Dimensions.paddingSizeDefault)
-                  : null,
-              decoration: width > 700
-                  ? BoxDecoration(
-                      color: Theme.of(context).canvasColor,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .color!
-                                .withValues(alpha: 0.07),
-                            blurRadius: 30,
-                            spreadRadius: 0,
-                            offset: const Offset(0, 10)),
-                      ],
-                    )
-                  : null,
-              child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(height: size.height * 0.05),
-                    const Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: CustomAssetImageWidget(
-                        Images.logoWithNameImage,
-                        height: 100,
-                        width: 150,
-                        // fit: BoxFit.scaleDown,
-                      ),
-                    ),
-                    SizedBox(
-                      height: size.height * 0.07,
-                    ),
-                    Text(
-                      "${getTranslated('on_boarding_title_one', context)!} ${AppConstants.appName}",
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                    if (socialLogin?.google == 1) ...[
-                      Row(children: [
-                        Expanded(child: Container()),
-                        Expanded(
-                          flex: 4,
-                          child: Consumer<AuthController>(
-                              builder: (context, authProvider, child) {
-                            return InkWell(
-                              onTap: () => googleLogin(context, widget.fromPage,
-                                  widget.onLoginSuccess),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: Dimensions.paddingSizeDefault),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.radiusSmall),
-                                  border: Border.all(
-                                      color: Theme.of(context)
-                                          .primaryColor
-                                          .withValues(alpha: 0.1)),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      Images.google,
-                                      height: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                      width: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                    ),
-                                    const SizedBox(
-                                        width:
-                                            Dimensions.paddingSizeExtraSmall),
-                                    Text(
-                                      getTranslated(
-                                          "continue_with_google", context)!,
-                                      style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        Expanded(child: Container()),
-                      ]),
-                      const SizedBox(height: Dimensions.paddingSizeLarge),
-                    ],
-                    if (false /* socialLogin?.facebook == 1 */) ...[
-                      Row(children: [
-                        Expanded(child: Container()),
-                        Expanded(
-                          flex: 4,
-                          child: Consumer<AuthController>(
-                              builder: (context, authProvider, child) {
-                            return InkWell(
-                              onTap: () => facebookLogin(context,
-                                  widget.fromPage, widget.onLoginSuccess),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: Dimensions.paddingSizeDefault),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.radiusSmall),
-                                  border: Border.all(
-                                      color: Theme.of(context)
-                                          .primaryColor
-                                          .withValues(alpha: 0.1)),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      Images.facebook,
-                                      height: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                      width: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                    ),
-                                    const SizedBox(
-                                        width:
-                                            Dimensions.paddingSizeExtraSmall),
-                                    Text(
-                                        getTranslated(
-                                            "continue_with_facebook", context)!,
-                                        style: robotoBold.copyWith(
-                                          fontSize: Dimensions.fontSizeDefault,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.color,
-                                        )),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        Expanded(child: Container()),
-                      ]),
-                      const SizedBox(height: Dimensions.paddingSizeLarge),
-                    ],
-                    if (socialLogin?.apple == 1 &&
-                        defaultTargetPlatform == TargetPlatform.iOS) ...[
-                      Row(children: [
-                        Expanded(child: Container()),
-                        Expanded(
-                          flex: 4,
-                          child: Consumer<AuthController>(
-                              builder: (context, authProvider, child) {
-                            return InkWell(
-                              onTap: () => appleLogin(context, widget.fromPage,
-                                  widget.onLoginSuccess),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: Dimensions.paddingSizeDefault),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .hintColor
-                                      .withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.radiusSmall),
-                                  border: Border.all(
-                                      color: Theme.of(context)
-                                          .primaryColor
-                                          .withValues(alpha: 0.1)),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      Images.appleLogo,
-                                      color: Colors.black,
-                                      height: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                      width: ResponsiveHelper.isTab(context)
-                                          ? 20
-                                          : 15,
-                                    ),
-                                    const SizedBox(
-                                        width:
-                                            Dimensions.paddingSizeExtraSmall),
-                                    Text(
-                                        getTranslated(
-                                            "continue_with_apple", context)!,
-                                        style: robotoBold.copyWith(
-                                          fontSize: Dimensions.fontSizeDefault,
-                                          color: Colors.black,
-                                        )),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        Expanded(child: Container()),
-                      ]),
-                      const SizedBox(height: Dimensions.paddingSizeLarge),
-                    ],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeDefault),
-                      child: Row(
-                        children: [
-                          Expanded(
-                              child:
-                                  Divider(color: Theme.of(context).hintColor)),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Text(
-                            getTranslated('OR', context)!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayMedium!
-                                .copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor,
-                                    fontWeight: FontWeight.w400),
-                          ),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          Expanded(
-                              child:
-                                  Divider(color: Theme.of(context).hintColor)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Center(
-                      child: InkWell(
-                        onTap: () => {
-                          if (!Provider.of<AuthController>(context,
-                                  listen: false)
-                              .isLoading)
-                            {
-                              Provider.of<AuthController>(context,
-                                      listen: false)
-                                  .getGuestIdUrl(),
-                              RouterHelper.getDashboardRoute(
-                                  action: RouteAction.pushNamedAndRemoveUntil),
-                            }
-                        },
-                        child: RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text:
-                                    '${getTranslated('continue_as', context)} ',
-                                style: titilliumRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).hintColor,
-                                ),
-                              ),
-                              TextSpan(
-                                text: getTranslated('guest', context),
-                                style: titilliumRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).primaryColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.03),
-                  ]),
-            ),
-          ),
-          if (ResponsiveHelper.isDesktop(context)) const SizedBox(height: 50),
         ]),
       ),
     );

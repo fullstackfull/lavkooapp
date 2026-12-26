@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/features/order_details/widgets/cal_chat_widget.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
-import 'package:syriapharmacy/features/tracking/widgets/status_stepper_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
 import 'package:provider/provider.dart';
 
 class TrackingResultScreen extends StatefulWidget {
@@ -19,10 +19,6 @@ class TrackingResultScreen extends StatefulWidget {
 }
 
 class _TrackingResultScreenState extends State<TrackingResultScreen> {
-  TrackingHistory? trackingHistory;
-  late bool isDigitalOrder;
-  late bool isOrderFailed;
-
   @override
   void initState() {
     Provider.of<OrderController>(context, listen: false)
@@ -32,196 +28,106 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(title: getTranslated('TRACK_ORDER', context)),
-      body: Column(
-        children: [
-          Expanded(
-            child: Consumer<OrderDetailsController>(
-              builder: (context, tracking, child) {
-                trackingHistory = tracking.trackOrderDetailsModel?.history;
-                isDigitalOrder =
-                    tracking.trackOrderDetailsModel?.isDigitalOrder ?? false;
+    final tracking = context.watch<OrderDetailsController>();
+    final model = tracking.trackOrderDetailsModel;
+    final history = model?.history;
 
-                isOrderFailed =
-                    (trackingHistory?.orderCanceled?.status ?? false) ||
-                        (trackingHistory?.orderFailed?.status ?? false) ||
-                        (trackingHistory?.orderReturned?.status ?? false);
-
-                return tracking.trackOrderDetailsModel != null
-                    ? ListView(children: [
-                        Padding(
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeDefault),
-                            child: Center(
-                                child: RichText(
-                                    text: TextSpan(children: <TextSpan>[
-                              TextSpan(
-                                  text:
-                                      '${getTranslated('your_order', context)}',
-                                  style: textBold.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color)),
-                              TextSpan(
-                                  text: '  #${widget.orderID}',
-                                  style: textBold.copyWith(
-                                      color: Theme.of(context).primaryColor))
-                            ])))),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: Dimensions.paddingSizeDefault),
-                          margin: EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(
-                                  Dimensions.radiusDefault)),
-                          child: Column(
-                            children: [
-                              StatusStepperWidget(
-                                title: getTranslated('order_placed', context),
-                                icon: Images.orderPlacedIconTimeline,
-                                checked: true,
-                                dateTime:
-                                    trackingHistory?.orderPlaced?.dateTime,
-                                isCanceled: isOrderFailed,
-                                isNextTrue:
-                                    trackingHistory?.orderConfirmed?.status ??
-                                        false,
-                              ),
-                              if ((trackingHistory?.orderPlaced!.status ??
-                                      true) &&
-                                  (isOrderFailed) &&
-                                  !(trackingHistory?.orderConfirmed?.status ??
-                                      false))
-                                CanceledStatusWidget(),
-                              StatusStepperWidget(
-                                title:
-                                    '${getTranslated('order_confirmed', context)}',
-                                icon: Images.orderConfirmedIconTimeline,
-                                dateTime:
-                                    trackingHistory?.orderConfirmed?.dateTime,
-                                isCanceled: isOrderFailed,
-                                checked:
-                                    trackingHistory?.orderConfirmed?.status ??
-                                        false,
-                                isNextTrue: trackingHistory
-                                        ?.preparingForShipment?.status ??
-                                    false,
-                              ),
-                              if ((trackingHistory?.orderConfirmed!.status ??
-                                      true) &&
-                                  (isOrderFailed) &&
-                                  !(trackingHistory
-                                          ?.preparingForShipment?.status ??
-                                      false))
-                                CanceledStatusWidget(),
-                              if (!isDigitalOrder)
-                                StatusStepperWidget(
-                                  title:
-                                      '${getTranslated('preparing_for_shipment', context)}',
-                                  icon:
-                                      Images.prepareingForShippingIconTimeline,
-                                  dateTime: trackingHistory
-                                      ?.preparingForShipment?.dateTime,
-                                  isCanceled: isOrderFailed,
-                                  checked: trackingHistory
-                                          ?.preparingForShipment?.status ??
-                                      false,
-                                  isNextTrue: trackingHistory
-                                          ?.orderIsOnTheWay?.status ??
-                                      false,
-                                ),
-                              if (!isDigitalOrder &&
-                                  (trackingHistory
-                                          ?.preparingForShipment!.status ??
-                                      true) &&
-                                  (isOrderFailed) &&
-                                  !(trackingHistory?.orderIsOnTheWay?.status ??
-                                      false))
-                                CanceledStatusWidget(),
-                              if (!isDigitalOrder)
-                                StatusStepperWidget(
-                                  title:
-                                      '${getTranslated('order_is_on_the_way', context)}',
-                                  statusKey:
-                                      trackingHistory?.orderIsOnTheWay?.key,
-                                  icon: Images.onTheWayIconTimeline,
-                                  dateTime: trackingHistory
-                                      ?.orderIsOnTheWay?.dateTime,
-                                  isCanceled: isOrderFailed,
-                                  checked: trackingHistory
-                                          ?.orderIsOnTheWay?.status ??
-                                      false,
-                                  isNextTrue:
-                                      trackingHistory?.orderDelivered?.status ??
-                                          false,
-                                ),
-                              if (!isDigitalOrder &&
-                                  (trackingHistory?.orderIsOnTheWay!.status ??
-                                      true) &&
-                                  (isOrderFailed) &&
-                                  !(trackingHistory?.orderDelivered?.status ??
-                                      false))
-                                CanceledStatusWidget(),
-                              StatusStepperWidget(
-                                title:
-                                    '${getTranslated('order_delivered', context)}',
-                                icon: Images.deliverdIconTimeline,
-                                dateTime:
-                                    trackingHistory?.orderDelivered?.dateTime,
-                                isCanceled:
-                                    trackingHistory?.orderCanceled?.status ??
-                                        false,
-                                checked:
-                                    trackingHistory?.orderDelivered?.status ??
-                                        false,
-                                isLastItem: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ])
-                    : const Center(child: CircularProgressIndicator());
-              },
-            ),
-          ),
-        ],
-      ),
+    return LavkooPage(
+      title: getTranslated('TRACK_ORDER', context)!,
+      subtitle: '${getTranslated('your_order', context)} #${widget.orderID}',
+      slivers: [
+        SliverToBoxAdapter(
+          child: model == null
+              ? const LavkooSkeleton(count: 1, height: 360, hasPicture: false)
+              : LavkooPanel(
+                  margin: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                  padding: const EdgeInsets.all(20),
+                  child: LavkooSteps(steps: _steps(tracking, history)),
+                ),
+        ),
+      ],
     );
   }
-}
 
-class CanceledStatusWidget extends StatelessWidget {
-  const CanceledStatusWidget({super.key});
+  /// The stations of the order, and where it left them when it did: a cancelled order goes no further than the station it was cancelled at.
+  List<LavkooStep> _steps(
+      OrderDetailsController tracking, TrackingHistory? history) {
+    final isDigital = tracking.trackOrderDetailsModel?.isDigitalOrder ?? false;
+    final ended = [
+      history?.orderFailed,
+      history?.orderReturned,
+      history?.orderCanceled,
+    ].where((one) => one?.status ?? false).firstOrNull;
 
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<OrderDetailsController>(
-        builder: (context, tracking, child) {
-      TrackingHistory? trackingHistory =
-          tracking.trackOrderDetailsModel?.history;
+    final stations = [
+      (
+        'order_placed',
+        Icons.receipt_long_rounded,
+        true,
+        history?.orderPlaced?.dateTime
+      ),
+      (
+        'order_confirmed',
+        Icons.verified_outlined,
+        history?.orderConfirmed?.status,
+        history?.orderConfirmed?.dateTime
+      ),
+      if (!isDigital) ...[
+        (
+          'preparing_for_shipment',
+          Icons.inventory_2_outlined,
+          history?.preparingForShipment?.status,
+          history?.preparingForShipment?.dateTime
+        ),
+        (
+          'order_is_on_the_way',
+          Icons.local_shipping_outlined,
+          history?.orderIsOnTheWay?.status,
+          history?.orderIsOnTheWay?.dateTime
+        ),
+      ],
+      (
+        'order_delivered',
+        Icons.home_outlined,
+        history?.orderDelivered?.status,
+        history?.orderDelivered?.dateTime
+      ),
+    ];
 
-      OrderPlaced? orderPlaced = (trackingHistory?.orderFailed?.status ?? false)
-          ? trackingHistory?.orderFailed
-          : (trackingHistory?.orderReturned?.status ?? false)
-              ? trackingHistory?.orderReturned
-              : (trackingHistory?.orderCanceled?.status ?? false)
-                  ? trackingHistory?.orderCanceled
-                  : null;
-
-      return StatusStepperWidget(
-        title: '${getTranslated(orderPlaced?.key, context)}',
-        icon: Images.cancel,
-        dateTime: orderPlaced?.dateTime,
-        isCanceled: orderPlaced?.status ?? false,
-        checked: true,
-        isStatusCanceled: true,
-        isNextTrue: false,
-        isLastItem: false,
-      );
-    });
+    final steps = <LavkooStep>[];
+    for (final (index, (name, icon, done, time)) in stations.indexed) {
+      final isDone = done ?? false;
+      final isNextDone =
+          index + 1 < stations.length && (stations[index + 1].$3 ?? false);
+      steps.add(LavkooStep(
+        title: '${getTranslated(name, context)}',
+        icon: icon,
+        isDone: isDone,
+        note: time == null
+            ? null
+            : DateConverter.dateTimeStringToDateAndTime(time),
+        // While the order is on its way its courier can be reached from here.
+        child: name == 'order_is_on_the_way' &&
+                isDone &&
+                !isNextDone &&
+                ended == null &&
+                tracking.orders?.deliveryMan != null
+            ? CallAndChatWidget(
+                orderProvider: tracking, orderModel: tracking.orders)
+            : null,
+      ));
+      if (ended != null && isDone && !isNextDone) {
+        steps.add(LavkooStep(
+          title: '${getTranslated(ended.key, context)}',
+          icon: Icons.close_rounded,
+          isDone: true,
+          hasFailed: true,
+          note: ended.dateTime == null
+              ? null
+              : DateConverter.dateTimeStringToDateAndTime(ended.dateTime!),
+        ));
+      }
+    }
+    return steps;
   }
 }

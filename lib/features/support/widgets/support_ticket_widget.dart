@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/support/domain/models/support_ticket_model.dart';
@@ -7,7 +8,6 @@ import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
@@ -19,153 +19,131 @@ class SupportTicketWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SupportTicketController>(
-      builder: (context, supportTicketController, _) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final support = context.watch<SupportTicketController>();
+    final palette = LavkooLook.of(context).palette;
+    final ticket = supportTicketModel;
+    final isClosed = ticket.status == 'close';
 
-          if(_willShowDate(index, supportTicketController.supportTicketList))...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
+    void close() =>
+        context.read<SupportTicketController>().closeSupportTicket(ticket.id);
 
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                DateConverter.getRelativeDateStatus(supportTicketController.supportTicketList?[index].createdAt ?? '', context),
-                style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  fontWeight: FontWeight.w400,
-                  color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.70),
-                ),
-                textDirection: TextDirection.ltr,
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
-
-          Slidable(
-            key: const ValueKey(0),
-            endActionPane: ActionPane(extentRatio:supportTicketModel.status == 'close'? 0.01 : .25,
-              motion: const ScrollMotion(),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_willShowDate(index, support.supportTicketList))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+          child: Text(
+              DateConverter.getRelativeDateStatus(
+                  support.supportTicketList?[index].createdAt ?? '', context),
+              style: textBold.copyWith(
+                  fontSize: 14, color: palette.mutedText)),
+        ),
+      Slidable(
+        key: ValueKey(ticket.id ?? index),
+        enabled: !isClosed,
+        endActionPane: ActionPane(
+            extentRatio: .28,
+            motion: const ScrollMotion(),
+            children: [
+              SlidableAction(
+                  onPressed: (_) => close(),
+                  backgroundColor: palette.background,
+                  foregroundColor: palette.error,
+                  icon: Icons.close_rounded,
+                  label: getTranslated('close', context)),
+            ]),
+        child: LavkooPanel(
+          onTap: () => RouterHelper.getSupportConversationRoute(
+              action: RouteAction.push, supportTicketModel: ticket),
+          padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16, isClosed ? 16 : 6),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if(supportTicketModel.status != 'close')
-                  SlidableAction(
-                    onPressed: (value){
-                      Provider.of<SupportTicketController>(context, listen: false).closeSupportTicket(supportTicketModel.id);
-                    },
-                    backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.05),
-                    foregroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.75),
-                    icon: CupertinoIcons.clear,
-                    label: getTranslated('close', context),
-                  ),
-              ],
-            ),
-            child: InkWell(
-              onTap: () =>   RouterHelper.getSupportConversationRoute(
-                action: RouteAction.push,
-                supportTicketModel: supportTicketModel,
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha:0.05),
-                      spreadRadius: 0,
-                      blurRadius: 7,
-                      offset: const Offset(0, 1)
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      SizedBox(width: 15, child: CustomAssetImageWidget(supportTicketModel.type?.toLowerCase() == 'website problem'? Images.websiteProblem :
-                      supportTicketModel.type == 'Complaint'? Images.complaint : supportTicketModel.type == 'Partner request'?
-                      Images.partnerRequest : Images.infoQuery)),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(child: Text(getTranslated(_toSnakeCase(supportTicketModel.type ?? ''), context) ?? supportTicketModel.type!, style: textBold.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha:.70)))),
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeSmall,
-                          vertical: Dimensions.paddingSizeExtraExtraSmall,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          color: supportTicketModel.status == 'open'
-                              ? Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha:.125)
-                              : supportTicketModel.status == 'pending'
-                              ? Theme.of(context).colorScheme.outline.withValues(alpha:.125)
-                              : Theme.of(context).colorScheme.error.withValues(alpha:.125),
-                        ),
-                        child: Text(
-                          supportTicketModel.status == 'pending'
-                              ? getTranslated('pending', context)!
-                              : supportTicketModel.status == 'open'
-                              ? getTranslated('open', context)!
-                              : getTranslated('closed', context)!,
-                          style: textMedium.copyWith(
-                            color: supportTicketModel.status == 'open'
-                                ? Theme.of(context).colorScheme.onTertiaryContainer
-                                : supportTicketModel.status == 'pending'
-                                ? Theme.of(context).colorScheme.outline
-                                : Theme.of(context).colorScheme.error,
-                            fontSize: Dimensions.fontSizeSmall,
-                          ),
-                        ),
-                      ),
-                    ]),
-
-                    Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeEight),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                        _ContentLabel(labelText: '${getTranslated('sub', context)}'),
-                        const SizedBox(width: Dimensions.paddingSizeEight),
-
-                        Expanded(child: Text(supportTicketModel.subject!, style: textRegular, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                        const SizedBox(width: Dimensions.imageSizeExtraSeventy)
-
-                      ]),
-                    ),
-
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      _ContentLabel(labelText: '${getTranslated('priority', context)}'),
-                      const SizedBox(width: Dimensions.paddingSizeEight),
-
-                      Expanded(child: Text(
-                        getTranslated(_toSnakeCase(supportTicketModel.priority ?? ''), context) ?? supportTicketModel.priority!.capitalize(),
-
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Text(ticket.subject ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: textBold.copyWith(
-                        color: supportTicketModel.priority == 'High'
-                            ? Colors.amber : supportTicketModel.priority == 'Urgent'
-                            ? Theme.of(context).colorScheme.error
-                            : (supportTicketModel.priority == 'Low' || supportTicketModel.priority == 'low')
-                            ? Theme.of(context).primaryColor : Colors.greenAccent,
-                      ))),
-
-                      Text(
-                        DateConverter.getLocalTimeWithAMPM(supportTicketModel.createdAt ?? ''),
+                            fontSize: 16, height: 1.45, color: palette.text)),
+                  ),
+                  const SizedBox(width: 10),
+                  LavkooStatus(
+                      getTranslated(
+                          switch (ticket.status) {
+                            'pending' => 'pending',
+                            'open' => 'open',
+                            _ => 'closed',
+                          },
+                          context)!,
+                      tone: switch (ticket.status) {
+                        'pending' => LavkooTone.waiting,
+                        'open' => LavkooTone.good,
+                        _ => LavkooTone.calm,
+                      }),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  SizedBox.square(
+                    dimension: 18,
+                    child: CustomAssetImageWidget(
+                        switch (ticket.type?.toLowerCase()) {
+                      'website problem' => Images.websiteProblem,
+                      'complaint' => Images.complaint,
+                      'partner request' => Images.partnerRequest,
+                      _ => Images.infoQuery,
+                    }),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                        getTranslated(
+                                _toSnakeCase(ticket.type ?? ''), context) ??
+                            '${ticket.type}',
+                        style: textMedium.copyWith(
+                            fontSize: 13.5, color: palette.mutedText)),
+                  ),
+                  Text(
+                      DateConverter.getLocalTimeWithAMPM(
+                          ticket.createdAt ?? ''),
+                      style: textRegular.copyWith(
+                          fontSize: 13, color: palette.mutedText)),
+                ]),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(
+                    child: Text.rich(
+                        TextSpan(
+                            text: '${getTranslated('priority', context)}  ',
+                            children: [
+                              TextSpan(
+                                  text: getTranslated(
+                                          _toSnakeCase(ticket.priority ?? ''),
+                                          context) ??
+                                      ticket.priority?.capitalize(),
+                                  style: textBold.copyWith(
+                                      color: switch (
+                                          ticket.priority?.toLowerCase()) {
+                                    'urgent' => palette.error,
+                                    'high' => palette.warning,
+                                    _ => palette.text,
+                                  })),
+                            ]),
                         style: textRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.70)
-                        ),
-                      ),
-
-                    ]),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ]);
-      }
-    );
+                            fontSize: 13.5, color: palette.mutedText)),
+                  ),
+                  if (!isClosed)
+                    TextButton(
+                        onPressed: close,
+                        style: TextButton.styleFrom(
+                            foregroundColor: palette.error,
+                            minimumSize: const Size(48, 44)),
+                        child: Text(getTranslated('close', context)!,
+                            style: textBold.copyWith(fontSize: 13.5))),
+                ]),
+              ]),
+        ),
+      ),
+    ]);
   }
 
   String _toSnakeCase(String input) {
@@ -190,33 +168,3 @@ class SupportTicketWidget extends StatelessWidget {
   }
 
 }
-
-class _ContentLabel extends StatelessWidget {
-  final String labelText;
-  final TextStyle? labelTextStyle;
-  const _ContentLabel({
-    required this.labelText,
-    this.labelTextStyle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-
-      Text(labelText, style: labelTextStyle ?? textRegular.copyWith(
-            fontWeight: FontWeight.w400,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-      ), overflow: TextOverflow.ellipsis),
-
-      const Text(' : '),
-
-    ]);
-  }
-
-
-  String toSnakeCase(String input) {
-    return input.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
-  }
-
-}
-

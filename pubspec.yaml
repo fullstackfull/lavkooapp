@@ -112,7 +112,6 @@ dependencies:
   flutter_zoom_drawer: ^3.2.0
   flutter_animate: ^4.5.2
   lottie: ^3.3.3
-  animated_theme_switcher: ^2.0.10
   add_to_cart_animation: ^2.0.4
   html: ^0.15.6
   glass: ^2.0.0+2
@@ -131,6 +130,7 @@ dependencies:
 #  firebase_core_platform_interface: ^5.4.0
 
 dev_dependencies:
+  analyzer: ^10.2.0
   flutter_lints: ^6.0.0
   drift_dev: ^2.31.0
   build_runner: ^2.11.0
@@ -161,6 +161,7 @@ flutter:
     - assets/svg/
     - assets/lottie/
     - assets/music/
+    - assets/fonts/Montserrat/OFL.txt
   fonts:
     - family: SF-Pro-Rounded-Regular
       fonts:
@@ -169,17 +170,6 @@ flutter:
         - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
           weight: 500
         - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
-          weight: 600
-
-    - family: IBM_Plex_Sans_Arabic
-      fonts:
-        - asset: assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Light.ttf
-          weight: 400
-        - asset: assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-SemiBold.ttf
           weight: 600
 
     - family: Tajawal
@@ -195,3 +185,14 @@ flutter:
         - asset: assets/fonts/Tajawal/Tajawal-Black.ttf
           weight: 900
 
+    # The Latin letters of a theme on the signature engine; under the SIL Open Font License beside it.
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat/Montserrat-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Montserrat/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat/Montserrat-ExtraBold.ttf
+          weight: 800

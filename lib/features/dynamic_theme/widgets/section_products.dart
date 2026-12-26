@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+
+/// Products out of whatever shape the endpoint returned.
+///
+/// The catalogue endpoints are consistent today — `{total_size, products: [...]}` — but a section
+/// follows a URL the server chose, and one endpoint returning a bare list must cost that section
+/// and nothing more. Every branch that cannot produce products produces none.
+List<Product> productsFrom(dynamic data) {
+  try {
+    final raw = switch (data) {
+      {'products': final List<dynamic> items} => items,
+      List<dynamic> items => items,
+      {'data': final List<dynamic> items} => items,
+      // Deal-of-the-day answers with ONE formatted product, not a wrapper —
+      // a bare object with an id is that product.
+      Map<String, dynamic> single when single.containsKey('id') => [single],
+      _ => const <dynamic>[],
+    };
+
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(Product.fromJson)
+        .toList(growable: false);
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// The products a section names, asked for once it is built.
+class SectionProducts extends StatelessWidget {
+  const SectionProducts(
+      {super.key, required this.section, required this.builder});
+
+  final ThemeSectionSchema section;
+
+  /// Given null until the shop has answered, and an empty list where it has none of them.
+  final Widget Function(BuildContext context, List<Product>? products) builder;
+
+  @override
+  Widget build(BuildContext context) => !section.source.isApi
+      ? builder(context, const [])
+      : SectionAnswer(
+          section: section,
+          builder: (context, isAnswered, data) =>
+              builder(context, isAnswered ? productsFrom(data) : null),
+        );
+}
+
+/// What the shop answered to the address a section names, asked for once it is built.
+class SectionAnswer extends StatefulWidget {
+  const SectionAnswer(
+      {super.key, required this.section, this.source, required this.builder});
+
+  final ThemeSectionSchema section;
+
+  /// What is asked in place of the section's own address, for more of the same.
+  final SectionSource? source;
+
+  /// Given no data where the shop could not answer.
+  final Widget Function(BuildContext context, bool isAnswered, dynamic data)
+      builder;
+
+  @override
+  State<SectionAnswer> createState() => _SectionAnswerState();
+}
+
+class _SectionAnswerState extends State<SectionAnswer> {
+  @override
+  Widget build(BuildContext context) => Consumer<DynamicThemeController>(
+        builder: (context, controller, _) {
+          final section = widget.section;
+          final response = controller.dataFor(section);
+          if (response == null || !response.isSuccess) {
+            // After the frame: asking tells whoever listens, which a build may not do.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              controller.loadSectionData(section, source: widget.source);
+            });
+          }
+          return widget.builder(
+              context, response != null, response?.response?.data);
+        },
+      );
+}

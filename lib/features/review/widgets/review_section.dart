@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/review/widgets/overall_rating_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/features/review/widgets/review_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -14,98 +16,59 @@ class ReviewSection extends StatelessWidget {
   const ReviewSection({super.key, required this.details});
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<ReviewController>(
-      builder: (context, reviewController, _) {
-        final reviews = reviewController.reviewList ?? [];
-        final bool hasMore = reviews.length < (reviewController.totalReviews);
+  Widget build(BuildContext context) =>
+      Consumer<ReviewController>(builder: (context, controller, _) {
+        final reviews = controller.reviewList ?? [];
+        final hasMore = reviews.length < controller.totalReviews;
 
-        return Container(
-          width: MediaQuery.of(context).size.width,
-          margin: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          color: Theme.of(context).cardColor,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              OverallRatingWidget(
-                averageRating:
-                    double.tryParse(reviewController.averageRating ?? '0') ??
-                        0.0,
-                totalReviews: reviewController.totalReviews,
-                fiveStar: reviewController.getStarCount(5),
-                fourStar: reviewController.getStarCount(4),
-                threeStar: reviewController.getStarCount(3),
-                twoStar: reviewController.getStarCount(2),
-                oneStar: reviewController.getStarCount(1),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              PaginatedListView(
-                totalSize: reviewController.totalReviews,
-                offset: reviewController.currentPage,
-                limit: 10,
-                onPaginate: (int? offset) async {
-                  await reviewController.getReviewList(offset ?? 1);
-                },
-                itemView: reviewController.isLoading && reviews.isEmpty
-                    ? const ReviewShimmer()
-                    : reviews.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 30),
-                            child: Column(
-                              children: [
-                                Icon(Icons.rate_review_outlined,
-                                    size: 48,
-                                    color: Theme.of(context)
-                                        .hintColor
-                                        .withValues(alpha: 0.4)),
-                                const SizedBox(height: 10),
-                                Text(
-                                  getTranslated('no_rating_and_review_found',
-                                          context) ??
-                                      'No reviews yet',
-                                  style: titilliumRegular.copyWith(
-                                    color: Theme.of(context).hintColor,
-                                    fontSize: Dimensions.fontSizeDefault,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : Column(
-                            children: reviews
-                                .map((review) =>
-                                    ReviewWidget(reviewModel: review))
-                                .toList(),
-                          ),
-              ),
-              if (hasMore) ...[
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                reviewController.isLoading
-                    ? const CircularProgressIndicator()
-                    : InkWell(
-                        onTap: () async {
-                          await reviewController
-                              .getReviewList(reviewController.currentPage + 1);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: Dimensions.paddingSizeSmall,
-                            horizontal: Dimensions.paddingSizeDefault,
-                          ),
-                          child: Text(
-                            getTranslated('see_more_reviews', context)!,
-                            style: titilliumRegular.copyWith(
-                              color: Theme.of(context).primaryColor,
-                            ),
-                          ),
-                        ),
-                      ),
-              ],
+        return LavkooPanel(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            OverallRatingWidget(
+              averageRating:
+                  double.tryParse(controller.averageRating ?? '0') ?? 0.0,
+              totalReviews: controller.totalReviews,
+              fiveStar: controller.getStarCount(5),
+              fourStar: controller.getStarCount(4),
+              threeStar: controller.getStarCount(3),
+              twoStar: controller.getStarCount(2),
+              oneStar: controller.getStarCount(1),
+            ),
+            const SizedBox(height: 6),
+            if (reviews.isEmpty)
+              controller.isLoading
+                  ? const LavkooSkeleton(
+                      count: 3, height: 72, padding: EdgeInsets.only(top: 12))
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                          getTranslated(
+                                  'no_rating_and_review_found', context) ??
+                              '',
+                          textAlign: TextAlign.center,
+                          style: textMedium.copyWith(
+                              fontSize: 15,
+                              color: LavkooLook.of(context).palette.mutedText)))
+            else
+              Column(children: [
+                for (final (index, review) in (reviews).indexed) ...[
+                  if (index > 0)
+                    Divider(
+                        height: 1,
+                        color: LavkooLook.of(context).palette.border),
+                  ReviewWidget(reviewModel: review),
+                ],
+              ]),
+            if (hasMore && reviews.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              CustomButton(
+                  isBorder: true,
+                  isLoading: controller.isLoading,
+                  buttonText: getTranslated('see_more_reviews', context),
+                  onTap: () =>
+                      controller.getReviewList(controller.currentPage + 1)),
             ],
-          ),
+          ]),
         );
-      },
-    );
-  }
+      });
 }

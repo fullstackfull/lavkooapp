@@ -1,98 +1,42 @@
-import 'package:flutter/cupertino.dart';
+import 'package:syriapharmacy/common/page/lavkoo_balance.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/widget/how_to_use_dialog_widget.dart';
 import 'package:provider/provider.dart';
 
 class LoyaltyPointInfoWidget extends StatelessWidget {
-  const LoyaltyPointInfoWidget({super.key});
+  const LoyaltyPointInfoWidget({super.key, this.onConvert});
+
+  /// Turns points into money of the wallet; none where the shop does not do so.
+  final VoidCallback? onConvert;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ProfileController>(builder: (context, profile, _) {
-      return Stack(
-        children: [
-          Positioned(
-              right: 10,
-              top: 25,
-              child: Padding(
-                  padding:
-                      const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                  child: IconButton(
-                      icon: Icon(Icons.info_outline,
-                          color:
-                              Theme.of(context).colorScheme.secondaryContainer),
-                      onPressed: () {
-                        showModalBottomSheet(
-                            backgroundColor: Colors.transparent,
-                            context: context,
-                            builder: (context) => const HowToUseDialogWidget());
-                      }))),
-          Positioned(
-              left: 10,
-              top: 25,
-              child: Padding(
-                  padding:
-                      const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                  child: IconButton(
-                      icon: Icon(CupertinoIcons.back,
-                          color: Theme.of(context).highlightColor),
-                      onPressed: () => Navigator.of(context).pop()))),
-          Positioned(
-              top: 30,
-              left: MediaQuery.of(context).size.width / 2 - 132 / 2,
-              child: Image.asset(Images.loyaltyPointBgIcon,
-                  height: 132, opacity: const AlwaysStoppedAnimation(0.3))),
-          Positioned(
-              bottom: 15,
-              right: 0,
-              left: 0,
-              child: Container(
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeLarge),
-                  height: 90,
-                  width: MediaQuery.of(context).size.width,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.outline,
-                      borderRadius:
-                          BorderRadius.circular(Dimensions.paddingSizeSmall)),
-                  child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(Images.loyaltyPointIcon,
-                                  height: 20, width: 20),
-                              const SizedBox(
-                                  width: Dimensions.paddingSizeExtraSmall),
-                              Text(
-                                  '${(profile.userInfoModel != null && profile.userInfoModel!.loyaltyPoint != null) ? profile.userInfoModel!.loyaltyPoint?.toStringAsFixed(0) ?? 0 : 0}',
-                                  style: robotoBold.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .secondaryContainer,
-                                      fontSize: Dimensions.fontSizeOverLarge)),
-                              const SizedBox(
-                                  height: Dimensions.paddingSizeExtraExtraSmall)
-                            ]),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                        Text('${getTranslated('your_points', context)}',
-                            style: textRegular.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .secondaryContainer)),
-                        const _EarnRate(),
-                      ]))),
-        ],
-      );
-    });
+    final points = context.select<ProfileController, double?>(
+        (profile) => profile.userInfoModel?.loyaltyPoint);
+
+    return LavkooBalance(
+      label: getTranslated('your_points', context)!,
+      amount: (points ?? 0).toStringAsFixed(0),
+      unit: getTranslated('points', context),
+      note: const _EarnRate(),
+      corner: IconButton(
+        tooltip: getTranslated('how_it_works', context),
+        onPressed: () => showModalBottomSheet(
+            backgroundColor: Colors.transparent,
+            context: context,
+            builder: (_) => const HowToUseDialogWidget()),
+        icon: Icon(Icons.info_outline_rounded, color: BrandColors.onPrimary),
+      ),
+      action: onConvert == null
+          ? null
+          : getTranslated('convert_to_currency', context),
+      actionIcon: Icons.currency_exchange_rounded,
+      onAction: onConvert,
+    );
   }
 }
 
@@ -114,13 +58,7 @@ class _EarnRate extends StatelessWidget {
 
     final String percentage = rate == rate.roundToDouble() ? rate.toStringAsFixed(0) : rate.toString();
 
-    return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-      child: Text(
-        '$percentage% ${getTranslated('earned_on_every_order', context)}',
-        textAlign: TextAlign.center,
-        style: textRegular.copyWith(color: Theme.of(context).colorScheme.secondaryContainer, fontSize: Dimensions.fontSizeSmall),
-      ),
-    );
+    return Text(
+        '$percentage% ${getTranslated('earned_on_every_order', context)}');
   }
 }

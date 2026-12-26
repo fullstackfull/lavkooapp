@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/notification/widget/notification_dialog_widget.dart';
 import 'package:provider/provider.dart';
@@ -16,130 +18,83 @@ class NotificationItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<NotificationController>(
-        builder: (context, notificationController, _) {
-      return InkWell(
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final notifications = context.watch<NotificationController>();
+    final isNew = notificationItem.seen == null;
+    final written = notificationItem.createdAt ?? '';
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_willShowDate(index, notifications.notificationModel?.notification))
+        LavkooHeading(DateConverter.getRelativeDateStatus(written, context),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10)),
+      LavkooPanel(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsets.all(14),
+        color: isNew ? palette.surfaceAlt : null,
         onTap: () {
-          notificationController.seenNotification(notificationItem.id!);
+          notifications.seenNotification(notificationItem.id!);
           showModalBottomSheet(
-            backgroundColor: Colors.transparent,
-            context: context,
-            builder: (context) =>
-                NotificationDialogWidget(notificationModel: notificationItem),
-          );
+              backgroundColor: Colors.transparent,
+              isScrollControlled: true,
+              context: context,
+              builder: (context) => NotificationDialogWidget(
+                  notificationModel: notificationItem));
         },
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (_willShowDate(index,
-              notificationController.notificationModel?.notification)) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Dimensions.paddingSizeDefault,
-              ),
-              child: Text(
-                DateConverter.getRelativeDateStatus(
-                    notificationController.notificationModel
-                            ?.notification?[index].createdAt ??
-                        '',
-                    context),
-                style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  fontWeight: FontWeight.w400,
-                  color: Theme.of(context).textTheme.bodyLarge!.color!,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: (notificationItem.imageFullUrl?.path ?? '').isEmpty
+                ? const LavkooMark(
+                    icon: Icons.notifications_none_rounded, size: 52)
+                : CustomImageWidget(
+                    width: 52,
+                    height: 52,
+                    image: notificationItem.imageFullUrl!.path!),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Text(notificationItem.title ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: (isNew ? textBold : textMedium).copyWith(
+                          fontSize: 15, height: 1.4, color: palette.text)),
                 ),
-                textDirection: TextDirection.ltr,
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-          ],
-          Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    spreadRadius: 0,
-                    blurRadius: 7,
-                    offset: const Offset(0, 1)),
-              ],
-            ),
-            child: Row(children: [
-              Stack(children: [
-                Container(
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          width: 2),
-                      shape: BoxShape.circle),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(100),
-                    child: CustomImageWidget(
-                        width: 45,
-                        height: 45,
-                        image: '${notificationItem.imageFullUrl?.path}',
-                        fit: BoxFit.cover),
+                if (isNew) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    label: getTranslated('not_read_yet', context),
+                    child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                            color: palette.accent, shape: BoxShape.circle)),
                   ),
-                ),
-                if (notificationItem.seen == null)
-                  CircleAvatar(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .error
-                          .withValues(alpha: .75),
-                      radius: 3),
+                ],
               ]),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                  child: SizedBox(
-                      height: 45,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                    child: Text(
-                                  notificationItem.title ?? '',
-                                  style: textBold.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge!
-                                        .color!,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                )),
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall),
-                                Text(
-                                    DateConverter.getLocalTimeWithAMPM(
-                                        notificationItem.createdAt ?? ''),
-                                    style: textRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeExtraSmall,
-                                      color: Theme.of(context).primaryColor,
-                                    )),
-                              ]),
-                          Text(notificationItem.description ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge!
-                                    .color!,
-                              )),
-                        ],
-                      ))),
+              const SizedBox(height: 2),
+              Text(notificationItem.description ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textRegular.copyWith(
+                      fontSize: 13.5, height: 1.55, color: palette.mutedText)),
+              const SizedBox(height: 4),
+              Text(
+                  written.isEmpty
+                      ? ''
+                      : DateConverter.timeOf(
+                          DateConverter.isoStringToLocalDate(written)),
+                  style: textRegular.copyWith(
+                      fontSize: 12, color: palette.mutedText)),
             ]),
           ),
         ]),
-      );
-    });
+      ),
+    ]);
   }
 
   bool _willShowDate(int index, List<NotificationItem>? notificationList) {

@@ -68,7 +68,7 @@ void main() {
     // Three types, three vocabularies for the same shelf — which is how the brand slider's three
     // styles all drew the same rail: not one of its words appeared in the switch that read them.
     const offered = <String, List<String>>{
-      'category_grid': ['circles', 'cards', 'tiles', 'chips'],
+      'category_grid': ['circles', 'cards', 'tiles', 'chips', 'rows'],
       'brand_slider': ['marquee', 'grid', 'story'],
       'vendor_slider': ['cards', 'rail', 'compact'],
     };

@@ -6,7 +6,7 @@ import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
-import 'package:syriapharmacy/features/splash/widgets/launch_transition_widget.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
@@ -94,7 +94,7 @@ class SplashScreenState extends State<SplashScreen> {
       // No backdrop of its own: the sequence's gradient block starts full-height
       // and shrinks, and what it uncovers has to be the screen underneath — an
       // opaque layer here would hide exactly what the handover is revealing.
-      builder: (_) => LaunchTransitionWidget(
+      builder: (_) => LavkooLaunch(
         appReady: _appReady.future,
         onFinished: _removeLaunchOverlay,
       ),
@@ -405,6 +405,6 @@ class SplashWidget extends StatelessWidget {
     // A branded surface: the device's dark-mode choice does not apply here.
     // The animated layer lives in the root overlay, so it can outlive this
     // route and finish over the screen that replaces it.
-    return const ColoredBox(color: Color(0xFF063523));
+    return const LavkooLaunch();
   }
 }

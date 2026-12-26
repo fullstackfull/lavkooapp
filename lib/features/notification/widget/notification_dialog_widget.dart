@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 
 class NotificationDialogWidget extends StatelessWidget {
@@ -10,63 +12,37 @@ class NotificationDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-        child: Stack(
-      children: [
-        Positioned(
-          right: 0,
-          top: 0,
-          child: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close, opticalSize: 3)),
-        ),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(
-              height: Dimensions.paddingSizeDefault, width: double.infinity),
-          InkWell(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                  width: 40,
-                  height: 5,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor.withValues(alpha: .5),
-                      borderRadius: BorderRadius.circular(20)))),
-          const SizedBox(
-            height: 20,
-          ),
-          notificationModel.imageFullUrl?.path != ''
-              ? Container(
-                  height: MediaQuery.of(context).size.width - 130,
-                  width: MediaQuery.of(context).size.width,
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeLarge),
-                  decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .primaryColor
-                          .withValues(alpha: 0.20)),
-                  child: CustomImageWidget(
-                      image: '${notificationModel.imageFullUrl?.path}',
-                      height: MediaQuery.of(context).size.width - 130,
-                      width: MediaQuery.of(context).size.width))
-              : const SizedBox(),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-          Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeLarge),
-              child: Text(notificationModel.title!,
-                  textAlign: TextAlign.center,
-                  style: titilliumSemiBold.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontSize: Dimensions.fontSizeLarge))),
-          Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-              child: Text(notificationModel.description!,
-                  textAlign: TextAlign.center,
-                  style: titilliumRegular.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge?.color))),
-          const SizedBox(height: Dimensions.paddingSizeSmall)
+    final look = LavkooLook.of(context);
+    final picture = notificationModel.imageFullUrl?.path ?? '';
+
+    return LavkooSheet(
+      title: notificationModel.title,
+      trailing: LavkooRoundButton(
+          icon: Icons.close_rounded,
+          label: MaterialLocalizations.of(context).closeButtonTooltip,
+          onTap: () => Navigator.of(context).pop()),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (picture.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: look.innerCorners,
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: ColoredBox(
+                  color: look.palette.surfaceAlt,
+                  child: CustomImageWidget(image: picture, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Text(notificationModel.description ?? '',
+              style: textRegular.copyWith(
+                  fontSize: 15, height: 1.7, color: look.palette.text)),
         ]),
-      ],
-    ));
+      ),
+    );
   }
 }

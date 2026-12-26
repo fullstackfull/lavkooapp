@@ -9,6 +9,12 @@ typedef _Looked = ({
 });
 
 const Map<String, _Looked> _looked = <String, _Looked>{
+  'lib/features/order/widgets/order_again_card.dart': (
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['order.market'],
+    reason:
+        'what an order that came cost then, on the home page where it can be ordered again',
+  ),
   'lib/features/order/widgets/order_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['widget.orderModel!.market'],
@@ -16,13 +22,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'the amount of the order on the list item, whether it is the amount the server sent or the one worked out for a POS order',
   ),
   'lib/features/order_details/widgets/order_amount_calculation.dart': (
-    writers: <String, int>{'convertOrderPrice': 1, 'workedOutOrderAmount': 1},
-    markets: <String>[
-      'orderProvider.orders!.market',
-      'orderProvider.orders!.market',
-    ],
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['orderProvider.orders!.market'],
     reason:
-        'every amount of the billing summary, through the one helper of the widget; the total the change of a POS order is worked out from is rounded for the money of the order, and is written by that helper',
+        'every amount of the billing summary, through the one helper of the widget, the change of a POS order it works out itself among them',
   ),
   'lib/features/order_details/widgets/order_details_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 2},
@@ -39,11 +42,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
     reason:
         'the cards of what is due on an edited order and of what is to be returned',
   ),
-  'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['orders.market'],
-    reason: 'the total of a delivered order on the order again card',
-  ),
   'lib/features/order_details/widgets/order_payment_info_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
     markets: <String>['orderProvider.orders?.market'],
@@ -57,10 +55,14 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'what is still due on the order, the same amount the billing summary and the card of what is due write, carried to the screen the customer pays it from',
   ),
   'lib/features/order_details/widgets/order_payment_bottomsheet_widget.dart': (
-    writers: <String, int>{'currencySymbolToShow': 1},
+    writers: <String, int>{
+      'amountToType': 1,
+      'decimalsToType': 1,
+      'currencySymbolToShow': 1
+    },
     markets: <String>[],
     reason:
-        'the mark beside the amount the customer types when paying what is still due: the money the payment itself is made in, which is the storefront the customer is on, not the currency the order was sold in',
+        'the mark and the decimals of the amount the customer types when paying what is still due: the money the payment itself is made in, which is the storefront the customer is on, not the currency the order was sold in',
   ),
   'lib/features/order_details/controllers/order_details_controller.dart': (
     writers: <String, int>{'currencyCodeToSend': 1},
@@ -70,7 +72,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   ),
   'lib/features/review/widgets/review_dialog_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 1},
-    markets: <String>['widget.orderDetailsModel.order?.market'],
+    markets: <String>['orderDetailsModel.order?.market'],
     reason:
         'the price of the line the customer is reviewing, the same line the details screen they came from writes; the badge on it writes the discount of its product, an amount in the platform\'s money, and is not changed',
   ),
@@ -121,13 +123,9 @@ void main() {
     'tracking',
     'reorder',
   ];
-  const String orderAgainCard =
-      'lib/features/home/widgets/aster_theme/order_again_list_view_widget.dart';
 
-  bool showsAnOrder(String path) =>
-      path == orderAgainCard ||
-      features
-          .any((String feature) => path.startsWith('lib/features/$feature/'));
+  bool showsAnOrder(String path) => features
+      .any((String feature) => path.startsWith('lib/features/$feature/'));
 
   final RegExp writer = RegExp(r'PriceConverter\s*\.\s*(\w+)\s*\(');
 

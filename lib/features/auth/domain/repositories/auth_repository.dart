@@ -8,6 +8,7 @@ import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/repositories/auth_repository_interface.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -209,6 +210,7 @@ class AuthRepository implements AuthRepoInterface {
     sharedPreferences?.remove(AppConstants.userLoginToken);
     sharedPreferences?.remove(AppConstants.guestId);
     _forgetTheSecretOfAForgottenGuest();
+    await RecentlyViewed.forget();
     // Signing out takes the device off the market's marketing topics: whoever signs in next is not on the audience of the storefront the
     // person who left was shopping in. A build with storefronts off leaves nothing, as it always did.
     if (sharedPreferences != null) {

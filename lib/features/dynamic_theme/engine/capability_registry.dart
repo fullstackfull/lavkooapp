@@ -24,7 +24,7 @@ class ThemeCapabilities {
   static const int schemaVersion = 1;
 
   /// The renderer generation compiled into this build.
-  static const int engineVersion = 1;
+  static const int engineVersion = 3;
 
   /// Header names the server reads to negotiate. Values are computed from the live registry, so
   /// deleting a renderer automatically stops the server sending its sections.
@@ -81,8 +81,47 @@ class ThemeCapabilities {
     'coupon_strip',
     'custom_html',
 
+    // Words, buttons and lines a merchant writes themselves.
+    'rich_text',
+    'section_heading',
+    'button_group',
+    'content_columns',
+    'container',
+    'content_tabs',
+    'countdown',
+    'social_links',
+    'quote',
+    'offer_calendar',
+
+    // Pictures, a film, and what the shop sells beside them.
+    'video_banner',
+    'brand_story',
+    'image_gallery',
+    'shop_the_look',
+    'routine',
+    'featured_product',
+
+    // A campaign, a strip over the page, messages that run, and what a beauty shop lays side by side.
+    'campaign_takeover',
+    'floating_strip',
+    'ticker',
+    'product_signs',
+    'editorial_collection',
+    'brand_directory',
+    'compare_products',
+
+    // What this phone's customer looked at, what all of them look for, and what the shop writes.
+    'recently_viewed',
+    'trending_searches',
+    'blog_posts',
+    'newsletter',
+
     // Layout primitives.
     'spacer',
+    'divider',
+
+    // Stands for a screen of the app, among the sections arranged around it.
+    'page_core',
   ];
 
   /// The headers a theme request carries.

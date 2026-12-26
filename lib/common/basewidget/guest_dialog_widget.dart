@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -62,7 +63,8 @@ class GuestDialog extends StatelessWidget {
                         borderRadius: const BorderRadius.only(
                             bottomRight: Radius.circular(10))),
                     child: Text(getTranslated('login', context) ?? '',
-                        style: titilliumBold.copyWith(color: Colors.white)),
+                        style: titilliumBold.copyWith(
+                            color: BrandColors.onPrimary)),
                   ),
                 )),
               ]),

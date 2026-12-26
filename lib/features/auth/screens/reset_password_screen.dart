@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/auth/widgets/door.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -57,65 +55,37 @@ class ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Form(
-          key: _formKeyReset,
-          child: ListView(
-            padding: const EdgeInsets.symmetric(
-                vertical: Dimensions.paddingSizeSmall),
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeOverLarge),
-              Padding(
-                padding: const EdgeInsets.all(50),
-                child: Image.asset(Images.logoWithNameImage,
-                    height: 50, width: 140),
-              ),
-              Padding(
-                  padding: const EdgeInsets.all(Dimensions.marginSizeLarge),
-                  child: Text(getTranslated('password_reset', context)!,
-                      style: titilliumSemiBold)),
-              Container(
-                  margin: const EdgeInsets.only(
-                      left: Dimensions.marginSizeLarge,
-                      right: Dimensions.marginSizeLarge,
-                      bottom: Dimensions.marginSizeSmall),
-                  child: CustomTextFieldWidget(
-                    labelText: getTranslated('new_password', context),
-                    focusNode: _newPasswordNode,
-                    nextFocus: _confirmPasswordNode,
-                    isPassword: true,
-                    controller: _passwordController,
-                    showLabelText: false,
-                  )),
-              Container(
-                  margin: const EdgeInsets.only(
-                      left: Dimensions.marginSizeLarge,
-                      right: Dimensions.marginSizeLarge,
-                      bottom: Dimensions.marginSizeDefault),
-                  child: CustomTextFieldWidget(
-                    isPassword: true,
-                    labelText: getTranslated('confirm_password', context),
-                    inputAction: TextInputAction.done,
-                    focusNode: _confirmPasswordNode,
-                    controller: _confirmPasswordController,
-                    showLabelText: false,
-                  )),
-              Container(
-                  margin: const EdgeInsets.only(
-                      left: 20, right: 20, bottom: 20, top: 30),
-                  child: Provider.of<AuthController>(context).isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Theme.of(context).primaryColor)))
-                      : CustomButton(
-                          onTap: resetPassword,
-                          buttonText:
-                              getTranslated('reset_password', context))),
-            ],
-          ),
-        ),
+    return Door(
+      title: getTranslated('password_reset', context)!,
+      onBack:
+          Navigator.canPop(context) ? () => Navigator.maybePop(context) : null,
+      child: Form(
+        key: _formKeyReset,
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CustomTextFieldWidget(
+              labelText: getTranslated('new_password', context),
+              focusNode: _newPasswordNode,
+              nextFocus: _confirmPasswordNode,
+              isPassword: true,
+              controller: _passwordController,
+              showLabelText: false),
+          const SizedBox(height: 16),
+          CustomTextFieldWidget(
+              isPassword: true,
+              labelText: getTranslated('confirm_password', context),
+              inputAction: TextInputAction.done,
+              focusNode: _confirmPasswordNode,
+              controller: _confirmPasswordController,
+              showLabelText: false),
+          const SizedBox(height: 24),
+          CustomButton(
+              isLoading: Provider.of<AuthController>(context).isLoading,
+              onTap: Provider.of<AuthController>(context).isLoading
+                  ? null
+                  : resetPassword,
+              buttonText: getTranslated('reset_password', context)),
+        ]),
       ),
     );
   }

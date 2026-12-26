@@ -1,8 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/features/address/address_delivery_eligibility.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
+import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
+
+import 'app_screen_harness.dart';
 
 /// J-14: an address this storefront cannot be sent a parcel at is refused with a clear message, and a visitor cannot order to one.
 ///
@@ -147,6 +151,33 @@ void main() {
     });
   });
 
+  group('the row of an address, built', () {
+    Future<void> open(WidgetTester tester, Map<String, dynamic> json) =>
+        ScreenHarness.open(tester,
+            screen: Scaffold(
+                body: AddressTypeWidget(
+                    address: AddressModel.fromJson(json), onTap: () {})),
+            customerOn: 'SA');
+
+    testWidgets(
+        'one that cannot be delivered to says so, in the server\'s own words',
+        (WidgetTester tester) async {
+      await open(
+          tester, body(canDeliver: false, refusal: 'We do not deliver here.'));
+
+      expect(find.text('King Fahd Rd 12'), findsOneWidget);
+      expect(find.text('We do not deliver here.'), findsOneWidget);
+    });
+
+    testWidgets('one the server said nothing about says nothing of it',
+        (WidgetTester tester) async {
+      await open(tester, body());
+
+      expect(find.text('King Fahd Rd 12'), findsOneWidget);
+      expect(find.byType(AddressRefusal), findsNothing);
+    });
+  });
+
   group('by reading the source', () {
     /// The source with its `//` comments stripped and every run of whitespace flattened to one space.
     ///
@@ -156,7 +187,8 @@ void main() {
     String codeOf(String path) => File(path)
         .readAsStringSync()
         .replaceAll(RegExp(r'//[^\n]*'), '')
-        .replaceAll(RegExp(r'\s+'), ' ');
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(' .', '.');
 
     test(
         'choosing an address for the order is refused where this storefront cannot deliver to it',
@@ -164,26 +196,18 @@ void main() {
       final String screen =
           codeOf('lib/features/address/screens/saved_address_list_screen.dart');
 
-      expect(screen, contains('address?.eligibility.refuses == true'));
-      expect(screen, contains('address?.storefrontDeliveryRefusal'));
+      expect(screen, contains('address.eligibility.refuses == true'));
+      expect(screen, contains('address.storefrontDeliveryRefusal'));
+      expect(screen.indexOf('eligibility.refuses == true'),
+          lessThan(screen.indexOf('.setAddressIndex(index)')),
+          reason: 'the question comes before the choice');
       // What it used to do: set the index unconditionally and pop.
       expect(
           screen,
           isNot(contains(
-              'onTap: () { Provider.of<CheckoutController>(context, listen: false) .setAddressIndex(index);')),
+              'onTap: () { Provider.of<CheckoutController>(context, listen: false).setAddressIndex(index);')),
           reason:
               'the unconditional choice that walked the customer into the refusal');
-    });
-
-    test(
-        'the row of an address that cannot be delivered to says so, in the server\'s own words',
-        () {
-      final String row =
-          codeOf('lib/features/address/widgets/address_type_widget.dart');
-
-      expect(row, contains('address?.eligibility.refuses == true'));
-      expect(row, contains('address?.storefrontDeliveryRefusal'));
-      expect(row, contains('subtitle:'));
     });
 
     test(
@@ -196,7 +220,7 @@ void main() {
 
       expect(controller, contains('String? get deliveryAddressRefusal'));
       expect(controller, contains('chosen?.eligibility.refuses == true'));
-      expect(screen, contains('orderProvider .deliveryAddressRefusal != null'));
+      expect(screen, contains('orderProvider.deliveryAddressRefusal != null'));
     });
 
     test('the refusal sentence is never written by this app', () {

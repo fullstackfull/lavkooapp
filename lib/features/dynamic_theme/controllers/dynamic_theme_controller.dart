@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_the
 import 'package:syriapharmacy/features/dynamic_theme/theme_preview.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 
 /// Holds the published home page, and keeps it fresh without ever showing a blank one.
 ///
@@ -26,6 +27,7 @@ class DynamicThemeController extends ChangeNotifier
     with WidgetsBindingObserver, StorefrontChangeAware {
   DynamicThemeController({
     required this.dynamicThemeServiceInterface,
+    this.experienceController,
     StorefrontChangeNotifier? storefrontChangeNotifier,
   }) {
     followStorefrontChanges(storefrontChangeNotifier);
@@ -39,6 +41,10 @@ class DynamicThemeController extends ChangeNotifier
   }
 
   final DynamicThemeServiceInterface dynamicThemeServiceInterface;
+
+  /// Told the look of every page the server answers with. A sync that fails tells it nothing, so
+  /// the look on screen stays as long as the page does, and longer.
+  final ExperienceController? experienceController;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -208,6 +214,7 @@ class DynamicThemeController extends ChangeNotifier
         if (cached != null && StorefrontScope.isCurrent(storefront)) {
           _payload = cached;
           _header = cachedHeader ?? ThemePayload.none;
+          _wearTheLookOf(cached);
           notifyListeners();
         }
       }
@@ -238,6 +245,11 @@ class DynamicThemeController extends ChangeNotifier
     }
   }
 
+  /// The first [sync] of a run, for a screen that needs to know the theme and is not the home.
+  Future<void> syncOnce() async {
+    if (!_hasSyncedThisSession) await sync();
+  }
+
   Future<void> _revalidate({
     required String page,
     required bool force,
@@ -261,6 +273,7 @@ class DynamicThemeController extends ChangeNotifier
           _pages.clear();
           _payload = ThemePayload.none;
           _header = ThemePayload.none;
+          _wearTheLookOf(ThemePayload.none);
           await dynamicThemeServiceInterface.dropCachedPayloads();
         } else if (!_payload.isRenderable) {
           _payload = ThemePayload.none;
@@ -288,6 +301,8 @@ class DynamicThemeController extends ChangeNotifier
     // A null payload on success is a 304: what is held is current.
     final fresh = response.response;
     if (fresh == null) return;
+
+    _wearTheLookOf(fresh);
 
     if (!fresh.isRenderable && _payload.isRenderable) {
       // The server now has nothing to show this build. Keeping the page already on screen is the
@@ -328,20 +343,31 @@ class DynamicThemeController extends ChangeNotifier
     }
   }
 
+  void _wearTheLookOf(ThemePayload page) => experienceController
+      ?.take(page.tokens.experience, isDraft: page.isDraft);
+
   // -------------------------------------------------------------------------------------------
 
   /// The data a section's own source produced, or null while it is still being fetched.
-  ApiResponseModel? dataFor(ThemeSectionSchema section) => _sectionData[section.uuid];
+  ApiResponseModel? dataFor(ThemeSectionSchema section) =>
+      _sectionData[_keyOf(section)];
+
+  /// The same section shows other products on the page of another brand, so its own address is part
+  /// of the name its data is kept under.
+  static String _keyOf(ThemeSectionSchema section) =>
+      '${section.uuid} ${section.source.requestPath ?? ''}';
 
   bool isSectionLoading(ThemeSectionSchema section) =>
-      _sectionsLoading.contains(section.uuid);
+      _sectionsLoading.contains(_keyOf(section));
 
   /// Fetch one section's data, once.
   ///
   /// Called by a renderer the first time it builds. Idempotent: a rebuild, a scroll back, or two
   /// renderers sharing a section will not fetch twice.
-  Future<void> loadSectionData(ThemeSectionSchema section) =>
-      loadKeyedData(section.uuid, section.source);
+  /// [source] is asked in place of the section's own address, for more of the same.
+  Future<void> loadSectionData(ThemeSectionSchema section,
+          {SectionSource? source}) =>
+      loadKeyedData(_keyOf(section), source ?? section.source);
 
   /// The same idempotent fetch, addressed by an explicit key — for sections that hold several
   /// sources at once (product_tabs keeps one result per tab: `uuid#0`, `uuid#1`, …).
@@ -471,6 +497,7 @@ class DynamicThemeController extends ChangeNotifier
     _header = ThemePayload.none;
     _hasSyncedThisSession = false;
     _lastError = null;
+    experienceController?.wearTheStorefronts();
     notifyListeners();
 
     if (_isLoading) {

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class ShippingInfoWidget extends StatelessWidget {
   final OrderDetailsController? order;
@@ -10,42 +9,16 @@ class ShippingInfoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(color: Theme.of(context).highlightColor),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${getTranslated('shipping_info', context)}',
-            style: robotoBold.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color)),
-        const SizedBox(height: Dimensions.marginSizeExtraSmall),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('${getTranslated('delivery_service_name', context)} : ',
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color)),
-          Text(
-              (order!.orders!.deliveryServiceName != null &&
-                      order!.orders!.deliveryServiceName!.isNotEmpty)
-                  ? order!.orders!.deliveryServiceName!
-                  : '',
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color))
-        ]),
-        const SizedBox(height: Dimensions.marginSizeExtraSmall),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('${getTranslated('tracking_id', context)} : ',
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color)),
-          Text(
-              order!.orders!.thirdPartyDeliveryTrackingId != null
-                  ? order!.orders!.thirdPartyDeliveryTrackingId!
-                  : '',
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color)),
-        ]),
+    final shipped = order!.orders!;
+
+    return LavkooPanel(
+      title: getTranslated('shipping_info', context),
+      icon: Icons.local_shipping_outlined,
+      child: Column(children: [
+        LavkooFact('${getTranslated('delivery_service_name', context)}',
+            shipped.deliveryServiceName ?? ''),
+        LavkooFact('${getTranslated('tracking_id', context)}',
+            shipped.thirdPartyDeliveryTrackingId ?? ''),
       ]),
     );
   }

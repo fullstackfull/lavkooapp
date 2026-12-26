@@ -1,14 +1,24 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
@@ -18,8 +28,8 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 ///
 /// One renderer, and every display style the builder offers for each:
 ///
-///   category_grid   circles · cards · tiles · chips
-///   brand_slider    tiles · circles · rail
+///   category_grid   circles · cards · tiles · chips · rail · mosaic · rows
+///   brand_slider    marquee · grid · story
 ///   vendor_slider   cards · rail · compact
 ///
 /// The styles share the same entry model and tap handling; only the arrangement changes, which is
@@ -48,8 +58,14 @@ enum TaxonomyLayout {
   vendorStorefront,
   labelledGrid,
   bareGrid,
+  nameCards,
   chips,
   compactList,
+  tileRail,
+  mosaic,
+  rows,
+  logoStrip,
+  logoGrid,
 }
 
 /// The layout a taxonomy section's display style asks for.
@@ -61,9 +77,10 @@ enum TaxonomyLayout {
 TaxonomyLayout taxonomyLayoutFor(String type, String? variant) {
   return switch (type) {
     'brand_slider' => switch (variant) {
-      'grid' => TaxonomyLayout.labelledGrid,
+      'grid' => TaxonomyLayout.logoGrid,
       'story' => TaxonomyLayout.circleRail,
-      _ => TaxonomyLayout.cardRail,
+      // The marks alone, running past, as on the website.
+      _ => TaxonomyLayout.logoStrip,
     },
     'vendor_slider' => switch (variant) {
       'rail' => TaxonomyLayout.cardRail,
@@ -75,9 +92,12 @@ TaxonomyLayout taxonomyLayoutFor(String type, String? variant) {
     },
   // category_grid, and anything new that lands here before it has a branch of its own.
     _ => switch (variant) {
-      'cards' => TaxonomyLayout.labelledGrid,
+      'cards' => TaxonomyLayout.nameCards,
       'tiles' => TaxonomyLayout.bareGrid,
       'chips' => TaxonomyLayout.chips,
+      'rail' => TaxonomyLayout.tileRail,
+      'mosaic' => TaxonomyLayout.mosaic,
+      'rows' => TaxonomyLayout.rows,
       _ => TaxonomyLayout.circleRail,
     },
   };
@@ -112,6 +132,8 @@ class _TaxonomySection extends StatefulWidget {
 
 class _TaxonomySectionState extends State<_TaxonomySection> {
   static const ThemeActionResolver _actions = ThemeActionResolver();
+  static const int _everyShop = 200;
+  static const int _last = 1 << 30;
 
   /// Requests this section's data if the controller does not hold it.
   ///
@@ -123,7 +145,14 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
   void _ensureDataRequested() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<DynamicThemeController>().loadSectionData(widget.section);
+      final section = widget.section;
+      // The shops picked by hand may stand anywhere in the list, which comes in pages.
+      final source = section.settings.ids('shop_ids').isEmpty
+          ? section.source
+          : section.source.askingFor(_everyShop);
+      context
+          .read<DynamicThemeController>()
+          .loadSectionData(section, source: source);
     });
   }
 
@@ -135,7 +164,10 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
   @override
   Widget build(BuildContext context) {
     final section = widget.section;
-    final limit = section.settings.integer('limit', 12).clamp(1, 40);
+    final limit = widget.kind == _Kind.vendor &&
+            section.settings.ids('shop_ids').isNotEmpty
+        ? section.settings.ids('shop_ids').length
+        : section.settings.integer('limit', 12).clamp(1, 40);
 
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
@@ -149,7 +181,8 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
           );
         }
 
-        final entries = _entriesFrom(response.response?.data).take(limit).toList();
+        final entries =
+            _picked(_entriesFrom(response.response?.data)).take(limit).toList();
         if (entries.isEmpty) return const SizedBox.shrink();
 
         // The vendor sections' stats toggle (default on, like the web): rating and how much
@@ -157,12 +190,17 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
         final showStats = widget.kind == _Kind.vendor &&
             section.settings.flag('stats', true);
 
-        final Widget body = switch (
-        taxonomyLayoutFor(widget.section.type, section.variant)) {
+        final Widget body = switch (_layoutOf(context, section)) {
           TaxonomyLayout.shopCards => _CardRail(
               entries: entries,
               onTap: _open,
-              width: 200,
+              // As many beside each other as were asked for on a phone, with the edge of the next
+              // in sight; else the width a shop's card has always had.
+              width: switch (section.settings.forScreen(context, 'columns')) {
+                final columns? => MediaQuery.sizeOf(context).width /
+                    (columns.clamp(1, 4) + .3),
+                _ => 200,
+              },
               height: 120,
               showStats: showStats),
           TaxonomyLayout.vendorStorefront => _VendorStorefrontRail(
@@ -174,20 +212,23 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
           TaxonomyLayout.bareGrid => _ImageGrid(
               section: section, entries: entries, onTap: _open, labelBelow: false),
           TaxonomyLayout.chips => _Chips(entries: entries, onTap: _open),
+          TaxonomyLayout.tileRail => _TileRail(entries: entries, onTap: _open),
+          TaxonomyLayout.mosaic => _Mosaic(entries: entries, onTap: _open),
+          TaxonomyLayout.rows => _TintedRows(
+              section: section, entries: entries, onTap: _open),
+          TaxonomyLayout.nameCards => _NameCards(
+              section: section, entries: entries, onTap: _open),
           TaxonomyLayout.circleRail => _CircleRail(
               entries: entries,
               onTap: _open,
               // شعار الماركة يظهر كامل داخل الدائرة بدون قص
               containImages: widget.kind == _Kind.brand,
               size: widget.kind == _Kind.brand ? 70 : 68),
-        // العلامات التجارية صارت دوائر (كانت مستطيلات 132×84)
-          TaxonomyLayout.cardRail => widget.kind == _Kind.brand
-              ? _CircleRail(
-              entries: entries,
-              onTap: _open,
-              containImages: true,
-              size: 70)
-              : _CardRail(
+          TaxonomyLayout.logoGrid =>
+            _LogoGrid(section: section, entries: entries, onTap: _open),
+          TaxonomyLayout.logoStrip =>
+            _LogoStrip(entries: entries, onTap: _open),
+          TaxonomyLayout.cardRail => _CardRail(
               entries: entries,
               onTap: _open,
               width: 132,
@@ -198,10 +239,52 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
         return ThemeSectionShell(
           section: section,
           trailing: ThemeViewAll.forSection(section),
+          hasParts: true,
           child: body,
         );
       },
     );
+  }
+
+  /// The rows the merchant picked, in the order they were picked, or all of them.
+  Iterable<_Entry> _picked(List<_Entry> entries) {
+    final ids = widget.section.settings.ids(switch (widget.kind) {
+      _Kind.category => 'category_ids',
+      _Kind.vendor => 'shop_ids',
+      _Kind.brand => '',
+    });
+    if (ids.isEmpty) {
+      final shown = entries.where((entry) => !entry.isInner).toList();
+      // The website puts the categories in the order their shop numbered them, whichever way the
+      // answer lists them.
+      if (widget.kind == _Kind.category) {
+        mergeSort(shown,
+            compare: (one, other) =>
+                (one.place ?? _last).compareTo(other.place ?? _last));
+      }
+      return shown;
+    }
+
+    return ids
+        .map((id) =>
+            entries.where((entry) => (entry.shopId ?? entry.id) == id).firstOrNull)
+        .nonNulls;
+  }
+
+  /// The look says how the tiles of the categories are shaped, and the section which of the other
+  /// styles it takes, as on the website.
+  TaxonomyLayout _layoutOf(BuildContext context, ThemeSectionSchema section) {
+    final layout = taxonomyLayoutFor(section.type, section.variant);
+    final look = LavkooLook.of(context);
+    final isTheLooks = widget.kind == _Kind.category &&
+        layout == TaxonomyLayout.bareGrid;
+    if (!isTheLooks) return layout;
+
+    return switch (look.components.category) {
+      LookCategory.tiles => TaxonomyLayout.labelledGrid,
+      LookCategory.circles => TaxonomyLayout.circleRail,
+      LookCategory.pills => TaxonomyLayout.chips,
+    };
   }
 
   /// Entries out of whatever the endpoint returned.
@@ -222,11 +305,21 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
 
       return raw
           .whereType<Map>()
-          .map(_Entry.fromJson)
+          .expand(_withInner)
           .where((entry) => entry.name != null)
           .toList(growable: false);
     } catch (_) {
       return const [];
+    }
+  }
+}
+
+/// [json] and the categories inside it, which a merchant may have picked as well.
+Iterable<_Entry> _withInner(Map<dynamic, dynamic> json, [bool isInner = false]) sync* {
+  yield _Entry.fromJson(json, isInner: isInner);
+  if (json['childes'] case final List<dynamic> inner) {
+    for (final child in inner.whereType<Map>()) {
+      yield* _withInner(child, true);
     }
   }
 }
@@ -253,14 +346,17 @@ class _VendorStorefrontRail extends StatelessWidget {
       height: 214,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         itemCount: entries.length,
         separatorBuilder: (_, __) =>
         const SizedBox(width: Dimensions.paddingSizeSmall),
-        itemBuilder: (context, index) => _VendorStorefrontCard(
-            entry: entries[index],
-            showStats: showStats,
-            onTap: () => onTap(entries[index])),
+        itemBuilder: (context, index) => SectionPart(
+          index: index,
+          child: _VendorStorefrontCard(
+              entry: entries[index],
+              showStats: showStats,
+              onTap: () => onTap(entries[index])),
+        ),
       ),
     );
   }
@@ -288,7 +384,7 @@ class _VendorStorefrontCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: style.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: BrandColors.hairline),
+          border: Border.all(color: style.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Cover, with the logo riding its lower edge.
@@ -301,9 +397,9 @@ class _VendorStorefrontCard extends StatelessWidget {
                       top: Radius.circular(14)),
                   child: entry.cover != null
                       ? CustomImageWidget(image: entry.cover!, fit: BoxFit.cover)
-                      : const DecoratedBox(
+                      : DecoratedBox(
                       decoration:
-                      BoxDecoration(gradient: BrandGradients.primary)),
+                      BoxDecoration(gradient: style.look.glow(style.primary))),
                 ),
               ),
               if (entry.closed)
@@ -314,7 +410,8 @@ class _VendorStorefrontCard extends StatelessWidget {
                     padding:
                     const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: BrandColors.ink.withValues(alpha: .72),
+                      // Dark under white letters, whatever colours the section stands in.
+                      color: const Color(0xB814221B),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -334,7 +431,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: BrandColors.hairline),
+                    border: Border.all(color: style.border),
                   ),
                   child: entry.image != null
                       ? CustomImageWidget(
@@ -364,8 +461,8 @@ class _VendorStorefrontCard extends StatelessWidget {
                     ),
                     if (entry.official) ...[
                       const SizedBox(width: 4),
-                      const Icon(Icons.verified_rounded,
-                          size: 14, color: BrandColors.blue),
+                      Icon(Icons.verified_rounded,
+                          size: 14, color: style.look.palette.success),
                     ],
                   ]),
                   if (entry.official)
@@ -373,7 +470,7 @@ class _VendorStorefrontCard extends StatelessWidget {
                       getTranslated('official_store', context) ?? '',
                       maxLines: 1,
                       style: textRegular.copyWith(
-                          fontSize: 9, color: BrandColors.blue),
+                          fontSize: 9, color: style.look.palette.success),
                     ),
                   if (showStats) ...[
                     const SizedBox(height: 3),
@@ -409,14 +506,14 @@ class _VendorStorefrontCard extends StatelessWidget {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(vertical: 7),
                     decoration: BoxDecoration(
-                      gradient: BrandGradients.primary,
+                      gradient: style.look.glow(style.primary),
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       getTranslated('visit_store', context) ?? '',
                       maxLines: 1,
                       style: robotoBold.copyWith(
-                          fontSize: 10.5, color: Colors.white),
+                          fontSize: 10.5, color: style.look.palette.onPrimary),
                     ),
                   ),
                 ]),
@@ -439,9 +536,21 @@ class _Entry {
         this.cover,
         this.reviewCount,
         this.official = false,
-        this.closed = false});
+        this.closed = false,
+        this.shopId,
+        this.place,
+        this.isInner = false});
 
   final int? id;
+
+  /// The shop's own number, where the row is of its seller.
+  final int? shopId;
+
+  /// The number its shop gave it among the categories, the lowest first.
+  final int? place;
+
+  /// Whether it stands inside another category, and is shown only where it was picked.
+  final bool isInner;
   final String? slug;
   final String? name;
   final String? image;
@@ -464,7 +573,7 @@ class _Entry {
   /// Closed for a holiday or by the merchant: worth saying before a tap.
   final bool closed;
 
-  factory _Entry.fromJson(Map<dynamic, dynamic> json) {
+  factory _Entry.fromJson(Map<dynamic, dynamic> json, {bool isInner = false}) {
     // Shops carry their display name under `name` on the shop object, brands and categories
     // directly. Reading both keeps one parser serving all three.
     final shop = json['shop'];
@@ -472,6 +581,9 @@ class _Entry {
 
     return _Entry(
       id: int.tryParse('${json['id'] ?? source['id'] ?? ''}'),
+      shopId: shop is Map ? int.tryParse('${shop['id'] ?? ''}') : null,
+      place: int.tryParse('${json['priority'] ?? ''}'),
+      isInner: isInner,
       rating: double.tryParse('${json['average_rating'] ?? ''}'),
       productCount: int.tryParse('${json['product_count'] ?? ''}'),
       reviewCount: int.tryParse('${json['review_count'] ?? ''}'),
@@ -512,7 +624,7 @@ class _Entry {
   }
 }
 
-/// Round shortcuts in a scrolling row — the classic category rail.
+/// Round shortcuts in a scrolling row — the category rail.
 class _CircleRail extends StatelessWidget {
   const _CircleRail({
     required this.entries,
@@ -535,17 +647,17 @@ class _CircleRail extends StatelessWidget {
     final style = ThemeStyle.of(context);
 
     return SizedBox(
-      height: size + 44,
+      height: rowHeight(context, fixed: size + 8, letters: 36),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         itemCount: entries.length,
         separatorBuilder: (_, __) =>
         const SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
           final entry = entries[index];
 
-          return InkWell(
+          return SectionPart(index: index, child: InkWell(
             onTap: () => onTap(entry),
             borderRadius: BorderRadius.circular(size),
             child: SizedBox(
@@ -592,9 +704,161 @@ class _CircleRail extends StatelessWidget {
                 ],
               ),
             ),
-          );
+          ));
         },
       ),
+    );
+  }
+}
+
+/// The marks of the brands running past one after another, as on the website: a mark is read on its
+/// own ground, and its name is told to whoever cannot see it.
+class _LogoStrip extends StatelessWidget {
+  const _LogoStrip({required this.entries, required this.onTap});
+
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  static const double _size = 54;
+  static const double _between = 48;
+
+  /// How many fill the widest page twice over.
+  static const int _least = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final corners = BorderRadius.circular(4);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: ShaderMask(
+      // Both ends of it fade into the page.
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (room) => const LinearGradient(
+        stops: [0, .08, .92, 1],
+        colors: [
+          Colors.transparent,
+          Colors.black,
+          Colors.black,
+          Colors.transparent
+        ],
+      ).createShader(room),
+      child: RunningStrip(
+        time: const Duration(seconds: 32),
+        times: math.max(1, (_least / entries.length).ceil()),
+        children: [
+          for (final entry in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _between / 2),
+              child: Semantics(
+                button: true,
+                label: entry.name,
+                excludeSemantics: true,
+                onTap: () => onTap(entry),
+                child: InkWell(
+                  onTap: () => onTap(entry),
+                  borderRadius: corners,
+                  child: Container(
+                    width: _size,
+                    height: _size,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFDF7),
+                      borderRadius: corners,
+                      border: Border.all(color: palette.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: entry.image == null
+                        ? Center(
+                            child: Text(
+                              entry.name!.characters.first,
+                              textScaler: TextScaler.noScaling,
+                              style: const TextStyle(
+                                  color: Color(0xFF053522),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800),
+                            ),
+                          )
+                        : CustomImageWidget(
+                            image: entry.image!, fit: BoxFit.contain),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      ),
+    );
+  }
+}
+
+/// The marks of the brands on cards of their own, each with its name under it.
+class _LogoGrid extends StatelessWidget {
+  const _LogoGrid(
+      {required this.section, required this.entries, required this.onTap});
+
+  final ThemeSectionSchema section;
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  static const double _gap = 10;
+
+  /// The narrowest a card is before there is one fewer beside it.
+  static const double _least = 150;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final edge = SectionEdge.of(context);
+    final room = MediaQuery.sizeOf(context).width - edge * 2;
+    final columns =
+        section.settings.forScreen(context, 'columns')?.clamp(1, 6) ??
+            math.max(2, (room + _gap) ~/ (_least + _gap));
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: edge),
+      child: SectionColumns(columns: columns, gap: _gap, isLevel: true, children: [
+        for (final entry in entries)
+          Material(
+            color: style.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(11),
+              side: BorderSide(color: style.border),
+            ),
+            child: InkWell(
+              onTap: () => onTap(entry),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 110),
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (entry.image != null) ...[
+                      SizedBox(
+                        width: 110,
+                        height: 34,
+                        child: ExcludeSemantics(
+                          child: CustomImageWidget(
+                              image: entry.image!, fit: BoxFit.contain),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    Text(entry.name!,
+                        textAlign: TextAlign.center,
+                        textDirection: directionOf(entry.name!),
+                        style: _EntryLabel.styleOf(context)?.copyWith(
+                            color: style.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -607,7 +871,6 @@ class _CardRail extends StatelessWidget {
     required this.width,
     required this.height,
     this.showStats = false,
-    this.containImages = false,
   });
 
   final List<_Entry> entries;
@@ -615,9 +878,6 @@ class _CardRail extends StatelessWidget {
   final double width;
   final double height;
   final bool showStats;
-
-  /// Logos are contained on a soft surface; covers and photos fill the frame.
-  final bool containImages;
 
   @override
   Widget build(BuildContext context) {
@@ -627,14 +887,14 @@ class _CardRail extends StatelessWidget {
       height: height + (showStats ? 64 : 44),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         itemCount: entries.length,
         separatorBuilder: (_, __) =>
         const SizedBox(width: Dimensions.paddingSizeSmall),
         itemBuilder: (context, index) {
           final entry = entries[index];
 
-          return InkWell(
+          return SectionPart(index: index, child: InkWell(
             borderRadius: BorderRadius.circular(style.radius),
             onTap: () => onTap(entry),
             child: SizedBox(
@@ -649,16 +909,6 @@ class _CardRail extends StatelessWidget {
                       height: height,
                       child: entry.image == null
                           ? ColoredBox(color: style.surface)
-                          : containImages
-                          ? ColoredBox(
-                        color: Theme.of(context).cardColor,
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: CustomImageWidget(
-                              image: entry.image!,
-                              fit: BoxFit.contain),
-                        ),
-                      )
                           : CustomImageWidget(
                           image: entry.image!, fit: BoxFit.cover),
                     ),
@@ -669,7 +919,7 @@ class _CardRail extends StatelessWidget {
                 ],
               ),
             ),
-          );
+          ));
         },
       ),
     );
@@ -677,6 +927,34 @@ class _CardRail extends StatelessWidget {
 }
 
 /// A fixed grid of images — "cards" carries the label below, "tiles" overlays it on the image.
+/// The number of [columns] a grid was given, or as many fewer, down to two, as it takes for no word of its names to be cut in the middle
+/// on a narrow phone or under large text.
+int columnsThatHoldWholeWords(
+  BuildContext context, {
+  required Iterable<String> names,
+  required TextStyle? style,
+  required int columns,
+  required double Function(int columns) tileWidth,
+}) {
+  double widest = 0;
+  for (final name in names) {
+    final words = TextPainter(
+      text: TextSpan(
+          text: name, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    widest = math.max(widest, words.minIntrinsicWidth);
+    words.dispose();
+  }
+  int fitting = columns;
+  while (fitting > 2 && tileWidth(fitting) < widest) {
+    fitting--;
+  }
+
+  return fitting;
+}
+
 class _ImageGrid extends StatelessWidget {
   const _ImageGrid({
     required this.section,
@@ -690,13 +968,38 @@ class _ImageGrid extends StatelessWidget {
   final void Function(_Entry entry) onTap;
   final bool labelBelow;
 
+  /// Room for a name of two lines, so the pictures of a row are one size whatever their names.
+  double _wordsHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(12) * 1.35 * 2;
+
+  double _tileWidth(BuildContext context, int columns) =>
+      (MediaQuery.sizeOf(context).width -
+          SectionEdge.of(context) * 2 -
+          Dimensions.paddingSizeSmall * (columns - 1)) /
+      columns;
+
+  double _tileHeight(BuildContext context, int columns) =>
+      _tileWidth(context, columns) + 6 + _wordsHeight(context);
+
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
-    final columns = section.settings.integer('columns', 3).clamp(2, 4);
+    final corners = style.look.innerCorners;
+    final asked =
+        section.settings.forScreen(context, 'columns')?.clamp(1, 8) ??
+            section.settings.integer('columns', 3).clamp(2, 4);
+    final columns = labelBelow
+        ? columnsThatHoldWholeWords(
+            context,
+            names: entries.map((entry) => entry.name!),
+            style: _EntryLabel.styleOf(context),
+            columns: asked,
+            tileWidth: (columns) => _tileWidth(context, columns),
+          )
+        : asked;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -707,12 +1010,15 @@ class _ImageGrid extends StatelessWidget {
           mainAxisSpacing: Dimensions.paddingSizeSmall,
           crossAxisSpacing: Dimensions.paddingSizeSmall,
           childAspectRatio: labelBelow ? 0.78 : 1,
+          mainAxisExtent: labelBelow
+              ? _tileHeight(context, columns)
+              : null,
         ),
         itemBuilder: (context, index) {
           final entry = entries[index];
 
           final image = ClipRRect(
-            borderRadius: BorderRadius.circular(style.radius),
+            borderRadius: corners,
             child: entry.image != null
                 ? CustomImageWidget(
               image: entry.image!,
@@ -723,8 +1029,8 @@ class _ImageGrid extends StatelessWidget {
                 : ColoredBox(color: style.surface),
           );
 
-          return InkWell(
-            borderRadius: BorderRadius.circular(style.radius),
+          return SectionPart(index: index, child: InkWell(
+            borderRadius: corners,
             onTap: () => onTap(entry),
             child: labelBelow
                 ? Column(
@@ -732,7 +1038,9 @@ class _ImageGrid extends StatelessWidget {
               children: [
                 Expanded(child: image),
                 const SizedBox(height: 6),
-                _EntryLabel(name: entry.name!),
+                SizedBox(
+                      height: _wordsHeight(context),
+                      child: _EntryLabel(name: entry.name!)),
               ],
             )
                 : Stack(
@@ -743,7 +1051,7 @@ class _ImageGrid extends StatelessWidget {
                 // merchant chose.
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(style.radius),
+                    borderRadius: corners,
                     gradient: const LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.center,
@@ -774,7 +1082,7 @@ class _ImageGrid extends StatelessWidget {
                 ),
               ],
             ),
-          );
+          ));
         },
       ),
     );
@@ -782,6 +1090,396 @@ class _ImageGrid extends StatelessWidget {
 }
 
 /// Text pills that wrap — the densest arrangement, all names visible at once.
+/// Cards that give the name the room, with a small picture before it and the way in after it.
+class _NameCards extends StatelessWidget {
+  const _NameCards(
+      {required this.section, required this.entries, required this.onTap});
+
+  final ThemeSectionSchema section;
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  static const double _art = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final edge = SectionEdge.of(context);
+    const gap = Dimensions.paddingSizeSmall;
+    double roomOf(int columns) =>
+        SectionColumns.widthOf(
+            MediaQuery.sizeOf(context).width - edge * 2, columns, gap) -
+        _art -
+        46;
+    final asked =
+        section.settings.forScreen(context, 'columns')?.clamp(1, 4) ??
+            (MediaQuery.sizeOf(context).width < 600 ? 2 : 3);
+    final fitting = columnsThatHoldWholeWords(
+      context,
+      names: entries.map((entry) => entry.name!),
+      style: _EntryLabel.styleOf(context),
+      columns: asked,
+      tileWidth: roomOf,
+    );
+    // Large letters are given the whole row before a word of them is cut.
+    final columns =
+        fitting == 2 && MediaQuery.textScalerOf(context).scale(1) > 1.4
+            ? 1
+            : fitting;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: edge),
+      child: SectionColumns(
+        columns: columns,
+        gap: gap,
+        isLevel: columns > 1,
+        children: [
+          for (final entry in entries)
+            Material(
+              color: style.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: style.look.cardCorners,
+                side: BorderSide(color: style.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onTap(entry),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox.square(
+                        dimension: _art,
+                        child: entry.image == null
+                            ? ColoredBox(
+                                color: style.look.palette.surfaceAlt,
+                                child: Center(
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                        entry.name!.characters.first,
+                                        textScaler: TextScaler.noScaling,
+                                        style: TextStyle(
+                                            color: style.primary,
+                                            fontWeight: FontWeight.w800)),
+                                  ),
+                                ),
+                              )
+                            : CustomImageWidget(
+                                image: entry.image!, fit: BoxFit.cover),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(entry.name!,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: _EntryLabel.styleOf(context)
+                              ?.copyWith(color: style.textPrimary)),
+                    ),
+                    Icon(forwardChevron(context),
+                        size: 18, color: style.mutedText),
+                  ]),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Categories as calm rows, the name of each on one side and its picture on the other.
+class _TintedRows extends StatelessWidget {
+  const _TintedRows(
+      {required this.section, required this.entries, required this.onTap});
+
+  final ThemeSectionSchema section;
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  /// The colours a row stands on, as the stylesheet of the website mixes them.
+  List<Color> _tones(ExperiencePalette palette) {
+    Color tint(Color color, double part) =>
+        Color.alphaBlend(color.withValues(alpha: part), palette.surface);
+
+    return section.settings.string('row_colors') == 'palette_in_turn'
+        ? [
+            tint(palette.accent, .26),
+            tint(palette.primary, .11),
+            tint(palette.highlight, .3),
+            palette.surfaceAlt,
+          ]
+        : [palette.surfaceAlt];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+    final tones = _tones(style.look.palette);
+    final isPhone = MediaQuery.sizeOf(context).width < 768;
+    final columns = isPhone
+        ? 1
+        : section.settings.integer('row_columns', 2).clamp(1, 3);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: SectionColumns(
+        columns: columns,
+        gap: isPhone ? 10 : 16,
+        isLevel: true,
+        children: [
+          for (final (index, entry) in entries.indexed)
+            Material(
+              color: tones[index % tones.length],
+              borderRadius: style.look.cardCorners,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onTap(entry),
+                child: Row(children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 16),
+                      child: Text(entry.name!,
+                          style: TextStyle(
+                              color: style.textPrimary,
+                              fontSize: 18,
+                              height: 1.4,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  SizedBox.square(
+                    dimension: 112,
+                    child: entry.image == null
+                        ? Center(
+                            child: ExcludeSemantics(
+                              child: Text(entry.name!.characters.first,
+                                  textScaler: TextScaler.noScaling,
+                                  style: TextStyle(
+                                      color:
+                                          style.primary.withValues(alpha: .5),
+                                      fontSize: 40,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                          )
+                        : CustomImageWidget(
+                            image: entry.image!, fit: BoxFit.cover),
+                  ),
+                ]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A category as a card: its picture, and its name on the card's own ground under it.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({required this.entry, required this.onTap});
+
+  final _Entry entry;
+  final VoidCallback onTap;
+
+  /// Room for a name of two lines, so that the pictures of a row are one size.
+  static double namesHeight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(13) * 1.3 * 2 + 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ThemeStyle.of(context);
+
+    return Material(
+      color: style.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: style.look.cardCorners,
+        side: BorderSide(color: style.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ExcludeSemantics(
+                  child: entry.image == null
+                      ? ColoredBox(
+                          color: style.look.palette.surfaceAlt,
+                          child: Center(
+                            child: Text(entry.name!.characters.first,
+                                textScaler: TextScaler.noScaling,
+                                style: TextStyle(
+                                    color: style.primary,
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                        )
+                      : CustomImageWidget(
+                          image: entry.image!,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                ),
+              ),
+              Container(
+                height: namesHeight(context),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(entry.name!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: style.textPrimary,
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ]),
+      ),
+    );
+  }
+}
+
+/// The cards of the categories in one row that is swiped.
+class _TileRail extends StatelessWidget {
+  const _TileRail({required this.entries, required this.onTap});
+
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    // Two and the edge of a third on a phone, so that the row is seen to go on.
+    final width = (MediaQuery.sizeOf(context).width * .385).clamp(120.0, 190.0);
+
+    return SizedBox(
+      height: width + _CategoryTile.namesHeight(context),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+        itemCount: entries.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        itemBuilder: (context, index) => SectionPart(
+          index: index,
+          child: SizedBox(
+            width: width,
+            child: _CategoryTile(
+                entry: entries[index], onTap: () => onTap(entries[index])),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The cards of the categories in sizes that take turns, six by six: a large one, two small ones, a
+/// wide one, and two small ones again. Whatever is left alone in its row has all of it.
+class _Mosaic extends StatelessWidget {
+  const _Mosaic({required this.entries, required this.onTap});
+
+  final List<_Entry> entries;
+  final void Function(_Entry entry) onTap;
+
+  static const double _gap = Dimensions.paddingSizeSmall;
+  static const int _inATurn = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final low = 118 + _CategoryTile.namesHeight(context);
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+      child: Column(children: [
+        for (var first = 0; first < entries.length; first += _inATurn) ...[
+          if (first > 0) const SizedBox(height: _gap),
+          ...isWide ? _wide(first, low) : _narrow(first, low),
+        ],
+      ]),
+    );
+  }
+
+  /// Those from [first] that there are, [most] at most.
+  List<int> _from(int first, int most) => [
+        for (var at = first; at < math.min(first + most, entries.length); at++)
+          at
+      ];
+
+  Widget _tile(int at) => SectionPart(
+        index: at,
+        child: _CategoryTile(
+            entry: entries[at], onTap: () => onTap(entries[at])),
+      );
+
+  Widget _row(List<int> places, double height) => SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (count, at) in places.indexed) ...[
+              if (count > 0) const SizedBox(width: _gap),
+              Expanded(child: _tile(at)),
+            ],
+          ],
+        ),
+      );
+
+  Iterable<Widget> _spaced(List<Widget> rows) sync* {
+    for (final (at, row) in rows.indexed) {
+      if (at > 0) yield const SizedBox(height: _gap);
+      yield row;
+    }
+  }
+
+  Iterable<Widget> _narrow(int first, double low) {
+    final pairs = [
+      (_from(first, 1), low * 2 + _gap),
+      (_from(first + 1, 2), low),
+      (_from(first + 3, 1), low),
+      (_from(first + 4, 2), low),
+    ];
+    return _spaced([
+      for (final (places, height) in pairs)
+        if (places.isNotEmpty) _row(places, height),
+    ]);
+  }
+
+  /// Where there is room, the small ones stand beside the large one.
+  Iterable<Widget> _wide(int first, double low) {
+    final small = _from(first + 1, 2);
+    final broad = _from(first + 3, 1);
+    final last = _from(first + 4, 2);
+
+    return _spaced([
+      SizedBox(
+        height: low * 2 + _gap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _tile(first)),
+            if (small.isNotEmpty) ...[
+              const SizedBox(width: _gap),
+              Expanded(
+                child: Column(children: [
+                  Expanded(
+                      child: _row(small, double.infinity)),
+                  if (broad.isNotEmpty) ...[
+                    const SizedBox(height: _gap),
+                    Expanded(child: _row(broad, double.infinity)),
+                  ],
+                ]),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (last.isNotEmpty) _row(last, low),
+    ]);
+  }
+}
+
 class _Chips extends StatelessWidget {
   const _Chips({required this.entries, required this.onTap});
 
@@ -793,13 +1491,13 @@ class _Chips extends StatelessWidget {
     final style = ThemeStyle.of(context);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: Wrap(
         spacing: Dimensions.paddingSizeExtraSmall,
         runSpacing: Dimensions.paddingSizeExtraSmall,
         children: [
-          for (final entry in entries)
-            ActionChip(
+          for (final (index, entry) in entries.indexed)
+            SectionPart(index: index, child: ActionChip(
               onPressed: () => onTap(entry),
               label: Text(entry.name!),
               labelStyle: Theme.of(context).textTheme.bodySmall,
@@ -808,7 +1506,7 @@ class _Chips extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(style.radius * 2),
               ),
-            ),
+            )),
         ],
       ),
     );
@@ -829,11 +1527,11 @@ class _CompactList extends StatelessWidget {
     final style = ThemeStyle.of(context);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
       child: Column(
         children: [
-          for (final entry in entries)
-            InkWell(
+          for (final (index, entry) in entries.indexed)
+            SectionPart(index: index, child: InkWell(
               borderRadius: BorderRadius.circular(style.radius),
               onTap: () => onTap(entry),
               child: Padding(
@@ -875,7 +1573,7 @@ class _CompactList extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+            )),
         ],
       ),
     );
@@ -888,6 +1586,12 @@ class _EntryLabel extends StatelessWidget {
   final String name;
   final int maxLines;
 
+  static TextStyle? styleOf(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        height: 1.15,
+      );
+
   @override
   Widget build(BuildContext context) {
     return Text(
@@ -895,10 +1599,7 @@ class _EntryLabel extends StatelessWidget {
       maxLines: maxLines,
       textAlign: TextAlign.center,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        fontWeight: FontWeight.w600,
-        height: 1.15,
-      ),
+      style: styleOf(context),
     );
   }
 }
@@ -914,7 +1615,7 @@ class _Shimmer extends StatelessWidget {
       height: 108,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         itemCount: 5,
         separatorBuilder: (_, __) =>
         const SizedBox(width: Dimensions.paddingSizeSmall),

@@ -945,15 +945,16 @@ class MaintenanceMode {
 
   MaintenanceMode.fromJson(Map<String, dynamic> json) {
     maintenanceStatus = int.tryParse(json['maintenance_status'].toString());
-    selectedMaintenanceSystem = json['selected_maintenance_system'] != null
+    // A shop that never set these sends an empty list where the others send a map.
+    selectedMaintenanceSystem = json['selected_maintenance_system'] is Map<String, dynamic>
         ? SelectedMaintenanceSystem.fromJson(
             json['selected_maintenance_system'])
         : null;
-    maintenanceMessages = json['maintenance_messages'] != null
+    maintenanceMessages = json['maintenance_messages'] is Map<String, dynamic>
         ? MaintenanceMessages.fromJson(json['maintenance_messages'])
         : null;
 
-    maintenanceTypeAndDuration = json['maintenance_type_and_duration'] != null
+    maintenanceTypeAndDuration = json['maintenance_type_and_duration'] is Map<String, dynamic>
         ? MaintenanceTypeAndDuration.fromJson(
             json['maintenance_type_and_duration'])
         : null;

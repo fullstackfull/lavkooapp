@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/domain/services/product_details_service_interface.dart';
@@ -75,6 +77,7 @@ class ProductDetailsController extends ChangeNotifier
 
         // ✅ Meta Tracking: View Content event
         if (_productDetailsModel!.id != null) {
+          unawaited(RecentlyViewed.add(_productDetailsModel!.id!));
           MetaTrackingService().logViewContent(
             contentId: _productDetailsModel!.id.toString(),
             contentType: 'product',
@@ -157,8 +160,9 @@ class ProductDetailsController extends ChangeNotifier
   }
 
   void initData(ProductDetailsModel product, int? minimumOrderQuantity,
-      BuildContext context) {
-    _variantIndex = 0;
+      BuildContext context, {String? color}) {
+    final picked = product.colors?.indexWhere((each) => each.code == color) ?? 0;
+    _variantIndex = picked < 0 ? 0 : picked;
     _quantity = minimumOrderQuantity;
     _variationIndex = [];
     for (int i = 0; i <= product.choiceOptions!.length; i++) {

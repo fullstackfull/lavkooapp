@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/helper/responsive_helper.dart';
@@ -35,7 +36,7 @@ class CustomTextFieldWidget extends StatefulWidget {
   final bool isEnabled;
   final int maxLines;
   final TextCapitalization capitalization;
-  final double borderRadius;
+  final double? borderRadius;
   final String? prefixIcon;
   final String? suffixIcon;
   final String? suffixIcon2;
@@ -44,7 +45,7 @@ class CustomTextFieldWidget extends StatefulWidget {
   final bool showLabelText;
   final String? countryDialCode;
   final double prefixHeight;
-  final Color borderColor;
+  final Color? borderColor;
   final List<TextInputFormatter>? inputFormatters;
   final Function(CountryCode countryCode)? onCountryChanged;
   final bool required;
@@ -66,7 +67,7 @@ class CustomTextFieldWidget extends StatefulWidget {
       this.titleText,
       this.nextFocus,
       this.isEnabled = true,
-      this.borderColor = const Color(0xFFBFBFBF),
+      this.borderColor,
       this.inputType = TextInputType.text,
       this.inputAction = TextInputAction.next,
       this.maxLines = 1,
@@ -84,7 +85,7 @@ class CustomTextFieldWidget extends StatefulWidget {
       this.showLabelText = true,
       this.showBorder = true,
       this.filled = true,
-      this.borderRadius = 10,
+      this.borderRadius,
       this.prefixHeight = 50,
       this.countryDialCode,
       this.onCountryChanged,
@@ -135,6 +136,18 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final corners = widget.borderRadius == null
+        ? look.innerCorners
+        : BorderRadius.circular(widget.borderRadius!);
+    OutlineInputBorder line(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+            borderRadius: corners,
+            borderSide: widget.showBorder
+                ? BorderSide(color: color, width: width)
+                : BorderSide.none);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -146,7 +159,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                       fontWeight: FontWeight.w400,
                       fontSize: 14,
-                      color: const Color(0xFF202532)),
+                      color: palette.text),
                   children: [
                 if (widget.isRequiredFill)
                   TextSpan(
@@ -154,7 +167,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                       style: Theme.of(context).textTheme.titleMedium!.copyWith(
                           fontWeight: FontWeight.w500,
                           fontSize: 16,
-                          color: Colors.red))
+                          color: palette.error))
               ])),
         if (widget.titleText != null) const SizedBox(height: 8),
         TextFormField(
@@ -166,7 +179,9 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
             readOnly: widget.readOnly,
             onTap: widget.onTap,
             autovalidateMode: AutovalidateMode.onUserInteraction,
-            style: textRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+            style: textMedium.copyWith(
+                fontSize: Dimensions.fontSizeLarge,
+                color: widget.isEnabled ? palette.text : palette.mutedText),
             textInputAction: widget.inputAction,
             keyboardType: widget.inputType,
             cursorColor: Theme.of(context).primaryColor,
@@ -197,42 +212,25 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                     : widget.inputFormatters,
             decoration: InputDecoration(
               isDense: widget.isDense,
-              contentPadding:
-                  widget.padding ?? EdgeInsets.all(Dimensions.fontSizeDefault),
+              contentPadding: widget.padding ??
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               alignLabelWithHint: false,
               floatingLabelBehavior: FloatingLabelBehavior.auto,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
-                  borderSide: BorderSide(
-                    color: widget.showBorder
-                        ? widget.borderColor
-                        : Colors.transparent,
-                    width: widget.showBorder ? 1 : 0,
-                  )),
-
-              focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
-                  borderSide: BorderSide(
-                    color: widget.showBorder
-                        ? Theme.of(context).primaryColor
-                        : Colors.transparent,
-                    width: widget.showBorder ? 1.5 : 0,
-                  )),
-
-              enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
-                  borderSide: BorderSide(
-                    color: widget.showBorder
-                        ? widget.borderColor
-                        : Colors.transparent,
-                    width: widget.showBorder ? 1 : 0,
-                  )),
-
-              fillColor: Theme.of(context).cardColor,
+              border: line(widget.borderColor ?? palette.border),
+              enabledBorder: line(widget.borderColor ?? palette.border),
+              disabledBorder: line(palette.border),
+              focusedBorder: line(palette.primary, 1.8),
+              errorBorder: line(palette.error),
+              focusedErrorBorder: line(palette.error, 1.8),
+              errorStyle: textRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall, color: palette.error),
+              errorMaxLines: 3,
+              fillColor:
+                  widget.isEnabled ? palette.surface : palette.surfaceAlt,
               floatingLabelStyle: widget.showLabelText
                   ? textRegular.copyWith(
                       fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).hintColor.withValues(alpha: .75))
+                      color: palette.mutedText)
                   : null,
               filled: widget.filled,
               // labelText : widget.showLabelText? widget.labelText?? widget.hintText : null,
@@ -273,11 +271,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                       child: Container(
                           width: widget.prefixHeight,
                           padding: const EdgeInsets.all(1),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(widget.borderRadius),
-                                  bottomLeft:
-                                      Radius.circular(widget.borderRadius))),
+                          decoration: BoxDecoration(borderRadius: corners),
                           child: Center(
                             child: CustomAssetImageWidget(
                                 height: 20,

@@ -546,7 +546,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
         onResponse: (data, source) {
           try {
             _mostSearchingProduct = ProductModel.fromJson(data);
-          } finally {
+          } catch (_) {
             _mostSearchingProduct = ProductModel(products: []);
           }
           notifyListeners();

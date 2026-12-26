@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/features/chat/domain/models/chat_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -8,7 +11,6 @@ import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
@@ -100,8 +102,17 @@ class _ChatItemWidgetState extends State<ChatItemWidget> {
       }
     }
 
-    return Consumer<ChatController>(builder: (context, chatController, _) {
-      return InkWell(
+    final chatController = context.watch<ChatController>();
+    final palette = LavkooLook.of(context).palette;
+    final isOwn = widget.chat?.adminId == 0;
+    final own = splashController.configModel?.inHouseShop;
+    final unseen = widget.chat!.unseenMessageCount ?? 0;
+    final isShut = isShopTemporaryClose(splashController);
+    final picture = isOwn ? '${own?.imageFullUrl?.path}' : '$image';
+
+    return Material(
+      color: unseen > 0 ? palette.surfaceAlt : Colors.transparent,
+      child: InkWell(
         onTap: () {
           chatController.seenMessage(
             context,
@@ -141,144 +152,74 @@ class _ChatItemWidgetState extends State<ChatItemWidget> {
             );
           }
         },
-        child: Container(
-          decoration: BoxDecoration(
-              color: (widget.chat!.unseenMessageCount != null &&
-                      widget.chat!.unseenMessageCount! > 0)
-                  ? Theme.of(context).primaryColor.withValues(alpha: .05)
-                  : Theme.of(context).cardColor),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                vertical: Dimensions.paddingSizeDefault,
-                horizontal: Dimensions.paddingSizeDefault),
-            child: Row(children: [
-              Stack(children: [
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: .25),
-                        width: .5),
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(100),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            widget.chatProvider.userTypeIndex == 0
+                ? ClipOval(
                     child: CustomImageWidget(
-                      image: (widget.chat?.adminId == 0)
-                          ? "${splashController.configModel?.inHouseShop?.imageFullUrl?.path}"
-                          : '$image',
-                      height: 50,
-                      width: 50,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                if (isShopTemporaryClose(splashController))
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: Colors.black54.withValues(alpha: .65),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(100),
-                      child: Center(
-                          child: Text(
-                        getTranslated("temporary_closed", context) ?? '',
-                        style: textMedium.copyWith(
-                            color: Colors.white,
-                            fontSize: Dimensions.fontSizeSmall),
-                        textAlign: TextAlign.center,
-                      )),
-                    ),
-                  ),
-                if (!isShopTemporaryClose(splashController) && vacationIsOn)
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: Colors.black54.withValues(alpha: .65),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(100),
-                      child: Center(
-                          child: Text(
-                        getTranslated("close", context) ?? '',
-                        style: textMedium.copyWith(color: Colors.white),
-                      )),
-                    ),
-                  ),
-              ]),
-              const SizedBox(width: Dimensions.paddingSizeDefault),
-              Expanded(
-                  child: Column(children: [
-                Row(children: [
-                  (widget.chat?.adminId == 0)
-                      ? Expanded(
-                          child: Text(
-                          "${splashController.configModel?.inHouseShop?.name}",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color),
-                        ))
-                      : Expanded(
-                          child: Text(
-                          name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color),
-                        )),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Text(DateConverter.compareDates(widget.chat?.createdAt ?? ''),
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).hintColor,
-                      )),
-                ]),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Row(children: [
-                  Expanded(
-                      child: Text(
-                    widget.chat!.message ??
-                        getTranslated('sent_attachment', context)!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).textTheme.bodyLarge?.color),
-                  )),
-                  if (widget.chat!.unseenMessageCount != null &&
-                      widget.chat!.unseenMessageCount! > 0)
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                  if (widget.chat!.unseenMessageCount != null &&
-                      widget.chat!.unseenMessageCount! > 0)
-                    CircleAvatar(
-                      radius: 12,
-                      backgroundColor: Theme.of(context).primaryColor,
-                      child: Text('${widget.chat!.unseenMessageCount}',
+                        image: picture, width: 56, height: 56))
+                : ShopFace(
+                    size: 56, picture: picture, isShut: isShut || vacationIsOn),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text((isOwn ? own?.name : name) ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textBold.copyWith(
+                                fontSize: 15.5, color: palette.text)),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                          DateConverter.compareDates(
+                              widget.chat?.createdAt ?? ''),
                           style: textRegular.copyWith(
-                            color: Colors.white,
-                            fontSize: Dimensions.fontSizeSmall,
-                          )),
-                    ),
-                ]),
-              ])),
-            ]),
-          ),
+                              fontSize: 12.5,
+                              color: unseen > 0
+                                  ? palette.primary
+                                  : palette.mutedText)),
+                    ]),
+                    if (isShut || vacationIsOn)
+                      Text(
+                          getTranslated(
+                              isShut ? 'temporary_closed' : 'close_for_now',
+                              context)!,
+                          style: textMedium.copyWith(
+                              fontSize: 12.5,
+                              height: 1.6,
+                              color: palette.error)),
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      Expanded(
+                        child: Text(
+                            widget.chat!.message ??
+                                getTranslated('sent_attachment', context)!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: (unseen > 0 ? textMedium : textRegular)
+                                .copyWith(
+                                    fontSize: 14,
+                                    height: 1.5,
+                                    color: unseen > 0
+                                        ? palette.text
+                                        : palette.mutedText)),
+                      ),
+                      if (unseen > 0) ...[
+                        const SizedBox(width: 10),
+                        LavkooCount(unseen),
+                      ],
+                    ]),
+                  ]),
+            ),
+          ]),
         ),
-      );
-    });
+      ),
+    );
   }
 
   bool isShopTemporaryClose(SplashController splashController) =>

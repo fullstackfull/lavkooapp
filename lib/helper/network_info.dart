@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 class NetworkInfo {
   final Connectivity connectivity;
@@ -87,7 +88,7 @@ class NetworkInfo {
                           ? getTranslated('connected', Get.context!)!
                           : getTranslated('no_connection', Get.context!)!,
                       style: TextStyle(
-                        fontFamily: 'SF-Pro-Rounded-Regular',
+                        fontFamily: WornLook.family,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: textColor,

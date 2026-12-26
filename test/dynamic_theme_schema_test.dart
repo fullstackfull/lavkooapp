@@ -95,7 +95,7 @@ void main() {
   });
 
   group('ThemeRevision sync decision', () {
-    const held = ThemePayload(
+    final held = ThemePayload(
       page: 'home',
       revision: 41,
       schemaVersion: 1,

@@ -4,8 +4,32 @@ import 'package:syriapharmacy/main.dart';
 import 'package:intl/intl.dart';
 
 class DateConverter {
+  /// A date as it is read in the language of the app, with the digits its prices are written with.
+  static DateFormat _written(String pattern) {
+    final context = Get.context;
+    final language = context == null
+        ? null
+        : Localizations.maybeLocaleOf(context)?.languageCode;
+
+    return language != null && DateFormat.localeExists(language)
+        ? (DateFormat(pattern, language)..useNativeDigits = false)
+        : DateFormat(pattern);
+  }
+
+  /// The day alone, with its year when it is not this one.
+  static String dayOf(DateTime moment) {
+    final day = moment.toLocal();
+    return _written(day.year == DateTime.now().year
+            ? 'EEEE d MMMM'
+            : 'EEEE d MMMM yyyy')
+        .format(day);
+  }
+
+  static String timeOf(DateTime moment) =>
+      _written('h:mm a').format(moment.toLocal());
+
   static String localToIsoString(DateTime dateTime) {
-    return DateFormat('d MMMM, yyyy ').format(dateTime.toLocal());
+    return _written('d MMMM, yyyy ').format(dateTime.toLocal());
   }
 
   static String formatDate(DateTime dateTime) {
@@ -13,7 +37,7 @@ class DateConverter {
   }
 
   static String estimatedDate(DateTime dateTime) {
-    return DateFormat('dd MMM yyyy').format(dateTime);
+    return _written('dd MMM yyyy').format(dateTime);
   }
 
   static DateTime convertStringToDatetime(String dateTime) {
@@ -39,7 +63,7 @@ class DateConverter {
   }
 
   static String localDateToIsoStringAMPMOrder(DateTime dateTime) {
-    return DateFormat('dd MMM yyyy, h:mm a ').format(dateTime.toLocal());
+    return _written('dd MMM yyyy, h:mm a ').format(dateTime.toLocal());
   }
 
   static String isoStringToLocalTimeOnly(String dateTime) {
@@ -75,26 +99,26 @@ class DateConverter {
   }
 
   static String dateFormatForWalletBonus(String dateTime) {
-    return DateFormat('dd MMM, yyyy').format(isoStringToLocalDate(dateTime));
+    return _written('dd MMM, yyyy').format(isoStringToLocalDate(dateTime));
   }
 
   static String dateTimeStringToDateTime(String dateTime) {
-    return DateFormat('dd MMM, yyyy')
+    return _written('dd MMM, yyyy')
         .format(DateFormat('yyyy-MM-ddTHH:mm:ss').parse(dateTime));
   }
 
   static String dateTimeStringToDateAndTime(String dateTime) {
-    return DateFormat('hh:mm a, dd MMM yyyy')
+    return _written('d MMM yyyy, h:mm a')
         .format(DateFormat('yyyy-MM-ddTHH:mm:ss').parse(dateTime));
   }
 
   static String dateTimeStringToMonthDateAndTime(String dateTime) {
-    return DateFormat('MMMM d, yyyy')
+    return _written('MMMM d, yyyy')
         .format(DateFormat('yyyy-MM-ddTHH:mm:ss').parse(dateTime));
   }
 
   static String refundDateTime(String dateTime) {
-    return DateFormat('dd MMM yyyy')
+    return _written('dd MMM yyyy')
         .format(DateFormat('yyyy-MM-ddTHH:mm:ss').parse(dateTime));
   }
 
@@ -193,7 +217,7 @@ class DateConverter {
     } else if (daysDifference >= 2 && daysDifference <= 7) {
       return '$daysDifference ${getTranslated("days_ago", Get.context!)}';
     } else {
-      return DateFormat('MM/dd/yyyy').format(parsedDate);
+      return dayOf(parsedDate);
     }
   }
 
@@ -220,7 +244,7 @@ class DateConverter {
       } else if (difference == 1) {
         return getTranslated("yesterday", context) ?? '';
       } else {
-        return DateFormat('MM/dd/yyyy').format(parsedDate);
+        return dayOf(parsedDate);
       }
     } catch (e) {
       return getTranslated("invalid_date", context) ??

@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
@@ -20,9 +21,9 @@ import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_she
 import 'package:syriapharmacy/features/storefront/widgets/storefront_settings_entry.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/theme/dark_theme.dart';
-import 'package:syriapharmacy/theme/light_theme.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+
+import 'the_apps_theme.dart';
 
 Map<String, dynamic> _languageFile(String code) =>
     json.decode(File('assets/language/$code.json').readAsStringSync())
@@ -177,7 +178,7 @@ void main() {
               value: switcher ?? _ScriptedSwitcher(log, controller)),
         ],
         child: MaterialApp(
-          theme: dark ? _dark() : light(),
+          theme: theAppsTheme(dark ? Brightness.dark : Brightness.light),
           locale: locale,
           supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
           navigatorObservers: navigatorObservers,
@@ -437,8 +438,50 @@ void main() {
       expect(find.textContaining('storefront_'), findsNothing);
     });
 
-    testWidgets('shows a country the app has no name for by its code',
-        (tester) async {
+    for (final (String language, String egypt, String kuwait)
+        in <(String, String, String)>[
+      ('en', 'Egypt', 'Kuwait'),
+      ('ar', 'مصر', 'متجر الكويت'),
+    ]) {
+      testWidgets(
+          'calls a country by the name the shop gives it, in the language of the app ($language)',
+          (tester) async {
+        await pumpSheet(
+          tester,
+          controller: await controllerWith(
+              answered: StorefrontCountry.parseList(<String, Object>{
+            'default_country': 'SA',
+            'storefronts': <Object>[
+              <String, Object>{'country': 'SA'},
+              <String, Object>{
+                'country': 'KW',
+                'names': <String, String>{'ar': 'متجر الكويت'},
+              },
+              <String, Object>{
+                'country': 'EG',
+                'currency': 'EGP',
+                'name': 'Egypt',
+                'names': <String, String>{'ar': 'مصر'},
+              },
+            ],
+          })),
+          locale: Locale(language),
+        );
+
+        expect(find.text(egypt), findsOneWidget);
+        expect(find.text(kuwait), findsOneWidget);
+        expect(
+            find.text(_words(language, 'storefront_name_sa')), findsOneWidget);
+        expect(
+            find.byWidgetPredicate((Widget widget) =>
+                widget is LavkooChoice && widget.title == 'EG'),
+            findsNothing,
+            reason:
+                'the code stands on the mark beside the name, never in its place');
+      });
+    }
+
+    testWidgets('shows a country nobody has named by its code', (tester) async {
       await pumpSheet(
         tester,
         controller: await controllerWith(answered: <StorefrontCountry>[
@@ -594,7 +637,9 @@ void main() {
       await tester.tap(find.byType(CustomButton));
       await tester.pump();
 
-      expect(find.text(_words('en', 'loading')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel(_words('en', 'loading')), findsOneWidget,
+          reason: 'what a screen reader hears');
 
       await tester.tap(find.text('United Arab Emirates'));
       await tester.tap(find.byType(CustomButton));
@@ -687,7 +732,9 @@ void main() {
       expect(find.text('XX'), findsNothing,
           reason: 'there is no room for the last one on the screen');
 
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      // Two finger's lengths at a time: how long the list is becomes known as it is read, so one long pull ends where it was guessed to.
+      await tester.dragUntilVisible(
+          find.text('XX'), find.byType(ListView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
       expect(find.text('XX'), findsOneWidget);
@@ -733,8 +780,6 @@ void main() {
     });
   });
 }
-
-ThemeData _dark() => dark();
 
 /// A notifier that only writes into the log of the test when it is told, as the real one would tell the controllers.
 class _OrderedNotifier extends StorefrontChangeNotifier {

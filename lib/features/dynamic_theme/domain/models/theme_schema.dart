@@ -10,6 +10,8 @@
 /// network. That is what lets the parser be tested without a Flutter binding.
 library;
 
+import 'package:syriapharmacy/theme/experience/experience.dart';
+
 /// One tap destination, resolved by the server into something a native client can route.
 ///
 /// The server parses the merchant's storefront URL once and sends both: `type` plus its parameters
@@ -69,6 +71,7 @@ class SectionSource {
     this.params = const {},
     this.note,
     this.endsAt,
+    this.title,
     this.tabs = const [],
   });
 
@@ -77,13 +80,44 @@ class SectionSource {
   final Map<String, dynamic> params;
   final String? note;
 
-  /// When this source's urgency expires — a flash deal's end. Null for everything timeless.
+  /// When this source's urgency expires — a flash deal's end — or the moment the section was told
+  /// to end on. Null for everything timeless.
   final DateTime? endsAt;
+
+  /// What the shop calls what is behind it, as a flash deal has a name of its own.
+  final String? title;
 
   /// One source per tab, for a tabbed section — in tab order.
   final List<SectionSource> tabs;
 
   static const SectionSource inline = SectionSource(kind: 'inline');
+
+  /// This source asked for up to [limit] rows.
+  SectionSource askingFor(int limit) => SectionSource(
+        kind: kind,
+        endpoint: endpoint,
+        params: {...params, 'limit': limit},
+        note: note,
+        endsAt: endsAt,
+        title: title,
+        tabs: tabs,
+      );
+
+  /// Whether the phone itself knows which rows are asked for, see [askingForThese].
+  bool get isDevice => kind == 'device' && _isOurs;
+
+  /// Whether it is where a form of the section is sent, and asks for nothing.
+  bool get isForm => kind == 'form' && _isOurs;
+
+  /// What a customer wrote or looked at goes to the shop itself and nowhere else.
+  bool get _isOurs => endpoint?.startsWith('/api/') ?? false;
+
+  /// The rows named by [ids], asked for in their order.
+  SectionSource askingForThese(List<int> ids) => SectionSource(
+        kind: 'api',
+        endpoint: endpoint,
+        params: {...params, 'ids': ids.join(',')},
+      );
 
   bool get isApi => kind == 'api' && (endpoint?.isNotEmpty ?? false);
   bool get isInline => kind == 'inline';
@@ -112,7 +146,10 @@ class SectionSource {
       endpoint: _asString(json['endpoint']),
       params: _asMap(json['params']),
       note: _asString(json['note']),
-      endsAt: DateTime.tryParse(_asString(json['deal_ends_at']) ?? ''),
+      endsAt: DateTime.tryParse(_asString(json['ends_at']) ??
+          _asString(json['deal_ends_at']) ??
+          ''),
+      title: _asString(json['title']),
       tabs: _asList(json['tabs'])
           .map((tab) => SectionSource.fromJson(_asMap(tab)))
           .toList(growable: false),
@@ -154,11 +191,21 @@ class ThemeCard {
 
   /// Every visual the card carries, the phone-preferred one first. A card with extra frames
   /// crossfades through them the way the storefront does; most cards have exactly one.
-  List<String> get frames => [
-        mobileImage,
-        settings.string('image_2'),
-        settings.string('image_3'),
-      ].whereType<String>().toList();
+  ///
+  /// The server sends them as the list `images`, whose first is the card's own picture.
+  List<String> get frames {
+    final sent = settings.raw['images'];
+    final more = sent is List
+        ? sent.skip(1).map((image) => '$image'.trim())
+        : [settings.string('image_2'), settings.string('image_3')].nonNulls;
+
+    return [
+      if (mobileImage case final first?) first,
+      ...more.where((image) => image.isNotEmpty && image != 'null'),
+    ];
+  }
+
+  String? get imageAlt => settings.string('image_alt');
   String? get title => settings.string('title');
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
@@ -205,7 +252,33 @@ class ThemeSettings {
     return text.isEmpty ? null : text;
   }
 
+  /// The same settings with each picture kept for dark pages in the place of the one it stands in
+  /// for, or these very ones where there is none.
+  ThemeSettings get inTheDark {
+    const mark = '_dark';
+    final pictures = {
+      for (final key in _values.keys)
+        if (key.endsWith(mark) && string(key) != null)
+          key.substring(0, key.length - mark.length): _values[key],
+    };
+    if (pictures.isEmpty) return this;
+
+    return ThemeSettings({
+      ..._values,
+      ...pictures,
+      // A picture made for phones is made for them by daylight.
+      if (pictures.containsKey('image')) 'image_mobile': pictures['image'],
+    });
+  }
+
   int integer(String key, int fallback) => _asInt(_values[key]) ?? fallback;
+
+  /// The two ends of a band of prices, or null where these settings are not of one. No upper end
+  /// is a zero.
+  ({double from, double to})? get priceBand =>
+      string('min') == null && string('max') == null
+          ? null
+          : (from: decimal('min', 0), to: decimal('max', 0));
 
   double decimal(String key, double fallback) =>
       _asDouble(_values[key]) ?? fallback;
@@ -225,6 +298,25 @@ class ThemeSettings {
   }
 
   ThemeAction get action => ThemeAction.fromJson(_asMap(_values['action']));
+
+  /// The rows a merchant picked by hand, in their order, or none where they picked none.
+  List<int> ids(String key) {
+    final value = _values[key];
+    final written = value is List ? value : '${value ?? ''}'.split(',');
+    return [
+      for (final id in written.map(_asInt).nonNulls)
+        if (id > 0) id,
+    ];
+  }
+
+  /// What the server found for this section in the shop, under [key]; empty where it found nothing.
+  ThemeSettings part(String key) => ThemeSettings(_asMap(_values[key]));
+
+  /// The same for a list of things.
+  List<ThemeSettings> parts(String key) => [
+        for (final item in _asList(_values[key]))
+          if (item is Map) ThemeSettings(_asMap(item)),
+      ];
 }
 
 /// One section of a page: its type, its look, its children, and where its data comes from.
@@ -296,6 +388,79 @@ class ThemeSectionSchema {
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
 
+  /// Whether it lies over the foot of the page and not in it.
+  bool get floats => type == 'floating_strip';
+
+  /// The moment its merchant told it to end on, or null where it has none. The server says it with
+  /// its own hour's distance from Greenwich; a moment without one is read on this phone's clock.
+  DateTime? get endsAt =>
+      source.endsAt ?? DateTime.tryParse(settings.string('ends_on') ?? '');
+
+  /// What its impression reports as: a stored section's row id, or a campaign overlay's
+  /// `campaign-{id}` — the one non-numeric identity the shop's ingest accepts. A section with
+  /// neither has no identity to count.
+  String? get countedAs {
+    if (id > 0) return '$id';
+
+    final match = RegExp(r'^campaign-(\d+)').firstMatch(uuid);
+    return match == null ? null : 'campaign-${match.group(1)}';
+  }
+
+  /// This section with what [source] answers, held under [uuid].
+  ThemeSectionSchema fedBy(SectionSource source, {required String uuid}) =>
+      ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings,
+        blocks: blocks,
+        cards: cards,
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
+
+  /// This section with [blocks] of all it holds.
+  ThemeSectionSchema withBlocks(List<ThemeBlock> blocks) => ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings,
+        blocks: blocks,
+        cards: cards,
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
+
+  /// This section as a dark page shows it: with the pictures its merchant kept for the dark.
+  ThemeSectionSchema get inTheDark => ThemeSectionSchema(
+        uuid: uuid,
+        id: id,
+        type: type,
+        variant: variant,
+        componentVersion: componentVersion,
+        settings: settings.inTheDark,
+        blocks: [
+          for (final block in blocks)
+            ThemeBlock(
+                id: block.id,
+                type: block.type,
+                settings: block.settings.inTheDark),
+        ],
+        cards: cards
+            ?.map((card) =>
+                ThemeCard(settings: card.settings.inTheDark, action: card.action))
+            .toList(growable: false),
+        source: source,
+        viewAll: viewAll,
+        experimentTag: experimentTag,
+      );
+
   factory ThemeSectionSchema.fromJson(Map<String, dynamic> json) {
     final cardsRaw = json['cards'];
 
@@ -330,19 +495,24 @@ class ThemeSectionSchema {
 
 /// The design tokens both renderers consume — the same values the web writes as CSS properties.
 class ThemeTokens {
-  const ThemeTokens({
+  ThemeTokens({
     this.colors = const {},
     this.typography = const {},
     this.layout = const {},
     this.branding = const {},
-  });
+    Experience? experience,
+  }) : experience = experience ?? Experience.signature;
 
   final Map<String, dynamic> colors;
   final Map<String, dynamic> typography;
   final Map<String, dynamic> layout;
   final Map<String, dynamic> branding;
 
-  static const ThemeTokens empty = ThemeTokens();
+  /// The look the page is drawn in, which a server from before looks says nothing of and the app
+  /// then holds itself.
+  final Experience experience;
+
+  static final ThemeTokens empty = ThemeTokens();
 
   bool get isEmpty => colors.isEmpty && layout.isEmpty && typography.isEmpty;
 
@@ -354,6 +524,7 @@ class ThemeTokens {
       typography: _asMap(json['typography']),
       layout: _asMap(json['layout']),
       branding: _asMap(json['branding']),
+      experience: Experience.fromJson(json['experience']),
     );
   }
 
@@ -362,6 +533,7 @@ class ThemeTokens {
         'typography': typography,
         'layout': layout,
         'branding': branding,
+        'experience': experience.toJson(),
       };
 }
 
@@ -378,10 +550,16 @@ class ThemePayload {
     required this.tokens,
     required this.sections,
     required this.withheld,
+    this.screens = const {},
+    this.screensBySubject = const {},
     this.isDraft = false,
+    this.title,
   });
 
   final String page;
+
+  /// What its merchant called the page, in the language it was asked for in.
+  final String? title;
 
   /// Monotonic, one step per publish. `0` means nothing has ever been published.
   final int revision;
@@ -402,6 +580,14 @@ class ThemePayload {
   /// Section types the server withheld from this build, mapped to why — surfaced in diagnostics.
   final Map<String, String> withheld;
 
+  /// The screens of the app its merchant arranged something around, by the names the shop knows them
+  /// by. What stands there is a page of its own under the same name.
+  final Set<String> screens;
+
+  /// Those of them where what stands there differs by the brand, the department or the product the
+  /// screen shows. The shop is told which one it is.
+  final Set<String> screensBySubject;
+
   /// Whether the server marked this page an unpublished DRAFT rather than the live one: the
   /// `preview: true` of `ThemeDelivery::previewPayload`, answered only to a request that carried a
   /// signed preview token (J-V1).
@@ -412,7 +598,7 @@ class ThemePayload {
   /// a shopper, days after the merchant decided against it.
   final bool isDraft;
 
-  static const ThemePayload none = ThemePayload(
+  static final ThemePayload none = ThemePayload(
     page: 'home',
     revision: 0,
     schemaVersion: 0,
@@ -434,6 +620,7 @@ class ThemePayload {
 
     return ThemePayload(
       page: _asString(json['page']) ?? 'home',
+      title: _asString(json['title']),
       revision: _asInt(json['revision']) ?? 0,
       schemaVersion: _asInt(json['schema_version']) ?? 0,
       engineVersion: _asInt(json['engine_version']) ?? 0,
@@ -441,6 +628,14 @@ class ThemePayload {
         contentStamp: _asString(json['content_stamp']),
       publishedAt: _asString(json['published_at']),
       tokens: ThemeTokens.fromJson(_asMap(json['tokens'])),
+      screens: {
+        for (final screen in _asList(json['screens']))
+          if (_asString(screen) case final slug?) slug,
+      },
+      screensBySubject: {
+        for (final screen in _asList(json['screens_by_subject']))
+          if (_asString(screen) case final slug?) slug,
+      },
       sections: _asList(json['sections'])
           .map((section) => ThemeSectionSchema.fromJson(_asMap(section)))
           .where((section) => section.type.isNotEmpty)

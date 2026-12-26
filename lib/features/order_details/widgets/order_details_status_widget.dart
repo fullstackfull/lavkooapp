@@ -1,295 +1,96 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/refund_product_bottomsheet.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
-class OrderDetailsStatusWidget extends StatelessWidget {
-  final bool isNotification;
-  const OrderDetailsStatusWidget({super.key, required this.isNotification});
+/// What can be asked of an order beside following it: its invoice, and its money back.
+class OrderDetailsMenu extends StatelessWidget {
+  const OrderDetailsMenu({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<OrderDetailsController>(
-        builder: (context, orderProvider, _) {
-      return Container(
-        color: Theme.of(context).cardColor,
-        child: Stack(children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  RichText(
-                    text: TextSpan(
-                      text: '${getTranslated('order', context)}# ',
-                      style: textRegular.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeDefault,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: orderProvider.orders?.id.toString(),
-                          style: textBold.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontSize: Dimensions.fontSizeLarge,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  RichText(
-                    text: TextSpan(
-                      text: getTranslated('your_order_is', context),
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: Theme.of(context).hintColor,
-                      ),
-                      children: [
-                        TextSpan(
-                          text:
-                              ' ${getTranslated('${orderProvider.orders?.orderStatus}', context)}',
-                          style: textBold.copyWith(
-                            fontSize: Dimensions.fontSizeLarge,
-                            color: orderProvider.orders?.orderStatus ==
-                                    'delivered'
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .onTertiaryContainer
-                                : orderProvider.orders?.orderStatus == 'pending'
-                                    ? Theme.of(context).primaryColor
-                                    : orderProvider.orders?.orderStatus ==
-                                            'confirmed'
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onTertiaryContainer
-                                        : orderProvider.orders?.orderStatus ==
-                                                'processing'
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .outline
-                                            : ((orderProvider.orders
-                                                            ?.orderStatus ==
-                                                        'canceled' ||
-                                                    orderProvider.orders
-                                                            ?.orderStatus ==
-                                                        "failed")
-                                                ? Theme.of(context)
-                                                    .colorScheme
-                                                    .error
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .secondary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: InkWell(
-              onTap: () {
-                if (isNotification) {
-                  RouterHelper.getDashboardRoute(
-                      action: RouteAction.pushReplacement);
-                } else if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  RouterHelper.getDashboardRoute(
-                      action: RouteAction.pushReplacement);
-                }
-              },
-              child: const Padding(
-                padding: EdgeInsets.symmetric(
-                    vertical: Dimensions.paddingSizeDefault,
-                    horizontal: Dimensions.paddingSizeDefault),
-                child: Icon(CupertinoIcons.back),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            end: 16,
-            top: 0,
-            bottom: 0,
-            child: Consumer<OrderDetailsController>(
-              builder: (context, orderProvider, _) {
-                ConfigModel? configModel =
-                    Provider.of<SplashController>(context, listen: false)
-                        .configModel;
-
-                return (orderProvider.orders?.orderStatus != 'delivered' ||
-                        (orderProvider.orders!.orderType == 'POS' &&
-                            orderProvider.orders?.orderStatus == 'delivered') ||
-                        showRefundRequest(configModel, orderProvider)
-                    ? InkWell(
-                        onTap: () {
-                          orderProvider.getOrderInvoice(
-                              orderProvider.orders!.id.toString(), context);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: orderProvider.isInvoiceLoading
-                              ? Padding(
-                                  padding: EdgeInsets.all(
-                                      Dimensions.paddingSizeSmall),
-                                  child: const SizedBox(
-                                      height: 30,
-                                      width: 30,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 1)))
-                              : const Padding(
-                                  padding: EdgeInsets.all(
-                                      Dimensions.paddingSizeSmall),
-                                  child: CustomAssetImageWidget(
-                                      Images.downloadInvoice,
-                                      height: 30,
-                                      width: 30),
-                                ),
-                        ),
-                      )
-                    : PopupMenuButton<String>(
-                        color: Theme.of(context).cardColor,
-                        clipBehavior: Clip.antiAlias,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeSmall),
-                        ),
-                        padding: EdgeInsets.zero,
-                        menuPadding: EdgeInsets.zero,
-                        offset: const Offset(0, 35),
-                        child: Container(
-                          height: 35,
-                          width: 35,
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                BorderRadius.circular(Dimensions.radiusDefault),
-                            color: Theme.of(context)
-                                .hintColor
-                                .withValues(alpha: 0.25),
-                          ),
-                          child: Icon(
-                            Icons.more_vert,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            size: 20,
-                          ),
-                        ),
-                        itemBuilder: (BuildContext context) => [
-                          if (orderProvider.orders!.orderType != 'POS')
-                            PopupMenuItem<String>(
-                              value: 'download_invoice',
-                              child: Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeSmall),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      '${getTranslated('download_invoice_title', context)!} ',
-                                      style: textRegular,
-                                    ),
-                                    Consumer<OrderDetailsController>(
-                                        builder: (context, orderProvider, _) {
-                                      return (orderProvider.orders!.orderType !=
-                                              'POS'
-                                          ? InkWell(
-                                              onTap: () {
-                                                orderProvider.getOrderInvoice(
-                                                    orderProvider.orders!.id
-                                                        .toString(),
-                                                    context);
-                                              },
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          Dimensions
-                                                              .radiusDefault),
-                                                ),
-                                                child: orderProvider
-                                                        .isInvoiceLoading
-                                                    ? const SizedBox(
-                                                        height: 20,
-                                                        width: 20,
-                                                        child:
-                                                            CircularProgressIndicator())
-                                                    : CustomAssetImageWidget(
-                                                        Images.downloadInvoice,
-                                                        height: Dimensions
-                                                            .paddingSizeExtraLarge,
-                                                        width: Dimensions
-                                                            .paddingSizeExtraLarge,
-                                                      ),
-                                              ),
-                                            )
-                                          : SizedBox());
-                                    }),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          PopupMenuItem<String>(
-                            value: 'refund_request',
-                            child: Padding(
-                              padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeSmall),
-                              child: InkWell(
-                                onTap: () {
-                                  showBottomSheet();
-                                },
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                        getTranslated(
-                                            'refund_request', context)!,
-                                        style: textRegular),
-                                    CustomAssetImageWidget(
-                                      Images.viewRefundRequest,
-                                      height: Dimensions.paddingSizeExtraLarge,
-                                      width: Dimensions.paddingSizeExtraLarge,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        onSelected: (value) {
-                          if (value == 'download_invoice') {
-                            // your logic
-                          } else if (value == 'refund_request') {
-                            // your logic
-                          }
-                        },
-                      ));
-              },
-            ),
-          ),
-        ]),
+    final orderProvider = context.watch<OrderDetailsController>();
+    final order = orderProvider.orders;
+    final palette = LavkooLook.of(context).palette;
+    if (order == null || orderProvider.orderDetails == null) {
+      return const SizedBox.shrink();
+    }
+    if (orderProvider.isInvoiceLoading) {
+      return SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: palette.primary)),
+        ),
       );
-    });
+    }
+
+    void download() =>
+        orderProvider.getOrderInvoice(order.id.toString(), context);
+
+    final onlyInvoice = order.orderStatus != 'delivered' ||
+        order.orderType == 'POS' ||
+        showRefundRequest(
+            context.read<SplashController>().configModel, orderProvider);
+    if (onlyInvoice) {
+      return LavkooRoundButton(
+        icon: Icons.download_rounded,
+        label: getTranslated('download_invoice_title', context)!,
+        onTap: download,
+      );
+    }
+
+    PopupMenuItem<VoidCallback> item(
+            String text, IconData icon, VoidCallback action) =>
+        PopupMenuItem(
+          value: action,
+          height: 52,
+          child: Row(children: [
+            Icon(icon, size: 20, color: palette.primary),
+            const SizedBox(width: 12),
+            Text(getTranslated(text, context)!,
+                style: textMedium.copyWith(fontSize: 14, color: palette.text)),
+          ]),
+        );
+
+    return PopupMenuButton<VoidCallback>(
+      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      color: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+          borderRadius: LavkooLook.of(context).innerCorners),
+      offset: const Offset(0, 48),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        item('download_invoice_title', Icons.download_rounded, download),
+        item('refund_request', Icons.assignment_return_outlined,
+            showBottomSheet),
+      ],
+      child: SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+                color: palette.surface,
+                shape: BoxShape.circle,
+                border: LavkooLook.of(context).hairline),
+            child: Icon(Icons.more_vert_rounded, size: 20, color: palette.text),
+          ),
+        ),
+      ),
+    );
   }
 
   bool showRefundRequest(ConfigModel? configModel,
@@ -319,16 +120,10 @@ void showBottomSheet() {
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
-      return Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: RefundProductBottomSheetWidget(
-          title: '',
-          description: '',
-          orderID: '',
-        ),
+      return RefundProductBottomSheetWidget(
+        title: '',
+        description: '',
+        orderID: '',
       );
     },
   );

@@ -3,7 +3,6 @@ import 'package:syriapharmacy/features/marketing_consent/widgets/marketing_conse
 import 'package:syriapharmacy/features/setting/screens/settings_screen.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 /// The settings' row that opens the marketing consent sheet, next to the language, the currency and the country.
 ///
@@ -19,7 +18,7 @@ class MarketingConsentSettingsEntry extends StatelessWidget {
     }
 
     return TitleButton(
-      image: Images.notification,
+      icon: Icons.campaign_outlined,
       title: getTranslated('marketing_consent', context),
       onTap: () => MarketingConsentSheet.show(context),
     );

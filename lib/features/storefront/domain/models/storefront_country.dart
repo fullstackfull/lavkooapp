@@ -1,3 +1,5 @@
+import 'package:syriapharmacy/features/storefront/domain/models/served_market_name.dart';
+
 class StorefrontCountry {
   final String code;
   final String path;
@@ -33,6 +35,9 @@ class StorefrontCountry {
   /// they were reading is not one this market presents. Null where the answer names none.
   final String? defaultLanguage;
 
+  /// How the shop calls the market, where its answer says it. The app has its own names for the markets it was released with.
+  final ServedMarketName servedName;
+
   const StorefrontCountry({
     required this.code,
     required this.path,
@@ -45,6 +50,7 @@ class StorefrontCountry {
     this.redirectTo,
     this.languages = const <String>[],
     this.defaultLanguage,
+    this.servedName = const ServedMarketName(),
   });
 
   /// A market this app knows by its code alone: the shop served it once, has taken it off its list, and it was opened after this build.
@@ -176,6 +182,7 @@ class StorefrontCountry {
           : null,
       languages: _languages(entry['languages']),
       defaultLanguage: _language(entry['default_language']),
+      servedName: ServedMarketName.fromJson(entry),
     );
   }
 
@@ -249,6 +256,7 @@ class StorefrontCountry {
         if (redirectTo != null) 'redirect_to': redirectTo!,
         if (languages.isNotEmpty) 'languages': languages,
         if (defaultLanguage != null) 'default_language': defaultLanguage!,
+        ...servedName.toJson(),
       };
 
   /// What an answer says its default storefront is: the two-letter code of its `default_country`; the empty code when it carries the key but
@@ -312,6 +320,7 @@ class StorefrontCountry {
         '$redirectTo',
         '$defaultLanguage',
         languages.join(','),
+        '${servedName.toJson()}',
       ].join('|');
 
   /// Two storefronts are the same storefront when every answer about them is the same (A1-20).

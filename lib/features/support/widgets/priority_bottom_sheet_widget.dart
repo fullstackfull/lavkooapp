@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class PriorityBottomSheetWidget extends StatelessWidget {
@@ -10,85 +9,21 @@ class PriorityBottomSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SupportTicketController>(
-        builder: (context, supportTicketProvider, child) {
-      return Container(
-        padding:
-            const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(Dimensions.paddingSizeDefault))),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                  color: Theme.of(context).hintColor.withValues(alpha: .5),
-                  borderRadius: BorderRadius.circular(20)),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            ListView.builder(
-                itemCount: supportTicketProvider.priority.length,
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemBuilder: (context, index) {
-                  return InkWell(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      supportTicketProvider.setSelectedPriority(index);
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                          color: supportTicketProvider.selectedPriorityIndex ==
-                                  index
-                              ? Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: .1)
-                              : Theme.of(context).cardColor),
-                      child: Padding(
-                        padding:
-                            const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: supportTicketProvider
-                                              .selectedPriorityIndex ==
-                                          index
-                                      ? Dimensions.paddingSizeSmall
-                                      : 0),
-                              child: Text(
-                                getTranslated(
-                                        supportTicketProvider.priority[index],
-                                        context) ??
-                                    '',
-                                style: textRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: supportTicketProvider
-                                                .selectedPriorityIndex ==
-                                            index
-                                        ? Theme.of(context).primaryColor
-                                        : Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.color),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-          ],
-        ),
-      );
-    });
+    final tickets = context.watch<SupportTicketController>();
+
+    return LavkooSheet(
+      title: getTranslated('select_priority', context),
+      child: Column(children: [
+        for (final (index, priority) in tickets.priority.indexed)
+          LavkooChoice(
+            title: getTranslated(priority, context) ?? '',
+            isChosen: index == tickets.selectedPriorityIndex,
+            onTap: () {
+              Navigator.of(context).pop();
+              tickets.setSelectedPriority(index);
+            },
+          ),
+      ]),
+    );
   }
 }

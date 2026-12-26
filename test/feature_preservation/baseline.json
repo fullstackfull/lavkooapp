@@ -1,0 +1,2788 @@
+{
+ "features": {
+  "address": {
+   "opens": [
+    "getAddNewAddressRoute"
+   ],
+   "does": [
+    "addAddress",
+    "animate",
+    "deleteAddress",
+    "fade",
+    "forgetAddressCatalogChoice",
+    "getAddressList",
+    "getAddressType",
+    "getCurrentLocation",
+    "getGuestToken",
+    "getRestrictedDeliveryCountryList",
+    "getRestrictedDeliveryZipList",
+    "isLoggedIn",
+    "loadAddressRegions",
+    "seedAddressCatalogChoice",
+    "setAddressIndex",
+    "setBillingAddressIndex",
+    "setCountryCode",
+    "slideY",
+    "updateAddress",
+    "updateAddressIndex",
+    "updateMapPosition"
+   ],
+   "windows": [
+    "RemoveFromAddressBottomSheet"
+   ],
+   "asks": [
+    "countryCode",
+    "defaultLocation",
+    "deliveryCountryRestriction"
+   ],
+   "says": [
+    "ADDRESS_LIST",
+    "BILLING_ADDRESS_LIST",
+    "SHIPPING_ADDRESS_LIST",
+    "add_new_address",
+    "address_catalog_choice_required",
+    "address_city_from_catalog",
+    "address_district",
+    "address_region",
+    "address_will_remove",
+    "addresses",
+    "billing_address",
+    "cancel",
+    "city",
+    "country",
+    "country_is_required",
+    "delete",
+    "delivery_address",
+    "edit",
+    "email",
+    "enter_contact_person_email",
+    "enter_contact_person_name",
+    "enter_mobile_number",
+    "label_us",
+    "national_address",
+    "national_address_hint",
+    "phone",
+    "remove",
+    "remove_this_address",
+    "save_location",
+    "shipping_address",
+    "update_address",
+    "usa",
+    "you_denied",
+    "zip"
+   ],
+   "writes": [
+    "cityController",
+    "contactPersonEmailController",
+    "contactPersonNameController",
+    "contactPersonNumberController",
+    "countryCodeController",
+    "districtController",
+    "nationalAddressController",
+    "searchCountryController",
+    "searchZipController",
+    "zipCodeController"
+   ],
+   "uses": [
+    "requestPermission"
+   ],
+   "calls": [
+    "addAddressUri",
+    "addressCitiesUri",
+    "addressListUri",
+    "addressRegionsUri",
+    "removeAddressUri",
+    "updateAddressUri"
+   ]
+  },
+  "auth": {
+   "opens": [
+    "getAuthScreenRoute",
+    "getDashboardRoute",
+    "getForgetPasswordScreenRoute",
+    "getHtmlViewRoute",
+    "getLoginRoute",
+    "getOtpLoginRoute",
+    "getOtpRegistrationRoute",
+    "getProfileScreen1Route",
+    "getResetPasswordRoute",
+    "getVerificationRoute"
+   ],
+   "does": [
+    "animateSectionEntrance",
+    "checkPhoneForOtp",
+    "clearUserEmailAndPassword",
+    "clearVerificationMessage",
+    "existingAccountCheck",
+    "firebaseOtpLogin",
+    "firebaseVerifyPhoneNumber",
+    "forgetPassword",
+    "getCurrentLanguage",
+    "getGuestIdUrl",
+    "getGuestToken",
+    "getUserData",
+    "getUserInfo",
+    "login",
+    "navigateToHome",
+    "onConfigurationAppleEmail",
+    "registerWithOtp",
+    "registerWithSocialMedia",
+    "registration",
+    "removeGoogleLogIn",
+    "resetPassword",
+    "saveUserEmailAndPassword",
+    "sendOtpToEmail",
+    "sendOtpToPhone",
+    "sendVerificationCode",
+    "setCountryCode",
+    "socialLogin",
+    "then",
+    "toggleIsNumberLogin",
+    "toggleIsNumberLoginScreenText",
+    "toggleRememberMe",
+    "toggleTermsCheck",
+    "updateEmail",
+    "updatePhone",
+    "verifyDigitalProductOtp",
+    "verifyEmail",
+    "verifyPhone",
+    "verifyPhoneForOtp",
+    "verifyProfileInfo",
+    "verifyToken"
+   ],
+   "windows": [
+    "ExistingAccountBottomSheet",
+    "SelectionDialog"
+   ],
+   "asks": [
+    "activeTheme",
+    "countryCode",
+    "customerLogin",
+    "customerVerification",
+    "emailVerification",
+    "marketingConsent",
+    "otpResendTime",
+    "phoneVerification",
+    "refEarningStatus"
+   ],
+   "says": [
+    " ",
+    "OR",
+    "_",
+    "after",
+    "already_have_account",
+    "already_used_existing_account",
+    "confirm_password",
+    "confirm_password_must_be_required",
+    "continue_as",
+    "continue_with_apple",
+    "continue_with_facebook",
+    "continue_with_google",
+    "create_an_account",
+    "done",
+    "email",
+    "email/phone",
+    "enter_email_or_phone",
+    "enter_mobile_number",
+    "enter_password",
+    "enter_phone_number",
+    "enter_phone_number_for_password_reset",
+    "enter_refer_code",
+    "enter_your_email",
+    "first_name",
+    "forget_password",
+    "forgot_password_configuration_is_not",
+    "get_otp",
+    "guest",
+    "i_agree_with_the",
+    "i_didnt_receive_the_code",
+    "input_valid_otp",
+    "is_it_you",
+    "it_looks_like_the_email",
+    "just_one_step_away_will_help_make_your_profile",
+    "last_name",
+    "minimum_password_length",
+    "mobile_number",
+    "name",
+    "new_password",
+    "no",
+    "on_boarding_title_one",
+    "or",
+    "or_sign_in_with",
+    "otp",
+    "otp_verification",
+    "password",
+    "password_did_not_match",
+    "password_hint",
+    "password_must_be_required",
+    "password_reset",
+    "password_reset_successfully",
+    "password_should_be",
+    "phone",
+    "please_enter_your_name",
+    "please_submit_a_valid_phone_number",
+    "re_enter_password",
+    "referral_code",
+    "remember",
+    "resend_code",
+    "resend_code_successful",
+    "reset_password",
+    "send",
+    "sign_in",
+    "sign_in_with",
+    "sign_up",
+    "signup_here",
+    "terms_condition",
+    "verify",
+    "verify_otp",
+    "we've_sent_verification_code",
+    "welcome_back",
+    "yes_its_me"
+   ],
+   "writes": [
+    "confirmPasswordController",
+    "emailController",
+    "firstNameController",
+    "lastNameController",
+    "passwordController",
+    "phoneController",
+    "referController"
+   ],
+   "calls": [
+    "baseUrl",
+    "checkEmailUri",
+    "checkPhoneUri",
+    "forgetPasswordUri",
+    "getGuestIdUri",
+    "loginUri",
+    "registrationUri",
+    "resendEmailOtpUri",
+    "resendPhoneOtpUri",
+    "resetPasswordUri",
+    "socialLoginUri",
+    "tokenUri",
+    "verifyEmailUri",
+    "verifyOtpUri",
+    "verifyPhoneUri",
+    "verifyTokenUri"
+   ]
+  },
+  "banner": {
+   "opens": [
+    "getBrandCategoryRoute",
+    "getDeepLinkRoute",
+    "getProductDetailsRoute",
+    "getTopSellerRoute"
+   ],
+   "does": [
+    "getDiscountedProductList",
+    "onChangeFooterBannerIndex",
+    "openBanner",
+    "setCurrentIndex"
+   ],
+   "says": [
+    "check_now",
+    "offers"
+   ]
+  },
+  "blog": {
+   "opens": [
+    "getDashboardRoute"
+   ],
+   "does": [
+    "canGoBack",
+    "goBack",
+    "initConfig",
+    "loadRequest",
+    "setBackgroundColor",
+    "setJavaScriptMode",
+    "setNavigationDelegate"
+   ],
+   "says": [
+    "blog"
+   ]
+  },
+  "brand": {
+   "opens": [
+    "getBrandCategoryRoute",
+    "getBrandViewRoute"
+   ],
+   "does": [
+    "getBrandList",
+    "sortBrandList",
+    "toList"
+   ],
+   "says": [
+    "all_brand",
+    "alphabetically_az",
+    "alphabetically_za",
+    "brand",
+    "sort_by",
+    "top_brand"
+   ],
+   "calls": [
+    "brandUri"
+   ]
+  },
+  "cart": {
+   "opens": [
+    "getCheckoutScreenRoute",
+    "getDashboardRoute",
+    "getProductDetailsRoute",
+    "getTopSellerRoute"
+   ],
+   "does": [
+    "addRemoveCartSelectedItem",
+    "animateScreenEntrance",
+    "getAdminShippingMethodList",
+    "getCartData",
+    "getChosenShippingMethod",
+    "getGuestCartId",
+    "getGuestToken",
+    "getShippingMethod",
+    "isLoggedIn",
+    "mergeGuestCart",
+    "removeFromCartAPI",
+    "setCartData",
+    "showTooltip",
+    "updateCartProductQuantity",
+    "updateProductRestock"
+   ],
+   "windows": [
+    "CustomLoaderWidget",
+    "NotLoggedInBottomSheetWidget",
+    "ShippingMethodBottomSheetWidget"
+   ],
+   "asks": [
+    "businessMode",
+    "guestCheckOut",
+    "inHouseShop",
+    "inhouseSelectedShippingType",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd",
+    "shippingMethod",
+    "systemTaxIncludeStatus"
+   ],
+   "says": [
+    "add_more_for_free_delivery",
+    "checkout",
+    "choose_shipping",
+    "choose_shipping_method",
+    "delete",
+    "for",
+    "inc_vat_tax",
+    "min_order_quantity_is",
+    "minimum_order_amount",
+    "minimum_order_amount_is",
+    "my_cart",
+    "not_available",
+    "out_of_stock",
+    "please_select_items",
+    "select_all_shipping_method",
+    "select_at_least_one_product",
+    "select_shipping_method",
+    "shipping_cost",
+    "shipping_time",
+    "stock_out_product_in_your_cart",
+    "store_is_closed",
+    "storefront_browse_only_notice",
+    "to_order",
+    "total_price",
+    "unavailable_shop_product_in_your_cart",
+    "you_got_free_delivery"
+   ],
+   "calls": [
+    "addToCartUri",
+    "getCartDataUri",
+    "removeFromCartUri",
+    "selectCartItemsUri",
+    "updateCartQuantityUri"
+   ]
+  },
+  "category": {
+   "opens": [
+    "getBrandCategoryRoute"
+   ],
+   "does": [
+    "getBannerForCategory",
+    "getBrandList",
+    "getCategoryHero",
+    "getCategoryPageHeaderData",
+    "getGuestToken",
+    "getSellerProductList",
+    "getSellerWiseBrandList",
+    "hasHeaderFor",
+    "initBrandOrCategoryProductList",
+    "onChangeSelectedIndex",
+    "openBanner",
+    "setFilterApply"
+   ],
+   "says": [
+    "CATEGORY",
+    "all",
+    "products"
+   ],
+   "calls": [
+    "categoriesUri",
+    "categoryPageHeaderUri"
+   ]
+  },
+  "chat": {
+   "opens": [
+    "getChatScreenRoute",
+    "getDashboardRoute",
+    "getMediaViewerScreenRoute"
+   ],
+   "does": [
+    "downloadFile",
+    "file",
+    "generateThumbnail",
+    "getChatList",
+    "getChatTime",
+    "getChatTimeWithPrevious",
+    "getMessageList",
+    "getOnPressChatTime",
+    "getUserInfo",
+    "getUserToken",
+    "getXFileFromMediaFileModel",
+    "isLoggedIn",
+    "isSameUserWithNextMessage",
+    "isSameUserWithPreviousMessage",
+    "isVideoExtension",
+    "networkUrl",
+    "pickMultipleMedia",
+    "pickOtherFile",
+    "play",
+    "resetIsSearchComplete",
+    "searchChat",
+    "seenMessage",
+    "sendMessage",
+    "setUserTypeIndex",
+    "toggleOnClickMessage"
+   ],
+   "windows": [
+    "CustomImagePickBottomSheet"
+   ],
+   "asks": [
+    "inHouseShop",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd",
+    "systemGeneralFileUploadMaxSize",
+    "systemImageFileUploadMaxSize"
+   ],
+   "says": [
+    "can_not_select_more_than",
+    "can_not_select_more_than_5_files",
+    "close",
+    "delivery-man",
+    "downloading",
+    "downloading_zip_file",
+    "failed_to_download_files",
+    "from_gallery",
+    "inbox",
+    "invalid_file_type",
+    "maximum_file_size",
+    "maximum_image_size",
+    "open_camera",
+    "preparing_download",
+    "search",
+    "send_a_message",
+    "sending",
+    "sent_attachment",
+    "shop_available_message",
+    "shop_close_message",
+    "shop_not_found",
+    "single_file_size_can_not_be_more_than",
+    "temporary_closed",
+    "this_video_is_not_supported_please_download_and_pay",
+    "to_communicate_with_vendors",
+    "total_images_size_can_not_be_more_than",
+    "user_account_was_deleted",
+    "vendor",
+    "write_somethings"
+   ],
+   "writes": [
+    "controller",
+    "searchController"
+   ],
+   "uses": [
+    "launchUrl",
+    "open",
+    "pickFiles",
+    "pickMultipleMedia"
+   ],
+   "calls": [
+    "baseUrl",
+    "chatInfoUri",
+    "messageUri",
+    "seenMessageUri",
+    "sendMessageUri"
+   ]
+  },
+  "checkout": {
+   "opens": [
+    "getDashboardRoute",
+    "getDigitalPaymentScreenRoute",
+    "getHtmlViewRoute",
+    "getOfflinePaymentScreen",
+    "getOrderDetailsScreenRoute",
+    "getOrderScreenRoute",
+    "getSavedAddressListRoute",
+    "getSavedBillingAddressListRoute"
+   ],
+   "does": [
+    "animate",
+    "answer",
+    "applyCoupon",
+    "clearData",
+    "digitalPaymentPlaceOrder",
+    "extractId",
+    "fadeIn",
+    "getAddressList",
+    "getAvailableCouponList",
+    "getCartData",
+    "getChosenShippingMethod",
+    "getFirstOrderId",
+    "getGuestToken",
+    "getOfflinePaymentList",
+    "getOrderInvoice",
+    "getReferralAmount",
+    "getTransactionList",
+    "isLoggedIn",
+    "loadRequest",
+    "maySellIn",
+    "onChangeCashChangesAmount",
+    "placeOrder",
+    "recordTheAnswerOfTheAccountThePaymentOpened",
+    "refreshPaymentMethods",
+    "removeCoupon",
+    "removePrevCouponData",
+    "resetPaymentMethod",
+    "setBackgroundColor",
+    "setIsCheckCreateAccount",
+    "setJavaScriptMode",
+    "setNavigationDelegate",
+    "setOfflineChecked",
+    "setOfflinePaymentMethodSelectedIndex",
+    "showTooltip",
+    "slideY",
+    "toggleTermsCheck",
+    "updatePaymentSelection"
+   ],
+   "windows": [
+    "BorderRadius.vertical",
+    "CouponBottomSheetWidget",
+    "OrderPlaceDialogWidget",
+    "PaymentMethodBottomSheetWidget",
+    "WalletPaymentWidget"
+   ],
+   "asks": [
+    "billingInputByCustomer",
+    "cashOnDelivery",
+    "checkoutPaymentMethods",
+    "digitalPayment",
+    "marketingConsent",
+    "offlinePayment",
+    "paymentMethodImagePath",
+    "systemTaxIncludeStatus",
+    "walletStatus"
+   ],
+   "says": [
+    "add",
+    "add_coupon",
+    "add_payment_method",
+    "apply",
+    "available_promo",
+    "cancel",
+    "cash_on_delivery",
+    "checkout",
+    "choose_payment_method",
+    "click_one_of_the_option_below",
+    "confirming_your_payment",
+    "copied",
+    "copy",
+    "could_not_open_payment_app",
+    "coupon_applied",
+    "coupon_voucher",
+    "create_account_with",
+    "customs_duty",
+    "delivery_to",
+    "discount",
+    "download_invoice_title",
+    "enter_coupon",
+    "enter_note",
+    "explore_more_items",
+    "i_have_read_and_agree_to_the_website",
+    "inc_vat_tax",
+    "insufficient_balance",
+    "invoice",
+    "item",
+    "items",
+    "keep_it_handy_for_tracking",
+    "minimum_password_length",
+    "offline_payment",
+    "ok",
+    "order",
+    "order_amount",
+    "order_could_not_be_confirmed",
+    "order_could_not_be_placed",
+    "order_id",
+    "order_note",
+    "order_placed",
+    "order_placed_Account_Created",
+    "order_summary",
+    "password",
+    "pay_offline",
+    "pay_via_online",
+    "pay_via_wallet",
+    "payment",
+    "payment_cancelled",
+    "payment_method",
+    "payment_method_not_properly_configured",
+    "please_set_your_delivery_info",
+    "privacy_policy",
+    "proceed",
+    "re_enter_password",
+    "referral_discount",
+    "refund_policy",
+    "remaining_balance",
+    "save",
+    "see_less",
+    "see_more",
+    "select_a_billing_address",
+    "select_a_shipping_address",
+    "shipping_fee",
+    "storefront_browse_only_notice",
+    "sub_total",
+    "submit",
+    "tax",
+    "terms_condition",
+    "total_payable",
+    "wallet_payment",
+    "we_are_confirming_your_payment_do_not_pay_again",
+    "you_can_use_this_id_to_track",
+    "you_cant_place_order_of_digital_product_without_billing_address",
+    "your_current_balance",
+    "your_order_placed",
+    "your_order_placed_and_it_will_process",
+    "your_payment_cancelled",
+    "your_provided_phone_number_use_as_a_login_credential"
+   ],
+   "writes": [
+    "changeAmountTextController",
+    "confirmPasswordController",
+    "controller",
+    "couponController",
+    "orderNoteController",
+    "passwordController"
+   ],
+   "uses": [
+    "launchUrl",
+    "setData"
+   ],
+   "calls": [
+    "baseUrl",
+    "customsDutyUri",
+    "myFatoorahStatusUri",
+    "orderPlaceUri",
+    "referralAmountUri"
+   ]
+  },
+  "clearance_sale": {
+   "opens": [
+    "getClearanceSaleAllProductScreenRoute",
+    "getClearanceSaleShopProductScreenRoute",
+    "getProductDetailsRoute"
+   ],
+   "does": [
+    "changeSelectedIndex",
+    "checkedToggleAuthors",
+    "checkedToggleBrand",
+    "checkedToggleCategory",
+    "checkedTogglePublishingHouse",
+    "checkedToggleSubCategory",
+    "disableSearch",
+    "getBrandList",
+    "getCategoryList",
+    "getClearanceSearchProduct",
+    "getClearanceShopProductList",
+    "resetChecked",
+    "setFilterApply",
+    "setFilterIndex",
+    "setProductTypeIndex",
+    "setSearchText",
+    "toggleSearchActive"
+   ],
+   "windows": [
+    "ClearanceProductFilterDialog",
+    "CustomLoaderWidget"
+   ],
+   "asks": [
+    "digitalProductSetting"
+   ],
+   "says": [
+    "CATEGORY",
+    "VIEW_ALL",
+    "apply",
+    "author_creator_artist",
+    "brand",
+    "clearance_sale",
+    "clearance_sale_banner",
+    "filter",
+    "out_of_stock",
+    "product_type",
+    "publishing_house",
+    "reset",
+    "save_more",
+    "search_by_author",
+    "search_by_publishing_house",
+    "search_products",
+    "type_something_to_search_for_products"
+   ],
+   "writes": [
+    "searchController"
+   ]
+  },
+  "compare": {
+   "does": [
+    "addCompareList",
+    "getAttributeList",
+    "getCompareList",
+    "removeAllCompareList"
+   ],
+   "windows": [
+    "RemoveFromCompareListBottomSheet",
+    "showGeneralDialog"
+   ],
+   "says": [
+    "brand",
+    "cancel",
+    "clear_all",
+    "color",
+    "compare_list",
+    "no_color",
+    "price",
+    "ratings",
+    "remove",
+    "remove_all_compare",
+    "remove_from_compare_list"
+   ],
+   "calls": [
+    "attributeUri"
+   ]
+  },
+  "contact_us": {
+   "does": [
+    "contactUs",
+    "setCountryCode"
+   ],
+   "asks": [
+    "countryCode"
+   ],
+   "says": [
+    "contact_us",
+    "contact_us_subtitle",
+    "email",
+    "enter_full_name",
+    "enter_mobile_number",
+    "full_name",
+    "get_in_touch",
+    "message",
+    "message_sent_successfully",
+    "send_request",
+    "subject"
+   ],
+   "writes": [
+    "emailController",
+    "fullNameController",
+    "messageController",
+    "phoneController",
+    "subjectController"
+   ],
+   "calls": [
+    "contactUsUri"
+   ]
+  },
+  "coupon": {
+   "opens": [
+    "getCouponListScreenRoute"
+   ],
+   "does": [
+    "getCartData",
+    "getCouponList",
+    "getReferralAmount",
+    "getUserInfo",
+    "isLoggedIn",
+    "showTooltip"
+   ],
+   "asks": [
+    "inHouseShop"
+   ],
+   "says": [
+    "available_from",
+    "copied",
+    "coupons",
+    "discount",
+    "free_delivery",
+    "off",
+    "on_all_shop",
+    "valid_till",
+    "you_got"
+   ],
+   "uses": [
+    "setData"
+   ],
+   "calls": [
+    "couponListApi",
+    "couponUri",
+    "sellerWiseCouponListApi"
+   ]
+  },
+  "dashboard": {
+   "opens": [
+    "getInboxScreenRoute",
+    "getLoginRoute",
+    "getMoreRoute",
+    "getOfferProductListScreenRoute",
+    "getOrderScreenRoute",
+    "getSearchRoute",
+    "getSplashRoute",
+    "getWishListRoute"
+   ],
+   "does": [
+    "clearProfileData",
+    "clearSharedData",
+    "emptyWishList",
+    "getAuthorList",
+    "getBusinessPagesList",
+    "getChatList",
+    "getFlashDealList",
+    "getGuestIdUrl",
+    "getPublishingHouseList",
+    "getRestockProductList",
+    "getWishList",
+    "isLoggedIn",
+    "logOut",
+    "mergeGuestCart",
+    "resetAddressList",
+    "resetCartList",
+    "resetOrderList",
+    "then",
+    "toggleThemeSilent"
+   ],
+   "windows": [
+    "AppExitCard"
+   ],
+   "asks": [
+    "activeTheme",
+    "businessMode"
+   ],
+   "says": [
+    "cancel",
+    "cart",
+    "categories",
+    "close_the_app",
+    "dark_mode",
+    "do_you_want_to_close_and_exit_app",
+    "exit",
+    "health_center",
+    "home",
+    "inbox",
+    "light_mode",
+    "login",
+    "logout",
+    "messages_contact",
+    "more",
+    "my_account",
+    "my_orders",
+    "offers",
+    "offers_discounts",
+    "orders",
+    "shoppe_user",
+    "shopping_cart",
+    "welcome_to_shoppe",
+    "wishList",
+    "wishlist"
+   ]
+  },
+  "deal": {
+   "opens": [
+    "getProductDetailsRoute"
+   ],
+   "does": [
+    "changeSelectedIndex",
+    "getFeaturedDealList",
+    "getFlashDealList",
+    "getProductDetails",
+    "setCurrentIndex",
+    "then"
+   ],
+   "windows": [
+    "CartBottomSheetWidget"
+   ],
+   "says": [
+    "added_to_cart",
+    "featured_deals",
+    "flash_deal",
+    "out_of_stock"
+   ],
+   "calls": [
+    "featuredDealUri",
+    "flashDealProductUri",
+    "flashDealUri"
+   ]
+  },
+  "deep_link": {
+   "opens": [
+    "getBrandCategoryRoute",
+    "getBrandViewRoute",
+    "getDashboardRoute",
+    "getGuestTrackOrderRoute",
+    "getProductDetailsRoute",
+    "getTrackingResultRoute",
+    "getViewAllProductScreenRoute"
+   ],
+   "windows": [
+    "TextButton"
+   ],
+   "says": [
+    "deep_link_open_there",
+    "deep_link_other_market_body",
+    "deep_link_other_market_title",
+    "deep_link_stay_here"
+   ],
+   "uses": [
+    "launchUrl"
+   ]
+  },
+  "dynamic_theme": {
+   "opens": [
+    "getAllTopSellerRoute",
+    "getBrandCategoryRoute",
+    "getBrandViewRoute",
+    "getCartScreenRoute",
+    "getCategoryScreenRoute",
+    "getClearanceSaleAllProductScreenRoute",
+    "getFeaturedDealScreenViewRoute",
+    "getFlashDealScreenViewRoute",
+    "getProductDetailsRoute",
+    "getSearchRoute",
+    "getTopSellerRoute",
+    "getViewAllProductScreenRoute",
+    "getWishListRoute"
+   ],
+   "does": [
+    "dataFor",
+    "isKeyLoading",
+    "isPageLoading",
+    "isSectionLoading",
+    "keyedData",
+    "loadKeyedData",
+    "loadPage",
+    "loadSectionData",
+    "page",
+    "pageFailed",
+    "retryPage",
+    "sync"
+   ],
+   "says": [
+    "after",
+    "before",
+    "coupon_code_copied",
+    "ends_in",
+    "map",
+    "official_store",
+    "order_within",
+    "products",
+    "temporarily_closed",
+    "theme_draft_preview_notice",
+    "this_page_could_not_be_loaded",
+    "this_page_has_no_content_yet",
+    "to_have_it_shipped_today",
+    "try_again",
+    "view_all",
+    "visit_store"
+   ],
+   "uses": [
+    "launchUrl",
+    "setData"
+   ],
+   "calls": [
+    "themeHomeUri",
+    "themeVersionUri"
+   ]
+  },
+  "home": {
+   "opens": [
+    "getAddressListScreen",
+    "getAllTopSellerRoute",
+    "getBrandCategoryRoute",
+    "getCartScreenRoute",
+    "getChatScreenRoute",
+    "getFeaturedDealScreenViewRoute",
+    "getFlashDealScreenViewRoute",
+    "getMoreRoute",
+    "getNotificationRoute",
+    "getProductDetailsRoute",
+    "getSearchRoute",
+    "getTopSellerRoute",
+    "getViewAllProductScreenRoute",
+    "getWishListRoute"
+   ],
+   "does": [
+    "animateScreenEntrance",
+    "animateSectionEntrance",
+    "changeAnnouncementOnOff",
+    "findWhatYouNeed",
+    "getAddressList",
+    "getAllProductModelByType",
+    "getAllSellerList",
+    "getBannerList",
+    "getBrandList",
+    "getCartData",
+    "getCategoryList",
+    "getCategoryPageHeaderData",
+    "getClearanceAllProductList",
+    "getFeaturedDealList",
+    "getFeaturedProductModel",
+    "getHomeCategoryProductList",
+    "getJustForYouProduct",
+    "getLatestProductList",
+    "getMoreStore",
+    "getMostDemandedProduct",
+    "getMostSearchingProduct",
+    "getNotificationList",
+    "getOrderList",
+    "getRecommendedProduct",
+    "getSelectedProductModel",
+    "getShopAgainFromRecentStore",
+    "getTopSellerList",
+    "getUserInfo",
+    "initConfig",
+    "isLoggedIn",
+    "onChangeSelectedProductType",
+    "reorder",
+    "setUserTypeIndex",
+    "sync"
+   ],
+   "windows": [
+    "ImageDialog",
+    "NotLoggedInBottomSheetWidget"
+   ],
+   "asks": [
+    "announcement",
+    "brandSetting",
+    "businessMode",
+    "companyName",
+    "inHouseShop",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd"
+   ],
+   "says": [
+    "all_products",
+    "best_selling",
+    "close_for_now",
+    "delivered",
+    "delivery",
+    "delivery_to",
+    "discounted_product",
+    "featured_deals",
+    "featured_products",
+    "final_total",
+    "find_what_you_need",
+    "flash_deal",
+    "flash_sale_fore_any_item",
+    "hurry_up_the_offer_is_limited_grab_while_it_lasts",
+    "just_for_you",
+    "more",
+    "more_store",
+    "most_demanded",
+    "most_demanded_product",
+    "new_arrival",
+    "on",
+    "order",
+    "order_again",
+    "order_id",
+    "other_store",
+    "product_of_this_year",
+    "products",
+    "recent_store",
+    "review",
+    "search_products_hint",
+    "select_delivery_address",
+    "shop_again_from_recent_store",
+    "temporary_closed",
+    "top_fashion_house",
+    "top_product",
+    "top_seller",
+    "top_stores",
+    "visit_again",
+    "want_to_order_your_usuals_just_reorder_from_your_previous_orders",
+    "wishes",
+    "your_most_searching"
+   ]
+  },
+  "location": {
+   "does": [
+    "animateCamera",
+    "getCurrentLocation",
+    "moveCamera",
+    "searchLocation",
+    "setAddAddressData",
+    "setLocation",
+    "setPickData",
+    "updateMapPosition"
+   ],
+   "windows": [
+    "LocationSearchDialogWidget"
+   ],
+   "asks": [
+    "mapApiStatus"
+   ],
+   "says": [
+    "search_location",
+    "select_delivery_address",
+    "select_location"
+   ],
+   "writes": [
+    "locationController"
+   ],
+   "uses": [
+    "getCurrentPosition"
+   ],
+   "calls": [
+    "geocodeUri",
+    "placeDetailsUri",
+    "searchLocationUri"
+   ]
+  },
+  "loyaltyPoint": {
+   "does": [
+    "getLoyaltyPointList",
+    "getUserInfo",
+    "initFilterData",
+    "isLoggedIn",
+    "onUpdateEarnBy",
+    "setSelectedDate",
+    "setSelectedProductType"
+   ],
+   "windows": [
+    "CustomCalendarWidget",
+    "HowToUseDialogWidget",
+    "LoyaltyFilterBottomSheetWidget",
+    "LoyaltyPointConverterDialogueWidget"
+   ],
+   "asks": [
+    "loyaltyPointEarnRate",
+    "loyaltyPointExchangeRate",
+    "loyaltyPointMinimumPoint"
+   ],
+   "says": [
+    "",
+    "clear_filter",
+    "convert_point_to_wallet_money",
+    "convert_to_currency",
+    "converted_amount",
+    "credit",
+    "date_range",
+    "debit",
+    "earn_by",
+    "earned_on_every_order",
+    "enter_point_amount",
+    "filter",
+    "filter_by",
+    "filter_data",
+    "how_to_use",
+    "how_to_use_point_one",
+    "how_to_use_point_two",
+    "insufficient_point",
+    "minimum",
+    "minimum_exchange_point_is",
+    "minimum_point_is",
+    "note",
+    "note_point_four",
+    "note_point_one",
+    "note_point_three",
+    "note_point_two",
+    "point_converted_failed",
+    "point_converted_successfully",
+    "point_history",
+    "point_must_be_positive",
+    "points",
+    "your_points"
+   ],
+   "writes": [
+    "convertPointAmountController"
+   ],
+   "calls": [
+    "loyaltyPointUri"
+   ]
+  },
+  "maintenance": {
+   "opens": [
+    "getDashboardRoute"
+   ],
+   "does": [
+    "initConfig",
+    "removeMaintenanceContext",
+    "setMaintenanceContext"
+   ],
+   "asks": [
+    "companyEmail",
+    "companyPhone",
+    "maintenanceModeData"
+   ],
+   "says": [
+    "any_query_feel_free_to_call",
+    "maintenance_body",
+    "maintenance_title"
+   ],
+   "uses": [
+    "launchUrl"
+   ]
+  },
+  "marketing": {
+   "says": [
+    "marketing_consent_ask"
+   ]
+  },
+  "marketing_consent": {
+   "windows": [
+    "MarketingConsentSheet"
+   ],
+   "asks": [
+    "marketingConsent"
+   ],
+   "says": [
+    "marketing_consent",
+    "marketing_consent_hint"
+   ]
+  },
+  "more": {
+   "opens": [
+    "getAddressListScreen",
+    "getBecomeMerchantRoute",
+    "getBlogScreenRoute",
+    "getCartScreenRoute",
+    "getCategoryScreenRoute",
+    "getCompareProductScreenRoute",
+    "getContactUsScreenRoute",
+    "getCouponListScreenRoute",
+    "getFaqRoute",
+    "getGuestTrackOrderRoute",
+    "getHtmlViewRoute",
+    "getInboxScreenRoute",
+    "getLoginRoute",
+    "getLoyaltyPointScreenRoute",
+    "getNotificationRoute",
+    "getOfferProductListScreenRoute",
+    "getOrderScreenRoute",
+    "getProfileScreen1Route",
+    "getReferAndEarnRoute",
+    "getRestockListRoute",
+    "getSettingsRoute",
+    "getSupportTicketRoute",
+    "getWalletRoute",
+    "getWishListRoute"
+   ],
+   "does": [
+    "animateScreenEntrance",
+    "animateSectionEntrance",
+    "clearProfileData",
+    "clearSharedData",
+    "drive",
+    "emptyWishList",
+    "getGuestIdUrl",
+    "getUserInfo",
+    "isLoggedIn",
+    "logOut",
+    "resetAddressList",
+    "resetCartList",
+    "resetOrderList",
+    "then",
+    "toggleThemeSilent"
+   ],
+   "windows": [
+    "LogoutCustomBottomSheetWidget",
+    "NotLoggedInBottomSheetWidget"
+   ],
+   "asks": [
+    "activeTheme",
+    "blogUrl",
+    "businessMode",
+    "companyEmail",
+    "companyName",
+    "companyPhone",
+    "faq",
+    "loyaltyPointStatus",
+    "refEarningStatus",
+    "softwareVersion",
+    "walletStatus"
+   ],
+   "says": [
+    "CATEGORY",
+    "TRACK_ORDER",
+    "about_us",
+    "addresses",
+    "becomeMerchant",
+    "become_merchant_desc",
+    "blog",
+    "cancel",
+    "cancellation_policy",
+    "cart",
+    "compare_products",
+    "contact_us",
+    "could_not_launch_url",
+    "coupons",
+    "delete_account",
+    "faq",
+    "general",
+    "guest",
+    "help_and_support",
+    "inbox",
+    "loyalty_point",
+    "my_activity",
+    "notification",
+    "offers",
+    "orders",
+    "privacy_policy",
+    "profile",
+    "quick_links",
+    "refer_and_earn",
+    "refund_policy",
+    "register_website",
+    "restock_requests",
+    "return_policy",
+    "settings",
+    "shipping_policy",
+    "sign_in",
+    "sign_out",
+    "support_ticket",
+    "terms_condition",
+    "vendor_app_android",
+    "vendor_app_ios",
+    "version",
+    "visit_website",
+    "wallet",
+    "want_to_sign_out",
+    "welcome_to_shoppe",
+    "wishlist"
+   ],
+   "uses": [
+    "launchUrl"
+   ],
+   "calls": [
+    "baseUrl"
+   ]
+  },
+  "notification": {
+   "opens": [
+    "getDashboardRoute",
+    "getNotificationRoute"
+   ],
+   "does": [
+    "getNotificationList",
+    "getUserInfo",
+    "initConfig",
+    "isLoggedIn",
+    "seenNotification",
+    "then"
+   ],
+   "windows": [
+    "NotificationDialogWidget"
+   ],
+   "says": [
+    "notification"
+   ],
+   "calls": [
+    "notificationUri",
+    "seenNotificationUri"
+   ]
+  },
+  "offline_payment": {
+   "does": [
+    "placeOrder",
+    "setOfflinePaymentMethodSelectedIndex"
+   ],
+   "asks": [
+    "billingInputByCustomer"
+   ],
+   "says": [
+    "amount",
+    "customer_payment_info",
+    "note",
+    "offline_payment",
+    "offline_payment_helper_text",
+    "offline_payment_info",
+    "pay_on_this_account",
+    "payment_info",
+    "proceed",
+    "see_payment_details"
+   ],
+   "writes": [
+    "paymentController"
+   ]
+  },
+  "onboarding": {
+   "opens": [
+    "getDashboardRoute"
+   ],
+   "does": [
+    "disableIntro",
+    "getGuestIdUrl"
+   ],
+   "says": [
+    "on_boarding_description_one",
+    "on_boarding_description_three",
+    "on_boarding_description_two",
+    "on_boarding_title_one",
+    "on_boarding_title_three",
+    "on_boarding_title_two",
+    "onboarding_subtitle_1",
+    "onboarding_subtitle_2",
+    "onboarding_subtitle_3",
+    "onboarding_title_1",
+    "onboarding_title_2",
+    "onboarding_title_3"
+   ]
+  },
+  "order": {
+   "opens": [
+    "getDashboardRoute",
+    "getOrderDetailsScreenRoute"
+   ],
+   "does": [
+    "animateScreenEntrance",
+    "getGuestToken",
+    "getOrderList",
+    "isLoggedIn",
+    "pickMarket",
+    "setIndex",
+    "showTooltip"
+   ],
+   "asks": [
+    "inHouseShop"
+   ],
+   "says": [
+    "CANCELED",
+    "DELIVERED",
+    "RUNNING",
+    "admin_return_the_excess_amount_to_you",
+    "all",
+    "edited",
+    "market",
+    "order",
+    "products",
+    "to_view_the_order_history",
+    "you_will_pay_due_the_amount"
+   ],
+   "calls": [
+    "cancelOrderUri",
+    "orderUri",
+    "trackingUri"
+   ]
+  },
+  "order_details": {
+   "opens": [
+    "getChatScreenRoute",
+    "getDashboardRoute",
+    "getDigitalPaymentScreenRoute",
+    "getOrderOfflinePaymentScreen",
+    "getProductDetailsRoute",
+    "getSupportTicketRoute",
+    "getTopSellerRoute",
+    "getTrackingResultRoute"
+   ],
+   "does": [
+    "cancelOrder",
+    "digitalOnly",
+    "downloadDigitalProduct",
+    "duePaymentByCod",
+    "duePaymentByDigitalPayment",
+    "duePaymentByOfflinePayment",
+    "duePaymentByWallet",
+    "emptyOrderDetails",
+    "getGuestToken",
+    "getOfflinePaymentList",
+    "getOrderDetails",
+    "getOrderFromOrderId",
+    "getOrderInvoice",
+    "getOrderList",
+    "getOrderWiseReview",
+    "getRefundReqInfo",
+    "getTrackOrderDetailsId",
+    "getUserToken",
+    "initConfig",
+    "initTrackingInfo",
+    "isLoggedIn",
+    "productDownload",
+    "removeData",
+    "removeRefundDetails",
+    "reorder",
+    "setErrorText",
+    "setOfflineChecked",
+    "setOfflinePaymentMethodSelectedIndex",
+    "setOrderReviewExpanded",
+    "setRating",
+    "setUserTypeIndex",
+    "submitDeliveryManReview",
+    "then",
+    "trackOrder",
+    "updatePaymentSelection"
+   ],
+   "windows": [
+    "BorderRadius.vertical",
+    "CancelOrderDialogWidget",
+    "DeliveryManReviewDialogWidget",
+    "ImageDialog",
+    "NotLoggedInBottomSheetWidget",
+    "OrderPaymentMethodBottomSheetWidget",
+    "ReviewDialog",
+    "WalletPaymentWidget",
+    "showBottomSheet"
+   ],
+   "asks": [
+    "cashOnDelivery",
+    "countryCode",
+    "decimalPointSettings",
+    "digitalPayment",
+    "inHouseShop",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd",
+    "offeredPaymentMethods",
+    "offlinePayment",
+    "orderVerification",
+    "paymentMethodImagePath",
+    "refundDayLimit",
+    "walletStatus"
+   ],
+   "says": [
+    "NO",
+    "TRACK_ORDER",
+    "YES",
+    "add_a_rating",
+    "after_editing_your_product_list",
+    "after_editing_your_product_list_you_will_receive_this",
+    "amount",
+    "amount_to_be_returned",
+    "amount_to_return",
+    "another_payment_info",
+    "are_you_sure_you_want_to_cancel_your_order",
+    "assign",
+    "billing_address",
+    "billing_summery",
+    "cancel_order",
+    "cash_on_delivery",
+    "change_amount",
+    "change_request",
+    "choose_payment_method",
+    "choose_the_item",
+    "click_one_of_the_option_below",
+    "contact_support",
+    "country",
+    "coupon_voucher",
+    "delivery_man",
+    "delivery_service_name",
+    "discount",
+    "download_invoice_title",
+    "due",
+    "enter_order_id",
+    "enter_phone_number",
+    "extra_discount",
+    "file_already_downloaded",
+    "have_thoughts_to_share",
+    "having_trouble_or_can",
+    "in_change_when_making_the_delivery",
+    "inc_vat_tax",
+    "insert_amount_if_you_need",
+    "invoice_download_failed",
+    "invoice_downloaded_successfully",
+    "modify_review_before_resubmitting",
+    "my_review",
+    "no_review_found",
+    "note",
+    "offline_payment",
+    "offline_payment_helper_text",
+    "order",
+    "order_cancelled_successfully",
+    "order_date_details",
+    "order_details",
+    "order_id",
+    "order_note",
+    "order_type",
+    "order_verification_code",
+    "paid_amount",
+    "pay_due_bill",
+    "pay_now",
+    "pay_offline",
+    "pay_via_online",
+    "pay_via_wallet",
+    "payment_info",
+    "payment_method",
+    "payment_status",
+    "payment_status_title",
+    "phone_number",
+    "picture_uploaded_by",
+    "please_bring",
+    "pos_order_small",
+    "proceed",
+    "proceed_text",
+    "product_download_failed",
+    "product_downloaded_successfully",
+    "product_not_uploaded_yet",
+    "qty",
+    "rate_the_quality",
+    "re_order",
+    "referral_discount",
+    "refund_request",
+    "regular",
+    "reply_by_seller",
+    "req_refund",
+    "review",
+    "review_product",
+    "review_submitted_successfully",
+    "same_as_shipping_address",
+    "see_less",
+    "see_more",
+    "seller_not_available",
+    "shipping_address",
+    "shipping_fee",
+    "shipping_info",
+    "sub_total",
+    "submit",
+    "super_fast_delivery",
+    "tax",
+    "this_shop_is_close_now",
+    "total_bill_has_been_updated_after",
+    "total_payable",
+    "track_order",
+    "track_your_order_from_here",
+    "tracking_id",
+    "update_review",
+    "variations",
+    "view_less",
+    "view_moree",
+    "view_refund",
+    "write_a_review",
+    "your_order_is"
+   ],
+   "writes": [
+    "changeAmountTextController",
+    "controller",
+    "orderIdController",
+    "paymentController",
+    "phoneNumberController",
+    "subFolderPathCtrl"
+   ],
+   "uses": [
+    "launchUrl",
+    "open",
+    "pickImage"
+   ],
+   "calls": [
+    "baseUrl",
+    "duePaymentByCodUri",
+    "orderDetailsUri"
+   ]
+  },
+  "product": {
+   "opens": [
+    "getBrandCategoryRoute",
+    "getFlashDealScreenViewRoute",
+    "getProductDetailsRoute",
+    "getViewAllProductScreenRoute"
+   ],
+   "does": [
+    "getCategoryList",
+    "getMostSearchingProduct",
+    "getProductDetails",
+    "initBrandOrCategoryProductList",
+    "searchProduct",
+    "setCategorySearchProductText",
+    "then",
+    "updateSelectedCategoryId"
+   ],
+   "windows": [
+    "CartBottomSheetWidget",
+    "Wrap"
+   ],
+   "says": [
+    "VIEW_ALL",
+    "added_to_cart",
+    "all",
+    "all_products",
+    "apply",
+    "deal_of_the_day",
+    "dont_miss_the_chance",
+    "ends_in",
+    "enter_somethings",
+    "featured_deals",
+    "flash_deal",
+    "grab_this_deal",
+    "hour",
+    "latest_offers",
+    "lets_shopping_today",
+    "max_price",
+    "min",
+    "min_price",
+    "no_product_found",
+    "out_of_stock",
+    "price",
+    "products",
+    "retry",
+    "search_in",
+    "sec",
+    "sort_by",
+    "your_most_searching"
+   ],
+   "writes": [
+    "maxController",
+    "minController",
+    "searchTextEditingController",
+    "sellerProductSearch"
+   ],
+   "calls": [
+    "bestSellingProductUri",
+    "brandProductUri",
+    "categoryProductUri",
+    "clearanceAllProductUri",
+    "discountedProductUri",
+    "featuredProductUri",
+    "homeCategoryProductUri",
+    "latestProductUri",
+    "newArrivalProductUri",
+    "relatedProductUri",
+    "searchUri",
+    "sellerProductUri",
+    "topProductUri"
+   ]
+  },
+  "product_details": {
+   "opens": [
+    "getCartScreenRoute",
+    "getChatScreenRoute",
+    "getCheckoutScreenRoute",
+    "getDashboardRoute",
+    "getSpecificationRoute",
+    "getTopSellerRoute"
+   ],
+   "does": [
+    "addToCartAPI",
+    "addWishList",
+    "animateScreenEntrance",
+    "emptyProductDetailsSeller",
+    "enableDebugging",
+    "fromPlatformCreationParams",
+    "getCount",
+    "getFileType",
+    "getProductDetails",
+    "getReviewList",
+    "getSellerInfoProductDetails",
+    "getSellerMoreProductList",
+    "getSharableLink",
+    "initData",
+    "initDigitalVariationIndex",
+    "initRelatedProductList",
+    "initialize",
+    "isLoggedIn",
+    "loadHtmlString",
+    "networkUrl",
+    "pause",
+    "play",
+    "previewDownload",
+    "removePrevLink",
+    "removePrevRelatedProduct",
+    "removePrevReview",
+    "removeWishList",
+    "restockRequest",
+    "selectReviewSection",
+    "setBackgroundColor",
+    "setCartVariantIndex",
+    "setCartVariationIndex",
+    "setDigitalVariationIndex",
+    "setImageSliderSelectedIndex",
+    "setJavaScriptMode",
+    "setLooping",
+    "setMediaPlaybackRequiresUserGesture",
+    "setNavigationDelegate",
+    "setQuantity",
+    "setUserTypeIndex",
+    "then"
+   ],
+   "windows": [
+    "CartBottomSheetWidget",
+    "ChooseShippingMethodDialog",
+    "EdgeInsets.all",
+    "NotLoggedInBottomSheetWidget"
+   ],
+   "asks": [
+    "companyPhone",
+    "companyReliability",
+    "guestCheckOut",
+    "inHouseShop",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd"
+   ],
+   "says": [
+    "add_to_cart",
+    "added_to_cart",
+    "author",
+    "available",
+    "buy_now",
+    "choose_shipping_method",
+    "close_for_now",
+    "color",
+    "contact_via_whatsapp",
+    "could_not_launch_whatsapp",
+    "day",
+    "download_now",
+    "download_preview_file",
+    "file_already_downloaded",
+    "hour",
+    "message",
+    "min",
+    "minimum_order_quantity",
+    "minimum_quantity_is",
+    "more_from_the_shop",
+    "orders",
+    "out_of_stock",
+    "physical",
+    "preview",
+    "proceed_to_checkout",
+    "product_download_failed",
+    "product_downloaded_successfully",
+    "product_image",
+    "product_specification",
+    "products",
+    "publishing_housec",
+    "quantity",
+    "related_products",
+    "request_restock",
+    "restock_requested",
+    "reviews",
+    "sec",
+    "see_more...",
+    "select_shipping_method",
+    "shipping_method",
+    "specification",
+    "this_product_is_now_on_a_flash_deal",
+    "this_shop_is_close_now",
+    "to_order_this_item_minimum_order_quantity_is",
+    "to_request_the_restock",
+    "total_price",
+    "update_cart",
+    "visit_store",
+    "wish_listed"
+   ],
+   "writes": [
+    "productQuantityController",
+    "subFolderPathCtrl"
+   ],
+   "uses": [
+    "launchUrl",
+    "share"
+   ],
+   "calls": [
+    "counterUri",
+    "productDetailsUri",
+    "socialLinkUri"
+   ]
+  },
+  "profile": {
+   "opens": [
+    "getDashboardRoute",
+    "getLoginRoute"
+   ],
+   "does": [
+    "animateSectionEntrance",
+    "clearSharedData",
+    "deleteCustomerAccount",
+    "getUserInfo",
+    "getUserToken",
+    "sendVerificationCode",
+    "then",
+    "updateUserInfo"
+   ],
+   "windows": [
+    "DeleteAccountBottomSheet"
+   ],
+   "asks": [
+    "marketingConsent"
+   ],
+   "says": [
+    "cancel",
+    "change_something_to_update",
+    "confirm_password",
+    "confirm_password_not_matched",
+    "delete",
+    "delete_account",
+    "email",
+    "email_is_required",
+    "email_not_verified",
+    "enter_7_plus_character",
+    "first_name",
+    "first_name_is_required",
+    "last_name",
+    "last_name_is_required",
+    "minimum_password_is_8_character",
+    "password",
+    "personal_info",
+    "phone",
+    "phone_must_be_required",
+    "phone_number_not_verified",
+    "profile",
+    "profile_info_updated_successfully",
+    "update_profile",
+    "want_to_delete_account"
+   ],
+   "writes": [
+    "confirmPasswordController",
+    "emailController",
+    "firstNameController",
+    "lastNameController",
+    "passwordController",
+    "phoneController"
+   ],
+   "calls": [
+    "baseUrl",
+    "customerUri",
+    "updateProfileUri"
+   ]
+  },
+  "refer_and_earn": {
+   "does": [
+    "showTooltip",
+    "toList"
+   ],
+   "asks": [
+    "refSignup"
+   ],
+   "says": [
+    "copied",
+    "copy",
+    "copy_your_code",
+    "how_it_works",
+    "invite_friend_and_businesses",
+    "invite_your_friends",
+    "or_share",
+    "refer_and_earn",
+    "referral_share_message",
+    "they_register",
+    "with_special_offer",
+    "you_made_your_earning",
+    "your_personal_code"
+   ],
+   "uses": [
+    "setData",
+    "share"
+   ]
+  },
+  "refund": {
+   "does": [
+    "getOrderDetails",
+    "getRefundResult",
+    "getUserToken",
+    "pickRefundImage",
+    "refundRequest",
+    "removeRefundImage"
+   ],
+   "windows": [
+    "ImageDialog"
+   ],
+   "says": [
+    "coupon_discount",
+    "order_id_refund_details",
+    "product_discount",
+    "reason_required",
+    "referral_discount",
+    "refund_reason",
+    "refund_request",
+    "refund_request_details",
+    "refundable_amount",
+    "request_date",
+    "request_reason_refund_details",
+    "send_request",
+    "sub_total",
+    "successfully_requested_for_refund",
+    "tax",
+    "total_price",
+    "total_refund_amount",
+    "upload_image"
+   ],
+   "writes": [
+    "refundReasonController"
+   ],
+   "calls": [
+    "baseUrl",
+    "refundRequestPreReqUri",
+    "refundRequestUri",
+    "refundResultUri"
+   ]
+  },
+  "reorder": {
+   "opens": [
+    "getCartScreenRoute"
+   ],
+   "does": [
+    "setIsCartLoading"
+   ]
+  },
+  "restock": {
+   "opens": [
+    "getCartScreenRoute",
+    "getProductDetailsRoute"
+   ],
+   "does": [
+    "deleteRestockProduct",
+    "emptyReStockData",
+    "getRestockProductList"
+   ],
+   "windows": [
+    "CustomLoaderWidget",
+    "DeleteRestockCustomBottomSheetWidget"
+   ],
+   "says": [
+    "are_you_sure",
+    "cancel",
+    "clear_all",
+    "delete",
+    "products",
+    "restock_request",
+    "this_product_has_been_restock",
+    "this_product_has_been_updated",
+    "variant",
+    "view_product",
+    "want_to_remove_all_restock"
+   ]
+  },
+  "review": {
+   "does": [
+    "deleteOrderWiseReviewImage",
+    "getOrderDetails",
+    "getOrderWiseReview",
+    "getReviewList",
+    "getStarCount",
+    "getUserToken",
+    "initReviewImage",
+    "pickImage",
+    "removeImage",
+    "setErrorText",
+    "setRating",
+    "submitReview"
+   ],
+   "windows": [
+    "ImageDialog"
+   ],
+   "says": [
+    "Review submitted successfully",
+    "add_a_rating",
+    "have_thoughts_to_share",
+    "modify_review_before_resubmitting",
+    "no_rating_and_review_found",
+    "price",
+    "qty",
+    "rate_the_quality",
+    "ratings",
+    "reply_by_seller",
+    "reviews",
+    "see_less",
+    "see_more",
+    "see_more_reviews",
+    "submit",
+    "user_not_exist",
+    "variations",
+    "write_a_review",
+    "write_your_experience_here"
+   ],
+   "writes": [
+    "controller"
+   ],
+   "uses": [
+    "pickImage"
+   ],
+   "calls": [
+    "baseUrl",
+    "productReviewUri",
+    "submitReviewUri"
+   ]
+  },
+  "search_product": {
+   "does": [
+    "addCompareList",
+    "cleanSearchProduct",
+    "clearSearchAddress",
+    "getSuggestionProductName",
+    "initHistoryList",
+    "removeSearchAddress",
+    "replaceCompareList",
+    "resetChecked",
+    "saveSearchAddress",
+    "searchProduct",
+    "setFilterApply",
+    "setFilterIndex",
+    "setFilterValue",
+    "setInitialFilerData",
+    "setSelectedProductId"
+   ],
+   "windows": [
+    "ProductFilterDialog",
+    "SearchFilterBottomSheet"
+   ],
+   "asks": [
+    "popularTags",
+    "productMaxUnitPriceRange",
+    "productMinUnitPriceRange"
+   ],
+   "says": [
+    "alphabetically_az",
+    "alphabetically_za",
+    "apply",
+    "clear",
+    "clear_all",
+    "default",
+    "enter_somethings",
+    "high_to_low_price",
+    "latest_products",
+    "low_to_high_price",
+    "min_price_should_not_grater",
+    "popular_tag",
+    "price_range",
+    "product_list",
+    "search_history",
+    "search_product",
+    "sort"
+   ],
+   "writes": [
+    "maxController",
+    "minController",
+    "searchController"
+   ],
+   "calls": [
+    "searchUri"
+   ]
+  },
+  "setting": {
+   "does": [
+    "getBrandList",
+    "getCategoryList",
+    "getFeaturedDealList",
+    "getFeaturedProductModel",
+    "getFlashDealList",
+    "getHomeCategoryProductList",
+    "getJustForYouProduct",
+    "getLatestProductList",
+    "getMostSearchingProduct",
+    "getRecommendedProduct",
+    "getTopSellerList",
+    "setCurrency",
+    "setFromSetting",
+    "setLanguage"
+   ],
+   "windows": [
+    "SelectCurrencyBottomSheetWidget",
+    "SelectLanguageBottomSheetWidget"
+   ],
+   "asks": [
+    "activeTheme",
+    "currencyList"
+   ],
+   "says": [
+    "choose_language",
+    "choose_your_currency_to_proceed",
+    "choose_your_language_to_proceed",
+    "currency",
+    "select",
+    "select_currency",
+    "select_language",
+    "settings"
+   ]
+  },
+  "shared": {
+   "opens": [
+    "getDashboardRoute",
+    "getInboxScreenRoute",
+    "getLoginRoute",
+    "getMaintenanceRoute",
+    "getNotificationRoute",
+    "getOrderDetailsScreenRoute",
+    "getProductDetailsRoute",
+    "getWalletRoute"
+   ],
+   "does": [
+    "animateCardEntrance",
+    "checkedToggleAuthors",
+    "checkedToggleBrand",
+    "checkedToggleCategory",
+    "checkedTogglePublishingHouse",
+    "checkedToggleSubCategory",
+    "clearSharedData",
+    "fetchProductForCartSheet",
+    "getAddressList",
+    "getSellerProductList",
+    "getTransactionList",
+    "getUserInfo",
+    "initConfig",
+    "isLoggedIn",
+    "isMaintenanceModeScreen",
+    "onLanguageChanged",
+    "refresh",
+    "resetChecked",
+    "searchProduct",
+    "setBottomSheetOpen",
+    "setCurrentLanguage",
+    "setFilterApply",
+    "setFilterIndex",
+    "setFirstTimeConnectionCheck",
+    "setFromSetting",
+    "setProductTypeIndex",
+    "updateToken"
+   ],
+   "windows": [
+    "BorderRadius.vertical",
+    "CartBottomSheetWidget",
+    "CircularProgressIndicator",
+    "CustomLoaderWidget",
+    "DemoResetDialogWidget",
+    "RestockSheetWidget",
+    "Rotation3DTransition"
+   ],
+   "asks": [
+    "currencyDecimals",
+    "currencyList",
+    "currencySymbolPosition",
+    "decimalPointSettings",
+    "digitalProductSetting",
+    "inhouseVacationAdd",
+    "maintenanceModeData",
+    "metaAppTracking",
+    "storefrontMoney",
+    "systemImageFileUploadMaxSize"
+   ],
+   "says": [
+    "CATEGORY",
+    "OPPS",
+    "RETRY",
+    "VIEW_ALL",
+    "add",
+    "added_to_cart",
+    "all_offers",
+    "allowed_formats",
+    "apply",
+    "author_creator_artist",
+    "back_to_home",
+    "brand",
+    "cancel",
+    "confirm_password_must_be_required",
+    "confirm_password_not_matched",
+    "connected",
+    "continue_shopping",
+    "days_ago",
+    "email_is_required",
+    "enter_somethings",
+    "enter_valid_email_address",
+    "enter_valid_phone_number",
+    "exceeds_maximum_allowed_size",
+    "failed_to_load_more",
+    "failed_to_validate_file_size",
+    "failed_to_validate_file_type",
+    "file",
+    "file_size",
+    "filter",
+    "hr_ago",
+    "in_cart",
+    "internal_server_error",
+    "invalid_date",
+    "invalid_file_type",
+    "loading",
+    "login",
+    "mb",
+    "minimum_password_is_8_character",
+    "need_to_login",
+    "new_badge",
+    "no_connection",
+    "no_data_found",
+    "no_internet_connection",
+    "ok",
+    "out_of_stock",
+    "paid",
+    "please_login",
+    "product_not_found",
+    "product_type",
+    "publishing_house",
+    "reset",
+    "retry",
+    "returned",
+    "search_by_author",
+    "search_by_publishing_house",
+    "select_author_or_publishing_first",
+    "select_brand_or_category_first",
+    "session_time_out",
+    "though_it_is_demo_text",
+    "today",
+    "today_at",
+    "write_something",
+    "yesterday",
+    "yesterday_at"
+   ],
+   "writes": [
+    "searchController"
+   ],
+   "uses": [
+    "pickImage",
+    "pickMultiImage"
+   ],
+   "calls": [
+    "analyticsEventsUri",
+    "appHealthUri",
+    "baseUrl",
+    "deepLinkResolveUri"
+   ]
+  },
+  "shipping": {
+   "does": [
+    "addShippingMethod",
+    "getCartData",
+    "getCartDataLoaded",
+    "getGuestToken",
+    "setSelectedShippingMethod"
+   ],
+   "says": [
+    "choose_a_method_for_your_delivery",
+    "no_shipping_method_available",
+    "select",
+    "select_shipping_method",
+    "shipping_method_added_successfully"
+   ]
+  },
+  "shop": {
+   "opens": [
+    "getChatScreenRoute",
+    "getDashboardRoute",
+    "getTopSellerRoute"
+   ],
+   "does": [
+    "clearSellerAuthorHouse",
+    "clearSellerProducts",
+    "getAuthorList",
+    "getClearanceShopProductList",
+    "getFilteredSellerList",
+    "getPublishingHouseList",
+    "getSellerInfo",
+    "getSellerProductList",
+    "getSellerWiseBestSellingProductList",
+    "getSellerWiseBrandList",
+    "getSellerWiseCategoryList",
+    "getSellerWiseCouponList",
+    "getSellerWiseFeaturedProductList",
+    "getSellerWiseRecommendedProductList",
+    "isLoggedIn",
+    "nullShopInfoModel",
+    "onUpdateFilteredCategoryList",
+    "onUpdateFiltererBrandList",
+    "setCurrentIndex",
+    "setFilterApply",
+    "setMenuItemIndex",
+    "setProductTypeIndex",
+    "setSellerType",
+    "setShopName",
+    "setUserTypeIndex",
+    "showTooltip",
+    "uncheckSellerBrandList",
+    "uncheckSellerCategoryList"
+   ],
+   "windows": [
+    "NotLoggedInBottomSheetWidget",
+    "ProductFilterDialog"
+   ],
+   "asks": [
+    "inHouseShop",
+    "inhouseTemporaryClose",
+    "inhouseVacationAdd"
+   ],
+   "says": [
+    "OFF",
+    "all_products",
+    "available_till",
+    "close_for_now",
+    "copied",
+    "coupon_code",
+    "featured_products",
+    "free_delivery",
+    "minimum_order",
+    "minimum_purchase_amount",
+    "off",
+    "official_store",
+    "on",
+    "other_store",
+    "our_vendors",
+    "overview",
+    "products",
+    "recommanded_products",
+    "reviews",
+    "search_hint",
+    "shop_by_category",
+    "temporary_closed",
+    "this_shop_is_close_now"
+   ],
+   "writes": [
+    "searchController"
+   ],
+   "uses": [
+    "setData"
+   ],
+   "calls": [
+    "clearanceShopProductUri",
+    "clearanceShopSearchProductUri",
+    "sellerUri"
+   ]
+  },
+  "splash": {
+   "opens": [
+    "getDashboardRoute",
+    "getInboxScreenRoute",
+    "getMaintenanceRoute",
+    "getNotificationRoute",
+    "getOnboardingRoute",
+    "getOrderDetailsScreenRoute",
+    "getProductDetailsRoute",
+    "getUpdateRoute",
+    "getWalletRoute"
+   ],
+   "does": [
+    "getGuestIdUrl",
+    "getGuestToken",
+    "initConfig",
+    "initSharedPrefData",
+    "isLoggedIn",
+    "setThemeColor",
+    "showIntro",
+    "then",
+    "updateToken"
+   ],
+   "asks": [
+    "cashOnDelivery",
+    "currencyList",
+    "digitalPayment",
+    "hasLocaldb",
+    "localMaintenanceMode",
+    "maintenanceModeData",
+    "offlinePayment",
+    "paymentMethodImagePath",
+    "paymentMethods",
+    "primaryColorCode",
+    "secondaryColorCode",
+    "storefrontPayLaterMethods",
+    "storefrontPaymentMethods",
+    "systemDefaultCurrency"
+   ],
+   "calls": [
+    "businessPagesUri",
+    "configUri"
+   ]
+  },
+  "storefront": {
+   "opens": [
+    "getDashboardRoute"
+   ],
+   "does": [
+    "acknowledgeTheDroppedStorefront",
+    "canSell",
+    "choose",
+    "refresh"
+   ],
+   "windows": [
+    "StorefrontChooserSheet",
+    "TextButton"
+   ],
+   "says": [
+    "choose_your_country",
+    "ok",
+    "select",
+    "storefront_browse_only_label",
+    "storefront_browse_only_notice",
+    "storefront_choose_hint",
+    "storefront_dropped_body",
+    "storefront_dropped_title",
+    "storefront_maintenance_body",
+    "storefront_maintenance_expected_back",
+    "storefront_maintenance_title",
+    "storefront_orders_available",
+    "storefront_switch_failed",
+    "try_again"
+   ],
+   "calls": [
+    "storefrontsUri"
+   ]
+  },
+  "support": {
+   "opens": [
+    "getAddTicketRoute",
+    "getSupportConversationRoute",
+    "getSupportTicketRoute"
+   ],
+   "does": [
+    "closeSupportTicket",
+    "createSupportTicket",
+    "getSupportTicketList",
+    "getSupportTicketReplyList",
+    "getUserInfo",
+    "getUserToken",
+    "isLoggedIn",
+    "pickMultipleImage",
+    "setInitialSelectedPriority",
+    "setSelectedPriority"
+   ],
+   "windows": [
+    "PriorityBottomSheetWidget",
+    "SupportTicketTypeWidget"
+   ],
+   "says": [
+    "",
+    "add_new_ticket",
+    "close",
+    "closed",
+    "description",
+    "description_is_required",
+    "issue_description",
+    "open",
+    "pending",
+    "priority",
+    "priority_is_required",
+    "select_priority",
+    "select_your_category",
+    "sub",
+    "subject",
+    "subject_is_required",
+    "submit",
+    "support_ticket",
+    "support_ticket_created_successfully",
+    "ticket_closed_successfully",
+    "type_here",
+    "write_your_subject"
+   ],
+   "writes": [
+    "controller",
+    "descriptionController",
+    "subjectController"
+   ],
+   "calls": [
+    "baseUrl",
+    "closeSupportTicketUri",
+    "getSupportTicketUri",
+    "supportTicketConversationUri",
+    "supportTicketReplyUri",
+    "supportTicketUri"
+   ]
+  },
+  "tracking": {
+   "opens": [
+    "getChatScreenRoute"
+   ],
+   "does": [
+    "initTrackingInfo",
+    "setUserTypeIndex"
+   ],
+   "says": [
+    "TRACK_ORDER",
+    "order_confirmed",
+    "order_delivered",
+    "order_is_on_the_way",
+    "order_placed",
+    "preparing_for_shipment",
+    "your_order"
+   ],
+   "uses": [
+    "launchUrl"
+   ]
+  },
+  "update": {
+   "asks": [
+    "userAppVersionControl"
+   ],
+   "says": [
+    "can_not_launch",
+    "update",
+    "update_now",
+    "your_app_is_deprecated"
+   ],
+   "uses": [
+    "launchUrlString"
+   ]
+  },
+  "wallet": {
+   "opens": [
+    "getAddFundToWalletRoute"
+   ],
+   "does": [
+    "addFundToWallet",
+    "getTransactionList",
+    "getUserInfo",
+    "getWalletBonusBannerList",
+    "initFilterData",
+    "isLoggedIn",
+    "maySellIn",
+    "onUpdateEarnBy",
+    "setCurrentIndex",
+    "setDigitalPaymentMethodName",
+    "setSelectedDate",
+    "setSelectedProductType",
+    "showTooltip",
+    "then"
+   ],
+   "windows": [
+    "AddFundDialogueWidget",
+    "CustomCalendarWidget",
+    "WalletFilterBottomSheetWidget"
+   ],
+   "asks": [
+    "addFundsToWallet",
+    "digitalPayment",
+    "maximumAddFundAmount",
+    "minimumAddFundAmount",
+    "offeredPaymentMethods",
+    "paymentMethodImagePath"
+   ],
+   "says": [
+    "add_fund",
+    "add_fund_form_secured_digital_payment_gateways",
+    "add_fund_to_wallet",
+    "add_money_via_online",
+    "amount_hint_example",
+    "and",
+    "bonus",
+    "clear_filter",
+    "date_range",
+    "earn_by",
+    "enjoy",
+    "failedToGenerateLink",
+    "fast_and_secure",
+    "filter",
+    "filter_by",
+    "filter_data",
+    "if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button",
+    "min_max_add_fund_amount",
+    "please_input_amount",
+    "please_select_any_payment_type",
+    "storefront_browse_only_notice",
+    "to_view_the_wishlist",
+    "valid_till",
+    "via",
+    "wallet",
+    "wallet_amount",
+    "wallet_history"
+   ],
+   "writes": [
+    "inputAmountController"
+   ],
+   "calls": [
+    "walletTransactionUri"
+   ]
+  },
+  "wishlist": {
+   "opens": [
+    "getDashboardRoute",
+    "getProductDetailsRoute",
+    "getWishListRoute"
+   ],
+   "does": [
+    "getUserInfo",
+    "getWishList",
+    "isLoggedIn",
+    "removeWishList"
+   ],
+   "windows": [
+    "RemoveFromWishlistBottomSheet"
+   ],
+   "says": [
+    "cancel",
+    "enter_somethings",
+    "remove",
+    "remove_from_wish",
+    "remove_this_item",
+    "search_products",
+    "stock_out",
+    "successfully_added_to_wishlist",
+    "successfully_removed_from_wishlist",
+    "wishList"
+   ],
+   "writes": [
+    "searchTextEditingController"
+   ],
+   "calls": [
+    "addWishListUri",
+    "getWishListUri",
+    "removeWishListUri"
+   ]
+  }
+ },
+ "screens": {
+  "AddNewAddressScreen": "features/address/screens/add_new_address_screen.dart",
+  "AddTicketScreen": "features/support/screens/add_ticket_screen.dart",
+  "AddressListScreen": "features/address/screens/address_list_screen.dart",
+  "AllTopSellerScreen": "features/shop/screens/all_shop_screen.dart",
+  "AsterThemeHomeScreen": "features/home/screens/aster_theme_home_screen.dart",
+  "AuthScreen": "features/auth/screens/auth_screen.dart",
+  "BecomeMerchantScreen": "features/more/screens/become_merchant_screen.dart",
+  "BlogScreen": "features/blog/screens/blog_screen.dart",
+  "BrandAndCategoryProductScreen": "features/product/screens/brand_and_category_product_screen.dart",
+  "CartScreen": "features/cart/screens/cart_screen.dart",
+  "CategoryScreen": "features/category/screens/category_screen.dart",
+  "ChatScreen": "features/chat/screens/chat_screen.dart",
+  "CheckoutScreen": "features/checkout/screens/checkout_screen.dart",
+  "ClearanceSaleAllProductScreen": "features/clearance_sale/screens/clearance_sale_all_product_screen.dart",
+  "ClearanceSaleShopProductScreen": "features/clearance_sale/screens/clearance_sale_shop_all_product_screen.dart",
+  "CompareProductScreen": "features/compare/screens/compare_product_screen.dart",
+  "ContactUsScreen": "features/contact_us/screens/contact_us_screen.dart",
+  "DashBoardScreen": "features/dashboard/screens/dashboard_screen.dart",
+  "DeepLinkGatewayScreen": "features/deep_link/screens/deep_link_gateway_screen.dart",
+  "DigitalPaymentScreen": "features/checkout/screens/digital_payment_order_place_screen.dart",
+  "ExperiencePageScreen": "features/dynamic_theme/screens/experience_page_screen.dart",
+  "FaqScreen": "features/more/screens/faq_screen_view.dart",
+  "FeaturedDealScreenView": "features/deal/screens/featured_deal_screen_view.dart",
+  "FlashDealScreenView": "features/deal/screens/flash_deal_screen_view.dart",
+  "ForgetPasswordScreen": "features/auth/screens/forget_password_screen.dart",
+  "GuestTrackOrderScreen": "features/order_details/screens/guest_track_order_screen.dart",
+  "HtmlViewScreen": "features/more/screens/html_screen_view.dart",
+  "InboxScreen": "features/chat/screens/inbox_screen.dart",
+  "LoginScreen": "features/auth/screens/login_screen.dart",
+  "LoyaltyPointScreen": "features/loyaltyPoint/screens/loyalty_point_screen.dart",
+  "MaintenanceScreen": "features/maintenance/maintenance_screen.dart",
+  "MediaViewerScreen": "features/chat/screens/media_viewer_screen.dart",
+  "MenuScreen": "features/dashboard/screens/menu_screen.dart",
+  "MoreScreen": "features/more/screens/more_screen_view.dart",
+  "NoInternetOrDataScreenWidget": "common/basewidget/no_internet_screen_widget.dart",
+  "NotificationScreen": "features/notification/screens/notification_screen.dart",
+  "OfferProductListScreen": "features/banner/screens/offers_product_list_screen.dart",
+  "OfflinePaymentScreen": "features/offline_payment/screens/offline_payment_screen.dart",
+  "OnBoardingScreen": "features/onboarding/screens/onboarding_screen.dart",
+  "OrderDetailsScreen": "features/order_details/screens/order_details_screen.dart",
+  "OrderOfflinePaymentScreen": "features/order_details/widgets/order_offline_payment_screen.dart",
+  "OrderScreen": "features/order/screens/order_screen.dart",
+  "OtpLoginScreen": "features/auth/screens/otp_login_screen.dart",
+  "OtpRegistrationScreen": "features/auth/screens/otp_registration_screen.dart",
+  "ProductImageScreen": "features/product_details/screens/product_image_screen.dart",
+  "ProfileScreen1": "features/profile/screens/profile_screen1.dart",
+  "ReferAndEarnScreen": "features/refer_and_earn/screens/refer_and_earn_screen.dart",
+  "ResetPasswordScreen": "features/auth/screens/reset_password_screen.dart",
+  "RestockListScreen": "features/restock/screens/restock_list_screen.dart",
+  "ReviewScreen": "features/review/screens/review_screen.dart",
+  "SavedAddressListScreen": "features/address/screens/saved_address_list_screen.dart",
+  "SavedBillingAddressListScreen": "features/address/screens/saved_billing_address_list_screen.dart",
+  "SearchScreen": "features/search_product/screens/search_product_screen.dart",
+  "SelectLocationScreen": "features/location/screens/select_location_screen.dart",
+  "SettingsScreen": "features/setting/screens/settings_screen.dart",
+  "ShopOverviewScreen": "features/shop/screens/overview_screen.dart",
+  "SpecificationScreen": "features/product_details/screens/specification_screen.dart",
+  "SplashScreen": "features/splash/screens/splash_screen.dart",
+  "StorefrontMaintenanceScreen": "features/storefront/widgets/storefront_maintenance_screen.dart",
+  "SupportConversationScreen": "features/support/screens/support_conversation_screen.dart",
+  "SupportTicketScreen": "features/support/screens/support_ticket_screen.dart",
+  "TopSellerProductScreen": "features/shop/screens/shop_screen.dart",
+  "TrackingResultScreen": "features/tracking/screens/tracking_result_screen.dart",
+  "UpdateScreen": "features/update/screen/update_screen.dart",
+  "VerificationScreen": "features/auth/screens/otp_verification_screen.dart",
+  "ViewAllProductScreen": "features/home/screens/view_all_product_screen.dart",
+  "WalletScreen": "features/wallet/screens/wallet_screen.dart",
+  "WishListScreen": "features/wishlist/screens/wishlist_screen.dart"
+ }
+}

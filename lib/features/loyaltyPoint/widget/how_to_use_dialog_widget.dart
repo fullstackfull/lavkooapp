@@ -1,86 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
-class HowToUseDialogWidget extends StatefulWidget {
+class HowToUseDialogWidget extends StatelessWidget {
   const HowToUseDialogWidget({super.key});
-  @override
-  State<HowToUseDialogWidget> createState() => _HowToUseDialogWidgetState();
-}
 
-class _HowToUseDialogWidgetState extends State<HowToUseDialogWidget> {
   @override
   Widget build(BuildContext context) {
-    var splashController =
-        Provider.of<SplashController>(context, listen: false);
-    return Container(
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(Dimensions.paddingSizeSmall)),
-          color: Theme.of(context).cardColor),
-      padding: const EdgeInsets.all(Dimensions.homePagePadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-              child: Container(
-                  width: 40,
-                  height: 5,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor.withValues(alpha: .5),
-                      borderRadius: BorderRadius.circular(20)))),
-          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-          Text('${getTranslated('how_to_use', context)}',
-              style: textBold.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeLarge)),
-          const SizedBox(height: Dimensions.homePagePadding),
+    final least =
+        context.read<SplashController>().configModel?.loyaltyPointMinimumPoint;
+
+    return LavkooSheet(
+      title: getTranslated('how_to_use', context),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        child: Column(children: [
           PointWithTextWidget(
-              pointColor: Colors.grey,
-              textColor: Colors.grey,
               text: getTranslated('how_to_use_point_one', context)!),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
           PointWithTextWidget(
-              pointColor: Colors.grey,
-              textColor: Colors.grey,
-              text:
-                  '${getTranslated('minimum', context)} ${splashController.configModel?.loyaltyPointMinimumPoint} '
+              text: '${getTranslated('minimum', context)} $least '
                   '${getTranslated('how_to_use_point_two', context)!}'),
-          const SizedBox(height: Dimensions.paddingSizeDefault)
-        ],
+        ]),
       ),
     );
   }
 }
 
+/// One thing worth knowing, among others.
 class PointWithTextWidget extends StatelessWidget {
-  const PointWithTextWidget(
-      {super.key, required this.text, this.pointColor, this.textColor});
+  const PointWithTextWidget({super.key, required this.text});
+
   final String text;
-  final Color? pointColor;
-  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-      Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-          child: Container(
-              width: 5,
-              height: 5,
-              decoration:
-                  BoxDecoration(shape: BoxShape.circle, color: pointColor))),
-      const SizedBox(width: Dimensions.paddingSizeSmall),
-      Expanded(
+    final palette = LavkooLook.of(context).palette;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Icon(Icons.check_circle_outline_rounded,
+              size: 18, color: palette.accent),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
           child: Text(text,
               style: textRegular.copyWith(
-                  color: textColor, fontSize: Dimensions.fontSizeDefault)))
-    ]);
+                  fontSize: 14, height: 1.6, color: palette.text)),
+        ),
+      ]),
+    );
   }
 }

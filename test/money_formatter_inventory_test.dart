@@ -16,27 +16,26 @@ class _Looked {
 
 const Map<String, _Looked> _looked = <String, _Looked>{
   'lib/helper/price_converter.dart': _Looked(
-      count: 14,
+      count: 9,
       use: _Use.formatter,
       reason:
-          'the formatter itself: prices with the decimals the server names for the currency or with those of the config, the rounding of an amount of an order the app worked out, the total of an order compared with what a way of paying later takes, discounts in per cent and the short form of a count'),
+          'the formatter itself: the digits of a box an amount is typed in, the total of an order compared with what a way of paying later takes, discounts in per cent and the short form of a count; every price is written by StorefrontMoney with the decimals of its currency'),
   'lib/features/storefront/storefront_money.dart': _Looked(
       count: 1,
       use: _Use.formatter,
       reason:
-          'the decimals of a storefront\'s own currency; PriceConverter calls it'),
+          'the decimals of the currency of every price; PriceConverter calls it'),
   'lib/common/basewidget/product_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of a product card'),
-  'lib/common/basewidget/slider_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/clearance_sale/widgets/clearance_sale_card.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/compare/screens/compare_product_screen.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/deal/widgets/featured_deal_card_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
+  'lib/features/dynamic_theme/renderers/collection_section_renderer.dart':
+      _Looked(
+          count: 1,
+          use: _Use.rating,
+          reason: 'what customers gave a product that is compared'),
   'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
       _Looked(
           count: 2,
@@ -62,6 +61,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the water drunk and its goal, in litres'),
   'lib/features/health/trackers/sleep_tracker_screen.dart':
       _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
+  'lib/features/loyaltyPoint/screens/loyalty_point_screen.dart': _Looked(
+      count: 1,
+      use: _Use.points,
+      reason: 'the points of one movement of the customer, a count of points'),
   'lib/features/loyaltyPoint/widget/loyalty_point_info_widget.dart': _Looked(
       count: 2,
       use: _Use.points,
@@ -76,15 +79,23 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
   'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/product/widgets/latest_product/latest_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/product/widgets/recommended_product_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,
       reason:
           'the rating of the product in the sheet that adds it to the cart; its prices go through PriceConverter.convertPrice'),
+  'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average rating of the shop of a product'),
+  'lib/features/home/widgets/home_sections.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average rating of a product; its prices go through PriceConverter'),
+  'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
+      count: 1,
+      use: _Use.fileSize,
+      reason: 'how large a file to upload may be, in megabytes'),
   'lib/features/product_details/widgets/product_title_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/restock/widgets/restock_list_item_widget.dart':
@@ -113,8 +124,14 @@ int _otherWaysIn(String source) => source
         (int total, String line) => total + _otherWays.allMatches(line).length);
 
 /// What every use of `NumberFormat`, `toStringAsPrecision` and `toStringAsExponential` in the app writes. None of them is money: a shop
-/// card and a product's shop header both write how many products the shop has, in short form.
+/// card and a product's shop header both write how many products the shop has, in short form,
+/// and a section of the theme writes the figures a shop tells of itself.
 const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
+  'lib/features/dynamic_theme/renderers/content_section_renderer.dart': _Looked(
+      count: 1,
+      use: _Use.count,
+      reason:
+          'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,

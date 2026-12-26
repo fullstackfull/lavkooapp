@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,76 +32,47 @@ class CallAndChatWidget extends StatelessWidget {
         ? orderProvider!.orderDetails![0].seller!.imageFullUrl?.path
         : orderModel!.deliveryMan!.imageFullUrl?.path;
 
-    return Row(
-      children: [
-        InkWell(
-          onTap: () => _launchUrl("tel:$phone"),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: .0525),
-                border: Border.all(color: Theme.of(context).hintColor),
-                borderRadius: BorderRadius.circular(50),
-              ),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: Image.asset(Images.callIcon,
-                  color: Theme.of(context).colorScheme.onTertiaryContainer),
-            ),
-          ),
-        ),
-        InkWell(
-          onTap: () {
-            Provider.of<ChatController>(context, listen: false)
-                .setUserTypeIndex(context, 1);
-            RouterHelper.getChatScreenRoute(
-              action: RouteAction.push,
-              image: image,
-              id: id,
-              name: name ?? '',
-              userType: isSeller ? 1 : 0,
-              isShopTemporaryClosed: isSeller
-                  ? orderProvider!
-                          .orderDetails![0].seller?.shop?.temporaryClose ??
-                      false
-                  : false,
-              isShopOnVacation: isSeller
-                  ? ShopHelper.isVacationActive(
-                      context,
-                      startDate: orderProvider
-                          ?.orderDetails?[0].seller?.shop?.vacationStartDate,
-                      endDate: orderProvider
-                          ?.orderDetails?[0].seller?.shop?.vacationEndDate,
-                      vacationDurationType: orderProvider
-                          ?.orderDetails?[0].seller?.shop?.vacationDurationType,
-                      vacationStatus: orderProvider
-                          ?.orderDetails?[0].seller?.shop?.vacationStatus,
-                      isInHouseSeller: false,
-                    )
-                  : false,
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall),
-            child: Container(
-              width: 40,
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: .0525),
-                border: Border.all(color: Theme.of(context).hintColor),
-                borderRadius: BorderRadius.circular(50),
-              ),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              child: Image.asset(Images.smsIcon,
-                  color: Theme.of(context).primaryColor),
-            ),
-          ),
-        ),
-      ],
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      LavkooRoundButton(
+        icon: Icons.call_outlined,
+        label: getTranslated('call', context)!,
+        onTap: () => _launchUrl("tel:$phone"),
+      ),
+      LavkooRoundButton(
+        icon: Icons.chat_bubble_outline_rounded,
+        label: getTranslated('chat', context)!,
+        onTap: () {
+          Provider.of<ChatController>(context, listen: false)
+              .setUserTypeIndex(context, 1);
+          RouterHelper.getChatScreenRoute(
+            action: RouteAction.push,
+            image: image,
+            id: id,
+            name: name ?? '',
+            userType: isSeller ? 1 : 0,
+            isShopTemporaryClosed: isSeller
+                ? orderProvider!
+                        .orderDetails![0].seller?.shop?.temporaryClose ??
+                    false
+                : false,
+            isShopOnVacation: isSeller
+                ? ShopHelper.isVacationActive(
+                    context,
+                    startDate: orderProvider
+                        ?.orderDetails?[0].seller?.shop?.vacationStartDate,
+                    endDate: orderProvider
+                        ?.orderDetails?[0].seller?.shop?.vacationEndDate,
+                    vacationDurationType: orderProvider
+                        ?.orderDetails?[0].seller?.shop?.vacationDurationType,
+                    vacationStatus: orderProvider
+                        ?.orderDetails?[0].seller?.shop?.vacationStatus,
+                    isInHouseSeller: false,
+                  )
+                : false,
+          );
+        },
+      ),
+    ]);
   }
 }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 class MinOrderQuantityWidget extends StatelessWidget {
   const MinOrderQuantityWidget({
@@ -15,36 +14,19 @@ class MinOrderQuantityWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return (minOrderQty ?? 0) > 1 &&
-            (currentQty == null || currentQty! < (minOrderQty ?? 1))
-        ? Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeEight),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              color: Theme.of(context)
-                  .colorScheme
-                  .tertiary
-                  .withValues(alpha: 0.30),
-            ),
-            child: Row(
-              children: [
-                Text(getTranslated('minimum_order_quantity', context)!,
-                    style: textMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.tertiary,
-                    )),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Text('$minOrderQty',
-                    style: textMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.tertiary,
-                    )),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-              ],
-            ),
-          )
-        : const SizedBox();
+    final least = minOrderQty ?? 0;
+    if (least <= 1 || (currentQty != null && currentQty! >= least)) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: LavkooStatus(
+            '${getTranslated('minimum_order_quantity', context)} $least',
+            tone: LavkooTone.waiting),
+      ),
+    );
   }
 }

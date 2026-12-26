@@ -88,6 +88,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 
 enum RouteAction { push, pushReplacement, pushNamedAndRemoveUntil }
 
@@ -860,8 +862,11 @@ class RouterHelper {
         route: action);
   }
 
-  static String getSearchRoute({RouteAction? action}) {
-    return _navigateRoute(searchScreen, route: action);
+  /// The search page, which looks for [words] at once where some are given.
+  static String getSearchRoute({RouteAction? action, String? words}) {
+    final query =
+        words == null ? '' : '?words=${Uri.encodeQueryComponent(words)}';
+    return _navigateRoute('$searchScreen$query', route: action);
   }
 
   static String getAllTopSellerRoute(
@@ -1329,24 +1334,7 @@ class RouterHelper {
         ),
         FadeGoRoute(
             path: onboardingScreen,
-            builder: (context, state) {
-              final indicatorColor =
-              state.uri.queryParameters['indicatorColor'] != null
-                  ? Color(int.parse(
-                  state.uri.queryParameters['indicatorColor']!,
-                  radix: 16))
-                  : Colors.grey;
-              final selectedIndicatorColor =
-              state.uri.queryParameters['selectedIndicatorColor'] != null
-                  ? Color(int.parse(
-                  state.uri.queryParameters['selectedIndicatorColor']!,
-                  radix: 16))
-                  : Colors.black;
-              return OnBoardingScreen(
-                indicatorColor: indicatorColor,
-                selectedIndicatorColor: selectedIndicatorColor,
-              );
-            }),
+            builder: (context, state) => const OnBoardingScreen()),
         FadeGoRoute(
             path: authScreen,
             builder: (context, state) {
@@ -1743,7 +1731,8 @@ class RouterHelper {
         ),
         FadeGoRoute(
           path: RouterHelper.searchScreen,
-          builder: (context, state) => const SearchScreen(),
+          builder: (context, state) =>
+              SearchScreen(words: state.uri.queryParameters['words']),
         ),
         FadeGoRoute(
           path: allTopSellerScreen,
@@ -1900,10 +1889,11 @@ class FadeGoRoute extends GoRoute {
           builder
               : (context) =>
               builder(context, state).animateScreenEntrance()),
-      transitionDuration: const Duration(milliseconds: 350),
+      transitionDuration: LavkooPageTransitionsBuilder.timeOf(LavkooMotion.of(context)),
       transitionsBuilder:
           (context, animation, secondaryAnimation, child) =>
-          FadeTransition(opacity: animation, child: child),
+          LavkooPageTransitionsBuilder.comeIn(
+                  context, animation, child),
     ),
   );
 }

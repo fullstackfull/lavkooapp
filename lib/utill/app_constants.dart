@@ -272,6 +272,7 @@ class AppConstants {
   static const String justForYou = '/api/v1/products/just-for-you?guest_id=1';
   static const String mostSearching = '/api/v1/products/most-searching';
   static const String contactUsUri = '/api/v1/contact-us';
+  static const String mediaSpecificationsUri = '/api/v1/media-specifications';
   static const String attributeUri = '/api/v1/attributes';
   static const String availableCoupon = '/api/v1/coupon/applicable-list';
   static const String downloadDigitalProduct =

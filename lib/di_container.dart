@@ -153,6 +153,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/repositories/dynamic
 import 'package:syriapharmacy/features/dynamic_theme/domain/repositories/dynamic_theme_repository_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service_interface.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/services/section_forms.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/splash/domain/repositories/splash_repository.dart';
@@ -195,6 +196,7 @@ import 'package:syriapharmacy/localization/controllers/localization_controller.d
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
+import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:get_it/get_it.dart';
@@ -336,6 +338,7 @@ Future<void> init() async {
       storefrontChangeNotifier: sl<StorefrontChangeNotifier>()));
   sl.registerLazySingleton(() => DynamicThemeController(
       dynamicThemeServiceInterface: sl(),
+      experienceController: sl(),
       storefrontChangeNotifier: sl<StorefrontChangeNotifier>()));
   sl.registerFactory(() => CartController(
       cartServiceInterface: sl(),
@@ -344,7 +347,12 @@ Future<void> init() async {
       () => SupportTicketController(supportTicketServiceInterface: sl()));
   sl.registerFactory(
       () => LocalizationController(sharedPreferences: sl(), dioClient: sl()));
-  sl.registerFactory(() => ThemeController(sharedPreferences: sl()));
+  sl.registerLazySingleton(() => ThemeController(sharedPreferences: sl()));
+  sl.registerLazySingleton(() {
+    // The client says which storefront this launch is on, and the look is that storefront's.
+    sl<DioClient>();
+    return ExperienceController(sharedPreferences: sl(), themeController: sl());
+  });
   sl.registerFactory(() => GoogleSignInController());
   sl.registerFactory(() => FacebookLoginController());
   sl.registerFactory(() => AddressController(addressServiceInterface: sl()));
@@ -590,6 +598,7 @@ Future<void> init() async {
   DynamicThemeRepositoryInterface dynamicThemeRepositoryInterface =
       DynamicThemeRepository(dioClient: sl());
   sl.registerLazySingleton(() => dynamicThemeRepositoryInterface);
+  sl.registerLazySingleton(() => SectionForms(dioClient: sl()));
   DynamicThemeServiceInterface dynamicThemeServiceInterface =
       DynamicThemeService(dynamicThemeRepositoryInterface: sl());
   sl.registerLazySingleton(() => dynamicThemeServiceInterface);

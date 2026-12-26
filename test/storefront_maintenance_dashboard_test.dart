@@ -13,7 +13,7 @@ void main() {
     final int gate = source.indexOf('StorefrontConfig.enabled &&', build);
     final int maintenance = source.indexOf('context.watch<StorefrontController>().inMaintenance', gate);
     final int answer = source.indexOf('return const StorefrontMaintenanceScreen();', maintenance);
-    final int content = source.indexOf('ThemeSwitchingArea(', build);
+    final int content = source.indexOf('LavkooNavBar(', build);
 
     expect(build, greaterThan(0), reason: 'the dashboard has a build method');
     expect(gate, greaterThan(build), reason: 'only while storefronts are on');
