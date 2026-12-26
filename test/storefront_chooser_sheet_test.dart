@@ -437,7 +437,48 @@ void main() {
       expect(find.textContaining('storefront_'), findsNothing);
     });
 
-    testWidgets('shows a country the app has no name for by its code',
+    for (final (String language, String egypt, String kuwait) in <(
+      String,
+      String,
+      String
+    )>[
+      ('en', 'Egypt', 'Kuwait'),
+      ('ar', 'مصر', 'متجر الكويت'),
+    ]) {
+      testWidgets(
+          'calls a country by the name the shop gives it, in the language of the app ($language)',
+          (tester) async {
+        await pumpSheet(
+          tester,
+          controller: await controllerWith(
+              answered: StorefrontCountry.parseList(<String, Object>{
+            'default_country': 'SA',
+            'storefronts': <Object>[
+              <String, Object>{'country': 'SA'},
+              <String, Object>{
+                'country': 'KW',
+                'names': <String, String>{'ar': 'متجر الكويت'},
+              },
+              <String, Object>{
+                'country': 'EG',
+                'currency': 'EGP',
+                'name': 'Egypt',
+                'names': <String, String>{'ar': 'مصر'},
+              },
+            ],
+          })),
+          locale: Locale(language),
+        );
+
+        expect(find.text(egypt), findsOneWidget);
+        expect(find.text(kuwait), findsOneWidget);
+        expect(
+            find.text(_words(language, 'storefront_name_sa')), findsOneWidget);
+        expect(find.text('EG'), findsNothing);
+      });
+    }
+
+    testWidgets('shows a country nobody has named by its code',
         (tester) async {
       await pumpSheet(
         tester,

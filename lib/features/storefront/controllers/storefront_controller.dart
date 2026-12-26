@@ -78,6 +78,17 @@ class StorefrontController extends ChangeNotifier {
   /// The storefronts the shop serves, as the server last said. Empty while storefronts are off.
   List<StorefrontCountry> get available => storefrontChoice.available();
 
+  /// The storefront the server lists under [code], or null when it lists none.
+  StorefrontCountry? listed(String code) {
+    for (final StorefrontCountry storefront in available) {
+      if (storefront.code == code) {
+        return storefront;
+      }
+    }
+
+    return null;
+  }
+
   /// Whether the customer has a storefront to choose: storefronts are on and the server lists more than one. A shop that serves one
   /// storefront, or a build with storefronts off, shows no chooser.
   bool get canChoose => available.length > 1;
