@@ -531,66 +531,82 @@ class _PriceTiles extends StatelessWidget {
 class _BubbleRow extends StatelessWidget {
   const _BubbleRow({required this.section});
 
+  static const double _size = 74;
+
   final ThemeSectionSchema section;
 
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-    const size = 74.0;
+    final blocks = section.blocks;
+    final rows = section.settings.string('arrangement') == 'two_rows' ? 2 : 1;
+    final columns = (blocks.length / rows).ceil();
 
     return SizedBox(
-      height: rowHeight(context, fixed: size + 8, letters: 36),
+      height: rowHeight(context, fixed: _size + 8, letters: 36) * rows,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-        itemCount: section.blocks.length,
+        itemCount: columns,
         separatorBuilder: (_, __) =>
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        itemBuilder: (context, index) {
-          final settings = section.blocks[index].settings;
-          final title = settings.string('title') ?? settings.string('label');
-
-          final bubble = SizedBox(
-            width: size + 12,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipOval(
-                  child: SizedBox(
-                    height: size,
-                    width: size,
-                    child: settings.string('image') != null
-                        ? ThemePicture(settings: settings)
-                        : ColoredBox(color: style.surface),
-                  ),
-                ),
-                if (title != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-              ],
-            ),
-          );
-
-          return SectionPart(
-            index: index,
-            child: !ContentSectionRenderer._tappable(settings)
-                ? bubble
-                : InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => ContentSectionRenderer._tap(context, settings),
-                    child: bubble,
-                  ),
-          );
-        },
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+        // One above the other, so that both rows are swiped as one.
+        itemBuilder: (context, column) => Column(
+          children: [
+            for (var index = column * rows;
+                index < (column + 1) * rows;
+                index++)
+              Expanded(
+                child: index < blocks.length
+                    ? _bubble(context, index, blocks[index].settings)
+                    : const SizedBox.shrink(),
+              ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _bubble(BuildContext context, int index, ThemeSettings settings) {
+    final title = settings.string('title') ?? settings.string('label');
+
+    final bubble = SizedBox(
+      width: _size + 12,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipOval(
+            child: SizedBox(
+              height: _size,
+              width: _size,
+              child: settings.string('image') != null
+                  ? ThemePicture(settings: settings)
+                  : ColoredBox(color: ThemeStyle.of(context).surface),
+            ),
+          ),
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                title,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return SectionPart(
+      index: index,
+      child: !ContentSectionRenderer._tappable(settings)
+          ? bubble
+          : InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => ContentSectionRenderer._tap(context, settings),
+              child: bubble,
+            ),
     );
   }
 }

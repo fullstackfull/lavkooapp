@@ -115,6 +115,61 @@ void main() {
     });
   });
 
+  group('round subjects', () {
+    Map<String, dynamic> subjects(String? arrangement, int count) => {
+          ...aSection('interest_tiles', settings: {
+            'style': 'circles',
+            if (arrangement != null) 'arrangement': arrangement,
+          }),
+          'blocks': [
+            for (var index = 0; index < count; index++)
+              {
+                'id': index,
+                'type': 'interest',
+                'settings': {'title': 'Subject $index'},
+              },
+          ],
+        };
+
+    testWidgets('stand in two rows that are swiped as one', (tester) async {
+      for (final letters in const [1.0, 2.0]) {
+        await draw(tester, subjects('two_rows', 15),
+            screen: const Size(390, 844), textScale: letters);
+        Offset at(int index) => tester.getTopLeft(find
+            .ancestor(
+                of: find.text('Subject $index'), matching: find.byType(Column))
+            .first);
+
+        expect(at(1).dx, at(0).dx);
+        expect(at(1).dy, greaterThan(at(0).dy));
+        expect(at(2).dx, greaterThan(at(0).dx));
+        expect(at(2).dy, at(0).dy);
+
+        final before = (at(4), at(5));
+        await tester.drag(find.text('Subject 2'), const Offset(-60, 0));
+        await tester.pump();
+        expect(before.$1.dx - at(4).dx, greaterThan(20));
+        expect(before.$1.dx - at(4).dx, closeTo(before.$2.dx - at(5).dx, .01));
+
+        await tester.drag(find.text('Subject 4'), const Offset(-900, 0));
+        await tester.pumpAndSettle();
+        expect(find.text('Subject 14'), findsOneWidget);
+        await leave(tester);
+      }
+    });
+
+    testWidgets('stay in one row until somebody asks for two', (tester) async {
+      for (final arrangement in const [null, 'wrap', 'rail']) {
+        await draw(tester, subjects(arrangement, 4),
+            screen: const Size(390, 844));
+        expect(tester.getTopLeft(find.text('Subject 1')).dy,
+            tester.getTopLeft(find.text('Subject 0')).dy,
+            reason: '$arrangement');
+        await leave(tester);
+      }
+    });
+  });
+
   group('the end of a campaign', () {
     test('is what the server worked out, or what the merchant wrote', () {
       ThemeSectionSchema read(Map<String, dynamic> source, String? written) =>
