@@ -1032,5 +1032,8 @@
   "motion_subtle": "হালকা",
   "motion_elegant": "মার্জিত",
   "motion_enhanced": "বেশি",
-  "shades": "শেড"
+  "shades": "শেড",
+  "choose_your_shade": "আপনার শেড বাছুন",
+  "choose_this_shade": "এই শেডটি বাছুন",
+  "see_every_shade": "সব শেড দেখুন"
 }

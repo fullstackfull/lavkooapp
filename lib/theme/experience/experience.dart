@@ -346,5 +346,7 @@ class ExperienceComponents extends _Group {
   LookBadge get badge => LookBadge.values.byName(word('badge'));
   bool get navFloats => word('mobile_nav') == 'floating';
   bool get galleryHasThumbnails => word('gallery') == 'thumbnails';
+  bool get listsShades => word('page_shades') == 'sheet';
+  bool get pricesOptions => word('option_prices') == 'inside';
   LookLoading get loading => LookLoading.values.byName(word('loading'));
 }

@@ -2841,5 +2841,8 @@
   "pixels": "بكسل",
   "file_types": "الصيغ",
   "at_most": "لا يزيد عن",
-  "shades": "الدرجات"
+  "shades": "الدرجات",
+  "choose_your_shade": "اختر درجتك",
+  "choose_this_shade": "اختيار هذه الدرجة",
+  "see_every_shade": "عرض كل الدرجات"
 }

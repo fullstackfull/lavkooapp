@@ -17,6 +17,7 @@ import 'package:syriapharmacy/features/product_details/controllers/product_detai
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/widgets/min_order_quanty_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/shipping_method_dialog.dart';
+import 'package:syriapharmacy/features/product_details/widgets/what_a_choice_costs.dart';
 import 'package:syriapharmacy/features/shipping/domain/models/shipping_method_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -450,6 +451,7 @@ List<String> variationFileType = [];
             _Kind(name: (choice.title ?? '').toCapitalized(), children: [
               for (final (i, option) in choice.options!.indexed)
                 LavkooChip(option.trim(),
+                    note: _costOf(option: i, of: index),
                     isOn: productDetailsController.variationIndex![index] == i,
                     onTap: () {
                   productDetailsController.setCartVariationIndex(
@@ -518,6 +520,25 @@ List<String> variationFileType = [];
         ]),
       );
     });
+  }
+
+  /// What the kind costs with this option in place of the one that is chosen, where the look asks for it.
+  Widget? _costOf({required int option, required int of}) {
+    if (!LavkooLook.of(context).components.pricesOptions ||
+        (widget.product!.variation?.isEmpty ?? true)) {
+      return null;
+    }
+    final cost = ChoiceCost.of(context, widget.product!,
+        shade: _detailsController.variantIndex ?? 0,
+        options: [..._detailsController.variationIndex!]..[of] = option);
+
+    return cost == null
+        ? null
+        : CustomDirectionalityWidget(
+            child: Text(cost.price,
+                style: cost.isThere
+                    ? null
+                    : const TextStyle(decoration: TextDecoration.lineThrough)));
   }
 
   Widget _quantityField(ProductDetailsController details, int stock) {
