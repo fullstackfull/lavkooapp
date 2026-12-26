@@ -35,6 +35,10 @@ const Set<(String, String)> _answeredByTheServer = {
   ('blog_posts', 'limit'),
   ('trending_searches', 'limit'),
   ('trending_searches', 'days'),
+  ('trending_searches', 'terms_from'),
+  // They reach the app among the terms of their section.
+  ('phrase', 'text'),
+  ('phrase', 'link'),
 };
 
 /// What `the_beauty_sections_test.dart` proves: one only shows after days, the other only in where

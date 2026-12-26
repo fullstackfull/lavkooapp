@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
+import 'package:syriapharmacy/common/page/search_examples.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
@@ -113,17 +114,20 @@ class SearchSuggestion extends StatelessWidget {
             tag: 'search',
             child: Material(
               type: MaterialType.transparency,
-              child: LavkooSearchField(
-                controller: controller,
-                focusNode: focusNode,
-                hint: getTranslated('search_product', context)!,
-                onChanged: (value) {
-                  if (value.isNotEmpty) {
-                    search.getSuggestionProductName(value.trim());
-                  }
-                },
-                onClear: () => search.cleanSearchProduct(notify: true),
-                onSearch: (_) => _search(context, search),
+              child: SearchExamples(
+                usual: getTranslated('search_product', context)!,
+                builder: (context, words) => LavkooSearchField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  hint: words,
+                  onChanged: (value) {
+                    if (value.isNotEmpty) {
+                      search.getSuggestionProductName(value.trim());
+                    }
+                  },
+                  onClear: () => search.cleanSearchProduct(notify: true),
+                  onSearch: (_) => _search(context, search),
+                ),
               ),
             ),
           );

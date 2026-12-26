@@ -43,6 +43,7 @@ class Experience {
   ExperienceMotion get motion => ExperienceMotion._(_values['motion']!);
   ExperienceComponents get components =>
       ExperienceComponents._(_values['components']!);
+  ExperienceSearch get search => ExperienceSearch._(_values['search']!);
 
   ExperiencePalette palette(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
@@ -331,6 +332,17 @@ enum LookBadge { pill, soft, corner }
 enum LookShades { count, dots, none }
 
 enum LookLoading { shimmer, pulse, none }
+
+/// What the field to search in shows while it is empty.
+class ExperienceSearch extends _Group {
+  const ExperienceSearch._(super.values);
+
+  List<String> examplesIn(String language) {
+    final english = language == 'en' ? word('examples_en') : '';
+    final lines = english.isEmpty ? word('examples') : english;
+    return lines.isEmpty ? const [] : lines.split('\n');
+  }
+}
 
 class ExperienceComponents extends _Group {
   const ExperienceComponents._(super.values);

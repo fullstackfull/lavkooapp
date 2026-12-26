@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/search_examples.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -11,6 +12,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The header of a signature home page.
 ///
@@ -263,6 +265,7 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = look.palette;
+    final hasExamples = SearchExamples.of(context).isNotEmpty;
 
     return Semantics(
       button: true,
@@ -285,11 +288,27 @@ class _SearchField extends StatelessWidget {
                   size: look.shape.iconSize, color: palette.primary),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  getTranslated('search_products_hint', context) ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, color: palette.mutedText),
+                child: SearchExamples(
+                  usual: getTranslated('search_products_hint', context) ?? '',
+                  builder: (context, words) => AnimatedSwitcher(
+                    duration: LavkooMotion.of(context).duration,
+                    layoutBuilder: (current, before) => Stack(
+                        alignment: AlignmentDirectional.centerStart,
+                        children: [...before, if (current != null) current]),
+                    child: Text(
+                      words,
+                      key: ValueKey(words),
+                      // An example is not what the field is called.
+                      semanticsLabel: hasExamples
+                          ? getTranslated('search_product', context)
+                          : null,
+                      textDirection: directionOf(words),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          TextStyle(fontSize: 13.5, color: palette.mutedText),
+                    ),
+                  ),
                 ),
               ),
             ]),
