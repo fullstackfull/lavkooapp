@@ -76,8 +76,8 @@ class _LavkooCardPhotosState extends State<LavkooCardPhotos> {
               child: AnimatedBuilder(
                 animation: _pages,
                 builder: (context, bar) => Align(
-                  alignment: AlignmentDirectional(
-                      -1 + 2 * _at / (count - 1), 0),
+                  alignment:
+                      AlignmentDirectional(-1 + 2 * _at / (count - 1), 0),
                   child: bar,
                 ),
                 child: FractionallySizedBox(
@@ -97,8 +97,7 @@ class _LavkooCardPhotosState extends State<LavkooCardPhotos> {
     ]);
   }
 
-  double get _at =>
-      _pages.hasClients && _pages.position.hasContentDimensions
-          ? (_pages.page ?? 0).clamp(0, widget.more.length).toDouble()
-          : 0;
+  double get _at => _pages.hasClients && _pages.position.hasContentDimensions
+      ? (_pages.page ?? 0).clamp(0, widget.more.length).toDouble()
+      : 0;
 }

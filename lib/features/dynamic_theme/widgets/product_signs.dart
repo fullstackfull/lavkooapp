@@ -28,8 +28,8 @@ class ProductSigns extends StatelessWidget {
   /// Those of [product], or null where it has none now.
   static ProductSigns? of(
       BuildContext context, LavkooLook look, Product product) {
-    final sections = context
-        .select<DynamicThemeController?, List<ThemeSectionSchema>?>(
+    final sections =
+        context.select<DynamicThemeController?, List<ThemeSectionSchema>?>(
             (theme) => theme?.headerSections);
     final signs = [
       for (final section in sections ?? const <ThemeSectionSchema>[])
@@ -171,8 +171,7 @@ class _Meaning extends StatelessWidget {
               if (ThemeButton.of(context, sign,
                       usual: getTranslated('see_more', context) ?? '')
                   case final button?)
-                Padding(
-                    padding: const EdgeInsets.only(top: 18), child: button),
+                Padding(padding: const EdgeInsets.only(top: 18), child: button),
             ],
           ),
         ),

@@ -53,7 +53,12 @@ class _AShopWithSigns extends FakeThemeService {
               ],
             }
           else
-            {'id': 2, 'uuid': 's', 'type': 'spacer', 'settings': {'height': 9}},
+            {
+              'id': 2,
+              'uuid': 's',
+              'type': 'spacer',
+              'settings': {'height': 9}
+            },
         ],
       }));
 }
@@ -137,8 +142,9 @@ void main() {
             height: 380,
             child: ProductWidget(productModel: Product.fromJson(product))),
       );
-  String photo(WidgetTester tester) =>
-      tester.widget<CustomImageWidget>(find.byType(CustomImageWidget).first).image;
+  String photo(WidgetTester tester) => tester
+      .widget<CustomImageWidget>(find.byType(CustomImageWidget).first)
+      .image;
 
   group('what the merchant wrote for a product', () {
     String day(int from) =>
@@ -203,7 +209,8 @@ void main() {
             (tester
                     .widget<Container>(find
                         .ancestor(
-                            of: find.text(text), matching: find.byType(Container))
+                            of: find.text(text),
+                            matching: find.byType(Container))
                         .first)
                     .decoration! as BoxDecoration)
                 .color
@@ -311,9 +318,12 @@ void main() {
       (<String, dynamic>{}, 0, false),
     ]) {
       await page(tester, look, card(aProduct(stock: stock)));
-      expect(find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
-      expect(find.text('Add to cart'), stock > 0 ? findsOneWidget : findsNothing);
-      expect(find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
+      expect(
+          find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
+      expect(
+          find.text('Add to cart'), stock > 0 ? findsOneWidget : findsNothing);
+      expect(
+          find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
           reason: 'the sign on the photo stays');
       await leave(tester);
     }

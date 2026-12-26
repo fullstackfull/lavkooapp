@@ -95,7 +95,8 @@ class LavkooShadePicker extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: Duration(
-                  milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 160),
+                  milliseconds:
+                      MediaQuery.disableAnimationsOf(context) ? 0 : 160),
               width: isPicked ? 30 : 23,
               height: isPicked ? 30 : 23,
               padding: EdgeInsets.all(isPicked ? 3 : 0),
