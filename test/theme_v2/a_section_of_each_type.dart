@@ -10,7 +10,12 @@ final Map<String, dynamic> components = (json.decode(
 
 typedef Fields = Map<String, dynamic>;
 
-Fields settingsOf(String type) => components['sections'][type]['settings'];
+/// PHP writes a type that has no settings of its own as an empty list.
+Fields settingsOf(String type) =>
+    switch (components['sections'][type]['settings']) {
+      final Fields settings => settings,
+      _ => const {},
+    };
 List<String> blocksOf(String type) =>
     (components['sections'][type]['blocks'] as List).cast<String>();
 Fields settingsOfBlock(String type) => components['blocks'][type];

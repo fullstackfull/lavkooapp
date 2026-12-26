@@ -539,7 +539,10 @@ class Product {
 class CategoryIds {
   int? _position;
 
-  CategoryIds({int? position}) {
+  /// The department itself. Older rows of the shop hold it as text.
+  int? id;
+
+  CategoryIds({int? position, this.id}) {
     _position = position;
   }
 
@@ -547,10 +550,11 @@ class CategoryIds {
 
   CategoryIds.fromJson(Map<String, dynamic> json) {
     _position = json['position'];
+    id = int.tryParse('${json['id'] ?? ''}');
   }
 
   Map<String, dynamic> toJson() {
-    return {'position': _position};
+    return {'position': _position, if (id != null) 'id': '$id'};
   }
 }
 

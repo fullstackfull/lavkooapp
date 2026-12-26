@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
@@ -136,6 +137,7 @@ class _ProductWidgetState extends State<ProductWidget> {
             ? _morePhotos
             : const [],
         shadePicker: _shadePicker(context, look, outOfStock),
+        signs: ProductSigns.of(context, look, widget.productModel),
         isSoldOut: outOfStock,
         keepsActionRoom: widget.showCartButton,
         isLarge: widget.style == ProductCardStyle.large,

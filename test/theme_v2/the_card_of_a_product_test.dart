@@ -8,7 +8,10 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
@@ -17,6 +20,43 @@ import '../a_shop_of_fakes.dart';
 import '../the_apps_letters.dart';
 import 'what_is_drawn.dart';
 import 'worn.dart';
+
+/// A shop whose merchant wrote [signs] for the cards.
+class _AShopWithSigns extends FakeThemeService {
+  _AShopWithSigns(this.signs);
+
+  final List<Map<String, dynamic>> signs;
+
+  @override
+  Future<ThemeRevision> getRevision() async => const ThemeRevision(
+      revision: 1, checksum: 'c', schemaVersion: 1, engineVersion: 1);
+
+  @override
+  Future<ApiResponseModel<ThemePayload?>> getPayload(
+          {String page = 'home', String? knownChecksum}) async =>
+      ApiResponseModel.withSuccess(ThemePayload.fromJson({
+        'page': page,
+        'revision': 1,
+        'checksum': page,
+        'schema_version': 1,
+        'engine_version': 1,
+        'sections': [
+          if (page == 'header')
+            {
+              'id': 1,
+              'uuid': 'signs',
+              'type': 'product_signs',
+              'settings': <String, dynamic>{},
+              'blocks': [
+                for (final (index, sign) in signs.indexed)
+                  {'id': index, 'type': 'product_sign', 'settings': sign},
+              ],
+            }
+          else
+            {'id': 2, 'uuid': 's', 'type': 'spacer', 'settings': {'height': 9}},
+        ],
+      }));
+}
 
 /// What the look of the shop says about a product's card, and that nothing of it is there until it is
 /// chosen.
@@ -73,15 +113,16 @@ void main() {
 
   Future<void> page(
       WidgetTester tester, Map<String, dynamic> components, Widget child,
-      {String language = 'en'}) async {
+      {String language = 'en', DynamicThemeController? theme}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MultiProvider(
       key: UniqueKey(),
       providers: aShopOfFakes(
-          DynamicThemeController(
-              dynamicThemeServiceInterface: FakeThemeService()),
+          theme ??
+              DynamicThemeController(
+                  dynamicThemeServiceInterface: FakeThemeService()),
           ThemeEngine.buildRegistry(),
           await SharedPreferences.getInstance()),
       child: wearing(lookOf({'components': components}), child,
@@ -98,6 +139,96 @@ void main() {
       );
   String photo(WidgetTester tester) =>
       tester.widget<CustomImageWidget>(find.byType(CustomImageWidget).first).image;
+
+  group('what the merchant wrote for a product', () {
+    String day(int from) =>
+        DateTime.now().add(Duration(days: from)).toIso8601String();
+    Future<DynamicThemeController> aShopThatSays(
+        List<Map<String, dynamic>> signs) async {
+      final theme = DynamicThemeController(
+          dynamicThemeServiceInterface: _AShopWithSigns(signs));
+      await theme.sync();
+      return theme;
+    }
+
+    final product = {
+      ...aProduct(),
+      'brand_id': 7,
+      'category_ids': [
+        {'id': '3', 'position': 1},
+        {'id': 31, 'position': 2},
+      ],
+    };
+
+    for (final language in ['ar', 'en']) {
+      testWidgets('is on its card and opens what it means, in $language',
+          (tester) async {
+        final theme = await aShopThatSays([
+          {'text': 'For another', 'product_ids': '11,2'},
+          {'text': 'Over', 'product_ids': '1', 'ends_on': day(-1)},
+          {'text': 'Not yet', 'product_ids': '1', 'starts_on': day(1)},
+          {'text': 'For nothing'},
+          {
+            'text': 'A bag with two',
+            'category_ids': '9,31',
+            'tone': 'accent',
+            'starts_on': day(-1),
+            'ends_on': day(1),
+            'image': 'https://pictures.test/bag.png',
+            'image_alt': 'The bag',
+            'body': 'While it lasts',
+            'link': '/products',
+            'action': {
+              'type': 'product',
+              'id': 3,
+              'slug': 'serum',
+              'url': 'https://shop.test/product/serum',
+            },
+            'button_text': 'See the bag',
+          },
+          {'text': 'Of the house', 'brand_ids': '7'},
+          {'text': 'A third', 'product_ids': '1'},
+        ]);
+        await page(tester, const {}, card(product),
+            language: language, theme: theme);
+
+        for (final absent in [
+          'For another', 'Over', 'Not yet', 'For nothing', 'A third' //
+        ]) {
+          expect(find.text(absent), findsNothing);
+        }
+        expect(find.text('Of the house'), findsOneWidget);
+        final colours = [
+          for (final text in ['A bag with two', 'Of the house'])
+            (tester
+                    .widget<Container>(find
+                        .ancestor(
+                            of: find.text(text), matching: find.byType(Container))
+                        .first)
+                    .decoration! as BoxDecoration)
+                .color
+        ];
+        expect(colours.toSet(), hasLength(2));
+
+        final button = find.byType(ProductSigns);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+        await tester.tap(find.text('A bag with two'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('While it lasts'), findsOneWidget);
+        expect(find.text('See the bag'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('The bag')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await leave(tester);
+      });
+    }
+
+    testWidgets('is nothing where nothing was written', (tester) async {
+      await page(tester, const {}, card(product));
+      expect(find.byType(ProductSigns), findsNothing);
+      await leave(tester);
+    });
+  });
 
   group('the pictures of a product', () {
     List<String> drawn(WidgetTester tester) => [

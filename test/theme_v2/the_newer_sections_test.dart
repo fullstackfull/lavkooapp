@@ -26,6 +26,9 @@ const List<String> _ofTheSecond = [
 /// The row that stands for a screen of the app is drawn by that screen, see `around_the_screens_test.dart`.
 const String _aScreenItself = 'page_core';
 
+/// Drawn on the cards of the products, see `the_card_of_a_product_test.dart`.
+const String _onTheCards = 'product_signs';
+
 /// A strip that comes after a while is waited for elsewhere.
 const Map<String, dynamic> _atOnce = {'after_seconds': 0};
 
@@ -64,12 +67,14 @@ void main() {
       expect(
           types.where((type) =>
               type != _aScreenItself &&
+              type != _onTheCards &&
               components['sections'][type]['engine'] == engine),
           unorderedEquals(newer));
       expect(ThemeCapabilities.components, containsAll(newer));
     }
     expect(components['sections'][_aScreenItself]['engine'], 3);
-    expect(ThemeCapabilities.components, contains(_aScreenItself));
+    expect(ThemeCapabilities.components,
+        containsAll([_aScreenItself, _onTheCards]));
     expect(ThemeCapabilities.engineVersion, 3);
   });
 

@@ -63,10 +63,11 @@ void main() {
   });
 
   // The row that stands for a screen of the app is no section: the screen is drawn in its place, and
-  // the server gives it none of what every section carries.
+  // the server gives it none of what every section carries. What is drawn on the cards of the
+  // products has no place on the page to be dressed.
   final types = (components['sections'] as Map<String, dynamic>)
       .keys
-      .where((type) => type != 'page_core');
+      .where((type) => type != 'page_core' && type != 'product_signs');
 
   test('nothing that every section carries is left out of this file', () {
     expect({

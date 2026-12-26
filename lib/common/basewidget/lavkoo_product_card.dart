@@ -38,6 +38,7 @@ class LavkooProductCard extends StatelessWidget {
     this.morePhotos = const [],
     this.shades = const [],
     this.shadePicker,
+    this.signs,
     this.isSoldOut = false,
     this.keepsActionRoom = false,
     this.isLarge = false,
@@ -68,6 +69,9 @@ class LavkooProductCard extends StatelessWidget {
 
   /// The same to choose from, in the look that asks for it.
   final Widget? shadePicker;
+
+  /// What the shop wrote for this product, under the badge.
+  final Widget? signs;
   final bool isSoldOut;
 
   /// Leaves the button's place empty when there is nothing to do, so that a sold out product's photo
@@ -333,6 +337,16 @@ class LavkooProductCard extends StatelessWidget {
             top: look.components.badge == LookBadge.corner ? 0 : 8,
             start: look.components.badge == LookBadge.corner ? 0 : 8,
             child: _badge(context, badge!),
+          ),
+        if (signs case final signs?)
+          PositionedDirectional(
+            top: badge == null ? 2 : 32,
+            start: 4,
+            end: badge == null ? 48 : 4,
+            child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: signs),
           ),
         // One colour is no choice, and what is sold out offers none.
         if (shades.length > 1 &&

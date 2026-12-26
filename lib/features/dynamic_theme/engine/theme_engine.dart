@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/content_section_r
 import 'package:syriapharmacy/features/dynamic_theme/renderers/newsletter_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/picture_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/reading_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/utility_section_renderer.dart';
@@ -42,6 +43,7 @@ class ThemeEngine {
     NewsletterSectionRenderer(),
     ReadingSectionRenderer(),
     AnnouncementSectionRenderer(),
+    ProductSignsRenderer(),
     SpacerSectionRenderer(),
     ScreenItselfRenderer(),
   ];
