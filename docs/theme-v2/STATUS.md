@@ -146,8 +146,8 @@ On this code, on the development machine:
 
 | Run | Result |
 |---|---|
-| Whole suite, storefronts off | 2111 passed, 147 skipped, 0 failed |
-| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2198 passed, 60 skipped, 0 failed |
+| Whole suite, storefronts off | 2115 passed, 147 skipped, 0 failed |
+| Whole suite, `GCC_STOREFRONTS_ENABLED=true` | 2202 passed, 60 skipped, 0 failed |
 | The address catalogue and the draft theme with their own switches on, as `ci.yml` runs them | passed |
 | `flutter analyze` | 122 findings, 0 errors, none new. `main` has 254; the recorded number in `tool/analyze_baseline.txt` is lowered from 255 to 125, so none comes back unseen |
 | The walk through the look, on a computer against the real server of the branch | passed before the newer sections came, and not taken again since. 29 stops: home, product, add to cart, tabs, light and dark, a look changing around a typed word, cart, checkout, order placed, order details top to bottom, reduced movement |

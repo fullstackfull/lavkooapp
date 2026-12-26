@@ -5,6 +5,7 @@ import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
+import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -116,6 +117,10 @@ class _ProductWidgetState extends State<ProductWidget> {
             : null,
         saving: percentOff == null ? null : '−$percentOff%',
         badge: _wornBadge(context, percentOff),
+        shades: [
+          for (final color in widget.productModel.colors ?? const [])
+            ColorHelper.hexCodeToColor(color.code),
+        ],
         isSoldOut: outOfStock,
         keepsActionRoom: widget.showCartButton,
         isLarge: widget.style == ProductCardStyle.large,

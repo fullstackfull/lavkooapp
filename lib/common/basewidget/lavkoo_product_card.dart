@@ -33,6 +33,7 @@ class LavkooProductCard extends StatelessWidget {
     this.saving,
     this.badge,
     this.action,
+    this.shades = const [],
     this.isSoldOut = false,
     this.keepsActionRoom = false,
     this.isLarge = false,
@@ -54,6 +55,9 @@ class LavkooProductCard extends StatelessWidget {
   final Widget heart;
   final Widget? action;
   final VoidCallback onTap;
+
+  /// The colours it comes in, one for each, null where its code is not one that can be drawn.
+  final List<Color?> shades;
   final bool isSoldOut;
 
   /// Leaves the button's place empty when there is nothing to do, so that a sold out product's photo
@@ -304,6 +308,18 @@ class LavkooProductCard extends StatelessWidget {
             start: look.components.badge == LookBadge.corner ? 0 : 8,
             child: _badge(context, badge!),
           ),
+        // One colour is no choice, and what is sold out offers none.
+        if (shades.length > 1 &&
+            !isSoldOut &&
+            look.components.shades != LookShades.none)
+          PositionedDirectional(
+              bottom: 8,
+              start: 8,
+              end: 8,
+              child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: _Shades(look: look, shades: shades))),
         if (hasHeart) PositionedDirectional(top: 0, end: 0, child: heart),
       ]),
     );
@@ -336,6 +352,59 @@ class LavkooProductCard extends StatelessWidget {
                   bottomEnd: Radius.circular(look.innerCorners.topLeft.x))
               .resolve(Directionality.of(context))),
     };
+  }
+}
+
+class _Shades extends StatelessWidget {
+  const _Shades({required this.look, required this.shades});
+
+  static const int _mostDots = 4;
+
+  final LavkooLook look;
+  final List<Color?> shades;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = look.palette;
+    final told = '${getTranslated('shades', context) ?? ''}: ${shades.length}';
+    final letters =
+        textMedium.copyWith(fontSize: 11, height: 1.5, color: palette.text);
+    final drawn = shades.nonNulls.take(_mostDots).toList();
+    final more = shades.length - drawn.length;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+          color: palette.surface.withValues(alpha: .94),
+          borderRadius: BorderRadius.circular(99)),
+      child: look.components.shades == LookShades.count
+          ? Text(told,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: letters)
+          : Semantics(
+              label: told,
+              excludeSemantics: true,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (final (index, shade) in drawn.indexed)
+                  Container(
+                    width: 14,
+                    height: 14,
+                    margin:
+                        EdgeInsetsDirectional.only(start: index > 0 ? 4 : 0),
+                    decoration: BoxDecoration(
+                        color: shade,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: palette.border)),
+                  ),
+                if (more > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 6),
+                    child: Text('+$more',
+                        textDirection: TextDirection.ltr,
+                        style: letters.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+              ]),
+            ),
+    );
   }
 }
 
