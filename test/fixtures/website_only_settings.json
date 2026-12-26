@@ -40,6 +40,9 @@
   "banner_strip": {
     "parallax": "The picture stands still on a phone, where a background that lags behind the page makes scrolling stutter."
   },
+  "interest_tiles": {
+    "arrangement=rail": "The app shows the circles as one row that is swiped already, so there is no second way to choose."
+  },
   "store_banner": {
     "width=full": "Its slideshow reaches both edges of a phone whatever is chosen; the other arrangements follow the choice."
   },
