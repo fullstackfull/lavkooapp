@@ -17,9 +17,9 @@ const List<String> _ofTheThird = [
   'ticker', 'trending_searches', 'vendor_showcase',
 ];
 const List<String> _ofTheSecond = [
-  'brand_story', 'button_group', 'content_columns', 'content_tabs', //
-  'countdown', 'divider', 'featured_product', 'image_gallery', 'rich_text',
-  'routine', 'section_heading', 'shop_the_look', 'social_links',
+  'brand_story', 'button_group', 'container', 'content_columns', //
+  'content_tabs', 'countdown', 'divider', 'featured_product', 'image_gallery',
+  'rich_text', 'routine', 'section_heading', 'shop_the_look', 'social_links',
   'video_banner',
 ];
 

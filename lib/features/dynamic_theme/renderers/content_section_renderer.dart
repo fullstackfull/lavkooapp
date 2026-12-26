@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/icon_and_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
@@ -150,20 +151,6 @@ class ContentSectionRenderer extends SectionRenderer {
         ? '$least - ${PriceConverter.convertPrice(context, most)}'
         : '$least+';
   }
-
-  /// The small drawings the builder offers for a badge or a number.
-  static IconData? _iconNamed(String? name) =>
-      switch ((name ?? '').trim().toLowerCase()) {
-        'support' || 'headset' || 'headphones' => Icons.headphones_outlined,
-        'secure' || 'lock' || 'shield' => Icons.lock_outline_rounded,
-        'shipping' || 'truck' || 'delivery' => Icons.local_shipping_outlined,
-        'authentic' => Icons.verified_user_outlined,
-        'returns' => Icons.replay_rounded,
-        'gift' => Icons.card_giftcard_rounded,
-        'star' => Icons.star_outline_rounded,
-        'heart' => Icons.favorite_border_rounded,
-        _ => null,
-      };
 }
 
 /// Every look this renderer can draw.
@@ -266,7 +253,6 @@ class _IconRow extends StatelessWidget {
 
   Widget _badge(BuildContext context, ThemeSettings settings) {
     final style = ThemeStyle.of(context);
-    final theme = Theme.of(context);
     final corners = BorderRadius.circular(style.radius);
 
     final Color tileColor = switch (dress) {
@@ -274,77 +260,20 @@ class _IconRow extends StatelessWidget {
       _Dress.plain => Colors.transparent,
       _Dress.boxed => style.surface,
     };
-    final Color titleColor = dress == _Dress.dark
-        ? style.look.experience.dark.text
-        : (theme.textTheme.bodyMedium?.color ?? style.textPrimary);
-    final Color subtitleColor = dress == _Dress.dark
-        ? style.look.experience.dark.mutedText
-        : style.mutedText;
-    final title = settings.string('title') ?? settings.string('value');
-    final subtitle = settings.string('subtitle') ?? settings.string('label');
-    final image = settings.string('image');
-    final icon =
-        ContentSectionRenderer._iconNamed(settings.string('icon'));
-
+    final dark = style.look.experience.dark;
     final isDark = dress == _Dress.dark;
-    final sign = image != null
-        ? ClipOval(
-            child: CustomImageWidget(image: image, height: 26, width: 26))
-        : icon == null
-            ? null
-            : Icon(icon,
-                size: 22,
-                color: isDark
-                    ? style.look.experience.dark.accent
-                    : style.primary);
 
     final words = Padding(
       padding: dress == _Dress.plain
           ? EdgeInsets.zero
           : const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (sign != null) ...[
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDark
-                    ? style.look.experience.dark.background
-                    : style.primary.withValues(alpha: .09),
-              ),
-              child: sign,
-            ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (title != null)
-                  Text(
-                    title,
-                    textDirection: directionOf(title),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 15.5,
-                        height: 1.45,
-                        fontWeight: FontWeight.w700,
-                        color: titleColor),
-                  ),
-                if (showLabels && subtitle != null)
-                  Text(
-                    subtitle,
-                    textDirection: directionOf(subtitle),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 13.5, height: 1.5, color: subtitleColor),
-                  ),
-              ],
-            ),
-          ),
-        ],
+      child: IconAndWords(
+        settings: settings,
+        hasSubtitle: showLabels,
+        titleColor: isDark ? dark.text : null,
+        subtitleColor: isDark ? dark.mutedText : null,
+        signColor: isDark ? dark.accent : null,
+        signGround: isDark ? dark.background : null,
       ),
     );
 
@@ -1066,7 +995,7 @@ class _StatsPanel extends StatelessWidget {
 
   static IconData _iconFor(String? iconName, String? label, int index) {
     // أسماء الأيقونات القادمة من الداشبورد (نفس أيقونات الموقع: سماعة، قفل، شاحنة)
-    final byName = ContentSectionRenderer._iconNamed(iconName);
+    final byName = iconNamed(iconName);
     if (byName != null) return byName;
 
     final hint = '${iconName ?? ''} ${label ?? ''}'.toLowerCase();
