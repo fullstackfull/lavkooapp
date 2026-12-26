@@ -261,8 +261,7 @@ void main() {
     expect(same.asked, ['home', 'shop-brand']);
     await leave(tester);
 
-    final own =
-        _Shop('shop-brand', [_words('Of this brand')], bySubject: true);
+    final own = _Shop('shop-brand', [_words('Of this brand')], bySubject: true);
     await open(tester, own, page);
     await answer(tester, own);
     expect(own.asked, ['home', 'shop-brand&brand_id=5']);
