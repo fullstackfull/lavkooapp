@@ -39,8 +39,10 @@ class PaymentMethodBottomSheetWidgetState
 
   @override
   void initState() {
-    changeAmountTextController.text =
-        '${Provider.of<CheckoutController>(context, listen: false).cashChangesAmount ?? ''}';
+    changeAmountTextController.text = PriceConverter.amountToType(
+            context,
+            Provider.of<CheckoutController>(context, listen: false)
+                .cashChangesAmount);
     if ((configModel?.cashOnDelivery ?? false) &&
         !widget.onlyDigital &&
         !checkoutController.isCODChecked) {

@@ -25,8 +25,8 @@ import 'app_screen_harness.dart';
 ///
 /// What each market answers is read from the files of `test/fixtures`, which are the bytes the server's own test holds its route to
 /// (`EveryMarketsMoneyAnswerIsTheContractTheAppReadsTest`, `tests/Fixtures/contracts/storefront-money-<market>.json`). The default market keeps
-/// the platform's money, converted at the rate of the currency the customer chose, so its decimals are asked after the rate; it names them only
-/// while the shop has switched that on, and until then a price there is a whole number, as it always was.
+/// the platform's money, converted at the rate of the currency the customer chose, so its decimals are asked after the rate; a shop that names
+/// none is read with the decimals of the standard, never in whole numbers (F-045).
 ///
 ///   flutter test test/every_market_writes_prices_with_its_own_decimals_test.dart
 ///   flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/every_market_writes_prices_with_its_own_decimals_test.dart
@@ -64,9 +64,11 @@ Map<String, dynamic> _answerOf(String market) => <String, dynamic>{
       ],
     };
 
-/// The Saudi answer while the shop has not switched the decimals on: the same answer without the field.
-Map<String, dynamic> _saudiAnswerOfToday() =>
-    _answerOf('SA')..remove('currency_decimals');
+/// The Saudi answer of a server that names no decimals, and whose operator typed [typed] in the setting the older app versions read.
+Map<String, dynamic> _saudiAnswerNamingNoDecimals({int typed = 0}) =>
+    _answerOf('SA')
+      ..remove('currency_decimals')
+      ..['decimal_point_settings'] = typed;
 
 class _Splash extends SplashController {
   _Splash(this._config, this._chosen) : super(splashServiceInterface: null);
@@ -146,17 +148,34 @@ void main() {
     });
 
     testWidgets(
-        'writes whole numbers, as it always has, while the shop names none',
+        'writes 13.99 as 13.99 whatever the shop names and whatever its operator typed',
         (WidgetTester tester) async {
-      final BuildContext context =
-          await _open(tester, answer: _saudiAnswerOfToday());
+      for (final Map<String, dynamic> answer in <Map<String, dynamic>>[
+        _answerOf('SA'),
+        for (final int typed in <int>[0, 1, 2, 3])
+          _saudiAnswerNamingNoDecimals(typed: typed),
+      ]) {
+        final BuildContext context = await _open(tester, answer: answer);
+        const double inTheBase = 13.99 / 3.75;
 
-      expect(PriceConverter.convertPrice(context, amount), '12 SR');
-      expect(PriceConverter.convertPrice(context, 12.5 / 3.75), '13 SR');
-      expect(PriceConverter.convertPrice(context, 400), '1,500 SR');
-      expect(
-          PriceConverter.convertPriceWithoutSymbol(context, amount), '12.50');
-      expect(PriceConverter.getUnitCurrency(context, 1234.5), '1,234.50 SR');
+        expect(PriceConverter.convertPrice(context, inTheBase), '13.99 SR');
+        expect(PriceConverter.convertPriceWithoutSymbol(context, inTheBase),
+            '13.99');
+        expect(PriceConverter.getUnitCurrency(context, 13.99), '13.99 SR');
+        expect(PriceConverter.convertPrice(context, 400), '1,500.00 SR');
+        expect(PriceConverter.decimalsToType(context), 2);
+      }
+    });
+
+    testWidgets('writes a dinar to the fils where the shop names no decimals',
+        (WidgetTester tester) async {
+      final BuildContext context = await _open(tester,
+          answer: _saudiAnswerNamingNoDecimals(), currency: 'KWD');
+
+      expect(PriceConverter.convertPrice(context, 10), '3.070 KD');
+      expect(PriceConverter.convertPriceWithoutSymbol(context, 10), '3.070');
+      expect(PriceConverter.getUnitCurrency(context, 1.255), '1.255 KD');
+      expect(PriceConverter.decimalsToType(context), 3);
     });
 
     testWidgets(
@@ -184,13 +203,27 @@ void main() {
       expect(PriceConverter.getUnitCurrency(inDinars, 1.5), '1.500 KD');
     });
 
-    testWidgets('writes a currency the shop names no decimals for as before',
+    testWidgets(
+        'writes a currency the shop names no decimals for by the standard',
         (WidgetTester tester) async {
       final Map<String, dynamic> answer = _answerOf('SA')
         ..['currency_decimals'] = <String, dynamic>{'KWD': 3, 'SAR': 'many'};
       final BuildContext context = await _open(tester, answer: answer);
 
-      expect(PriceConverter.convertPrice(context, amount), '12 SR');
+      expect(PriceConverter.convertPrice(context, amount), '12.50 SR');
+    });
+
+    testWidgets('writes a share as a share, whatever the decimals of the money',
+        (WidgetTester tester) async {
+      final BuildContext context =
+          await _open(tester, answer: _saudiAnswerNamingNoDecimals());
+
+      expect(PriceConverter.percentageCalculation(context, 10, 12.5, 'percent'),
+          '-12.5%');
+      expect(PriceConverter.percentageCalculation(context, 10, 15, 'percent'),
+          '-15%');
+      expect(PriceConverter.percentageCalculation(context, 10, 20, 'percent'),
+          '-20%');
     });
   });
 
@@ -275,17 +308,13 @@ void main() {
       expect(find.text('8.91 SR'), findsOneWidget);
     });
 
-    testWidgets('is worked out as it always was where the shop names none',
+    testWidgets('is the same where the shop names no decimals',
         (WidgetTester tester) async {
-      late double rounded;
       await openTheBill(tester,
-          answer: _saudiAnswerOfToday(), soldIn: const <String, dynamic>{});
-      rounded = PriceConverter.workedOutOrderAmount(
-          tester.element(find.byType(OrderAmountCalculation)), 10.126,
-          market: null);
+          answer: _saudiAnswerNamingNoDecimals(),
+          soldIn: const <String, dynamic>{});
 
-      expect(rounded, 10.13);
-      expect(find.text('9 SR'), findsOneWidget);
+      expect(find.text('8.91 SR'), findsOneWidget);
     });
   });
 

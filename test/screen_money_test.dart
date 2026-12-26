@@ -243,10 +243,10 @@ void main() {
         'the price of the line': 'AED 10.00',
         'the total price': 'AED 20.00',
       },
-      // 10.00 and 20.00 at the rate of the riyal the customer chose, with no decimals.
+      // 10.00 and 20.00 at the rate of the riyal the customer chose, with its two decimals.
       asToday: <String, String>{
-        'the price of the line': 'SR 38',
-        'the total price': 'SR 75',
+        'the price of the line': 'SR 37.50',
+        'the total price': 'SR 75.00',
       },
     );
 
@@ -290,8 +290,8 @@ void main() {
           storefrontsEnabled: true,
           providers: _cartProviders());
 
-      expect(find.text('SR 38'), findsOneWidget, reason: 'the line');
-      expect(find.text('SR 75'), findsOneWidget, reason: 'the total');
+      expect(find.text('SR 37.50'), findsOneWidget, reason: 'the line');
+      expect(find.text('SR 75.00'), findsOneWidget, reason: 'the total');
       expect(find.text('AED 10.00'), findsNothing);
       expect(find.text('AED 20.00'), findsNothing);
     }, skip: StorefrontConfig.enabled);
@@ -306,10 +306,10 @@ void main() {
         'the total payable': 'AED 21.25',
       },
       asToday: <String, String>{
-        'the sub total': 'SR 78',
-        'the shipping fee': 'SR 5',
-        'the discount': 'SR 3',
-        'the total payable': 'SR 80',
+        'the sub total': 'SR 77.81',
+        'the shipping fee': 'SR 4.69',
+        'the discount': 'SR 2.81',
+        'the total payable': 'SR 79.69',
       },
     );
 
@@ -345,8 +345,8 @@ void main() {
   group('the wallet, built', () {
     const _Amounts balance = (
       withStorefronts: <String, String>{'the balance': 'AED 55.50'},
-      // 55.50 at the rate of the riyal the customer chose, with no decimals.
-      asToday: <String, String>{'the balance': 'SR 208'},
+      // 55.50 at the rate of the riyal the customer chose, with its two decimals.
+      asToday: <String, String>{'the balance': 'SR 208.13'},
     );
 
     testWidgets('the card of the wallet screen writes the balance in one way',
@@ -394,8 +394,8 @@ void main() {
   group('the coupon card of the checkout, built', () {
     const _Amounts discount = (
       withStorefronts: <String, String>{'the discount': '(-AED 2.50 off)'},
-      // 2.50 at the rate of the riyal the customer chose, with no decimals.
-      asToday: <String, String>{'the discount': '(-SR 9 off)'},
+      // 2.50 at the rate of the riyal the customer chose, with its two decimals.
+      asToday: <String, String>{'the discount': '(-SR 9.38 off)'},
     );
 
     testWidgets(

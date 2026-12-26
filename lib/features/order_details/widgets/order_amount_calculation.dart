@@ -139,15 +139,12 @@ class OrderAmountCalculation extends StatelessWidget {
               amount: _price(
                   context,
                   order.paidAmount! -
-                      PriceConverter.workedOutOrderAmount(
-                          context,
-                          itemTotalAmount +
-                              shippingCost -
-                              eeDiscount! -
-                              order.discountAmount! -
-                              discount +
-                              tax,
-                          market: orderProvider.orders!.market))),
+                      (itemTotalAmount +
+                          shippingCost -
+                          eeDiscount! -
+                          order.discountAmount! -
+                          discount +
+                          tax))),
         ],
       ]),
     );

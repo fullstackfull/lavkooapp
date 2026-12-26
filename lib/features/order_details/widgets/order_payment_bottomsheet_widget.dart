@@ -48,8 +48,10 @@ class OrderPaymentMethodBottomSheetWidgetState
 
   @override
   void initState() {
-    changeAmountTextController.text =
-        '${Provider.of<CheckoutController>(context, listen: false).cashChangesAmount ?? ''}';
+    changeAmountTextController.text = PriceConverter.amountToType(
+            context,
+            Provider.of<CheckoutController>(context, listen: false)
+                .cashChangesAmount);
     if ((configModel?.cashOnDelivery ?? false) &&
         !widget.onlyDigital &&
         !checkoutController.isCODChecked) {
@@ -144,7 +146,7 @@ class OrderPaymentMethodBottomSheetWidgetState
                     ? () => orderDetailsController.setOfflineChecked('cod')
                     : null,
                 isCash: orderDetailsController.isCODChecked,
-                cashDetails: _ChangeAmount(changeAmountTextController),
+                cashDetails: ChangeAmountField(changeAmountTextController),
                 onWallet: configModel?.walletStatus == 1 &&
                         Provider.of<AuthController>(context, listen: false)
                             .isLoggedIn()
@@ -198,27 +200,24 @@ bool _isPaymentMethodsAvailable(
 }
 
 /// What note the customer will pay with, so the courier brings its change.
-class _ChangeAmount extends StatelessWidget {
-  const _ChangeAmount(this.controller);
+class ChangeAmountField extends StatelessWidget {
+  const ChangeAmountField(this.controller, {super.key});
 
   final TextEditingController controller;
 
   @override
   Widget build(BuildContext context) {
-    final decimals = Provider.of<SplashController>(context, listen: false)
-            .configModel
-            ?.decimalPointSettings ??
-        0;
+    final decimals = PriceConverter.decimalsToType(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 2, 0, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CustomTextFieldWidget(
           controller: controller,
-          inputType: TextInputType.number,
+          inputType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(
-                RegExp(r'^\d*\.?\d{0,' '$decimals' r'}$')),
+                RegExp(r'^\d*\.?\d{0,' '$decimals' r'}')),
           ],
           labelText:
               '${getTranslated('change_amount', context)} (${PriceConverter.currencySymbolToShow(context) ?? ''})',

@@ -22,7 +22,7 @@ class PriceRangeInputField extends StatelessWidget {
       hintText: hintText,
       isShowBorder: true,
       controller: textEditingController,
-      inputType: TextInputType.number,
+      inputType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: onInputChanged,
     );
   }

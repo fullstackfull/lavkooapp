@@ -331,7 +331,7 @@ void main() {
       await _pump(tester, child: itemOf(_order(snapshot: _snapshot('SA'))));
 
       expect(find.text('Saudi Arabia'), findsOneWidget);
-      expect(find.text('SR 47'), findsOneWidget);
+      expect(find.text('SR 46.88'), findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -357,7 +357,7 @@ void main() {
         (WidgetTester tester) async {
       await _pump(tester, child: itemOf(_order()));
 
-      expect(find.text('SR 47'), findsOneWidget);
+      expect(find.text('SR 46.88'), findsOneWidget);
       for (final String name in _nameInEnglish.values) {
         expect(find.text(name), findsNothing, reason: name);
       }
@@ -371,7 +371,7 @@ void main() {
             customerOn: country,
             child: itemOf(_order(snapshot: _snapshot(country))));
 
-        expect(find.text('SR 47'), findsOneWidget, reason: country);
+        expect(find.text('SR 46.88'), findsOneWidget, reason: country);
         expect(find.text('Order #4217'), findsOneWidget, reason: country);
         for (final String name in _nameInEnglish.values) {
           expect(find.text(name), findsNothing, reason: '$name on $country');
@@ -600,16 +600,16 @@ void main() {
 
       expect(find.text('Saudi Arabia'), findsOneWidget);
       // 12.5 of products and 13.125 payable, at the rate of the riyal the customer chose.
-      expect(find.text('SR 47'), findsOneWidget, reason: 'sub total');
-      expect(find.text('SR 49'), findsOneWidget, reason: 'total payable');
+      expect(find.text('SR 46.88'), findsOneWidget, reason: 'sub total');
+      expect(find.text('SR 49.22'), findsOneWidget, reason: 'total payable');
 
       final OrderDetailsController before =
           await _controllerOf(order: _order());
       await pumpSummary(tester, controller: before);
 
       expect(find.text('Country'), findsNothing);
-      expect(find.text('SR 47'), findsOneWidget, reason: 'sub total');
-      expect(find.text('SR 49'), findsOneWidget, reason: 'total payable');
+      expect(find.text('SR 46.88'), findsOneWidget, reason: 'sub total');
+      expect(find.text('SR 49.22'), findsOneWidget, reason: 'total payable');
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -622,9 +622,9 @@ void main() {
         await pumpSummary(tester, controller: controller);
 
         expect(find.text('Country'), findsNothing, reason: country);
-        expect(find.text('SR 47'), findsOneWidget,
+        expect(find.text('SR 46.88'), findsOneWidget,
             reason: 'sub total on $country');
-        expect(find.text('SR 49'), findsOneWidget,
+        expect(find.text('SR 49.22'), findsOneWidget,
             reason: 'total payable on $country');
         for (final String name in _nameInEnglish.values) {
           expect(find.text(name), findsNothing, reason: '$name on $country');
@@ -688,7 +688,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpLine(tester, <String, dynamic>{});
 
-      expect(find.text('SR 23'), findsOneWidget);
+      expect(find.text('SR 23.44'), findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -696,7 +696,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpLine(tester, _snapshot('KW'));
 
-      expect(find.text('SR 23'), findsOneWidget);
+      expect(find.text('SR 23.44'), findsOneWidget);
     }, skip: StorefrontConfig.enabled);
   });
 
@@ -740,7 +740,7 @@ void main() {
           tester, _order(more: <String, dynamic>{'bring_change_amount': 20}),
           customerOn: 'SA');
 
-      expect(find.textContaining('SR 75', findRichText: true), findsOneWidget);
+      expect(find.textContaining('SR 75.00', findRichText: true), findsOneWidget);
     });
   });
 
@@ -777,7 +777,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpCard(tester, <String, dynamic>{}, customerOn: 'SA');
 
-      expect(find.text('SR 23'), findsOneWidget);
+      expect(find.text('SR 23.44'), findsOneWidget);
     });
   });
 }

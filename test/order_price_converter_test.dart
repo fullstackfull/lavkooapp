@@ -46,7 +46,7 @@ final CurrencyList _usDollar =
 
 /// 12.5 as the platform writes it when the customer chose the riyal: the rate of the riyal in the list of the server over the rate of the
 /// dollar, with the mark of the chosen currency and no decimals (12.5 x 3.75 / 1 = 46.875).
-const String _twelveAndAHalfThePlatformWay = 'SR 47';
+const String _twelveAndAHalfThePlatformWay = 'SR 46.88';
 
 /// The server's currency list. The Qatari riyal and the Bahraini dinar are left out, so that the code stands in for their mark.
 ConfigModel _config({String position = 'left'}) => ConfigModel(
@@ -136,8 +136,8 @@ void main() {
           storefrontCode: 'SA', config: _config(), chosenCurrency: _saudiRiyal);
 
       // The riyal is 3.75 in the list of the server and the dollar is 1: 12.5 x 3.75 / 1 = 46.875, and 1234.5 x 3.75 = 4629.375.
-      expect(PriceConverter.convertPrice(onTheDefault, 12.5), 'SR 47');
-      expect(PriceConverter.convertPrice(onTheDefault, 1234.5), 'SR 4,629');
+      expect(PriceConverter.convertPrice(onTheDefault, 12.5), 'SR 46.88');
+      expect(PriceConverter.convertPrice(onTheDefault, 1234.5), 'SR 4,629.38');
     });
 
     testWidgets(
@@ -149,11 +149,11 @@ void main() {
       expect(
           PriceConverter.convertOrderPrice(onKuwait, 12.5,
               market: const OrderMarket(country: 'AE')),
-          'SR 47');
+          'SR 46.88');
       expect(
           PriceConverter.convertOrderPrice(onKuwait, 1234.5,
               market: const OrderMarket(country: 'AE')),
-          'SR 4,629');
+          'SR 4,629.38');
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -164,8 +164,8 @@ void main() {
       final BuildContext withoutACurrency = await _contextOn(tester,
           storefrontCode: 'SA', config: _config(), chosenCurrency: null);
 
-      expect(PriceConverter.convertPrice(withoutConfig, 12.5), '13');
-      expect(PriceConverter.convertPrice(withoutACurrency, 12.5), '13');
+      expect(PriceConverter.convertPrice(withoutConfig, 12.5), '12.50');
+      expect(PriceConverter.convertPrice(withoutACurrency, 12.5), '12.50');
     });
   });
 
@@ -219,9 +219,9 @@ void main() {
       expect(
           PriceConverter.convertOrderPrice(context, null,
               market: _orderOf('KW')),
-          '0');
+          '0.00');
       expect(
-          PriceConverter.convertOrderPrice(context, 12.5, market: null), '13');
+          PriceConverter.convertOrderPrice(context, 12.5, market: null), '12.50');
     }, skip: StorefrontConfig.enabled);
   });
 

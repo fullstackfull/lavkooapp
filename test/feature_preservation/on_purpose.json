@@ -46,5 +46,7 @@
   "splash asks secondaryColorCode": "The colours come from the published theme of the market and its tokens.",
   "splash does setThemeColor": "The colours come from the published theme of the market and its tokens.",
   "support says sub": "A caption before the subject of a request, which is its title now.",
-  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet."
+  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet.",
+  "order_details asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked.",
+  "shared asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked."
 }

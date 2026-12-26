@@ -769,7 +769,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                     controller: controller,
                     labelText: getTranslated(label, context),
                     hintText: getTranslated(label, context),
-                    inputType: TextInputType.number,
+                    inputType: const TextInputType.numberWithOptions(decimal: true),
                     isAmount: true),
               ),
             ],
