@@ -88,8 +88,7 @@ Set<String> amountsWrittenAsTheyAre(String source) {
           .trim()
           .replaceAll(RegExp(r'\.(round|truncate|toInt|toString)\(\)$'), '')
           .replaceAll(RegExp(r'[!?]+$'), '');
-      if (_namesAnAmount.hasMatch(name) &&
-          !_writers.any(expression.contains)) {
+      if (_namesAnAmount.hasMatch(name) && !_writers.any(expression.contains)) {
         found.add(expression.trim());
       }
     }
@@ -164,7 +163,8 @@ void main() {
     test('are its own where the server names none', () {
       expect(<String, int>{
         for (final String code in <String>[
-          'SAR', 'AED', 'QAR', 'EGP', 'SYP', 'KWD', 'BHD', 'OMR', 'JOD', 'JPY', //
+          'SAR', 'AED', 'QAR', 'EGP', 'SYP', 'KWD', 'BHD', 'OMR', 'JOD',
+          'JPY', //
         ])
           code: StorefrontMoney.decimalsOf(code),
       }, <String, int>{
@@ -180,10 +180,8 @@ void main() {
   });
 
   group('one amount on one screen', () {
-    for (final (:CurrencyList currency, :String written) in <({
-      CurrencyList currency,
-      String written
-    })>[
+    for (final (:CurrencyList currency, :String written)
+        in <({CurrencyList currency, String written})>[
       (currency: _money('SAR', 'SR'), written: 'SR 13.99'),
       (currency: _money('KWD', 'KD'), written: 'KD 13.990'),
       (currency: _money('EGP', 'EGP'), written: 'EGP 13.99'),
