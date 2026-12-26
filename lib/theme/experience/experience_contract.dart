@@ -260,6 +260,7 @@ abstract final class ExperienceContract {
       'product_card':
           ChoiceField('signature', ['signature', 'minimal', 'framed']),
       'card_pictures': ChoiceField('single', ['single', 'swipe']),
+      'sold_out': ChoiceField('sign', ['sign', 'tell_me']),
       'shades': ChoiceField('count', ['count', 'dots', 'pick', 'none']),
       'category': ChoiceField('tiles', ['tiles', 'circles', 'pills']),
       'banner': ChoiceField('soft', ['soft', 'edge']),

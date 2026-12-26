@@ -146,15 +146,26 @@ class _ProductWidgetState extends State<ProductWidget> {
           backgroundColor: look.palette.surface,
           productId: widget.productModel.id,
         ),
-        action: outOfStock || !widget.showCartButton
+        action: !widget.showCartButton ||
+                outOfStock && !look.components.tellsWhenBack
             ? null
             : isRow
             ? IconButton(
-          tooltip: getTranslated('add_to_cart', context),
+          tooltip: getTranslated(
+              outOfStock ? 'request_restock' : 'add_to_cart', context),
           color: look.palette.primary,
           onPressed: () => _openCartSheet(context),
-          icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
+          icon: Icon(
+              outOfStock
+                  ? Icons.notifications_none_rounded
+                  : Icons.add_shopping_cart_rounded,
+              size: 20),
         )
+            : outOfStock
+            // The sheet asks for it, with the choice that is waited for and the sign-in it needs.
+            ? _wornAction(look, getTranslated('request_restock', context) ?? '',
+                icon: const Icon(Icons.notifications_none_rounded),
+                isQuiet: true)
             : _addStates(context, look: look),
         onTap: () => RouterHelper.getProductDetailsRoute(
           action: RouteAction.push,

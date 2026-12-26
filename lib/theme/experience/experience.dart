@@ -346,6 +346,8 @@ class ExperienceComponents extends _Group {
   LookButton get button => LookButton.values.byName(word('button'));
   LookCardPictures get cardPictures =>
       LookCardPictures.values.byName(word('card_pictures'));
+  /// Whether the card of a product that is gone can be asked to tell when it is back.
+  bool get tellsWhenBack => word('sold_out') == 'tell_me';
   LookShades get shades => LookShades.values.byName(word('shades'));
   LookBadge get badge => LookBadge.values.byName(word('badge'));
   bool get navFloats => word('mobile_nav') == 'floating';

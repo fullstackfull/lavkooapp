@@ -172,6 +172,30 @@ void main() {
     });
   });
 
+  testWidgets('a card of what is gone asks to be told, where the look lets it',
+      (tester) async {
+    for (final (look, stock, asks) in [
+      ({'sold_out': 'tell_me'}, 0, true),
+      ({'sold_out': 'tell_me'}, 9, false),
+      (<String, dynamic>{}, 0, false),
+    ]) {
+      await page(tester, look, card(aProduct(stock: stock)));
+      expect(find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
+      expect(find.text('Add to cart'), stock > 0 ? findsOneWidget : findsNothing);
+      expect(find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
+          reason: 'the sign on the photo stays');
+      await leave(tester);
+    }
+
+    await page(tester, {'sold_out': 'tell_me'}, card(aProduct(stock: 0)));
+    await tester.tap(find.text('Request Restock'));
+    await tester.pump();
+    expect(find.text('Product not found'), findsOneWidget,
+        reason: 'it goes the way of the sheet that already asks for it');
+    await tester.pump(const Duration(seconds: 1));
+    await leave(tester);
+  });
+
   group('shades that are picked on the card', () {
     testWidgets('are three and how many more, and each shows its own photo',
         (tester) async {
