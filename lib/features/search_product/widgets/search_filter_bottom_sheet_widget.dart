@@ -204,8 +204,10 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                     min: config?.productMinUnitPriceRange ?? 0,
                     divisions: 1000,
                     labels: RangeLabels(
-                        currentRangeValues.start.round().toString(),
-                        currentRangeValues.end.round().toString()),
+                        PriceConverter.convertPrice(
+                            context, currentRangeValues.start),
+                        PriceConverter.convertPrice(
+                            context, currentRangeValues.end)),
                     onChanged: (RangeValues values) {
                       indicatorRangeSliderThumbShape.start = values.start;
                       indicatorRangeSliderThumbShape.end = values.end;

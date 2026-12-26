@@ -22,13 +22,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'the amount of the order on the list item, whether it is the amount the server sent or the one worked out for a POS order',
   ),
   'lib/features/order_details/widgets/order_amount_calculation.dart': (
-    writers: <String, int>{'convertOrderPrice': 1, 'workedOutOrderAmount': 1},
-    markets: <String>[
-      'orderProvider.orders!.market',
-      'orderProvider.orders!.market',
-    ],
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['orderProvider.orders!.market'],
     reason:
-        'every amount of the billing summary, through the one helper of the widget; the total the change of a POS order is worked out from is rounded for the money of the order, and is written by that helper',
+        'every amount of the billing summary, through the one helper of the widget, the change of a POS order it works out itself among them',
   ),
   'lib/features/order_details/widgets/order_details_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 2},
@@ -58,10 +55,14 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'what is still due on the order, the same amount the billing summary and the card of what is due write, carried to the screen the customer pays it from',
   ),
   'lib/features/order_details/widgets/order_payment_bottomsheet_widget.dart': (
-    writers: <String, int>{'currencySymbolToShow': 1},
+    writers: <String, int>{
+      'amountToType': 1,
+      'decimalsToType': 1,
+      'currencySymbolToShow': 1
+    },
     markets: <String>[],
     reason:
-        'the mark beside the amount the customer types when paying what is still due: the money the payment itself is made in, which is the storefront the customer is on, not the currency the order was sold in',
+        'the mark and the decimals of the amount the customer types when paying what is still due: the money the payment itself is made in, which is the storefront the customer is on, not the currency the order was sold in',
   ),
   'lib/features/order_details/controllers/order_details_controller.dart': (
     writers: <String, int>{'currencyCodeToSend': 1},

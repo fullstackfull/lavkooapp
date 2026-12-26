@@ -98,24 +98,24 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('with storefronts off (the default build), whatever the stored choice', () {
-    testWidgets('a price is written as the app has always written it',
+    testWidgets('a price is written with two decimals before its currency is known',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
           await _contextOn(storefrontCode: 'KW', config: null);
 
-      expect(PriceConverter.convertPrice(context, 12.5), '13');
-      expect(PriceConverter.convertPrice(context, null), '0');
+      expect(PriceConverter.convertPrice(context, 12.5), '12.50');
+      expect(PriceConverter.convertPrice(context, null), '0.00');
       expect(
           PriceConverter.convertPrice(context, 100,
               discount: 10, discountType: 'amount'),
-          '90');
+          '90.00');
       expect(
           PriceConverter.convertPrice(context, 200,
               discount: 10, discountType: 'percent'),
-          '180');
-      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.5');
-      expect(PriceConverter.getUnitCurrency(context, 12.5), '12.5');
+          '180.00');
+      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.50');
+      expect(PriceConverter.getUnitCurrency(context, 12.5), '12.50');
     }, skip: StorefrontConfig.enabled);
 
     testWidgets('the currency to send and to show is the one the customer chose in the settings',
@@ -198,9 +198,9 @@ void main() {
       final BuildContext context =
           await _contextOn(storefrontCode: 'SA', config: null);
 
-      expect(PriceConverter.convertPrice(context, 12.5), '13');
-      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.5');
-      expect(PriceConverter.getUnitCurrency(context, 12.5), '12.5');
+      expect(PriceConverter.convertPrice(context, 12.5), '12.50');
+      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.50');
+      expect(PriceConverter.getUnitCurrency(context, 12.5), '12.50');
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets('a Kuwaiti storefront sends and shows its own currency, not the one chosen in the settings',
@@ -377,8 +377,8 @@ void main() {
           }),
           chosenCurrency: _saudiRiyal);
 
-      expect(PriceConverter.convertPrice(context, 12.5), '13');
-      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.5');
+      expect(PriceConverter.convertPrice(context, 12.5), '12.50');
+      expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.50');
       expect(PriceConverter.currencySymbolToShow(context), 'SR');
     }, skip: StorefrontConfig.enabled);
   });

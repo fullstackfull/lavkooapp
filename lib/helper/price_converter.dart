@@ -44,7 +44,7 @@ class PriceConverter {
   /// before the block is used, or this market's decimals and mark would be put on another market's money.
   ///
   /// Null when the shop sent no block, which is every shop that has storefronts off and the default storefront of every shop: the mark of
-  /// the currency list, the global symbol position and this app's own decimals then stand, exactly as before.
+  /// the currency list, the global symbol position and the decimals the standard gives the currency then stand.
   static StorefrontMoneyBlock? _moneyNamedFor(
       ConfigModel? configModel, String currencyCode) {
     final StorefrontMoneyBlock? named = configModel?.storefrontMoney;
@@ -251,7 +251,7 @@ class PriceConverter {
     if (configModel == null ||
         splashController.myCurrency == null ||
         splashController.usdCurrency == null) {
-      return price?.toStringAsFixed(0) ?? '0';
+      return _beforeTheCurrencyIsKnown(splashController, price);
     }
     bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
@@ -264,7 +264,7 @@ class PriceConverter {
           (1 / splashController.usdCurrency!.exchangeRate!);
 
       final String formattedPrice =
-          _numberOfThePlatform(splashController, finalPrice, unnamed: 0);
+          _numberOfThePlatform(splashController, finalPrice);
 
       return StorefrontMoney.withMark(formattedPrice,
           mark: splashController.myCurrency!.symbol ?? '', onRight: inRight);
@@ -273,42 +273,44 @@ class PriceConverter {
     }
   }
 
-  /// The decimals the server named for the currency the customer chose in the settings, which is the one these prices are printed in; null for
-  /// every shop that names none, and then each writer below keeps the number of decimals it has always used (B-03, J-109).
-  static int? _decimalsOfThePlatform(SplashController splashController) =>
-      splashController.configModel?.currencyDecimals
-          .of(splashController.myCurrency?.code);
+  /// The decimals of [currencyCode] in the platform's money: the ones the server named for it, else those of the standard.
+  static int _decimalsOfThePlatform(
+          SplashController splashController, String currencyCode) =>
+      StorefrontMoney.decimalsOf(currencyCode,
+          named: splashController.configModel?.currencyDecimals
+              .of(currencyCode));
 
-  /// [amount], already in the currency it is printed in, with a comma between thousands: the decimals of that currency, or [unnamed] of them
-  /// when the server names none.
+  /// [amount], already in the currency the customer chose in the settings, with the decimals of that currency and a comma between thousands.
   static String _numberOfThePlatform(
-      SplashController splashController, double amount,
-      {required int unnamed}) {
-    final int? decimals = _decimalsOfThePlatform(splashController);
+      SplashController splashController, double? amount) {
+    final String currencyCode = splashController.myCurrency?.code ?? '';
 
-    return decimals == null
-        ? amount.toStringAsFixed(unnamed).replaceAllMapped(
-            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')
-        : StorefrontMoney.formatWithoutSymbol(amount,
-            currencyCode: splashController.myCurrency?.code ?? '',
-            decimals: decimals);
+    return StorefrontMoney.formatWithoutSymbol(amount,
+        currencyCode: currencyCode,
+        decimals: _decimalsOfThePlatform(splashController, currencyCode));
   }
 
-  /// An amount of an order the app worked out itself, on its way to [convertOrderPrice]: rounded to two decimals, as it always was, where the
-  /// amount is then written in whole numbers, and left as it is where it is written with the decimals of its currency, because two would cut
-  /// the third decimal of a dinar.
-  static double workedOutOrderAmount(BuildContext context, double amount,
-      {required OrderMarket? market}) {
-    final bool writtenWithItsDecimals = market?.currencyToWrite() != null ||
-        _storefrontOfOwnCurrency(context) != null ||
-        _decimalsOfThePlatform(
-                Provider.of<SplashController>(context, listen: false)) !=
-            null;
+  /// [price] while the config, or the rates of its currencies, have not arrived: the number alone, because its mark is not known.
+  static String _beforeTheCurrencyIsKnown(
+          SplashController splashController, double? price) =>
+      _numberOfThePlatform(splashController, price);
 
-    return writtenWithItsDecimals
-        ? amount
-        : double.parse(amount.toStringAsFixed(2));
+  /// How many decimals an amount the customer types may have: those of the currency whose mark [currencySymbolToShow] writes beside it.
+  static int decimalsToType(BuildContext context) {
+    final SplashController splashController =
+        Provider.of<SplashController>(context, listen: false);
+    final String? own = ownCurrencyCode(context);
+
+    return own == null
+        ? _decimalsOfThePlatform(
+            splashController, splashController.myCurrency?.code ?? '')
+        : StorefrontMoney.decimalsOf(own,
+            named: _moneyNamedFor(splashController.configModel, own)?.decimals);
   }
+
+  /// [amount] as the digits of a box the customer types in: no mark and no comma, and an empty box while there is no amount.
+  static String amountToType(BuildContext context, double? amount) =>
+      amount?.toStringAsFixed(decimalsToType(context)) ?? '';
 
   /// An amount of an order, written in the currency the order was sold in when the order says it was sold on a storefront with its own currency
   /// (GCC-05, J-13.1): the amount as it is stored, with the decimals of that currency, whatever storefront the customer is on now and whatever
@@ -383,10 +385,10 @@ class PriceConverter {
     String share(String? written) =>
         '-${(written ?? '0').contains('.') ? written!.replaceFirst(RegExp(r'\.?0+$'), '') : written ?? '0'}%';
     if (configModel == null) {
-      return share(discount?.toStringAsFixed(1));
+      return share(discount?.toStringAsFixed(2));
     }
     return (discountType == 'percent' || discountType == 'percentage')
-        ? share(discount?.toStringAsFixed(configModel.decimalPointSettings ?? 1))
+        ? share(discount?.toStringAsFixed(2))
         : '-${convertPrice(context, discount)}';
   }
 
@@ -428,15 +430,14 @@ class PriceConverter {
 
     final configModel = splashController.configModel;
     if (configModel == null || splashController.myCurrency == null) {
-      return price?.toStringAsFixed(1) ?? '0.0';
+      return _beforeTheCurrencyIsKnown(splashController, price);
     }
     bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
 
     return StorefrontMoney.withMark(
         _numberOfThePlatform(
-            splashController, (singleCurrency ? price : price!)!,
-            unnamed: configModel.decimalPointSettings ?? 1),
+            splashController, (singleCurrency ? price : price!)!),
         mark: splashController.myCurrency!.symbol ?? '',
         onRight: inRight);
   }
@@ -469,20 +470,17 @@ class PriceConverter {
     if (configModel == null ||
         splashProvider.myCurrency == null ||
         splashProvider.usdCurrency == null) {
-      return price?.toStringAsFixed(1) ?? '0.0';
+      return _beforeTheCurrencyIsKnown(splashProvider, price);
     }
-    bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
 
-    return (singleCurrency
-            ? price
-            : price! *
-                splashProvider.myCurrency!.exchangeRate! *
-                (1 / splashProvider.usdCurrency!.exchangeRate!))!
-        .toStringAsFixed(_decimalsOfThePlatform(splashProvider) ??
-            configModel.decimalPointSettings ??
-            1);
+    return _numberOfThePlatform(
+        splashProvider,
+        price! *
+            splashProvider.myCurrency!.exchangeRate! *
+            (1 / splashProvider.usdCurrency!.exchangeRate!));
   }
 
+  /// A count in short form: how many reviews a product has. An amount of money is never shortened.
   static String longToShortPrice(double amount,
       {bool withDecimalPoint = true}) {
     int decimalPoint = withDecimalPoint ? 2 : 0;

@@ -151,7 +151,7 @@ void main() {
     await tester.pumpAndSettle();
     final list = find.byType(EveryShadeSheet);
     expect(
-        find.descendant(of: list, matching: find.text('SR 135')), findsWidgets,
+        find.descendant(of: list, matching: find.text('SR 135.00')), findsWidgets,
         reason: 'the price of the small size, a tenth less');
     expect(
         find.descendant(
@@ -194,12 +194,12 @@ void main() {
       (tester) async {
     await open(tester, const {'option_prices': 'inside'});
 
-    expect(chipNote(tester, '3.5 g'), 'SR 135');
-    expect(chipNote(tester, '7 g'), 'SR 270');
+    expect(chipNote(tester, '3.5 g'), 'SR 135.00');
+    expect(chipNote(tester, '7 g'), 'SR 270.00');
     await tester.tap(find.widgetWithText(LavkooChip, '7 g'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('SR 270'), findsWidgets);
-    expect(find.text('SR 270').evaluate().length, greaterThan(1),
+    expect(find.text('SR 270.00'), findsWidgets);
+    expect(find.text('SR 270.00').evaluate().length, greaterThan(1),
         reason: 'the option and the sheet say the same');
   });
 

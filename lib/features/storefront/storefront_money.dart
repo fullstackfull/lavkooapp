@@ -4,22 +4,25 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 ///
 /// A storefront other than the default one trades in its own currency and the server sends its amounts as they are priced, in that
 /// currency: nothing is converted from another storefront's amounts. So an amount is shown as it came, with the decimals of its
-/// currency (ISO 4217: three for the Kuwaiti and Bahraini dinar and the Omani rial, two for the rest), and never multiplied by the
-/// exchange rate of a currency list that belongs to another storefront.
+/// currency (three for the Kuwaiti and Bahraini dinar and the Omani rial, two for the riyals, the dirham and the pounds), and never
+/// multiplied by the exchange rate of a currency list that belongs to another storefront.
 ///
-/// The default storefront keeps the platform's money and the way the app has always written it, so turning storefronts on changes
-/// nothing for a Saudi customer. This class is only asked for while storefronts are on and the customer is on another storefront
-/// ([writesPricesOf]), or to write the amounts of an order that says it was sold on one (`OrderMarket.currencyToWrite`); with them off it
-/// is never reached.
+/// The default storefront keeps the platform's money, converted at the rate of the currency the customer chose, and `PriceConverter` writes
+/// that number through [formatWithoutSymbol] too, so one rule says the decimals of every amount in the app.
 class StorefrontMoney {
   const StorefrontMoney._();
 
   static const int _defaultDecimals = 2;
 
-  static const Map<String, int> _decimalsByCurrency = {
-    'KWD': 3,
-    'BHD': 3,
-    'OMR': 3,
+  /// ISO 4217, as the server's `WorldCurrency` has it: the currencies that are not written with two decimals.
+  static const Map<int, Set<String>> _currenciesOfOtherDecimals =
+      <int, Set<String>>{
+    0: <String>{
+      'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', //
+      'RWF', 'UGX', 'UYI', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
+    },
+    3: <String>{'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'},
+    4: <String>{'CLF', 'UYW'},
   };
 
   static final RegExp _hasLetters = RegExp(r'[A-Za-z؀-ۿ]');
@@ -29,18 +32,27 @@ class StorefrontMoney {
           {required bool enabled}) =>
       enabled && storefront.code != StorefrontCountry.defaultCountry.code;
 
-  /// The decimals an amount of a currency is written with: the number the server [named] for the money of this request when it named one,
-  /// else three for KWD, BHD and OMR and two for every other currency.
+  /// The decimals an amount of a currency is written with: the number the server [named] for it when it named one, else the number ISO 4217
+  /// gives it, which is two for all but a few.
   ///
-  /// The server is preferred because the decimals a market's money is written with are the shop's setting (`decimal_point_settings`, which
-  /// `StorefrontCurrency` answers per market), while the table below is this app's copy of ISO 4217. Two copies of one rule drift, and the
-  /// client is the copy that drifts: a currency neither table knows, or decimals an operator changes, would be written one way by the
-  /// website and the server's own text and another way here. The table is the answer for every shop that sends no block, which is every
-  /// shop today.
-  static int decimalsOf(String currencyCode, {int? named}) =>
-      named ??
-      _decimalsByCurrency[currencyCode.trim().toUpperCase()] ??
-      _defaultDecimals;
+  /// The server is preferred because its register of markets defines the decimals of a currency, while the table above is this app's copy of
+  /// the standard. The table is the answer for a shop whose version of the server names none, so that 13.99 is 13.99 there as well and never
+  /// 14 (F-045).
+  static int decimalsOf(String currencyCode, {int? named}) {
+    if (named != null) {
+      return named;
+    }
+
+    final String code = currencyCode.trim().toUpperCase();
+    for (final MapEntry<int, Set<String>> currencies
+        in _currenciesOfOtherDecimals.entries) {
+      if (currencies.value.contains(code)) {
+        return currencies.key;
+      }
+    }
+
+    return _defaultDecimals;
+  }
 
   /// [amount] with the decimals of [currencyCode] and a comma between thousands, without a symbol. A missing, infinite or not-a-number
   /// amount is written as zero, and an amount that rounds to zero carries no minus sign.
