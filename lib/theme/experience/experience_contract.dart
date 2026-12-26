@@ -259,7 +259,7 @@ abstract final class ExperienceContract {
       'hero': ChoiceField('stage', ['stage', 'editorial', 'immersive']),
       'product_card':
           ChoiceField('signature', ['signature', 'minimal', 'framed']),
-      'shades': ChoiceField('count', ['count', 'dots', 'none']),
+      'shades': ChoiceField('count', ['count', 'dots', 'pick', 'none']),
       'category': ChoiceField('tiles', ['tiles', 'circles', 'pills']),
       'banner': ChoiceField('soft', ['soft', 'edge']),
       'footer': ChoiceField('brand', ['brand', 'light', 'compact']),

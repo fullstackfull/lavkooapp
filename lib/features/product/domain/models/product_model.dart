@@ -342,6 +342,18 @@ class Product {
         });
       }
     }
+    for (final found in json['color_images_full_url'] is List
+        ? json['color_images_full_url'] as List
+        : const []) {
+      final picture = found is Map ? found['image_name'] : null;
+      final path = picture is Map ? picture['path'] : null;
+      for (final color in _colors ?? const <ProductColors>[]) {
+        if (path is String &&
+            color.code?.toLowerCase() == '#${found['color']}'.toLowerCase()) {
+          color.picture = path;
+        }
+      }
+    }
     if (json['attributes'] != null && json['attributes'] != "null") {
       try {
         _attributes = json['attributes'].cast<String>();
@@ -545,6 +557,9 @@ class CategoryIds {
 class ProductColors {
   String? _name;
   String? _code;
+
+  /// The address of the product's own photo in this colour, where the shop has one.
+  String? picture;
 
   ProductColors({String? name, String? code}) {
     _name = name;

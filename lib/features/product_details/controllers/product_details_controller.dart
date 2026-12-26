@@ -160,8 +160,9 @@ class ProductDetailsController extends ChangeNotifier
   }
 
   void initData(ProductDetailsModel product, int? minimumOrderQuantity,
-      BuildContext context) {
-    _variantIndex = 0;
+      BuildContext context, {String? color}) {
+    final picked = product.colors?.indexWhere((each) => each.code == color) ?? 0;
+    _variantIndex = picked < 0 ? 0 : picked;
     _quantity = minimumOrderQuantity;
     _variationIndex = [];
     for (int i = 0; i <= product.choiceOptions!.length; i++) {

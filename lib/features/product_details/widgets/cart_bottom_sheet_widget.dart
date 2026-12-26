@@ -34,8 +34,11 @@ import 'package:provider/provider.dart';
 class CartBottomSheetWidget extends StatefulWidget {
   final ProductDetailsModel? product;
   final Function? callback;
+
+  /// The code of the colour it opens with, where one was picked before.
+  final String? color;
   const CartBottomSheetWidget(
-      {super.key, required this.product, this.callback});
+      {super.key, required this.product, this.callback, this.color});
 
   @override
   CartBottomSheetWidgetState createState() => CartBottomSheetWidgetState();
@@ -57,7 +60,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
   void initState() {
     super.initState();
     _detailsController = Provider.of<ProductDetailsController>(context, listen: false);
-    _detailsController.initData(widget.product!, widget.product?.minimumOrderQty ?? 1, context);
+    _detailsController.initData(widget.product!, widget.product?.minimumOrderQty ?? 1, context, color: widget.color);
     _detailsController.initDigitalVariationIndex();
     productQuantityController.text = (widget.product?.minimumOrderQty ?? 1).toString();
     _detailsController.addListener(_syncQuantity);

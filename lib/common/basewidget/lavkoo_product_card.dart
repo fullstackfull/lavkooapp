@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -34,6 +35,7 @@ class LavkooProductCard extends StatelessWidget {
     this.badge,
     this.action,
     this.shades = const [],
+    this.shadePicker,
     this.isSoldOut = false,
     this.keepsActionRoom = false,
     this.isLarge = false,
@@ -58,6 +60,9 @@ class LavkooProductCard extends StatelessWidget {
 
   /// The colours it comes in, one for each, null where its code is not one that can be drawn.
   final List<Color?> shades;
+
+  /// The same to choose from, in the look that asks for it.
+  final Widget? shadePicker;
   final bool isSoldOut;
 
   /// Leaves the button's place empty when there is nothing to do, so that a sold out product's photo
@@ -77,9 +82,13 @@ class LavkooProductCard extends StatelessWidget {
       {bool isCompact = false, bool hasAction = true}) {
     return width / look.layout.imageAspect +
         _wordsHeight(context, isCompact: isCompact) +
+        (_hasPicker(look) && !isCompact ? LavkooShadePicker.height : 0) +
         (hasAction && !isCompact ? actionHeight : 0) +
         _wordsPadding * 2;
   }
+
+  static bool _hasPicker(LavkooLook look) =>
+      look.components.shades == LookShades.pick;
 
   /// Between the last line of the words and what can be pressed under them.
   static const double _aboveTheAction = 4;
@@ -152,6 +161,12 @@ class LavkooProductCard extends StatelessWidget {
                         ),
                       ),
                       if (!isCompact &&
+                          (shadePicker != null ||
+                              _hasPicker(look) && box.hasBoundedHeight))
+                        SizedBox(
+                            height: LavkooShadePicker.height,
+                            child: shadePicker),
+                      if (!isCompact &&
                           (action != null ||
                               keepsActionRoom && box.hasBoundedHeight))
                         SizedBox(height: actionHeight, child: action),
@@ -184,8 +199,10 @@ class LavkooProductCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        _words(context, hasRoomForOld: true, isLoose: true),
+                    children: [
+                      ..._words(context, hasRoomForOld: true, isLoose: true),
+                      if (shadePicker != null) shadePicker!,
+                    ],
                   ),
                 ),
                 Column(children: [heart, if (action != null) action!]),
@@ -311,6 +328,7 @@ class LavkooProductCard extends StatelessWidget {
         // One colour is no choice, and what is sold out offers none.
         if (shades.length > 1 &&
             !isSoldOut &&
+            !_hasPicker(look) &&
             look.components.shades != LookShades.none)
           PositionedDirectional(
               bottom: 8,

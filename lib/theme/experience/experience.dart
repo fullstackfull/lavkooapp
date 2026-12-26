@@ -328,7 +328,7 @@ enum LookButton { solid, gradient, outline }
 enum LookBadge { pill, soft, corner }
 
 /// How a card tells the colours its product comes in.
-enum LookShades { count, dots, none }
+enum LookShades { count, dots, pick, none }
 
 enum LookLoading { shimmer, pulse, none }
 
