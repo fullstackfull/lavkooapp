@@ -70,8 +70,12 @@ class ProductDetailsController extends ChangeNotifier
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _isDetails = false;
-      _productDetailsModel =
-          ProductDetailsModel.fromJson(apiResponse.response!.data);
+      // A product taken off sale, or of another market, is answered with nothing in it: the page says so.
+      final Object? product = apiResponse.response!.data;
+      _productDetailsModel = product is Map<String, dynamic> &&
+              product['id'] != null
+          ? ProductDetailsModel.fromJson(product)
+          : null;
       if (_productDetailsModel != null) {
         log("=====slug===>$slug/ $productId");
 

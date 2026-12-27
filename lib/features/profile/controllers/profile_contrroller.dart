@@ -45,12 +45,8 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) async {
     final bool reloadProfile = _profileWasAsked;
-    _userInfoModel = null;
-    _balance = null;
-    loyaltyPoint = 0;
-    userID = '-1';
+    clearProfileData();
     _profileWasAsked = false;
-    notifyListeners();
 
     if (change.signedIn && reloadProfile) {
       await getUserInfo();
@@ -88,7 +84,7 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
       Map map = apiResponse.response!.data;
       String message = map['message'];
       showCustomSnackBarWidget(message, Get.context!,
-          snackBarType: SnackBarType.error);
+          snackBarType: SnackBarType.success);
     } else {
       _isDeleting = false;
 
@@ -131,8 +127,12 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     return responseModel;
   }
 
+  /// Nothing of a customer stays for the one who signs in after them, their money least of all.
   void clearProfileData() {
     _userInfoModel = null;
+    _balance = null;
+    loyaltyPoint = 0;
+    userID = '-1';
     notifyListeners();
   }
 }

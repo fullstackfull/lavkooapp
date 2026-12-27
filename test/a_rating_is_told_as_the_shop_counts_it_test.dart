@@ -164,7 +164,7 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.text('3.1 · 21 Reviews'), findsOneWidget);
+    expect(find.text('3.1 · 21 ratings'), findsOneWidget);
     expect(find.textContaining('21.0'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

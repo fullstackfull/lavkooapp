@@ -158,9 +158,9 @@ class Orders {
     transactionRef = json['transaction_ref'];
     paymentBy = json['payment_by'];
     paymentNote = json['payment_note'];
-    orderAmount = json['order_amount'].toDouble();
+    orderAmount = double.parse('${json['order_amount']}');
     if (json['paid_amount'] != null) {
-      paidAmount = json['paid_amount'].toDouble();
+      paidAmount = double.parse('${json['paid_amount']}');
     } else {
       paidAmount = 0;
     }
@@ -168,12 +168,12 @@ class Orders {
     cause = json['cause'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    discountAmount = json['discount_amount'].toDouble();
+    discountAmount = double.parse('${json['discount_amount']}');
     discountType = json['discount_type'];
     couponCode = json['coupon_code'];
     couponDiscountBearer = json['coupon_discount_bearer'];
     shippingMethodId = json['shipping_method_id'];
-    shippingCost = json['shipping_cost'].toDouble();
+    shippingCost = double.parse('${json['shipping_cost']}');
     isShippingFree = json['is_shipping_free'] ?? false;
     orderGroupId = json['order_group_id'];
     verificationCode = json['verification_code'];
@@ -200,7 +200,7 @@ class Orders {
         ? BillingAddressData.fromJson(json['billing_address_data'])
         : null;
     orderType = json['order_type'];
-    extraDiscount = json['extra_discount'].toDouble();
+    extraDiscount = double.parse('${json['extra_discount']}');
     extraDiscountType = json['extra_discount_type'];
     freeDeliveryBearer = json['free_delivery_bearer'];
     shippingType = json['shipping_type'];
@@ -476,9 +476,9 @@ class Details {
     product =
         json['product'] != null ? Product.fromJson(json['product']) : null;
     qty = json['qty'];
-    price = json['price'].toDouble();
-    tax = json['tax'].toDouble();
-    discount = json['discount'].toDouble();
+    price = double.parse('${json['price']}');
+    tax = double.parse('${json['tax']}');
+    discount = double.parse('${json['discount']}');
   }
 }
 

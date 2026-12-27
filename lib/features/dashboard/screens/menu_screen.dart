@@ -54,7 +54,7 @@ class MenuScreen extends StatelessWidget {
 
                       // استخدام getTranslated للاسم الافتراضي
                       final name = hasUser
-                          ? '${profileController.userInfoModel?.fName} ${profileController.userInfoModel?.lName}'
+                          ? profileController.userInfoModel?.fullName ?? ''
                           : getTranslated('shoppe_user', context)!;
 
                       final email = hasUser

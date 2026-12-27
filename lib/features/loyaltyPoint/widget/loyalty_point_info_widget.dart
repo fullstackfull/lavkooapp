@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/common/page/lavkoo_balance.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ class LoyaltyPointInfoWidget extends StatelessWidget {
     return LavkooBalance(
       label: getTranslated('your_points', context)!,
       amount: (points ?? 0).toStringAsFixed(0),
-      unit: getTranslated('points', context),
+      unit: countedWords(context, points ?? 0, 'points'),
       note: const _EarnRate(),
       corner: IconButton(
         tooltip: getTranslated('how_it_works', context),

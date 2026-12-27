@@ -386,14 +386,14 @@ class Product {
       }
     }
     if (json['unit_price'] != null) {
-      _unitPrice = json['unit_price'].toDouble();
+      _unitPrice = double.parse('${json['unit_price']}');
     }
     if (json['purchase_price'] != null) {
-      _purchasePrice = json['purchase_price'].toDouble();
+      _purchasePrice = double.parse('${json['purchase_price']}');
     }
 
     if (json['tax'] != null) {
-      _tax = json['tax'].toDouble();
+      _tax = double.parse('${json['tax']}');
     }
 
     if (json['tax_model'] != null) {
@@ -404,7 +404,7 @@ class Product {
 
     _taxType = json['tax_type'];
     if (json['discount'] != null) {
-      _discount = json['discount'].toDouble();
+      _discount = double.parse('${json['discount']}');
     }
     _discountType = json['discount_type'];
     _currentStock = json['current_stock'] ?? 0;
@@ -631,7 +631,7 @@ class Variation {
 
   Variation.fromJson(Map<String, dynamic> json) {
     _type = json['type'];
-    _price = json['price'].toDouble();
+    _price = double.parse('${json['price']}');
     _sku = json['sku'];
     _qty = json['qty'];
   }

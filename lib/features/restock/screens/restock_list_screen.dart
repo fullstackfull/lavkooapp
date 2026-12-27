@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
@@ -49,7 +50,8 @@ class _RestockListScreenState extends State<RestockListScreen> {
         title: getTranslated('restock_request', context)!,
         subtitle: asked == null || asked.isEmpty
             ? null
-            : '${restock.restockProductModel?.totalSize ?? 0} ${getTranslated('products', context)}',
+            : countedWords(
+                context, restock.restockProductModel?.totalSize ?? 0, 'items'),
         controller: scrollController,
         onRefresh: () async => await restock.getRestockProductList(1),
         actions: [
@@ -74,7 +76,7 @@ class _RestockListScreenState extends State<RestockListScreen> {
               hasScrollBody: false,
               child: NoInternetOrDataScreenWidget(
                   isNoInternet: false,
-                  message: 'product_not_found',
+                  message: 'no_restock_request',
                   icon: Images.noProduct),
             )
           else

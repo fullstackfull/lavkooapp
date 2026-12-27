@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
@@ -200,7 +201,7 @@ void main() {
 
       expect(find.text(_words('en', 'storefront_maintenance_title')), findsOneWidget);
       expect(find.text('We are back on Sunday, with our thanks.'), findsOneWidget);
-      expect(find.text('${_words('en', 'storefront_maintenance_expected_back')}: 2026-12-01 08:00 UTC'), findsOneWidget);
+      expect(find.text('${_words('en', 'storefront_maintenance_expected_back')}: ${DateConverter.ofUtc('2026-12-01 08:00')}'), findsOneWidget);
       expect(find.text(_words('en', 'try_again')), findsOneWidget);
     });
 

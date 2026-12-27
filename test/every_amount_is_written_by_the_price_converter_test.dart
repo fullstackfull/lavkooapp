@@ -29,7 +29,6 @@ const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
     "_priceMax ?? '∞'": 'the filter as the customer typed it',
   },
   'lib/features/wallet/widgets/wallet_bonus_widget.dart': <String, String>{
-    'bonus.bonusAmount': 'a bonus in per cent',
     'amount': 'written by PriceConverter, or a per cent, two lines above',
   },
   'lib/features/dynamic_theme/renderers/content_section_renderer.dart':

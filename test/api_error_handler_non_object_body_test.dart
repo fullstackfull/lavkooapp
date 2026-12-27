@@ -21,6 +21,8 @@ import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler
 /// Every object-shaped answer is unchanged, which the group at the bottom pins alongside the file that already pins the
 /// storefront refusal.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   DioException answerOf(int statusCode, Object? body) {
     final RequestOptions request =
         RequestOptions(path: '/api/v1/customer/chat/send');

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/data/services/deep_link_resolver.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/deep_link/deep_link_storefront_rule.dart';
@@ -164,6 +166,12 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
 
     if (orderId == null || orderId.isEmpty) {
       RouterHelper.getGuestTrackOrderRoute(action: action);
+      return;
+    }
+
+    // Whoever is not signed in tells the telephone of the order first.
+    if (!context.read<AuthController>().isLoggedIn()) {
+      RouterHelper.getGuestTrackOrderRoute(action: action, orderId: orderId);
       return;
     }
 

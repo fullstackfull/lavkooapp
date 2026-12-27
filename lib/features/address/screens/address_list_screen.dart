@@ -79,9 +79,11 @@ class AddressItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final who = [address.contactPersonName, address.phone]
-        .where((part) => part != null && part.isNotEmpty)
-        .join('  ·  ');
+    final who = [
+      if (address.contactPersonName case final name? when name.isNotEmpty) name,
+      if (address.phone case final phone? when phone.isNotEmpty)
+        '\u2066$phone\u2069',
+    ].join('  ·  ');
 
     return LavkooPanel(
       padding: EdgeInsets.zero,

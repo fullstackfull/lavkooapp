@@ -2,6 +2,11 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/helper/shops_answer.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
@@ -65,6 +70,17 @@ class LavkooPage extends StatelessWidget {
   /// The space on either side of what a page holds.
   static const double gutter = 16;
 
+  /// A page the app was opened on, from a notification or a link, has nothing behind it: back from it is the front page.
+  static void leave(BuildContext context) => Navigator.canPop(context)
+      ? Navigator.pop(context)
+      : RouterHelper.getDashboardRoute(
+          action: RouteAction.pushReplacement, page: 'home');
+
+  /// [leave], after the page itself was asked: one that keeps an unsaved form may answer the arrow in its own way.
+  static Future<void> _goBack(BuildContext context) async {
+    if (!await Navigator.maybePop(context) && context.mounted) leave(context);
+  }
+
   @override
   Widget build(BuildContext context) => AroundTheScreen(
       slug: screen, subject: subject, isEmpty: isEmpty, builder: _drawn);
@@ -89,13 +105,14 @@ class LavkooPage extends StatelessWidget {
                         icon: Icons.arrow_back_ios_new_rounded,
                         label:
                             MaterialLocalizations.of(context).backButtonTooltip,
-                        onTap: onBack ?? () => Navigator.maybePop(context),
+                        onTap: onBack ?? () => _goBack(context),
                       )
                     : null),
             actions: actions,
             heading: parts.heading,
           ),
         ),
+        SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),
         parts.above(),
         ...slivers.map(parts.fitted),
         parts.below(),
@@ -127,6 +144,55 @@ class LavkooPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Over a page that the shop does not answer: what stands in the way, and a way to ask again.
+class LavkooNoAnswer extends StatelessWidget {
+  const LavkooNoAnswer({super.key, this.onRetry});
+
+  final Future<void> Function()? onRetry;
+
+  /// A page that cannot read itself again is opened anew in its own place.
+  void _again(BuildContext context) {
+    if (onRetry case final retry?) {
+      retry();
+      return;
+    }
+    final here = GoRouterState.of(context);
+    GoRouter.of(context)
+        .pushReplacement(here.uri.toString(), extra: here.extra);
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: ShopsAnswer.trouble,
+        builder: (context, trouble, _) {
+          if (trouble == null || GoRouter.maybeOf(context) == null) {
+            return const SizedBox.shrink();
+          }
+          final palette = LavkooLook.of(context).palette;
+
+          return LavkooPanel(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
+            child: Row(children: [
+              Icon(Icons.cloud_off_rounded, size: 20, color: palette.error),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(getTranslated(trouble, context)!,
+                    style:
+                        textMedium.copyWith(fontSize: 14, color: palette.text)),
+              ),
+              TextButton(
+                onPressed: () => _again(context),
+                child: Text(getTranslated('RETRY', context)!,
+                    style: textBold.copyWith(
+                        fontSize: 14, color: palette.primary)),
+              ),
+            ]),
+          );
+        },
+      );
 }
 
 class _Header extends SliverPersistentHeaderDelegate {

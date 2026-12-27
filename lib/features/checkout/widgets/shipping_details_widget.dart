@@ -34,23 +34,30 @@ class ShippingDetailsWidget extends StatelessWidget {
 
     return Consumer2<CheckoutController, AddressController>(
         builder: (context, checkout, addresses, _) {
-      final at = checkout.addressIndex;
+      final isForTheBill = !hasPhysical && billingAddress;
+      final at =
+          isForTheBill ? checkout.addressOfTheBill : checkout.addressIndex;
       final list = addresses.addressList ?? const <AddressModel>[];
       final address =
           at != null && at >= 0 && at < list.length ? list[at] : null;
-      void choose() =>
-          RouterHelper.getSavedAddressListRoute(fromGuest: isGuest);
+      void choose() => isForTheBill
+          ? RouterHelper.getSavedBillingAddressListRoute(fromGuest: isGuest)
+          : RouterHelper.getSavedAddressListRoute(fromGuest: isGuest);
 
       return Column(children: [
-        if (hasPhysical)
+        if (hasPhysical || isForTheBill)
           LavkooPanel(
-            title: getTranslated('delivery_to', context),
+            title: getTranslated(
+                isForTheBill ? 'billing_address' : 'delivery_to', context),
             padding: EdgeInsets.zero,
             child: address == null
                 ? LavkooRow(
                     icon: Icons.add_location_alt_outlined,
                     title: getTranslated(
-                        'please_set_your_delivery_info', context)!,
+                        isForTheBill
+                            ? 'select_a_billing_address'
+                            : 'please_set_your_delivery_info',
+                        context)!,
                     onTap: choose)
                 : InkWell(
                     onTap: choose,

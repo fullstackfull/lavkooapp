@@ -4,12 +4,14 @@ class ErrorResponse {
   ErrorResponse({this.errors});
 
   ErrorResponse.fromJson(Map<String, dynamic> json) {
-    if (json['errors'] != null) {
-      errors = <Errors>[];
-      json['errors'].forEach((v) {
-        errors!.add(Errors.fromJson(v));
-      });
-    }
+    // The server writes its refusals as a list, as one refusal alone, or as an empty map.
+    final Object? refusals = json['errors'];
+    if (refusals == null) return;
+    errors = <Errors>[
+      for (final refusal in refusals is List ? refusals : [refusals])
+        if (refusal is Map && refusal.isNotEmpty)
+          Errors.fromJson(Map<String, dynamic>.from(refusal))
+    ];
   }
 
 }

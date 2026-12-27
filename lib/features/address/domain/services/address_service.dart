@@ -12,12 +12,15 @@ class AddressService implements AddressServiceInterface {
   List<AddressModel> _addressList = [];
 
   @override
-  Future<List<AddressModel>> getList(
+  Future<List<AddressModel>?> getList(
       {bool fromRemove = false,
       bool isShipping = false,
       bool isBilling = false,
       bool all = false}) async {
     ApiResponseModel apiResponse = await addressRepoInterface.getList();
+    // What was not answered is not an empty list: nobody is told that they have no address because the network is away.
+    if (apiResponse.response?.statusCode != 200) return null;
+
     _addressList = [];
     apiResponse.response?.data.forEach((address) {
       AddressModel addressModel = AddressModel.fromJson(address);

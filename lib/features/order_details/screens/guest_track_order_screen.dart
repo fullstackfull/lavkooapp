@@ -41,7 +41,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
       orderIdController.text = widget.orderId ?? '';
     }
 
-    if (widget.phone != null) {
+    if (widget.phone?.isNotEmpty ?? false) {
       String countryCodee =
           CountryCodeHelper.getCountryCode(widget.phone ?? '')!;
       countryCode = countryCodee;
@@ -81,8 +81,6 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
       )
           .then((value) async {
         if (value.response?.statusCode == 200) {
-          await tracking.getTrackOrderDetailsId(orderId: orderId);
-
           if (context.mounted) {
             RouterHelper.getTrackingResultRoute(
               action: RouteAction.push,
@@ -108,7 +106,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
       },
       child: LavkooPage(
         title: getTranslated('track_order', context)!,
-        onBack: () => widget.phone != null ? _goHome() : Navigator.pop(context),
+        onBack: widget.phone != null ? _goHome : null,
         slivers: [
           SliverToBoxAdapter(
             child: Padding(

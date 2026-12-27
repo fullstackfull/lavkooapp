@@ -61,6 +61,11 @@ class OrderPaymentMethodBottomSheetWidgetState
     super.initState();
   }
 
+  /// The way is written on the order: the order is seen again, with what is chosen on it.
+  void _close() {
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ConfigModel? configModel =
@@ -78,15 +83,17 @@ class OrderPaymentMethodBottomSheetWidgetState
             buttonText: '${getTranslated('proceed_text', context)}',
             onTap: () async {
               if (orderDetailsController.isCODChecked) {
-                await orderDetailsController.duePaymentByCod(
+                final answer = await orderDetailsController.duePaymentByCod(
                     int.parse(widget.orderId),
                     'cash_on_delivery',
                     changeAmountTextController.text);
+                if (answer.isSuccess) _close();
               } else if (orderDetailsController.paymentMethodIndex != -1) {
                 await orderDetailsController.duePaymentByDigitalPayment(
                     int.parse(widget.orderId),
                     orderDetailsController.selectedDigitalPaymentMethodName,
-                    'cash_on_delivery',
+                    Provider.of<AuthController>(context, listen: false)
+                        .getGuestToken(),
                     '');
               } else if (orderDetailsController.isWalletChecked &&
                   (Provider.of<ProfileController>(context, listen: false)
@@ -106,9 +113,10 @@ class OrderPaymentMethodBottomSheetWidgetState
                           onTap: () async {
                             Navigator.of(context).pop();
 
-                            await orderDetailsController.duePaymentByWallet(
-                                int.parse(widget.orderId), 'wallet');
-                            Navigator.of(Get.context!).pop();
+                            final answer =
+                                await orderDetailsController.duePaymentByWallet(
+                                    int.parse(widget.orderId), 'wallet');
+                            if (answer.isSuccess) _close();
                           });
                     });
               } else if (orderDetailsController.isWalletChecked &&
@@ -132,6 +140,10 @@ class OrderPaymentMethodBottomSheetWidgetState
                       .orderDetails![0].orderId
                       .toString()),
                 );
+              } else {
+                showCustomSnackBarWidget(
+                    getTranslated('select_payment_method', context), context,
+                    snackBarType: SnackBarType.error);
               }
 
               if ((configModel?.cashOnDelivery ?? false) &&
@@ -169,9 +181,12 @@ class OrderPaymentMethodBottomSheetWidgetState
                 },
                 chosenOffline:
                     orderDetailsController.offlineMethodSelectedIndex,
-                onOfflineMethod: (index) =>
-                    orderDetailsController.setOfflinePaymentMethodSelectedIndex(
-                        index, checkoutController.offlinePaymentModel),
+                onOfflineMethod: (index) {
+                  orderDetailsController.setOfflinePaymentMethodSelectedIndex(
+                      index, checkoutController.offlinePaymentModel);
+                  checkoutController
+                      .setOfflinePaymentMethodSelectedIndex(index);
+                },
               )
             : const NoInternetOrDataScreenWidget(
                 isNoInternet: false,
@@ -210,7 +225,7 @@ class ChangeAmountField extends StatelessWidget {
     final decimals = PriceConverter.decimalsToType(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 2, 0, 14),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CustomTextFieldWidget(
           controller: controller,

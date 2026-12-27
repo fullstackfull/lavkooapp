@@ -232,7 +232,7 @@ class LavkooRow extends StatelessWidget {
               ),
               if (value case final value?) ...[
                 const SizedBox(width: 10),
-                Flexible(
+                Expanded(
                   child: Text(value,
                       textAlign: TextAlign.end,
                       style: textMedium.copyWith(

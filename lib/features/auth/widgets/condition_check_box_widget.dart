@@ -24,9 +24,11 @@ class ConditionCheckBox extends StatelessWidget {
         DoorWay(
           isAlone: true,
           go: getTranslated('terms_condition', context)!,
-          onTap: () => RouterHelper.getHtmlViewRoute(
-              page: getPageBySlug('terms-and-conditions',
-                  splashController.defaultBusinessPages)!),
+          onTap: () {
+            final page = getPageBySlug(
+                'terms-and-conditions', splashController.defaultBusinessPages);
+            if (page != null) RouterHelper.getHtmlViewRoute(page: page);
+          },
         ),
       ]);
     });

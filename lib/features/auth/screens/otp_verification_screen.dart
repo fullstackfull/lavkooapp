@@ -56,7 +56,26 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 
   void _startTimer() {
-    _seconds = (isPhone! &&
+    _timer?.cancel();
+    if (widget.fromDigitalProduct) {
+      _seconds = Provider.of<AuthController>(context, listen: false).resendTime;
+    } else {
+      _seconds = _secondsBeforeAnother();
+    }
+    if (_seconds! <= 0) {
+      return;
+    }
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _seconds = _seconds! - 1;
+      if (_seconds == 0) {
+        timer.cancel();
+      }
+      setState(() {});
+    });
+  }
+
+  int _secondsBeforeAnother() {
+    return (isPhone! &&
             Provider.of<SplashController>(context, listen: false)
                     .configModel
                     ?.customerVerification
@@ -67,14 +86,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 .configModel
                 ?.otpResendTime ??
             1;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      _seconds = _seconds! - 1;
-      if (_seconds == 0) {
-        timer.cancel();
-        _timer?.cancel();
-      }
-      setState(() {});
-    });
   }
 
   @override
@@ -126,7 +137,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: PinCodeTextField(
-                    length: 6,
+                    length: widget.fromDigitalProduct ? 4 : 6,
                     appContext: context,
                     obscureText: false,
                     showCursor: true,
@@ -167,7 +178,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                               otp: authProvider.verificationCode)
                           .then((value) {
                         if (value.response?.statusCode == 200) {
-                          if (context.mounted) {
+                          if (context.mounted && value.response!.data is! Map) {
                             Navigator.of(context).pop();
                           }
                         } else {
@@ -328,7 +339,17 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         go: (getTranslated('resend_code', context) ?? '')
                             .trim(),
                         onTap: () async {
-                          if (widget.fromPage != FromPage.forgetPassword) {
+                          if (widget.fromDigitalProduct) {
+                            final orders =
+                                context.read<OrderDetailsController>();
+                            final answer = await orders.resentDigitalProductOtp(
+                                orderId: widget.orderId!);
+                            if (mounted && answer.response?.statusCode == 200) {
+                              _startTimer();
+                              setState(() {});
+                            }
+                          } else if (widget.fromPage !=
+                              FromPage.forgetPassword) {
                             await authProvider.sendVerificationCode(
                                 config,
                                 SignUpModel(

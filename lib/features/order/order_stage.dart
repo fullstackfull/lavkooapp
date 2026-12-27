@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/widgets.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -32,15 +33,5 @@ abstract final class OrderStage {
 }
 
 /// How many products, in words that agree with the number.
-String countOfItems(BuildContext context, int count) {
-  final key = switch (count) {
-    1 => 'items_one',
-    2 => 'items_two',
-    >= 3 && <= 10 => 'items_few',
-    _ => 'items_many',
-  };
-  final words = getTranslated(key, context);
-  return words == null || words == key
-      ? '$count ${getTranslated('products', context)}'
-      : words.replaceFirst('%s', '$count');
-}
+String countOfItems(BuildContext context, int count) =>
+    countedWords(context, count, 'items');

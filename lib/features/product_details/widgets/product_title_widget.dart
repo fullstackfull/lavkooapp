@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:provider/provider.dart';
@@ -46,7 +47,7 @@ class ProductTitleWidget extends StatelessWidget {
         if ((details.orderCount ?? 0) > 0)
           (
             Icons.local_mall_outlined,
-            '${details.orderCount} ${getTranslated('orders', context)}'
+            countedWords(context, details.orderCount!, 'orders')
           ),
         if ((details.wishCount ?? 0) > 0)
           (
@@ -83,8 +84,7 @@ class ProductTitleWidget extends StatelessWidget {
                     ],
                     if (reviews > 0) ...[
                       Flexible(
-                        child: Text(
-                            '$reviews ${getTranslated('reviews', context)}',
+                        child: Text(countedWords(context, reviews, 'ratings'),
                             style: textMedium.copyWith(
                                 fontSize: 14,
                                 color: palette.mutedText,

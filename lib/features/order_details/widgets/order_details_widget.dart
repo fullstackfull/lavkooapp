@@ -13,6 +13,7 @@ import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/auth/enums/from_page.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -179,8 +180,7 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                     widget.isGuest == 0) {
                   _downloadProduct();
                 } else {
-                  orderProvider.downloadDigitalProduct(
-                      orderDetailsId: line.id!);
+                  _askForTheCode(orderProvider);
                 }
               },
             ),
@@ -216,6 +216,26 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
               .abs() <=
           (configModel?.refundDayLimit ?? 0) &&
       (configModel?.refundDayLimit != 0);
+
+  /// Who is not signed in proves with a code that the order is theirs, and the file follows it.
+  Future<void> _askForTheCode(OrderDetailsController orders) async {
+    final int line = widget.orderDetailsModel.id!;
+    final answer = await orders.downloadDigitalProduct(orderDetailsId: line);
+    if (!mounted ||
+        answer.response?.statusCode != 200 ||
+        OrderDetailsController.secondsOfACode(answer.response!.data) == null) {
+      return;
+    }
+    RouterHelper.getVerificationRoute(
+        action: RouteAction.push,
+        fromPage: FromPage.digitalProduct,
+        fromDigitalProduct: true,
+        orderId: line,
+        userInput: widget.orderDetailsModel.order?.phone ??
+            orders.orders?.shippingAddressData?.phone ??
+            orders.orders?.billingAddressData?.phone ??
+            '');
+  }
 
   void _downloadProduct() {
     String url = widget.orderDetailsModel.productDetails!.digitalProductType ==

@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/more/widgets/more_horizontal_section_widg
 import 'package:syriapharmacy/features/more/widgets/profile_info_section_widget.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
+import 'package:syriapharmacy/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -154,6 +155,12 @@ class _MoreScreenState extends State<MoreScreen> {
             'cancellation-policy'),
         ...shopPage(Icons.local_shipping_outlined, 'shipping_policy',
             'shipping-policy'),
+        // The pages the shop added itself carry the names it gave them.
+        for (final page in businessPages ?? const <BusinessPageModel>[])
+          LavkooRow(
+              icon: Icons.article_outlined,
+              title: page.title ?? '',
+              onTap: () => RouterHelper.getHtmlViewRoute(page: page)),
       ]),
       LavkooRows(children: [
         if (isSignedIn)
@@ -171,10 +178,16 @@ class _MoreScreenState extends State<MoreScreen> {
               () => RouterHelper.getLoginRoute(
                   action: RouteAction.push,
                   fromPage: '${RouterHelper.dashboardScreen}?page=more')),
-        // One row for it, however many pages the shop keeps.
-        if (businessPages?.isNotEmpty ?? false)
-          row(Icons.person_remove_outlined, 'delete_account',
-              () => RouterHelper.getHtmlViewRoute(page: businessPages!.first),
+        // Whoever is not signed in has no account to delete here.
+        if (isSignedIn)
+          row(
+              Icons.person_remove_outlined,
+              'delete_account',
+              () => showModalBottomSheet(
+                  backgroundColor: Colors.transparent,
+                  context: context,
+                  builder: (_) => DeleteAccountBottomSheet(
+                      customerId: context.read<ProfileController>().userID)),
               isDanger: true),
       ]),
       Text(

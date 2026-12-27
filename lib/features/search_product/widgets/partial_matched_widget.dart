@@ -36,11 +36,8 @@ class SearchSuggestion extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, room) => Autocomplete<String>(
-        optionsBuilder: (value) =>
-            value.text.isEmpty || search.suggestionModel == null
-                ? const Iterable<String>.empty()
-                : search.nameList.where((word) =>
-                    word.toLowerCase().contains(value.text.toLowerCase())),
+        // The names the shop answers to what is written now, and not to the letter before it.
+        optionsBuilder: (value) => search.namesLike(value.text.trim()),
         optionsViewBuilder: (context, onSelected, options) => Align(
           alignment: AlignmentDirectional.topStart,
           child: Container(
@@ -67,7 +64,7 @@ class SearchSuggestion extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       if (fromCompare) {
-                        search.setSelectedProductId(index, id);
+                        search.setSelectedProductId(option, id);
                         Navigator.of(context).pop();
                       } else {
                         search.searchProduct(query: option, offset: 1);
@@ -107,8 +104,11 @@ class SearchSuggestion extends StatelessWidget {
           ),
         ),
         fieldViewBuilder: (context, controller, focusNode, _) {
-          search.searchController = controller;
-          search.searchFocusNode = focusNode;
+          // Of two searches open over each other the one that is seen is the one that is narrowed.
+          if (ModalRoute.isCurrentOf(context) ?? true) {
+            search.searchController = controller;
+            search.searchFocusNode = focusNode;
+          }
 
           return Hero(
             tag: 'search',
@@ -120,13 +120,11 @@ class SearchSuggestion extends StatelessWidget {
                   controller: controller,
                   focusNode: focusNode,
                   hint: words,
-                  onChanged: (value) {
-                    if (value.isNotEmpty) {
-                      search.getSuggestionProductName(value.trim());
-                    }
-                  },
                   onClear: () => search.cleanSearchProduct(notify: true),
-                  onSearch: (_) => _search(context, search),
+                  // A place of the comparison is filled from the names under the field, which stay while it has the focus.
+                  onSearch: fromCompare
+                      ? (_) => focusNode.requestFocus()
+                      : (_) => _search(context, search),
                 ),
               ),
             ),

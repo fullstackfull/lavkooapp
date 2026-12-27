@@ -69,6 +69,11 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
   String _getTitle(ProductType productType) => switch (productType) {
         ProductType.featuredProduct => 'featured_product',
         ProductType.justForYou => 'just_for_you',
-        _ => 'latest_product',
+        ProductType.bestSelling => 'best_selling',
+        ProductType.topProduct => 'top_product',
+        ProductType.newArrival => 'new_arrival',
+        ProductType.discountedProduct => 'discounted_product',
+        ProductType.latestProduct => 'latest_product',
+        ProductType.allProduct || ProductType.sellerProduct => 'all_products',
       };
 }

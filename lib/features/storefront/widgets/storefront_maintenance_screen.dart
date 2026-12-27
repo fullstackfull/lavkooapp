@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:provider/provider.dart';
@@ -69,7 +70,7 @@ class _StorefrontMaintenanceScreenState
                 if (until != null) ...[
                   const SizedBox(height: 10),
                   Text(
-                      '${getTranslated('storefront_maintenance_expected_back', context) ?? ''}: $until UTC',
+                      '${getTranslated('storefront_maintenance_expected_back', context) ?? ''}: ${DateConverter.ofUtc(until)}',
                       textAlign: TextAlign.center,
                       style: textMedium.copyWith(
                           fontSize: 14, color: palette.text)),

@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -51,7 +52,7 @@ class OverallRatingWidget extends StatelessWidget {
           itemSize: 17,
         ),
         const SizedBox(height: 6),
-        Text("$totalReviews ${getTranslated('ratings', context) ?? 'ratings'}",
+        Text(countedWords(context, totalReviews, 'ratings'),
             style: textMedium.copyWith(fontSize: 13, color: palette.mutedText)),
       ]),
       const SizedBox(width: 22),

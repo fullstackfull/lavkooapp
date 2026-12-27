@@ -16,9 +16,8 @@ class CheckoutConditionCheckBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
-    final pages =
-        Provider.of<SplashController>(context, listen: false)
-            .defaultBusinessPages;
+    final pages = Provider.of<SplashController>(context, listen: false)
+        .defaultBusinessPages;
     final words = textRegular.copyWith(
         fontSize: 13, height: 1.6, color: palette.mutedText);
     // The one list the request also carries (`LegalDocumentsShown`), so the claim an order makes can never name a
@@ -80,15 +79,20 @@ class CheckoutConditionCheckBox extends StatelessWidget {
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: InkWell(
-                    onTap: () => RouterHelper.getHtmlViewRoute(
-                        page: getPageBySlug(slug, pages)!),
+                    onTap: switch (getPageBySlug(slug, pages)) {
+                      final page? => () =>
+                          RouterHelper.getHtmlViewRoute(page: page),
+                      null => null,
+                    },
                     child: Text(getTranslated(name, context)!,
                         textScaler: TextScaler.noScaling,
                         style: words.copyWith(
                             fontFamily: textBold.fontFamily,
                             fontWeight: textBold.fontWeight,
                             color: palette.primary,
-                            decoration: TextDecoration.underline,
+                            decoration: getPageBySlug(slug, pages) == null
+                                ? null
+                                : TextDecoration.underline,
                             decorationColor: palette.primary)),
                   ),
                 ),

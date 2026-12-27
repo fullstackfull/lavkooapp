@@ -4,7 +4,7 @@ import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/more/widgets/logout_confirm_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 
@@ -30,9 +30,7 @@ class DeleteAccountBottomSheet extends StatelessWidget {
           if (context.mounted) {
             Navigator.pop(context);
             if (condition.response?.statusCode == 200) {
-              Navigator.pop(context);
-              Provider.of<AuthController>(context, listen: false)
-                  .clearSharedData();
+              forgetTheCustomer(context);
               RouterHelper.getLoginRoute(
                   action: RouteAction.pushNamedAndRemoveUntil);
             }

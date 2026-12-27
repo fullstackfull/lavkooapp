@@ -528,10 +528,12 @@ class CheckoutController with ChangeNotifier {
   // BILLING ADDRESS
   // ============================================================
 
+  /// The address the bill is made out to: the one the order goes to, or, where nothing of it is shipped, the one chosen for the bill.
+  int? get addressOfTheBill => _billingAddressIndex ?? _addressIndex;
+
+  /// Asked only of an order that ships nothing: every other order's bill follows its delivery, which [setAddressIndex] sees to.
   void setBillingAddressIndex(int index) {
-    // Ignore the passed billing index.
-    // Billing must always follow Delivery.
-    _billingAddressIndex = _addressIndex;
+    _billingAddressIndex = index;
 
     // Always enabled
     sameAsBilling = true;
@@ -613,12 +615,13 @@ class CheckoutController with ChangeNotifier {
 
   bool isWalletChecked = false;
 
+  /// One way is chosen at a time, and pressing the chosen one again leaves it chosen.
   void setOfflineChecked(
     String type, {
     bool notify = true,
   }) {
     if (type == 'offline') {
-      isOfflineChecked = !isOfflineChecked;
+      isOfflineChecked = true;
 
       isCODChecked = false;
 
@@ -628,7 +631,7 @@ class CheckoutController with ChangeNotifier {
 
       setOfflinePaymentMethodSelectedIndex(0);
     } else if (type == 'cod') {
-      isCODChecked = !isCODChecked;
+      isCODChecked = true;
 
       isOfflineChecked = false;
 
@@ -636,7 +639,7 @@ class CheckoutController with ChangeNotifier {
 
       _paymentMethodIndex = -1;
     } else if (type == 'wallet') {
-      isWalletChecked = !isWalletChecked;
+      isWalletChecked = true;
 
       isOfflineChecked = false;
 

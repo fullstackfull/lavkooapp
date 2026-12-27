@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -147,11 +148,14 @@ class SellerCard extends StatelessWidget {
                                     isStar: true,
                                     label: average > 0
                                         ? '${average.toStringAsFixed(1)} ($reviews)'
-                                        : '$reviews ${getTranslated('reviews', context)}'),
+                                        : countedWords(
+                                            context, reviews, 'ratings')),
                               ShopFact(
                                   icon: Icons.inventory_2_outlined,
-                                  label:
-                                      '${NumberFormat.compact().format(sellerModel?.productCount ?? 0)} ${getTranslated('products', context)}'),
+                                  label: countedWords(context,
+                                      sellerModel?.productCount ?? 0, 'items',
+                                      written: NumberFormat.compact().format(
+                                          sellerModel?.productCount ?? 0))),
                             ]),
                       ]),
                 ),

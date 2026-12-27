@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/helper/shops_answer.dart';
 
 class LoggingInterceptor extends InterceptorsWrapper {
   int maxCharactersPerLine = 200;
@@ -11,6 +12,7 @@ class LoggingInterceptor extends InterceptorsWrapper {
 
   @override
   Future onResponse(Response response, ResponseInterceptorHandler handler) async {
+    ShopsAnswer.came();
     if (kDebugMode) {
       print("<-- ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.path}");
     }
@@ -43,6 +45,7 @@ class LoggingInterceptor extends InterceptorsWrapper {
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
+    ShopsAnswer.failed(err);
     if (kDebugMode) {
       print("ERROR[${err.response?.statusCode}] => PATH: ${err.requestOptions.path}");
     }

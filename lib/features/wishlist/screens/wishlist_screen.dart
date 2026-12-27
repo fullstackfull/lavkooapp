@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
@@ -72,7 +73,7 @@ class _WishListScreenState extends State<WishListScreen> {
         screen: 'shop-wishlist',
         title: getTranslated('wishList', context)!,
         subtitle: isLoggedIn && (list?.isNotEmpty ?? false)
-            ? '${list!.length} ${getTranslated('products', context)}'
+            ? countedWords(context, list!.length, 'items')
             : null,
         hasBack: !widget.fromDashboard,
         onRefresh: isLoggedIn

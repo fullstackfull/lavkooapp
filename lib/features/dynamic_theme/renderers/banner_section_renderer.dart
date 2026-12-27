@@ -241,14 +241,16 @@ class _Row extends StatelessWidget {
 
     // A paged row shows one banner; a free rail shows the next one peeking, which is what tells a
     // shopper it moves at all.
+    // Where there is no next one to show, the ones there are fill the row: a banner alone never stands beside an empty half.
     final columns =
         settings.forScreen(context, 'columns')?.clamp(1, 4) ?? _kBannerColumns;
-    final cardWidth = paged
+    final cardWidth = paged || cards.length == 1
         ? width - side * 2
         : isMany
             ? (width - side * 2) * .74
-            : (width - side - gap * columns) /
-        (columns + _kBannerPeek);
+            : cards.length <= columns
+                ? (width - side * 2 - gap * (cards.length - 1)) / cards.length
+                : (width - side - gap * columns) / (columns + _kBannerPeek);
     final ratio = switch (settings.string('ratio')) {
       'square' => 1.0,
       'portrait' => 0.75,

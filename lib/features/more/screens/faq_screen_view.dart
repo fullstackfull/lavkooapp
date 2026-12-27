@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/more/widgets/faq_expansion_tile_widget.dart';
@@ -22,7 +23,7 @@ class FaqScreenState extends State<FaqScreen> {
 
     return LavkooPage(
       screen: 'shop-content',
-      title: widget.title ?? '',
+      title: widget.title ?? getTranslated('faq', context)!,
       slivers: [
         if (asked.isEmpty)
           const SliverFillRemaining(

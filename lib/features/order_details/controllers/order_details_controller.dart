@@ -203,18 +203,27 @@ class OrderDetailsController with ChangeNotifier {
   Future<ApiResponseModel> getTrackOrderDetailsId(
       {String? orderId, bool isUpdate = true}) async {
     searching = true;
+    _trackOrderDetailsModel = null;
     if (isUpdate) {
       notifyListeners();
     }
 
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.getTrackOrderDetailsId(orderId!);
+    // An order opened by its number and its telephone is not one the shop tells the hours of: how far it has come was already told.
+    final opened = _orderDetails
+        ?.where((line) => line.orderId.toString() == orderId)
+        .firstOrNull;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       searching = false;
-      _trackOrderDetailsModel = null;
       _trackOrderDetailsModel =
           TrackOrderDetailsModel.fromJson(apiResponse.response?.data);
+    } else if (opened?.order?.status case final status?) {
+      searching = false;
+      _trackOrderDetailsModel = TrackOrderDetailsModel.ofStatus(status,
+          isDigital: _orderDetails!
+              .every((line) => line.productDetails?.productType == 'digital'));
     } else {
       searching = false;
       ApiChecker.checkApi(apiResponse);
@@ -228,8 +237,13 @@ class OrderDetailsController with ChangeNotifier {
         .downloadDigitalProduct(orderDetailsId!);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      Provider.of<AuthController>(Get.context!, listen: false).resendTime =
-          (apiResponse.response!.data["time_count_in_second"]);
+      final int? wait = secondsOfACode(apiResponse.response!.data);
+      if (wait == null) {
+        _sayWhyThereIsNoFile(apiResponse.response!.data);
+      } else {
+        Provider.of<AuthController>(Get.context!, listen: false).resendTime =
+            wait;
+      }
     } else {
       _isLoading = false;
       ApiChecker.checkApi(apiResponse);
@@ -238,11 +252,34 @@ class OrderDetailsController with ChangeNotifier {
     return apiResponse;
   }
 
+  /// How long the code the shop has sent is waited for before another may be asked for, or null where the shop has sent none: it answers
+  /// 200 with a sentence as well, to an order that is not paid for.
+  static int? secondsOfACode(dynamic answer) =>
+      answer is Map && answer['time_count_in_second'] is num
+          ? (answer['time_count_in_second'] as num).toInt()
+          : null;
+
+  void _sayWhyThereIsNoFile(dynamic answer) => showCustomSnackBarWidget(
+      '${answer is Map && answer['message'] != null ? answer['message'] : getTranslated('product_download_failed', Get.context!)}',
+      Get.context!,
+      snackBarType: SnackBarType.warning);
+
   Future<ApiResponseModel> resentDigitalProductOtp({int? orderId}) async {
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.resentDigitalProductOtp(orderId!);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      final dynamic answer = apiResponse.response!.data;
+      final int? wait = secondsOfACode(answer) ??
+          (answer is Map && answer['new_time'] is num
+              ? (answer['new_time'] as num).toInt()
+              : null);
+      if (wait == null) {
+        _sayWhyThereIsNoFile(answer);
+      } else {
+        Provider.of<AuthController>(Get.context!, listen: false).resendTime =
+            wait;
+      }
     } else {
       _isLoading = false;
       ApiChecker.checkApi(apiResponse);
@@ -256,8 +293,11 @@ class OrderDetailsController with ChangeNotifier {
     ApiResponseModel apiResponse = await orderDetailsServiceInterface
         .verifyDigitalProductOtp(orderId, otp);
     if (apiResponse.response != null &&
+        apiResponse.response!.statusCode == 200 &&
+        apiResponse.response!.data is Map) {
+      _sayWhyThereIsNoFile(apiResponse.response!.data);
+    } else if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
       _launchUrl(Uri.parse(
           '${AppConstants.baseUrl}${AppConstants.otpVerificationForDigitalProduct}?order_details_id=$orderId&otp=$otp&guest_id=1&action=download'));
     } else {
@@ -468,9 +508,10 @@ class OrderDetailsController with ChangeNotifier {
   int _paymentMethodIndex = -1;
   int get paymentMethodIndex => _paymentMethodIndex;
 
+  /// One way is chosen at a time, and pressing the chosen one again leaves it chosen.
   void setOfflineChecked(String type, {bool notify = true}) {
     if (type == 'offline') {
-      isOfflineChecked = !isOfflineChecked;
+      isOfflineChecked = true;
       isCODChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
@@ -480,14 +521,14 @@ class OrderDetailsController with ChangeNotifier {
               .offlinePaymentModel,
           notify: false);
     } else if (type == 'cod') {
-      isCODChecked = !isCODChecked;
+      isCODChecked = true;
       isOfflineChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
       Provider.of<CheckoutController>(Get.context!, listen: false)
           .setOfflineChecked('cod');
     } else if (type == 'wallet') {
-      isWalletChecked = !isWalletChecked;
+      isWalletChecked = true;
       isOfflineChecked = false;
       isCODChecked = false;
       _paymentMethodIndex = -1;
@@ -623,13 +664,15 @@ class OrderDetailsController with ChangeNotifier {
     return apiResponse;
   }
 
-  Future<ApiResponseModel> duePaymentByOfflinePayment(int orderId,
-      String paymentMethod, String? orderDueNote, String? methodId) async {
+  Future<ApiResponseModel> duePaymentByOfflinePayment(
+      int orderId, String paymentMethod, String? orderDueNote, String? methodId,
+      {Map<String, String> written = const {}}) async {
     _isLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.duePaymentByOfflinePayment(
-            orderId, paymentMethod, orderDueNote, methodId);
+            orderId, paymentMethod, orderDueNote, methodId,
+            written: written);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       getOrderDetails(orderId.toString());

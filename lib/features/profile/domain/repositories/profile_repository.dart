@@ -73,9 +73,6 @@ class ProfileRepository implements ProfileRepositoryInterface {
     // an absent field, because on this screen unticking is a WITHDRAWAL the customer has just decided and silence is not.
     fields.addAll(marketingConsent);
     request.fields.addAll(fields);
-    if (kDebugMode) {
-      print('========>${fields.toString()}');
-    }
     http.StreamedResponse response = await request.send();
     return response;
   }

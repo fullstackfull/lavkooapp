@@ -164,7 +164,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
       final ApiResponseModel? apiResponse =
           await productServiceInterface?.getProductModelByType<Response>(
               offset: offset,
-              productType: ProductType.latestProduct,
+              productType: type,
               source: DataSourceEnum.client);
 
       // A page of the products of the storefront the customer has left is not added to the ones of the storefront they are on.

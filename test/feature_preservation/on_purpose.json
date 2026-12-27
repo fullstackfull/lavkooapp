@@ -14,6 +14,7 @@
   "checkout says keep_it_handy_for_tracking": "The number of the order stands by itself after an order is placed, with the way to follow it.",
   "clearance_sale does changeSelectedIndex": "The dot under a slideshow of clearance products; they stand in a row that is swiped.",
   "clearance_sale says save_more": "A decoration beside the title of the clearance row; the discount of each product is on its card.",
+  "coupon says you_got": "The sentence was put together from four words in an order that is not Arabic; it is one sentence now, coupon_saves, with the amount in its place.",
   "dashboard does toggleThemeSilent": "Light or dark is switched on the More page and in the settings by toggleTheme.",
   "dashboard says health_center": "The name of a tab the bottom bar never built: the health pages are kept shut by a test of their own.",
   "deal does changeSelectedIndex": "The dot under a slideshow of featured deals; they stand in a row that is swiped.",
@@ -24,6 +25,7 @@
   "home says top_seller": "The title of the best shops, which are top_stores in this shop.",
   "more asks softwareVersion": "It showed the version of the server as the version of the app; the version of the app itself is shown now.",
   "more does toggleThemeSilent": "Light or dark is switched on the More page and in the settings by toggleTheme.",
+  "order_details asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked.",
   "order_details says click_one_of_the_option_below": "A hint over the ways to pay, each of which is a row to press.",
   "product says dont_miss_the_chance": "A slogan beside a countdown to midnight that no deal stood behind.",
   "product says hour": "Part of a countdown to midnight that no deal stood behind; real deals count down in FlashStrip.",
@@ -38,6 +40,7 @@
   "product_details says sec": "The deal of a product counts down in one line now, without a box and a word for each unit.",
   "refer_and_earn says or_share": "The words stood over the picture of sharing; the button at the foot of the page says it itself.",
   "screen AsterThemeHomeScreen": "The home of the Aster template of the server. One home, drawn by the published theme, takes its place, with every section only this one had.",
+  "shared asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked.",
   "shared says add": "The word on the button of a product card, which is an icon with add_to_cart for a screen reader.",
   "shared says all_offers": "The title of a row nobody built any more.",
   "shop says OFF": "The coupon of a shop says how much it takes off by coupon_takes_off.",
@@ -46,7 +49,8 @@
   "splash asks secondaryColorCode": "The colours come from the published theme of the market and its tokens.",
   "splash does setThemeColor": "The colours come from the published theme of the market and its tokens.",
   "support says sub": "A caption before the subject of a request, which is its title now.",
-  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet.",
-  "order_details asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked.",
-  "shared asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked."
+  "wallet says and": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
+  "wallet says bonus": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
+  "wallet says enjoy": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
+  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet."
 }

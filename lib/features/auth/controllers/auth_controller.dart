@@ -325,40 +325,12 @@ class AuthController with ChangeNotifier {
         temporaryToken = null;
       }
 
-      if (isPhoneVerified &&
-          !isMailVerified &&
-          config.customerVerification?.phone == 0 &&
-          config.customerVerification?.email == 1 &&
-          email != null) {
-        type0 = 'email';
-        userInputData = email;
-      }
-
-      if (!isPhoneVerified &&
-          isMailVerified &&
-          config.customerVerification?.phone == 1 &&
-          config.customerVerification?.email == 0 &&
-          phone != null) {
-        type0 = 'phone';
-        userInputData = phone;
-      }
-
-      if (!isPhoneVerified &&
-          !isMailVerified &&
-          config.customerVerification?.phone == 0 &&
-          config.customerVerification?.email == 1 &&
-          email != null) {
-        type0 = 'email';
-        userInputData = email;
-      }
-
-      if (!isPhoneVerified &&
-          !isMailVerified &&
-          config.customerVerification?.phone == 1 &&
-          config.customerVerification?.email == 0 &&
-          phone != null) {
-        type0 = 'phone';
-        userInputData = phone;
+      final way = config.customerVerification?.askedAtSignIn(
+          isPhoneVerified: isPhoneVerified, isMailVerified: isMailVerified);
+      final number = way == 'phone' ? phone : email;
+      if (way != null && number != null) {
+        type0 = way;
+        userInputData = number;
       }
 
       if (token != null && token.isNotEmpty) {

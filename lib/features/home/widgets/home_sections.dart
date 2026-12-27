@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/order/widgets/order_again_card.dart';
@@ -229,7 +230,8 @@ class HomeFindWhatYouNeed extends StatelessWidget {
                           style: textBold.copyWith(
                               fontSize: 16, color: palette.text)),
                       Text(
-                          '${kind.productCount ?? 0} ${getTranslated('products', context)}',
+                          countedWords(
+                              context, kind.productCount ?? 0, 'items'),
                           style: textRegular.copyWith(
                               fontSize: 13, color: palette.mutedText)),
                       const SizedBox(height: 12),

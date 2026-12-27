@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
@@ -141,7 +142,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
             trailing: LavkooAll(
                 note: selected.totalProductCount == null
                     ? null
-                    : '${selected.totalProductCount} ${getTranslated('products', context)}',
+                    : countedWords(
+                        context, selected.totalProductCount!, 'items'),
                 onTap: () => _openPlp(selected)),
           ),
         ),
@@ -294,7 +296,7 @@ class SubCategoryTile extends StatelessWidget {
         name: sub.name ?? '',
         note: sub.totalProductCount == null
             ? null
-            : '${sub.totalProductCount} ${getTranslated('products', context)}',
+            : countedWords(context, sub.totalProductCount!, 'items'),
         picture: (sub.displayImageUrl?.isNotEmpty ?? false)
             ? CustomImageWidget(
                 image: sub.displayImageUrl!, fit: BoxFit.contain)

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
@@ -491,7 +492,8 @@ class _VendorStorefrontCard extends StatelessWidget {
                       if ((entry.productCount ?? 0) > 0)
                         Flexible(
                           child: Text(
-                            '${entry.productCount} ${getTranslated('products', context)}',
+                            countedWords(
+                                context, entry.productCount!, 'items'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textRegular.copyWith(
@@ -1666,7 +1668,7 @@ class _StatsLine extends StatelessWidget {
           if (count != null)
             Flexible(
               child: Text(
-                '$count ${getTranslated('products', context) ?? 'products'}',
+                countedWords(context, count, 'items'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: muted,

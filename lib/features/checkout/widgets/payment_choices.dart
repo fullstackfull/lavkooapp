@@ -77,7 +77,7 @@ class PaymentChoices extends StatelessWidget {
       if (online.isNotEmpty) ...[
         if (onCash != null || onWallet != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 10),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
             child: Text(words('pay_via_online'),
                 style:
                     tajawalHeavy.copyWith(fontSize: 15, color: palette.text)),
@@ -111,7 +111,7 @@ class PaymentChoices extends StatelessWidget {
             onTap: onOffline),
         if (isOffline)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final (index, method) in offline.indexed)
                 LavkooChip(method.methodName ?? '',

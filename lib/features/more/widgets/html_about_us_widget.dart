@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -52,7 +53,7 @@ class HtmlAboutUsWidget extends StatelessWidget {
       ),
       if (descriptionText.trim().isNotEmpty)
         LavkooPanel(
-          title: 'من نحن',
+          title: getTranslated('about_us', context),
           icon: Icons.auto_awesome_outlined,
           child: HtmlWidget(
             htmlString,
@@ -66,59 +67,59 @@ class HtmlAboutUsWidget extends StatelessWidget {
         ),
       const _Said(
           icon: Icons.track_changes_rounded,
-          title: 'الرسالة',
+          title: 'about_mission',
           words:
-              'تقديم تجربة تسوق فريدة وآمنة لعملائنا من خلال توفير منتجات عالية الجودة وخدمات متميزه.'),
+              'about_mission_words'),
       const _Said(
           icon: Icons.visibility_outlined,
-          title: 'الرؤية',
+          title: 'about_vision',
           words:
-              'أن نكون المنصة الأكثر ثقة واختياراً للتسوق الإلكتروني في المنطقة.'),
+              'about_vision_words'),
       LavkooPanel(
-        title: 'قيمنا',
+        title: getTranslated('about_values', context),
         icon: Icons.favorite_outline_rounded,
         child: Wrap(spacing: 8, runSpacing: 8, children: [
           for (final value in const <String>[
-            'الجودة',
-            'الثقة',
-            'الخصوصية',
-            'السرعة',
-            'العميل أولاً',
+            'about_value_quality',
+            'about_value_trust',
+            'about_value_privacy',
+            'about_value_speed',
+            'about_value_customer',
           ])
-            LavkooStatus(value, tone: LavkooTone.calm),
+            LavkooStatus(getTranslated(value, context)!, tone: LavkooTone.calm),
         ]),
       ),
       LavkooPanel(
-        title: 'لماذا نحن؟',
+        title: getTranslated('about_why_us', context),
         icon: Icons.compare_arrows_rounded,
         child: Table(children: [
-          _pair(context, 'منصتنا', 'المنصات الأخرى', isHead: true),
-          _pair(context, 'منتجات أصلية ومضمونة 100%',
-              'احتمالية وجود منتجات مقلدة'),
-          _pair(context, 'دعم فني سريع ومتميز ومتواصل',
-              'بائعون غير متخصصين أو متأخرين'),
-          _pair(context, 'واجهة متكاملة وسهلة الاستخدام',
-              'منصات متفرقة وغير منظمة'),
-          _pair(context, 'توصيل سريع وموثوق لكافة المناطق',
-              'توصيل محدود وبطيء'),
+          _pair(context, 'about_ours', 'about_others', isHead: true),
+          _pair(context, 'about_ours_genuine',
+              'about_others_genuine'),
+          _pair(context, 'about_ours_support',
+              'about_others_support'),
+          _pair(context, 'about_ours_ease',
+              'about_others_ease'),
+          _pair(context, 'about_ours_delivery',
+              'about_others_delivery'),
         ]),
       ),
-      LavkooRows(title: 'اتصل بنا', children: [
+      LavkooRows(title: getTranslated('contact_us', context), children: [
         if (companyPhone.isNotEmpty)
           LavkooRow(
               icon: Icons.phone_outlined,
-              title: 'الهاتف',
-              subtitle: companyPhone,
+              title: getTranslated('phone', context)!,
+              subtitle: '\u2066$companyPhone\u2069',
               onTap: () => launchUrl(Uri.parse('tel:$companyPhone'))),
         if (companyEmail.isNotEmpty)
           LavkooRow(
               icon: Icons.mail_outline_rounded,
-              title: 'البريد الإلكتروني',
+              title: getTranslated('email', context)!,
               subtitle: companyEmail,
               onTap: () => launchUrl(Uri.parse('mailto:$companyEmail'))),
         LavkooRow(
             icon: Icons.language_rounded,
-            title: 'الموقع الإلكتروني',
+            title: getTranslated('about_website', context)!,
             subtitle:
                 websiteUrl.replaceAll('https://', '').replaceAll('http://', ''),
             onTap: () => launchUrl(Uri.parse(websiteUrl))),
@@ -137,7 +138,7 @@ class HtmlAboutUsWidget extends StatelessWidget {
         for (final (index, words) in <String>[ours, theirs].indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-            child: Text(words,
+            child: Text(getTranslated(words, context)!,
                 style: (isHead || index == 0 ? textBold : textRegular).copyWith(
                     fontSize: 14,
                     height: 1.6,
@@ -158,9 +159,9 @@ class _Said extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LavkooPanel(
-      title: title,
+      title: getTranslated(title, context),
       icon: icon,
-      child: Text(words,
+      child: Text(getTranslated(words, context)!,
           style: textRegular.copyWith(
               fontSize: 15,
               height: 1.8,

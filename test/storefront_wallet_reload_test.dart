@@ -314,6 +314,15 @@ void main() {
       expect(controller.balance, isNull);
     });
 
+    test('leaves nothing for the customer who signs in after this one', () {
+      controller.clearProfileData();
+
+      expect(controller.balance, isNull);
+      expect(controller.loyaltyPoint, 0);
+      expect(controller.userID, '-1');
+      expect(controller.userInfoModel, isNull);
+    });
+
     test('that was never asked for is not asked for by a change of storefront', () async {
       final ProfileController untouched = ProfileController(profileServiceInterface: service);
       StorefrontScope.publish('AE');

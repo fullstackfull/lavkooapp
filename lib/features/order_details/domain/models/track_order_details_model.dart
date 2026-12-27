@@ -10,6 +10,36 @@ class TrackOrderDetailsModel {
     isDigitalOrder = json['is_digital_order'];
   }
 
+  /// How far an order has come, read from the word that stands on it. The hours it came there are known to its own customer alone.
+  factory TrackOrderDetailsModel.ofStatus(String status,
+      {bool isDigital = false}) {
+    const way = [
+      'pending',
+      'confirmed',
+      'processing',
+      'out_for_delivery',
+      'delivered'
+    ];
+    final reached = way.indexOf(status);
+    OrderPlaced passed(int station) => OrderPlaced(status: reached >= station);
+    OrderPlaced? ended(String key, String word) =>
+        status == word ? OrderPlaced(status: true, key: key) : null;
+
+    return TrackOrderDetailsModel(
+      isDigitalOrder: isDigital,
+      history: TrackingHistory(
+        orderPlaced: OrderPlaced(status: true),
+        orderConfirmed: passed(1),
+        preparingForShipment: passed(2),
+        orderIsOnTheWay: passed(3),
+        orderDelivered: OrderDelivered(status: reached >= 4),
+        orderCanceled: ended('order_canceled', 'canceled'),
+        orderReturned: ended('order_returned', 'returned'),
+        orderFailed: ended('order_failed', 'failed'),
+      ),
+    );
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     if (history != null) {

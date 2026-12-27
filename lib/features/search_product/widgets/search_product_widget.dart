@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
@@ -38,7 +39,8 @@ class SearchProductWidget extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Text(
-                  '${found.totalSize ?? found.products!.length} ${getTranslated('products', context)}',
+                  countedWords(context,
+                      found.totalSize ?? found.products!.length, 'items'),
                   style: textMedium.copyWith(
                       fontSize: 13.5, color: palette.mutedText)),
             ),

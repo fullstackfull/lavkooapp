@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/features/address/widgets/delivery_postcode_widget.dart';
 import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_picker_widget.dart';
@@ -86,6 +87,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       _address = Address.shipping;
     }
 
+    CountryCodeHelper.readShopNames();
     Provider.of<AuthController>(context, listen: false).setCountryCode(
         CountryCode.fromCountryCode(
                 Provider.of<SplashController>(context, listen: false)
@@ -105,30 +107,36 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     Provider.of<AddressController>(context, listen: false)
         .getRestrictedDeliveryZipList();
 
-    _checkPermission(
-        () => Provider.of<LocationController>(context, listen: false)
-            .getCurrentLocation(context, true, mapController: _controller),
-        context);
+    // Where the phone is says nothing of an address that is already written.
+    if (!widget.isEnableUpdate || widget.address == null) {
+      _checkPermission(
+          () => Provider.of<LocationController>(context, listen: false)
+              .getCurrentLocation(context, true, mapController: _controller),
+          context);
+    }
     if (widget.isEnableUpdate && widget.address != null) {
       _updateAddress = false;
 
-      Provider.of<LocationController>(context, listen: false).updateMapPosition(
-          CameraPosition(
-              target: LatLng(
-            (widget.address!.latitude != null &&
-                    widget.address!.latitude != '0' &&
-                    widget.address!.latitude != '')
-                ? double.parse(widget.address!.latitude!)
-                : _defaut.latitude,
-            (widget.address!.longitude != null &&
-                    widget.address!.longitude != '0' &&
-                    widget.address!.longitude != '')
-                ? double.parse(widget.address!.longitude!)
-                : _defaut.longitude,
-          )),
-          true,
-          widget.address!.address,
-          context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Provider.of<LocationController>(context, listen: false).updateMapPosition(
+            CameraPosition(
+                target: LatLng(
+              (widget.address!.latitude != null &&
+                      widget.address!.latitude != '0' &&
+                      widget.address!.latitude != '')
+                  ? double.parse(widget.address!.latitude!)
+                  : _defaut.latitude,
+              (widget.address!.longitude != null &&
+                      widget.address!.longitude != '0' &&
+                      widget.address!.longitude != '')
+                  ? double.parse(widget.address!.longitude!)
+                  : _defaut.longitude,
+            )),
+            true,
+            widget.address!.address,
+            context);
+      });
       _contactPersonNameController.text =
           '${widget.address?.contactPersonName}';
       _countryCodeController.text = '${widget.address?.country}';
@@ -165,7 +173,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                     .phone ??
                 '')!;
         Provider.of<AuthController>(context, listen: false)
-            .setCountryCode(countryCode);
+            .setCountryCode(countryCode, notify: false);
         String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(
             countryCode,
             Provider.of<ProfileController>(context, listen: false)
@@ -249,6 +257,11 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                           validator: (value) =>
                               ValidateCheck.validateEmptyText(
                                   value, 'city_is_required')),
+                      if (_hasFixedPostcodes) ...[
+                        const SizedBox(height: 18),
+                        DeliveryPostcodeWidget(
+                            postcode: _zipCodeController),
+                      ],
                       const SizedBox(height: 18),
                       // The central catalogue's region, city, district and National Address (J-14).
                       // Draws nothing at all unless this build asks for the catalogue AND the store
@@ -300,8 +313,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                 },
                                 isAmount: true,
                                 validator: (value) =>
-                                    ValidateCheck.validateEmptyText(
-                                        value, "phone_must_be_required"),
+                                    ValidateCheck.validatePhoneNoText(
+                                        value,
+                                        authProvider.countryDialCode,
+                                        "phone_must_be_required"),
                                 inputAction: isGuest
                                     ? TextInputAction.next
                                     : TextInputAction.done,
@@ -341,6 +356,13 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           .deliveryCountryRestriction ==
       1;
 
+  bool get _hasFixedPostcodes =>
+      context
+          .read<SplashController>()
+          .configModel!
+          .deliveryZipCodeAreaRestriction ==
+      1;
+
   /// Home, work or another place.
   Widget _types(AddressController addressController) => Wrap(
         spacing: 10,
@@ -365,63 +387,50 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     final palette = look.palette;
     final written = textMedium.copyWith(fontSize: 15, color: palette.text);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(getTranslated('country', context)!,
-          style:
-              textMedium.copyWith(fontSize: 13, color: palette.mutedText)),
-      const SizedBox(height: 6),
-      Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(
-            borderRadius: look.innerCorners,
-            color: palette.surface,
-            border: Border.all(color: palette.border)),
-        child: _hasFixedCountries
-            ? DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  dropdownColor: palette.surface,
-                  borderRadius: look.innerCorners,
-                  icon: Icon(Icons.keyboard_arrow_down_rounded,
-                      color: palette.mutedText),
-                  value: addressController.restrictedCountryList
-                          .contains(_countryCodeController.text)
-                      ? _countryCodeController.text
-                      : null,
-                  hint: Text(_countryCodeController.text, style: written),
-                  items: [
-                    for (final country in {
-                      ...addressController.restrictedCountryList
-                    })
-                      DropdownMenuItem(
-                          value: country, child: Text(country, style: written)),
-                  ],
-                  onChanged: (value) =>
-                      setState(() => _countryCodeController.text = value!),
-                ),
-              )
-            : CodePickerWidget(
-                fromCountryList: true,
-                padding: EdgeInsets.zero,
-                flagWidth: 25,
-                onChanged: (value) => _countryCodeController.text = value.name!,
-                initialSelection: _countryCodeController.text,
-                showDropDownButton: true,
-                showCountryOnly: true,
-                showOnlyCountryWhenClosed: true,
-                showFlagDialog: true,
-                hideMainText: false,
-                showFlagMain: false,
-                dialogBackgroundColor: palette.surface,
-                barrierColor: Colors.black.withValues(alpha: .4),
-                textStyle: written,
-                dialogTextStyle: written,
+    return AddressFrame(
+      label: 'country',
+      child: _hasFixedCountries
+          ? DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                isExpanded: true,
+                dropdownColor: palette.surface,
+                borderRadius: look.innerCorners,
+                icon: Icon(Icons.keyboard_arrow_down_rounded,
+                    color: palette.mutedText),
+                value: addressController.restrictedCountryList
+                        .contains(_countryCodeController.text)
+                    ? _countryCodeController.text
+                    : null,
+                hint: Text(_countryCodeController.text, style: written),
+                items: [
+                  for (final country in {
+                    ...addressController.restrictedCountryList
+                  })
+                    DropdownMenuItem(
+                        value: country, child: Text(country, style: written)),
+                ],
+                onChanged: (value) =>
+                    setState(() => _countryCodeController.text = value!),
               ),
-      ),
-    ]);
+            )
+          : CodePickerWidget(
+              fromCountryList: true,
+              padding: EdgeInsets.zero,
+              flagWidth: 25,
+              onChanged: (value) => _countryCodeController.text = value.name!,
+              initialSelection: _countryCodeController.text,
+              showDropDownButton: true,
+              showCountryOnly: true,
+              showOnlyCountryWhenClosed: true,
+              showFlagDialog: true,
+              hideMainText: false,
+              showFlagMain: false,
+              dialogBackgroundColor: palette.surface,
+              barrierColor: Colors.black.withValues(alpha: .4),
+              textStyle: written,
+              dialogTextStyle: written,
+            ),
+    );
   }
 
   void _save(AddressController addressController,
@@ -447,7 +456,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             city: _cityController.text,
                                             zip: _zipCodeController.text.trim(),
                                             country:
-                                                _countryCodeController.text,
+                                                CountryCodeHelper.shopNameOf(
+                                                    _countryCodeController
+                                                        .text),
                                             guestId:
                                                 Provider.of<AuthController>(
                                                         context,

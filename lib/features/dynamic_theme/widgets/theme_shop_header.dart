@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
@@ -233,7 +234,8 @@ class ThemeShopHeader extends StatelessWidget {
                   style: quiet,
                 ),
               Text(
-                  '${_shop.integer('products_count', 0)} ${getTranslated('products', context)}',
+                  countedWords(
+                      context, _shop.integer('products_count', 0), 'items'),
                   style: quiet),
               if (_isClosed(context))
                 Container(

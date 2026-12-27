@@ -135,10 +135,10 @@ class OrderDetailsModel {
       _productDetails = Product.fromJson(json['product_details']);
     }
     _qty = json['qty'];
-    _price = json['price'].toDouble();
-    _tax = json['tax'].toDouble();
+    _price = double.parse('${json['price']}');
+    _tax = double.parse('${json['tax']}');
     _taxModel = json['tax_model'];
-    _discount = json['discount'].toDouble();
+    _discount = double.parse('${json['discount']}');
     _deliveryStatus = json['delivery_status'];
     _paymentStatus = json['payment_status'];
     _createdAt = json['created_at'];
@@ -228,6 +228,9 @@ class Order {
   OfflinePayments? offlinePayments;
   OrderMarket? market;
 
+  /// The telephone the order was placed under, where the shop sends its code to.
+  String? phone;
+
   Order(
       {this.isShippingFree,
       this.sellerIs,
@@ -256,6 +259,11 @@ class Order {
         ? OfflinePayments.fromJson(json['offline_payments'])
         : null;
     market = OrderMarket.fromJson(json);
+    phone = [json['shipping_address_data'], json['billing_address_data']]
+        .whereType<Map>()
+        .map((address) => address['phone']?.toString())
+        .nonNulls
+        .firstOrNull;
   }
 }
 
