@@ -360,7 +360,7 @@ class _Driver {
         await _settle(order['most'] as int? ?? 40000);
       case 'write': // {"nth": 0, "text": "…"}
         final Finder field =
-            find.byType(EditableText).at(order['nth'] as int? ?? 0);
+            _nthField(order['nth'] as int? ?? 0);
         await tester.ensureVisible(field);
         await _pump(200);
         _forget();
@@ -466,6 +466,12 @@ class _Driver {
   List<(Element, Map<String, Object?>)> _controls = [];
 
   /// Everything a finger can do something to where it is now drawn, once each: the outermost of what lies in one place.
+  /// The nth field of what is on the screen, counted from the end when it is under nought: a sheet's own fields come after the page's.
+  Finder _nthField(int nth) {
+    final Finder fields = find.byType(EditableText);
+    return fields.at(nth < 0 ? fields.evaluate().length + nth : nth);
+  }
+
   void _findTheControls() {
     final List<(Element, Map<String, Object?>)> found = [];
     final Size screen = tester.view.physicalSize / tester.view.devicePixelRatio;

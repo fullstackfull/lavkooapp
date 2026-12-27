@@ -270,9 +270,12 @@ class LocationController with ChangeNotifier {
     return _predictionListModel?.suggestions ?? [];
   }
 
-  String placeMarkToAddress(Placemark placeMark) {
-    return '${placeMark.name ?? ''} ${placeMark.subAdministrativeArea ?? ''} ${placeMark.isoCountryCode ?? ''}';
-  }
+  /// The place in words, and nothing at all, not blanks, when the map names no place.
+  String placeMarkToAddress(Placemark placeMark) => [
+        placeMark.name,
+        placeMark.subAdministrativeArea,
+        placeMark.isoCountryCode,
+      ].where((part) => part?.trim().isNotEmpty ?? false).join(' ');
 
   void isBillingChanged(bool change) {
     _isBilling = change;

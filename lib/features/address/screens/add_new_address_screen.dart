@@ -300,8 +300,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                 },
                                 isAmount: true,
                                 validator: (value) =>
-                                    ValidateCheck.validateEmptyText(
-                                        value, "phone_must_be_required"),
+                                    ValidateCheck.validatePhoneNoText(
+                                        value,
+                                        authProvider.countryDialCode,
+                                        "phone_must_be_required"),
                                 inputAction: isGuest
                                     ? TextInputAction.next
                                     : TextInputAction.done,

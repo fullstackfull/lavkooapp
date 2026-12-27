@@ -214,6 +214,9 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
                     widget.showOnlyCountryWhenClosed
                         ? selectedItem!.toCountryStringOnly()
                         : selectedItem.toString(),
+                    textDirection: widget.showOnlyCountryWhenClosed
+                        ? null
+                        : TextDirection.ltr,
                     style: widget.textStyle ??
                         Theme.of(context).textTheme.labelLarge,
                     overflow: widget.textOverflow,
