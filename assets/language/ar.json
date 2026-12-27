@@ -865,7 +865,7 @@
   "referral_code": "رمز الدعوة (اختياري)",
   "order_id_refund_details": "رقم الطلب ",
   "refundable_amount": "المبلغ القابل للاسترداد",
-  "request_date": "تاريخ الطلب",
+  "request_date": "تاريخ طلب الاسترداد",
   "request_reason_refund_details": "سبب الاسترداد",
   "clearance_sale_banner": "تصفية",
   "clearance_sale": "تخفيضات التصفية",
