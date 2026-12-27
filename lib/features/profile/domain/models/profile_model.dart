@@ -31,6 +31,12 @@ class ProfileModel {
   int? isPhoneVerified;
   String? emailVerificationToken;
 
+  /// The name as one is addressed by: a customer who signed in with a code gave one name, and has no second.
+  String get fullName => [fName, lName]
+      .map((part) => part?.trim() ?? '')
+      .where((part) => part.isNotEmpty)
+      .join(' ');
+
   ProfileModel(
       {this.id,
       this.name,

@@ -44,7 +44,7 @@ class _ExistingAccountBottomSheetState
             fit: BoxFit.cover),
       ),
       title:
-          "${widget.profileModel.fName} ${widget.profileModel.lName}\n${getTranslated('is_it_you', context)!}",
+          "${widget.profileModel.fullName}\n${getTranslated('is_it_you', context)!}",
       action: Consumer<AuthController>(builder: (context, authProvider, child) {
         return Row(children: [
           Expanded(
@@ -82,7 +82,7 @@ class _ExistingAccountBottomSheetState
                         tempToken: tempToken!,
                         userInput: widget.profileModel.email ?? '',
                         userName:
-                            "${widget.profileModel.fName} ${widget.profileModel.lName}",
+                            widget.profileModel.fullName,
                         action: RouteAction.push,
                       );
                     }
@@ -126,7 +126,7 @@ class _ExistingAccountBottomSheetState
                         tempToken: tempToken!,
                         userInput: widget.profileModel.email ?? '',
                         userName:
-                            "${widget.profileModel.fName} ${widget.profileModel.lName}",
+                            widget.profileModel.fullName,
                         action: RouteAction.push,
                       );
                     }
