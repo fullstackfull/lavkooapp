@@ -108,7 +108,7 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
       },
       child: LavkooPage(
         title: getTranslated('track_order', context)!,
-        onBack: () => widget.phone != null ? _goHome() : Navigator.pop(context),
+        onBack: widget.phone != null ? _goHome : null,
         slivers: [
           SliverToBoxAdapter(
             child: Padding(

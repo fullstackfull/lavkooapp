@@ -85,7 +85,7 @@ class _SearchScreenState extends State<SearchScreen> {
     if (search.searchedProduct != null) {
       search.cleanSearchProduct(notify: true);
     } else {
-      Navigator.of(context).pop();
+      LavkooPage.leave(context);
     }
   }
 

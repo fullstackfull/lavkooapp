@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
@@ -65,6 +66,17 @@ class LavkooPage extends StatelessWidget {
   /// The space on either side of what a page holds.
   static const double gutter = 16;
 
+  /// A page the app was opened on, from a notification or a link, has nothing behind it: back from it is the front page.
+  static void leave(BuildContext context) => Navigator.canPop(context)
+      ? Navigator.pop(context)
+      : RouterHelper.getDashboardRoute(
+          action: RouteAction.pushReplacement, page: 'home');
+
+  /// [leave], after the page itself was asked: one that keeps an unsaved form may answer the arrow in its own way.
+  static Future<void> _goBack(BuildContext context) async {
+    if (!await Navigator.maybePop(context) && context.mounted) leave(context);
+  }
+
   @override
   Widget build(BuildContext context) => AroundTheScreen(
       slug: screen, subject: subject, isEmpty: isEmpty, builder: _drawn);
@@ -89,7 +101,7 @@ class LavkooPage extends StatelessWidget {
                         icon: Icons.arrow_back_ios_new_rounded,
                         label:
                             MaterialLocalizations.of(context).backButtonTooltip,
-                        onTap: onBack ?? () => Navigator.maybePop(context),
+                        onTap: onBack ?? () => _goBack(context),
                       )
                     : null),
             actions: actions,

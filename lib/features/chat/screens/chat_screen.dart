@@ -241,7 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
             LavkooRoundButton(
                 icon: Icons.arrow_back_ios_new_rounded,
                 label: MaterialLocalizations.of(context).backButtonTooltip,
-                onTap: () => Navigator.pop(context)),
+                onTap: () => LavkooPage.leave(context)),
             const SizedBox(width: 6),
             if (widget.isDelivery)
               ClipOval(
