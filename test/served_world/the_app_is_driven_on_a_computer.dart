@@ -307,13 +307,10 @@ class _Driver {
         SharedPreferences.setMockInitialValues(
             (order['kept'] as Map<String, dynamic>? ?? {})
                 .cast<String, Object>());
+        if (di.sl.isRegistered<SharedPreferences>()) await _close();
         await _open();
       case 'restart': // the app closed and opened again on the same phone
-        await tester.pumpWidget(const SizedBox.shrink());
-        await _pump(1500);
-        await di.sl.reset();
-        StorefrontScope.publish(null);
-        RouterHelper.goRoutes.go(RouterHelper.splashScreen);
+        await _close();
         await _open();
       case 'phone': // {"width", "height", "ratio", "offline", "broken": {"/api/…": 500}, "picture"}
         if (order.containsKey('width')) {
@@ -420,6 +417,14 @@ class _Driver {
         throw ArgumentError('No such order: $name');
     }
     return _seen(order);
+  }
+
+  Future<void> _close() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(1500);
+    await di.sl.reset();
+    StorefrontScope.publish(null);
+    RouterHelper.goRoutes.go(RouterHelper.splashScreen);
   }
 
   Future<void> _open() async {
