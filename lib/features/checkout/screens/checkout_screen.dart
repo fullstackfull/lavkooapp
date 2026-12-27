@@ -119,6 +119,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
       Provider.of<CouponController>(context, listen: false)
           .getAvailableCouponList();
+      // The wallet is one of the ways to pay, and what is in it is asked for here: the customer may have come straight from signing in.
+      Provider.of<ProfileController>(context, listen: false).getUserInfo();
     }
 
     if (Provider.of<CheckoutController>(context, listen: false).isAcceptTerms) {
@@ -276,7 +278,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         _couponDiscount! +
                         _tax,
                     onTap: () {
-                      if (profileProvider.balance! <
+                      if ((profileProvider.balance ?? 0) <
                           (_order +
                               widget.shippingFee -
                               widget.discount -
