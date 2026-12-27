@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -101,7 +102,7 @@ class _LoyaltyPointConverterDialogueWidgetState
           for (final note in [
             '${getTranslated('minimum_exchange_point_is', context)} $min',
             getTranslated('note_point_one', context)!,
-            '${exchangeRate ?? 0} ${getTranslated('note_point_two', context)} '
+            '${NumberFormat('0.##', 'en').format(exchangeRate ?? 0)} ${getTranslated('note_point_two', context)} '
                 '${PriceConverter.getUnitCurrency(context, PriceConverter.worthOfPoints(context, exchangeRate ?? 0, pointsPerUnit: exchangeRate))}',
             getTranslated('note_point_three', context)!,
             getTranslated('note_point_four', context)!,

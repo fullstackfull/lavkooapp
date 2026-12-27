@@ -71,7 +71,7 @@ class _DeliveryManReviewDialogWidgetState
     final orderDetailsController = context.watch<OrderDetailsController>();
 
     return LavkooSheet(
-      title: getTranslated('rate_the_quality', context),
+      title: getTranslated('rate_the_courier', context),
       action: CustomButton(
           isLoading: reviewController.isLoading,
           buttonText: getTranslated('submit', context),
@@ -139,7 +139,7 @@ class _DeliveryManReviewDialogWidgetState
               taken: reviewController.rating,
               onTake: reviewController.setRating),
           const SizedBox(height: 14),
-          Text(getTranslated('have_thoughts_to_share', context)!,
+          Text(getTranslated('how_was_the_delivery', context)!,
               style: textBold.copyWith(fontSize: 16, color: palette.text)),
           const SizedBox(height: 10),
           CustomTextFieldWidget(

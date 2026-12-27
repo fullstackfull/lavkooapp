@@ -548,6 +548,8 @@
   "deliveryman_info": "معلومات عامل التوصيل",
   "assign": "تعيين",
   "rate_the_quality": "قيّم الجودة",
+  "rate_the_courier": "قيّم مندوب التوصيل",
+  "how_was_the_delivery": "كيف كان التوصيل؟",
   "have_thoughts_to_share": "ما رأيك في المنتج؟",
   "send_request": "إرسال الطلب",
   "review_submitted_successfully": "أُرسل تقييمك",
