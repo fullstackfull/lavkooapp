@@ -19,6 +19,7 @@ class CustomAssetImageWidget extends StatelessWidget {
                        image.contains('timeline') ||
                        image.contains('bg') ||
                        image.contains('white') ||
+                       image.contains('info_query') ||
                        image.contains('otp');
 
     final Color? targetColor = color ?? (isSvg && !isExcluded ? Theme.of(context).primaryColor : null);
