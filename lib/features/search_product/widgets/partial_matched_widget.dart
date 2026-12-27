@@ -104,8 +104,11 @@ class SearchSuggestion extends StatelessWidget {
           ),
         ),
         fieldViewBuilder: (context, controller, focusNode, _) {
-          search.searchController = controller;
-          search.searchFocusNode = focusNode;
+          // Of two searches open over each other the one that is seen is the one that is narrowed.
+          if (ModalRoute.isCurrentOf(context) ?? true) {
+            search.searchController = controller;
+            search.searchFocusNode = focusNode;
+          }
 
           return Hero(
             tag: 'search',
