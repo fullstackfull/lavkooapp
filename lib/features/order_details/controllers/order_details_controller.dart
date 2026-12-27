@@ -625,12 +625,14 @@ class OrderDetailsController with ChangeNotifier {
   }
 
   Future<ApiResponseModel> duePaymentByOfflinePayment(int orderId,
-      String paymentMethod, String? orderDueNote, String? methodId) async {
+      String paymentMethod, String? orderDueNote, String? methodId,
+      {Map<String, String> written = const {}}) async {
     _isLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.duePaymentByOfflinePayment(
-            orderId, paymentMethod, orderDueNote, methodId);
+            orderId, paymentMethod, orderDueNote, methodId,
+            written: written);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       getOrderDetails(orderId.toString());

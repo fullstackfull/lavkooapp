@@ -26,7 +26,7 @@ abstract class OrderDetailsServiceInterface {
 
   Future<dynamic> duePaymentByWallet(int orderId, String paymentMethod);
 
-  Future<dynamic> duePaymentByOfflinePayment(int orderId, String paymentMethod, String? orderDueNote, String? methodId);
+  Future<dynamic> duePaymentByOfflinePayment(int orderId, String paymentMethod, String? orderDueNote, String? methodId, {Map<String, String> written});
 
 }
 

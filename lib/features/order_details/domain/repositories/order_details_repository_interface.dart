@@ -27,5 +27,5 @@ abstract class OrderDetailsRepositoryInterface<T> extends RepositoryInterface {
   Future<dynamic> duePaymentByWallet(int orderId, String paymentMethod);
 
   Future<dynamic> duePaymentByOfflinePayment(int orderId, String paymentMethod,
-      String? orderDueNote, String? methodId);
+      String? orderDueNote, String? methodId, {Map<String, String> written});
 }

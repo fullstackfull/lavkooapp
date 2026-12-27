@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
@@ -185,6 +186,10 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
   String? _guestId() =>
       Provider.of<AuthController>(Get.context!, listen: false).getGuestToken();
 
+  /// A guest is asked for the number their order was placed under.
+  String? get _guest =>
+      Provider.of<AuthController>(Get.context!, listen: false).getGuestToken();
+
   @override
   Future<ApiResponseModel> duePaymentByCod(
       int orderId, String paymentMethod, String? bringChangeAmount) async {
@@ -193,7 +198,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
           await dioClient!.post(AppConstants.duePaymentByCodUri, data: {
         'order_id': orderId,
         'payment_method': paymentMethod,
-        'bring_change_amount': bringChangeAmount
+        'bring_change_amount': bringChangeAmount,
+        'guest_id': _guest,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
@@ -227,7 +233,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
 
   @override
   Future<ApiResponseModel> duePaymentByOfflinePayment(int orderId,
-      String paymentMethod, String? orderDueNote, String? methodId) async {
+      String paymentMethod, String? orderDueNote, String? methodId,
+      {Map<String, String> written = const {}}) async {
     try {
       final response =
           await dioClient!.post(AppConstants.duePaymentByOfflinePayment, data: {
@@ -235,6 +242,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
         'payment_method': paymentMethod,
         'order_due_payment_note': orderDueNote,
         'method_id': methodId,
+        'method_informations': base64.encode(utf8.encode(jsonEncode(written))),
+        'guest_id': _guest,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

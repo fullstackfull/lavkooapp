@@ -46,8 +46,14 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
                         int.parse(widget.orderId),
                         'offline_payment',
                         paymentController.text,
-                        orderDetailsController.offlineMethodSelectedId
-                            .toString())
+                        checkoutProvider.offlineMethodSelectedId.toString(),
+                        written: {
+                      for (final (index, name)
+                          in checkoutProvider.keyList.indexed)
+                        '$name': checkoutProvider
+                            .inputFieldControllerList[index].text
+                            .trim(),
+                    })
                     .then((value) {
                   if (value.isSuccess) {
                     Navigator.pop(Get.context!);
@@ -63,10 +69,8 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
               amount: PriceConverter.convertOrderPrice(
                   context, widget.payableAmount,
                   market: orderDetailsController.orders?.market),
-              chosen: orderDetailsController.offlineMethodSelectedIndex,
-              onChoose: (index) =>
-                  orderDetailsController.setOfflinePaymentMethodSelectedIndex(
-                      index, checkoutProvider.offlinePaymentModel),
+              chosen: checkoutProvider.offlineMethodSelectedIndex,
+              onChoose: checkoutProvider.setOfflinePaymentMethodSelectedIndex,
               formKey: offlineFormKey,
               note: paymentController),
         ),
