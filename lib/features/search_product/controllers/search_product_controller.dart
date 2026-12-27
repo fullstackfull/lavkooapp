@@ -252,20 +252,23 @@ class SearchProductController with ChangeNotifier, StorefrontChangeAware {
   SuggestionModel? suggestionModel;
   List<String> nameList = [];
   List<int> idList = [];
-  Future<void> getSuggestionProductName(String name) async {
-    ApiResponseModel apiResponse =
-        await searchProductServiceInterface!.getSearchProductName(name);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      nameList = [];
-      idList = [];
-      suggestionModel = SuggestionModel.fromJson(apiResponse.response?.data);
-      for (int i = 0; i < suggestionModel!.products!.length; i++) {
-        nameList.add(suggestionModel!.products![i].name!);
-        idList.add(suggestionModel!.products![i].id!);
-      }
+  int _namesAsked = 0;
+
+  /// The names the shop answers to [written]. An answer that comes after a later question is not kept.
+  Future<List<String>> namesLike(String written) async {
+    if (written.isEmpty) return const [];
+    final asked = ++_namesAsked;
+    final ApiResponseModel answer =
+        await searchProductServiceInterface!.getSearchProductName(written);
+    if (asked != _namesAsked || answer.response?.statusCode != 200) {
+      return const [];
     }
-    notifyListeners();
+
+    suggestionModel = SuggestionModel.fromJson(answer.response?.data);
+    final found = suggestionModel?.products ?? [];
+    nameList = [for (final product in found) product.name ?? ''];
+    idList = [for (final product in found) product.id!];
+    return nameList.toSet().toList();
   }
 
   void initHistoryList() {
@@ -275,10 +278,10 @@ class SearchProductController with ChangeNotifier, StorefrontChangeAware {
   }
 
   int selectedSearchedProductId = 0;
-  void setSelectedProductId(int index, int? compareId) {
-    if (suggestionModel!.products!.isNotEmpty) {
-      selectedSearchedProductId = suggestionModel!.products![index].id!;
-    }
+  void setSelectedProductId(String name, int? compareId) {
+    final place = nameList.indexOf(name);
+    if (place < 0) return;
+    selectedSearchedProductId = idList[place];
     if (compareId != null) {
       Provider.of<CompareController>(Get.context!, listen: false)
           .replaceCompareList(compareId, selectedSearchedProductId);
