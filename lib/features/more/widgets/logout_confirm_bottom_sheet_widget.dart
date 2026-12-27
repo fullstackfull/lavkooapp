@@ -12,6 +12,20 @@ import 'package:syriapharmacy/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 
+/// Nothing of the account that was left stays on the phone: neither what was kept nor what was already read.
+void forgetTheCustomer(BuildContext context) {
+  final auth = context.read<AuthController>();
+
+  context.read<CartController>().resetCartList();
+  context.read<AddressController>().resetAddressList();
+  auth.clearSharedData();
+  context.read<ProfileController>().clearProfileData();
+  auth.getGuestIdUrl();
+  context.read<OrderController>().resetOrderList();
+  context.read<WishListController>().emptyWishList();
+  HomePage.loadData(false);
+}
+
 class LogoutCustomBottomSheetWidget extends StatelessWidget {
   const LogoutCustomBottomSheetWidget({super.key});
 
@@ -21,16 +35,7 @@ class LogoutCustomBottomSheetWidget extends StatelessWidget {
         .then((condition) {
       if (context.mounted) {
         Navigator.pop(context);
-        Provider.of<CartController>(context, listen: false).resetCartList();
-        Provider.of<AddressController>(context, listen: false)
-            .resetAddressList();
-        Provider.of<AuthController>(context, listen: false).clearSharedData();
-        Provider.of<ProfileController>(context, listen: false)
-            .clearProfileData();
-        Provider.of<AuthController>(context, listen: false).getGuestIdUrl();
-        Provider.of<OrderController>(context, listen: false).resetOrderList();
-        Provider.of<WishListController>(context, listen: false).emptyWishList();
-        HomePage.loadData(false);
+        forgetTheCustomer(context);
         RouterHelper.getLoginRoute(
             action: RouteAction.push,
             isFromLogout: true,

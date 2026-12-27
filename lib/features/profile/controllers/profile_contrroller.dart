@@ -84,7 +84,7 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
       Map map = apiResponse.response!.data;
       String message = map['message'];
       showCustomSnackBarWidget(message, Get.context!,
-          snackBarType: SnackBarType.error);
+          snackBarType: SnackBarType.success);
     } else {
       _isDeleting = false;
 
