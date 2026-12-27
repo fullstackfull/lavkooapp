@@ -17,8 +17,8 @@ class _Shop extends Fake implements OrderDetailsServiceInterface {
   final List<Map<String, String>> written = [];
 
   @override
-  Future<dynamic> duePaymentByOfflinePayment(int orderId, String paymentMethod,
-      String? orderDueNote, String? methodId,
+  Future<dynamic> duePaymentByOfflinePayment(
+      int orderId, String paymentMethod, String? orderDueNote, String? methodId,
       {Map<String, String> written = const {}}) async {
     this.written.add({'method': '$methodId', ...written});
     return ApiResponseModel.withError('none');

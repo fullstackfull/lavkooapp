@@ -7,8 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('the sentences of a failed request are written in both languages', () {
     for (final language in ['ar', 'en']) {
-      final words = jsonDecode(
-          File('assets/language/$language.json').readAsStringSync()) as Map;
+      final words =
+          jsonDecode(File('assets/language/$language.json').readAsStringSync())
+              as Map;
       for (final key in [
         'no_internet_connection',
         'internal_server_error',

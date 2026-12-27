@@ -41,20 +41,18 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
             isLoading: orderDetailsController.isLoading,
             onTap: () {
               if (offlineFormKey.currentState?.validate() ?? false) {
-                orderDetailsController
-                    .duePaymentByOfflinePayment(
-                        int.parse(widget.orderId),
-                        'offline_payment',
-                        paymentController.text,
-                        checkoutProvider.offlineMethodSelectedId.toString(),
-                        written: {
+                orderDetailsController.duePaymentByOfflinePayment(
+                    int.parse(widget.orderId),
+                    'offline_payment',
+                    paymentController.text,
+                    checkoutProvider.offlineMethodSelectedId.toString(),
+                    written: {
                       for (final (index, name)
                           in checkoutProvider.keyList.indexed)
                         '$name': checkoutProvider
                             .inputFieldControllerList[index].text
                             .trim(),
-                    })
-                    .then((value) {
+                    }).then((value) {
                   if (value.isSuccess) {
                     Navigator.pop(Get.context!);
                   }

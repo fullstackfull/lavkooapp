@@ -54,5 +54,6 @@ class _Addresses extends Fake implements AddressServiceInterface {
       ApiResponseModel.withSuccess(Response(
           requestOptions: RequestOptions(),
           statusCode: 200,
-          data: jsonDecode('[{"id":1,"zipcode":"31952"},{"id":2,"zipcode":"13972"}]')));
+          data: jsonDecode(
+              '[{"id":1,"zipcode":"31952"},{"id":2,"zipcode":"13972"}]')));
 }

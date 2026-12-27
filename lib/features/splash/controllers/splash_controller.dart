@@ -434,7 +434,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
   void _startTimer(DateTime startTime) {
     _untilMaintenance?.cancel();
-    _untilMaintenance = Timer.periodic(const Duration(seconds: 30), (Timer timer) {
+    _untilMaintenance =
+        Timer.periodic(const Duration(seconds: 30), (Timer timer) {
       DateTime now = DateTime.now();
 
       if (now.isAfter(startTime) || now.isAtSameMomentAs(startTime)) {

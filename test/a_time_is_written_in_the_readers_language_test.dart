@@ -33,8 +33,7 @@ void main() {
 
     await read('en');
     await tester.pumpAndSettle();
-    expect(
-        DateConverter.convert24HourTimeTo12HourTime(DateTime.parse(moment)),
+    expect(DateConverter.convert24HourTimeTo12HourTime(DateTime.parse(moment)),
         '11:53 AM');
   });
 }

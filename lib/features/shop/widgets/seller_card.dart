@@ -152,11 +152,10 @@ class SellerCard extends StatelessWidget {
                                             context, reviews, 'ratings')),
                               ShopFact(
                                   icon: Icons.inventory_2_outlined,
-                                  label:
-                                      countedWords(context,
-                                          sellerModel?.productCount ?? 0, 'items',
-                                          written: NumberFormat.compact().format(
-                                              sellerModel?.productCount ?? 0))),
+                                  label: countedWords(context,
+                                      sellerModel?.productCount ?? 0, 'items',
+                                      written: NumberFormat.compact().format(
+                                          sellerModel?.productCount ?? 0))),
                             ]),
                       ]),
                 ),

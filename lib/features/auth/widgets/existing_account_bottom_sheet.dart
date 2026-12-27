@@ -81,8 +81,7 @@ class _ExistingAccountBottomSheetState
                       RouterHelper.getOtpRegistrationRoute(
                         tempToken: tempToken!,
                         userInput: widget.profileModel.email ?? '',
-                        userName:
-                            widget.profileModel.fullName,
+                        userName: widget.profileModel.fullName,
                         action: RouteAction.push,
                       );
                     }
@@ -125,8 +124,7 @@ class _ExistingAccountBottomSheetState
                       RouterHelper.getOtpRegistrationRoute(
                         tempToken: tempToken!,
                         userInput: widget.profileModel.email ?? '',
-                        userName:
-                            widget.profileModel.fullName,
+                        userName: widget.profileModel.fullName,
                         action: RouteAction.push,
                       );
                     }

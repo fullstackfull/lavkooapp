@@ -232,8 +232,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
   }
 
   @override
-  Future<ApiResponseModel> duePaymentByOfflinePayment(int orderId,
-      String paymentMethod, String? orderDueNote, String? methodId,
+  Future<ApiResponseModel> duePaymentByOfflinePayment(
+      int orderId, String paymentMethod, String? orderDueNote, String? methodId,
       {Map<String, String> written = const {}}) async {
     try {
       final response =

@@ -82,8 +82,8 @@ class OrderDetailsService implements OrderDetailsServiceInterface {
   }
 
   @override
-  Future duePaymentByOfflinePayment(int orderId, String paymentMethod,
-      String? orderDueNote, String? methodId,
+  Future duePaymentByOfflinePayment(
+      int orderId, String paymentMethod, String? orderDueNote, String? methodId,
       {Map<String, String> written = const {}}) async {
     return await orderDetailsRepositoryInterface.duePaymentByOfflinePayment(
         orderId, paymentMethod, orderDueNote, methodId,

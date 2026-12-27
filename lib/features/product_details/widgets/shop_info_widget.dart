@@ -93,16 +93,14 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
                                   isStar: true,
                                   label: [
                                     if (average > 0) average.toStringAsFixed(1),
-                                    countedWords(
-                                        context, reviews, 'ratings'),
+                                    countedWords(context, reviews, 'ratings'),
                                   ].join(' · ')),
                             ShopFact(
                                 icon: Icons.inventory_2_outlined,
-                                label:
-                                    countedWords(
-                                        context, info.totalProduct ?? 0, 'items',
-                                        written: NumberFormat.compact()
-                                            .format(info.totalProduct ?? 0))),
+                                label: countedWords(
+                                    context, info.totalProduct ?? 0, 'items',
+                                    written: NumberFormat.compact()
+                                        .format(info.totalProduct ?? 0))),
                           ]),
                       ]),
                 ),

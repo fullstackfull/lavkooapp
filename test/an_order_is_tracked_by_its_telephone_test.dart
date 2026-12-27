@@ -34,7 +34,8 @@ class _Shop extends Fake implements OrderDetailsServiceInterface {
 
 void main() {
   Future<OrderDetailsController> open(WidgetTester tester, String order) async {
-    final tracking = OrderDetailsController(orderDetailsServiceInterface: _Shop());
+    final tracking =
+        OrderDetailsController(orderDetailsServiceInterface: _Shop());
     await tracking.trackOrder(orderId: '7', phoneNumber: '+966500000000');
     await ScreenHarness.open(tester,
         screen: TrackingResultScreen(orderID: order),

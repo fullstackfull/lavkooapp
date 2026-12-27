@@ -14,15 +14,12 @@ class _Shop extends Fake implements SearchProductServiceInterface {
       (asked[name] = Completer()).future;
 
   void answer(String name, Map<int, String> products) =>
-      asked[name]!.complete(ApiResponseModel.withSuccess(Response(
-          requestOptions: RequestOptions(),
-          statusCode: 200,
-          data: {
-            'products': [
-              for (final one in products.entries)
-                {'id': one.key, 'name': one.value}
-            ]
-          })));
+      asked[name]!.complete(ApiResponseModel.withSuccess(
+          Response(requestOptions: RequestOptions(), statusCode: 200, data: {
+        'products': [
+          for (final one in products.entries) {'id': one.key, 'name': one.value}
+        ]
+      })));
 }
 
 /// The names under the search field belong to the letters that stand in it, and each leads to its own product.

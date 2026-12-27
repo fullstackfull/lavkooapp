@@ -14,9 +14,9 @@ import 'app_screen_harness.dart';
 void main() {
   test('every language has every form of every counted noun', () {
     for (final language in ['ar', 'bn', 'en', 'es', 'hi']) {
-      final words = jsonDecode(
-              File('assets/language/$language.json').readAsStringSync())
-          as Map<String, dynamic>;
+      final words =
+          jsonDecode(File('assets/language/$language.json').readAsStringSync())
+              as Map<String, dynamic>;
       for (final noun in ['items', 'ratings', 'orders', 'points']) {
         for (final form in ['one', 'two', 'few', 'many', 'hundred']) {
           expect(words['${noun}_$form'], isA<String>(),
@@ -26,11 +26,11 @@ void main() {
     }
   });
 
-  Future<void> open(WidgetTester tester, Widget body) => ScreenHarness.open(
-      tester,
-      locale: const Locale('ar'),
-      screenSize: const Size(390, 800),
-      screen: Scaffold(body: body));
+  Future<void> open(WidgetTester tester, Widget body) =>
+      ScreenHarness.open(tester,
+          locale: const Locale('ar'),
+          screenSize: const Size(390, 800),
+          screen: Scaffold(body: body));
 
   testWidgets('an Arabic count is written as Arabic counts', (tester) async {
     late BuildContext context;

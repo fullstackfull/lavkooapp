@@ -84,8 +84,7 @@ class ProductTitleWidget extends StatelessWidget {
                     ],
                     if (reviews > 0) ...[
                       Flexible(
-                        child: Text(
-                            countedWords(context, reviews, 'ratings'),
+                        child: Text(countedWords(context, reviews, 'ratings'),
                             style: textMedium.copyWith(
                                 fontSize: 14,
                                 color: palette.mutedText,

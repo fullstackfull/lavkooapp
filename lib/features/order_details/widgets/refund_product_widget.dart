@@ -103,12 +103,11 @@ class _RefundProductWidgetState extends State<RefundProductWidget> {
     final orderDetails = widget.orderDetailsModel;
     final orderType = widget.orderType;
 
-    return Consumer<RefundController>(
-        builder: (context, refundController, _) {
+    return Consumer<RefundController>(builder: (context, refundController, _) {
       final canRefund = _canRefundRequest(configModel);
       // Also where the order was opened by a message and not from the list of the orders.
-      final showRefundStatusButton = (orderDetails.refundReq ?? 0) != 0 &&
-          orderType != "POS";
+      final showRefundStatusButton =
+          (orderDetails.refundReq ?? 0) != 0 && orderType != "POS";
       if (!canRefund && !showRefundStatusButton) return const SizedBox();
       final isLoading = refundController.isRefund &&
           (orderDetails.id == refundController.getSelectedOrderDetailsId);

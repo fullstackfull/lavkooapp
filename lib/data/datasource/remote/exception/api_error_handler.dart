@@ -113,13 +113,14 @@ class ApiErrorHandler {
                   // and the customer was shown nothing at all. An object is
                   // read exactly as it always was.
                   if (error.response!.data is! Map) {
-                    errorDescription = _textOfANonObjectBody(
-                            error.response!.data) ??
-                        _notLoaded(error.response!.statusCode);
+                    errorDescription =
+                        _textOfANonObjectBody(error.response!.data) ??
+                            _notLoaded(error.response!.statusCode);
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?.firstOrNull?.message;
+                    errorDescription =
+                        errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response!.data['message'];
                   }
@@ -134,7 +135,8 @@ class ApiErrorHandler {
                   if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?.firstOrNull?.message;
+                    errorDescription =
+                        errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response!.data['message'];
                   }
@@ -147,13 +149,14 @@ class ApiErrorHandler {
                   // As 403 above: a body that is not an object used to throw
                   // out of the repository.
                   if (error.response!.data is! Map) {
-                    errorDescription = _textOfANonObjectBody(
-                            error.response!.data) ??
-                        _notLoaded(error.response!.statusCode);
+                    errorDescription =
+                        _textOfANonObjectBody(error.response!.data) ??
+                            _notLoaded(error.response!.statusCode);
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?.firstOrNull?.message;
+                    errorDescription =
+                        errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response?.data['message'] ?? '';
                   }
@@ -163,15 +166,15 @@ class ApiErrorHandler {
                     print(
                         "-----------500------------->>${error.response!.data}");
                   }
-                  errorDescription = _said(
-                      'internal_server_error', 'Internal server error');
+                  errorDescription =
+                      _said('internal_server_error', 'Internal server error');
                 case 503:
                   if (error.response!.data['message'] != null) {
                     errorDescription = error.response!.data['message'];
                   }
                 case 429:
-                  errorDescription = _said('too_many_requests',
-                      '${error.response!.statusMessage}');
+                  errorDescription = _said(
+                      'too_many_requests', '${error.response!.statusMessage}');
                   break;
                 default:
                   // The statuses with no case of their own -- a 422 from
@@ -181,9 +184,9 @@ class ApiErrorHandler {
                   // sentence for one with no `errors`; a body that is not an
                   // object used to throw out of the repository instead.
                   if (error.response!.data is! Map) {
-                    errorDescription = _textOfANonObjectBody(
-                            error.response!.data) ??
-                        _notLoaded(error.response!.statusCode);
+                    errorDescription =
+                        _textOfANonObjectBody(error.response!.data) ??
+                            _notLoaded(error.response!.statusCode);
                     break;
                   }
 
@@ -193,8 +196,7 @@ class ApiErrorHandler {
                       errorResponse.errors!.isNotEmpty) {
                     errorDescription = errorResponse;
                   } else {
-                    errorDescription =
-                        _notLoaded(error.response!.statusCode);
+                    errorDescription = _notLoaded(error.response!.statusCode);
                   }
               }
               break;

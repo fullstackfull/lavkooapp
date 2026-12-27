@@ -393,15 +393,14 @@ class _Driver {
         }
         await _settle(order['most'] as int? ?? 40000);
       case 'write': // {"nth": 0, "text": "…"}
-        final Finder field =
-            _nthField(order['nth'] as int? ?? 0);
+        final Finder field = _nthField(order['nth'] as int? ?? 0);
         await tester.ensureVisible(field);
         await _pump(200);
         _forget();
         await tester.enterText(field, order['text'] as String);
         if (order['send'] == true) {
-          await tester.testTextInput
-              .receiveAction(TextInputAction.values.byName('${order['with'] ?? 'done'}'));
+          await tester.testTextInput.receiveAction(
+              TextInputAction.values.byName('${order['with'] ?? 'done'}'));
         }
         await _settle();
       case 'scroll': // {"by": pixels, "nth": which list, "sideways": bool}
@@ -430,21 +429,25 @@ class _Driver {
               duration: const Duration(milliseconds: 250),
               curve: Curves.linear));
           await _settle();
-          return {..._seen(order), 'moved': isMoved, 'end': list.pixels >= list.maxScrollExtent - 1};
+          return {
+            ..._seen(order),
+            'moved': isMoved,
+            'end': list.pixels >= list.maxScrollExtent - 1
+          };
         }
         return {..._seen(order), 'moved': false, 'end': true};
       case 'pull': // refreshes by pulling the page down
         _forget();
-        await tester.fling(
-            find.byType(Scrollable).hitTestable().first, const Offset(0, 500), 1200);
+        await tester.fling(find.byType(Scrollable).hitTestable().first,
+            const Offset(0, 500), 1200);
         await _settle();
       case 'wait':
         await _pump(order['for'] as int? ?? 1000);
       case 'see':
         break;
       case 'picture':
-        await _photograph(order['to'] as String,
-            (order['ratio'] as num? ?? 1).toDouble());
+        await _photograph(
+            order['to'] as String, (order['ratio'] as num? ?? 1).toDouble());
         return {'kept': order['to']};
       case 'forget':
         _forget();
@@ -492,8 +495,8 @@ class _Driver {
                     ? find.byWidgetPredicate((widget) =>
                         widget is Icon &&
                         widget.icon?.codePoint == order['icon'])
-                    : find.byWidgetPredicate((widget) =>
-                        _nameOf(widget) == order['type']))
+                    : find.byWidgetPredicate(
+                        (widget) => _nameOf(widget) == order['type']))
         .hitTestable();
     final int count = all.evaluate().length;
     if (count == 0) {
@@ -530,24 +533,25 @@ class _Driver {
           PopupMenuButton() => widget.enabled,
           _ => false,
         };
-    for (final Element element in find
-        .byWidgetPredicate(isAControl)
-        .hitTestable()
-        .evaluate()) {
-      final Rect place = tester.getRect(find.byElementPredicate((one) => one == element));
+    for (final Element element
+        in find.byWidgetPredicate(isAControl).hitTestable().evaluate()) {
+      final Rect place =
+          tester.getRect(find.byElementPredicate((one) => one == element));
       if (!(Offset.zero & screen).overlaps(place)) continue;
       if (found.any((one) => one.$2['place'] == '$place')) continue;
       final List<String> says = [];
       void read(Element part) {
         final Widget widget = part.widget;
         if (widget is Text) {
-          final String text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
+          final String text =
+              widget.data ?? widget.textSpan?.toPlainText() ?? '';
           if (text.isNotEmpty) says.add(text);
         } else if (widget is Icon && widget.icon != null) {
           says.add('icon:${widget.icon!.codePoint}');
         } else if (widget is Image) {
           final String image = '${widget.image}';
-          final RegExpMatch? file = RegExp(r'[\w.-]+\.(png|jpg|jpeg|webp|svg|gif)').firstMatch(image);
+          final RegExpMatch? file =
+              RegExp(r'[\w.-]+\.(png|jpg|jpeg|webp|svg|gif)').firstMatch(image);
           says.add('image:${file?[0] ?? ''}');
         } else if (widget is Tooltip) {
           says.add('tip:${widget.message}');
@@ -561,7 +565,12 @@ class _Driver {
       if (widget is! EditableText) read(element);
       final Object? within = found
           .where((one) => one.$2['says'] == says.take(6).join(' | '))
-          .where((one) => (place.center - tester.getCenter(find.byElementPredicate((it) => it == one.$1))).distance < 4)
+          .where((one) =>
+              (place.center -
+                      tester.getCenter(
+                          find.byElementPredicate((it) => it == one.$1)))
+                  .distance <
+              4)
           .firstOrNull;
       if (within != null) continue;
       if (widget is EditableText) {
@@ -591,13 +600,46 @@ class _Driver {
     _controls = found;
   }
 
-  static final RegExp _ofTheApp =
-      RegExp(r'(Screen|Widget|Card|Sheet|Page|View|Tile|Bar|Button|Dialog|Row|Section|Item|Field|List|Carousel|Rail)\d?$');
+  static final RegExp _ofTheApp = RegExp(
+      r'(Screen|Widget|Card|Sheet|Page|View|Tile|Bar|Button|Dialog|Row|Section|Item|Field|List|Carousel|Rail)\d?$');
   static const Set<String> _ofFlutter = {
-    'ListView', 'GridView', 'CustomScrollView', 'SingleChildScrollView', 'PageView', 'ListTile', 'AppBar', 'Row', 'Card', 'Dialog',
-    'InkWell', 'IconButton', 'TextButton', 'ElevatedButton', 'OutlinedButton', 'TextField', 'TextFormField',
-    'NestedScrollView', 'NavigationToolbar', 'SliverAppBar', 'TabBar', 'TabBarView', 'KeepAlive', 'RawView', 'View', 'SliverList', 'SliverGrid', 'BottomSheet',
-    'DropdownButton', 'PopupMenuButton', 'SnackBar', 'DropdownButtonFormField', 'SafeArea', 'CupertinoButton', 'Scrollbar', 'RawScrollbar', 'ScrollView',
+    'ListView',
+    'GridView',
+    'CustomScrollView',
+    'SingleChildScrollView',
+    'PageView',
+    'ListTile',
+    'AppBar',
+    'Row',
+    'Card',
+    'Dialog',
+    'InkWell',
+    'IconButton',
+    'TextButton',
+    'ElevatedButton',
+    'OutlinedButton',
+    'TextField',
+    'TextFormField',
+    'NestedScrollView',
+    'NavigationToolbar',
+    'SliverAppBar',
+    'TabBar',
+    'TabBarView',
+    'KeepAlive',
+    'RawView',
+    'View',
+    'SliverList',
+    'SliverGrid',
+    'BottomSheet',
+    'DropdownButton',
+    'PopupMenuButton',
+    'SnackBar',
+    'DropdownButtonFormField',
+    'SafeArea',
+    'CupertinoButton',
+    'Scrollbar',
+    'RawScrollbar',
+    'ScrollView',
   };
 
   List<String> _written() => find
@@ -605,7 +647,9 @@ class _Driver {
       .evaluate()
       .map((Element text) => (text.widget as RichText).text.toPlainText())
       .map((text) => text.replaceAll(RegExp(r'\s+'), ' ').trim())
-      .where((text) => text.isNotEmpty && text.codeUnits.any((unit) => unit < 0xE000 || unit > 0xF8FF))
+      .where((text) =>
+          text.isNotEmpty &&
+          text.codeUnits.any((unit) => unit < 0xE000 || unit > 0xF8FF))
       .toList();
 
   /// What of an answer can be read on the page: its words as they are, its numbers as they are or as an amount.
@@ -613,7 +657,8 @@ class _Driver {
     final String page = written.join('\n').replaceAll(',', '');
     final List<Map<String, Object?>> all = [];
     for (final Object? one in _answers) {
-      final Map<String, Object?> asked = (one as List)[0] as Map<String, Object?>;
+      final Map<String, Object?> asked =
+          (one as List)[0] as Map<String, Object?>;
       final Set<String> shown = {};
       int values = 0;
       void walk(Object? value, String key) {
@@ -625,11 +670,15 @@ class _Driver {
           }
         } else if (value is String && value.trim().length > 2) {
           values++;
-          if (page.contains(value.replaceAll(RegExp(r'\s+'), ' ').replaceAll(',', '').trim())) shown.add('$key: $value');
+          if (page.contains(
+              value.replaceAll(RegExp(r'\s+'), ' ').replaceAll(',', '').trim()))
+            shown.add('$key: $value');
         } else if (value is num && value.abs() > 9) {
           values++;
-          if (RegExp('(?<![\\d.])${value.toStringAsFixed(2)}(?!\\d)').hasMatch(page) ||
-              (value is int && RegExp('(?<![\\d.])$value(?!\\d)').hasMatch(page))) {
+          if (RegExp('(?<![\\d.])${value.toStringAsFixed(2)}(?!\\d)')
+                  .hasMatch(page) ||
+              (value is int &&
+                  RegExp('(?<![\\d.])$value(?!\\d)').hasMatch(page))) {
             shown.add('$key: $value');
           }
         }
@@ -640,7 +689,10 @@ class _Driver {
         'asked': '${asked['method']} ${asked['path']}',
         'values': values,
         'read': shown.length,
-        'such as': shown.take(4).map((text) => text.characters.take(80).toString()).toList()
+        'such as': shown
+            .take(4)
+            .map((text) => text.characters.take(80).toString())
+            .toList()
       });
     }
     return all;

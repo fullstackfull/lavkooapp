@@ -50,8 +50,8 @@ class _RestockListScreenState extends State<RestockListScreen> {
         title: getTranslated('restock_request', context)!,
         subtitle: asked == null || asked.isEmpty
             ? null
-            : countedWords(context,
-                restock.restockProductModel?.totalSize ?? 0, 'items'),
+            : countedWords(
+                context, restock.restockProductModel?.totalSize ?? 0, 'items'),
         controller: scrollController,
         onRefresh: () async => await restock.getRestockProductList(1),
         actions: [

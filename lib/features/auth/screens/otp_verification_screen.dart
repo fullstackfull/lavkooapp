@@ -344,8 +344,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                 context.read<OrderDetailsController>();
                             final answer = await orders.resentDigitalProductOtp(
                                 orderId: widget.orderId!);
-                            if (mounted &&
-                                answer.response?.statusCode == 200) {
+                            if (mounted && answer.response?.statusCode == 200) {
                               _startTimer();
                               setState(() {});
                             }

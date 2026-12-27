@@ -128,8 +128,8 @@ void main() {
                 create: (_) =>
                     AuthController(authServiceInterface: _SignedIn())),
             ChangeNotifierProvider(
-                create: (_) => AddressController(
-                    addressServiceInterface: _Addresses())),
+                create: (_) =>
+                    AddressController(addressServiceInterface: _Addresses())),
           ]);
       await tester.pump();
 
@@ -139,7 +139,8 @@ void main() {
     testWidgets('is asked for the address of its bill', (tester) async {
       final open = await checkout(tester, hasPhysical: false, billing: true);
 
-      expect(find.text(words('en', 'select_a_billing_address')), findsOneWidget);
+      expect(
+          find.text(words('en', 'select_a_billing_address')), findsOneWidget);
       expect(open.addressOfTheBill, isNull);
       open.setBillingAddressIndex(1);
       expect(open.addressOfTheBill, 1);

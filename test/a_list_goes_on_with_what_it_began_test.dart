@@ -29,8 +29,7 @@ void main() {
   for (final type in [ProductType.bestSelling, ProductType.discountedProduct]) {
     test('the second page of $type is of $type', () async {
       final products = _Products();
-      final controller =
-          ProductController(productServiceInterface: products);
+      final controller = ProductController(productServiceInterface: products);
 
       await controller.getAllProductModelByType(offset: 2, type: type);
 

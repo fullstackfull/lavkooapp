@@ -222,8 +222,8 @@ class OrderDetailsController with ChangeNotifier {
     } else if (opened?.order?.status case final status?) {
       searching = false;
       _trackOrderDetailsModel = TrackOrderDetailsModel.ofStatus(status,
-          isDigital: _orderDetails!.every(
-              (line) => line.productDetails?.productType == 'digital'));
+          isDigital: _orderDetails!
+              .every((line) => line.productDetails?.productType == 'digital'));
     } else {
       searching = false;
       ApiChecker.checkApi(apiResponse);
@@ -664,8 +664,8 @@ class OrderDetailsController with ChangeNotifier {
     return apiResponse;
   }
 
-  Future<ApiResponseModel> duePaymentByOfflinePayment(int orderId,
-      String paymentMethod, String? orderDueNote, String? methodId,
+  Future<ApiResponseModel> duePaymentByOfflinePayment(
+      int orderId, String paymentMethod, String? orderDueNote, String? methodId,
       {Map<String, String> written = const {}}) async {
     _isLoading = true;
     notifyListeners();

@@ -18,7 +18,8 @@ class _Shop extends Fake implements SearchProductServiceInterface {
 /// A search opened over another one: what is sorted and narrowed is what stands in the field that is seen.
 void main() {
   testWidgets('the field that is seen is the one that is read', (tester) async {
-    final search = SearchProductController(searchProductServiceInterface: _Shop());
+    final search =
+        SearchProductController(searchProductServiceInterface: _Shop());
     await ScreenHarness.open(tester,
         screen: const Scaffold(body: SearchSuggestion()),
         providers: [ChangeNotifierProvider.value(value: search)]);

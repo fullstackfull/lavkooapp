@@ -374,7 +374,8 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('cash stays chosen when it is pressed again, and asks what note is paid with',
+    testWidgets(
+        'cash stays chosen when it is pressed again, and asks what note is paid with',
         (WidgetTester tester) async {
       await openTheSheet(tester, <Map<String, dynamic>>[], takesCash: true);
       await pressTheWaysToPay(tester);

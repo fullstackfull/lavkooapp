@@ -15,10 +15,10 @@ void main() {
 
   test('a refusal without a reason does not throw', () {
     for (final status in [400, 403]) {
-      expect(() => said(status, <String, dynamic>{'errors': {}}),
-          returnsNormally);
-      expect(() => said(status, <String, dynamic>{'errors': []}),
-          returnsNormally);
+      expect(
+          () => said(status, <String, dynamic>{'errors': {}}), returnsNormally);
+      expect(
+          () => said(status, <String, dynamic>{'errors': []}), returnsNormally);
     }
   });
 

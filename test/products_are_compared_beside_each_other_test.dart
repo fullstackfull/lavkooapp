@@ -15,13 +15,13 @@ void main() {
                     child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-          for (final name in const [
-            'Cream',
-            'A serum for the face whose name does not end on the first line'
-          ])
-            Expanded(
-                child: CompareCard(product: Product(id: 1, name: name)))
-        ])))));
+              for (final name in const [
+                'Cream',
+                'A serum for the face whose name does not end on the first line'
+              ])
+                Expanded(
+                    child: CompareCard(product: Product(id: 1, name: name)))
+            ])))));
 
     expect(tester.takeException(), isNull);
     final removals = find.byIcon(Icons.close_rounded);

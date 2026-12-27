@@ -180,8 +180,8 @@ class LavkooNoAnswer extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(getTranslated(trouble, context)!,
-                    style: textMedium.copyWith(
-                        fontSize: 14, color: palette.text)),
+                    style:
+                        textMedium.copyWith(fontSize: 14, color: palette.text)),
               ),
               TextButton(
                 onPressed: () => _again(context),
