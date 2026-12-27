@@ -613,12 +613,13 @@ class CheckoutController with ChangeNotifier {
 
   bool isWalletChecked = false;
 
+  /// One way is chosen at a time, and pressing the chosen one again leaves it chosen.
   void setOfflineChecked(
     String type, {
     bool notify = true,
   }) {
     if (type == 'offline') {
-      isOfflineChecked = !isOfflineChecked;
+      isOfflineChecked = true;
 
       isCODChecked = false;
 
@@ -628,7 +629,7 @@ class CheckoutController with ChangeNotifier {
 
       setOfflinePaymentMethodSelectedIndex(0);
     } else if (type == 'cod') {
-      isCODChecked = !isCODChecked;
+      isCODChecked = true;
 
       isOfflineChecked = false;
 
@@ -636,7 +637,7 @@ class CheckoutController with ChangeNotifier {
 
       _paymentMethodIndex = -1;
     } else if (type == 'wallet') {
-      isWalletChecked = !isWalletChecked;
+      isWalletChecked = true;
 
       isOfflineChecked = false;
 

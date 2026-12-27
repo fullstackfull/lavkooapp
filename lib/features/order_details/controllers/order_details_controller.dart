@@ -468,9 +468,10 @@ class OrderDetailsController with ChangeNotifier {
   int _paymentMethodIndex = -1;
   int get paymentMethodIndex => _paymentMethodIndex;
 
+  /// One way is chosen at a time, and pressing the chosen one again leaves it chosen.
   void setOfflineChecked(String type, {bool notify = true}) {
     if (type == 'offline') {
-      isOfflineChecked = !isOfflineChecked;
+      isOfflineChecked = true;
       isCODChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
@@ -480,14 +481,14 @@ class OrderDetailsController with ChangeNotifier {
               .offlinePaymentModel,
           notify: false);
     } else if (type == 'cod') {
-      isCODChecked = !isCODChecked;
+      isCODChecked = true;
       isOfflineChecked = false;
       isWalletChecked = false;
       _paymentMethodIndex = -1;
       Provider.of<CheckoutController>(Get.context!, listen: false)
           .setOfflineChecked('cod');
     } else if (type == 'wallet') {
-      isWalletChecked = !isWalletChecked;
+      isWalletChecked = true;
       isOfflineChecked = false;
       isCODChecked = false;
       _paymentMethodIndex = -1;

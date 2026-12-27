@@ -4,6 +4,7 @@ import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
+import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -40,9 +41,9 @@ class PaymentMethodBottomSheetWidgetState
   @override
   void initState() {
     changeAmountTextController.text = PriceConverter.amountToType(
-            context,
-            Provider.of<CheckoutController>(context, listen: false)
-                .cashChangesAmount);
+        context,
+        Provider.of<CheckoutController>(context, listen: false)
+            .cashChangesAmount);
     if ((configModel?.cashOnDelivery ?? false) &&
         !widget.onlyDigital &&
         !checkoutController.isCODChecked) {
@@ -105,6 +106,7 @@ class PaymentMethodBottomSheetWidgetState
                       ? () => checkoutController.setOfflineChecked('cod')
                       : null,
                   isCash: checkoutController.isCODChecked,
+                  cashDetails: ChangeAmountField(changeAmountTextController),
                   onWallet: configModel?.walletStatus == 1 &&
                           Provider.of<AuthController>(context, listen: false)
                               .isLoggedIn()

@@ -21,6 +21,7 @@ import 'package:syriapharmacy/features/checkout/widgets/choose_payment_widget.da
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
@@ -249,10 +250,11 @@ void main() {
     late CouponController coupons;
 
     Future<void> openTheSheet(
-        WidgetTester tester, List<Map<String, dynamic>> payLater) async {
+        WidgetTester tester, List<Map<String, dynamic>> payLater,
+        {bool takesCash = false}) async {
       final ConfigModel config = shopConfig(systemTaxIncludeStatus: 1)
         ..digitalPayment = true
-        ..cashOnDelivery = false
+        ..cashOnDelivery = takesCash
         ..paymentMethodImagePath = 'https://shop.example/gateway'
         ..paymentMethods = <PaymentMethods>[
           PaymentMethods.fromJson(_gateway('paymob'))
@@ -366,6 +368,30 @@ void main() {
               of: find.byType(ChoosePaymentWidget),
               matching: find.text('Tamara')),
           findsOneWidget);
+    });
+
+    testWidgets('cash stays chosen when it is pressed again, and asks what note is paid with',
+        (WidgetTester tester) async {
+      await openTheSheet(tester, <Map<String, dynamic>>[], takesCash: true);
+      await pressTheWaysToPay(tester);
+      expect(checkout.isCODChecked, isTrue);
+
+      await tester.tap(find.byIcon(Icons.payments_outlined).last);
+      await tester.pump();
+
+      expect(checkout.isCODChecked, isTrue);
+      expect(find.byType(ChangeAmountField), findsOneWidget);
+    });
+
+    testWidgets('a document the shop has not written yet opens nothing',
+        (WidgetTester tester) async {
+      await openTheSheet(tester, <Map<String, dynamic>>[]);
+      await tester
+          .tap(find.text(languageFile('en')['terms_condition'] as String));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CheckoutScreen), findsOneWidget);
     });
 
     testWidgets('judges the order as it stands when the sheet is opened',

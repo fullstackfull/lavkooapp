@@ -210,7 +210,7 @@ class ChangeAmountField extends StatelessWidget {
     final decimals = PriceConverter.decimalsToType(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 2, 0, 14),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CustomTextFieldWidget(
           controller: controller,
