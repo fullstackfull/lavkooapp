@@ -113,7 +113,8 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
                                       option.title == attribute.name)
                                   .firstOrNull
                                   ?.options
-                                  ?.map((option) => option.trim())
+                                  ?.map((option) =>
+                                      '\u2068${option.trim()}\u2069')
                                   .join('، ') ??
                               '—'),
                         },
