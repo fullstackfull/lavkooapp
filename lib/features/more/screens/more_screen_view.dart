@@ -93,7 +93,7 @@ class _MoreScreenState extends State<MoreScreen> {
             'notification',
             () =>
                 RouterHelper.getNotificationRoute(action: RouteAction.push),
-            trailing: isSignedIn && news > 0 ? LavkooCount(news) : null),
+            trailing: isSignedIn && news > 0 ? LavkooTally(news) : null),
         row(Icons.settings_outlined, 'settings',
             () => RouterHelper.getSettingsRoute(action: RouteAction.push)),
       ]),
@@ -114,7 +114,7 @@ class _MoreScreenState extends State<MoreScreen> {
               'refer_and_earn',
               () =>
                   RouterHelper.getReferAndEarnRoute(action: RouteAction.push),
-              trailing: LavkooCount((context
+              trailing: LavkooTally((context
                           .watch<ProfileController>()
                           .userInfoModel
                           ?.referCount ??

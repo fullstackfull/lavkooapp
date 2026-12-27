@@ -1,0 +1,152 @@
+import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/garden_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+
+/// The ground a page stands on: the garden from its sky to its foot, with one field of light from
+/// the lamp above and one from the leaves below.
+///
+/// It is drawn once and lies still; what the page holds scrolls over it.
+class LavkooGround extends StatelessWidget {
+  const LavkooGround({super.key, required this.child, this.look});
+
+  final Widget child;
+
+  /// The look it is drawn in; null is the page's own.
+  final LavkooLook? look;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: GroundPainter((look ?? LavkooLook.of(context)).garden),
+              ),
+            ),
+          ),
+          child,
+        ],
+      );
+}
+
+/// The piece of the page's ground that lies behind a bar held at the top of the screen, so that what
+/// scrolls under the bar goes out in the ground and not behind a plate. Its lower edge is soft.
+class LavkooGroundPatch extends StatelessWidget {
+  const LavkooGroundPatch({super.key, this.strength = 1, this.softEdge = 18});
+
+  /// Nothing at the top of the page, everything once the page runs beneath the bar.
+  final double strength;
+  final double softEdge;
+
+  @override
+  Widget build(BuildContext context) => strength == 0
+      ? const SizedBox.expand()
+      : IgnorePointer(
+          child: Opacity(
+            opacity: strength,
+            child: CustomPaint(
+              painter: _PatchPainter(
+                LavkooLook.of(context).garden,
+                screen: MediaQuery.sizeOf(context),
+                softEdge: softEdge,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
+}
+
+@visibleForTesting
+class GroundPainter extends CustomPainter {
+  const GroundPainter(this.garden);
+
+  final GardenColors garden;
+
+  @override
+  void paint(Canvas canvas, Size size) => _paintGround(canvas, size, garden);
+
+  @override
+  bool shouldRepaint(GroundPainter old) => old.garden != garden;
+}
+
+class _PatchPainter extends CustomPainter {
+  const _PatchPainter(this.garden,
+      {required this.screen, required this.softEdge});
+
+  final GardenColors garden;
+  final Size screen;
+  final double softEdge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final solid = Rect.fromLTWH(0, 0, size.width, size.height - softEdge);
+    canvas
+      ..save()
+      ..clipRect(solid);
+    _paintGround(canvas, screen, garden);
+    canvas.restore();
+
+    final foot = Rect.fromLTWH(0, solid.bottom, size.width, softEdge);
+    final colour = _colourAt(solid.bottom / screen.height);
+    canvas.drawRect(
+      foot,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [colour, colour.withValues(alpha: 0)],
+        ).createShader(foot),
+    );
+  }
+
+  /// The ground near the top of the page, where the light above has already half gone out.
+  Color _colourAt(double height) => Color.alphaBlend(
+        garden.lightAbove.withValues(alpha: garden.lightAbove.a * .3),
+        Color.lerp(garden.ground[0], garden.ground[1],
+            (height / _middle).clamp(0, 1))!,
+      );
+
+  @override
+  bool shouldRepaint(_PatchPainter old) =>
+      old.garden != garden || old.screen != screen || old.softEdge != softEdge;
+}
+
+const double _middle = .46;
+
+void _paintGround(Canvas canvas, Size size, GardenColors garden) {
+  final page = Offset.zero & size;
+  canvas.drawRect(
+    page,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: garden.ground,
+        stops: const [0, _middle, 1],
+      ).createShader(page),
+  );
+  _paintLight(canvas, page, garden.lightAbove,
+      centre: const Alignment(-.5, -1.12), reach: 1);
+  _paintLight(canvas, page, garden.lightBelow,
+      centre: const Alignment(.9, 1.06), reach: 1.05);
+}
+
+/// [reach] is measured in the width of the page.
+void _paintLight(Canvas canvas, Rect page, Color light,
+    {required Alignment centre, required double reach}) {
+  canvas.drawRect(
+    page,
+    Paint()
+      ..shader = RadialGradient(
+        center: centre,
+        radius: reach * page.width / page.shortestSide,
+        colors: [
+          light,
+          light.withValues(alpha: light.a * .42),
+          light.withValues(alpha: 0),
+        ],
+        stops: const [0, .45, 1],
+      ).createShader(page),
+  );
+}

@@ -3,14 +3,19 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A page of the app: its name written large at the top of what is read, gathering into the header of the look as the page scrolls, and what
@@ -131,16 +136,18 @@ class LavkooPage extends StatelessWidget {
       resizeToAvoidBottomInset: !keepsKeyboardOver,
       floatingActionButton: floating,
       bottomNavigationBar: bottom,
-      body: StripsOverTheScreen(
-        child: onRefresh == null
-            ? page
-            : RefreshIndicator(
-                onRefresh: onRefresh!,
-                edgeOffset: MediaQuery.paddingOf(context).top + 60,
-                color: LavkooLook.of(context).palette.onPrimary,
-                backgroundColor: LavkooLook.of(context).palette.primary,
-                child: page,
-              ),
+      body: LavkooGround(
+        child: StripsOverTheScreen(
+          child: onRefresh == null
+              ? page
+              : RefreshIndicator(
+                  onRefresh: onRefresh!,
+                  edgeOffset: MediaQuery.paddingOf(context).top + 60,
+                  color: LavkooLook.of(context).palette.onPrimary,
+                  backgroundColor: LavkooLook.of(context).palette.primary,
+                  child: page,
+                ),
+        ),
       ),
     );
   }
@@ -249,15 +256,14 @@ class _Header extends SliverPersistentHeaderDelegate {
     final size = _isCentred ? _small : lerpDouble(_large, _small, gathered)!;
 
     return Stack(clipBehavior: Clip.none, children: [
-      // A page's own colour behind the clock, where a floating header leaves a gap that the page would run through.
-      if (isCapsule)
+      // The page's own ground behind the clock, where a floating header leaves a gap that the page would run through.
+      if (isCapsule || isPlain)
         Positioned(
           left: 0,
           right: 0,
           top: 0,
-          height: top + 4,
-          child: ColoredBox(
-              color: look.palette.background.withValues(alpha: strength * .92)),
+          height: isPlain ? top + _row + 14 : top + _row * .6,
+          child: LavkooGroundPatch(strength: strength),
         ),
       Positioned(
         left: inset,
@@ -265,9 +271,7 @@ class _Header extends SliverPersistentHeaderDelegate {
         top: isCapsule ? top + 2 : 0,
         height: isCapsule ? _row - 4 : top + _row,
         child: isPlain
-            ? ColoredBox(
-                color:
-                    look.palette.background.withValues(alpha: strength * .96))
+            ? const SizedBox.shrink()
             : LavkooGlass(
                 look: look,
                 place: GlassPlace.header,
@@ -372,52 +376,29 @@ class LavkooRoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
 
-    return Semantics(
-      button: true,
-      label: count > 0 ? '$label, $count' : label,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: label,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 24,
-          child: SizedBox.square(
-            dimension: 48,
-            child: Stack(alignment: Alignment.center, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isOn ? palette.primary : palette.surface,
-                  shape: BoxShape.circle,
-                  border: look.hairline,
-                ),
-                child: Icon(icon,
-                    size: look.shape.iconSize.clamp(16, 22),
-                    color: isOn ? palette.onPrimary : palette.text),
-              ),
-              if (count > 0)
-                PositionedDirectional(
-                  top: 2,
-                  end: 2,
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 18, minHeight: 18),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: palette.accent,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Text('$count',
-                        textScaler: TextScaler.noScaling,
-                        style: textBold.copyWith(
-                            fontSize: 10, color: palette.onAccent)),
-                  ),
-                ),
-            ]),
-          ),
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: LavkooPress(
+        onTap: onTap,
+        outline: RoundOutline.all(24),
+        label: count > 0 ? '$label, $count' : label,
+        gives: .92,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Stack(alignment: Alignment.center, children: [
+            LavkooRoundPlate(
+              size: 42,
+              isLit: isOn,
+              child: Icon(icon,
+                  size: look.shape.iconSize.clamp(16, 22),
+                  color: LavkooRoundGlass.plateInk(look, isLit: isOn)),
+            ),
+            if (count > 0)
+              PositionedDirectional(
+                  top: 1, end: 1, child: LavkooCountMark(count)),
+          ]),
         ),
       ),
     );

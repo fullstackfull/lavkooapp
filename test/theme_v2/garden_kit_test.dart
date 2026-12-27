@@ -1,0 +1,383 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_goal.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
+
+import '../the_apps_letters.dart';
+import 'worn.dart';
+
+/// The parts of the garden at night that every screen is built from keep what they promise: a figure ends on the words it was given, a
+/// reader of the screen hears what the eye sees, everything answers to the direction of the page, and nothing is missing where nothing may
+/// move.
+void main() {
+  setUpAll(readTheAppsLetters);
+
+  String written(WidgetTester tester, [Type within = LavkooCount]) {
+    final text = tester.widget<Text>(
+        find.descendant(of: find.byType(within), matching: find.byType(Text)));
+    return text.data ?? text.textSpan!.toPlainText();
+  }
+
+  group('a figure', () {
+    Widget count(double value, String text, {double? from}) => LavkooCount(
+        value: value,
+        text: text,
+        from: from,
+        write: (step) => 'about ${step.toStringAsFixed(1)}');
+
+    testWidgets('ends on exactly the words it was given', (tester) async {
+      await tester
+          .pumpWidget(wearing(lookOf(), count(228, 'SAR 228.00', from: 0)));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(written(tester), startsWith('about '));
+
+      await tester.pump(LavkooCount.time);
+      await tester.pump();
+      expect(written(tester), 'SAR 228.00');
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('sets out from where it was caught', (tester) async {
+      await tester.pumpWidget(wearing(lookOf(), count(100, '100', from: 0)));
+      await tester.pump(const Duration(milliseconds: 150));
+      final caught = double.parse(written(tester).split(' ').last);
+      expect(caught, inExclusiveRange(0, 100));
+
+      await tester.pumpWidget(wearing(lookOf(), count(0, '0')));
+      await tester.pump(const Duration(milliseconds: 16));
+      final next = double.parse(written(tester).split(' ').last);
+      expect(next, closeTo(caught, 12));
+
+      await tester.pump(LavkooCount.time);
+      expect(written(tester), '0');
+    });
+
+    testWidgets('is there at once where nothing may move', (tester) async {
+      await tester.pumpWidget(wearing(
+          lookOf(), count(228, 'SAR 228.00', from: 0),
+          isReduced: true));
+      expect(written(tester), 'SAR 228.00');
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('is heard as it ends, and not on its way', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester
+          .pumpWidget(wearing(lookOf(), count(228, 'SAR 228.00', from: 0)));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.bySemanticsLabel('SAR 228.00'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('about')), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('that rolls is one text at rest', (tester) async {
+      await tester.pumpWidget(wearing(lookOf(), const LavkooRoll(3)));
+      await tester.pumpWidget(wearing(lookOf(), const LavkooRoll(4)));
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.text('3'), findsOneWidget, reason: 'it is on its way out');
+
+      await tester.pump(LavkooRoll.time);
+      await tester.pump();
+      expect(written(tester, LavkooRoll), '4');
+    });
+  });
+
+  group('an amount', () {
+    for (final amount in [
+      'SAR 1,234.50',
+      '1,234.500 د.ك',
+      '-59.30 SAR',
+      'SAR 48.48 - SAR 77.53',
+      '3 items',
+    ]) {
+      testWidgets('reads as it was written: $amount', (tester) async {
+        await tester.pumpWidget(wearing(lookOf(), LavkooMoney(amount)));
+        expect(written(tester, LavkooMoney), amount);
+        expect(find.text(amount), findsOneWidget);
+      });
+    }
+
+    test('has its currency and its fraction apart from its whole', () {
+      expect(LavkooMoney.partsOf('SAR 1,234.50'),
+          [('SAR ', false), ('1,234', true), ('.50', false)]);
+      expect(LavkooMoney.partsOf('551.70 SAR'),
+          [('551', true), ('.70', false), (' SAR', false)]);
+    });
+
+    test('is told from other words', () {
+      for (final amount in ['SAR 72.00', '1,234.500 د.ك', '-15%']) {
+        expect(LavkooMoney.isAmount(amount), isTrue, reason: amount);
+      }
+      for (final other in [
+        '2026-12-27',
+        'Olaya Street 12, floor 3',
+        'Riyadh'
+      ]) {
+        expect(LavkooMoney.isAmount(other), isFalse, reason: other);
+      }
+    });
+
+    testWidgets('keeps its small letters large enough to read', (tester) async {
+      await tester.pumpWidget(
+          wearing(lookOf(), const LavkooMoney('SAR 9.50', size: 14)));
+      final text = tester.widget<Text>(find.byType(Text));
+      (text.textSpan! as TextSpan).visitChildren((span) {
+        expect(span.style?.fontSize ?? 14, greaterThanOrEqualTo(11));
+        return true;
+      });
+    });
+  });
+
+  testWidgets('a goal says how far it has come, in the direction of the page',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final (language, isAtRight) in [('en', false), ('ar', true)]) {
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          const Center(
+              child: SizedBox(
+                  width: 300,
+                  child: LavkooGoalBar(reached: .25, label: 'delivery'))),
+          language: language,
+          isReduced: true));
+
+      final bar = tester.getCenter(find.byType(LavkooGoalBar)).dx;
+      final knob = tester.getCenter(find.byIcon(Icons.local_shipping_outlined));
+      expect(knob.dx > bar, isAtRight, reason: language);
+      expect(
+          tester.getSemantics(find.bySemanticsLabel('delivery')).value, '25%');
+    }
+    semantics.dispose();
+  });
+
+  test('the corner that is cut out is where the direction of the page ends',
+      () {
+    const pane = Rect.fromLTWH(0, 0, 300, 200);
+    const cut = NotchOutline(radius: 24);
+    for (final (direction, open, closed) in [
+      (TextDirection.ltr, const Offset(290, 10), const Offset(20, 20)),
+      (TextDirection.rtl, const Offset(10, 10), const Offset(280, 20)),
+    ]) {
+      final path = cut.pathOf(pane, direction);
+      expect(path.contains(open), isFalse, reason: '$direction');
+      expect(path.contains(closed), isTrue, reason: '$direction');
+    }
+  });
+
+  testWidgets('a pane is pressed, and a button inside it is its own',
+      (tester) async {
+    final pressed = <String>[];
+    await tester.pumpWidget(wearing(
+      lookOf(),
+      Center(
+        child: LavkooPane(
+          onTap: () => pressed.add('pane'),
+          child: SizedBox(
+            width: 200,
+            height: 120,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: LavkooRoundGlass(
+                icon: Icons.add,
+                label: 'add',
+                onTap: () => pressed.add('button'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.tapAt(tester.getCenter(find.byType(LavkooPane)));
+    await tester.pumpAndSettle();
+    expect(pressed, ['button', 'pane']);
+  });
+
+  testWidgets('a pressed thing keeps its size where nothing may move',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+      lookOf(),
+      Center(
+        child: LavkooPress(
+            onTap: () {}, child: const SizedBox(width: 100, height: 60)),
+      ),
+      isReduced: true,
+    ));
+    final finger =
+        await tester.startGesture(tester.getCenter(find.byType(LavkooPress)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+        tester
+            .widget<AnimatedScale>(find.descendant(
+                of: find.byType(LavkooPress),
+                matching: find.byType(AnimatedScale)))
+            .scale,
+        1);
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('what stands in the night wears it by day too', (tester) async {
+    late LavkooLook inside;
+    await tester.pumpWidget(wearing(
+      lookOf(),
+      LavkooNight(child: Builder(builder: (context) {
+        inside = LavkooLook.of(context);
+        return const SizedBox();
+      })),
+    ));
+    expect(inside.isDark, isTrue);
+    expect(inside.palette.background,
+        lookOf({}, Brightness.dark).palette.background);
+  });
+
+  testWidgets('the rings rest where nothing may move, and say what is awaited',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(wearing(
+        lookOf(), const Center(child: LavkooRings(label: 'one moment')),
+        isReduced: true));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.bySemanticsLabel('one moment'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  group('the objects of LAVKOO', () {
+    testWidgets('are all in the app, and each film has the frames it names',
+        (tester) async {
+      await tester.pumpWidget(wearing(lookOf(), const SizedBox()));
+      final context = tester.element(find.byType(SizedBox).first);
+      await tester.runAsync(() async {
+        for (final scene in LavkooScene.values) {
+          await precacheImage(AssetImage(scene.asset), context,
+              onError: (_, __) => fail('${scene.asset} is not there'));
+        }
+        for (final film in LavkooFilm.values) {
+          final strip = await _decoded(film.asset);
+          expect(strip.width, film.width * film.frames, reason: film.name);
+          expect(strip.height, film.height, reason: film.name);
+          strip.dispose();
+        }
+      });
+    });
+
+    testWidgets('a film ends by itself and rests on its last frame',
+        (tester) async {
+      var isOver = false;
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          Center(
+              child: LavkooFilmStrip(LavkooFilm.doorOpen,
+                  onEnd: () => isOver = true))));
+      await tester.runAsync(() => _decoded(LavkooFilm.doorOpen.asset));
+      await tester.pump();
+      for (var beat = 0; beat < 40 && !isOver; beat++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(isOver, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group('the colours', () {
+    for (final brightness in Brightness.values) {
+      test('are the garden\'s where the shop chose none, $brightness', () {
+        final look = lookOf({}, brightness);
+        expect(look.palette.background,
+            isNot(look.experience.palette(brightness).background));
+        expect(look.garden, same(look.garden));
+      });
+
+      test('are the shop\'s where it chose one, $brightness', () {
+        final look = lookOf({
+          brightness.name: {'primary': '#1E5B4C', 'background': '#102030'},
+        }, brightness);
+        expect(look.palette.primary, const Color(0xFF1E5B4C));
+        expect(look.palette.background, const Color(0xFF102030));
+        expect(look.garden.lamp.colors.last, const Color(0xFF1E5B4C));
+        expect(look.garden.ground[1], const Color(0xFF102030));
+      });
+
+      test('are read on what they stand on, $brightness', () {
+        final look = lookOf({}, brightness);
+        final garden = look.garden;
+        for (final ground in [...garden.ground, look.palette.surface]) {
+          for (final (name, ink) in [
+            ('ink', look.palette.text),
+            ('second', garden.secondInk),
+            ('quiet', look.palette.mutedText),
+            ('sand', garden.sandText),
+          ]) {
+            expect(contrastOf(ink, ground), greaterThanOrEqualTo(4.5),
+                reason: '$name on $ground');
+          }
+          for (final (name, mark) in [
+            ('sand', garden.sand),
+            ('good', garden.good),
+            ('back', garden.back),
+          ]) {
+            expect(contrastOf(mark, ground), greaterThanOrEqualTo(3),
+                reason: '$name on $ground');
+          }
+        }
+        for (final light in garden.lamp.colors) {
+          expect(contrastOf(garden.lampInk, light), greaterThanOrEqualTo(4.5),
+              reason: 'the words of a lit button on $light');
+        }
+        for (final light in garden.lampCard.colors) {
+          expect(
+              contrastOf(garden.lampCardInk, light), greaterThanOrEqualTo(4.5),
+              reason: 'the words of a lamp card on $light');
+        }
+      });
+    }
+  });
+
+  test('a spring begins at rest and ends at rest', () {
+    for (final spring in [LavkooSpring.tight, LavkooSpring.soft]) {
+      expect(spring.transform(0), 0);
+      expect(spring.transform(1), 1);
+      expect(spring.transform(.98), closeTo(1, .02));
+    }
+  });
+
+  testWidgets('the ground lies under a page and takes no touch from it',
+      (tester) async {
+    var touched = false;
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        LavkooGround(
+            child: Center(
+                child: TextButton(
+                    onPressed: () => touched = true,
+                    child: const Text('here'))))));
+    await tester.tap(find.text('here'));
+    expect(touched, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Future<({int width, int height, VoidCallback dispose})> _decoded(
+    String asset) async {
+  final strip = await decodeImageFromList(
+      (await rootBundle.load(asset)).buffer.asUint8List());
+  return (width: strip.width, height: strip.height, dispose: strip.dispose);
+}

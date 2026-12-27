@@ -1,0 +1,190 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+/// The outline of a surface of the garden.
+///
+/// Corners say what a thing is: 28 a stage or a sheet, 24 a pane, 16 a photograph, full round what
+/// can be pressed, an arch what is counted or sold, a corner cut out what holds a round button.
+@immutable
+sealed class PaneOutline {
+  const PaneOutline();
+
+  Path pathOf(Rect box, TextDirection direction);
+
+  /// The same outline as a rounded rectangle, where it [isRound]: those are cheaper to draw.
+  RRect? roundOf(Rect box, TextDirection direction) => null;
+
+  bool get isRound => false;
+}
+
+/// Ordinary round corners.
+class RoundOutline extends PaneOutline {
+  const RoundOutline(this.corners);
+
+  RoundOutline.all(double radius) : this(BorderRadius.circular(radius));
+
+  final BorderRadiusGeometry corners;
+
+  @override
+  bool get isRound => true;
+
+  @override
+  RRect roundOf(Rect box, TextDirection direction) =>
+      corners.resolve(direction).toRRect(box);
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) =>
+      Path()..addRRect(roundOf(box, direction));
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoundOutline && other.corners == corners;
+
+  @override
+  int get hashCode => corners.hashCode;
+}
+
+/// The niche: an arch above, small corners below. The window of whatever is counted or sold.
+class NicheOutline extends PaneOutline {
+  const NicheOutline({this.foot = 16});
+
+  final double foot;
+
+  @override
+  bool get isRound => true;
+
+  @override
+  RRect roundOf(Rect box, TextDirection direction) {
+    final arch = Radius.circular(math.min(box.width / 2, box.height));
+    final small = Radius.circular(math.min(foot, box.width / 2));
+    return RRect.fromRectAndCorners(box,
+        topLeft: arch, topRight: arch, bottomLeft: small, bottomRight: small);
+  }
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) =>
+      Path()..addRRect(roundOf(box, direction));
+
+  @override
+  bool operator ==(Object other) => other is NicheOutline && other.foot == foot;
+
+  @override
+  int get hashCode => foot.hashCode;
+}
+
+/// Round corners of which one is really cut away, to hold a round button of [button] with [gap] of
+/// the page's ground round it.
+class NotchOutline extends PaneOutline {
+  const NotchOutline({
+    required this.radius,
+    this.at = AlignmentDirectional.topEnd,
+    this.button = 48,
+    this.gap = 6,
+    this.shoulder = 18,
+  });
+
+  final double radius;
+
+  /// Which of the four corners.
+  final AlignmentDirectional at;
+  final double button;
+  final double gap;
+
+  /// How softly the edge turns into the cut.
+  final double shoulder;
+
+  double get cut => button + gap;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) {
+    final corner = at.resolve(direction);
+    final cutTopRight = _cutAtTheTopRight(box.size);
+    final turned = Matrix4.identity()
+      ..translateByDouble(box.center.dx, box.center.dy, 0, 1)
+      ..scaleByDouble(corner.x < 0 ? -1 : 1, corner.y > 0 ? -1 : 1, 1, 1)
+      ..translateByDouble(-box.width / 2, -box.height / 2, 0, 1);
+    return cutTopRight.transform(turned.storage);
+  }
+
+  Path _cutAtTheTopRight(Size size) {
+    final w = size.width, h = size.height;
+    final r = math.min(radius, math.min(w, h) / 2);
+    final c = math.min(cut, math.min(w, h) - r);
+    final s = math.min(shoulder, c / 2);
+    final hollow = Radius.circular(math.max(0, c - button / 2));
+
+    return Path()
+      ..moveTo(r, 0)
+      ..lineTo(w - c - s, 0)
+      ..arcToPoint(Offset(w - c, s), radius: Radius.circular(s))
+      ..lineTo(w - c, math.max(s, c - hollow.x))
+      ..arcToPoint(Offset(math.min(w - s, w - c + hollow.x), c),
+          radius: hollow, clockwise: false)
+      ..lineTo(w - s, c)
+      ..arcToPoint(Offset(w, c + s), radius: Radius.circular(s))
+      ..lineTo(w, h - r)
+      ..arcToPoint(Offset(w - r, h), radius: Radius.circular(r))
+      ..lineTo(r, h)
+      ..arcToPoint(Offset(0, h - r), radius: Radius.circular(r))
+      ..lineTo(0, r)
+      ..arcToPoint(Offset(r, 0), radius: Radius.circular(r))
+      ..close();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotchOutline &&
+      other.radius == radius &&
+      other.at == at &&
+      other.button == button &&
+      other.gap == gap &&
+      other.shoulder == shoulder;
+
+  @override
+  int get hashCode => Object.hash(radius, at, button, gap, shoulder);
+}
+
+/// A ticket: a bite out of both ends of the line it is torn along.
+class TicketOutline extends PaneOutline {
+  const TicketOutline({this.radius = 18, this.bite = 9, this.tearAt});
+
+  final double radius;
+  final double bite;
+
+  /// How far from its start a ticket is torn from top to foot, as a part of its width; null is one
+  /// that is torn along its middle, from side to side.
+  final double? tearAt;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) {
+    final bites = switch (tearAt) {
+      null => [box.centerLeft, box.centerRight],
+      final share => [
+          for (final edge in [box.top, box.bottom])
+            Offset(
+                direction == TextDirection.ltr
+                    ? box.left + box.width * share
+                    : box.right - box.width * share,
+                edge),
+        ],
+    };
+    return Path.combine(
+      PathOperation.difference,
+      Path()..addRRect(RRect.fromRectAndRadius(box, Radius.circular(radius))),
+      Path()
+        ..addOval(Rect.fromCircle(center: bites.first, radius: bite))
+        ..addOval(Rect.fromCircle(center: bites.last, radius: bite)),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TicketOutline &&
+      other.radius == radius &&
+      other.bite == bite &&
+      other.tearAt == tearAt;
+
+  @override
+  int get hashCode => Object.hash(radius, bite, tearAt);
+}

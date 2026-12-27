@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+
+/// A photograph set into the garden: cut to its outline, a little dimmed after dark, and lit on its
+/// upper edge like everything else there.
+class LavkooWindow extends StatelessWidget {
+  const LavkooWindow({
+    super.key,
+    required this.outline,
+    required this.child,
+    this.isDimmed = true,
+  });
+
+  final PaneOutline outline;
+  final Widget child;
+
+  /// Whether the night takes a little of its brightness, so that a white photograph is not the
+  /// brightest lamp of a dark page.
+  final bool isDimmed;
+
+  static const Color nightShade = Color(0x2403110B);
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final direction = Directionality.of(context);
+
+    return CustomPaint(
+      foregroundPainter: _EdgePainter(
+        outline,
+        direction: direction,
+        edge: look.isDark ? look.garden.edgeLit : const Color(0xE6FFFFFF),
+        line: look.isDark ? look.garden.line : const Color(0x24063522),
+      ),
+      child: _cut(
+        direction,
+        look.isDark && isDimmed
+            ? DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: const BoxDecoration(color: nightShade),
+                child: child,
+              )
+            : child,
+      ),
+    );
+  }
+
+  Widget _cut(TextDirection direction, Widget child) => outline.isRound
+      ? ClipRRect(clipper: _RoundClipper(outline, direction), child: child)
+      : ClipPath(clipper: OutlineClipper(outline, direction), child: child);
+}
+
+/// Cuts what it holds to an outline of the garden.
+class OutlineClipper extends CustomClipper<Path> {
+  const OutlineClipper(this.outline, this.direction);
+
+  final PaneOutline outline;
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) => outline.pathOf(Offset.zero & size, direction);
+
+  @override
+  bool shouldReclip(OutlineClipper old) =>
+      old.outline != outline || old.direction != direction;
+}
+
+class _RoundClipper extends CustomClipper<RRect> {
+  const _RoundClipper(this.outline, this.direction);
+
+  final PaneOutline outline;
+  final TextDirection direction;
+
+  @override
+  RRect getClip(Size size) => outline.roundOf(Offset.zero & size, direction)!;
+
+  @override
+  bool shouldReclip(_RoundClipper old) =>
+      old.outline != outline || old.direction != direction;
+}
+
+class _EdgePainter extends CustomPainter {
+  const _EdgePainter(this.outline,
+      {required this.direction, required this.edge, required this.line});
+
+  final PaneOutline outline;
+  final TextDirection direction;
+  final Color edge;
+  final Color line;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = (Offset.zero & size).deflate(.5);
+    canvas.drawPath(
+      outline.pathOf(box, direction),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [edge, line, line],
+          stops: const [0, .42, 1],
+        ).createShader(box),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EdgePainter old) =>
+      old.outline != outline ||
+      old.direction != direction ||
+      old.edge != edge ||
+      old.line != line;
+}
+
+/// The niche: the window of whatever is counted or sold, a category, a small product picture, a
+/// thumbnail. The chosen one has a ring of lamplight round it.
+class LavkooNiche extends StatelessWidget {
+  const LavkooNiche({
+    super.key,
+    required this.child,
+    this.width = 84,
+    this.height = 104,
+    this.isChosen = false,
+  });
+
+  final Widget child;
+  final double width;
+  final double height;
+  final bool isChosen;
+
+  static const double _ring = 2;
+  static const double _air = 2.5;
+
+  double get _foot => (width * .19).clamp(8, 20);
+
+  @override
+  Widget build(BuildContext context) {
+    final garden = LavkooLook.of(context).garden;
+    final around = isChosen ? _ring + _air : 0.0;
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: AnimatedContainer(
+        duration: LavkooMotion.of(context).duration * .6,
+        padding: EdgeInsets.all(around),
+        decoration: ShapeDecoration(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(width / 2),
+              bottom: Radius.circular(_foot + around),
+            ),
+            side: BorderSide(
+              color: isChosen ? garden.sand : garden.sand.withValues(alpha: 0),
+              width: _ring,
+            ),
+          ),
+        ),
+        child: LavkooWindow(
+          outline: NicheOutline(foot: _foot),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

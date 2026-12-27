@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:add_to_cart_animation/add_to_cart_animation.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -44,7 +42,6 @@ class DashBoardScreenState extends State<DashBoardScreen> {
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey();
   final PageStorageBucket bucket = PageStorageBucket();
   final ZoomDrawerController _drawerController = ZoomDrawerController();
-  final GlobalKey<CartIconKey> _cartNavKey = GlobalKey<CartIconKey>();
 
   bool singleVendor = false;
 
@@ -155,19 +152,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             }
             return;
           },
-          child: AddToCartAnimation(
-            cartKey: _cartNavKey,
-            height: 30,
-            width: 30,
-            opacity: 0.85,
-            dragAnimation: const DragToCartAnimationOptions(
-              rotation: true,
-            ),
-            jumpAnimation: const JumpAnimationOptions(),
-            createAddToCartAnimation: (addToCartAnimationMethod) {
-              AppConstants.runAddToCartAnimation = addToCartAnimationMethod;
-            },
-            child: Scaffold(
+          child: Scaffold(
               key: _scaffoldKey,
               // The page runs on beneath a bar that floats, and is told how much of it the bar covers.
               extendBody: look.components.navFloats,
@@ -193,13 +178,10 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                       onTap: _setPage,
                       screens: _screens,
                     ),
-            ),
           ),
         ),
         borderRadius: 24.0,
-        // Disable showShadow because ZoomDrawer implements shadows by duplicating the entire
-        // mainScreen widget tree under different Transform parents, which violates the uniqueness 
-        // constraint of the GlobalKey (_cartNavKey) used by AddToCartIcon inside the mainScreen.
+        // ZoomDrawer makes its shadows by drawing the whole screen again, keys and all.
         showShadow: false,
         angle: isLtr ? -10.0 : 10.0,
         drawerShadowsBackgroundColor: (isDark

@@ -211,7 +211,7 @@ class _ChatItemWidgetState extends State<ChatItemWidget> {
                       ),
                       if (unseen > 0) ...[
                         const SizedBox(width: 10),
-                        LavkooCount(unseen),
+                        LavkooTally(unseen),
                       ],
                     ]),
                   ]),

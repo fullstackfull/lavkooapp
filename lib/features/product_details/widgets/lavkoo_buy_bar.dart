@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
-import 'package:syriapharmacy/features/dashboard/widgets/lavkoo_nav_bar.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -105,7 +105,7 @@ class LavkooBasket extends StatelessWidget {
             ),
             if (count > 0)
               PositionedDirectional(
-                  top: 5, end: 4, child: CountBadge(count: count, look: look)),
+                  top: 5, end: 4, child: LavkooCountMark(count)),
           ]),
         ),
       ),

@@ -5,7 +5,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -65,7 +65,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
         return;
       },
       child: LavkooNotice(
-        picture: Images.maintenance,
+        picture: LavkooScene.hourglass.asset,
         title: isSaid(messages?.maintenanceMessage)
             ? messages!.maintenanceMessage!
             : getTranslated('maintenance_title', context)!,

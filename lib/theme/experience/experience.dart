@@ -178,6 +178,10 @@ class ExperienceAppearance extends _Group {
 class ExperiencePalette extends _Group {
   const ExperiencePalette._(super.values);
 
+  /// This palette with other colours under the names in [colours].
+  ExperiencePalette replacing(Map<String, String> colours) =>
+      colours.isEmpty ? this : ExperiencePalette._({..._values, ...colours});
+
   Color color(String role) =>
       Color(0xFF000000 | int.parse(word(role).substring(1), radix: 16));
 

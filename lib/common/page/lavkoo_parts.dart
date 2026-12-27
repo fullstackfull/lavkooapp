@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_fills.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A part of a page that is read as one thing, with its name over it when it needs one.
@@ -34,63 +40,62 @@ class LavkooPanel extends StatelessWidget {
     final palette = look.palette;
     final title = this.title;
 
-    return Padding(
-      padding: margin,
-      child: DecoratedBox(
-        decoration: look.card.copyWith(color: color),
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: look.cardCorners,
-          clipBehavior: Clip.antiAlias,
-          child: _touched(
-            Padding(
-              padding: padding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null) ...[
-                    Padding(
-                      // Rows that reach the edges leave the title its own room.
-                      padding: padding == EdgeInsets.zero
-                          ? const EdgeInsets.fromLTRB(16, 14, 16, 0)
-                          : EdgeInsets.zero,
-                      child: Row(children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: 20, color: palette.accent),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(title,
-                                style: tajawalHeavy.copyWith(
-                                    fontSize: 16, color: palette.text)),
-                          ),
-                        ),
-                        if (trailing case final trailing?)
-                          ConstrainedBox(
-                            // The title keeps more than half of the row.
-                            constraints: BoxConstraints(
-                                maxWidth:
-                                    MediaQuery.sizeOf(context).width * .4),
-                            child: trailing,
-                          ),
-                      ]),
+    final surface = DecoratedBox(
+      decoration: color == null
+          ? PaneDecoration.of(look)
+          : look.card.copyWith(color: color),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: look.cardCorners,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null) ...[
+                Padding(
+                  // Rows that reach the edges leave the title its own room.
+                  padding: padding == EdgeInsets.zero
+                      ? const EdgeInsets.fromLTRB(16, 14, 16, 0)
+                      : EdgeInsets.zero,
+                  child: Row(children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 20, color: look.garden.sand),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(title,
+                            style: tajawalHeavy.copyWith(
+                                fontSize: 16, color: palette.text)),
+                      ),
                     ),
-                    SizedBox(height: padding == EdgeInsets.zero ? 6 : 14),
-                  ],
-                  child,
-                ],
-              ),
-            ),
+                    if (trailing case final trailing?)
+                      ConstrainedBox(
+                        // The title keeps more than half of the row.
+                        constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * .4),
+                        child: trailing,
+                      ),
+                  ]),
+                ),
+                SizedBox(height: padding == EdgeInsets.zero ? 6 : 14),
+              ],
+              child,
+            ],
           ),
         ),
       ),
     );
-  }
 
-  Widget _touched(Widget child) =>
-      onTap == null ? child : InkWell(onTap: onTap, child: child);
+    return Padding(
+      padding: margin,
+      child:
+          onTap == null ? surface : LavkooPress(onTap: onTap, child: surface),
+    );
+  }
 }
 
 /// The name of what follows on the page itself, outside any panel.
@@ -277,10 +282,9 @@ class LavkooMark extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color:
-            isDanger ? palette.error.withValues(alpha: .1) : palette.surfaceAlt,
-        borderRadius: BorderRadius.circular(
-            (look.shape.radiusCard * .5).clamp(0, size / 2)),
+        color: isDanger ? look.garden.backFill : look.garden.fill,
+        borderRadius:
+            BorderRadius.circular(look.shape.radiusCard.clamp(0, size / 2)),
       ),
       child: picture == null
           ? Icon(icon,
@@ -292,50 +296,61 @@ class LavkooMark extends StatelessWidget {
 }
 
 /// What the state of a thing means for the one who reads it.
-enum LavkooTone { calm, good, waiting, bad }
+enum LavkooTone {
+  calm(LavkooFill.dots),
+  good(LavkooFill.done),
+  waiting(LavkooFill.hatch),
+  bad(LavkooFill.outline);
 
-/// The state of a thing in a word, told apart by its dot and its word, not by its colour alone.
+  const LavkooTone(this.fill);
+
+  final LavkooFill fill;
+}
+
+/// The state of a thing in a word, told apart by its texture and its word, not by its colour alone.
 class LavkooStatus extends StatelessWidget {
-  const LavkooStatus(this.label, {super.key, this.tone = LavkooTone.calm});
+  const LavkooStatus(this.label,
+      {super.key, this.tone = LavkooTone.calm, this.fill});
 
   final String label;
   final LavkooTone tone;
+
+  /// How far it has come, where that is more than its [tone] says, as with an order.
+  final LavkooFill? fill;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final color = switch (tone) {
-      LavkooTone.calm => palette.mutedText,
-      LavkooTone.good => palette.success,
-      LavkooTone.waiting => palette.warning,
-      LavkooTone.bad => palette.error,
+    final garden = look.garden;
+    final (ink, ground) = switch (tone) {
+      LavkooTone.calm => (garden.secondInk, garden.fill),
+      LavkooTone.good => (palette.success, garden.goodFill),
+      LavkooTone.waiting => (palette.warning, garden.warningFill),
+      LavkooTone.bad => (palette.error, garden.backFill),
     };
 
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 11, 4),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: .1), palette.surface),
+        color: ground,
         borderRadius: BorderRadius.circular(
-            look.components.badge == LookBadge.pill ? 99 : 6),
+            look.components.badge == LookBadge.pill ? 99 : 8),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
+        LavkooFilled(fill ?? tone.fill),
+        const SizedBox(width: 7),
         Flexible(
           child: Text(label,
               style:
-                  textBold.copyWith(fontSize: 12, height: 1.3, color: color)),
+                  textBold.copyWith(fontSize: 12.5, height: 1.3, color: ink)),
         ),
       ]),
     );
   }
 }
 
-/// A choice between a few parts of a page. The plate under the chosen one slides to it.
+/// A choice between a few parts of a page. The lamp under the chosen one travels to it.
 class LavkooSegments extends StatelessWidget {
   const LavkooSegments({
     super.key,
@@ -353,15 +368,20 @@ class LavkooSegments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final corners = BorderRadius.circular(look.shape.radiusButton.clamp(0, 24));
-    final time = LavkooMotion.of(context).duration * .7;
+    final garden = look.garden;
+    final corners = BorderRadius.circular(look.shape.radiusButton.clamp(0, 26));
+    final time = LavkooMotion.of(context).duration * .8;
 
     return Padding(
       padding: margin,
       child: DecoratedBox(
-        decoration:
-            BoxDecoration(color: palette.surfaceAlt, borderRadius: corners),
+        decoration: BoxDecoration(
+          color: garden.fill,
+          borderRadius: corners,
+          border: look.shape.borderWidth == 0
+              ? null
+              : Border.all(color: garden.line, width: look.shape.borderWidth),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: IntrinsicHeight(
@@ -369,7 +389,7 @@ class LavkooSegments extends StatelessWidget {
               Positioned.fill(
                 child: AnimatedAlign(
                   duration: time,
-                  curve: Curves.easeOutCubic,
+                  curve: LavkooSpring.tight,
                   alignment: AlignmentDirectional(
                       labels.length < 2
                           ? 0
@@ -380,7 +400,9 @@ class LavkooSegments extends StatelessWidget {
                     heightFactor: 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                          color: palette.primary, borderRadius: corners),
+                          gradient: garden.lamp,
+                          borderRadius: corners,
+                          boxShadow: lampShade(look)),
                     ),
                   ),
                 ),
@@ -394,7 +416,10 @@ class LavkooSegments extends StatelessWidget {
                       inMutuallyExclusiveGroup: true,
                       child: InkWell(
                         borderRadius: corners,
-                        onTap: () => onSelect(at),
+                        onTap: () {
+                          if (at != index) LavkooTouch.selection();
+                          onSelect(at);
+                        },
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 44),
                           alignment: Alignment.center,
@@ -403,11 +428,11 @@ class LavkooSegments extends StatelessWidget {
                           child: AnimatedDefaultTextStyle(
                             duration: time,
                             style: textBold.copyWith(
-                                fontSize: 13,
+                                fontSize: 13.5,
                                 height: 1.25,
                                 color: at == index
-                                    ? palette.onPrimary
-                                    : palette.text),
+                                    ? garden.lampInk
+                                    : garden.secondInk),
                             child: Text(label,
                                 maxLines: 2, textAlign: TextAlign.center),
                           ),
@@ -446,16 +471,23 @@ class LavkooFact extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: isStrong ? 6 : 5),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Row(children: [
         Expanded(child: Text(name, style: style)),
         const SizedBox(width: 12),
         Flexible(
           child: child ??
-              Text(value,
-                  textAlign: TextAlign.end,
-                  style: style.copyWith(
-                      fontWeight: isStrong ? FontWeight.w800 : FontWeight.w600,
-                      color: valueColor ?? palette.text)),
+              (LavkooMoney.isAmount(value)
+                  ? LavkooMoney(value,
+                      size: isStrong ? 20 : 15.5,
+                      textAlign: TextAlign.end,
+                      color: valueColor ?? palette.text,
+                      maxLines: 2)
+                  : Text(value,
+                      textAlign: TextAlign.end,
+                      style: style.copyWith(
+                          fontWeight:
+                              isStrong ? FontWeight.w800 : FontWeight.w600,
+                          color: valueColor ?? palette.text))),
         ),
       ]),
     );
@@ -484,7 +516,8 @@ class LavkooStep {
   final Widget? child;
 }
 
-/// What has happened and what is still to come, one under the other, joined by a line that is drawn as far as things have come.
+/// What has happened and what is still to come, one under the other: a lamp is lit for each step that
+/// was taken, and the way that is left is dots.
 class LavkooSteps extends StatelessWidget {
   const LavkooSteps({super.key, required this.steps});
 
@@ -503,39 +536,17 @@ class LavkooSteps extends StatelessWidget {
             SizedBox(
               width: 40,
               child: Column(children: [
-                AnimatedContainer(
-                  duration: LavkooMotion.of(context).duration,
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: step.hasFailed
-                        ? palette.error
-                        : step.isDone
-                            ? palette.primary
-                            : palette.surfaceAlt,
-                    border: index == now && !step.hasFailed
-                        ? Border.all(color: palette.accent, width: 2.5)
-                        : null,
-                  ),
-                  child: Icon(
-                      index < now
-                          ? Icons.check_rounded
-                          : step.icon ?? Icons.check_rounded,
-                      size: 18,
-                      color: step.hasFailed
-                          ? palette.surface
-                          : step.isDone
-                              ? palette.onPrimary
-                              : palette.mutedText),
-                ),
+                _StepLamp(step, isNow: index == now, isPast: index < now),
                 if (index < steps.length - 1)
                   Expanded(
-                    child: Container(
-                        width: 2,
-                        margin: const EdgeInsets.symmetric(vertical: 3),
-                        color: index < now ? palette.primary : palette.border),
+                    child: CustomPaint(
+                      size: const Size(4, 0),
+                      painter: _WayPainter(
+                        isTravelled: index < now,
+                        colour:
+                            index < now ? look.garden.sand : look.garden.rest,
+                      ),
+                    ),
                   ),
               ]),
             ),
@@ -543,7 +554,7 @@ class LavkooSteps extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                    top: 5, bottom: index < steps.length - 1 ? 22 : 4),
+                    top: 6, bottom: index < steps.length - 1 ? 24 : 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -571,9 +582,87 @@ class LavkooSteps extends StatelessWidget {
   }
 }
 
+class _StepLamp extends StatelessWidget {
+  const _StepLamp(this.step, {required this.isNow, required this.isPast});
+
+  final LavkooStep step;
+  final bool isNow;
+  final bool isPast;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final garden = look.garden;
+    final isLit = step.isDone && !step.hasFailed;
+
+    return AnimatedContainer(
+      duration: LavkooMotion.of(context).duration,
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: isLit ? garden.lampCard : null,
+        color: isLit
+            ? null
+            : step.hasFailed
+                ? garden.backFill
+                : garden.fill,
+        border: Border.all(
+            color: step.hasFailed ? garden.back : garden.line,
+            width: step.hasFailed ? 1.6 : 1),
+        boxShadow: isNow && isLit
+            ? [
+                BoxShadow(
+                    color: garden.lampCard.colors[1].withValues(alpha: .55),
+                    blurRadius: 16)
+              ]
+            : null,
+      ),
+      child: Icon(
+        isPast ? Icons.check_rounded : step.icon ?? Icons.check_rounded,
+        size: 18,
+        color: isLit
+            ? garden.lampCardInk
+            : step.hasFailed
+                ? look.palette.error
+                : look.palette.mutedText,
+      ),
+    );
+  }
+}
+
+/// The way between two steps: a line where it was travelled, dots where it was not.
+class _WayPainter extends CustomPainter {
+  const _WayPainter({required this.isTravelled, required this.colour});
+
+  final bool isTravelled;
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    final paint = Paint()
+      ..color = colour
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    if (isTravelled) {
+      canvas.drawLine(Offset(x, 5), Offset(x, size.height - 5), paint);
+      return;
+    }
+    for (double y = 6; y < size.height - 3; y += 6) {
+      canvas.drawCircle(Offset(x, y), 1.2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WayPainter old) =>
+      old.isTravelled != isTravelled || old.colour != colour;
+}
+
 /// How many of something wait, at the end of a row.
-class LavkooCount extends StatelessWidget {
-  const LavkooCount(this.count, {super.key});
+class LavkooTally extends StatelessWidget {
+  const LavkooTally(this.count, {super.key});
 
   final int count;
 
@@ -624,7 +713,7 @@ class LavkooFold extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          iconColor: palette.accent,
+          iconColor: look.garden.sand,
           collapsedIconColor: palette.mutedText,
           leading: switch (mark) {
             null => null,
