@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
-import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriapharmacy/features/tracking/screens/tracking_result_screen.dart';
 

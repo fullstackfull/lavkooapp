@@ -91,6 +91,10 @@ class _Addresses implements AddressServiceInterface {
 
 class _Profile implements ProfileServiceInterface {
   @override
+  Future<dynamic> getProfileInfo() async =>
+      answered(const <String, dynamic>{'id': 1});
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
 }
 

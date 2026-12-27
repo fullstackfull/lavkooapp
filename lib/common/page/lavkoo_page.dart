@@ -148,7 +148,7 @@ class LavkooPage extends StatelessWidget {
 
 /// Over a page that the shop does not answer: what stands in the way, and a way to ask again.
 class LavkooNoAnswer extends StatelessWidget {
-  const LavkooNoAnswer({this.onRetry});
+  const LavkooNoAnswer({super.key, this.onRetry});
 
   final Future<void> Function()? onRetry;
 

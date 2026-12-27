@@ -2,7 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-enum _Use { formatter, rating, health, fileSize, points, rounding, count }
+enum _Use {
+  formatter,
+  rating,
+  health,
+  fileSize,
+  points,
+  rounding,
+  count,
+  percent
+}
 
 /// What was decided about the uses of `toStringAsFixed` in one file: how many there are and what they write, so why none of them is an
 /// amount of money written the way a screen should write it, through PriceConverter.
@@ -106,6 +115,8 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/shop/widgets/shop_info_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
+  'lib/features/wallet/widgets/wallet_bonus_widget.dart': _Looked(
+      count: 1, use: _Use.percent, reason: 'a bonus in per cent'),
   'lib/features/wishlist/widgets/wishlist_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/helper/image_size_checker.dart': _Looked(
@@ -132,6 +143,11 @@ const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
       use: _Use.count,
       reason:
           'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
+  'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
+      _Looked(
+          count: 1,
+          use: _Use.points,
+          reason: 'how many points one unit of money is worth'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,
@@ -235,7 +251,9 @@ void main() {
       final Map<String, int> formatting = <String, int>{
         for (final MapEntry<String, String> source
             in writtenByPriceConverter.entries)
-          if (usesIn(source.value) > 0) source.key: usesIn(source.value),
+          if (usesIn(source.value) > 0 &&
+              _looked[source.key]?.use != _Use.percent)
+            source.key: usesIn(source.value),
       };
       final Map<String, int> roundings = <String, int>{
         for (final MapEntry<String, _Looked> entry in _looked.entries)
