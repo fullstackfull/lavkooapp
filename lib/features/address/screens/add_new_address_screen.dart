@@ -115,23 +115,26 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     if (widget.isEnableUpdate && widget.address != null) {
       _updateAddress = false;
 
-      Provider.of<LocationController>(context, listen: false).updateMapPosition(
-          CameraPosition(
-              target: LatLng(
-            (widget.address!.latitude != null &&
-                    widget.address!.latitude != '0' &&
-                    widget.address!.latitude != '')
-                ? double.parse(widget.address!.latitude!)
-                : _defaut.latitude,
-            (widget.address!.longitude != null &&
-                    widget.address!.longitude != '0' &&
-                    widget.address!.longitude != '')
-                ? double.parse(widget.address!.longitude!)
-                : _defaut.longitude,
-          )),
-          true,
-          widget.address!.address,
-          context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Provider.of<LocationController>(context, listen: false).updateMapPosition(
+            CameraPosition(
+                target: LatLng(
+              (widget.address!.latitude != null &&
+                      widget.address!.latitude != '0' &&
+                      widget.address!.latitude != '')
+                  ? double.parse(widget.address!.latitude!)
+                  : _defaut.latitude,
+              (widget.address!.longitude != null &&
+                      widget.address!.longitude != '0' &&
+                      widget.address!.longitude != '')
+                  ? double.parse(widget.address!.longitude!)
+                  : _defaut.longitude,
+            )),
+            true,
+            widget.address!.address,
+            context);
+      });
       _contactPersonNameController.text =
           '${widget.address?.contactPersonName}';
       _countryCodeController.text = '${widget.address?.country}';
