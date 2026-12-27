@@ -377,7 +377,7 @@ class AppConstants {
   static List<LanguageModel> languages = [
     LanguageModel(
         imageUrl: Images.ar,
-        languageName: 'Arabic',
+        languageName: 'العربية',
         countryCode: 'SA',
         languageCode: 'ar'),
     LanguageModel(
