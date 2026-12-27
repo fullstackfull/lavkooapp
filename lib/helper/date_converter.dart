@@ -45,7 +45,7 @@ class DateConverter {
   }
 
   static String dateStringMonthYear(DateTime? dateTime) {
-    return DateFormat('d MMM,y').format(dateTime!);
+    return _written('d MMM,y').format(dateTime!);
   }
 
   static DateTime isoStringToLocalDate(String dateTime) {
@@ -59,7 +59,7 @@ class DateConverter {
   }
 
   static String supportTicketDateFormat(DateTime dateTime) {
-    return DateFormat('h:mm a dd MMM,yyyy').format(dateTime.toLocal());
+    return _written('h:mm a dd MMM,yyyy').format(dateTime.toLocal());
   }
 
   static String localDateToIsoStringAMPMOrder(DateTime dateTime) {
@@ -71,7 +71,7 @@ class DateConverter {
   }
 
   static String getLocalTimeWithAMPM(String dateTime) {
-    return DateFormat('hh:mm a ').format(isoStringToLocalDate(dateTime));
+    return _written('hh:mm a ').format(isoStringToLocalDate(dateTime));
   }
 
   static String isoStringToLocalDateOnly(String dateTime) {
@@ -83,12 +83,12 @@ class DateConverter {
   }
 
   static String isoStringToLocalDateAndTime(String dateTime) {
-    return DateFormat('dd-MMM-yyyy hh:mm a')
+    return _written('dd-MMM-yyyy hh:mm a')
         .format(isoStringToLocalDate(dateTime));
   }
 
   static String isoStringToLocalDateAndTimeConversation(String dateTime) {
-    return DateFormat('dd MMM yyyy \'at\' ${_timeFormatter()}')
+    return _written('dd MMM yyyy, ${_timeFormatter()}')
         .format(isoUtcStringToLocalDate(dateTime));
   }
 
@@ -127,7 +127,7 @@ class DateConverter {
   }
 
   static String inboxLocalDateToIsoStringAMPM(DateTime dateTime) {
-    return DateFormat('${_timeFormatter()} | dd-MMM-yyyy ')
+    return _written('${_timeFormatter()} | dd-MMM-yyyy ')
         .format(dateTime.toLocal());
   }
 
@@ -138,24 +138,24 @@ class DateConverter {
   }
 
   static String convertStringTimeToDate(DateTime time) {
-    return DateFormat('EEE \'at\' ${_timeFormatter()}').format(time.toLocal());
+    return _written('EEE, ${_timeFormatter()}').format(time.toLocal());
   }
 
   static String convertStringTimeToDateChatting(DateTime time) {
-    return DateFormat('EEE \'at\' ${_timeFormatter()}').format(time.toLocal());
+    return _written('EEE, ${_timeFormatter()}').format(time.toLocal());
   }
 
   static String convert24HourTimeTo12HourTimeWithDay(
       DateTime time, bool isToday) {
     if (isToday) {
-      return "${getTranslated('today_at', Get.context!)} ${DateFormat(_timeFormatter()).format(time)}";
+      return "${getTranslated('today_at', Get.context!)} ${_written(_timeFormatter()).format(time)}";
     } else {
-      return "${getTranslated('yesterday_at', Get.context!)} ${DateFormat(_timeFormatter()).format(time)}";
+      return "${getTranslated('yesterday_at', Get.context!)} ${_written(_timeFormatter()).format(time)}";
     }
   }
 
   static String convert24HourTimeTo12HourTime(DateTime time) {
-    return DateFormat(_timeFormatter()).format(time);
+    return _written(_timeFormatter()).format(time);
   }
 
   // static String _timeFormatter() {
@@ -175,7 +175,7 @@ class DateConverter {
       return 'just now';
     }
 
-    String roughTimeString = DateFormat('jm').format(dateTime);
+    String roughTimeString = _written('jm').format(dateTime);
 
     if (localDateTime.day == now.day &&
         localDateTime.month == now.month &&
@@ -192,7 +192,7 @@ class DateConverter {
     }
 
     if (now.difference(localDateTime).inDays < 4) {
-      String weekday = DateFormat('EEEE').format(dateTime.toLocal());
+      String weekday = _written('EEEE').format(dateTime.toLocal());
 
       return weekday;
     }
@@ -209,7 +209,7 @@ class DateConverter {
     int daysDifference = difference.inDays;
 
     if (hoursDifference < 1) {
-      return DateFormat('hh:mm a').format(parsedDate);
+      return _written('hh:mm a').format(parsedDate);
     } else if (hoursDifference >= 1 && hoursDifference <= 23) {
       return '$hoursDifference ${getTranslated("hr_ago", Get.context!)}';
     } else if (daysDifference == 1) {
