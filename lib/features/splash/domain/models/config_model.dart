@@ -1154,11 +1154,14 @@ class CustomerVerification {
     phone = int.tryParse(json['phone'].toString());
     email = int.tryParse(json['email'].toString());
     firebase = int.tryParse(json['firebase'].toString());
+  }
 
-    // status = 1;
-    // firebase = 1;
-    // email = 0;
-    // phone =  0;
+  /// What a customer who signs in is asked to confirm, by the rule of the shop: while telephone numbers are confirmed, an address is not.
+  String? askedAtSignIn(
+      {required bool isPhoneVerified, required bool isMailVerified}) {
+    if (phone == 1) return isPhoneVerified ? null : 'phone';
+
+    return email == 1 && !isMailVerified ? 'email' : null;
   }
 
   Map<String, dynamic> toJson() {
