@@ -134,6 +134,11 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
     tooltip?.deactivate();
   }
 
+  bool get _isWrittenFromTheLeft =>
+      widget.inputType == TextInputType.phone ||
+      widget.inputType == TextInputType.emailAddress ||
+      widget.inputType == TextInputType.url;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
@@ -175,7 +180,13 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
             controller: widget.controller,
             focusNode: widget.focusNode,
             validator: widget.validator,
-            textAlign: widget.textAlign,
+            // A number with its country's plus, and an address of mail, are written from the left in every language.
+            textDirection: _isWrittenFromTheLeft ? TextDirection.ltr : null,
+            textAlign: _isWrittenFromTheLeft &&
+                    widget.textAlign == TextAlign.start &&
+                    Directionality.of(context) == TextDirection.rtl
+                ? TextAlign.right
+                : widget.textAlign,
             readOnly: widget.readOnly,
             onTap: widget.onTap,
             autovalidateMode: AutovalidateMode.onUserInteraction,

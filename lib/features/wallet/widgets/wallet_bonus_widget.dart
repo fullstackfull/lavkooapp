@@ -48,7 +48,7 @@ class WalletBonusWidget extends StatelessWidget {
             final bonus = bonuses[index];
             final amount = bonus.bonusType == 'fixed'
                 ? PriceConverter.convertPrice(context, bonus.bonusAmount)
-                : '${bonus.bonusAmount}%';
+                : '${bonus.bonusAmount?.toStringAsFixed(bonus.bonusAmount! % 1 == 0 ? 0 : 1)}%';
 
             return Container(
               margin: EdgeInsetsDirectional.only(
@@ -74,10 +74,10 @@ class WalletBonusWidget extends StatelessWidget {
                               fontSize: 16, color: palette.text)),
                       const SizedBox(height: 4),
                       Text(
-                          '${getTranslated('add_fund_to_wallet', context)} '
-                          '${PriceConverter.convertPrice(context, bonus.minAddMoneyAmount)} '
-                          '${getTranslated('and', context)} ${getTranslated('enjoy', context)} '
-                          '$amount ${getTranslated('bonus', context)}',
+                          getTranslated('wallet_bonus_offer', context)!
+                              .replaceAll('{least}',
+                                  '\u2066${PriceConverter.convertPrice(context, bonus.minAddMoneyAmount)}\u2069')
+                              .replaceAll('{bonus}', '\u2066$amount\u2069'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: textRegular.copyWith(

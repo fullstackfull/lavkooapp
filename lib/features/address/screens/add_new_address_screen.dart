@@ -165,7 +165,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                     .phone ??
                 '')!;
         Provider.of<AuthController>(context, listen: false)
-            .setCountryCode(countryCode);
+            .setCountryCode(countryCode, notify: false);
         String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(
             countryCode,
             Provider.of<ProfileController>(context, listen: false)

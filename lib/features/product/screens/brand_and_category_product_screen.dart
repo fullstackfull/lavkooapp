@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -390,7 +391,7 @@ class _BrandAndCategoryProductScreenState
       title: widget.name ?? '',
       subtitle: model?.totalSize == null
           ? null
-          : '${model!.totalSize} ${getTranslated('products', context)}',
+          : countedWords(context, model!.totalSize!, 'items'),
       controller: _scrollController,
       slivers: [
         if (_trail.isNotEmpty) SliverToBoxAdapter(child: _trailRow()),

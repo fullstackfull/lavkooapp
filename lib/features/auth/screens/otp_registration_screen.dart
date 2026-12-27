@@ -75,7 +75,7 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
         CustomTextFieldWidget(
             isShowBorder: true,
             controller: _nameController,
-            inputType: TextInputType.emailAddress,
+            inputType: TextInputType.name,
             showLabelText: true,
             labelText: getTranslated('name', context)!,
             required: true),

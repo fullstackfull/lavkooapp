@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -92,12 +93,16 @@ class _ShopInfoWidgetState extends State<ShopInfoWidget> {
                                   isStar: true,
                                   label: [
                                     if (average > 0) average.toStringAsFixed(1),
-                                    '$reviews ${getTranslated('reviews', context)}',
+                                    countedWords(
+                                        context, reviews, 'ratings'),
                                   ].join(' · ')),
                             ShopFact(
                                 icon: Icons.inventory_2_outlined,
                                 label:
-                                    '${NumberFormat.compact().format(info.totalProduct ?? 0)} ${getTranslated('products', context)}'),
+                                    countedWords(
+                                        context, info.totalProduct ?? 0, 'items',
+                                        written: NumberFormat.compact()
+                                            .format(info.totalProduct ?? 0))),
                           ]),
                       ]),
                 ),
