@@ -86,6 +86,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       _address = Address.shipping;
     }
 
+    CountryCodeHelper.readShopNames();
     Provider.of<AuthController>(context, listen: false).setCountryCode(
         CountryCode.fromCountryCode(
                 Provider.of<SplashController>(context, listen: false)
@@ -455,7 +456,9 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                             city: _cityController.text,
                                             zip: _zipCodeController.text.trim(),
                                             country:
-                                                _countryCodeController.text,
+                                                CountryCodeHelper.shopNameOf(
+                                                    _countryCodeController
+                                                        .text),
                                             guestId:
                                                 Provider.of<AuthController>(
                                                         context,
