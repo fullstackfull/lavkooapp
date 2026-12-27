@@ -182,8 +182,8 @@ class _HomePageState extends State<HomePage> {
     // banner, categories, rails - comes exclusively from the Theme Builder, and the only
     // thing the old code still draws is the app's own header. Without one, the page is
     // exactly the app's original home. Never both: two banner sliders is a bug.
-    final bool useThemedHome =
-        context.watch<DynamicThemeController>().hasPublishedTheme;
+    final theme = context.watch<DynamicThemeController>();
+    final bool useThemedHome = theme.hasPublishedTheme;
 
     final ConfigModel? configModel =
         Provider.of<SplashController>(context, listen: true).configModel;
@@ -253,7 +253,9 @@ class _HomePageState extends State<HomePage> {
                   child: CustomScrollView(
                   controller: _scrollController,
                   slivers: [
-                    LavkooHomeHeader(look: look),
+                    LavkooHomeHeader(
+                        look: look,
+                        over: useThemedHome ? HomeLead.of(look, theme)?.look : null),
                     // The Theme Builder controls the home CONTENT only: when a theme is published, the composed sections are the page, and
                     // the header, search, drawer and navigation stay the app's own.
                     if (useThemedHome) ...const [
@@ -266,7 +268,7 @@ class _HomePageState extends State<HomePage> {
               )).animateScreenEntrance(),
           if (useThemedHome)
             FloatingStrips(
-                sections: context.watch<DynamicThemeController>().sections,
+                sections: theme.sections,
                 height: _stripsHeight),
         ],
       ),

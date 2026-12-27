@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show VertexMode, Vertices;
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -131,8 +132,10 @@ class _LightPainter extends CustomPainter {
   final TextDirection direction;
   final Color colour;
 
-  /// A soft edge without a blur: thin cones, one within the other.
-  static const int _cones = 7;
+  /// The beam is a net of points, brightest along its middle and under the lamp. The colours
+  /// between them are the engine's work, so it is soft without a blur.
+  static const int _across = 14;
+  static const int _down = 10;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -140,32 +143,38 @@ class _LightPainter extends CustomPainter {
         size.width * (direction == TextDirection.ltr ? light.at : 1 - light.at);
     final foot = size.height * light.floor;
     final half = size.width * light.spread / 2;
-    final beam = Rect.fromLTRB(x - half, 0, x + half, foot);
-    final paint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          colour.withValues(alpha: .105 * light.strength),
-          colour.withValues(alpha: .045 * light.strength),
-          colour.withValues(alpha: 0),
-        ],
-        stops: const [0, .55, 1],
-      ).createShader(beam);
+    final neck = size.width * .05;
 
-    for (int cone = 1; cone <= _cones; cone++) {
-      final share = cone / _cones;
-      final neck = size.width * (.008 + .03 * share);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x - neck, 0)
-          ..lineTo(x + neck, 0)
-          ..lineTo(x + half * share, foot)
-          ..lineTo(x - half * share, foot)
-          ..close(),
-        paint,
-      );
+    final points = <Offset>[];
+    final colours = <Color>[];
+    for (int row = 0; row <= _down; row++) {
+      final way = row / _down;
+      final reach = neck + (half - neck) * way;
+      for (int column = 0; column <= _across; column++) {
+        final side = column / _across * 2 - 1;
+        final middle = math.cos(side * math.pi / 2);
+        points.add(Offset(x + reach * side, foot * way));
+        colours.add(colour.withValues(
+            alpha: .46 *
+                light.strength *
+                middle *
+                middle *
+                math.pow(1 - way * .86, 1.7)));
+      }
     }
+    final corners = <int>[];
+    for (int row = 0; row < _down; row++) {
+      for (int column = 0; column < _across; column++) {
+        final at = row * (_across + 1) + column;
+        final under = at + _across + 1;
+        corners.addAll([at, at + 1, under, at + 1, under + 1, under]);
+      }
+    }
+    canvas.drawVertices(
+      Vertices(VertexMode.triangles, points, colors: colours, indices: corners),
+      BlendMode.dst,
+      Paint(),
+    );
 
     final pool = Rect.fromCenter(
         center: Offset(x, foot),
@@ -208,20 +217,32 @@ class _Flat extends GradientTransform {
   }
 }
 
+/// Tells one banner from another by what is written about it, the same way each time the page opens.
+int seedOf(String said) =>
+    said.codeUnits.fold(7, (seed, letter) => (seed * 31 + letter) & 0x3fffffff);
+
 /// What a banner without a picture stands on: an arch in the garden wall, a branch, a plinth under
 /// a lamp, and one of LAVKOO's own objects. It says nothing the merchant did not say.
 ///
 /// Two such banners on one page are two places of the garden: [seed] chooses among them, and is
 /// whatever tells one banner from another.
 class LavkooDrawnStage extends StatelessWidget {
-  const LavkooDrawnStage({super.key, required this.seed});
+  const LavkooDrawnStage({super.key, required this.seed, this.under = 0});
 
   final int seed;
 
+  /// How much of its head lies under something else, such as the header of the page.
+  final double under;
+
+  /// Whether the words stand under the object, in [free] of the head: else they stand beside it, in
+  /// the [wordsBeside] of the width at the start of the page.
+  static bool isTall(Size free) => free.height > free.width * .8;
+  static const double wordsBeside = .58;
+
   static const List<_Place> _places = [
-    _Place(at: .27, arch: .46, scene: LavkooScene.rings, branch: .02),
-    _Place(at: .30, arch: .40, scene: LavkooScene.bagFull, branch: .58),
-    _Place(at: .24, arch: .52, scene: LavkooScene.bottleFull, branch: .5),
+    _Place(at: .3, scene: LavkooScene.bagFull, branch: -1),
+    _Place(at: .31, scene: LavkooScene.rings, branch: 1),
+    _Place(at: .28, scene: LavkooScene.bottleFull, branch: 1),
   ];
 
   @override
@@ -233,29 +254,43 @@ class LavkooDrawnStage extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(gradient: PaneDecoration.stageOf(look)),
       child: LayoutBuilder(builder: (context, box) {
-        final object = math.min(box.maxHeight * .46, box.maxWidth * .34);
-        // The object stands at the far side from where the words begin.
-        final x = box.maxWidth *
-            (direction == TextDirection.ltr ? 1 - place.at : place.at);
-        final floor = box.maxHeight * _Place.floor;
+        final size = box.biggest;
+        final free = size.height - under;
+        final isTall = LavkooDrawnStage.isTall(Size(size.width, free));
+        final at = isTall ? .44 : place.at;
+        final floor = isTall ? under + free * .56 : size.height * .83;
+        final object = isTall
+            ? math.min(free * .5, size.width * .56)
+            : math.min(size.height * .62, size.width * .4);
+        // On the far side from where the words begin.
+        final x = size.width * (direction == TextDirection.ltr ? 1 - at : at);
 
         return Stack(clipBehavior: Clip.hardEdge, children: [
           Positioned.fill(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _PlacePainter(place, x: x, look: look),
+                painter: _PlacePainter(
+                  isBranchBehind: place.branch < 0,
+                  x: x,
+                  floor: floor,
+                  object: object,
+                  look: look,
+                ),
               ),
             ),
           ),
           Positioned.fill(
             child: LavkooStageLight(
               light: StageLight(
-                  at: 1 - place.at, floor: _Place.floor, spread: .62),
+                at: 1 - at,
+                floor: floor / size.height,
+                spread: math.min(1, object * 1.9 / size.width),
+              ),
             ),
           ),
           Positioned(
             left: x - object / 2,
-            top: floor - object * .97,
+            top: floor - object * .95,
             width: object,
             height: object,
             child: LavkooStill(place.scene, size: object),
@@ -268,31 +303,29 @@ class LavkooDrawnStage extends StatelessWidget {
 
 /// One place of the garden wall.
 class _Place {
-  const _Place({
-    required this.at,
-    required this.arch,
-    required this.scene,
-    required this.branch,
-  });
+  const _Place({required this.at, required this.scene, required this.branch});
 
   /// Where the object stands, from the side its banner's words end at.
   final double at;
-
-  /// How wide the arch behind it is.
-  final double arch;
   final LavkooScene scene;
 
-  /// Where the branch grows from, from the same side.
+  /// The side of the arch the branch grows on: before it or, where negative, behind it.
   final double branch;
-
-  static const double floor = .8;
 }
 
 class _PlacePainter extends CustomPainter {
-  const _PlacePainter(this.place, {required this.x, required this.look});
+  const _PlacePainter({
+    required this.isBranchBehind,
+    required this.x,
+    required this.floor,
+    required this.object,
+    required this.look,
+  });
 
-  final _Place place;
+  final bool isBranchBehind;
   final double x;
+  final double floor;
+  final double object;
   final LavkooLook look;
 
   static const List<(double, double, double, double)> _leaves = [
@@ -304,53 +337,72 @@ class _PlacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
     final garden = look.garden;
-    final floor = size.height * _Place.floor;
-    final arch = Rect.fromCenter(
-        center: Offset(x, floor - size.height * .33),
-        width: math.min(size.width * place.arch, size.height * .72),
-        height: size.height * .66);
+    final wide = object * 1.32;
+    final tall = math.max(object * 1.5, wide * 1.12);
+    final arch = Rect.fromLTRB(x - wide / 2, floor - tall, x + wide / 2, floor);
     final wall = const NicheOutline(foot: 0).pathOf(arch, TextDirection.ltr);
+
+    _paintBranch(canvas, arch, isBehind: true);
     canvas
       ..drawPath(
           wall,
           Paint()
             ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
               colors: [
-                garden.good.withValues(alpha: .20),
-                garden.good.withValues(alpha: .05),
+                Color.lerp(look.palette.surface, garden.good, .30)!,
+                Color.lerp(look.palette.surface, garden.good, .12)!,
               ],
             ).createShader(arch))
       ..drawPath(
           wall,
           Paint()
             ..style = PaintingStyle.stroke
-            ..color = garden.strongLine)
-      ..drawRect(
-          Rect.fromLTRB(0, floor, size.width, size.height),
-          Paint()
+            ..strokeWidth = 1.2
             ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                garden.good.withValues(alpha: .10),
-                garden.good.withValues(alpha: 0),
+                garden.edgeLit.withValues(alpha: .55),
+                garden.edgeLit.withValues(alpha: .06),
               ],
-            ).createShader(Rect.fromLTRB(0, floor, size.width, size.height)));
-    _paintBranch(canvas, size, floor);
-    _paintPlinth(canvas, size, floor);
+            ).createShader(arch));
+    final ground = Rect.fromLTRB(0, floor, size.width, size.height);
+    canvas.drawRect(
+        ground,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              garden.good.withValues(alpha: .13),
+              garden.good.withValues(alpha: 0),
+            ],
+          ).createShader(ground));
+    _paintBranch(canvas, arch, isBehind: false);
+    _paintPlinth(canvas);
   }
 
-  void _paintBranch(Canvas canvas, Size size, double floor) {
-    final tall = size.height * .8;
-    final isMirrored = place.branch > .3;
+  void _paintBranch(Canvas canvas, Rect arch, {required bool isBehind}) {
+    if (isBehind != isBranchBehind) return;
+    final tall = arch.height * (isBehind ? 1.2 : 1.05);
     canvas
       ..save()
-      ..translate(x + (isMirrored ? -1 : 1) * tall * .16, floor - tall)
-      ..scale((isMirrored ? -1 : 1) * tall / 260, tall / 260);
-    final leaf = Paint()..color = look.garden.good.withValues(alpha: .26);
+      ..translate(isBehind ? arch.left + arch.width * .34 : arch.right,
+          floor - tall * .98)
+      ..scale((isBehind ? -1 : 1) * tall / 260, tall / 260);
+    final leaf = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          Color.lerp(look.palette.surface, look.garden.good, .52)!,
+          Color.lerp(look.palette.surface, look.garden.good, .2)!,
+        ],
+      ).createShader(const Rect.fromLTRB(0, 0, 200, 260));
     canvas.drawPath(
         Path()
           ..moveTo(22, 256)
@@ -358,7 +410,7 @@ class _PlacePainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
-          ..color = leaf.color);
+          ..shader = leaf.shader);
     for (final (dx, dy, turn, scale) in _leaves) {
       canvas
         ..save()
@@ -375,11 +427,11 @@ class _PlacePainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _paintPlinth(Canvas canvas, Size size, double floor) {
-    final wide = math.min(size.width * .46, size.height * .82);
+  void _paintPlinth(Canvas canvas) {
+    final wide = object * 1.5;
     final top = Rect.fromCenter(
-        center: Offset(x, floor), width: wide, height: wide * .16);
-    final deep = size.height * .07;
+        center: Offset(x, floor), width: wide, height: wide * .17);
+    final deep = object * .17;
     final surface = look.palette.surfaceAlt;
     canvas
       ..drawPath(
@@ -394,19 +446,23 @@ class _PlacePainter extends CustomPainter {
           Paint()
             ..shader = LinearGradient(colors: [
               Color.lerp(surface, look.palette.background, .5)!,
-              surface,
+              Color.lerp(surface, look.garden.good, .1)!,
               Color.lerp(surface, look.palette.background, .6)!,
             ]).createShader(top))
       ..drawOval(
-          top, Paint()..color = Color.lerp(surface, look.garden.good, .16)!)
+          top, Paint()..color = Color.lerp(surface, look.garden.good, .22)!)
       ..drawOval(
           top.deflate(.5),
           Paint()
             ..style = PaintingStyle.stroke
-            ..color = look.garden.edgeLit.withValues(alpha: .34));
+            ..color = look.garden.edgeLit.withValues(alpha: .4));
   }
 
   @override
   bool shouldRepaint(_PlacePainter old) =>
-      old.place != place || old.x != x || old.look != look;
+      old.isBranchBehind != isBranchBehind ||
+      old.x != x ||
+      old.floor != floor ||
+      old.object != object ||
+      old.look != look;
 }

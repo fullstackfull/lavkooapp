@@ -82,7 +82,7 @@ class LavkooPane extends StatelessWidget {
       padding: margin,
       child: notch == null
           ? pressed
-          : Stack(children: [
+          : Stack(fit: StackFit.passthrough, children: [
               pressed,
               PositionedDirectional(
                 top: 0,

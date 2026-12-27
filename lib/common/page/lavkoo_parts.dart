@@ -619,15 +619,23 @@ class _StepLamp extends StatelessWidget {
               ]
             : null,
       ),
-      child: Icon(
-        isPast ? Icons.check_rounded : step.icon ?? Icons.check_rounded,
-        size: 18,
-        color: isLit
-            ? garden.lampCardInk
-            : step.hasFailed
-                ? look.palette.error
-                : look.palette.mutedText,
-      ),
+      child: switch (step.icon) {
+        // Nothing is ticked that has not happened.
+        null when !step.isDone => Container(
+            width: 7,
+            height: 7,
+            decoration:
+                BoxDecoration(shape: BoxShape.circle, color: garden.rest)),
+        final icon => Icon(
+            isPast || icon == null ? Icons.check_rounded : icon,
+            size: 18,
+            color: isLit
+                ? garden.lampCardInk
+                : step.hasFailed
+                    ? look.palette.error
+                    : look.palette.mutedText,
+          ),
+      },
     );
   }
 }
