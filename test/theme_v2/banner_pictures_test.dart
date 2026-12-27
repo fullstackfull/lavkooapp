@@ -195,4 +195,11 @@ void main() {
       }
     });
   });
+
+  testWidgets('a banner alone in its row fills it', (tester) async {
+    await show(tester,
+        bannerOf('promotional_banner', settings: {'columns': 2, 'gap': 24}));
+
+    expect(tester.getSize(find.byType(PictureTile)).width, greaterThan(340));
+  });
 }
