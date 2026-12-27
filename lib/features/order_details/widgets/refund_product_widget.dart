@@ -3,7 +3,6 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_review.dart';
-import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
 import 'package:syriapharmacy/features/refund/widgets/refund_request_widget.dart';
@@ -104,11 +103,11 @@ class _RefundProductWidgetState extends State<RefundProductWidget> {
     final orderDetails = widget.orderDetailsModel;
     final orderType = widget.orderType;
 
-    return Consumer2<OrderController, RefundController>(
-        builder: (context, orderController, refundController, _) {
+    return Consumer<RefundController>(
+        builder: (context, refundController, _) {
       final canRefund = _canRefundRequest(configModel);
-      final showRefundStatusButton = orderController.orderTypeIndex == 1 &&
-          orderDetails.refundReq != 0 &&
+      // Also where the order was opened by a message and not from the list of the orders.
+      final showRefundStatusButton = (orderDetails.refundReq ?? 0) != 0 &&
           orderType != "POS";
       if (!canRefund && !showRefundStatusButton) return const SizedBox();
       final isLoading = refundController.isRefund &&
