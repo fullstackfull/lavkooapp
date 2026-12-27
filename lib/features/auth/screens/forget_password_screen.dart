@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/widgets/door.dart';
@@ -131,12 +132,20 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                                   getTranslated('enter_phone_number', context),
                                   context,
                                   snackBarType: SnackBarType.warning);
+                            } else if (ValidateCheck.validatePhoneNoText(
+                                    _userInputController!.text.trim(),
+                                    _countryCode,
+                                    'enter_phone_number')
+                                case final String fault) {
+                              showCustomSnackBarWidget(fault, context,
+                                  snackBarType: SnackBarType.warning);
                             } else if (config.customerVerification?.phone == 0 &&
                                 config.customerVerification?.firebase == 0 &&
                                 config.customerVerification?.email == 0) {
-                              // توضيح للمستخدم أن الـ Backend بحاجة إلى تفعيل طريقة تحقق
                               showCustomSnackBarWidget(
-                                  'يرجى تفعيل طريقة التحقق في إعدادات النظام للسماح بإعادة تعيين كلمة المرور',
+                                  getTranslated(
+                                      'forgot_password_configuration_is_not',
+                                      context),
                                   context,
                                   snackBarType: SnackBarType.warning);
                             } else {

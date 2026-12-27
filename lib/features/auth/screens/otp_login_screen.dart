@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -104,6 +105,14 @@ class _OtpLoginScreenState extends State<OtpLoginScreen> {
                               showCustomSnackBarWidget(
                                   getTranslated('enter_phone_number', context),
                                   context,
+                                  snackBarType: SnackBarType.warning);
+                            } else if (ValidateCheck.validatePhoneNoText(
+                                    _phoneNumberController!.text.trim(),
+                                    countryCode,
+                                    'enter_phone_number')
+                                case final String fault) {
+                              // A code is sent only where it can arrive.
+                              showCustomSnackBarWidget(fault, context,
                                   snackBarType: SnackBarType.warning);
                             } else {
                               String phoneWithCountryCode = countryCode! +
