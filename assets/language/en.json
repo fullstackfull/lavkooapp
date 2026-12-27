@@ -844,7 +844,7 @@
   "maximum_add_fund_order_amount": "Maximum add fund order amount",
   "minimum_add_fund_order_amount": "Minimum add fund order amount",
   "download_invoice": "Download invoice",
-  "you_cant_place_order_of_digital_product_without_billing_address": "You can't place order of only digital product without billing address",
+  "you_cant_place_order_of_digital_product_without_billing_address": "A billing address cannot be given at the moment. To buy a digital product, add a product that is shipped to the same order.",
   "maintenance_title": "We are Working On Something Special!",
   "maintenance_body": "We apologize for any inconvenience. For immediate assistance, please contact with our support team",
   "paid_amount": "Paid Amount",

@@ -55,21 +55,15 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
                         .toString()
                     : '';
 
-                String billingAddressId = (Provider.of<SplashController>(
-                                context,
-                                listen: false)
-                            .configModel!
-                            .billingInputByCustomer ==
-                        1)
-                    ? !checkoutProvider.sameAsBilling
+                String billingAddressId =
+                    (Provider.of<SplashController>(context, listen: false)
+                                .configModel!
+                                .billingInputByCustomer ==
+                            1)
                         ? locationProvider
-                            .addressList![checkoutProvider.billingAddressIndex!]
-                            .id
+                            .addressList![checkoutProvider.addressOfTheBill!].id
                             .toString()
-                        : locationProvider
-                            .addressList![checkoutProvider.addressIndex!].id
-                            .toString()
-                    : '';
+                        : '';
 
                 checkoutProvider.placeOrder(
                   callback: widget.callback,

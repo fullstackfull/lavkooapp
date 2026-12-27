@@ -2,11 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriapharmacy/features/tracking/screens/tracking_result_screen.dart';
 
+import 'a_shop_of_fakes.dart';
 import 'app_screen_harness.dart';
 
 /// The shop tells the hours of an order to its own customer alone: anybody else is answered nothing.
@@ -37,7 +39,12 @@ void main() {
     await tracking.trackOrder(orderId: '7', phoneNumber: '+966500000000');
     await ScreenHarness.open(tester,
         screen: TrackingResultScreen(orderID: order),
-        providers: [ChangeNotifierProvider.value(value: tracking)]);
+        providers: [
+          ChangeNotifierProvider.value(value: tracking),
+          ChangeNotifierProvider(
+              create: (_) =>
+                  AuthController(authServiceInterface: LooseAuthService())),
+        ]);
     await tester.pumpAndSettle();
 
     return tracking;

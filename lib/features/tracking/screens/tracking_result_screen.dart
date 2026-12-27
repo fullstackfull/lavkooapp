@@ -7,7 +7,10 @@ import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
+import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
+import 'package:syriapharmacy/features/order_details/widgets/order_details_widget.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 
@@ -57,9 +60,39 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
                   child: LavkooSteps(steps: _steps(tracking, history)),
                 ),
         ),
+        if (model != null && _files(tracking).isNotEmpty)
+          SliverToBoxAdapter(
+            child: LavkooPanel(
+              padding: EdgeInsets.zero,
+              child: Column(children: [
+                for (final (index, line) in _files(tracking).indexed)
+                  OrderDetailsWidget(
+                      orderDetailsModel: line,
+                      isGuest: 1,
+                      fromTrack: true,
+                      callback: () {},
+                      orderType: '',
+                      paymentStatus: 'paid',
+                      orderId: widget.orderID,
+                      index: index),
+              ]),
+            ),
+          ),
       ],
     );
   }
+
+  /// What a buyer without an account has paid for and can download: this page is the only one of theirs that shows the order.
+  List<OrderDetailsModel> _files(OrderDetailsController tracking) =>
+      context.read<AuthController>().isLoggedIn()
+          ? const []
+          : [
+              for (final line in tracking.orderDetails ?? const [])
+                if ('${line.orderId}' == widget.orderID &&
+                    line.paymentStatus == 'paid' &&
+                    line.productDetails?.productType == 'digital')
+                  line
+            ];
 
   /// The stations of the order, and where it left them when it did: a cancelled order goes no further than the station it was cancelled at.
   List<LavkooStep> _steps(

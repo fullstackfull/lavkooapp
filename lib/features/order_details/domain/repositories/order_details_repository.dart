@@ -54,7 +54,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
     try {
       final response = await dioClient!.post(
           AppConstants.otpVResendForDigitalProduct,
-          data: {'order_details_id': orderId});
+          data: {'order_details_id': orderId, 'guest_id': _guestId()});
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

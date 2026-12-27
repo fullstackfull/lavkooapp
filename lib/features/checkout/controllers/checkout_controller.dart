@@ -528,10 +528,12 @@ class CheckoutController with ChangeNotifier {
   // BILLING ADDRESS
   // ============================================================
 
+  /// The address the bill is made out to: the one the order goes to, or, where nothing of it is shipped, the one chosen for the bill.
+  int? get addressOfTheBill => _billingAddressIndex ?? _addressIndex;
+
+  /// Asked only of an order that ships nothing: every other order's bill follows its delivery, which [setAddressIndex] sees to.
   void setBillingAddressIndex(int index) {
-    // Ignore the passed billing index.
-    // Billing must always follow Delivery.
-    _billingAddressIndex = _addressIndex;
+    _billingAddressIndex = index;
 
     // Always enabled
     sameAsBilling = true;

@@ -193,13 +193,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                 context),
             Get.context!,
             snackBarType: SnackBarType.warning);
-      } else if ((orderProvider.billingAddressIndex == null &&
-              !widget.hasPhysical &&
-              !orderProvider.sameAsBilling &&
-              _billingAddress) ||
-          (orderProvider.billingAddressIndex == null &&
-              _billingAddress &&
-              !orderProvider.sameAsBilling)) {
+      } else if (_billingAddress && orderProvider.addressOfTheBill == null) {
         RouterHelper.getSavedBillingAddressListRoute(
             fromGuest: !Provider.of<AuthController>(context, listen: false)
                 .isLoggedIn());
@@ -226,13 +220,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
               : '';
 
           String billingAddressId = (_billingAddress)
-              ? !orderProvider.sameAsBilling
-                  ? locationProvider
-                      .addressList![orderProvider.billingAddressIndex!].id
-                      .toString()
-                  : locationProvider
-                      .addressList![orderProvider.addressIndex!].id
-                      .toString()
+              ? locationProvider
+                  .addressList![orderProvider.addressOfTheBill!].id
+                  .toString()
               : '';
 
           if (orderProvider.paymentMethodIndex != -1) {

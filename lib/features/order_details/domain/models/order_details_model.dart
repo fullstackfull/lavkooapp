@@ -228,6 +228,9 @@ class Order {
   OfflinePayments? offlinePayments;
   OrderMarket? market;
 
+  /// The telephone the order was placed under, where the shop sends its code to.
+  String? phone;
+
   Order(
       {this.isShippingFree,
       this.sellerIs,
@@ -256,6 +259,11 @@ class Order {
         ? OfflinePayments.fromJson(json['offline_payments'])
         : null;
     market = OrderMarket.fromJson(json);
+    phone = [json['shipping_address_data'], json['billing_address_data']]
+        .whereType<Map>()
+        .map((address) => address['phone']?.toString())
+        .nonNulls
+        .firstOrNull;
   }
 }
 
