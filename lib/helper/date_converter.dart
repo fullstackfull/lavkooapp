@@ -28,6 +28,12 @@ class DateConverter {
   static String timeOf(DateTime moment) =>
       _written('h:mm a').format(moment.toLocal());
 
+  /// A moment the shop names in UTC, as the clock of the reader shows it; what cannot be read is left as it was written.
+  static String ofUtc(String written) {
+    final moment = DateTime.tryParse('${written.trim()}Z');
+    return moment == null ? written : '${dayOf(moment)} ${timeOf(moment)}';
+  }
+
   static String localToIsoString(DateTime dateTime) {
     return _written('d MMMM, yyyy ').format(dateTime.toLocal());
   }

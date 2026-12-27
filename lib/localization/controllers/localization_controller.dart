@@ -35,8 +35,8 @@ class LocalizationController extends ChangeNotifier {
     // 2. Update Dio headers with new language
     dioClient!.updateHeader(null, locale.languageCode);
 
-    Provider.of<AuthController>(Get.context!, listen: false).setCurrentLanguage(
-        locale.languageCode == 'ar' ? 'sy' : 'en');
+    Provider.of<AuthController>(Get.context!, listen: false)
+        .setCurrentLanguage(shopsCodeOf(locale.languageCode));
     
     // 3. Clear all cached responses (Drift DB + Dio Memory + Dio Disk) when language changes
     await database.clearCacheResponses();
@@ -81,8 +81,12 @@ class LocalizationController extends ChangeNotifier {
     sharedPreferences!.setString(AppConstants.countryCode, locale.countryCode!);
   }
 
-  String? getCurrentLanguage() {
-    final String? lang = sharedPreferences!.getString(AppConstants.languageCode);
-    return lang == 'ar' ? 'sy' : 'en';
-  }
+  /// The code the shop keeps a language under. Its messages to the customer are written in what is kept, so a code that is none of its
+  /// languages would leave them without words.
+  static String shopsCodeOf(String? languageCode) =>
+      languageCode == 'ar' ? 'sa' : 'en';
+
+  String? getCurrentLanguage() => shopsCodeOf(
+      sharedPreferences!.getString(AppConstants.languageCode) ??
+          _locale.languageCode);
 }
