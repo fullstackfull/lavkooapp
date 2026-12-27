@@ -100,7 +100,8 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   'lib/features/home/widgets/home_sections.dart': _Looked(
       count: 1,
       use: _Use.rating,
-      reason: 'the average rating of a product; its prices go through PriceConverter'),
+      reason:
+          'the average rating of a product; its prices go through PriceConverter'),
   'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
       count: 1,
       use: _Use.fileSize,
@@ -115,8 +116,8 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/shop/widgets/shop_info_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
-  'lib/features/wallet/widgets/wallet_bonus_widget.dart': _Looked(
-      count: 1, use: _Use.percent, reason: 'a bonus in per cent'),
+  'lib/features/wallet/widgets/wallet_bonus_widget.dart':
+      _Looked(count: 1, use: _Use.percent, reason: 'a bonus in per cent'),
   'lib/features/wishlist/widgets/wishlist_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/helper/image_size_checker.dart': _Looked(
