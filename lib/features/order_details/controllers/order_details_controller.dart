@@ -203,18 +203,27 @@ class OrderDetailsController with ChangeNotifier {
   Future<ApiResponseModel> getTrackOrderDetailsId(
       {String? orderId, bool isUpdate = true}) async {
     searching = true;
+    _trackOrderDetailsModel = null;
     if (isUpdate) {
       notifyListeners();
     }
 
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.getTrackOrderDetailsId(orderId!);
+    // An order opened by its number and its telephone is not one the shop tells the hours of: how far it has come was already told.
+    final opened = _orderDetails
+        ?.where((line) => line.orderId.toString() == orderId)
+        .firstOrNull;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       searching = false;
-      _trackOrderDetailsModel = null;
       _trackOrderDetailsModel =
           TrackOrderDetailsModel.fromJson(apiResponse.response?.data);
+    } else if (opened?.order?.status case final status?) {
+      searching = false;
+      _trackOrderDetailsModel = TrackOrderDetailsModel.ofStatus(status,
+          isDigital: _orderDetails!.every(
+              (line) => line.productDetails?.productType == 'digital'));
     } else {
       searching = false;
       ApiChecker.checkApi(apiResponse);

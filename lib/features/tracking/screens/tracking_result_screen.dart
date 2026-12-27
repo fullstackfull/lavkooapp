@@ -4,7 +4,8 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/features/order_details/widgets/cal_chat_widget.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
-import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
+import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -21,9 +22,14 @@ class TrackingResultScreen extends StatefulWidget {
 class _TrackingResultScreenState extends State<TrackingResultScreen> {
   @override
   void initState() {
-    Provider.of<OrderController>(context, listen: false)
-        .initTrackingInfo(widget.orderID);
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context
+            .read<OrderDetailsController>()
+            .getTrackOrderDetailsId(orderId: widget.orderID);
+      }
+    });
   }
 
   @override
@@ -38,7 +44,13 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: model == null
-              ? const LavkooSkeleton(count: 1, height: 360, hasPicture: false)
+              ? tracking.searching
+                  ? const LavkooSkeleton(
+                      count: 1, height: 360, hasPicture: false)
+                  : const NoInternetOrDataScreenWidget(
+                      isNoInternet: false,
+                      message: 'no_order_found',
+                      icon: Images.noOrder)
               : LavkooPanel(
                   margin: const EdgeInsets.fromLTRB(16, 6, 16, 14),
                   padding: const EdgeInsets.all(20),
@@ -111,6 +123,7 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
                 isDone &&
                 !isNextDone &&
                 ended == null &&
+                '${tracking.orders?.id}' == widget.orderID &&
                 tracking.orders?.deliveryMan != null
             ? CallAndChatWidget(
                 orderProvider: tracking, orderModel: tracking.orders)

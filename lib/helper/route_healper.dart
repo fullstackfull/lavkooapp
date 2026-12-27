@@ -745,8 +745,13 @@ class RouterHelper {
     return _navigateRoute('$notificationScreen$query', route: action);
   }
 
-  static String getGuestTrackOrderRoute({RouteAction? action}) {
-    return _navigateRoute(guestTrackOrderScreen, route: action);
+  static String getGuestTrackOrderRoute(
+      {RouteAction? action, String? orderId}) {
+    return _navigateRoute(
+        orderId == null
+            ? guestTrackOrderScreen
+            : '$trackOrder?order_id=${Uri.encodeComponent(orderId)}',
+        route: action);
   }
 
   static String getHtmlViewRoute({
