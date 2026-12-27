@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -55,6 +56,41 @@ class _APhoneWithoutANetworkNowAndThen extends OnlyThisMachine {
         };
 }
 
+/// The files of the phone: the one picture that was put on it.
+class _TheFilesOfThePhone extends FilePicker {
+  _TheFilesOfThePhone(this.picture);
+
+  final String Function() picture;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = false,
+    int compressionQuality = 0,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    final path = picture();
+    if (path.isEmpty) return null;
+    final written = await File(path).readAsBytes();
+    return FilePickerResult([
+      PlatformFile(
+          path: path,
+          name: path.split('/').last,
+          size: written.length,
+          bytes: withData ? written : null,
+          readStream: withReadStream ? Stream.value(written) : null)
+    ]);
+  }
+}
+
 class _Driver {
   _Driver(this.tester, this.binding);
 
@@ -70,6 +106,7 @@ class _Driver {
   String _picture = '';
 
   Future<void> run() async {
+    FilePicker.platform = _TheFilesOfThePhone(() => _picture);
     await _beAsLargeAs(const Size(392, 850), 2.75);
     HttpOverrides.global = _APhoneWithoutANetworkNowAndThen();
     await beAPhone(binding);
