@@ -104,7 +104,7 @@ class ApiErrorHandler {
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
+                    errorDescription = errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response!.data['message'];
                   }
@@ -119,7 +119,7 @@ class ApiErrorHandler {
                   if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
+                    errorDescription = errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response!.data['message'];
                   }
@@ -138,7 +138,7 @@ class ApiErrorHandler {
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
+                    errorDescription = errorResponse.errors?.firstOrNull?.message;
                   } else {
                     errorDescription = error.response?.data['message'] ?? '';
                   }
