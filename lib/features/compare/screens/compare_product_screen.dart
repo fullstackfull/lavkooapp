@@ -82,7 +82,8 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
                           ],
                         ]),
                   ),
-                  if (kept.isNotEmpty) ...[                  const SizedBox(height: 18),
+                  if (kept.isNotEmpty) ...[
+                    const SizedBox(height: 18),
                   _Row('price', [
                     for (final column in columns)
                       switch (column.$1) {
@@ -185,13 +186,17 @@ class CompareCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(product.name ?? '',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: textBold.copyWith(
-                fontSize: 13, height: 1.45, color: palette.text)),
+        // Room for three lines under every picture, so that what can be done with each product stands on one line.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+              minHeight: MediaQuery.textScalerOf(context).scale(13) * 1.45 * 3),
+          child: Text(product.name ?? '',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: textBold.copyWith(
+                  fontSize: 13, height: 1.45, color: palette.text)),
+        ),
         const SizedBox(height: 6),
-        const Spacer(),
         Wrap(alignment: WrapAlignment.spaceBetween, children: [
           _Act(
               icon: Icons.swap_horiz_rounded,
