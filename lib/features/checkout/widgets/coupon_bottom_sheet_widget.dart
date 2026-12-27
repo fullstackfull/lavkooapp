@@ -39,37 +39,41 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
 
       return LavkooSheet(
         title: getTranslated('available_promo', context),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: CustomTextFieldWidget(
-                controller: couponController,
-                hintText: getTranslated('enter_coupon', context),
-                labelText: getTranslated('enter_coupon', context),
-                inputAction: TextInputAction.done,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: CustomTextFieldWidget(
+                  controller: couponController,
+                  hintText: getTranslated('enter_coupon', context),
+                  labelText: getTranslated('enter_coupon', context),
+                  inputAction: TextInputAction.done,
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 104,
-              child: CustomButton(
-                  buttonText: getTranslated('apply', context),
-                  onTap: () => _apply(coupon)),
-            ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 104,
+                child: CustomButton(
+                    buttonText: getTranslated('apply', context),
+                    onTap: () => _apply(coupon)),
+              ),
+            ]),
+            const SizedBox(height: 18),
+            if (offers == null)
+              const LavkooSkeleton(
+                  count: 2, height: 96, padding: EdgeInsets.zero)
+            else if (offers.isEmpty)
+              const NoInternetOrDataScreenWidget(isNoInternet: false)
+            else
+              for (final offer in offers)
+                CouponItemWidget(
+                    coupons: offer,
+                    fromCheckout: true,
+                    onCopy: (code) => couponController.text = code ?? ''),
           ]),
-          const SizedBox(height: 18),
-          if (offers == null)
-            const LavkooSkeleton(count: 2, height: 96, padding: EdgeInsets.zero)
-          else if (offers.isEmpty)
-            const NoInternetOrDataScreenWidget(isNoInternet: false)
-          else
-            for (final offer in offers)
-              CouponItemWidget(
-                  coupons: offer,
-                  fromCheckout: true,
-                  onCopy: (code) => couponController.text = code ?? ''),
-        ]),
+        ),
       );
     });
   }

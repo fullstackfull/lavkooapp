@@ -2802,6 +2802,7 @@
   "downloads": "Downloads",
   "no_restock_request": "You have not asked to hear about any product yet",
   "wallet_bonus_offer": "Add {least} or more to your wallet and get a {bonus} bonus",
+  "coupon_saves": "You save {amount} with this coupon",
   "items_hundred": "%s items",
   "ratings_one": "1 rating",
   "ratings_two": "2 ratings",

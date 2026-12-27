@@ -83,77 +83,82 @@ class _OrderPlaceBottomSheetWidgetState
           buttonText: getTranslated('explore_more_items', context),
           onTap: () => RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home')),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Align(
-          alignment: AlignmentDirectional.topEnd,
-          child: IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              onPressed: () => Navigator.pop(context),
-              icon: Icon(Icons.close_rounded, color: palette.mutedText)),
-        ),
-        Center(child: widget.isFailed ? mark : LavkooCelebration(child: mark)),
-        const SizedBox(height: 18),
-        Text(widget.title!,
-            textAlign: TextAlign.center,
-            style: tajawalBlack.copyWith(
-                fontSize: 22, height: 1.35, color: palette.text)),
-        const SizedBox(height: 8),
-        Text(
-            getTranslated(
-                isLoggedIn
-                    ? 'your_order_placed'
-                    : 'your_order_placed_and_it_will_process',
-                context)!,
-            textAlign: TextAlign.center,
-            style: textRegular.copyWith(
-                fontSize: 14, height: 1.7, color: palette.mutedText)),
-        if (!isLoggedIn)
-          Text(getTranslated('you_can_use_this_id_to_track', context)!,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(Icons.close_rounded, color: palette.mutedText)),
+          ),
+          Center(
+              child: widget.isFailed ? mark : LavkooCelebration(child: mark)),
+          const SizedBox(height: 18),
+          Text(widget.title!,
+              textAlign: TextAlign.center,
+              style: tajawalBlack.copyWith(
+                  fontSize: 22, height: 1.35, color: palette.text)),
+          const SizedBox(height: 8),
+          Text(
+              getTranslated(
+                  isLoggedIn
+                      ? 'your_order_placed'
+                      : 'your_order_placed_and_it_will_process',
+                  context)!,
               textAlign: TextAlign.center,
               style: textRegular.copyWith(
                   fontSize: 14, height: 1.7, color: palette.mutedText)),
-        const SizedBox(height: 18),
-        for (final id in orderIds)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
-            decoration: BoxDecoration(
-                color: palette.surfaceAlt,
-                borderRadius: LavkooLook.of(context).innerCorners),
-            child: Row(children: [
-              Expanded(
-                child: Text('${getTranslated('order_id', context)} #$id',
-                    style:
-                        textBold.copyWith(fontSize: 15, color: palette.text)),
-              ),
-              IconButton(
-                  tooltip: getTranslated('copy', context),
-                  onPressed: () => _copy(id),
-                  icon: Icon(Icons.copy_rounded,
-                      size: 20, color: palette.primary)),
-              if (!isLoggedIn)
-                Consumer<OrderDetailsController>(
-                    builder: (context, details, _) =>
-                        details.isInvoiceLoading && orderId == '$id'
-                            ? SizedBox.square(
-                                dimension: 48,
-                                child: Center(
-                                  child: SizedBox.square(
-                                      dimension: 18,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: palette.primary)),
-                                ),
-                              )
-                            : IconButton(
-                                tooltip: getTranslated(
-                                    'download_invoice_title', context),
-                                onPressed: () => _invoice(id),
-                                icon: Icon(Icons.download_rounded,
-                                    size: 22, color: palette.primary))),
-            ]),
-          ),
-      ]),
+          if (!isLoggedIn)
+            Text(getTranslated('you_can_use_this_id_to_track', context)!,
+                textAlign: TextAlign.center,
+                style: textRegular.copyWith(
+                    fontSize: 14, height: 1.7, color: palette.mutedText)),
+          const SizedBox(height: 18),
+          for (final id in orderIds)
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
+              decoration: BoxDecoration(
+                  color: palette.surfaceAlt,
+                  borderRadius: LavkooLook.of(context).innerCorners),
+              child: Row(children: [
+                Expanded(
+                  child: Text('${getTranslated('order_id', context)} #$id',
+                      style:
+                          textBold.copyWith(fontSize: 15, color: palette.text)),
+                ),
+                IconButton(
+                    tooltip: getTranslated('copy', context),
+                    onPressed: () => _copy(id),
+                    icon: Icon(Icons.copy_rounded,
+                        size: 20, color: palette.primary)),
+                if (!isLoggedIn)
+                  Consumer<OrderDetailsController>(
+                      builder: (context, details, _) =>
+                          details.isInvoiceLoading && orderId == '$id'
+                              ? SizedBox.square(
+                                  dimension: 48,
+                                  child: Center(
+                                    child: SizedBox.square(
+                                        dimension: 18,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: palette.primary)),
+                                  ),
+                                )
+                              : IconButton(
+                                  tooltip: getTranslated(
+                                      'download_invoice_title', context),
+                                  onPressed: () => _invoice(id),
+                                  icon: Icon(Icons.download_rounded,
+                                      size: 22, color: palette.primary))),
+              ]),
+            ),
+        ]),
+      ),
     );
   }
 

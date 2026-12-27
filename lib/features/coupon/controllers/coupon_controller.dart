@@ -57,9 +57,8 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
       }
 
       showCustomSnackBarWidget(
-          '${getTranslated('you_got', Get.context!)} '
-          '${PriceConverter.convertPrice(Get.context!, _discount)} '
-          '${getTranslated('discount', Get.context!)}',
+          getTranslated('coupon_saves', Get.context!)!.replaceFirst(
+              '{amount}', PriceConverter.convertPrice(Get.context!, _discount)),
           Get.context!,
           snackBarType: SnackBarType.success);
       await Provider.of<CartController>(Get.context!, listen: false)

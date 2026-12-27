@@ -1050,6 +1050,7 @@
   "read_more": "আরও পড়ুন",
   "no_restock_request": "আপনি এখনও কোনো পণ্যের খবর জানতে চাননি",
   "wallet_bonus_offer": "ওয়ালেটে {least} বা তার বেশি যোগ করুন এবং {bonus} বোনাস পান",
+  "coupon_saves": "এই কুপনে আপনি {amount} সাশ্রয় করছেন",
   "items_one": "%sটি পণ্য",
   "items_two": "%sটি পণ্য",
   "items_few": "%sটি পণ্য",

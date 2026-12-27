@@ -2858,6 +2858,7 @@
   "downloads": "مرات التنزيل",
   "no_restock_request": "لم تطلب التنبيه عند توفر أي منتج بعد",
   "wallet_bonus_offer": "أضف {least} أو أكثر إلى محفظتك واحصل على مكافأة {bonus}",
+  "coupon_saves": "وفّرت {amount} بهذا الكوبون",
   "items_hundred": "%s منتج",
   "ratings_one": "تقييم واحد",
   "ratings_two": "تقييمان",

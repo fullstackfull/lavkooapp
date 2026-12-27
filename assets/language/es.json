@@ -1050,6 +1050,7 @@
   "read_more": "Leer más",
   "no_restock_request": "Todavía no has pedido aviso de ningún producto",
   "wallet_bonus_offer": "Añade {least} o más a tu billetera y recibe una prima de {bonus}",
+  "coupon_saves": "Ahorras {amount} con este cupón",
   "items_one": "1 producto",
   "items_two": "2 productos",
   "items_few": "%s productos",
