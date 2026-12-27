@@ -29,8 +29,11 @@ class WalletCardWidget extends StatelessWidget {
     return Consumer<WalletController>(
       builder: (context, wallet, _) => LavkooBalance(
         label: getTranslated('wallet_amount', context)!,
-        amount: PriceConverter.convertPrice(
-            context, wallet.walletTransactionModel?.totalWalletBalance ?? 0),
+        // A balance that is not known yet is no zero.
+        amount: wallet.walletTransactionModel == null
+            ? '—'
+            : PriceConverter.convertPrice(context,
+                wallet.walletTransactionModel?.totalWalletBalance ?? 0),
         corner: canAdd
             ? JustTheTooltip(
                 backgroundColor: Colors.black87,

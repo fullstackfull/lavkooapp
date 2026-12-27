@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
@@ -249,6 +250,12 @@ class _ProductDetailsState extends State<ProductDetails> {
     final product = details.productDetailsModel;
     if (product?.userId == null) {
       return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 64),
+            child: const LavkooNoAnswer(),
+          ),
+        ),
         const SliverFillRemaining(
           hasScrollBody: false,
           child: NoInternetOrDataScreenWidget(

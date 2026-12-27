@@ -4,6 +4,7 @@ import 'package:syriapharmacy/data/model/error_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/shipping/shipping_refusal.dart';
 import 'package:syriapharmacy/features/storefront/storefront_refusal.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:provider/provider.dart';
 
@@ -51,6 +52,17 @@ class ApiErrorHandler {
     }
   }
 
+  /// The sentence a customer reads, in the customer's language, where the app stands on a screen; [technical] stands in without one.
+  static String _said(String key, String technical) {
+    final context = Get.context;
+    final sentence = context == null ? null : getTranslated(key, context);
+
+    return sentence == null || sentence == key ? technical : sentence;
+  }
+
+  static String _notLoaded(int? status) => _said(
+      'internal_server_error', 'Failed to load data - status code: $status');
+
   static dynamic getMessage(dynamic error) {
     dynamic errorDescription = "";
     if (error is Exception) {
@@ -74,17 +86,20 @@ class ApiErrorHandler {
 
           switch (error.type) {
             case DioExceptionType.cancel:
-              errorDescription = "Request to API server was cancelled";
+              errorDescription = _said('internal_server_error',
+                  "Request to API server was cancelled");
               break;
             case DioExceptionType.connectionTimeout:
-              errorDescription = "Connection timeout with API server";
+              errorDescription = _said('no_internet_connection',
+                  "Connection timeout with API server");
               break;
             case DioExceptionType.sendTimeout:
-              errorDescription = "Send timeout";
+              errorDescription =
+                  _said('no_internet_connection', "Send timeout");
               break;
             case DioExceptionType.receiveTimeout:
-              errorDescription =
-                  "Receive timeout in connection with API server";
+              errorDescription = _said('no_internet_connection',
+                  "Receive timeout in connection with API server");
               break;
             case DioExceptionType.badResponse:
               switch (error.response!.statusCode) {
@@ -100,7 +115,7 @@ class ApiErrorHandler {
                   if (error.response!.data is! Map) {
                     errorDescription = _textOfANonObjectBody(
                             error.response!.data) ??
-                        "Failed to load data - status code: ${error.response!.statusCode}";
+                        _notLoaded(error.response!.statusCode);
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
@@ -134,7 +149,7 @@ class ApiErrorHandler {
                   if (error.response!.data is! Map) {
                     errorDescription = _textOfANonObjectBody(
                             error.response!.data) ??
-                        "Failed to load data - status code: ${error.response!.statusCode}";
+                        _notLoaded(error.response!.statusCode);
                   } else if (error.response!.data['errors'] != null) {
                     ErrorResponse errorResponse =
                         ErrorResponse.fromJson(error.response?.data);
@@ -148,13 +163,15 @@ class ApiErrorHandler {
                     print(
                         "-----------500------------->>${error.response!.data}");
                   }
-                  errorDescription = 'Internal server error';
+                  errorDescription = _said(
+                      'internal_server_error', 'Internal server error');
                 case 503:
                   if (error.response!.data['message'] != null) {
                     errorDescription = error.response!.data['message'];
                   }
                 case 429:
-                  errorDescription = error.response!.statusMessage;
+                  errorDescription = _said('too_many_requests',
+                      '${error.response!.statusMessage}');
                   break;
                 default:
                   // The statuses with no case of their own -- a 422 from
@@ -166,7 +183,7 @@ class ApiErrorHandler {
                   if (error.response!.data is! Map) {
                     errorDescription = _textOfANonObjectBody(
                             error.response!.data) ??
-                        "Failed to load data - status code: ${error.response!.statusCode}";
+                        _notLoaded(error.response!.statusCode);
                     break;
                   }
 
@@ -177,7 +194,7 @@ class ApiErrorHandler {
                     errorDescription = errorResponse;
                   } else {
                     errorDescription =
-                        "Failed to load data - status code: ${error.response!.statusCode}";
+                        _notLoaded(error.response!.statusCode);
                   }
               }
               break;
@@ -185,14 +202,14 @@ class ApiErrorHandler {
               // TODO: Handle this case.
               break;
             case DioExceptionType.connectionError:
-              // TODO: Handle this case.
-              break;
             case DioExceptionType.unknown:
-              errorDescription = "Request to API call limit excited ";
+              errorDescription =
+                  _said('no_internet_connection', 'No connection');
               break;
           }
         } else {
-          errorDescription = "Unexpected error occured";
+          errorDescription =
+              _said('internal_server_error', 'Unexpected error occured');
         }
       } on FormatException catch (e) {
         errorDescription = e.toString();

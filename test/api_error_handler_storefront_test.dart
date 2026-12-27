@@ -5,6 +5,8 @@ import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler
 /// The server's refusal to start a sale in a storefront that may not sell yet reaches the customer as its own message. Every other
 /// answer reads exactly as it did before.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   DioException answerOf(int statusCode, Object? body) {
     final RequestOptions request =
         RequestOptions(path: '/api/v1/customer/order/place');

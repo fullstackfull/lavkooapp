@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
@@ -118,8 +119,7 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
       _isLoading = false;
       couponItemModel = CouponItemModel.fromJson(apiResponse.response!.data);
     } else {
-      showCustomSnackBarWidget(apiResponse.response!.data, Get.context!,
-          snackBarType: SnackBarType.error);
+      ApiChecker.checkApi(apiResponse);
     }
     _isLoading = false;
     notifyListeners();

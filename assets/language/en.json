@@ -2439,6 +2439,7 @@
   "this_page_could_not_be_loaded": "This page could not be loaded",
   "this_page_has_no_content_yet": "This page has no content yet",
   "trimesterStage": "Trimester",
+  "too_many_requests": "Too many requests in a short time. Wait a moment and try again.",
   "try_again": "Try again",
   "via": "via",
   "view_all": "View all",

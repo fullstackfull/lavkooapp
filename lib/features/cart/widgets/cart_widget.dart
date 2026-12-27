@@ -191,9 +191,17 @@ class CartWidget extends StatelessWidget {
                         ]),
                     const SizedBox(height: 8),
                     Row(children: [
-                      _CartQuantityControlsWidget(
-                          cartModel: item, index: index),
-                      const Spacer(),
+                      // On a narrow phone with large letters it draws in rather than stand over the edge.
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _CartQuantityControlsWidget(
+                                cartModel: item, index: index),
+                          ),
+                        ),
+                      ),
                       // At the smallest quantity the minus of the pill is a bin already.
                       if (item.quantity != info.minimumOrderQty)
                         IconButton(

@@ -7,6 +7,7 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/images.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/helper/shops_answer.dart';
 
 class NoInternetOrDataScreenWidget extends StatelessWidget {
   final bool isNoInternet;
@@ -26,8 +27,14 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
       this.padding,
       this.iconSize = 75});
 
+  /// Nothing is said to be missing while the shop does not answer: it may well be there.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+      valueListenable: ShopsAnswer.trouble,
+      builder: (context, trouble, _) =>
+          _drawn(context, isNoInternet ? null : trouble));
+
+  Widget _drawn(BuildContext context, String? trouble) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final size = iconSize ?? 75;
@@ -53,7 +60,9 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: palette.surfaceAlt, shape: BoxShape.circle),
                 child: CustomAssetImageWidget(
-                    isNoInternet ? Images.noInternet : icon ?? Images.noData,
+                    isNoInternet || trouble != null
+                        ? Images.noInternet
+                        : icon ?? Images.noData,
                     height: size,
                     width: size,
                     fit: BoxFit.cover),
@@ -68,7 +77,9 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
             Text(
                 isNoInternet
                     ? getTranslated('no_internet_connection', context)!
-                    : getTranslated(message ?? 'no_data_found', context) ?? '',
+                    : getTranslated(
+                            trouble ?? message ?? 'no_data_found', context) ??
+                        '',
                 textAlign: TextAlign.center,
                 style: textMedium.copyWith(
                     fontSize: 15,

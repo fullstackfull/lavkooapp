@@ -2713,6 +2713,7 @@
   "this_page_could_not_be_loaded": "تعذر تحميل هذه الصفحة",
   "this_page_has_no_content_yet": "لا يوجد محتوى في هذه الصفحة بعد",
   "trimesterStage": "الثلث",
+  "too_many_requests": "طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم أعد المحاولة.",
   "try_again": "حاول مرة أخرى",
   "via": "عبر",
   "view_all": "عرض الكل",
