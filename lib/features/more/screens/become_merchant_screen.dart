@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
@@ -96,7 +97,8 @@ class _BecomeMerchantScreenState extends State<BecomeMerchantScreen> {
     final splashController = Provider.of<SplashController>(context, listen: false);
     final config = splashController.configModel;
 
-    final String websiteUrl = 'https://lavkoo.com/vendor/auth/registration/index';
+    const String websiteUrl =
+        '${AppConstants.baseUrl}/vendor/auth/registration/index';
     final String androidUrl = config?.vendorAppVersionControl?.forAndroid?.link ??
         'https://play.google.com/store/apps/details?id=com.lavkoocosmeticsmanager.app';
     final String iosUrl = config?.vendorAppVersionControl?.forIos?.link ?? '';
