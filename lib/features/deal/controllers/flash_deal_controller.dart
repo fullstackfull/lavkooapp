@@ -241,4 +241,10 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
     _currentIndex = index;
     notifyListeners();
   }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 }
