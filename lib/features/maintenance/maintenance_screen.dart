@@ -81,7 +81,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
                   if (messages?.businessNumber == 1)
                     LavkooRow(
                         icon: Icons.phone_outlined,
-                        title: configModel?.companyPhone ?? '',
+                        title: '\u2066${configModel?.companyPhone ?? ''}\u2069',
                         onTap: () => launchUrl(
                             Uri.parse('tel:${configModel!.companyPhone}'),
                             mode: LaunchMode.externalApplication)),

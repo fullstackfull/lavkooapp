@@ -109,7 +109,7 @@ class HtmlAboutUsWidget extends StatelessWidget {
           LavkooRow(
               icon: Icons.phone_outlined,
               title: getTranslated('phone', context)!,
-              subtitle: companyPhone,
+              subtitle: '\u2066$companyPhone\u2069',
               onTap: () => launchUrl(Uri.parse('tel:$companyPhone'))),
         if (companyEmail.isNotEmpty)
           LavkooRow(
