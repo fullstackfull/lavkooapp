@@ -105,10 +105,13 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     Provider.of<AddressController>(context, listen: false)
         .getRestrictedDeliveryZipList();
 
-    _checkPermission(
-        () => Provider.of<LocationController>(context, listen: false)
-            .getCurrentLocation(context, true, mapController: _controller),
-        context);
+    // Where the phone is says nothing of an address that is already written.
+    if (!widget.isEnableUpdate || widget.address == null) {
+      _checkPermission(
+          () => Provider.of<LocationController>(context, listen: false)
+              .getCurrentLocation(context, true, mapController: _controller),
+          context);
+    }
     if (widget.isEnableUpdate && widget.address != null) {
       _updateAddress = false;
 

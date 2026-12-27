@@ -238,6 +238,11 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
     _onInit(selectedItem);
   }
 
+  /// A country written another way than the list writes it ("Saudi Arabia") is shown as it was written, never as the first of the list.
+  CountryCode _unlisted() => widget.showOnlyCountryWhenClosed
+      ? CountryCode(name: widget.initialSelection, code: '', dialCode: '')
+      : elements[0];
+
   @override
   void didUpdateWidget(CodePickerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -251,7 +256,7 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
               (criteria.dialCode == widget.initialSelection) ||
               (criteria.name!.toUpperCase() ==
                   widget.initialSelection!.toUpperCase()),
-          orElse: () => elements[0],
+          orElse: _unlisted,
         );
       } else {
         selectedItem = elements[0];
@@ -272,7 +277,7 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
               (item.dialCode == widget.initialSelection) ||
               (item.name!.toUpperCase() ==
                   widget.initialSelection!.toUpperCase()),
-          orElse: () => elements[0]);
+          orElse: _unlisted);
     } else {
       selectedItem = elements[0];
     }

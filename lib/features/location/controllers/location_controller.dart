@@ -154,7 +154,10 @@ class LocationController with ChangeNotifier {
               altitudeAccuracy: 1,
               headingAccuracy: 1);
         }
-        if (_changeAddress) {
+        if (fromAddress && address != null) {
+          _address = Placemark(name: address);
+          _locationController.text = address;
+        } else if (_changeAddress) {
           String? addresss = await getAddressFromGeocode(
               LatLng(position.target.latitude, position.target.longitude),
               context);
