@@ -1,64 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/features/support/domain/models/request_kind.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
-class SupportTicketTypeWidget extends StatefulWidget {
+/// Four objects, one for each thing a request can be about.
+class SupportTicketTypeWidget extends StatelessWidget {
   const SupportTicketTypeWidget({super.key});
 
   @override
-  State<SupportTicketTypeWidget> createState() =>
-      _SupportTicketTypeWidgetState();
-}
-
-class _SupportTicketTypeWidgetState extends State<SupportTicketTypeWidget> {
-  List<TicketModel> issueTypeList = [
-    TicketModel(Images.websiteProblem, 'website_problem'),
-    TicketModel(Images.partnerRequest, 'partner_request'),
-    TicketModel(Images.complaint, 'complaint'),
-    TicketModel(Images.infoQuery, 'info_inquiry'),
-  ];
-
-  @override
   Widget build(BuildContext context) => LavkooSheet(
-        title: getTranslated('select_your_category', context),
-        child: Column(children: [
-          for (final (index, issue) in issueTypeList.indexed)
-            LavkooRow(
-                title: getTranslated(issue.title, context)!,
-                picture: CustomAssetImageWidget(issue.icon,
-                    width: 24, height: 24, fit: BoxFit.contain),
-                onTap: () {
-                  RouterHelper.getAddTicketRoute(
-                      action: RouteAction.push,
-                      ticketModel: issue,
-                      categoryIndex: index);
-                  Navigator.of(context).pop();
-                }),
-        ]),
+        title: getTranslated('what_is_it_about', context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(children: [
+            for (var row = 0; row < RequestKind.values.length; row += 2) ...[
+              if (row > 0) const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: _Kind(RequestKind.values[row])),
+                const SizedBox(width: 12),
+                Expanded(child: _Kind(RequestKind.values[row + 1])),
+              ]),
+            ],
+          ]),
+        ),
       );
 }
 
-class TicketModel {
-  final String icon;
-  final String title;
+class _Kind extends StatelessWidget {
+  const _Kind(this.kind);
 
-  TicketModel(this.icon, this.title);
+  final RequestKind kind;
 
-  factory TicketModel.fromJson(Map<String, dynamic> json) {
-    return TicketModel(
-      json['icon'] as String,
-      json['title'] as String,
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final name = getTranslated(kind.words, context)!;
+
+    return LavkooPane(
+      kind: PaneKind.inset,
+      outline: RoundOutline(look.innerCorners),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+      label: name,
+      onTap: () {
+        RouterHelper.getAddTicketRoute(
+            action: RouteAction.push, categoryIndex: kind.index);
+        Navigator.of(context).pop();
+      },
+      child: Column(children: [
+        LavkooStill(kind.scene, size: 92),
+        const SizedBox(height: 10),
+        Text(name,
+            textAlign: TextAlign.center,
+            style:
+                tajawalHeavy.copyWith(fontSize: 16, color: look.palette.text)),
+      ]),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'icon': icon,
-      'title': title,
-    };
   }
 }

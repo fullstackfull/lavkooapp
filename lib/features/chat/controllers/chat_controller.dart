@@ -221,39 +221,37 @@ class ChatController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<http.StreamedResponse> sendMessage(MessageBody messageBody,
-      {int? userType}) async {
+  /// Whether the shop has it. What could not be sent stays picked, so that it can be sent again.
+  Future<bool> sendMessage(MessageBody messageBody, {int? userType}) async {
     _isSending = true;
     notifyListeners();
 
-    http.StreamedResponse response = await chatServiceInterface!.sendMessage(
-        messageBody,
-        userType != null
-            ? userType == 0
-                ? 'delivery-man'
-                : 'seller'
-            : _userTypeIndex == 0
-                ? 'delivery-man'
-                : 'seller',
-        getXFileFromMediaFileModel(pickedMediaStored ?? []) ?? [],
-        pickedFiles ?? []);
+    final isToCourier = (userType ?? _userTypeIndex) == 0;
+    bool isSent = false;
+    try {
+      final http.StreamedResponse response =
+          await chatServiceInterface!.sendMessage(
+              messageBody,
+              isToCourier ? 'delivery-man' : 'seller',
+              getXFileFromMediaFileModel(pickedMediaStored ?? []) ?? [],
+              pickedFiles ?? []);
+      isSent = response.statusCode == 200;
+    } on Exception {
+      // Without a connection there is no answer at all.
+    }
 
-    if (response.statusCode == 200) {
+    if (isSent) {
       getMessageList(Get.context!, messageBody.id, 1,
           reload: false, userType: userType);
       getChatList(1, userType: userType);
       _pickedImageFiles = [];
       pickedMediaStored = [];
+      pickedFiles = [];
     }
 
-    _pickedImageFiles = [];
-    pickedMediaStored = [];
-    pickedFiles = [];
-
     _isSending = false;
-
     notifyListeners();
-    return response;
+    return isSent;
   }
 
   Future<ApiResponseModel> seenMessage(

@@ -1,18 +1,22 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/chat/widgets/talk.dart';
-import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
+import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
+import 'package:syriapharmacy/features/chat/widgets/download_from_talk.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
 
 class MessageBubbleWidget extends StatelessWidget {
   final Message message;
@@ -119,6 +123,7 @@ class MessageBubbleWidget extends StatelessWidget {
           chatProvider.getChatTimeWithPrevious(message, previous).isNotEmpty);
 }
 
+/// A file of the talk, which a touch keeps on the telephone.
 class _FileItem extends StatelessWidget {
   final Attachment file;
 
@@ -126,60 +131,41 @@ class _FileItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ChatController chatController =
-        Provider.of<ChatController>(context, listen: false);
-
     final look = LavkooLook.of(context);
     final palette = look.palette;
+    final name = '${file.key}';
 
-    return Material(
-      color: palette.surface,
-      shape: RoundedRectangleBorder(
-          borderRadius: look.innerCorners,
-          side: BorderSide(color: palette.border)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () async {
-          final status = await Permission.notification.request();
-          if (kDebugMode) {
-            print("Status is $status");
-          }
-          if (status.isGranted) {
-            Directory? directory = Directory('/storage/emulated/0/Download');
-            if (!await directory.exists()) {
-              directory = Platform.isAndroid
-                  ? await getExternalStorageDirectory() // FOR ANDROID
-                  : await getApplicationSupportDirectory();
-            }
-            chatController.downloadFile(file.path!, directory!.path,
-                "${directory.path}/${file.key}", "${file.key}");
-          } else if (status.isDenied || status.isPermanentlyDenied) {
-            await openAppSettings();
-          }
-        },
-        child: Container(
-          width: 240,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(children: [
-            Icon(Icons.insert_drive_file_outlined, color: palette.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(file.key.toString(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textBold.copyWith(
-                            fontSize: 13.5, color: palette.text)),
-                    Text("${file.size}",
-                        style: textRegular.copyWith(
-                            fontSize: 12.5, color: palette.mutedText)),
-                  ]),
-            ),
-            Icon(Icons.file_download_outlined, color: palette.mutedText),
-          ]),
-        ),
+    return LavkooPane(
+      kind: PaneKind.solid,
+      outline: RoundOutline(look.innerCorners),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      onTap: () => downloadFromTalk(context, url: file.path!, name: name),
+      label: '${getTranslated('download', context)} $name',
+      child: SizedBox(
+        width: 220,
+        child: Row(children: [
+          Icon(Icons.insert_drive_file_outlined, color: look.garden.sandText),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: TextDirection.ltr,
+                      textAlign: beginningOf(context),
+                      style: textBold.copyWith(
+                          fontSize: 14.5, color: palette.text)),
+                  Text('${file.size}',
+                      textDirection: TextDirection.ltr,
+                      textAlign: beginningOf(context),
+                      style: textRegular.copyWith(
+                          fontSize: 13, color: palette.mutedText)),
+                ]),
+          ),
+          Icon(Icons.file_download_outlined, color: palette.text),
+        ]),
       ),
     );
   }
@@ -257,7 +243,9 @@ class _MediaGridWidgetState extends State<MediaGridWidget> {
           alignment: widget.isMe ? WrapAlignment.end : WrapAlignment.start,
           children: [
             for (final (index, image) in widget.images.take(_shown).indexed)
-              InkWell(
+              LavkooPress(
+                outline: RoundOutline(look.innerCorners),
+                label: getTranslated('open', context),
                 onTap: () => RouterHelper.getMediaViewerScreenRoute(
                     clickedIndex: index,
                     serverMedia: widget.images,
@@ -277,23 +265,23 @@ class _MediaGridWidgetState extends State<MediaGridWidget> {
                         CustomImageWidget(image: image.path ?? ''),
                       if (chatController.isVideoExtension(image.path ?? ''))
                         Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                                color: look.palette.surface,
-                                shape: BoxShape.circle),
+                          child: LavkooRoundPlate(
+                            size: 48,
+                            isLit: true,
                             child: Icon(Icons.play_arrow_rounded,
-                                size: 30, color: look.palette.primary),
+                                size: 28, color: look.garden.lampInk),
                           ),
                         ),
                       if (index == _shown - 1 && widget.images.length > _shown)
                         ColoredBox(
-                          color: Colors.black.withValues(alpha: .6),
+                          color: look.night.palette.background
+                              .withValues(alpha: .66),
                           child: Center(
                             child: Text('+${widget.images.length - _shown + 1}',
                                 textDirection: TextDirection.ltr,
                                 style: tajawalHeavy.copyWith(
-                                    fontSize: 22, color: Colors.white)),
+                                    fontSize: 22,
+                                    color: look.night.palette.text)),
                           ),
                         ),
                     ]),

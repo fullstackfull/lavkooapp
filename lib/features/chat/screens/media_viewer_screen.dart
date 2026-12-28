@@ -1,20 +1,27 @@
 import 'dart:io';
 
-import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:photo_view/photo_view_gallery.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
-import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
+import 'package:syriapharmacy/features/chat/widgets/download_from_talk.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk_film.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
-import 'package:video_player/video_player.dart';
 
+/// The pictures and films of a talk in the dark, one at a time, with the others on a shelf under it.
 class MediaViewerScreen extends StatefulWidget {
   final int clickedIndex;
   final List<Attachment>? serverMedia;
@@ -30,307 +37,129 @@ class MediaViewerScreen extends StatefulWidget {
 }
 
 class _MediaViewerScreenState extends State<MediaViewerScreen> {
-  VideoPlayerController? controller;
-  ChewieController? chewController;
-  late PageController pageController;
-  int currentIndex = 0;
-  late bool _fromNetwork;
-  double aspectRatio = 1;
+  late final PageController _pages =
+      PageController(initialPage: widget.clickedIndex);
+  late int _at = widget.clickedIndex;
 
-  @override
-  void initState() {
-    _fromNetwork = widget.serverMedia?.isNotEmpty ?? false;
-    currentIndex = widget.clickedIndex;
-    pageController = PageController(initialPage: widget.clickedIndex);
+  bool get _isOnline => widget.serverMedia?.isNotEmpty ?? false;
 
-    _loadVideo();
-    super.initState();
-  }
-
-  Future _loadVideo() async {
-    final ChatController chatController =
-        Provider.of<ChatController>(context, listen: false);
-
-    if (_fromNetwork && (widget.serverMedia?.isNotEmpty ?? false)) {
-      if (chatController
-          .isVideoExtension(widget.serverMedia?[currentIndex].path ?? '')) {
-        controller = VideoPlayerController.networkUrl(
-            Uri.parse('${widget.serverMedia![currentIndex].path}'));
-      }
-    } else {
-      if (chatController
-          .isVideoExtension(widget.localMedia?[currentIndex].path ?? '')) {
-        controller = VideoPlayerController.file(
-            File(widget.localMedia![currentIndex].path));
-      }
-    }
-
-    if (controller != null) {
-      chewController = ChewieController(
-        videoPlayerController: controller!,
-        autoPlay: true,
-        looping: true,
-        allowFullScreen: false,
-        placeholder: const Center(child: CircularProgressIndicator()),
-      );
-      await chewController?.play();
-
-      bool isNotExecute = true;
-
-      chewController?.videoPlayerController.addListener(() {
-        if ((controller?.value.isInitialized ?? false) && isNotExecute) {
-          isNotExecute = false;
-          setState(() {
-            chewController = ChewieController(
-              videoPlayerController: controller!,
-              autoPlay: true,
-              looping: true,
-              allowFullScreen: false,
-              aspectRatio: controller?.value.aspectRatio,
-              placeholder: const Center(child: CircularProgressIndicator()),
-              errorBuilder: (context, error) => Center(
-                  child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error,
-                        color: Theme.of(context).hintColor, size: 40),
-                    Text(
-                        getTranslated(
-                            'this_video_is_not_supported_please_download_and_pay',
-                            context)!,
-                        style: textRegular.copyWith(
-                          color: Theme.of(context).hintColor,
-                          fontSize: Dimensions.fontSizeExtraSmall,
-                        )),
-                  ],
-                ),
-              )),
-            );
-          });
-        }
-      });
-    }
-  }
+  late final List<String> _media = _isOnline
+      ? [for (final media in widget.serverMedia!) media.path ?? '']
+      : [for (final media in widget.localMedia ?? const <XFile>[]) media.path];
 
   @override
   void dispose() {
-    chewController?.dispose();
-    controller?.dispose();
+    _pages.dispose();
     super.dispose();
+  }
+
+  void _show(int index) {
+    final motion = LavkooMotion.of(context);
+    if (motion.distance > 0) {
+      _pages.animateToPage(index,
+          duration: motion.duration, curve: motion.curve);
+    } else {
+      _pages.jumpToPage(index);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ChatController chatController =
-        Provider.of<ChatController>(context, listen: false);
-    final bool isLtr =
-        Provider.of<LocalizationController>(context, listen: false).isLtr;
+    final talk = context.read<ChatController>();
+    final night = LavkooLook.of(context).night;
 
-    return SafeArea(
-        child: Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          PageView.builder(
-            controller: pageController,
-            itemBuilder: (context, index) => Column(children: [
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(children: [
-                  Expanded(
-                      child: Text(
-                    _extractFileName(
-                      _fromNetwork
-                          ? widget.serverMedia![currentIndex].path
-                          : widget.localMedia![currentIndex].path,
-                    ),
-                    style: textRegular.copyWith(
-                      color: Colors.white,
-                      fontSize: Dimensions.fontSizeSmall,
-                    ),
-                  )),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: RotationTransition(
-                          turns: AlwaysStoppedAnimation(45 / 360),
-                          child: Icon(Icons.add,
-                              size: Dimensions.paddingSizeLarge,
-                              color: Colors.white)),
-                    ),
-                  )
-                ]),
+    return LavkooNight(
+      child: Scaffold(
+        backgroundColor: night.palette.background,
+        body: SafeArea(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Row(children: [
+                LavkooRoundButton(
+                    icon: Icons.close_rounded,
+                    label: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onTap: () => Navigator.pop(context)),
+                Expanded(
+                  child: _media.length < 2
+                      ? const SizedBox.shrink()
+                      : Text(
+                          getTranslated('picture_of_pictures', context)!
+                              .replaceAll('{number}', '${_at + 1}')
+                              .replaceAll('{count}', '${_media.length}'),
+                          textAlign: TextAlign.center,
+                          style: textBold.copyWith(
+                              fontSize: 15, color: night.palette.text)),
+                ),
+                if (_isOnline)
+                  LavkooRoundGlass(
+                      icon: Icons.file_download_outlined,
+                      isLit: true,
+                      label: getTranslated('download', context)!,
+                      onTap: () => downloadFromTalk(context, url: _media[_at]))
+                else
+                  const SizedBox(width: 48),
+              ]),
+            ),
+            Expanded(
+              child: PhotoViewGallery.builder(
+                pageController: _pages,
+                itemCount: _media.length,
+                backgroundDecoration: const BoxDecoration(),
+                onPageChanged: (index) => setState(() => _at = index),
+                builder: (context, index) {
+                  final isFilm = talk.isVideoExtension(_media[index]);
+
+                  return PhotoViewGalleryPageOptions.customChild(
+                    disableGestures: isFilm,
+                    minScale: PhotoViewComputedScale.contained,
+                    maxScale: PhotoViewComputedScale.contained * 4,
+                    child: isFilm
+                        ? TalkFilm(
+                            key: ValueKey(_media[index]),
+                            path: _media[index],
+                            isOnline: _isOnline)
+                        : _picture(_media[index], BoxFit.contain),
+                  );
+                },
               ),
-              // SizedBox(height: Get.height * 0.01),
-
-              _fromNetwork
-                  ? chatController.isVideoExtension(
-                              widget.serverMedia![currentIndex].path ?? '') &&
-                          chewController != null
-                      ? Flexible(
-                          child: Center(
-                              child: Chewie(controller: chewController!)),
-                        )
-                      : Expanded(
-                          child: CustomImageWidget(
-                          fit: BoxFit.contain,
-                          image: widget.serverMedia?[currentIndex].path ?? '',
-                        ))
-                  : chatController.isVideoExtension(
-                              widget.localMedia![currentIndex].path) &&
-                          chewController != null
-                      ? Flexible(
-                          child: Center(
-                              child: Chewie(controller: chewController!)),
-                        )
-                      : Expanded(
-                          child: Image.file(
-                              File(widget.localMedia![currentIndex].path)),
-                        ),
-
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  InkWell(
-                    onTap: () => _download(
-                      _fromNetwork
-                          ? widget.serverMedia![currentIndex].path
-                          : widget.localMedia![currentIndex].path,
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius:
-                            BorderRadius.circular(Dimensions.radiusSmall),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(
-                            Dimensions.paddingSizeExtraSmall),
-                        child: Icon(Icons.file_download_outlined,
-                            color: Theme.of(context).primaryColor),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-            ]),
-            itemCount: _fromNetwork
-                ? widget.serverMedia?.length
-                : widget.localMedia?.length,
-            onPageChanged: (index) async {
-              currentIndex = index;
-
-              await _loadVideo();
-              setState(() {});
-            },
-          ),
-          if (_isButtonAvailable()) ...[
-            // Left Button
-            Positioned.fill(
-                child: Opacity(
-              opacity: currentIndex == (isLtr ? 0 : _getLastIndex()) ? 0.3 : 1,
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    highlightColor: Colors.transparent,
-                    onPressed: () => _leftButtonOnPress(isLtr),
-                    icon: const Icon(Icons.arrow_circle_left_outlined,
-                        color: Colors.white, size: 36),
-                  )),
-            )),
-
-            // Right Button
-            Positioned.fill(
-                child: Opacity(
-              opacity: currentIndex == (isLtr ? _getLastIndex() : 0) ? 0.3 : 1,
-              child: Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    highlightColor: Colors.transparent,
-                    onPressed: () => _rightButtonOnPress(isLtr),
-                    icon: Icon(Icons.arrow_circle_right_outlined,
-                        color: Colors.white.withValues(alpha: 0.8), size: 40),
-                  )),
-            )),
-          ],
-        ],
+            ),
+            if (_media.length > 1) _shelf(talk, night),
+          ]),
+        ),
       ),
-    ));
+    );
   }
 
-  String _extractFileName(String? url) {
-    if (url == null) return '';
-    return Uri.parse(url).pathSegments.last;
-  }
+  Widget _picture(String path, BoxFit fit) => _isOnline
+      ? CustomImageWidget(image: path, fit: fit)
+      : Image.file(File(path), fit: fit);
 
-  Future<void> _download(String? url) async {
-    if (url == null) return;
-    final ChatController chatController =
-        Provider.of<ChatController>(context, listen: false);
-
-    final status = await Permission.notification.request();
-
-    if (status.isGranted) {
-      Directory? directory = Directory('/storage/emulated/0/Download');
-      if (!await directory.exists()) {
-        directory = Platform.isAndroid
-            ? await getExternalStorageDirectory() //FOR ANDROID
-            : await getApplicationSupportDirectory();
-      }
-
-      chatController.downloadFile(
-          url, directory!.path, "${directory.path}/$url", url);
-    } else if (status.isDenied || status.isPermanentlyDenied) {
-      await openAppSettings();
-    }
-  }
-
-  bool _isButtonAvailable() => _fromNetwork
-      ? (widget.serverMedia?.length ?? 0) > 1
-      : (widget.localMedia?.length ?? 0) > 1;
-
-  int _getLastIndex() =>
-      ((_fromNetwork
-              ? widget.serverMedia?.length
-              : widget.localMedia?.length) ??
-          0) -
-      1;
-
-  void _leftButtonOnPress(bool isLtr) {
-    if (!isLtr) {
-      if (currentIndex < _getLastIndex()) {
-        pageController.nextPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut);
-      }
-    } else {
-      if (currentIndex > 0) {
-        pageController.previousPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut);
-      }
-    }
-  }
-
-  void _rightButtonOnPress(bool isLtr) {
-    if (isLtr) {
-      if (currentIndex < _getLastIndex()) {
-        pageController.nextPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut);
-      }
-    } else {
-      if (currentIndex > 0) {
-        pageController.previousPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut);
-      }
-    }
-  }
+  /// All of them side by side; the one in the light is the one that is shown.
+  Widget _shelf(ChatController talk, LavkooLook night) => SizedBox(
+        height: 96,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          itemCount: _media.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, index) => LavkooPress(
+            onTap: () => _show(index),
+            outline: const NicheOutline(),
+            isSelected: index == _at,
+            label: getTranslated('picture_of_pictures', context)!
+                .replaceAll('{number}', '${index + 1}')
+                .replaceAll('{count}', '${_media.length}'),
+            child: LavkooNiche(
+              width: 58,
+              height: 72,
+              isChosen: index == _at,
+              child: talk.isVideoExtension(_media[index])
+                  ? Icon(Icons.play_arrow_rounded,
+                      size: 28, color: night.garden.sandBright)
+                  : _picture(_media[index], BoxFit.cover),
+            ),
+          ),
+        ),
+      );
 }

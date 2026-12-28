@@ -60,7 +60,6 @@ import 'package:syriapharmacy/features/support/domain/models/support_ticket_mode
 import 'package:syriapharmacy/features/support/screens/add_ticket_screen.dart';
 import 'package:syriapharmacy/features/support/screens/support_conversation_screen.dart';
 import 'package:syriapharmacy/features/support/screens/support_ticket_screen.dart';
-import 'package:syriapharmacy/features/support/widgets/support_ticket_type_widget.dart';
 import 'package:syriapharmacy/features/tracking/screens/tracking_result_screen.dart';
 import 'package:syriapharmacy/features/update/screen/update_screen.dart';
 import 'package:syriapharmacy/features/wallet/screens/wallet_screen.dart';
@@ -892,25 +891,10 @@ class RouterHelper {
 
   static String getAddTicketRoute({
     RouteAction? action,
-    required TicketModel ticketModel,
     required int categoryIndex,
-  }) {
-    // Encode model to base64
-    String encodedTicket = base64Url.encode(
-      utf8.encode(jsonEncode(ticketModel.toJson())),
-    );
-
-    final params = <String, String>{
-      'ticket': encodedTicket,
-      'categoryIndex': categoryIndex.toString(),
-    };
-
-    final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-    return _navigateRoute(
-      '$addTicketScreen?${query.isNotEmpty ? query : ''}',
-      route: action,
-    );
-  }
+  }) =>
+      _navigateRoute('$addTicketScreen?categoryIndex=$categoryIndex',
+          route: action);
 
   static String getSupportConversationRoute({
     RouteAction? action,
@@ -1759,25 +1743,10 @@ class RouterHelper {
         FadeGoRoute(
           path: addTicketScreen,
           builder: (context, state) {
-            final ticketParam = state.uri.queryParameters['ticket'];
-            final categoryIndexParam =
-            state.uri.queryParameters['categoryIndex'];
-
-            late TicketModel ticketModel;
-            if (ticketParam != null) {
-              ticketModel = TicketModel.fromJson(
-                jsonDecode(
-                  utf8.decode(base64Url.decode(ticketParam)),
-                ),
-              );
-            }
-
-            final categoryIndex = int.tryParse(categoryIndexParam ?? '0') ?? 0;
-
             return AddTicketScreen(
-              ticketModel: ticketModel,
-              categoryIndex: categoryIndex,
-            );
+                categoryIndex: int.tryParse(
+                        state.uri.queryParameters['categoryIndex'] ?? '') ??
+                    0);
           },
         ),
         FadeGoRoute(

@@ -10,6 +10,7 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:path/path.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -88,7 +89,12 @@ class ChatRepository implements ChatRepositoryInterface {
       if (platformFile.isNotEmpty) {
         for (PlatformFile pfile in platformFile) {
           request.files.add(http.MultipartFile(
-              'file[]', pfile.readStream!, pfile.size,
+              'file[]',
+              // A stream is read once only, and a message may have to be sent again.
+              pfile.path == null
+                  ? pfile.readStream!
+                  : File(pfile.path!).openRead(),
+              pfile.size,
               filename: basename(pfile.name)));
         }
       }

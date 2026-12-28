@@ -18,18 +18,17 @@ import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
 import 'package:syriapharmacy/features/chat/widgets/message_bubble_widget.dart';
 import 'package:syriapharmacy/features/chat/widgets/talk.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk_head.dart';
 import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
-import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -117,7 +116,7 @@ class _ChatScreenState extends State<ChatScreen> {
       backgroundColor: palette.background,
       body: LavkooGround(
           child: Column(children: [
-        _head(look),
+        _head(),
         if (widget.isShopOnVacation &&
             !isClosed &&
             !widget.isShopTemporaryClosed)
@@ -234,73 +233,28 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// Who is talked to, over the talk like the head of a stage.
-  Widget _head(LavkooLook look) {
-    final night = look.night;
+  Widget _head() {
     final name = widget.name ?? '';
+    final picture = widget.image ?? '';
 
-    return LavkooNight(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-            gradient: PaneDecoration.stageOf(night),
-            borderRadius:
-                BorderRadius.vertical(bottom: look.stageCorners.bottomLeft)),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-            child: Row(children: [
-              LavkooRoundButton(
-                  icon: Icons.arrow_back_ios_new_rounded,
-                  label: MaterialLocalizations.of(context).backButtonTooltip,
-                  onTap: () => LavkooPage.leave(context)),
-              const SizedBox(width: 10),
-              if (widget.isDelivery)
-                LavkooMedal(
-                    size: 52,
-                    child: (widget.image ?? '').isEmpty
-                        ? const LavkooStill(LavkooScene.van, size: 42)
-                        : CustomImageWidget(
-                            image: widget.image!, width: 52, height: 52))
-              else
-                ShopFace(size: 56, name: name, picture: widget.image ?? ''),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: directionOf(name),
-                            textAlign: beginningOf(context),
-                            style: tajawalBlack.copyWith(
-                                fontSize: 18,
-                                height: 1.4,
-                                color: night.palette.text)),
-                      ),
-                      Text(
-                          getTranslated(
-                              widget.isDelivery ? 'delivery-man' : 'vendor',
-                              context)!,
-                          style: textBold.copyWith(
-                              fontSize: 13.5,
-                              height: 1.5,
-                              color: night.garden.sandBright)),
-                    ]),
-              ),
-              if (widget.isDelivery)
-                LavkooRoundGlass(
-                    icon: Icons.call_outlined,
-                    isLit: true,
-                    label: getTranslated('call', context)!,
-                    onTap: () => _launchUrl("tel:${widget.phone}")),
-            ]),
-          ),
-        ),
-      ),
+    return TalkHead(
+      name: name,
+      note: getTranslated(
+          widget.isDelivery ? 'delivery-man' : 'vendor', context)!,
+      face: widget.isDelivery
+          ? LavkooMedal(
+              size: 52,
+              child: picture.isEmpty
+                  ? const LavkooStill(LavkooScene.van, size: 42)
+                  : CustomImageWidget(image: picture, width: 52, height: 52))
+          : ShopFace(size: 56, name: name, picture: picture),
+      trailing: widget.isDelivery
+          ? LavkooRoundGlass(
+              icon: Icons.call_outlined,
+              isLit: true,
+              label: getTranslated('call', context)!,
+              onTap: () => _launchUrl("tel:${widget.phone}"))
+          : null,
     );
   }
 
@@ -464,8 +418,15 @@ class _ChatScreenState extends State<ChatScreen> {
           MessageBody(id: widget.id, message: _controller.text);
       chatController
           .sendMessage(messageBody, userType: widget.userType)
-          .then((value) {
-        _controller.clear();
+          .then((isSent) {
+        if (!mounted) return;
+        if (isSent) {
+          _controller.clear();
+        } else {
+          showCustomSnackBarWidget(
+              getTranslated('could_not_be_sent', context), context,
+              snackBarType: SnackBarType.error);
+        }
       });
     }
   }
@@ -478,15 +439,15 @@ class _ChatScreenState extends State<ChatScreen> {
         : null;
     DateTime? currentMessageDate = currentMessage.createdAt == null
         ? null
-        : DateTime.tryParse(currentMessage.createdAt!);
+        : DateTime.tryParse(currentMessage.createdAt!)?.toLocal();
     DateTime? nextMessageDate = nextMessage?.createdAt == null
         ? null
-        : DateTime.tryParse(nextMessage!.createdAt!);
+        : DateTime.tryParse(nextMessage!.createdAt!)?.toLocal();
     bool isFirst = index == ((messageModel.message?.length ?? 0) - 1);
     if (isFirst || (nextMessageDate?.day != currentMessageDate?.day)) {
       return currentMessageDate == null
           ? null
-          : dayInWords(context, currentMessageDate.toLocal());
+          : dayInWords(context, currentMessageDate);
     }
     return null;
   }

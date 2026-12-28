@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/chat/widgets/talk.dart';
 import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/widgets/message_bubble_widget.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk.dart';
 import 'package:syriapharmacy/features/support/domain/models/support_reply_model.dart';
 
+/// What the customer wrote about a request, or what the shop answered, with the pictures that came along.
 class SupportTicketReplyWidget extends StatelessWidget {
   final bool isMe;
   final String dateTime;
@@ -26,7 +27,8 @@ class SupportTicketReplyWidget extends StatelessWidget {
           crossAxisAlignment:
               isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
-            TalkBubble(message ?? '', isMe: isMe, time: dateTime),
+            if (message?.trim().isNotEmpty ?? false)
+              TalkBubble(message!, isMe: isMe, time: dateTime),
             if (photos.isNotEmpty) ...[
               const SizedBox(height: 8),
               MediaGridWidget(images: [
