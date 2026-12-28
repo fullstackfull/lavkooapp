@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/shown_product.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 
@@ -30,13 +33,15 @@ class ClearanceRail extends StatelessWidget {
         width: 172,
         gap: 14,
         along: const BrassRail(),
-        item: (context, at, width) => _SwingTag(
-          products[at],
+        item: (context, at, width) => _SwingsWithTheRail(
           key: ValueKey(products[at].id),
-          place: place,
-          photoHeight:
-              ShownProduct.heightFor(context, width - _SwingTag.air * 2),
-          hasButton: hasButton,
+          child: _SwingTag(
+            products[at],
+            place: place,
+            photoHeight:
+                ShownProduct.heightFor(context, width - _SwingTag.air * 2),
+            hasButton: hasButton,
+          ),
         ),
       );
 }
@@ -72,10 +77,76 @@ class BrassRail extends StatelessWidget {
   }
 }
 
+/// Stays a little behind when the rail is pushed, and swings out when it stops.
+class _SwingsWithTheRail extends StatefulWidget {
+  const _SwingsWithTheRail({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SwingsWithTheRail> createState() => _SwingsWithTheRailState();
+}
+
+class _SwingsWithTheRailState extends State<_SwingsWithTheRail>
+    with SingleTickerProviderStateMixin {
+  static const SpringDescription _cord =
+      SpringDescription(mass: 1, stiffness: 90, damping: 7);
+
+  /// The angle for each pixel the rail is pushed in a frame, and the farthest off the plumb line.
+  static const double _behind = .0014;
+  static const double _farthest = .06;
+
+  late final AnimationController _angle =
+      AnimationController.unbounded(vsync: this);
+  ScrollPosition? _rail;
+  double _at = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _rail?.removeListener(_pushed);
+    _rail = LavkooMotion.of(context).moves(MotionFeature.page)
+        ? Scrollable.maybeOf(context, axis: Axis.horizontal)?.position
+        : null;
+    if (_rail case final rail?) {
+      _at = rail.hasPixels ? rail.pixels : 0;
+      rail.addListener(_pushed);
+    } else {
+      _angle.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _rail?.removeListener(_pushed);
+    _angle.dispose();
+    super.dispose();
+  }
+
+  void _pushed() {
+    final rail = _rail!;
+    final pushed = rail.pixels - _at;
+    _at = rail.pixels;
+    final behind = rail.axisDirection == AxisDirection.left ? pushed : -pushed;
+    _angle.animateWith(SpringSimulation(
+        _cord,
+        (_angle.value + behind * _behind).clamp(-_farthest, _farthest),
+        0,
+        _angle.velocity));
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _angle,
+        builder: (context, child) => Transform.rotate(
+            angle: _angle.value, alignment: Alignment.topCenter, child: child),
+        child: widget.child,
+      );
+}
+
 class _SwingTag extends StatelessWidget {
   const _SwingTag(this.product,
-      {super.key,
-      required this.place,
+      {required this.place,
       required this.photoHeight,
       required this.hasButton});
 
