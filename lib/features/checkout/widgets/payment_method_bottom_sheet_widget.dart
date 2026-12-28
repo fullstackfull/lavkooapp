@@ -144,7 +144,6 @@ class PaymentMethodBottomSheetWidgetState
                       checkoutController.setOfflinePaymentMethodSelectedIndex,
                 )
               : const NoInternetOrDataScreenWidget(
-                  isNoInternet: false,
                   message: 'no_payment_method_available_right_now'),
         ),
       );

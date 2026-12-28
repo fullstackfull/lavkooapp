@@ -672,7 +672,7 @@
   "compare_products": "পন্যের কম্পেয়ার করা",
   "ratings": "রেটিং",
   "color": "রঙ",
-  "internal_server_error": "অভ্যন্তরীণ সার্ভার ত্রুটি",
+  "internal_server_error": "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
   "picture_uploaded_by": "ছবি আপলোড করেছেন",
   "contact_person_name_is_required": "যোগাযোগ ব্যক্তির নাম প্রয়োজন",
   "contact_person_phone_is_required": "যোগাযোগ ব্যক্তির ফোন প্রয়োজন",

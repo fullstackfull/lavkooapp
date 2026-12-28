@@ -676,7 +676,7 @@
   "compare_products": "उत्पाद की तुलना करें",
   "ratings": "रेटिंग",
   "color": "रंग",
-  "internal_server_error": "आंतरिक सर्वर त्रुटि",
+  "internal_server_error": "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
   "picture_uploaded_by": "द्वारा अपलोड की गई तस्वीर",
   "contact_person_name_is_required": "संपर्क व्यक्ति का नाम आवश्यक है",
   "contact_person_phone_is_required": "संपर्क व्यक्ति फोन की आवश्यकता है",

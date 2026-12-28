@@ -58,8 +58,9 @@ class _StorefrontMaintenanceScreenState
                     fontSize: 16,
                     height: 1.5,
                     color: LavkooLook.of(context).night.garden.sandBright)),
-            const SizedBox(height: 24),
           ],
+        ],
+        foot: Column(mainAxisSize: MainAxisSize.min, children: [
           CustomButton(
               buttonText: getTranslated('try_again', context),
               isLoading: _asking,
@@ -71,7 +72,7 @@ class _StorefrontMaintenanceScreenState
                 buttonText: getTranslated('another_country', context),
                 onTap: () => StorefrontChooserSheet.show(context)),
           ],
-        ],
+        ]),
       ),
     );
   }

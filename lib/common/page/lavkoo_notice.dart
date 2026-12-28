@@ -19,6 +19,7 @@ class LavkooNotice extends StatelessWidget {
     required this.title,
     required this.note,
     this.children = const [],
+    this.foot,
   });
 
   /// What stands before the gate.
@@ -26,6 +27,9 @@ class LavkooNotice extends StatelessWidget {
   final String title;
   final String note;
   final List<Widget> children;
+
+  /// What can be done about it, over the thumb.
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) {
@@ -45,44 +49,54 @@ class LavkooNotice extends StatelessWidget {
               decoration:
                   BoxDecoration(gradient: PaneDecoration.stageOf(night)),
               child: SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, room) => SingleChildScrollView(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 28),
-                          const Center(
-                              child: LavkooBrand(height: 44, onDark: true)),
-                          SizedBox(
-                              height: math.max(20, room.maxHeight * .5 - 290)),
-                          GardenGate(object: object),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 30, 24, 28),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Semantics(
-                                    header: true,
-                                    child: Text(title,
-                                        style: tajawalBlack.copyWith(
-                                            fontSize: 28,
-                                            height: 1.3,
-                                            color: palette.text)),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(note,
-                                      style: textRegular.copyWith(
-                                          fontSize: 16,
-                                          height: 1.65,
-                                          color: night.garden.secondInk)),
-                                  if (children.isNotEmpty)
-                                    const SizedBox(height: 28),
-                                  ...children,
-                                ]),
-                          ),
-                        ]),
-                  ),
-                ),
+                child: Column(children: [
+                  Expanded(
+                      child: LayoutBuilder(
+                    builder: (context, room) => SingleChildScrollView(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: 28),
+                            const Center(
+                                child: LavkooBrand(height: 44, onDark: true)),
+                            SizedBox(
+                                height:
+                                    math.max(20, room.maxHeight * .5 - 290)),
+                            GardenGate(object: object),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(24, 30, 24, 28),
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Semantics(
+                                      header: true,
+                                      child: Text(title,
+                                          style: tajawalBlack.copyWith(
+                                              fontSize: 28,
+                                              height: 1.3,
+                                              color: palette.text)),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(note,
+                                        style: textRegular.copyWith(
+                                            fontSize: 16,
+                                            height: 1.65,
+                                            color: night.garden.secondInk)),
+                                    if (children.isNotEmpty)
+                                      const SizedBox(height: 28),
+                                    ...children,
+                                  ]),
+                            ),
+                          ]),
+                    ),
+                  )),
+                  if (foot case final foot?)
+                    Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                        child: foot),
+                ]),
               ),
             ),
           ),

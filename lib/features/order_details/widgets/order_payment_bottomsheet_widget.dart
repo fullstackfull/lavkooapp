@@ -48,9 +48,9 @@ class OrderPaymentMethodBottomSheetWidgetState
   @override
   void initState() {
     changeAmountTextController.text = PriceConverter.amountToType(
-            context,
-            Provider.of<CheckoutController>(context, listen: false)
-                .cashChangesAmount);
+        context,
+        Provider.of<CheckoutController>(context, listen: false)
+            .cashChangesAmount);
     if ((configModel?.cashOnDelivery ?? false) &&
         !widget.onlyDigital &&
         !checkoutController.isCODChecked) {
@@ -192,7 +192,6 @@ class OrderPaymentMethodBottomSheetWidgetState
                 },
               )
             : const NoInternetOrDataScreenWidget(
-                isNoInternet: false,
                 message: 'no_payment_method_available_right_now'),
       );
     });

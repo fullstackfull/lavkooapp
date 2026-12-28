@@ -153,7 +153,6 @@ class _OrderScreenState extends State<OrderScreen> {
 
   /// Each kind of order is missed in its own words; only where one would order more does the way to the shop stand.
   Widget _nothing(int kind) => NoInternetOrDataScreenWidget(
-        isNoInternet: false,
         scene: const [
           LavkooScene.van,
           LavkooScene.parcelOpen,

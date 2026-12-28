@@ -160,7 +160,8 @@ Words never lie on a photograph without the night under them. Photographs decode
 |---|---|---|
 | `LavkooSheet` | everything that comes from below; `photo` is the thing it is about, in a niche beside its name | `LavkooSheet(title: …, action: …, child: …)` |
 | `LavkooConfirm` | a question before something happens, with the `photo` of what it is about | `LavkooConfirm(title: …, confirm: …, onConfirm: …)` |
-| `LavkooNotice` | a whole page that says one thing before the garden's gate: an update, the shop at rest | `LavkooNotice(object: LavkooScene.gift, title: …, note: …)` |
+| `LavkooNotice` | a whole page that says one thing before the garden's gate: an update, the shop at rest | `LavkooNotice(object: LavkooScene.gift, title: …, note: …, foot: CustomButton(…))` |
+| `ShopOutOfReach` | that page where the shop cannot be opened: no connection, or no answer | `ShopOutOfReach(hasConnection: false)` |
 | `GardenGate` | the gate itself: it opens as far as what is asked for is done | `GardenGate(opening: .5, object: …)` |
 | `CustomToast` | a word that goes by itself, through `showCustomSnackBarWidget` | |
 

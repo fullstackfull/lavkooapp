@@ -154,7 +154,6 @@ class CartScreenState extends State<CartScreen> {
   }
 
   Widget _empty(BuildContext context) => NoInternetOrDataScreenWidget(
-        isNoInternet: false,
         scene: LavkooScene.bagEmpty,
         message: 'no_product_in_cart',
         note: 'empty_basket_note',

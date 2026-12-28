@@ -3098,5 +3098,8 @@
   "no_talk_found_note": "جرّب جزءًا من اسم المتجر أو المندوب.",
   "file_is_gone": "لم يعد هذا الملف متاحًا",
   "each_shop_has_an_order_of_its_own": "اشتريت من أكثر من متجر، فلكل متجر طلب برقمه.",
-  "track_orders": "تتبّع الطلبات"
+  "track_orders": "تتبّع الطلبات",
+  "shop_does_not_answer": "المتجر لا يستجيب الآن",
+  "try_again_in_a_while": "حاول مرة أخرى بعد قليل.",
+  "back_soon": "سنعود قريبًا."
 }

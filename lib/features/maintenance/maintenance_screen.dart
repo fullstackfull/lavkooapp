@@ -58,6 +58,8 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
         messages?.businessNumber == 1 ? configModel?.companyPhone : null;
     final email =
         messages?.businessEmail == 1 ? configModel?.companyEmail : null;
+    final isReachable =
+        LavkooCallOrWrite.isPossible(telephone: telephone, email: email);
 
     Provider.of<SplashController>(context, listen: false)
         .setMaintenanceContext(context);
@@ -76,10 +78,10 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
             : getTranslated('maintenance_title', context)!,
         note: isSaid(messages?.messageBody)
             ? messages!.messageBody!
-            : getTranslated('maintenance_body', context)!,
+            : getTranslated(
+                isReachable ? 'maintenance_body' : 'back_soon', context)!,
         children: [
-          if (LavkooCallOrWrite.isPossible(
-              telephone: telephone, email: email)) ...[
+          if (isReachable) ...[
             Text(getTranslated('any_query_feel_free_to_call', context)!,
                 style: tajawalHeavy.copyWith(
                     fontSize: 16,

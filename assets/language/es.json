@@ -672,7 +672,7 @@
   "compare_products": "Comparar productos",
   "ratings": "Calificaciones",
   "color": "Color",
-  "internal_server_error": "Error Interno del Servidor",
+  "internal_server_error": "Algo salió mal. Inténtalo de nuevo.",
   "picture_uploaded_by": "Imagen subida por",
   "contact_person_name_is_required": "El nombre de la persona de contacto es obligatorio",
   "contact_person_phone_is_required": "Se requiere el teléfono de la persona de contacto",

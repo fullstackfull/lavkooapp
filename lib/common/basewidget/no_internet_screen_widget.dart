@@ -1,22 +1,15 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
 import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What a screen shows in place of what it has not: nothing was found, the shop does not answer, or
 /// there is no connection.
 class NoInternetOrDataScreenWidget extends StatelessWidget {
-  final bool isNoInternet;
-  final Widget? child;
   final String? message;
   final String? icon;
 
@@ -33,8 +26,6 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
   final double? iconSize;
   const NoInternetOrDataScreenWidget(
       {super.key,
-      required this.isNoInternet,
-      this.child,
       this.message,
       this.icon,
       this.note,
@@ -66,12 +57,9 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
       valueListenable: ShopsAnswer.trouble,
-      builder: (context, trouble, _) =>
-          _drawn(context, isNoInternet ? null : trouble));
+      builder: (context, trouble, _) => _drawn(context, trouble));
 
   Widget _drawn(BuildContext context, String? trouble) {
-    if (isNoInternet) return const _NoConnection();
-
     return Align(
       alignment: padding == null ? Alignment.center : Alignment.topCenter,
       child: LavkooEmpty(
@@ -96,74 +84,4 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
           onTap: () => RouterHelper.getDashboardRoute(action: RouteAction.push),
         )
       : action;
-}
-
-/// The light has gone out: there is no connection. A try that finds none either says so.
-class _NoConnection extends StatefulWidget {
-  const _NoConnection();
-
-  @override
-  State<_NoConnection> createState() => _NoConnectionState();
-}
-
-class _NoConnectionState extends State<_NoConnection> {
-  bool _isLooking = false;
-  int _foundNone = 0;
-
-  Future<void> _tryAgain() async {
-    setState(() => _isLooking = true);
-    final found = await Connectivity().checkConnectivity();
-    if (found.any((one) => one != ConnectivityResult.none)) {
-      RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
-      return;
-    }
-    if (!mounted) return;
-    setState(() {
-      _isLooking = false;
-      _foundNone++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final night = LavkooLook.of(context).night;
-
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: LavkooStage(
-          padding: const EdgeInsets.fromLTRB(22, 30, 22, 22),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Center(
-                child: LavkooStill(LavkooScene.candleOut,
-                    size: 190, hasHalo: false)),
-            const SizedBox(height: 22),
-            Text(getTranslated('no_internet_connection', context)!,
-                style: tajawalBlack.copyWith(
-                    fontSize: 25, height: 1.35, color: night.palette.text)),
-            const SizedBox(height: 6),
-            LavkooShake(
-              refusals: _foundNone,
-              child: Text(
-                  getTranslated(
-                      _foundNone > 0
-                          ? 'still_no_connection'
-                          : 'check_your_connection',
-                      context)!,
-                  style: textRegular.copyWith(
-                      fontSize: 15.5,
-                      height: 1.6,
-                      color: night.garden.secondInk)),
-            ),
-            const SizedBox(height: 24),
-            CustomButton(
-                isLoading: _isLooking,
-                buttonText: getTranslated('RETRY', context)!,
-                onTap: _tryAgain),
-          ]),
-        ),
-      ),
-    );
-  }
 }

@@ -676,7 +676,7 @@
   "compare_products": "Compare Products",
   "ratings": "Ratings",
   "color": "Color",
-  "internal_server_error": "Internal server error",
+  "internal_server_error": "Something went wrong. Please try again.",
   "picture_uploaded_by": "Delivery pictures by the courier",
   "contact_person_name_is_required": "Write who receives it",
   "contact_person_phone_is_required": "Contact person phone is required",
@@ -3042,5 +3042,8 @@
   "no_talk_found_note": "Try a part of the name of the shop or the courier.",
   "file_is_gone": "This file is no longer available",
   "each_shop_has_an_order_of_its_own": "You bought from more than one shop, so each has an order with its own number.",
-  "track_orders": "Track the orders"
+  "track_orders": "Track the orders",
+  "shop_does_not_answer": "The shop is not answering",
+  "try_again_in_a_while": "Please try again in a little while.",
+  "back_soon": "We will be back soon."
 }

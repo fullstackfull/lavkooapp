@@ -53,7 +53,6 @@ class LavkooProductList extends StatelessWidget {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: NoInternetOrDataScreenWidget(
-          isNoInternet: false,
           message: nothing,
           scene: scene,
           action: CustomButton(
