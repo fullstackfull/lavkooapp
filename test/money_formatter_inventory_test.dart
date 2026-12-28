@@ -52,8 +52,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
           reason: 'what customers gave a product that is compared'),
   'lib/features/dynamic_theme/widgets/shop_shelves.dart':
       _Looked(count: 2, use: _Use.rating, reason: 'the rating of a shop'),
-  'lib/features/dynamic_theme/widgets/theme_shop_header.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/health/calculators/bmi_calculator_screen.dart': _Looked(
       count: 3,
       use: _Use.health,
@@ -130,6 +128,10 @@ const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
       use: _Use.count,
       reason:
           'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
+  'lib/features/dynamic_theme/widgets/theme_shop_header.dart': _Looked(
+      count: 1,
+      use: _Use.count,
+      reason: 'how many products a shop has, in short form'),
   'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
       _Looked(
           count: 2,
