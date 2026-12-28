@@ -19,6 +19,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/services/section_for
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/shown_product.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart' show navigatorKey;
@@ -59,7 +60,10 @@ class _Newsletter implements HttpClientAdapter {
 
 /// [section] on a page of an app, or on the page of the product [open].
 Future<Widget> _standing(Map<String, dynamic> section,
-    {String language = 'en', double textScale = 1, int? open}) async {
+    {String language = 'en',
+    double textScale = 1,
+    bool isReduced = false,
+    int? open}) async {
   final registry = ThemeEngine.buildRegistry();
   return MultiProvider(
     key: UniqueKey(),
@@ -80,6 +84,7 @@ Future<Widget> _standing(Map<String, dynamic> section,
       ),
       language: language,
       textScale: textScale,
+      isReduced: isReduced,
     ),
   );
 }
@@ -345,6 +350,50 @@ void main() {
     expect(pictures(), isNot(contains('https://pictures.test/cover.png')));
     await leave(tester);
   });
+
+  for (final (language, isReduced) in const [
+    ('en', false),
+    ('ar', false),
+    ('en', true),
+  ]) {
+    testWidgets(
+        'the tags of a clearance stay behind when the rail is pushed: $language, ${isReduced ? 'without' : 'with'} motion',
+        (tester) async {
+      final section = aSection('clearance_sale', settings: {'style': 'rail'});
+      await tester.pumpWidget(
+          await _standing(section, language: language, isReduced: isReduced));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      final tag = find.byType(ShownProduct).first;
+
+      /// How far off the plumb line it hangs: above nothing while its foot is to the left.
+      double angle() {
+        final box = tester.renderObject<RenderBox>(tag);
+        final along = box.localToGlobal(const Offset(100, 0)) -
+            box.localToGlobal(Offset.zero);
+        return along.dy;
+      }
+
+      expect(angle(), closeTo(0, .01));
+      final rail = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .map((one) => one.position)
+          .firstWhere((one) => one.axis == Axis.horizontal);
+      rail.jumpTo(30);
+      await tester.pump();
+      expect(
+          angle(),
+          switch ((language, isReduced)) {
+            (_, true) => closeTo(0, .01),
+            ('ar', _) => greaterThan(1),
+            _ => lessThan(-1),
+          });
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(angle(), closeTo(0, .1));
+      await leave(tester);
+    });
+  }
 
   for (final (language, brightness, textScale, width) in const [
     ('en', Brightness.light, 1.0, 390.0),
