@@ -17,11 +17,9 @@ void main() {
 
     // The products seen lately are one button as a whole, that puts them into the comparison.
     const isAButtonItself = 'lib/features/compare/widgets/lately_seen.dart';
-    expect(
-        [
-          for (final (path, code) in telling)
-            if (path != isAButtonItself && !code.contains('WayToProduct(')) path
-        ],
-        isEmpty);
+    expect([
+      for (final (path, code) in telling)
+        if (path != isAButtonItself && !code.contains('WayToProduct(')) path
+    ], isEmpty);
   });
 }

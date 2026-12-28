@@ -41,8 +41,7 @@ class OrderStateStage extends StatelessWidget {
             style: tajawalBlack.copyWith(
                 fontSize: 31,
                 height: 1.3,
-                color:
-                    hasEnded ? night.garden.back : night.garden.sandBright)),
+                color: hasEnded ? night.garden.back : night.garden.sandBright)),
         for (final (name, day) in [
           ('order_date_details', order.createdAt),
           if (!hasEnded && reached < OrderStage.way.length)

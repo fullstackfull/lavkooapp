@@ -13,7 +13,8 @@ class OrderDetailsBones extends StatelessWidget {
   Widget build(BuildContext context) => LavkooBones(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (hasStage)
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 22),
