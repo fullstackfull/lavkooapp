@@ -38,7 +38,6 @@ class OrderPaymentMethodBottomSheetWidget extends StatefulWidget {
 
 class OrderPaymentMethodBottomSheetWidgetState
     extends State<OrderPaymentMethodBottomSheetWidget> {
-  String? _orderId;
   final TextEditingController changeAmountTextController =
       TextEditingController();
   final ConfigModel? configModel =
@@ -57,7 +56,6 @@ class OrderPaymentMethodBottomSheetWidgetState
         !checkoutController.isCODChecked) {
       checkoutController.setOfflineChecked('cod', notify: false);
     }
-    _orderId = widget.orderId;
     super.initState();
   }
 
@@ -100,8 +98,10 @@ class OrderPaymentMethodBottomSheetWidgetState
                               .balance ??
                           0) >=
                       widget.payableAmount) {
-                showDialog(
+                showModalBottomSheet(
                     context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
                     builder: (context) {
                       return WalletPaymentWidget(
                           currentBalance: Provider.of<ProfileController>(
@@ -153,6 +153,9 @@ class OrderPaymentMethodBottomSheetWidgetState
             }),
         child: _isPaymentMethodsAvailable(context, offline)
             ? PaymentChoices(
+                amount: PriceConverter.convertOrderPrice(
+                    context, widget.payableAmount,
+                    market: orderDetailsController.orders?.market),
                 onCash: (configModel?.cashOnDelivery ?? false) &&
                         !widget.onlyDigital
                     ? () => orderDetailsController.setOfflineChecked('cod')
@@ -241,7 +244,8 @@ class ChangeAmountField extends StatelessWidget {
         const SizedBox(height: 6),
         Text(getTranslated('insert_amount_if_you_need', context) ?? '',
             style: textRegular.copyWith(
-                fontSize: 12.5,
+                fontSize: 13.5,
+                height: 1.5,
                 color: LavkooLook.of(context).palette.mutedText)),
       ]),
     );

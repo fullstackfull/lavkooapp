@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:syriapharmacy/features/order/order_stage.dart';
+
 class TrackOrderDetailsModel {
   TrackingHistory? history;
   bool? isDigitalOrder;
@@ -70,6 +74,24 @@ class TrackingHistory {
         this.orderReturned,
         this.orderFailed
       });
+
+  /// What stopped the order, if anything did.
+  OrderPlaced? get ended => [orderFailed, orderReturned, orderCanceled]
+      .where((one) => one?.status ?? false)
+      .firstOrNull;
+
+  /// The last station the order has behind it, counted from where it was placed. A station the shop jumped over is missing from the
+  /// history, and the [status] on the order itself may know more than it.
+  int reached(String? status) {
+    final told = [
+      true,
+      orderConfirmed?.status,
+      preparingForShipment?.status,
+      orderIsOnTheWay?.status,
+      orderDelivered?.status,
+    ].lastIndexOf(true);
+    return max(told, OrderStage.way.indexOf(status ?? ''));
+  }
 
   TrackingHistory.fromJson(Map<String, dynamic> json) {
     orderPlaced = json['order_placed'] != null

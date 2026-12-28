@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -17,7 +17,7 @@ class CancelOrderDialogWidget extends StatelessWidget {
     final orderController = context.watch<OrderController>();
 
     return LavkooConfirm(
-      picture: Image.asset(Images.cancelOrder),
+      scene: LavkooScene.ringsApart,
       title:
           getTranslated('are_you_sure_you_want_to_cancel_your_order', context)!,
       cancel: getTranslated('NO', context),

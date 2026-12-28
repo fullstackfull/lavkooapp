@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
@@ -17,6 +19,7 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
 
+/// Whose shelf the things of an order stand on: the way into the shop, and to a word with it.
 class SellerSectionWidget extends StatelessWidget {
   final OrderDetailsController? order;
   const SellerSectionWidget({super.key, this.order});
@@ -36,7 +39,7 @@ class SellerSectionWidget extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 10, 6),
       child: Row(children: [
         Expanded(
           child: OrderSellerInfoWidget(
@@ -106,6 +109,14 @@ class OrderSellerInfoWidget extends StatelessWidget {
 
     final bool isAdmin = orderDetails?.order?.sellerIs == 'admin';
 
+    final picture = isAdmin
+        ? context
+            .read<SplashController>()
+            .configModel
+            ?.inHouseShop
+            ?.imageFullUrl
+            ?.path
+        : orderDetails?.seller?.shop?.imageFullUrl?.path;
     final String sellerName = isAdmin
         ? Provider.of<SplashController>(context, listen: false)
                 .configModel
@@ -116,7 +127,7 @@ class OrderSellerInfoWidget extends StatelessWidget {
             getTranslated('seller_not_available', context) ??
             '';
 
-    return InkWell(
+    return LavkooPress(
       onTap: () {
         final seller = orderDetails?.seller;
         final isAdmin = orderDetails?.order?.sellerIs == 'admin';
@@ -157,14 +168,17 @@ class OrderSellerInfoWidget extends StatelessWidget {
         }
       },
       child: Row(children: [
-        const LavkooMark(icon: Icons.storefront_outlined),
-        const SizedBox(width: 10),
+        LavkooMedal(
+          size: 52,
+          child: LavkooPictureOrLetter(name: sellerName, picture: picture),
+        ),
+        const SizedBox(width: 12),
         Flexible(
           child: Text(sellerName,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: textBold.copyWith(
-                  fontSize: 15,
+              style: tajawalHeavy.copyWith(
+                  fontSize: 17,
                   height: 1.35,
                   color: LavkooLook.of(context).palette.text)),
         ),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/storefront/order_country_name.dart';
+import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The market a customer narrows their own order history to (A2-08, the app's half).
 ///
@@ -26,55 +26,30 @@ class OrderMarketFilterWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<OrderController>(
-      builder: (BuildContext context, OrderController orderController, _) {
-        final List<String> markets = orderController.marketsToOffer;
+    final orders = context.watch<OrderController>();
+    final markets = orders.marketsToOffer;
+    if (markets.isEmpty) return const SizedBox.shrink();
 
-        if (markets.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeLarge,
-              vertical: Dimensions.paddingSizeExtraSmall),
-          child: Row(
-            children: [
-              Text(
-                '${getTranslated('market', context)}:',
-                style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).hintColor),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: DropdownButton<String?>(
-                  key: const Key('order-history-market-filter'),
-                  isExpanded: true,
-                  underline: const SizedBox.shrink(),
-                  value: orderController.pickedMarket,
-                  onChanged: (String? market) =>
-                      orderController.pickMarket(market),
-                  items: <DropdownMenuItem<String?>>[
-                    DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(getTranslated('all', context) ?? 'All',
-                          style: titilliumRegular.copyWith(
-                              fontSize: Dimensions.fontSizeSmall)),
-                    ),
-                    ...markets.map((String market) => DropdownMenuItem<String?>(
-                          value: market,
-                          child: Text(OrderCountryName.ofCode(context, market),
-                              style: titilliumRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall)),
-                        )),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    return SingleChildScrollView(
+      key: const Key('order-history-market-filter'),
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: Semantics(
+        container: true,
+        label: getTranslated('market', context),
+        child: Row(children: [
+          LavkooChip(getTranslated('all', context) ?? 'All',
+              isOn: orders.pickedMarket == null,
+              onTap: () => orders.pickMarket(null)),
+          for (final market in markets) ...[
+            const SizedBox(width: 8),
+            LavkooChip(OrderCountryName.ofCode(context, market),
+                leading: MarketFlag(market),
+                isOn: orders.pickedMarket == market,
+                onTap: () => orders.pickMarket(market)),
+          ],
+        ]),
+      ),
     );
   }
 }

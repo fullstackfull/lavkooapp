@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/refund_product_bottomsheet.dart';
@@ -8,7 +10,6 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:provider/provider.dart';
 
 /// What can be asked of an order beside following it: its invoice, and its money back.
@@ -19,20 +20,12 @@ class OrderDetailsMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final orderProvider = context.watch<OrderDetailsController>();
     final order = orderProvider.orders;
-    final palette = LavkooLook.of(context).palette;
     if (order == null || orderProvider.orderDetails == null) {
       return const SizedBox.shrink();
     }
     if (orderProvider.isInvoiceLoading) {
-      return SizedBox.square(
-        dimension: 48,
-        child: Center(
-          child: SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(
-                  strokeWidth: 2, color: palette.primary)),
-        ),
-      );
+      return const SizedBox.square(
+          dimension: 48, child: Center(child: LavkooRings(width: 30)));
     }
 
     void download() =>
@@ -50,45 +43,16 @@ class OrderDetailsMenu extends StatelessWidget {
       );
     }
 
-    PopupMenuItem<VoidCallback> item(
-            String text, IconData icon, VoidCallback action) =>
-        PopupMenuItem(
-          value: action,
-          height: 52,
-          child: Row(children: [
-            Icon(icon, size: 20, color: palette.primary),
-            const SizedBox(width: 12),
-            Text(getTranslated(text, context)!,
-                style: textMedium.copyWith(fontSize: 14, color: palette.text)),
-          ]),
-        );
-
-    return PopupMenuButton<VoidCallback>(
-      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      color: palette.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-          borderRadius: LavkooLook.of(context).innerCorners),
-      offset: const Offset(0, 48),
-      onSelected: (action) => action(),
-      itemBuilder: (_) => [
-        item('download_invoice_title', Icons.download_rounded, download),
-        item('refund_request', Icons.assignment_return_outlined,
-            showBottomSheet),
-      ],
-      child: SizedBox.square(
-        dimension: 48,
-        child: Center(
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-                color: palette.surface,
-                shape: BoxShape.circle,
-                border: LavkooLook.of(context).hairline),
-            child: Icon(Icons.more_vert_rounded, size: 20, color: palette.text),
-          ),
-        ),
+    return LavkooRoundButton(
+      icon: Icons.more_horiz_rounded,
+      label: MaterialLocalizations.of(context).showMenuTooltip,
+      onTap: () => showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (sheet) => _WhatCanBeAsked(
+            orderNumber: '#${order.id}',
+            onInvoice: download,
+            onRefund: showBottomSheet),
       ),
     );
   }
@@ -111,6 +75,41 @@ class OrderDetailsMenu extends StatelessWidget {
   }
 }
 
+class _WhatCanBeAsked extends StatelessWidget {
+  const _WhatCanBeAsked(
+      {required this.orderNumber,
+      required this.onInvoice,
+      required this.onRefund});
+
+  final String orderNumber;
+  final VoidCallback onInvoice;
+  final VoidCallback onRefund;
+
+  @override
+  Widget build(BuildContext context) {
+    void leaveFor(VoidCallback act) {
+      Navigator.of(context).pop();
+      act();
+    }
+
+    return LavkooSheet(
+      title: '${getTranslated('order', context)} \u2066$orderNumber\u2069',
+      child: LavkooRows(margin: EdgeInsets.zero, children: [
+        LavkooRow(
+          icon: Icons.download_rounded,
+          title: getTranslated('download_invoice_title', context)!,
+          onTap: () => leaveFor(onInvoice),
+        ),
+        LavkooRow(
+          icon: Icons.assignment_return_outlined,
+          title: getTranslated('refund_request', context)!,
+          onTap: () => leaveFor(onRefund),
+        ),
+      ]),
+    );
+  }
+}
+
 void showBottomSheet() {
   showModalBottomSheet(
     context: Get.context!,
@@ -120,11 +119,7 @@ void showBottomSheet() {
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
-      return RefundProductBottomSheetWidget(
-        title: '',
-        description: '',
-        orderID: '',
-      );
+      return const RefundProductBottomSheetWidget();
     },
   );
 }
