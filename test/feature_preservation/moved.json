@@ -57,6 +57,7 @@
   "deal says added_to_cart": "product_details shared",
   "deal says out_of_stock": "cart home product_details shared",
   "deal windows CartBottomSheetWidget": "product_details shared",
+  "dynamic_theme uses setData": "shared",
   "home asks companyName": "more",
   "home does reorder": "order order_details shared",
   "home opens getCartScreenRoute": "dynamic_theme more product_details reorder restock",
