@@ -40,7 +40,7 @@ const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
       <String, String>{
     'discount.truncate()': 'a discount in per cent',
   },
-  'lib/common/page/lavkoo_balance.dart': <String, String>{
+  'lib/common/page/lavkoo_entries.dart': <String, String>{
     'entry.amount': 'written by whoever opens the page: money by '
         'PriceConverter, points as a count',
   },

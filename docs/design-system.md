@@ -72,6 +72,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `NicheOutline` | the arch: whatever is counted or sold | `const NicheOutline()` |
 | `NotchOutline` | a corner cut out for a round button | made by `LavkooPane(notch: …)` |
 | `TicketOutline` | a coupon, a receipt with a tear | made by `LavkooTicket` |
+| `ReceiptOutline` | paper torn off a roll: a foot of small bites | made by `LavkooReceipt` |
 | `RibbonOutline` | words that run past | `const RibbonOutline()` |
 
 `PaneDecoration.of(look, kind:, outline:)` is the same surface for a `Container` or an `AnimatedContainer`. `OutlineClipper` cuts a child to an outline.
@@ -171,6 +172,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | Part | For | Example |
 |---|---|---|
 | `LavkooTicket` | a coupon: what it is worth, a tear, the rest. `.standing` is a receipt | `LavkooTicket(worth: …, child: …)` |
+| `LavkooReceipt`, `LavkooSum`, `LavkooDots` | what a total is made of, on paper off the roll; the dotted line between two parts of a paper | `LavkooReceipt(sums: [LavkooSum(name, amount)], total: …)` |
 | `LavkooCode` | a code, copied by a tap that answers in place | `LavkooCode('SUMMER')` |
 | `LavkooGoalBar`, `LavkooGoalRing` | towards free delivery, as a road; round the bag of the bar | `LavkooGoalBar(reached: .8, label: …)` |
 | `LavkooBalance` | the lamp card of a wallet | `LavkooBalance(label: …, amount: written)` |
@@ -236,6 +238,7 @@ Nothing moves for ever, nothing follows a finger with a light, nothing that was 
 ## 10. Waiting, nothing, no answer
 
 - **Waiting** is drawn as the thing that is coming: `LavkooBones` with `LavkooBone` in the outline of what will stand there, or a ready one: `LavkooSkeleton`, `ProductShimmer`, `LavkooArchRow.bones()`, `LavkooSmallProductBones`. No spinner in a window. `LavkooRings` is for a short wait inside something, such as the next page of a list.
+- **Gone**: `LavkooLeaving(members: lines, idOf: …, builder: …)` folds away the line that is no longer in a list, and what stood under it comes up.
 - **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow.
 - **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer.
 

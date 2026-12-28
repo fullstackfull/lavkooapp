@@ -21,6 +21,7 @@ import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/screens/media_viewer_screen.dart';
 import 'package:syriapharmacy/features/checkout/screens/checkout_screen.dart';
 import 'package:syriapharmacy/features/checkout/screens/digital_payment_order_place_screen.dart';
+import 'package:syriapharmacy/features/checkout/screens/order_placed_screen.dart';
 import 'package:syriapharmacy/features/clearance_sale/screens/clearance_sale_all_product_screen.dart';
 import 'package:syriapharmacy/features/clearance_sale/screens/clearance_sale_shop_all_product_screen.dart';
 import 'package:syriapharmacy/features/compare/screens/compare_product_screen.dart';
@@ -174,6 +175,7 @@ class RouterHelper {
   static const String faqScreen = '/faq';
   static const String becomeMerchant = '/become-merchant';
   static const String orderScreen = '/order-screen';
+  static const String orderPlacedScreen = '/order-placed';
   static const String orderDetailsScreen = '/order-details-screen';
   static const String productImageScreen = '/product-image-screen';
   static const String specificationScreen = '/specification';
@@ -808,6 +810,10 @@ class RouterHelper {
         '?isBackButtonExist=$isBackButtonExist&fromPlaceOrder=$fromPlaceOrder';
     return _navigateRoute('$orderScreen$params', route: action);
   }
+
+  /// Where an order ends that the shop has taken. Nothing of the checkout is left to go back to.
+  static String getOrderPlacedRoute() => _navigateRoute(orderPlacedScreen,
+      route: RouteAction.pushNamedAndRemoveUntil);
 
   static String getOrderDetailsScreenRoute({
     RouteAction? action,
@@ -1672,6 +1678,10 @@ class RouterHelper {
                 isBacButtonExist: isBackButtonExist,
                 fromPlaceOrder: fromPlaceOrder);
           },
+        ),
+        FadeGoRoute(
+          path: orderPlacedScreen,
+          builder: (context, state) => const OrderPlacedScreen(),
         ),
         FadeGoRoute(
           path: orderDetailsScreen,

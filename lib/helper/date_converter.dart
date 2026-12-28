@@ -25,8 +25,18 @@ class DateConverter {
         .format(day);
   }
 
+  static String monthOf(DateTime moment) {
+    final day = moment.toLocal();
+    return _written(day.year == DateTime.now().year ? 'MMM' : 'MMM yyyy')
+        .format(day);
+  }
+
   static String timeOf(DateTime moment) =>
       _written('h:mm a').format(moment.toLocal());
+
+  /// The day and the hour as short as they can be told, where the year goes without saying.
+  static String shortMomentOf(DateTime moment) =>
+      _written('d MMM h:mm a').format(moment.toLocal());
 
   /// A moment the shop names in UTC, as the clock of the reader shows it; what cannot be read is left as it was written.
   static String ofUtc(String written) {

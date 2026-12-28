@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -32,7 +34,7 @@ class LavkooMoney extends StatelessWidget {
   final TextAlign? textAlign;
 
   static const double _smallShare = .6;
-  static const double _leastSmall = 11;
+  static const double _leastSmall = 13;
 
   static final RegExp _figure = RegExp(r'[-−+]?\d[\d,٬]*');
   static final RegExp _amount =
@@ -58,7 +60,7 @@ class LavkooMoney extends StatelessWidget {
   }
 
   TextStyle _small(LavkooLook look, {required bool isLetters}) => TextStyle(
-        fontSize: (size * _smallShare).clamp(_leastSmall, size),
+        fontSize: min(size, max(_leastSmall, size * _smallShare)),
         fontWeight: isLetters ? FontWeight.w500 : weight,
         letterSpacing: 0,
         color: smallColor ?? color ?? look.palette.text,

@@ -16,6 +16,9 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
   final String? message;
   final String? icon;
 
+  /// The word under [message], such as what fills this page.
+  final String? note;
+
   /// The object that stands for it, on a page that names one itself.
   final LavkooScene? scene;
 
@@ -30,6 +33,7 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
       this.child,
       this.message,
       this.icon,
+      this.note,
       this.scene,
       this.action,
       this.icCart = false,
@@ -75,7 +79,11 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
             ? LavkooScene.candleOut
             : scene ?? _sceneOf[icon] ?? LavkooScene.searchNone,
         title: isNoInternet ? getTranslated('OPPS', context)! : said,
-        note: isNoInternet ? said : null,
+        note: isNoInternet
+            ? said
+            : trouble == null && note != null
+                ? getTranslated(note, context)
+                : null,
         action: trouble == null ? _action(context) : null,
       ),
     );

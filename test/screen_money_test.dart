@@ -175,7 +175,8 @@ Map<String, dynamic> _cartRow() => <String, dynamic>{
       },
     };
 
-List<SingleChildWidget> _cartProviders() => <SingleChildWidget>[
+List<SingleChildWidget> _cartProviders({CouponController? coupons}) =>
+    <SingleChildWidget>[
       ChangeNotifierProvider<CartController>.value(
           value: CartController(
               cartServiceInterface:
@@ -184,17 +185,17 @@ List<SingleChildWidget> _cartProviders() => <SingleChildWidget>[
           value: ShippingController(shippingServiceInterface: _Shipping())),
       ChangeNotifierProvider<AuthController>.value(
           value: AuthController(authServiceInterface: _SignedIn())),
+      ChangeNotifierProvider<CouponController>.value(
+          value: coupons ?? CouponController(couponRepo: _Coupons(0))),
     ];
 
 List<SingleChildWidget> _checkoutProviders(
         {CouponController? coupons, CheckoutController? checkout}) =>
     <SingleChildWidget>[
-      ..._cartProviders(),
+      ..._cartProviders(coupons: coupons),
       ChangeNotifierProvider<CheckoutController>.value(
           value: checkout ??
               CheckoutController(checkoutServiceInterface: _Checkout())),
-      ChangeNotifierProvider<CouponController>.value(
-          value: coupons ?? CouponController(couponRepo: _Coupons(0))),
       ChangeNotifierProvider<AddressController>.value(
           value: AddressController(addressServiceInterface: _Addresses())),
       ChangeNotifierProvider<ProfileController>.value(
@@ -397,9 +398,9 @@ void main() {
 
   group('the coupon card of the checkout, built', () {
     const _Amounts discount = (
-      withStorefronts: <String, String>{'the discount': '(-AED 2.50 off)'},
+      withStorefronts: <String, String>{'the discount': 'AED 2.50'},
       // 2.50 at the rate of the riyal the customer chose, with its two decimals.
-      asToday: <String, String>{'the discount': '(-SR 9.38 off)'},
+      asToday: <String, String>{'the discount': 'SR 9.38'},
     );
 
     testWidgets(
@@ -425,7 +426,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('SAVE'), findsOneWidget);
-      expect(find.text(expected(discount)['the discount']!), findsOneWidget);
+      expect(
+          find.text(words('en', 'coupon_saves')
+              .replaceFirst('{amount}',
+                  '\u2068${expected(discount)['the discount']}\u2069')),
+          findsOneWidget);
     });
   });
 }

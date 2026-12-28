@@ -20,7 +20,6 @@ class PriceRangeInputField extends StatelessWidget {
     return CustomTextFieldWidget(
       labelText: getTranslated(title, context),
       hintText: hintText,
-      isShowBorder: true,
       controller: textEditingController,
       inputType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: onInputChanged,

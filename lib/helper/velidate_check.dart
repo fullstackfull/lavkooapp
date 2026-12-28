@@ -14,9 +14,9 @@ class ValidateCheck {
     final kEmailValid = RegExp(pattern);
     bool isValid = kEmailValid.hasMatch(value.toString());
     if (value!.isEmpty) {
-      return '\u26A0 ${getTranslated('email_is_required', Get.context!)}';
+      return getTranslated('email_is_required', Get.context!);
     } else if (isValid == false) {
-      return '\u26A0 ${getTranslated("enter_valid_email_address", Get.context!)}';
+      return getTranslated('enter_valid_email_address', Get.context!);
     }
     return null;
   }
@@ -32,9 +32,7 @@ class ValidateCheck {
     if (value == null || value.isEmpty) {
       return getTranslated(message, Get.context!) ?? 'This field is required';
     } else if (value.length < 8) {
-      return getTranslated(
-          getTranslated('minimum_password_is_8_character', Get.context!),
-          Get.context!);
+      return getTranslated('minimum_password_is_8_character', Get.context!);
     }
     return null;
   }
