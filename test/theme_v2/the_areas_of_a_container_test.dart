@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/renderers/container_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/icon_and_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 
 import '../the_apps_letters.dart';
@@ -263,8 +264,8 @@ void main() {
           screen: _wide);
 
       expect(sideOf('As the section'), TextAlign.center);
-      expect(sideOf('At the start'), TextAlign.start);
-      expect(sideOf('At the end'), TextAlign.end);
+      expect(sideOf('At the start'), TextAlign.left);
+      expect(sideOf('At the end'), TextAlign.right);
       expect(tester.getRect(find.widgetWithText(LavkooButton, 'Begin')).left,
           areaOf(tester, 'At the start').left);
       await leave(tester);
@@ -342,10 +343,10 @@ void main() {
       expect(await drawnAs('plain', const {'padding': 32}), (32.0, 32.0, null));
 
       final (left, top, card) = await drawnAs('card', const {'padding': 8});
-      // The line around it has a place of its own.
-      expect((left, top), (21.0, 21.0));
-      expect(card, lookOf().card);
-      expect((await drawnAs('card', const {'padding': 40})).$1, 41);
+      // The edge of a pane is light on it, and takes no place of its own.
+      expect((left, top), (20.0, 20.0));
+      expect(card, isA<PaneDecoration>());
+      expect((await drawnAs('card', const {'padding': 40})).$1, 40);
 
       final (air, _, colour) =
           await drawnAs('card', const {'background': '#F3D9DC'});

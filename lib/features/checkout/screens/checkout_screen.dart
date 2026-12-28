@@ -79,6 +79,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   double _couponDiscount = 0;
   double _referralDiscount = 0;
 
+  /// The order is through. What it came to stays as it was while the page goes: the basket behind it is empty by then.
+  bool _isTaken = false;
+  late final CouponController _coupon;
+
   double get _payableAmount =>
       _order +
       widget.shippingFee -
@@ -102,7 +106,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final checkout = Provider.of<CheckoutController>(context, listen: false);
     Provider.of<AddressController>(context, listen: false).getAddressList();
     // The coupon of the basket holds here as well.
-    final coupon = Provider.of<CouponController>(context, listen: false);
+    final coupon =
+        _coupon = Provider.of<CouponController>(context, listen: false);
     if (coupon.isApplied) {
       coupon.askAgain();
     } else {
@@ -141,6 +146,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   void dispose() {
+    if (_isTaken) _coupon.removePrevCouponData();
     _couponField.dispose();
     super.dispose();
   }
@@ -151,12 +157,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final checkout = Provider.of<CheckoutController>(context);
     final CheckoutSaleGate saleGate =
         Provider.of<StorefrontController>(context).saleGate;
-    _order = widget.totalOrderAmount + widget.discount;
-    if (!_isTaxInside) {
-      _tax = CartHelper().calculateVatTax(cart.cartList);
-    }
-    _couponDiscount = Provider.of<CouponController>(context).discount ?? 0;
-    _referralDiscount = checkout.referralAmount?.amount ?? 0;
+    final coupon = Provider.of<CouponController>(context);
+    if (!_isTaken) _reckon(cart, checkout, coupon);
     final isGuest = !Provider.of<AuthController>(context).isLoggedIn();
 
     return LavkooPage(
@@ -213,6 +215,16 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ],
     );
+  }
+
+  void _reckon(CartController cart, CheckoutController checkout,
+      CouponController coupon) {
+    _order = widget.totalOrderAmount + widget.discount;
+    if (!_isTaxInside) {
+      _tax = CartHelper().calculateVatTax(cart.cartList);
+    }
+    _couponDiscount = coupon.discount ?? 0;
+    _referralDiscount = checkout.referralAmount?.amount ?? 0;
   }
 
   Widget _receipt() {
@@ -417,8 +429,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       );
     }
 
-    Provider.of<CouponController>(context, listen: false)
-        .removePrevCouponData();
+    _isTaken = true;
     checkout.orderIsTaken(PlacedOrder.numbersIn(orderID),
         hasOpenedAccount: createAccount);
     RouterHelper.getOrderPlacedRoute();

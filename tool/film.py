@@ -25,7 +25,9 @@ def ask(port: int, order: dict) -> None:
     )
     direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with direct.open(request, timeout=600) as answer:
-        answer.read()
+        said = json.load(answer)
+    if "failed" in said:
+        raise SystemExit(said["failed"])
 
 
 def ffmpeg(*words: str) -> None:

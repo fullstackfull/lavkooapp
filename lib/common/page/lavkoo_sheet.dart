@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
@@ -369,6 +370,15 @@ class LavkooChip extends StatelessWidget {
     final palette = look.palette;
     final corners = BorderRadius.circular(look.shape.radiusButton.clamp(0, 24));
 
+    final letters = textBold.copyWith(
+        fontSize: 13.5,
+        height: 1.3,
+        color: isOn
+            ? palette.background
+            : isGone
+                ? palette.mutedText
+                : palette.text);
+
     return Semantics(
       button: true,
       selected: isOn,
@@ -396,17 +406,12 @@ class LavkooChip extends StatelessWidget {
             ],
             Flexible(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(label,
-                    textDirection: directionOf(label),
-                    style: textBold.copyWith(
-                        fontSize: 13.5,
-                        height: 1.3,
-                        decoration: isGone ? TextDecoration.lineThrough : null,
-                        color: isOn
-                            ? palette.background
-                            : isGone
-                                ? palette.mutedText
-                                : palette.text)),
+                Directionality(
+                  textDirection: directionOf(label),
+                  child: isGone
+                      ? CrossedOutText(label, style: letters)
+                      : Text(label, style: letters),
+                ),
                 if (note case final note?)
                   DefaultTextStyle.merge(
                       style: textRegular.copyWith(
