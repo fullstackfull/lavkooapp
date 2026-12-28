@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/order_refusal.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/widgets/wallet_payment_widget.dart';
@@ -22,6 +28,7 @@ import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:provider/provider.dart';
 
+/// Pays what is still open of an order that was changed: how much, for which order, and by which way. Its button says what will happen.
 class OrderPaymentMethodBottomSheetWidget extends StatefulWidget {
   final String orderId;
   final double payableAmount;
@@ -45,6 +52,14 @@ class OrderPaymentMethodBottomSheetWidgetState
   CheckoutController checkoutController =
       Provider.of<CheckoutController>(Get.context!, listen: false);
 
+  /// Why it does not go on, said over the button until something else is chosen.
+  String? _refusal;
+
+  /// How often it was asked to go on without a way being chosen.
+  int _timesMissed = 0;
+
+  void _forgetRefusal() => setState(() => _refusal = null);
+
   @override
   void initState() {
     changeAmountTextController.text = PriceConverter.amountToType(
@@ -64,6 +79,26 @@ class OrderPaymentMethodBottomSheetWidgetState
     if (mounted) Navigator.of(context).pop();
   }
 
+  String? _balance(BuildContext context) =>
+      switch (context.read<ProfileController>().balance) {
+        final balance? => PriceConverter.convertPrice(context, balance),
+        null => null,
+      };
+
+  /// What the button does with the way that is chosen.
+  String _deed(OrderDetailsController order, String amount) {
+    if (order.isCODChecked)
+      return getTranslated('settle_at_the_door', context)!;
+    if (order.isOfflineChecked) {
+      return getTranslated('go_on_to_the_transfer', context)!;
+    }
+    if (order.isWalletChecked || order.paymentMethodIndex != -1) {
+      return getTranslated('pay_this_much', context)!
+          .replaceFirst('{amount}', inOnePiece(amount));
+    }
+    return getTranslated('proceed_text', context)!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ConfigModel? configModel =
@@ -74,128 +109,185 @@ class OrderPaymentMethodBottomSheetWidgetState
       final offline =
           checkoutController.offlinePaymentModel?.offlineMethods ?? const [];
 
+      final amount = PriceConverter.convertOrderPrice(
+          context, widget.payableAmount,
+          market: orderDetailsController.orders?.market);
+
       return LavkooSheet(
         title: getTranslated('choose_payment_method', context),
-        action: CustomButton(
-            isLoading: orderDetailsController.isLoading,
-            buttonText: '${getTranslated('proceed_text', context)}',
-            onTap: () async {
-              if (orderDetailsController.isCODChecked) {
-                final answer = await orderDetailsController.duePaymentByCod(
-                    int.parse(widget.orderId),
-                    'cash_on_delivery',
-                    changeAmountTextController.text);
-                if (answer.isSuccess) _close();
-              } else if (orderDetailsController.paymentMethodIndex != -1) {
-                await orderDetailsController.duePaymentByDigitalPayment(
-                    int.parse(widget.orderId),
-                    orderDetailsController.selectedDigitalPaymentMethodName,
-                    Provider.of<AuthController>(context, listen: false)
-                        .getGuestToken(),
-                    '');
-              } else if (orderDetailsController.isWalletChecked &&
-                  (Provider.of<ProfileController>(context, listen: false)
-                              .balance ??
-                          0) >=
-                      widget.payableAmount) {
-                showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) {
-                      return WalletPaymentWidget(
-                          currentBalance: Provider.of<ProfileController>(
-                                      context,
-                                      listen: false)
-                                  .balance ??
-                              0,
-                          orderAmount: widget.payableAmount,
-                          onTap: () async {
-                            Navigator.of(context).pop();
+        action: Column(mainAxisSize: MainAxisSize.min, children: [
+          OrderRefusal(_refusal),
+          CustomButton(
+              isLoading: orderDetailsController.isLoading,
+              buttonText: _deed(orderDetailsController, amount),
+              onTap: () async {
+                if (orderDetailsController.isCODChecked) {
+                  final answer = await orderDetailsController.duePaymentByCod(
+                      int.parse(widget.orderId),
+                      'cash_on_delivery',
+                      changeAmountTextController.text);
+                  if (answer.isSuccess) _close();
+                } else if (orderDetailsController.paymentMethodIndex != -1) {
+                  await orderDetailsController.duePaymentByDigitalPayment(
+                      int.parse(widget.orderId),
+                      orderDetailsController.selectedDigitalPaymentMethodName,
+                      Provider.of<AuthController>(context, listen: false)
+                          .getGuestToken(),
+                      '');
+                } else if (orderDetailsController.isWalletChecked &&
+                    (Provider.of<ProfileController>(context, listen: false)
+                                .balance ??
+                            0) >=
+                        widget.payableAmount) {
+                  showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) {
+                        return WalletPaymentWidget(
+                            currentBalance: Provider.of<ProfileController>(
+                                        context,
+                                        listen: false)
+                                    .balance ??
+                                0,
+                            orderAmount: widget.payableAmount,
+                            onTap: () async {
+                              Navigator.of(context).pop();
 
-                            final answer =
-                                await orderDetailsController.duePaymentByWallet(
-                                    int.parse(widget.orderId), 'wallet');
-                            if (answer.isSuccess) _close();
-                          });
-                    });
-              } else if (orderDetailsController.isWalletChecked &&
-                  (Provider.of<ProfileController>(context, listen: false)
-                              .balance ??
-                          0) <
-                      widget.payableAmount) {
-                showCustomSnackBarWidget(
-                    getTranslated(
-                        'wallet_balance_is_insufficient_to_pay', context),
-                    context,
-                    snackBarType: SnackBarType.error);
-              } else if (orderDetailsController.isOfflineChecked) {
-                Navigator.of(context).pop();
+                              final answer = await orderDetailsController
+                                  .duePaymentByWallet(
+                                      int.parse(widget.orderId), 'wallet');
+                              if (answer.isSuccess) _close();
+                            });
+                      });
+                } else if (orderDetailsController.isWalletChecked &&
+                    (Provider.of<ProfileController>(context, listen: false)
+                                .balance ??
+                            0) <
+                        widget.payableAmount) {
+                  LavkooTouch.error();
+                  setState(() => _refusal = getTranslated(
+                      'wallet_balance_is_insufficient_to_pay', context));
+                } else if (orderDetailsController.isOfflineChecked) {
+                  Navigator.of(context).pop();
 
-                RouterHelper.getOrderOfflinePaymentScreen(
-                  payableAmount: orderDetailsController
-                      .orderDetails![0].latestEditHistory!.orderDueAmount!,
-                  callback: () {},
-                  orderId: int.parse(orderDetailsController
-                      .orderDetails![0].orderId
-                      .toString()),
-                );
-              } else {
-                showCustomSnackBarWidget(
-                    getTranslated('select_payment_method', context), context,
-                    snackBarType: SnackBarType.error);
-              }
+                  RouterHelper.getOrderOfflinePaymentScreen(
+                    payableAmount: orderDetailsController
+                        .orderDetails![0].latestEditHistory!.orderDueAmount!,
+                    callback: () {},
+                    orderId: int.parse(orderDetailsController
+                        .orderDetails![0].orderId
+                        .toString()),
+                  );
+                } else {
+                  LavkooTouch.error();
+                  setState(() {
+                    _timesMissed++;
+                    _refusal = getTranslated('select_payment_method', context);
+                  });
+                }
 
-              if ((configModel?.cashOnDelivery ?? false) &&
-                  !widget.onlyDigital) {
-                checkoutController.updatePaymentSelection();
-              }
-            }),
+                if ((configModel?.cashOnDelivery ?? false) &&
+                    !widget.onlyDigital) {
+                  checkoutController.updatePaymentSelection();
+                }
+              }),
+        ]),
         child: _isPaymentMethodsAvailable(context, offline)
-            ? PaymentChoices(
-                amount: PriceConverter.convertOrderPrice(
-                    context, widget.payableAmount,
-                    market: orderDetailsController.orders?.market),
-                onCash: (configModel?.cashOnDelivery ?? false) &&
-                        !widget.onlyDigital
-                    ? () => orderDetailsController.setOfflineChecked('cod')
-                    : null,
-                isCash: orderDetailsController.isCODChecked,
-                cashDetails: ChangeAmountField(changeAmountTextController),
-                onWallet: configModel?.walletStatus == 1 &&
-                        Provider.of<AuthController>(context, listen: false)
-                            .isLoggedIn()
-                    ? () => orderDetailsController.setOfflineChecked('wallet')
-                    : null,
-                isWallet: orderDetailsController.isWalletChecked,
-                online: [
-                  if (configModel?.digitalPayment ?? false)
-                    ...?configModel?.offeredPaymentMethods?.indexed,
-                ],
-                imagePath: configModel?.paymentMethodImagePath,
-                chosenOnline: orderDetailsController.paymentMethodIndex,
-                onOnline: orderDetailsController.setDigitalPaymentMethodName,
-                offline:
-                    configModel?.offlinePayment != null ? offline : const [],
-                isOffline: orderDetailsController.isOfflineChecked,
-                onOffline: () {
-                  orderDetailsController.setOfflineChecked('offline');
-                  checkoutController.setOfflineChecked('offline');
-                },
-                chosenOffline:
-                    orderDetailsController.offlineMethodSelectedIndex,
-                onOfflineMethod: (index) {
-                  orderDetailsController.setOfflinePaymentMethodSelectedIndex(
-                      index, checkoutController.offlinePaymentModel);
-                  checkoutController
-                      .setOfflinePaymentMethodSelectedIndex(index);
-                },
-              )
+            ? LavkooShake(
+                refusals: _timesMissed,
+                child: PaymentChoices(
+                  amount: amount,
+                  amountLabel: getTranslated('still_to_pay', context),
+                  what:
+                      _Of(widget.orderId, orderDetailsController.orderDetails),
+                  onCash: (configModel?.cashOnDelivery ?? false) &&
+                          !widget.onlyDigital
+                      ? () {
+                          _forgetRefusal();
+                          orderDetailsController.setOfflineChecked('cod');
+                        }
+                      : null,
+                  isCash: orderDetailsController.isCODChecked,
+                  cashDetails: ChangeAmountField(changeAmountTextController),
+                  onWallet: configModel?.walletStatus == 1 &&
+                          Provider.of<AuthController>(context, listen: false)
+                              .isLoggedIn()
+                      ? () {
+                          _forgetRefusal();
+                          orderDetailsController.setOfflineChecked('wallet');
+                        }
+                      : null,
+                  isWallet: orderDetailsController.isWalletChecked,
+                  balance: _balance(context),
+                  online: [
+                    if (configModel?.digitalPayment ?? false)
+                      ...?configModel?.offeredPaymentMethods?.indexed,
+                  ],
+                  imagePath: configModel?.paymentMethodImagePath,
+                  chosenOnline: orderDetailsController.paymentMethodIndex,
+                  onOnline: (place, name) {
+                    _forgetRefusal();
+                    orderDetailsController.setDigitalPaymentMethodName(
+                        place, name);
+                  },
+                  offline:
+                      configModel?.offlinePayment != null ? offline : const [],
+                  isOffline: orderDetailsController.isOfflineChecked,
+                  onOffline: () {
+                    _forgetRefusal();
+                    orderDetailsController.setOfflineChecked('offline');
+                    checkoutController.setOfflineChecked('offline');
+                  },
+                  chosenOffline:
+                      orderDetailsController.offlineMethodSelectedIndex,
+                  onOfflineMethod: (index) {
+                    orderDetailsController.setOfflinePaymentMethodSelectedIndex(
+                        index, checkoutController.offlinePaymentModel);
+                    checkoutController
+                        .setOfflinePaymentMethodSelectedIndex(index);
+                  },
+                ))
             : const NoInternetOrDataScreenWidget(
                 message: 'no_payment_method_available_right_now'),
       );
     });
   }
+}
+
+/// The order it is paid for: its number, and the first of what is in it.
+class _Of extends StatelessWidget {
+  const _Of(this.order, this.lines);
+
+  final String order;
+  final List<OrderDetailsModel>? lines;
+
+  static const int _most = 3;
+  static const Size _niche = Size(32, 39);
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (final line in (lines ?? const <OrderDetailsModel>[]).take(_most))
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: LavkooNiche(
+              width: _niche.width,
+              height: _niche.height,
+              child: CustomImageWidget(
+                  image: line.productDetails?.thumbnailFullUrl?.path ?? '',
+                  drawnWidth: _niche.width),
+            ),
+          ),
+        const SizedBox(width: 2),
+        Flexible(
+          child: Text(
+              '${getTranslated('order', context)} ${keptApart('#$order')}',
+              style: textRegular.copyWith(
+                  fontSize: 14,
+                  height: 1.3,
+                  color: LavkooLook.of(context).night.garden.secondInk)),
+        ),
+      ]);
 }
 
 bool _isPaymentMethodsAvailable(

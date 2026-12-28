@@ -117,7 +117,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) {
-        context.read<OrderDetailsController>().emptyOrderDetails();
+        // The page may be put away while the ones under it are built, and those listen.
+        final details = context.read<OrderDetailsController>();
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => details.emptyOrderDetails());
         if (widget.isNotification) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home');

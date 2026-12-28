@@ -21,10 +21,21 @@ enum PaymentWay {
 
 /// What is to be paid, beside a picture of the way that is chosen for it. The picture changes with the choice.
 class PaymentStage extends StatelessWidget {
-  const PaymentStage({super.key, required this.amount, required this.way});
+  const PaymentStage(
+      {super.key,
+      required this.amount,
+      required this.way,
+      this.label,
+      this.what});
 
   /// As it is written.
   final String amount;
+
+  /// What the amount is, where it is not simply the total.
+  final String? label;
+
+  /// What is paid with it.
+  final Widget? what;
 
   /// Null while none is chosen.
   final PaymentWay? way;
@@ -45,7 +56,7 @@ class PaymentStage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(getTranslated('total_payable', context)!,
+              Text(label ?? getTranslated('total_payable', context)!,
                   style: textMedium.copyWith(
                       fontSize: 13.5,
                       height: 1.4,
@@ -55,6 +66,7 @@ class PaymentStage extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: LavkooMoney(amount, size: 31, color: night.palette.text),
               ),
+              if (what case final what?) ...[const SizedBox(height: 10), what],
             ],
           ),
         ),

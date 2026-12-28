@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/refund_product_bottomsheet.dart';
@@ -48,6 +52,7 @@ class OrderDetailsMenu extends StatelessWidget {
       label: MaterialLocalizations.of(context).showMenuTooltip,
       onTap: () => showModalBottomSheet(
         context: context,
+        isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (sheet) => _WhatCanBeAsked(
             orderNumber: '#${order.id}',
@@ -75,6 +80,7 @@ class OrderDetailsMenu extends StatelessWidget {
   }
 }
 
+/// Two things that can be had of a delivered order, each with the object it is about: its paper, and the parcel that goes back.
 class _WhatCanBeAsked extends StatelessWidget {
   const _WhatCanBeAsked(
       {required this.orderNumber,
@@ -94,17 +100,69 @@ class _WhatCanBeAsked extends StatelessWidget {
 
     return LavkooSheet(
       title: '${getTranslated('order', context)} \u2066$orderNumber\u2069',
-      child: LavkooRows(margin: EdgeInsets.zero, children: [
-        LavkooRow(
-          icon: Icons.download_rounded,
-          title: getTranslated('download_invoice_title', context)!,
-          onTap: () => leaveFor(onInvoice),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LavkooPage.gutter),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: _Asked(
+                scene: LavkooScene.receipt,
+                title: getTranslated('download_invoice_title', context)!,
+                note: getTranslated('invoice_as_a_file', context)!,
+                onTap: () => leaveFor(onInvoice),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _Asked(
+                scene: LavkooScene.parcel,
+                title: getTranslated('refund_request', context)!,
+                note: getTranslated('refund_for_a_product', context)!,
+                onTap: () => leaveFor(onRefund),
+              ),
+            ),
+          ]),
         ),
-        LavkooRow(
-          icon: Icons.assignment_return_outlined,
-          title: getTranslated('refund_request', context)!,
-          onTap: () => leaveFor(onRefund),
-        ),
+      ),
+    );
+  }
+}
+
+class _Asked extends StatelessWidget {
+  const _Asked({
+    required this.scene,
+    required this.title,
+    required this.note,
+    required this.onTap,
+  });
+
+  final LavkooScene scene;
+  final String title;
+  final String note;
+  final VoidCallback onTap;
+
+  static const double _object = 104;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
+    return LavkooPane(
+      kind: PaneKind.inset,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
+      onTap: onTap,
+      child: Column(children: [
+        LavkooStill(scene, size: _object, hasHalo: true),
+        const SizedBox(height: 10),
+        Text(title,
+            textAlign: TextAlign.center,
+            style: tajawalHeavy.copyWith(
+                fontSize: 16, height: 1.35, color: palette.text)),
+        const SizedBox(height: 4),
+        LavkooEvenLines(Text(note,
+            textAlign: TextAlign.center,
+            style: textRegular.copyWith(
+                fontSize: 14, height: 1.5, color: palette.mutedText))),
       ]),
     );
   }

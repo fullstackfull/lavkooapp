@@ -52,7 +52,7 @@ class AmountDueCard extends StatelessWidget {
               look: look,
               label: buttonText!,
               color: look.garden.lampCardInk,
-              textColor: look.garden.sandBright,
+              textColor: look.night.garden.sandBright,
               onTap: () => onTap!()),
         ],
       ]),

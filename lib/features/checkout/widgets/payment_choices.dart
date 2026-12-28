@@ -29,10 +29,16 @@ class PaymentChoices extends StatelessWidget {
     this.chosenOffline = 0,
     this.onOfflineMethod,
     this.amount,
+    this.amountLabel,
+    this.what,
   });
 
   /// What is to be paid, as it is written; null where the page says it itself.
   final String? amount;
+
+  /// See [PaymentStage.label] and [PaymentStage.what].
+  final String? amountLabel;
+  final Widget? what;
 
   /// Null where the order cannot be paid so.
   final VoidCallback? onCash;
@@ -74,7 +80,8 @@ class PaymentChoices extends StatelessWidget {
     Widget sign(IconData icon) => Icon(icon, size: 24, color: palette.primary);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (amount case final amount?) PaymentStage(amount: amount, way: _way),
+      if (amount case final amount?)
+        PaymentStage(amount: amount, way: _way, label: amountLabel, what: what),
       if (onCash != null) ...[
         LavkooChoice(
             title: words('cash_on_delivery'),
