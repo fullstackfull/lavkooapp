@@ -10,6 +10,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 
 import '../app_screen_harness.dart';
+import '../the_apps_letters.dart';
 import 'worn.dart';
 
 class _Cart implements CartServiceInterface {
@@ -92,6 +93,8 @@ class _TabsState extends State<_Tabs> {
 }
 
 void main() {
+  setUpAll(readTheAppsLetters);
+
   late _Cart server;
   late CartController cart;
 
@@ -206,6 +209,26 @@ void main() {
   });
 
   for (final language in ['en', 'ar']) {
+    testWidgets('all its words are written in one size, in $language',
+        (tester) async {
+      await open(tester, app(lookOf(), language: language));
+      for (final (width, isWhole) in [(360.0, true), (320.0, false)]) {
+        tester.view.physicalSize = Size(width, 740);
+        await tester.pumpAndSettle();
+        final heights = {
+          for (final key in [
+            'home', 'categories', 'tab_search', 'wishList', 'cart' //
+          ])
+            tester
+                .getRect(find.text(words(language, key)))
+                .height
+                .toStringAsFixed(1)
+        };
+        expect(heights, hasLength(1), reason: '$width: $heights');
+        if (isWhole) expect(double.parse(heights.single), closeTo(16, .3));
+      }
+    });
+
     testWidgets('large words fit in it, in $language', (tester) async {
       await open(tester, app(lookOf(), language: language, scale: 1.3));
       expect(tester.takeException(), isNull);

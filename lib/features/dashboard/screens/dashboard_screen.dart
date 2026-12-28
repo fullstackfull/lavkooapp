@@ -27,7 +27,6 @@ import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/wishlist/screens/wishlist_screen.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
-import 'package:syriapharmacy/features/health/health_home_screen.dart';
 import 'package:provider/provider.dart';
 
 class DashBoardScreen extends StatefulWidget {

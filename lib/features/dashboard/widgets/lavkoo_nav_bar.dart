@@ -87,23 +87,26 @@ class LavkooNavBar extends StatelessWidget {
   }
 
   Widget _places(BuildContext context) {
-    final places = screens.length + 1;
+    final words = [
+      for (final screen in screens)
+        getTranslated(screen.name, context) ?? screen.name,
+    ]..insert(_searchPlace, getTranslated('tab_search', context) ?? 'Search');
     final selected =
         currentIndex < _searchPlace ? currentIndex : currentIndex + 1;
     final motion = LavkooMotion.of(context);
 
     return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth / places;
-      final pool = (width - 8).clamp(48.0, 84.0);
+      final room = _Room.of(context, words, box.maxWidth, look);
+      final pool = (box.maxWidth / words.length - 8).clamp(48.0, 84.0);
 
       return Stack(clipBehavior: Clip.none, children: [
         LavkooFollow(
-          to: selected.toDouble(),
+          to: room.middleOf(selected),
           time: motion.moves(MotionFeature.mobileNav)
               ? motion.time(MotionFeature.mobileNav)
               : Duration.zero,
-          builder: (context, place, speed) => PositionedDirectional(
-            start: width * place + (width - pool) / 2,
+          builder: (context, middle, speed) => PositionedDirectional(
+            start: middle - pool / 2,
             top: 0,
             bottom: 0,
             width: pool,
@@ -111,25 +114,28 @@ class LavkooNavBar extends StatelessWidget {
           ),
         ),
         Row(children: [
-          for (int place = 0; place < places; place++)
-            Expanded(
+          for (final (place, word) in words.indexed)
+            SizedBox(
+              width: room.widths[place],
               child: place == _searchPlace
                   ? _Place(
                       look: look,
                       icon: Icons.search_rounded,
-                      label: getTranslated('tab_search', context) ?? 'Search',
+                      label: word,
+                      wordSize: room.wordSize,
                       isSelected: false,
                       onTap: () =>
                           RouterHelper.getSearchRoute(action: RouteAction.push),
                     )
-                  : _tab(context, place < _searchPlace ? place : place - 1),
+                  : _tab(context, place < _searchPlace ? place : place - 1,
+                      word, room.wordSize),
             ),
         ]),
       ]);
     });
   }
 
-  Widget _tab(BuildContext context, int index) {
+  Widget _tab(BuildContext context, int index, String word, double wordSize) {
     final screen = screens[index];
     final isSelected = index == currentIndex;
     final (IconData open, IconData chosen) = switch (screen.name) {
@@ -143,7 +149,8 @@ class LavkooNavBar extends StatelessWidget {
     return _Place(
       look: look,
       icon: isSelected ? chosen : open,
-      label: getTranslated(screen.name, context) ?? screen.name,
+      label: word,
+      wordSize: wordSize,
       isSelected: isSelected,
       count: isBasket
           ? context.select<CartController, int>((cart) => cart.cartList.length)
@@ -161,6 +168,55 @@ class LavkooNavBar extends StatelessWidget {
   }
 }
 
+/// How the bar is shared out: each place is as wide as its word asks for, and what is over goes to
+/// all alike. Where there is not enough for every word, all of them are written smaller, so that
+/// none looks less than its neighbours.
+class _Room {
+  const _Room(this.widths, this.wordSize);
+
+  final List<double> widths;
+  final double wordSize;
+
+  static const double _besideAWord = 6;
+
+  /// What a finger needs.
+  static const double _least = 48;
+
+  static _Room of(
+      BuildContext context, List<String> words, double width, LavkooLook look) {
+    final asked = [
+      for (final word in words) _widthOf(context, word, look) + 2 * _besideAWord
+    ];
+    final written = asked.fold(0.0, (sum, one) => sum + one);
+    final share = math.min(1.0, width / written);
+    final widths = [for (final one in asked) math.max(_least, one * share)];
+    final over =
+        (width - widths.fold(0.0, (sum, one) => sum + one)) / widths.length;
+
+    return _Room([for (final one in widths) one + over], _Place.word * share);
+  }
+
+  static double _widthOf(BuildContext context, String word, LavkooLook look) {
+    final text = TextPainter(
+      text: TextSpan(
+          text: word,
+          style: DefaultTextStyle.of(context)
+              .style
+              .merge(_Place.wordStyle(look, _Place.word, isSelected: true))),
+      textDirection: Directionality.of(context),
+      textScaler: _Place.scalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = text.width;
+    text.dispose();
+    return width;
+  }
+
+  /// From where the bar begins to the middle of a [place].
+  double middleOf(int place) =>
+      widths.take(place).fold(0.0, (sum, one) => sum + one) + widths[place] / 2;
+}
+
 /// The lamp of the chosen tab and the pool of light under it, in which the tab's word stands. The
 /// faster it travels, the more it is drawn out.
 class _Lamp extends StatelessWidget {
@@ -168,7 +224,7 @@ class _Lamp extends StatelessWidget {
 
   final LavkooLook look;
 
-  /// In places a second.
+  /// In points a second.
   final double speed;
 
   static const double size = 46;
@@ -177,7 +233,7 @@ class _Lamp extends StatelessWidget {
   static const double middle = 24;
 
   /// The speed at which it is drawn out as far as it goes.
-  static const double _full = 14;
+  static const double _full = 980;
 
   @override
   Widget build(BuildContext context) {
@@ -244,6 +300,7 @@ class _Place extends StatelessWidget {
     required this.look,
     required this.icon,
     required this.label,
+    required this.wordSize,
     required this.isSelected,
     required this.onTap,
     this.count = 0,
@@ -254,6 +311,7 @@ class _Place extends StatelessWidget {
   final LavkooLook look;
   final IconData icon;
   final String label;
+  final double wordSize;
   final bool isSelected;
   final VoidCallback onTap;
   final int count;
@@ -271,6 +329,21 @@ class _Place extends StatelessWidget {
   static const double _lowerInARing = 6;
   static const double _ring = 36;
   static const double _wordRoom = 26;
+
+  /// The size of a word where there is room for all of them.
+  static const double word = 13;
+
+  static TextStyle wordStyle(LavkooLook look, double size,
+          {required bool isSelected}) =>
+      TextStyle(
+        color: isSelected ? look.palette.primary : look.garden.secondInk,
+        fontSize: size,
+        height: 1.25,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+      );
+
+  static TextScaler scalerOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2);
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +405,7 @@ class _Place extends StatelessWidget {
               right: 0,
               bottom: 0,
               height: _wordRoom,
-              child: _word(context, time),
+              child: _word(context),
             ),
           ]),
         ),
@@ -353,26 +426,15 @@ class _Place extends StatelessWidget {
               top: -8, end: -11, child: LavkooCountMark(count)),
       ]);
 
-  Widget _word(BuildContext context, Duration time) => Padding(
-        // Inside the pool, which is 4 narrower than its place on each side.
-        padding: const EdgeInsets.symmetric(horizontal: 9),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              textScaler:
-                  MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-              style: TextStyle(
-                color:
-                    isSelected ? look.palette.primary : look.garden.secondInk,
-                fontSize: 13,
-                height: 1.25,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-              ),
-            ),
+  Widget _word(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            textScaler: scalerOf(context),
+            style: wordStyle(look, wordSize, isSelected: isSelected),
           ),
         ),
       );
