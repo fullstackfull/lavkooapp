@@ -5,6 +5,11 @@
       "path": "lib/utill/app_constants.dart",
       "line": 322,
       "reason": "The NAME of the preference a guest's secret is stored under, in one line beside the names of the other preferences. The secret itself is made by the shop for each guest and is written in no source file."
+    },
+    {
+      "rule": "credential-file",
+      "path": "docs/design-register/auth.json",
+      "reason": "The register of how the screens of the feature `auth` are drawn: names of widgets and one sentence about each. It holds no credential; only its file name looks like one."
     }
   ]
 }
