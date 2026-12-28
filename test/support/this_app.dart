@@ -28,6 +28,9 @@ abstract final class ThisApp {
     'StripsOverTheScreen',
   };
 
+  /// What a page is built in that takes the place of another one without being opened by a route.
+  static const Set<String> pageShells = {};
+
   static const Map<String, String> shows = {
     'showModalBottomSheet': 'sheet',
     'showMenu': 'sheet',

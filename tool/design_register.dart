@@ -134,7 +134,8 @@ String _readme(Map<String, Map<String, dynamic>> rows) {
 One row for everything a person sees as one whole, and how far its new design is. `tool/design_register.dart` reads the
 rows from the source of the app and writes this page and the files beside it. Do not write in them by hand.
 
-* `page`: a class whose name ends in Screen or Page, or that a route or a push opens, wherever it lies.
+* `page`: a class whose name ends in Screen or Page, or that a route or a push opens, wherever it lies, and a page that
+  takes the place of the one before it without a route.
 * `sheet` and `dialog`: what a call opens over a page. Where the call builds a tree without a class of its own, the row has
   the name of the method around the call.
 * `frame`: what stands around or before the pages, such as the opening screen, the bar, the maintenance and the update page.

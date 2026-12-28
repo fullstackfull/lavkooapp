@@ -391,7 +391,7 @@ class _Reader {
   /// The functions of the app that show what they are given, by name; the value is the kind of what they open.
   final Map<String, _Shows> shows = {
     for (final MapEntry(:key, :value) in ThisApp.shows.entries)
-      key: _Shows(value, null),
+      key: _Shows(value),
   };
 
   /// What a call builds without a class of its own belongs to its own row and not to the page around it.
@@ -448,6 +448,14 @@ class _Reader {
   }
 
   void _readThePages() {
+    // A page that takes the place of the one before it, without a route of its own.
+    final inPlace = {
+      for (final piece in source.pieces)
+        if (!piece.file.isKit &&
+            !ThisApp.pageShells.contains(piece.name) &&
+            piece.words.any(ThisApp.pageShells.contains))
+          source.widgetOfState[piece] ?? piece
+    };
     for (final widget in source.widgets) {
       final key = '${widget.file.path}#${widget.name}';
       if (ThisApp.frames.contains(widget.name)) {
@@ -460,6 +468,8 @@ class _Reader {
                   ThisApp.pages.hasMatch(widget.file.path)))) {
         _row(key, 'page', widget.file.family, [_Part(widget, widget.node)])
             .kind = 'page';
+      } else if (inPlace.contains(widget) && !found.containsKey(key)) {
+        _row(key, 'page', widget.file.family, [_Part(widget, widget.node)]);
       } else if (!found.containsKey(key) &&
           !widget.name.startsWith('_') &&
           ThisApp.pages.hasMatch(widget.file.path)) {
@@ -761,12 +771,12 @@ class _Reader {
 }
 
 class _Shows {
-  const _Shows(this.kind, this.scope);
+  const _Shows(this.kind, {this.isFrame = false});
 
   final String kind;
 
-  /// The file a local function belongs to; null for one that can be called from everywhere.
-  final String? scope;
+  /// Whether the function builds a frame around the widgets it is given: then every call of it is a sheet of its own.
+  final bool isFrame;
 }
 
 /// The routes of the app by the name of their path.
@@ -918,7 +928,7 @@ class _Calls extends RecursiveAstVisitor<void> {
     if (known == null) return;
     final (method, names) = _around(node);
     final shown = _Shown(reader.source, piece);
-    if (ThisApp.ofThePhone.contains(name)) {
+    if (known.isFrame || ThisApp.ofThePhone.contains(name)) {
       return reader.openedTree(node, method, known.kind, piece);
     }
     final what = _whatIsShown(given);
@@ -927,17 +937,18 @@ class _Calls extends RecursiveAstVisitor<void> {
       return;
     }
     shown.look(what);
-    if (shown.given case final parameter? when names.containsKey(parameter)) {
+    if (names[shown.given] case final function?) {
       // It shows what it is given: whoever calls it opens something.
-      final function = names[parameter]!;
-      final isLocal = function.$2;
-      reader.shows[isLocal
-              ? '${piece.file.path} ${function.$1}'
-              : piece.node is ClassDeclaration
-                  ? '${piece.name}.${function.$1}'
-                  : function.$1] ??=
-          _Shows(known.kind, isLocal ? piece.file.path : null);
+      reader.shows[_nameOf(function)] ??= _Shows(known.kind);
       return;
+    }
+    if (shown.isBuiltHere) {
+      for (final token in _tokensOf(what)) {
+        if (names[token.lexeme] case final function? when function.isWidget) {
+          reader.shows[_nameOf(function)] ??= _Shows(known.kind, isFrame: true);
+          return;
+        }
+      }
     }
     if (known.kind == 'page' && !shown.isBuiltHere && shown.classes.isEmpty) {
       // A page out of a list: the class is known as a page by its folder or its name.
@@ -950,6 +961,15 @@ class _Calls extends RecursiveAstVisitor<void> {
       reader.openedTree(what, method, known.kind, piece);
     }
   }
+
+  /// What a function that shows something is looked up by, which tells how far its name reaches.
+  String _nameOf(_Parameter one) => one.isLocal
+      ? '${piece.file.path} ${one.function}'
+      : piece.node is ClassDeclaration
+          ? '${piece.name}.${one.function}'
+          : one.function.startsWith('_')
+              ? '${piece.file.path} ${one.function}'
+              : one.function;
 
   static Expression? _whatIsShown(ArgumentList given) {
     for (final name in const [
@@ -972,14 +992,18 @@ class _Calls extends RecursiveAstVisitor<void> {
   }
 
   /// The method around a call, and every parameter of the functions around it with the function that has it.
-  (String, Map<String, (String, bool)>) _around(AstNode node) {
+  (String, Map<String, _Parameter>) _around(AstNode node) {
     String method = piece.name;
     bool isNamed = false;
-    final Map<String, (String, bool)> names = {};
+    final Map<String, _Parameter> names = {};
     void add(FormalParameterList? parameters, String function, bool isLocal) {
       for (final one in parameters?.parameters ?? const <FormalParameter>[]) {
         if (one.name case final name?) {
-          names.putIfAbsent(name.lexeme, () => (function, isLocal));
+          names.putIfAbsent(
+              name.lexeme,
+              () => _Parameter(function,
+                  isLocal: isLocal,
+                  isWidget: one.toSource().contains('Widget')));
         }
       }
     }
@@ -1001,6 +1025,20 @@ class _Calls extends RecursiveAstVisitor<void> {
     }
     return (method, names);
   }
+}
+
+/// A parameter of a function around a call.
+class _Parameter {
+  const _Parameter(this.function,
+      {required this.isLocal, required this.isWidget});
+
+  final String function;
+
+  /// Whether the function stands inside another one.
+  final bool isLocal;
+
+  /// Whether it is a widget, several of them, or builds them.
+  final bool isWidget;
 }
 
 /// What an expression builds: classes of the app, or a tree of its own.
