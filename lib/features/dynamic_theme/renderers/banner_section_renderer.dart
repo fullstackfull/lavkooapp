@@ -854,6 +854,7 @@ class _SplitWords extends StatelessWidget {
         if (card.eyebrow case final eyebrow?)
           Text(eyebrow,
               textDirection: directionOf(eyebrow),
+              textAlign: beginningOf(context),
               style: TextStyle(
                   color: quiet == null ? soft : look.garden.sandText,
                   fontSize: 14,
@@ -865,6 +866,7 @@ class _SplitWords extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text(subtitle,
                 textDirection: directionOf(subtitle),
+                textAlign: beginningOf(context),
                 style: TextStyle(
                     color: soft,
                     fontSize: 14,
@@ -1113,8 +1115,14 @@ class PictureTile extends StatelessWidget {
         BannerStage(
             leadsTo: card.action,
             seed: seedOf('${section.uuid}${card.title}')),
+      // Multiplied, so that a dark photograph gets darker and not misty.
       if (overlayText && _wash > 0)
-        ColoredBox(color: LavkooEmergingPicture.night.withValues(alpha: _wash)),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: LavkooEmergingPicture.night.withValues(alpha: _wash),
+            backgroundBlendMode: BlendMode.multiply,
+          ),
+        ),
     ]);
 
     final content = Container(
@@ -1240,6 +1248,7 @@ class _CardText extends StatelessWidget {
           child: Text(
             eyebrow,
             textDirection: directionOf(eyebrow),
+            textAlign: beginningOf(context),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -1274,6 +1283,7 @@ class _CardText extends StatelessWidget {
           child: Text(
             subtitle,
             textDirection: directionOf(subtitle),
+            textAlign: beginningOf(context),
             maxLines: isLarge ? 3 : 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
