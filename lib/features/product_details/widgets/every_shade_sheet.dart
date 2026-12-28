@@ -1,41 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
-import 'package:syriapharmacy/features/product_details/widgets/what_a_choice_costs.dart';
+import 'package:syriapharmacy/features/product_details/widgets/choice_price.dart';
+import 'package:syriapharmacy/features/product_details/widgets/shade_pan.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 
 /// Every shade of a product under each other. It answers the place of the one that is chosen, and nothing when it is closed.
 class EveryShadeSheet extends StatefulWidget {
-  const EveryShadeSheet(
-      {super.key,
-      required this.product,
-      required this.chosen,
-      required this.options});
+  const EveryShadeSheet({super.key, required this.choice});
 
-  final ProductDetailsModel product;
-  final int chosen;
-  final List<int> options;
+  /// What is chosen now: the shades are priced in the same options.
+  final ProductChoice choice;
 
   static Future<int?> open(BuildContext context,
-          {required ProductDetailsModel product,
-          required int chosen,
-          required List<int> options}) =>
+          {required ProductChoice choice}) =>
       showModalBottomSheet<int>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) =>
-            EveryShadeSheet(product: product, chosen: chosen, options: options),
+        builder: (_) => EveryShadeSheet(choice: choice),
       );
-
-  static Color colorOf(ColorModel shade) =>
-      Color(int.parse('0xff${shade.code!.substring(1, 7)}'));
 
   @override
   State<EveryShadeSheet> createState() => _EveryShadeSheetState();
@@ -44,9 +37,9 @@ class EveryShadeSheet extends StatefulWidget {
 class _EveryShadeSheetState extends State<EveryShadeSheet> {
   static const double _row = 84;
 
-  late int _chosen = widget.chosen;
+  late int _chosen = widget.choice.shade;
   late final ScrollController _scroll = ScrollController(
-      initialScrollOffset: ((widget.chosen - 1) * _row).clamp(0, 1e6));
+      initialScrollOffset: ((_chosen - 1) * _row).clamp(0, 1e6));
 
   @override
   void dispose() {
@@ -54,24 +47,15 @@ class _EveryShadeSheetState extends State<EveryShadeSheet> {
     super.dispose();
   }
 
-  String? _pictureOf(ColorModel shade) {
-    final code = shade.code!.substring(1, 7).toLowerCase();
-    return (widget.product.colorImagesFullUrl ?? const [])
-        .where((picture) => picture.color?.toLowerCase() == code)
-        .firstOrNull
-        ?.imageName
-        ?.path;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-    final shades = widget.product.colors!;
+    final look = LavkooLook.of(context);
+    final shades = widget.choice.product.colors!;
 
     return LavkooSheet(
       title: getTranslated('choose_your_shade', context),
       trailing: Text('${shades.length}',
-          style: textMedium.copyWith(fontSize: 15, color: palette.mutedText)),
+          style: look.figure(20, color: look.palette.mutedText)),
       isScrolled: false,
       action: CustomButton(
           buttonText: getTranslated('choose_this_shade', context),
@@ -87,20 +71,8 @@ class _EveryShadeSheetState extends State<EveryShadeSheet> {
   }
 
   Widget _shade(ColorModel shade, int index) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final cost = ChoiceCost.of(context, widget.product,
-        shade: index, options: widget.options);
-    final isThere = cost?.isThere ?? false;
-    final picture = _pictureOf(shade);
-    final dot = DecoratedBox(
-        decoration: BoxDecoration(
-            shape: picture == null ? BoxShape.rectangle : BoxShape.circle,
-            borderRadius: picture == null ? look.innerCorners : null,
-            color: EveryShadeSheet.colorOf(shade),
-            border: Border.all(
-                width: picture == null ? 1 : 2,
-                color: picture == null ? palette.border : palette.surface)));
+    final choice = widget.choice.copyWith(shade: index);
+    final isThere = choice.isOffered && !choice.isGone;
 
     return LavkooChoice(
       title: '${index + 1}  ${shade.name ?? shade.code}',
@@ -109,44 +81,51 @@ class _EveryShadeSheetState extends State<EveryShadeSheet> {
       onTap: () => setState(() => _chosen = index),
       leading: Opacity(
         opacity: isThere ? 1 : .5,
-        child: SizedBox.square(
-          dimension: 54,
-          child: picture == null
-              ? dot
-              : Stack(clipBehavior: Clip.none, children: [
-                  ClipRRect(
-                      borderRadius: look.innerCorners,
-                      child: CustomImageWidget(
-                          width: 54,
-                          height: 54,
-                          fit: BoxFit.cover,
-                          image: picture)),
-                  PositionedDirectional(
-                      end: -4,
-                      bottom: -4,
-                      child: SizedBox.square(dimension: 20, child: dot)),
-                ]),
-        ),
+        child: _Swatch(shade: shade, picture: choice.picture),
       ),
-      trailing: cost == null
-          ? null
-          : Opacity(
-              opacity: isThere ? 1 : .5,
-              child: CustomDirectionalityWidget(
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(cost.price,
-                          style: robotoBold.copyWith(
-                              fontSize: 14.5, color: palette.primary)),
-                      if (cost.before case final before?)
-                        CrossedOutText(before,
-                            style: textRegular.copyWith(
-                                fontSize: 12, color: palette.mutedText)),
-                    ]),
+      trailing: choice.isOffered
+          ? Opacity(opacity: isThere ? 1 : .5, child: _price(choice))
+          : null,
+    );
+  }
+
+  Widget _price(ProductChoice choice) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            LavkooMoney(writtenPriceOf(context, choice), size: 18),
+            if (choice.discount > 0)
+              LavkooFormerPrice(
+                  PriceConverter.convertPrice(context, choice.price)),
+          ]);
+}
+
+/// The shade on its picture where the shop has one, or as a pan of its colour.
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.shade, required this.picture});
+
+  final ColorModel shade;
+  final String? picture;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget pan(double size) => CustomPaint(
+        size: Size.square(size),
+        painter: PanOfColour(ShadePan.colourOf(shade),
+            look: LavkooLook.of(context)));
+
+    return SizedBox.square(
+      dimension: 54,
+      child: picture == null
+          ? Center(child: pan(54))
+          : Stack(clipBehavior: Clip.none, children: [
+              LavkooWindow(
+                outline: RoundOutline(LavkooLook.of(context).innerCorners),
+                child: CustomImageWidget(
+                    width: 54, height: 54, fit: BoxFit.cover, image: picture!),
               ),
-            ),
+              PositionedDirectional(end: -6, bottom: -6, child: pan(28)),
+            ]),
     );
   }
 }

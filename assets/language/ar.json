@@ -2903,5 +2903,21 @@
   "about_others_ease": "منصات متفرقة وغير منظمة",
   "about_ours_delivery": "توصيل سريع وموثوق لكافة المناطق",
   "about_others_delivery": "توصيل محدود وبطيء",
-  "about_website": "الموقع الإلكتروني"
+  "about_website": "الموقع الإلكتروني",
+  "view_the_cart": "عرض السلة",
+  "delivery_from": "التوصيل من %s",
+  "online_or_on_delivery": "الدفع الإلكتروني أو عند الاستلام",
+  "days_to_return_one": "يمكن إرجاعه خلال يوم واحد",
+  "days_to_return_two": "يمكن إرجاعه خلال يومين",
+  "days_to_return_few": "يمكن إرجاعه خلال %s أيام",
+  "days_to_return_many": "يمكن إرجاعه خلال %s يومًا",
+  "days_to_return_hundred": "يمكن إرجاعه خلال %s يوم",
+  "digital_product": "منتج رقمي",
+  "play_the_sound": "تشغيل الصوت",
+  "stop_the_sound": "إيقاف الصوت مؤقتًا",
+  "over_the_whole_screen": "ملء الشاشة",
+  "search_in_favourites": "ابحث في المفضلة",
+  "sign_in_to_keep_favourites": "سجّل الدخول ليبقى ما يعجبك محفوظًا في حسابك",
+  "Fast_Delivery_all_across_the_country": "توصيل سريع لكل المناطق",
+  "nothing_in_favourites_matches": "لا يوجد في المفضلة ما يطابق بحثك"
 }

@@ -66,14 +66,22 @@ class SellerProductController extends ChangeNotifier
 
   Future<ApiResponseModel> getSellerMoreProductList(
       String sellerId, int offset, String productId) async {
-    sellerMoreProduct = null;
+    if (offset == 1) sellerMoreProduct = null;
+    final before = sellerMoreProduct;
 
     ApiResponseModel apiResponse = await sellerProductServiceInterface!
         .getSellerProductList(sellerId, offset.toString(), productId);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      final part = ProductModel.fromJson(apiResponse.response!.data);
       if (offset == 1) {
-        sellerMoreProduct = ProductModel.fromJson(apiResponse.response!.data);
+        sellerMoreProduct = part;
+      } else if (before != null && identical(before, sellerMoreProduct)) {
+        // The product of another shop may have been opened while this part was on its way.
+        before
+          ..products?.addAll(part.products ?? [])
+          ..offset = part.offset
+          ..totalSize = part.totalSize;
       }
     } else {
       ApiChecker.checkApi(apiResponse);

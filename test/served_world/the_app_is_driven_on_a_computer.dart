@@ -165,6 +165,22 @@ class _Driver {
     await binding.setSurfaceSize(size);
   }
 
+  /// What the clock, the line at the foot and the keyboard of a phone take of its screen.
+  void _keepClear(Map<String, dynamic> order) {
+    final double ratio = tester.view.devicePixelRatio;
+    double? asked(String edge) =>
+        order[edge] is num ? (order[edge] as num) * ratio : null;
+    final ui.ViewPadding edges = tester.view.viewPadding;
+    final double top = asked('top') ?? edges.top;
+    final double bottom = asked('bottom') ?? edges.bottom;
+    final double keyboard = asked('keyboard') ?? tester.view.viewInsets.bottom;
+
+    tester.view.viewPadding = FakeViewPadding(top: top, bottom: bottom);
+    tester.view.padding =
+        FakeViewPadding(top: top, bottom: keyboard > 0 ? 0 : bottom);
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+  }
+
   String _placeOf(FlutterErrorDetails details) =>
       '${details.stack ?? ''}'
           .split('\n')
@@ -349,13 +365,14 @@ class _Driver {
       case 'restart': // the app closed and opened again on the same phone
         await _close();
         await _open();
-      case 'phone': // {"width", "height", "ratio", "offline", "broken": {"/api/…": 500}, "picture"}
+      case 'phone': // {"width", "height", "ratio", "top", "bottom", "keyboard", "offline", "broken": {"/api/…": 500}, "picture"}
         if (order.containsKey('width')) {
           await _beAsLargeAs(
               Size((order['width'] as num).toDouble(),
                   (order['height'] as num).toDouble()),
               (order['ratio'] as num? ?? 2.75).toDouble());
         }
+        _keepClear(order);
         if (order.containsKey('letters')) {
           tester.platformDispatcher.textScaleFactorTestValue =
               (order['letters'] as num).toDouble();

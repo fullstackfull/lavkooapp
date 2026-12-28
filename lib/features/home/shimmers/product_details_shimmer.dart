@@ -4,8 +4,8 @@ import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.da
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 
-/// A product's page while it is asked for: the photograph that travelled here from its card, and
-/// bones where the words will stand.
+/// A product's page while it is asked for: the stage with the photograph that travelled here from
+/// its card, and bones where the words will stand.
 class ProductDetailsShimmer extends StatelessWidget {
   const ProductDetailsShimmer(
       {super.key, this.heroTag, this.image, this.galleryKey, this.photoKey});
@@ -21,35 +21,41 @@ class ProductDetailsShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
     final photograph = image ?? '';
 
     return LavkooBones(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (photograph.isEmpty)
-          LavkooBone(
-              height: MediaQuery.sizeOf(context).width,
-              outline: const RoundOutline(BorderRadius.zero))
-        else
-          LavkooGallery(
-              key: galleryKey,
-              photoKey: photoKey,
-              look: look,
-              heroTag: heroTag ?? 'product-on-its-way',
-              photos: [photograph]),
+        LavkooGallery(
+          key: galleryKey,
+          photoKey: photoKey,
+          look: LavkooLook.of(context),
+          heroTag: heroTag ?? 'product-on-its-way',
+          photos: [if (photograph.isNotEmpty) photograph],
+          corner: const SizedBox.shrink(),
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 26, 16, 100),
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 100),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LavkooBone.line(22, share: .9),
+            const LavkooBone(width: 92, height: 16),
+            const SizedBox(height: 14),
+            LavkooBone.line(26, share: .9),
             const SizedBox(height: 10),
-            LavkooBone.line(22, share: .55),
-            const SizedBox(height: 22),
-            const LavkooBone(width: 150, height: 32),
-            const SizedBox(height: 26),
-            LavkooBone(height: 116, outline: RoundOutline(look.cardCorners)),
-            const SizedBox(height: 12),
-            LavkooBone(height: 88, outline: RoundOutline(look.cardCorners)),
+            LavkooBone.line(26, share: .55),
+            const SizedBox(height: 24),
+            const LavkooBone(width: 168, height: 38),
+            const SizedBox(height: 30),
+            Row(children: [
+              for (var pan = 0; pan < 4; pan++) ...[
+                LavkooBone(
+                    width: 40, height: 40, outline: RoundOutline.all(20)),
+                const SizedBox(width: 12),
+              ],
+            ]),
+            const SizedBox(height: 30),
+            LavkooBone.line(16, share: .5),
+            const SizedBox(height: 14),
+            LavkooBone.line(16, share: .7),
           ]),
         ),
       ]),

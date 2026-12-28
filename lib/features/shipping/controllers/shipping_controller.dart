@@ -36,6 +36,23 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
   String? get addOrderStatusErrorText => _updateQuantityErrorText;
   bool get isLoading => _isLoading;
 
+  Future<List<ShippingMethodModel>>? _waysOfTheShop;
+
+  /// By which ways the shop itself brings an order here and what each costs, asked for once. None
+  /// where it does not say.
+  Future<List<ShippingMethodModel>> waysOfTheShop() =>
+      _waysOfTheShop ??= _askForTheWaysOfTheShop();
+
+  Future<List<ShippingMethodModel>> _askForTheWaysOfTheShop() async {
+    final answer = await shippingServiceInterface.getShippingMethod(1, 'admin');
+    final Object? ways = answer.response?.data;
+    if (answer.response?.statusCode != 200 || ways is! List) {
+      _waysOfTheShop = null;
+      return const [];
+    }
+    return [for (final way in ways) ShippingMethodModel.fromJson(way)];
+  }
+
   final List<int> _chosenShippingMethodIndex = [];
   List<int> get chosenShippingMethodIndex => _chosenShippingMethodIndex;
 
@@ -233,6 +250,7 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     _chosenShippingMethodIndex.clear();
     _selectedShippingType = null;
     _selectedShippingTypeList.clear();
+    _waysOfTheShop = null;
     notifyListeners();
   }
 

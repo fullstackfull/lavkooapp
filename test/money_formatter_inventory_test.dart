@@ -85,11 +85,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
   'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason:
-          'the rating of the product in the sheet that adds it to the cart; its prices go through PriceConverter.convertPrice'),
   'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,

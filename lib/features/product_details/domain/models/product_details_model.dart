@@ -857,7 +857,7 @@ class DigitalVariation {
   int? productId;
   String? variantKey;
   String? sku;
-  int? price;
+  double? price;
   String? file;
   String? createdAt;
   String? updatedAt;
@@ -877,7 +877,7 @@ class DigitalVariation {
     productId = json['product_id'];
     variantKey = json['variant_key'];
     sku = json['sku'];
-    price = json['price'];
+    price = double.tryParse('${json['price']}');
     file = json['file'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
