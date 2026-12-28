@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_fills.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
@@ -348,7 +349,7 @@ class LavkooStatus extends StatelessWidget {
       LavkooTone.bad => (palette.error, garden.backFill),
     };
 
-    return Container(
+    return LavkooWholeWords(Container(
       padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 11, 4),
       decoration: BoxDecoration(
         color: ground,
@@ -363,7 +364,7 @@ class LavkooStatus extends StatelessWidget {
               style: textBold.copyWith(fontSize: 13, height: 1.3, color: ink)),
         ),
       ]),
-    );
+    ));
   }
 }
 

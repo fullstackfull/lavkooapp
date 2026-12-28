@@ -228,11 +228,13 @@ class _RoadPainter extends CustomPainter {
           Paint()..color = garden.rest);
       return;
     }
+    // The road is mirrored for the other direction, and a tick never is.
+    final side = isRtl ? scale : -scale;
     canvas.drawPath(
         Path()
-          ..moveTo(foot.dx + 7 * scale, foot.dy - 34 * scale)
-          ..lineTo(foot.dx + 2 * scale, foot.dy - 27 * scale)
-          ..lineTo(foot.dx - 8 * scale, foot.dy - 38 * scale),
+          ..moveTo(foot.dx + 7 * side, foot.dy - 34 * scale)
+          ..lineTo(foot.dx + 2 * side, foot.dy - 27 * scale)
+          ..lineTo(foot.dx - 8 * side, foot.dy - 38 * scale),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3 * scale
