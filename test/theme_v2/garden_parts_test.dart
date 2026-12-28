@@ -335,25 +335,34 @@ void main() {
         widget.top == 0 &&
         widget.bottom == 0);
 
-    Future<void> draw(WidgetTester tester, int open,
-            {ValueChanged<int>? onSelect, bool isReduced = false}) =>
-        tester.pumpWidget(wearing(
-            lookOf(),
-            Align(
-                alignment: Alignment.topCenter,
-                child: SizedBox(
-                    width: 300,
-                    child: LavkooTabs(
+    /// Draws the first one open and gives back what opens another, with nothing else on the page
+    /// drawn anew.
+    Future<ValueNotifier<int>> draw(WidgetTester tester,
+        {ValueChanged<int>? onSelect, bool isReduced = false}) async {
+      final open = ValueNotifier(0);
+      addTearDown(open.dispose);
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                  width: 300,
+                  child: ValueListenableBuilder(
+                    valueListenable: open,
+                    builder: (context, index, _) => LavkooTabs(
                         labels: names,
-                        index: open,
-                        onSelect: onSelect ?? (_) {}))),
-            isReduced: isReduced));
+                        index: index,
+                        onSelect: onSelect ?? (_) {}),
+                  ))),
+          isReduced: isReduced));
+      return open;
+    }
 
     testWidgets('are told apart by a light that travels to the open one',
         (tester) async {
       final hearing = tester.ensureSemantics();
       final asked = <int>[];
-      await draw(tester, 0, onSelect: asked.add);
+      final open = await draw(tester, onSelect: asked.add);
       expect(tester.getSemantics(find.text(names[0])),
           isSemantics(isSelected: true, isButton: true));
       expect(tester.getSemantics(find.text(names[1])),
@@ -365,7 +374,7 @@ void main() {
       expect(asked, [1]);
 
       final before = tester.getCenter(light).dx;
-      await draw(tester, 1);
+      open.value = 1;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       final after = tester.getCenter(find.text(names[1])).dx;
@@ -383,18 +392,19 @@ void main() {
     testWidgets(
         'come into sight when they are opened, at once where less may move',
         (tester) async {
-      await draw(tester, 0, isReduced: true);
+      final open = await draw(tester, isReduced: true);
       final room = tester.getRect(find.byType(LavkooTabs));
       expect(room.contains(tester.getCenter(find.text(names.last))), isFalse);
 
-      await draw(tester, names.length - 1, isReduced: true);
+      open.value = names.length - 1;
+      await tester.pump();
       await tester.pump();
       expect(room.contains(tester.getCenter(find.text(names.last))), isTrue);
       expect(tester.getCenter(light).dx,
           closeTo(tester.getCenter(find.text(names.last)).dx, 1));
 
-      // The ink of the names fades over, and then nothing moves.
-      await tester.pump(const Duration(milliseconds: 120));
+      // The ink of the names fades over in 120 ms, and then nothing moves.
+      await tester.pump(const Duration(milliseconds: 121));
       expect(tester.hasRunningAnimations, isFalse);
     });
   });
