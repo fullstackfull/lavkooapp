@@ -3,8 +3,21 @@
     "family": "search_product",
     "kind": "page",
     "holds": {
-      "fields": 2,
-      "lists": 3
+      "fields": 1,
+      "lists": 3,
+      "opens": [
+        "ProductFilterDialog",
+        "SearchFilterBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/search_product/widgets/search_filter_bottom_sheet_widget.dart#SearchFilterBottomSheet": {
+    "family": "search_product",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
     },
     "old look": {},
     "state": "waits"

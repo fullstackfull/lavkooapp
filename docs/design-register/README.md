@@ -44,12 +44,12 @@ variable has its row by its name, but the row does not say who opens it.
 
 | Kind | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| dialog | 22 | 0 | 0 | 22 |
+| dialog | 23 | 0 | 0 | 23 |
 | frame | 6 | 3 | 0 | 9 |
 | page | 89 | 11 | 0 | 100 |
 | section | 15 | 46 | 0 | 61 |
-| sheet | 44 | 0 | 0 | 44 |
-| **all** | 176 | 60 | 0 | 236 |
+| sheet | 45 | 0 | 0 | 45 |
+| **all** | 178 | 60 | 0 | 238 |
 
 46 of them are opened by nothing in the app.
 
@@ -65,7 +65,7 @@ variable has its row by its name, but the row does not say who opens it.
 | [chat](chat.json) | 4 | 0 | 0 | 4 |
 | [checkout](checkout.json) | 7 | 0 | 0 | 7 |
 | [clearance_sale](clearance_sale.json) | 1 | 2 | 0 | 3 |
-| [compare](compare.json) | 2 | 0 | 0 | 2 |
+| [compare](compare.json) | 3 | 0 | 0 | 3 |
 | [contact_us](contact_us.json) | 1 | 0 | 0 | 1 |
 | [coupon](coupon.json) | 1 | 0 | 0 | 1 |
 | [dashboard](dashboard.json) | 3 | 1 | 0 | 4 |
@@ -91,7 +91,7 @@ variable has its row by its name, but the row does not say who opens it.
 | [refund](refund.json) | 2 | 0 | 0 | 2 |
 | [restock](restock.json) | 3 | 0 | 0 | 3 |
 | [review](review.json) | 2 | 0 | 0 | 2 |
-| [search_product](search_product.json) | 1 | 0 | 0 | 1 |
+| [search_product](search_product.json) | 2 | 0 | 0 | 2 |
 | [setting](setting.json) | 4 | 0 | 0 | 4 |
 | [shared](shared.json) | 7 | 0 | 0 | 7 |
 | [shipping](shipping.json) | 1 | 0 | 0 | 1 |

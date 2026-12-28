@@ -909,15 +909,13 @@ class _Calls extends RecursiveAstVisitor<void> {
   }
 
   void _call(AstNode node, String name, String? target, ArgumentList given) {
-    final known = reader.shows[name] ??
-        reader.shows['${piece.file.path} $name'] ??
-        reader.shows['$target.$name'];
-    if (known == null ||
-        (target != null &&
-            reader.shows[name] == null &&
-            reader.shows['$target.$name'] == null)) {
-      return;
-    }
+    // A method of the class around the call, a function of the file, one of another class, or one for all.
+    final known = (target == null || target == 'this'
+            ? reader.shows['${piece.name}.$name'] ??
+                reader.shows['${piece.file.path} $name']
+            : reader.shows['$target.$name']) ??
+        reader.shows[name];
+    if (known == null) return;
     final (method, names) = _around(node);
     final shown = _Shown(reader.source, piece);
     if (ThisApp.ofThePhone.contains(name)) {
@@ -954,7 +952,9 @@ class _Calls extends RecursiveAstVisitor<void> {
   }
 
   static Expression? _whatIsShown(ArgumentList given) {
-    for (final name in ['builder', 'pageBuilder', 'child', 'page', 'dialog']) {
+    for (final name in const [
+      'builder', 'pageBuilder', 'child', 'page', 'dialog', 'widget', 'sheet', //
+    ]) {
       for (final one in given.arguments) {
         if (one is NamedExpression && one.name.label.name == name) {
           return one.expression;
