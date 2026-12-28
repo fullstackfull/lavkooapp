@@ -211,7 +211,7 @@ if (motion.moves(MotionFeature.addToCart)) …
 | From a card to its page | the photograph travels, the page's light comes up after it | `SharedPhoto` |
 | From page to page | the old one goes out, the new one lights up | `LavkooPageTransitionsBuilder` |
 | A part that comes with a page | with the page's light | `LavkooComesUp` |
-| An order is through | rings close, once | `LavkooFilmStrip(LavkooFilm.ringsLink)`, `LavkooCelebration` |
+| An order is through | rings close, once | `LavkooFilmStrip(LavkooFilm.ringsLink)` |
 | A bar that makes room | while the page goes on | `LavkooStepsAside` |
 | Day to night | from the button that was touched | `ThemeToggle`, `ThemeReveal` |
 

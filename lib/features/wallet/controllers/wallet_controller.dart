@@ -178,12 +178,6 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
   }
 
-  int currentIndex = 0;
-  void setCurrentIndex(int index) {
-    currentIndex = index;
-    notifyListeners();
-  }
-
   Future<void> setSelectedDate(
       {required DateTime? startDate, required DateTime? endDate}) async {
     _startDate = startDate;
