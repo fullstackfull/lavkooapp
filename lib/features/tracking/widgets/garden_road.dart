@@ -140,37 +140,45 @@ class _Words extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final night = LavkooLook.of(context).night;
+    final beginsHere =
+        isRight == (Directionality.of(context) == TextDirection.rtl);
 
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: isRight ? Alignment.centerRight : Alignment.centerLeft,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment:
-            isRight == (Directionality.of(context) == TextDirection.rtl)
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.end,
-        children: [
-          Text(station.name,
-              style: isNow || hasFailed
-                  ? tajawalBlack.copyWith(
-                      fontSize: 17,
-                      height: 1.4,
-                      color: hasFailed
-                          ? night.garden.back
-                          : night.garden.sandBright)
-                  : textBold.copyWith(
-                      fontSize: 14,
-                      height: 1.4,
-                      color: station.isBehind
-                          ? night.palette.text
-                          : night.palette.mutedText)),
-          if (station.when case final hour?)
-            Text(hour,
-                style: textRegular.copyWith(
-                    fontSize: 13, height: 1.45, color: night.garden.secondInk)),
-        ],
-      ),
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment:
+          beginsHere ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      children: [
+        Text(station.name,
+            textAlign: beginsHere ? TextAlign.start : TextAlign.end,
+            style: isNow || hasFailed
+                ? tajawalBlack.copyWith(
+                    fontSize: 17,
+                    height: 1.3,
+                    color:
+                        hasFailed ? night.garden.back : night.garden.sandBright)
+                : textBold.copyWith(
+                    fontSize: 14,
+                    height: 1.35,
+                    color: station.isBehind
+                        ? night.palette.text
+                        : night.palette.mutedText)),
+        if (station.when case final hour?)
+          Text(hour,
+              textAlign: beginsHere ? TextAlign.start : TextAlign.end,
+              style: textRegular.copyWith(
+                  fontSize: 13, height: 1.45, color: night.garden.secondInk)),
+      ],
+    );
+
+    // The garden does not grow with the letters, so they grow in it only as far as they leave the road free.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: station.place == 0
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isRight ? Alignment.centerRight : Alignment.centerLeft,
+              child: words)
+          : words,
     );
   }
 }
