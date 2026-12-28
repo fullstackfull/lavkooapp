@@ -96,7 +96,15 @@ void _say(DesignRegister register, Map<String, Map<String, dynamic>> rows,
     exitCode = 1;
     return;
   }
-  _write(register, {...rows, key: row});
+  // The other rows are read anew with it: they may show a part that was changed for this one.
+  _write(register, {
+    for (final MapEntry(key: other, value: words) in rows.entries)
+      other: switch (register.screens[other]) {
+        final screen? => register.rowOf(screen, words),
+        null => words,
+      },
+    key: row,
+  });
   stdout.writeln('$key: ${row['state']}');
 }
 
@@ -169,10 +177,11 @@ dart run tool/design_register.dart shared
 dart run tool/design_register.dart count
 ```
 
-`build` keeps what people wrote. Run it after a screen was added, renamed, changed or taken away, and after two branches
-were brought together. `test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row or
-this page says what is no longer so, when something is opened that cannot be named, and when more screens wait than before.
-Its number `waitingAtMost` is taken down with every screen that was composed.
+`build` keeps what people wrote, but a screen with another name or in another file begins again at `waits`. Run it after a
+screen was added, renamed, changed or taken away, and after two branches were brought together.
+`test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row or this page says what is
+no longer so, when something is opened that cannot be named, and when more screens wait than before. Its number
+`waitingAtMost` is taken down with every screen that was composed.
 
 ## What it does not see
 
