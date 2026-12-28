@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -84,7 +85,11 @@ class LavkooNeed extends StatelessWidget {
                       trailing,
                     ],
                   ]),
-                  if (note case final note?)
+                  if (isMissing && !isGiven)
+                    Text(getTranslated('needed_for_the_order', context)!,
+                        style: textMedium.copyWith(
+                            fontSize: 14, height: 1.5, color: palette.text))
+                  else if (note case final note?)
                     Text(note,
                         style: textRegular.copyWith(
                             fontSize: 13,
