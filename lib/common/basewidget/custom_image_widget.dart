@@ -59,7 +59,8 @@ class CustomImageWidget extends StatelessWidget {
       height: height,
       width: width,
       memCacheWidth: _decodedWidth(context),
-      fadeInDuration: fade,
+      // What stood in its place goes out over it: were both half gone at once, the ground would shine through two photographs.
+      fadeInDuration: meanwhile == null ? fade : Duration.zero,
       fadeOutDuration: fade,
       errorWidget: (context, _, __) =>
           instead ?? _placeholder(context, BoxFit.cover),

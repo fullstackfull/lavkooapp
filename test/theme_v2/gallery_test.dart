@@ -67,5 +67,12 @@ void main() {
         .firstWhere((photo) => photo.image.endsWith('/1.png'));
     expect((first.meanwhile! as CustomImageWidget).image,
         'https://example.test/small.png');
+
+    final drawn = tester
+        .widgetList<CachedNetworkImage>(find.byType(CachedNetworkImage))
+        .firstWhere((photo) => photo.imageUrl.endsWith('/1.png'));
+    expect(drawn.fadeInDuration, Duration.zero,
+        reason: 'the ground does not shine through while they change');
+    expect(drawn.fadeOutDuration, greaterThan(Duration.zero));
   });
 }
