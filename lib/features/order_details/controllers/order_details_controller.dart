@@ -73,6 +73,10 @@ class OrderDetailsController with ChangeNotifier {
   bool _isUnreadable = false;
   bool get isUnreadable => _isUnreadable;
 
+  /// Whether the order [id] and what is in it are here. The order that was looked at before stays until the next one has come.
+  bool holds(int? id) =>
+      _orderDetails != null && orders != null && orders!.id == id;
+
   Future<ApiResponseModel> getOrderDetails(String orderID) async {
     _orderDetails = null;
     _isUnreadable = false;
@@ -105,8 +109,7 @@ class OrderDetailsController with ChangeNotifier {
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.getOrderInvoice(orderID);
     final isSaved = apiResponse.response?.statusCode == 200 &&
-        await _keepInvoice(
-            orderID, List<int>.from(apiResponse.response!.data));
+        await _keepInvoice(orderID, List<int>.from(apiResponse.response!.data));
     showCustomSnackBarWidget(
         getTranslated(
             isSaved
@@ -146,6 +149,8 @@ class OrderDetailsController with ChangeNotifier {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       orders = Orders.fromJson(apiResponse.response!.data);
+    } else {
+      _isUnreadable = true;
     }
     notifyListeners();
   }

@@ -111,8 +111,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   Widget build(BuildContext context) {
     final orderProvider = context.watch<OrderDetailsController>();
     final isReady = context.watch<SplashController>().configModel != null &&
-        orderProvider.orderDetails != null &&
-        orderProvider.orders != null;
+        orderProvider.holds(widget.orderId);
     final isUnreadable = !isReady && orderProvider.isUnreadable;
     final action =
         isReady ? OrderAction.of(context, orderProvider.orders) : null;
@@ -194,7 +193,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       ..._stillOpen(orderProvider, first?.latestEditHistory),
       if (asksForTheCode && code.isNotEmpty)
         OrderCodeTicket(code: code, status: order.orderStatus),
-      SellerSectionWidget(order: orderProvider),
+      if (first != null) SellerSectionWidget(line: first),
       OrderProductListWidget(
         orderType: order.orderType,
         fromTrack: widget.fromTrack,
@@ -263,7 +262,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     ];
   }
 
-  Widget _receipt(OrderDetailsController orderProvider, OrderDetailsModel first) {
+  Widget _receipt(
+      OrderDetailsController orderProvider, OrderDetailsModel first) {
     final order = orderProvider.orders!;
     final isPos = order.orderType == 'POS';
     double itemTotalAmount = 0;
@@ -291,8 +291,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       shippingCost:
           first.order?.isShippingFree == 1 ? 0 : order.shippingCost ?? 0,
       tax: order.totalTaxAmount ?? 0,
-      referAndEarnDiscount:
-          isPos ? 0 : first.order?.referAndEarnDiscount ?? 0,
+      referAndEarnDiscount: isPos ? 0 : first.order?.referAndEarnDiscount ?? 0,
       child: Column(children: [
         OrderPaymentFacts(orderProvider),
         const OrderPaymentInfoWidget(),
