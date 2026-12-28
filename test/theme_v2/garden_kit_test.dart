@@ -14,11 +14,14 @@ import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/product_photo.dart';
 
 import '../the_apps_letters.dart';
 import 'worn.dart';
@@ -458,6 +461,124 @@ void main() {
       expect(text.top - picture.top, greaterThanOrEqualTo(64));
       expect(picture.bottom, lessThan(height), reason: 'the words are read');
     }
+  });
+
+  group('on the way from a card to its page', () {
+    const outOfTheCard = NicheOutline(foot: 8);
+    const onThePage = RoundOutline(BorderRadius.zero);
+
+    Widget photo(PaneOutline outline, Size size) => SizedBox.fromSize(
+          size: size,
+          child: LavkooWindow(
+            outline: outline,
+            child: const SharedPhoto(
+                tag: 'cream', child: ColoredBox(color: Color(0xFFE8B4B8))),
+          ),
+        );
+
+    Future<void> open(WidgetTester tester, {bool isReduced = false}) async {
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: photo(outOfTheCard, const Size(64, 80)),
+          ),
+          isReduced: isReduced));
+      unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push(
+          MaterialPageRoute<void>(
+              builder: (_) => Align(
+                  alignment: Alignment.topCenter,
+                  child: photo(onThePage, const Size(400, 400))))));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    /// The window the photograph is seen in while it travels.
+    Finder travelling() => find.byWidgetPredicate((widget) =>
+        widget is ClipRRect && '${widget.clipper}'.contains('OnItsWay'));
+
+    RRect windowOf(WidgetTester tester) => tester
+        .widget<ClipRRect>(travelling())
+        .clipper!
+        .getClip(tester.getSize(travelling()));
+
+    testWidgets('the photograph travels, and its window with it',
+        (tester) async {
+      await open(tester);
+      expect(windowOf(tester).tlRadiusX, closeTo(32, 1));
+
+      await tester.pump(const Duration(milliseconds: 210));
+      final half = tester.getSize(travelling());
+      expect(half.width, inExclusiveRange(64, 400));
+      expect(windowOf(tester).tlRadiusX, inExclusiveRange(0, half.width / 2));
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(travelling(), findsNothing);
+    });
+
+    testWidgets('the light goes out on the one before it comes up on the next',
+        (tester) async {
+      Finder ground() => find.byType(LavkooGround);
+
+      await open(tester);
+      expect(ground(), findsOneWidget);
+      double light() => tester
+          .widgetList<FadeTransition>(find.ancestor(
+              of: find.byType(LavkooWindow).last,
+              matching: find.byType(FadeTransition)))
+          .first
+          .opacity
+          .value;
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(light(), 0, reason: 'the page beneath is still to be seen');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(light(), greaterThan(.5));
+
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(ground(), findsNothing, reason: 'nothing is drawn under a page');
+    });
+
+    testWidgets('nothing travels where nothing may move', (tester) async {
+      await open(tester, isReduced: true);
+      expect(travelling(), findsNothing);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.getSize(find.byType(LavkooWindow).last).width, 400);
+    });
+  });
+
+  testWidgets('a page that is shown again comes up with its light',
+      (tester) async {
+    Future<void> show(bool isShown, {bool isReduced = false}) =>
+        tester.pumpWidget(wearing(lookOf(),
+            LavkooComesUp(isShown: isShown, child: const Text('Favourites')),
+            isReduced: isReduced));
+    double light() => tester
+        .widget<FadeTransition>(find
+            .descendant(
+                of: find.byType(LavkooComesUp),
+                matching: find.byType(FadeTransition))
+            .last)
+        .opacity
+        .value;
+
+    await show(true);
+    expect(light(), 1, reason: 'the first page is there at once');
+
+    await show(false);
+    await show(true);
+    expect(light(), 0);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(light(), inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(light(), 1);
+
+    await show(false, isReduced: true);
+    await show(true, isReduced: true);
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(light(), 1);
   });
 
   testWidgets('the ground lies under a page and takes no touch from it',

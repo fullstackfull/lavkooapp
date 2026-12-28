@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 
 /// A product's photo that travels to and from its page, where the look and the phone let it. The
 /// tag alone ties the two ends together; without movement each page simply shows its own.
 ///
 /// On its way it is drawn a second time, so [child] holds no global key: one that is needed goes
-/// round this.
+/// round this. Its outline goes over from the [LavkooWindow] it leaves to the one it comes to.
 class SharedPhoto extends StatelessWidget {
   const SharedPhoto({super.key, required this.tag, required this.child});
 
@@ -41,19 +43,51 @@ class SharedPhoto extends StatelessWidget {
       curve: const Interval(.62, 1, curve: Curves.easeOut),
     );
 
-    final photos = Stack(fit: StackFit.expand, children: [
-      drawnAt(from),
-      FadeTransition(opacity: arrives, child: drawnAt(to)),
-    ]);
-    // Round at its corners while it is a card's, and square where it fills its page.
-    final corners = Tween<double>(begin: _cornersOfACard, end: 0).animate(way);
-    return AnimatedBuilder(
-      animation: way,
-      builder: (context, photos) => ClipRRect(
-          borderRadius: BorderRadius.circular(corners.value), child: photos),
-      child: photos,
+    final (card, page) = isGoing ? (from, to) : (to, from);
+    return ClipRRect(
+      clipper: _WindowOnItsWay(
+        way,
+        from: _windowOf(card),
+        to: _windowOf(page),
+        direction: Directionality.of(from),
+      ),
+      child: Stack(fit: StackFit.expand, children: [
+        drawnAt(from),
+        FadeTransition(opacity: arrives, child: drawnAt(to)),
+      ]),
     );
   }
 
-  static const double _cornersOfACard = 20;
+  static PaneOutline _windowOf(BuildContext place) {
+    final window = place.findAncestorWidgetOfExactType<LavkooWindow>();
+    return window != null && window.outline.isRound
+        ? window.outline
+        : const RoundOutline(BorderRadius.zero);
+  }
+}
+
+/// The outline of the window a photo leaves, as it becomes the one it goes to.
+class _WindowOnItsWay extends CustomClipper<RRect> {
+  const _WindowOnItsWay(this.way,
+      {required this.from, required this.to, required this.direction})
+      : super(reclip: way);
+
+  final Animation<double> way;
+  final PaneOutline from;
+  final PaneOutline to;
+  final TextDirection direction;
+
+  @override
+  RRect getClip(Size size) {
+    final box = Offset.zero & size;
+    return RRect.lerp(from.roundOf(box, direction), to.roundOf(box, direction),
+        way.value.clamp(0, 1))!;
+  }
+
+  @override
+  bool shouldReclip(_WindowOnItsWay old) =>
+      old.way != way ||
+      old.from != from ||
+      old.to != to ||
+      old.direction != direction;
 }

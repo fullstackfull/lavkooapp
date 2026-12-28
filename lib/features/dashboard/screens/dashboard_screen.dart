@@ -26,6 +26,7 @@ import 'package:syriapharmacy/features/category/screens/category_screen.dart';
 import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/wishlist/screens/wishlist_screen.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 import 'package:syriapharmacy/features/health/health_home_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -167,7 +168,10 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                       TickerMode(
                         // A tab that is not on screen does not move, and holds no pane of glass.
                         enabled: place == _pageIndex,
-                        child: PageStorage(bucket: bucket, child: tab.screen),
+                        child: LavkooComesUp(
+                          isShown: place == _pageIndex,
+                          child: PageStorage(bucket: bucket, child: tab.screen),
+                        ),
                       ),
                   ],
                 ),
