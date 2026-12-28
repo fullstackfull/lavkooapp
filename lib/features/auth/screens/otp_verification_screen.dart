@@ -215,8 +215,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
       if (!mounted || answer.response?.statusCode != 200) return;
       setState(_startTimer);
     } else if (widget.fromPage != FromPage.forgetPassword) {
-      await account.sendVerificationCode(config,
-          SignUpModel(phone: widget.userInput, email: widget.userInput),
+      await account.sendVerificationCode(
+          config, SignUpModel(phone: widget.userInput, email: widget.userInput),
           type: isPhone ? 'phone' : 'email',
           fromPage: FromPage.verification,
           isResend: true);
@@ -242,6 +242,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   Widget build(BuildContext context) => Consumer<AuthController>(
         builder: (context, account, _) => DoorNight(
+          isNightBelow: true,
           child: ConstrainedBox(
             constraints:
                 BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),

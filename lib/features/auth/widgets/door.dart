@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
 import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -111,22 +112,34 @@ class Door extends StatelessWidget {
 
 /// The ground of every page before the gate: night at its head in both lights, and one length to scroll.
 class DoorNight extends StatelessWidget {
-  const DoorNight({super.key, required this.child});
+  const DoorNight({super.key, required this.child, this.isNightBelow = false});
 
   final Widget child;
 
+  /// Whether it is night down to the foot of the page as well, where otherwise the sheet with the form ends.
+  final bool isNightBelow;
+
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light
-            .copyWith(statusBarColor: Colors.transparent),
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: LavkooToTheEdge(
+        color: isNightBelow
+            ? PaneDecoration.stageOf(look).colors.last
+            : look.palette.surface,
         child: Scaffold(
-          backgroundColor: LavkooLook.of(context).palette.background,
+          backgroundColor: look.palette.background,
           body: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: child,
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// The shop's name over the gate, between the ways out.

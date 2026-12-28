@@ -122,10 +122,13 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
     final look = LavkooLook.of(context);
+    final width = MediaQuery.sizeOf(context).width;
 
     return ZoomDrawer(
         controller: _drawerController,
+        menuScreenWidth: width,
         menuScreen: MenuScreen(
+          covered: width * .39,
           selectedIndex: _pageIndex,
           onItemSelected: (index) {
             _setPage(index);
@@ -191,7 +194,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                 ? Theme.of(context).scaffoldBackgroundColor
                 : Theme.of(context).primaryColor)
             .withOpacity(0.3),
-        slideWidth: MediaQuery.of(context).size.width * 0.75,
+        slideWidth: width * 0.75,
         menuBackgroundColor: isDark
             ? Theme.of(context).scaffoldBackgroundColor
             : Theme.of(context).primaryColor,

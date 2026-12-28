@@ -15,6 +15,7 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/update_gate.dart';
@@ -317,21 +318,24 @@ class SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _globalKey,
-      backgroundColor: LavkooLaunch.ground,
-      body: Provider.of<SplashController>(context).hasConnection
-      // The opening is drawn by the overlay above this route; the route
-      // itself only holds the brand colour behind it.
-          ? const SplashWidget()
-          : Builder(builder: (context) {
-        // Nothing to open into: the sequence steps aside for the message.
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => _removeLaunchOverlay());
-        return const LavkooNight(
-            child: NoInternetOrDataScreenWidget(
-                isNoInternet: true, child: SplashScreen()));
-      }),
+    return LavkooToTheEdge(
+      color: LavkooLaunch.ground,
+      child: Scaffold(
+        key: _globalKey,
+        backgroundColor: LavkooLaunch.ground,
+        body: Provider.of<SplashController>(context).hasConnection
+        // The opening is drawn by the overlay above this route; the route
+        // itself only holds the brand colour behind it.
+            ? const SplashWidget()
+            : Builder(builder: (context) {
+          // Nothing to open into: the sequence steps aside for the message.
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _removeLaunchOverlay());
+          return const LavkooNight(
+              child: NoInternetOrDataScreenWidget(
+                  isNoInternet: true, child: SplashScreen()));
+        }),
+      ),
     );
   }
 }

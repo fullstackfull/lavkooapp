@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/widgets/download_from_talk.dart';
 import 'package:syriapharmacy/features/chat/widgets/talk_film.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
@@ -69,63 +70,68 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final night = LavkooLook.of(context).night;
 
     return LavkooNight(
-      child: Scaffold(
-        backgroundColor: night.palette.background,
-        body: SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(children: [
-                LavkooRoundButton(
-                    icon: Icons.close_rounded,
-                    label: MaterialLocalizations.of(context).closeButtonTooltip,
-                    onTap: () => Navigator.pop(context)),
-                Expanded(
-                  child: _media.length < 2
-                      ? const SizedBox.shrink()
-                      : Text(
-                          getTranslated('picture_of_pictures', context)!
-                              .replaceAll('{number}', '${_at + 1}')
-                              .replaceAll('{count}', '${_media.length}'),
-                          textAlign: TextAlign.center,
-                          style: textBold.copyWith(
-                              fontSize: 15, color: night.palette.text)),
-                ),
-                if (_isOnline)
-                  LavkooRoundGlass(
-                      icon: Icons.file_download_outlined,
-                      isLit: true,
-                      label: getTranslated('download', context)!,
-                      onTap: () => downloadFromTalk(context, url: _media[_at]))
-                else
-                  const SizedBox(width: 48),
-              ]),
-            ),
-            Expanded(
-              child: PhotoViewGallery.builder(
-                pageController: _pages,
-                itemCount: _media.length,
-                backgroundDecoration: const BoxDecoration(),
-                onPageChanged: (index) => setState(() => _at = index),
-                builder: (context, index) {
-                  final isFilm = talk.isVideoExtension(_media[index]);
-
-                  return PhotoViewGalleryPageOptions.customChild(
-                    disableGestures: isFilm,
-                    minScale: PhotoViewComputedScale.contained,
-                    maxScale: PhotoViewComputedScale.contained * 4,
-                    child: isFilm
-                        ? TalkFilm(
-                            key: ValueKey(_media[index]),
-                            path: _media[index],
-                            isOnline: _isOnline)
-                        : _picture(_media[index], BoxFit.contain),
-                  );
-                },
+      child: LavkooToTheEdge(
+        color: night.palette.background,
+        child: Scaffold(
+          backgroundColor: night.palette.background,
+          body: SafeArea(
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Row(children: [
+                  LavkooRoundButton(
+                      icon: Icons.close_rounded,
+                      label:
+                          MaterialLocalizations.of(context).closeButtonTooltip,
+                      onTap: () => Navigator.pop(context)),
+                  Expanded(
+                    child: _media.length < 2
+                        ? const SizedBox.shrink()
+                        : Text(
+                            getTranslated('picture_of_pictures', context)!
+                                .replaceAll('{number}', '${_at + 1}')
+                                .replaceAll('{count}', '${_media.length}'),
+                            textAlign: TextAlign.center,
+                            style: textBold.copyWith(
+                                fontSize: 15, color: night.palette.text)),
+                  ),
+                  if (_isOnline)
+                    LavkooRoundGlass(
+                        icon: Icons.file_download_outlined,
+                        isLit: true,
+                        label: getTranslated('download', context)!,
+                        onTap: () =>
+                            downloadFromTalk(context, url: _media[_at]))
+                  else
+                    const SizedBox(width: 48),
+                ]),
               ),
-            ),
-            if (_media.length > 1) _shelf(talk, night),
-          ]),
+              Expanded(
+                child: PhotoViewGallery.builder(
+                  pageController: _pages,
+                  itemCount: _media.length,
+                  backgroundDecoration: const BoxDecoration(),
+                  onPageChanged: (index) => setState(() => _at = index),
+                  builder: (context, index) {
+                    final isFilm = talk.isVideoExtension(_media[index]);
+
+                    return PhotoViewGalleryPageOptions.customChild(
+                      disableGestures: isFilm,
+                      minScale: PhotoViewComputedScale.contained,
+                      maxScale: PhotoViewComputedScale.contained * 4,
+                      child: isFilm
+                          ? TalkFilm(
+                              key: ValueKey(_media[index]),
+                              path: _media[index],
+                              isOnline: _isOnline)
+                          : _picture(_media[index], BoxFit.contain),
+                    );
+                  },
+                ),
+              ),
+              if (_media.length > 1) _shelf(talk, night),
+            ]),
+          ),
         ),
       ),
     );

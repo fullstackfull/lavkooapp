@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -131,36 +132,40 @@ class TalkComposer extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
 
-    return DecoratedBox(
-      decoration: PaneDecoration.of(look,
-          kind: PaneKind.solid,
-          outline: RoundOutline(
-              BorderRadius.vertical(top: look.stageCorners.topLeft))),
-      child: SafeArea(
-        top: false,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ...above,
-          Opacity(
-            opacity: isShut ? .5 : 1,
-            child: AbsorbPointer(
-              absorbing: isBusy || isShut,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                child:
-                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: _field(context, look)),
-                  const SizedBox(width: 8),
-                  _SendButton(
-                      controller: controller,
-                      hasMore: hasMore,
-                      isBusy: isBusy,
-                      onSend: onSend),
-                ]),
+    return LavkooToTheEdge(
+      color: look.palette.surface,
+      child: DecoratedBox(
+        decoration: PaneDecoration.of(look,
+            kind: PaneKind.solid,
+            outline: RoundOutline(
+                BorderRadius.vertical(top: look.stageCorners.topLeft))),
+        child: SafeArea(
+          top: false,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ...above,
+            Opacity(
+              opacity: isShut ? .5 : 1,
+              child: AbsorbPointer(
+                absorbing: isBusy || isShut,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(child: _field(context, look)),
+                        const SizedBox(width: 8),
+                        _SendButton(
+                            controller: controller,
+                            hasMore: hasMore,
+                            isBusy: isBusy,
+                            onSend: onSend),
+                      ]),
+                ),
               ),
             ),
-          ),
-          if (below != null) below!,
-        ]),
+            if (below != null) below!,
+          ]),
+        ),
       ),
     );
   }

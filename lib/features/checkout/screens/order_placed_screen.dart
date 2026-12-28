@@ -17,6 +17,7 @@ import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -44,32 +45,36 @@ class OrderPlacedScreen extends StatelessWidget {
       canPop: false,
       onPopInvokedWithResult: (_, __) => _goHome(),
       child: LavkooNight(
-        child: Scaffold(
-          backgroundColor: night.palette.background,
-          body: DecoratedBox(
-            decoration: BoxDecoration(gradient: PaneDecoration.stageOf(night)),
-            child: Stack(children: [
-              const Positioned.fill(
-                child: LavkooStageLight(
-                    light: StageLight(floor: .4, spread: 1.1, strength: .8)),
-              ),
-              SafeArea(
-                child: Column(children: [
-                  Expanded(child: _Thanks(order, isGuest: isGuest)),
-                  _WaysOn(order, isGuest: isGuest),
-                ]),
-              ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: LavkooRoundButton(
-                      icon: Icons.close_rounded,
-                      label:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      onTap: _goHome),
+        child: LavkooToTheEdge(
+          color: PaneDecoration.stageOf(night).colors.last,
+          child: Scaffold(
+            backgroundColor: night.palette.background,
+            body: DecoratedBox(
+              decoration:
+                  BoxDecoration(gradient: PaneDecoration.stageOf(night)),
+              child: Stack(children: [
+                const Positioned.fill(
+                  child: LavkooStageLight(
+                      light: StageLight(floor: .4, spread: 1.1, strength: .8)),
                 ),
-              ),
-            ]),
+                SafeArea(
+                  child: Column(children: [
+                    Expanded(child: _Thanks(order, isGuest: isGuest)),
+                    _WaysOn(order, isGuest: isGuest),
+                  ]),
+                ),
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: LavkooRoundButton(
+                        icon: Icons.close_rounded,
+                        label: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                        onTap: _goHome),
+                  ),
+                ),
+              ]),
+            ),
           ),
         ),
       ),

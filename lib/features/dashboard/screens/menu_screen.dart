@@ -9,8 +9,10 @@ import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.d
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
@@ -21,10 +23,14 @@ class MenuScreen extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
 
+  /// How much of the width the shop's page, pushed aside, still stands before.
+  final double covered;
+
   const MenuScreen({
     super.key,
     required this.selectedIndex,
     required this.onItemSelected,
+    this.covered = 0,
   });
 
   @override
@@ -32,7 +38,7 @@ class MenuScreen extends StatelessWidget {
         body: LavkooStage(
           outline: RoundOutline.all(0),
           light: const StageLight(at: .28, floor: .5, spread: .5, strength: .8),
-          padding: EdgeInsets.zero,
+          padding: EdgeInsetsDirectional.only(end: covered),
           child: SafeArea(
             child: Builder(
               builder: (context) => Column(
@@ -89,10 +95,16 @@ class MenuScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  Divider(
+                      height: 1,
+                      indent: 20,
+                      endIndent: 20,
+                      color: LavkooLook.of(context).garden.line),
                   const Padding(
-                    padding: EdgeInsets.fromLTRB(10, 0, 10, 14),
+                    padding: EdgeInsets.fromLTRB(10, 10, 10, 14),
                     child: _InOrOut(),
                   ),
+                  const _StripBelow(),
                 ],
               ),
             ),
@@ -118,6 +130,28 @@ class MenuScreen extends StatelessWidget {
       );
 }
 
+/// While the menu is open the strip under the phone's own bar belongs to it.
+class _StripBelow extends StatelessWidget {
+  const _StripBelow();
+
+  @override
+  Widget build(BuildContext context) {
+    final strip = LavkooToTheEdge(
+        color: PaneDecoration.stageOf(LavkooLook.of(context).night).colors.last,
+        child: const SizedBox.shrink());
+    final drawer = ZoomDrawer.of(context);
+    if (drawer == null) return strip;
+
+    return ValueListenableBuilder(
+      valueListenable: drawer.stateNotifier,
+      builder: (_, state, __) =>
+          state == DrawerState.open || state == DrawerState.opening
+              ? strip
+              : const SizedBox.shrink(),
+    );
+  }
+}
+
 class _Whose extends StatelessWidget {
   const _Whose();
 
@@ -137,7 +171,7 @@ class _Whose extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 22, 12, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 12, 10),
       child: Row(children: [
         LavkooWindow(
           outline: const NicheOutline(),
@@ -164,10 +198,10 @@ class _Whose extends StatelessWidget {
                     fontSize: 20, height: 1.25, color: look.palette.text)),
             Text(user.email ?? '',
                 textDirection: TextDirection.ltr,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textRegular.copyWith(
-                    fontSize: 14, color: look.garden.secondInk)),
+                    fontSize: 14, height: 1.4, color: look.garden.secondInk)),
           ]),
         ),
       ]),

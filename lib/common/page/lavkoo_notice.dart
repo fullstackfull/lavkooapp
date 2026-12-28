@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -35,48 +36,52 @@ class LavkooNotice extends StatelessWidget {
       value: SystemUiOverlayStyle.light
           .copyWith(statusBarColor: Colors.transparent),
       child: LavkooNight(
-        child: Scaffold(
-          backgroundColor: palette.background,
-          body: Container(
-            constraints: const BoxConstraints.expand(),
-            decoration: BoxDecoration(gradient: PaneDecoration.stageOf(night)),
-            child: SafeArea(
-              child: LayoutBuilder(
-                builder: (context, room) => SingleChildScrollView(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 28),
-                        const Center(
-                            child: LavkooBrand(height: 44, onDark: true)),
-                        SizedBox(
-                            height: math.max(20, room.maxHeight * .5 - 290)),
-                        GardenGate(object: object),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 30, 24, 28),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(title,
-                                      style: tajawalBlack.copyWith(
-                                          fontSize: 28,
-                                          height: 1.3,
-                                          color: palette.text)),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(note,
-                                    style: textRegular.copyWith(
-                                        fontSize: 16,
-                                        height: 1.65,
-                                        color: night.garden.secondInk)),
-                                if (children.isNotEmpty)
-                                  const SizedBox(height: 28),
-                                ...children,
-                              ]),
-                        ),
-                      ]),
+        child: LavkooToTheEdge(
+          color: PaneDecoration.stageOf(night).colors.last,
+          child: Scaffold(
+            backgroundColor: palette.background,
+            body: Container(
+              constraints: const BoxConstraints.expand(),
+              decoration:
+                  BoxDecoration(gradient: PaneDecoration.stageOf(night)),
+              child: SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, room) => SingleChildScrollView(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 28),
+                          const Center(
+                              child: LavkooBrand(height: 44, onDark: true)),
+                          SizedBox(
+                              height: math.max(20, room.maxHeight * .5 - 290)),
+                          GardenGate(object: object),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 30, 24, 28),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Text(title,
+                                        style: tajawalBlack.copyWith(
+                                            fontSize: 28,
+                                            height: 1.3,
+                                            color: palette.text)),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(note,
+                                      style: textRegular.copyWith(
+                                          fontSize: 16,
+                                          height: 1.65,
+                                          color: night.garden.secondInk)),
+                                  if (children.isNotEmpty)
+                                    const SizedBox(height: 28),
+                                  ...children,
+                                ]),
+                          ),
+                        ]),
+                  ),
                 ),
               ),
             ),

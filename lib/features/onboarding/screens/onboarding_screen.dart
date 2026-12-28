@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
@@ -70,34 +71,38 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
       value: SystemUiOverlayStyle.light
           .copyWith(statusBarColor: Colors.transparent),
       child: LavkooNight(
-        child: Scaffold(
-          backgroundColor: night.palette.background,
-          body: DecoratedBox(
-            decoration: BoxDecoration(gradient: PaneDecoration.stageOf(night)),
-            child: SafeArea(
-              child: Column(children: [
-                _head(night),
-                Expanded(
-                  flex: 6,
-                  child: ThreeWindows(
-                      wall: _wall,
-                      objects: _objects,
-                      onPage: (page) => setState(() => _page = page)),
-                ),
-                Expanded(flex: 4, child: _words(night)),
-                _beads(night),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                  child: CustomButton(
-                    buttonText: getTranslated(
-                        _page == _objects.length - 1
-                            ? 'start_shopping'
-                            : 'next',
-                        context),
-                    onTap: _next,
+        child: LavkooToTheEdge(
+          color: PaneDecoration.stageOf(night).colors.last,
+          child: Scaffold(
+            backgroundColor: night.palette.background,
+            body: DecoratedBox(
+              decoration:
+                  BoxDecoration(gradient: PaneDecoration.stageOf(night)),
+              child: SafeArea(
+                child: Column(children: [
+                  _head(night),
+                  Expanded(
+                    flex: 6,
+                    child: ThreeWindows(
+                        wall: _wall,
+                        objects: _objects,
+                        onPage: (page) => setState(() => _page = page)),
                   ),
-                ),
-              ]),
+                  Expanded(flex: 4, child: _words(night)),
+                  _beads(night),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                    child: CustomButton(
+                      buttonText: getTranslated(
+                          _page == _objects.length - 1
+                              ? 'start_shopping'
+                              : 'next',
+                          context),
+                      onTap: _next,
+                    ),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -106,7 +111,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
   }
 
   Widget _head(LavkooLook night) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 8, 8),
         child: Row(children: [
           const LavkooBrand(height: 36, onDark: true),
           const Spacer(),

@@ -3,6 +3,7 @@ import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -41,29 +42,33 @@ class ProviderWindow extends StatelessWidget {
     final night = look.night;
     final confirming = this.confirming;
 
-    return Scaffold(
-      backgroundColor: night.palette.background,
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: PaneDecoration.stageOf(night)),
-        child: SafeArea(
-          bottom: false,
-          child: Column(children: [
-            LavkooNight(child: _Head(amount: amount, onClose: onClose)),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: _corner),
-                child: ColoredBox(
-                  color: look.palette.background,
-                  child: Stack(children: [
-                    child,
-                    if (isLoading) const Center(child: LavkooRings(width: 84)),
-                    if (confirming != null)
-                      Positioned.fill(child: _Confirming(confirming)),
-                  ]),
+    return LavkooToTheEdge(
+      color: look.palette.background,
+      child: Scaffold(
+        backgroundColor: night.palette.background,
+        body: DecoratedBox(
+          decoration: BoxDecoration(gradient: PaneDecoration.stageOf(night)),
+          child: SafeArea(
+            bottom: false,
+            child: Column(children: [
+              LavkooNight(child: _Head(amount: amount, onClose: onClose)),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: _corner),
+                  child: ColoredBox(
+                    color: look.palette.background,
+                    child: Stack(children: [
+                      child,
+                      if (isLoading)
+                        const Center(child: LavkooRings(width: 84)),
+                      if (confirming != null)
+                        Positioned.fill(child: _Confirming(confirming)),
+                    ]),
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
