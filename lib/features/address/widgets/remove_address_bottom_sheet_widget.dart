@@ -23,7 +23,7 @@ class RemoveFromAddressBottomSheet extends StatelessWidget {
       scene: LavkooScene.pin,
       title: getTranslated('remove_this_address', context)!,
       note: getTranslated('address_will_remove', context),
-      confirm: getTranslated('remove', context)!,
+      confirm: getTranslated('delete', context)!,
       isDanger: true,
       onConfirm: () => _confirm(context),
     );

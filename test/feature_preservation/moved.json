@@ -2,6 +2,7 @@
   "address does animate": "more onboarding order_details shared",
   "address does fade": "auth location shared",
   "address says cancel": "checkout dashboard shared",
+  "address says remove": "checkout compare search_product shared wishlist",
   "address says shipping_address": "order_details",
   "address says zip": "shared",
   "auth asks activeTheme": "more product_details setting",
