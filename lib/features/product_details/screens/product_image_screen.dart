@@ -17,7 +17,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 /// Photographs over the whole screen, in the night, to be looked at from near: with two fingers, or
 /// with two taps.
@@ -81,15 +80,16 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
             return LavkooToTheEdge(
               color: ground,
               child: Scaffold(
-              backgroundColor: ground,
-              body: SafeArea(
-                child: Column(children: [
-                  _head(context),
-                  Expanded(child: _gallery(context, ground)),
-                  if (_photos.length > 1) _niches(context),
-                ]),
+                backgroundColor: ground,
+                body: SafeArea(
+                  child: Column(children: [
+                    _head(context),
+                    Expanded(child: _gallery(context, ground)),
+                    if (_photos.length > 1) _niches(context),
+                  ]),
+                ),
               ),
-            ),);
+            );
           }),
         ),
       );
@@ -139,23 +139,31 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
         onPageChanged: _turned,
         backgroundDecoration: BoxDecoration(color: ground),
         loadingBuilder: (_, __) => const SizedBox.shrink(),
-        builder: (context, index) => PhotoViewGalleryPageOptions(
-          imageProvider: _of(_photos[index].path?.trim() ?? ''),
-          initialScale: PhotoViewComputedScale.contained,
-          minScale: PhotoViewComputedScale.contained,
-          maxScale: PhotoViewComputedScale.covered * 3,
-          errorBuilder: (_, __, ___) =>
-              Image.asset(Images.placeholder, fit: BoxFit.contain),
-          heroAttributes: PhotoViewHeroAttributes(
-              tag: LavkooGallery.tagOf(widget.heroTag ?? 'photo', index)),
-        ),
+        builder: (context, index) => _page(index),
       ),
     );
   }
 
-  static ImageProvider _of(String path) => path.isEmpty
-      ? const AssetImage(Images.placeholder) as ImageProvider
-      : CachedNetworkImageProvider(path);
+  /// What stands where no photograph is, or where it did not come.
+  static const Widget _emptyStage = CustomImageWidget(image: '');
+
+  PhotoViewGalleryPageOptions _page(int index) {
+    final path = _photos[index].path?.trim() ?? '';
+    final travels = PhotoViewHeroAttributes(
+        tag: LavkooGallery.tagOf(widget.heroTag ?? 'photo', index));
+
+    return path.isEmpty
+        ? PhotoViewGalleryPageOptions.customChild(
+            disableGestures: true, heroAttributes: travels, child: _emptyStage)
+        : PhotoViewGalleryPageOptions(
+            imageProvider: CachedNetworkImageProvider(path),
+            initialScale: PhotoViewComputedScale.contained,
+            minScale: PhotoViewComputedScale.contained,
+            maxScale: PhotoViewComputedScale.covered * 3,
+            errorBuilder: (_, __, ___) => _emptyStage,
+            heroAttributes: travels,
+          );
+  }
 
   Widget _niches(BuildContext context) => SizedBox(
         height: 104,
