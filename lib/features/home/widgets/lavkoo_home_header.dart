@@ -6,6 +6,7 @@ import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/search_examples.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/splash/widgets/logo_place.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -205,7 +206,10 @@ class _Identity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = LavkooBrand(height: 27, onDark: look.isDark);
+    final logo = LogoPlace(
+      onDark: look.isDark,
+      child: LavkooBrand(height: 27, onDark: look.isDark),
+    );
     final account = _HeaderAction(
       look: look,
       icon: Icons.person_outline_rounded,

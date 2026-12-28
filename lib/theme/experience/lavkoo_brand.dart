@@ -26,6 +26,10 @@ class LavkooBrand extends StatelessWidget {
   static const double clearSpace = .5;
 
   static const Size _logo = Size(726.61, 234.61);
+
+  /// How wide the whole logo is to its height.
+  static double get shape => _logo.aspectRatio;
+
   static const Size _monogram = Size(300.84, 154.80);
 
   static String assetFor({required bool onDark, bool isMonogram = false}) =>
