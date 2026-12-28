@@ -42,6 +42,21 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
 
   int? get categorySelectedIndex => _categorySelectedIndex;
 
+  /// The picture of the category with this [id], also of one inside another; null where the shop sent none.
+  String? pictureOf(int? id) {
+    if (id == null) return null;
+    for (final category in _categoryList) {
+      if (category.id == id) return _written(category.displayImageUrl);
+      for (final inner in category.subCategories ?? const <SubCategory>[]) {
+        if (inner.id == id) return _written(inner.displayImageUrl);
+      }
+    }
+    return null;
+  }
+
+  static String? _written(String? address) =>
+      (address ?? '').isEmpty ? null : address;
+
   String? getBannerForCategory(int? categoryId) {
     if (categoryId == null) return null;
     return _categoryBannerMap[categoryId];

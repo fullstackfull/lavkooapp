@@ -3,15 +3,24 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_stepper.dart';
+import 'package:syriapharmacy/data/model/image_full_url.dart';
+import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
+import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/banner_stage.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 import '../the_apps_letters.dart';
+import 'what_is_drawn.dart';
 import 'worn.dart';
 
 /// The parts that things are sold with keep what they promise: a name is read whole and in its own direction, prices are the words that
@@ -260,6 +269,41 @@ void main() {
     }
     await finger.up();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a banner without a picture shows the category it leads to',
+      (tester) async {
+    PicturesOnTheirWay.install();
+    final categories = CategoryController(categoryServiceInterface: null)
+      ..categoryList.add(CategoryModel(
+          id: 3,
+          imageFullUrl: ImageFullUrl(
+              key: '', path: 'https://shop.test/skin.png', status: 200)));
+    Future<void> stage(ThemeAction leadsTo) =>
+        tester.pumpWidget(ChangeNotifierProvider.value(
+            value: categories,
+            child: wearing(
+                lookOf(),
+                SizedBox(
+                    width: 360,
+                    height: 240,
+                    child: BannerStage(leadsTo: leadsTo, seed: 1)))));
+
+    await stage(const ThemeAction(type: 'category', id: 3));
+    expect(
+        tester.widget<CustomImageWidget>(find.byType(CustomImageWidget)).image,
+        'https://shop.test/skin.png');
+    expect(find.byType(LavkooStill), findsNothing);
+
+    for (final elsewhere in const [
+      ThemeAction(type: 'category', id: 4),
+      ThemeAction(type: 'product', id: 3),
+      ThemeAction.none,
+    ]) {
+      await stage(elsewhere);
+      expect(find.byType(CustomImageWidget), findsNothing);
+      expect(find.byType(LavkooStill), findsOneWidget);
+    }
   });
 
   test('no letters are smaller than an eye reads without effort', () {

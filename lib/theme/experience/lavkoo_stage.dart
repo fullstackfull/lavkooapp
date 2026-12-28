@@ -8,6 +8,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 
 /// The stage of a screen: night in both lights, with one lamp above it. The one thing that leads
 /// the screen stands on it, and there is one stage to a screen.
@@ -222,14 +223,19 @@ int seedOf(String said) =>
     said.codeUnits.fold(7, (seed, letter) => (seed * 31 + letter) & 0x3fffffff);
 
 /// What a banner without a picture stands on: an arch in the garden wall, a branch, a plinth under
-/// a lamp, and one of LAVKOO's own objects. It says nothing the merchant did not say.
+/// a lamp, and in the light a photograph of what the banner leads to or one of LAVKOO's own objects,
+/// which fit any words. It says nothing the merchant did not say.
 ///
 /// Two such banners on one page are two places of the garden: [seed] chooses among them, and is
 /// whatever tells one banner from another.
 class LavkooDrawnStage extends StatelessWidget {
-  const LavkooDrawnStage({super.key, required this.seed, this.under = 0});
+  const LavkooDrawnStage(
+      {super.key, required this.seed, this.under = 0, this.photograph});
 
   final int seed;
+
+  /// Stands in the arch in place of an object.
+  final Widget? photograph;
 
   /// How much of its head lies under something else, such as the header of the page.
   final double under;
@@ -242,7 +248,7 @@ class LavkooDrawnStage extends StatelessWidget {
   static const List<_Place> _places = [
     _Place(at: .3, scene: LavkooScene.bagFull, branch: -1),
     _Place(at: .31, scene: LavkooScene.rings, branch: 1),
-    _Place(at: .28, scene: LavkooScene.bottleFull, branch: 1),
+    _Place(at: .3, scene: LavkooScene.gift, branch: 1),
   ];
 
   @override
@@ -288,13 +294,20 @@ class LavkooDrawnStage extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            left: x - object / 2,
-            top: floor - object * .95,
-            width: object,
-            height: object,
-            child: LavkooStill(place.scene, size: object),
-          ),
+          if (photograph case final photograph?)
+            Positioned.fromRect(
+              rect: _PlacePainter.archOf(x: x, floor: floor, object: object),
+              child: LavkooWindow(
+                  outline: const NicheOutline(foot: 0), child: photograph),
+            )
+          else
+            Positioned(
+              left: x - object / 2,
+              top: floor - object * .95,
+              width: object,
+              height: object,
+              child: LavkooStill(place.scene, size: object),
+            ),
         ]);
       }),
     );
@@ -335,13 +348,18 @@ class _PlacePainter extends CustomPainter {
     (138, 66, -146, .88), (174, 24, -62, .86),
   ];
 
+  static Rect archOf(
+      {required double x, required double floor, required double object}) {
+    final wide = object * 1.32;
+    return Rect.fromLTRB(
+        x - wide / 2, floor - object * 1.5, x + wide / 2, floor);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
     final garden = look.garden;
-    final wide = object * 1.32;
-    final tall = math.max(object * 1.5, wide * 1.12);
-    final arch = Rect.fromLTRB(x - wide / 2, floor - tall, x + wide / 2, floor);
+    final arch = archOf(x: x, floor: floor, object: object);
     final wall = const NicheOutline(foot: 0).pathOf(arch, TextDirection.ltr);
 
     _paintBranch(canvas, arch, isBehind: true);

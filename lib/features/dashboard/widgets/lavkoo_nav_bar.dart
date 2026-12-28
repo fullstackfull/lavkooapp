@@ -320,7 +320,7 @@ class _Place extends StatelessWidget {
                     AnimatedScale(
                       duration: time,
                       curve: LavkooSpring.tight,
-                      scale: isSelected ? (_Lamp.size + 5) / _ring : 1,
+                      scale: isSelected ? (_Lamp.size + 11) / _ring : 1,
                       child: LavkooGoalRing(reached: way, size: _ring),
                     ),
                   isBasket ? BasketMark(child: mark) : mark,

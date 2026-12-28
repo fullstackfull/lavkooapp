@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/banner_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -1088,7 +1089,9 @@ class PictureTile extends StatelessWidget {
       else if (style.color(card.background) case final colour?)
         ColoredBox(color: colour)
       else
-        LavkooDrawnStage(seed: seedOf('${section.uuid}${card.title}')),
+        BannerStage(
+            leadsTo: card.action,
+            seed: seedOf('${section.uuid}${card.title}')),
       if (overlayText && _wash > 0)
         ColoredBox(color: LavkooEmergingPicture.night.withValues(alpha: _wash)),
     ]);

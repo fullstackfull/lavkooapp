@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/banner_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -478,8 +479,10 @@ class _Photo extends StatelessWidget {
 
     final photo = switch (frames) {
       // Stands still under the words of its merchant, and says nothing of its own.
-      [] => LavkooDrawnStage(
-          seed: seedOf('${card.title}${card.subtitle}'), under: covered),
+      [] => BannerStage(
+          leadsTo: card.action,
+          seed: seedOf('${card.title}${card.subtitle}'),
+          under: covered),
       [final only] => framing.turn(
           context,
           CustomImageWidget(
