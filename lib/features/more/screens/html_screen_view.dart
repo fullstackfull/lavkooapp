@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/features/more/widgets/html_policy_widget.dart';
 import 'package:syriapharmacy/features/more/widgets/html_about_us_widget.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 class HtmlViewScreen extends StatelessWidget {
   final BusinessPageModel? page;
@@ -17,11 +20,19 @@ class HtmlViewScreen extends StatelessWidget {
       screen: 'shop-content',
       title: title,
       slivers: [
-        SliverToBoxAdapter(
-          child: page?.slug == 'about-us'
-              ? HtmlAboutUsWidget(htmlString: words, title: title)
-              : HtmlPolicyWidget(htmlString: words, title: title),
-        ),
+        if (page?.slug == 'about-us')
+          SliverToBoxAdapter(
+              child: HtmlAboutUsWidget(htmlString: words, title: title))
+        else if (words.trim().isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LavkooEmpty(
+                scene: LavkooScene.receipt,
+                title: getTranslated('nothing_written_here', context)!),
+          )
+        else
+          SliverToBoxAdapter(
+              child: HtmlPolicyWidget(htmlString: words, title: title)),
       ],
     );
   }
