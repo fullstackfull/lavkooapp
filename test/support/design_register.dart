@@ -973,7 +973,8 @@ class _Calls extends RecursiveAstVisitor<void> {
 
   static Expression? _whatIsShown(ArgumentList given) {
     for (final name in const [
-      'builder', 'pageBuilder', 'child', 'page', 'dialog', 'widget', 'sheet', //
+      'builder', 'pageBuilder', 'child', 'page', 'dialog', 'widget', 'sheet',
+      'home', //
     ]) {
       for (final one in given.arguments) {
         if (one is NamedExpression && one.name.label.name == name) {
