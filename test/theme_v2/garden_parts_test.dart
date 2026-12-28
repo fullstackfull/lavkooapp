@@ -89,6 +89,45 @@ void main() {
       expect(tester.getTopLeft(find.byType(LavkooName)).dx, 0);
     });
 
+    testWidgets('leaves none alone where its room is given, and keeps its side',
+        (tester) async {
+      const name = 'ماء عطر الفانيلا من إيريزيه لين 1999';
+      await named(tester, name, 700);
+      final whole = tester.getSize(find.text(name)).width;
+
+      for (final (language, isCentred) in const [
+        ('ar', false),
+        ('en', false),
+        ('ar', true),
+      ]) {
+        await tester.pumpWidget(wearing(
+            lookOf(const {}),
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                  width: whole - 6,
+                  child: LavkooName(name, style: style, isCentred: isCentred)),
+            ),
+            language: language));
+        final lines = widthsOf(tester.renderObject<RenderParagraph>(find
+            .descendant(of: find.text(name), matching: find.byType(RichText))));
+        expect(lines, hasLength(2));
+        expect(lines.last, greaterThan(lines.first * .5));
+
+        final room = tester.getRect(find.byType(LavkooName));
+        final text = tester.getRect(find.text(name));
+        expect(room.width, whole - 6);
+        expect(
+            switch ((language, isCentred)) {
+              (_, true) => text.center.dx - room.center.dx,
+              ('ar', _) => text.right - room.right,
+              _ => text.left - room.left,
+            },
+            closeTo(0, .5),
+            reason: '$language, $isCentred');
+      }
+    });
+
     testWidgets('has all of its room where it is longer than its lines',
         (tester) async {
       const name = 'كريم مرطب للوجه من الورد الطائفي وماء الورد والعسل الجبلي';

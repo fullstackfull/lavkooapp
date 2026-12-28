@@ -71,8 +71,11 @@ class LavkooName extends StatelessWidget {
 
     final words = TextSpan(style: written, children: _parts);
 
+    final side = isCentred ? TextAlign.center : beginningOf(context);
+
     return _EvenLines(
       measure: words,
+      side: side,
       direction: direction,
       scaler: MediaQuery.textScalerOf(context),
       maxLines: maxLines,
@@ -82,16 +85,17 @@ class LavkooName extends StatelessWidget {
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         textDirection: direction,
-        textAlign: isCentred ? TextAlign.center : beginningOf(context),
+        textAlign: side,
       ),
     );
   }
 }
 
-/// Gives a text as much less room as it can be given without another line.
+/// Gives a text as much less room as it can be given without another line, and sets it to its side of the room it does not take.
 class _EvenLines extends SingleChildRenderObjectWidget {
   const _EvenLines({
     required this.measure,
+    required this.side,
     required this.direction,
     required this.scaler,
     required this.maxLines,
@@ -99,6 +103,7 @@ class _EvenLines extends SingleChildRenderObjectWidget {
   });
 
   final TextSpan measure;
+  final TextAlign side;
   final TextDirection direction;
   final TextScaler scaler;
   final int maxLines;
@@ -113,12 +118,13 @@ class _EvenLines extends SingleChildRenderObjectWidget {
       renderObject.words = this;
 }
 
-class _RenderEvenLines extends RenderProxyBox {
-  _RenderEvenLines(this._words);
+class _RenderEvenLines extends RenderShiftedBox {
+  _RenderEvenLines(this._words) : super(null);
 
   _EvenLines _words;
   set words(_EvenLines words) {
     final isTheSame = words.measure == _words.measure &&
+        words.side == _words.side &&
         words.direction == _words.direction &&
         words.scaler == _words.scaler &&
         words.maxLines == _words.maxLines;
@@ -130,9 +136,7 @@ class _RenderEvenLines extends RenderProxyBox {
   static const double _step = 4;
 
   BoxConstraints _narrowed(BoxConstraints room) {
-    if (!room.hasBoundedWidth || room.hasTightWidth || _words.maxLines < 2) {
-      return room;
-    }
+    if (!room.hasBoundedWidth || _words.maxLines < 2) return room;
     final text = TextPainter(
       text: _words.measure,
       textDirection: _words.direction,
@@ -171,6 +175,15 @@ class _RenderEvenLines extends RenderProxyBox {
   void performLayout() {
     child!.layout(_narrowed(constraints), parentUsesSize: true);
     size = constraints.constrain(child!.size);
+
+    final free = size.width - child!.size.width;
+    (child!.parentData! as BoxParentData).offset = Offset(
+        switch (_words.side) {
+          TextAlign.right => free,
+          TextAlign.center => free / 2,
+          _ => 0,
+        },
+        0);
   }
 
   @override

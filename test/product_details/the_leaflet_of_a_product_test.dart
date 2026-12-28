@@ -111,6 +111,21 @@ void main() {
     });
   }
 
+  testWidgets('it is read as its own language is', (tester) async {
+    for (final (language, words, direction) in const [
+      ('en', '<p><b>للاستعمال</b> الخارجي فقط.</p>', TextDirection.rtl),
+      ('ar', _words, TextDirection.ltr),
+    ]) {
+      await open(tester, words, language: language);
+      await tester.pump(const Duration(seconds: 2));
+      final written = find.descendant(
+          of: find.byType(Leaflet), matching: find.byType(RichText));
+      expect(Directionality.of(tester.element(written.first)), direction,
+          reason: 'on a page in $language');
+      await leave(tester);
+    }
+  });
+
   testWidgets('it lies open at once for whoever asked for less movement',
       (tester) async {
     await open(tester, _words, isReduced: true);

@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -56,21 +57,24 @@ class ProductSpecificationWidget extends StatelessWidget {
   }
 }
 
-/// The shop's words as it set them, in the type of the app.
+/// The shop's words as it set them, in the type of the app. They lie on the page as their own language is read, bullets and all.
 class SpecificationWords extends StatelessWidget {
   const SpecificationWords(this.words, {super.key});
 
   final String words;
 
   @override
-  Widget build(BuildContext context) => HtmlWidget(
-        words,
-        onTapUrl: (url) =>
-            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-        textStyle: textRegular.copyWith(
-            fontSize: 15.5,
-            height: 1.8,
-            color: LavkooLook.of(context).palette.text),
+  Widget build(BuildContext context) => Directionality(
+        textDirection: directionOf(words, isHtml: true),
+        child: HtmlWidget(
+          words,
+          onTapUrl: (url) =>
+              launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+          textStyle: textRegular.copyWith(
+              fontSize: 15.5,
+              height: 1.8,
+              color: LavkooLook.of(context).palette.text),
+        ),
       );
 }
 
