@@ -101,7 +101,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooNight` | everything inside wears the night | `LavkooNight(child: …)` |
 | `LavkooGlass`, `GlassPainter`, `GlassBudget` | glass that blurs, only at the places the theme names; a page has a few of them and no more | `LavkooGlass(look: look, place: GlassPlace.header, child: …)` |
 | `GroundPainter` | paints the ground | used by `LavkooGround` |
-| `LavkooRoundGlass`, `LavkooRoundPlate` | a round button over a picture or in a notch; the disc alone | `LavkooRoundGlass(icon: Icons.add, label: …, onTap: …)` |
+| `LavkooRoundGlass`, `LavkooRoundPlate` | a round button over a picture or in a notch; the disc alone, which gives its icon the ink that is read on it | `LavkooRoundGlass(icon: Icons.add, label: …, onTap: …)` |
 
 ## 5. Photographs
 
@@ -165,8 +165,10 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooConfirm` | a question before something happens, with the `photo` of what it is about | `LavkooConfirm(title: …, confirm: …, onConfirm: …)` |
 | `LavkooNotice` | a whole page that says one thing before the garden's gate: an update, the shop at rest | `LavkooNotice(object: LavkooScene.gift, title: …, note: …, foot: CustomButton(…))` |
 | `ShopOutOfReach` | that page where the shop cannot be opened: no connection, or no answer | `ShopOutOfReach(hasConnection: false)` |
-| `GardenGate` | the gate itself: it opens as far as what is asked for is done | `GardenGate(opening: .5, object: …)` |
+| `GardenGate` | the gate itself: it opens as far as what is asked for is done; `high` where it has more of the screen | `GardenGate(opening: .5, object: …)` |
 | `CustomToast` | a word that goes by itself, through `showCustomSnackBarWidget` | |
+
+**A page a customer signs in on** (`lib/features/auth/widgets/door.dart`) is the gate over a sheet that always reaches the foot of the screen. A short form leaves the gate more of it, a long one less, so that nothing under a form stands empty.
 
 **A state** is told by a fill **and** a word: `LavkooStatus(label, tone: LavkooTone.good)`, and the texture alone as `LavkooFilled`. Dots are new, hatch confirmed, gloss being prepared, solid on the road, emerald with a check arrived, a rose outline went back. `LavkooSteps` with `LavkooStep` is a road from station to station, `LavkooWay` the piece between two.
 
@@ -180,7 +182,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooProductList` | a page's whole list: bones, products, pages, nothing | `LavkooProductList(products: null)` |
 | `LavkooPager` | asks for the next page near the end of any sliver | `LavkooPager(controller: …, sliver: …, …)` |
 | `LavkooSmallProduct`, `LavkooSmallProductBones`, `LavkooCounter` | a small one; a row of them on the edge of a stage | `LavkooCounter(products: …, …)` |
-| `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')`, `ProductPrice(product, photo: key)` with the button that puts it into the bag |
+| `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs, one of them on a narrow photograph and the rest behind a touch on it; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')`, `ProductPrice(product, photo: key)` with the button that puts it into the bag |
 | `WayToProduct` | what is told of a product beside its photograph leads to its page too; a button within keeps its own touch | `WayToProduct(product, tag: WayToProduct.tagOf(product, place), child: …)` |
 | `LavkooName` | the name of a product, never cut to its last word; `withoutMaker` where the maker stands above; `found` lights the letters that were looked for | `LavkooName(name, style: …)` |
 | `LavkooWholeWords` | words in a narrow place, such as under an arch: they step down until the longest has room, so that none is broken in the middle | `LavkooWholeWords(Text(name, …))` |
@@ -250,7 +252,9 @@ context.push(RouterHelper.getProductDetailsRoute(
     slug: product.slug, heroTag: 'offers-${product.id}', image: url));
 ```
 
-Nothing moves for ever, nothing follows a finger with a light, nothing that was read is hidden to be shown again. With less movement asked for, everything is there at once and still answers.
+Nothing of the app moves for ever. A row of a merchant's theme that runs by itself (its brands, its announcement, a banner that turns) stands in `WhileInSight`: out of sight it rests, and a finger holds it. Nothing follows a finger with a light, nothing that was read is hidden to be shown again. With less movement asked for, everything is there at once and still answers.
+
+`tool/film.py` films a movement picture by picture from the app that is held open by `test/served_world/the_app_is_driven_on_a_computer.dart`, as a short film and as a strip of its pictures.
 
 ## 9. Touch
 

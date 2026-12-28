@@ -928,7 +928,9 @@ class _OtherSections extends RecursiveAstVisitor<void> {
 
   void _leaveOut(
       Iterable<(String, int, int)> cases, bool Function(String) isOwn) {
-    final hasOwn = cases.any((one) => isOwn(one.$1));
+    // A case under a condition leaves the last one to whoever does not meet it.
+    final hasOwn =
+        cases.any((one) => isOwn(one.$1) && !one.$1.contains(' when '));
     for (final (pattern, from, to) in cases) {
       final isElse = pattern.trim() == '_' || pattern.isEmpty;
       if (!isOwn(pattern) && (!isElse || hasOwn)) found(from, to);
