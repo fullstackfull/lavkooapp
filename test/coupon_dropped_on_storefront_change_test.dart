@@ -146,7 +146,6 @@ void main() {
 
   Future<void> applyTheCoupon(
       WidgetTester tester, CouponController controller) async {
-    await controller.getAvailableCouponList();
     await controller.applyCoupon(
         tester.element(find.byType(CouponApplyWidget)), 'SAVE', 20);
     await tester.pump();

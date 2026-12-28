@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
-import 'package:syriapharmacy/features/more/widgets/square_item_widget.dart';
+import 'package:syriapharmacy/features/more/widgets/account_purse.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
+import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_money.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 import 'app_screen_harness.dart';
 
@@ -28,8 +29,15 @@ const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
     "_priceMin ?? '0'": 'the filter as the customer typed it',
     "_priceMax ?? '∞'": 'the filter as the customer typed it',
   },
-  'lib/features/wallet/widgets/wallet_bonus_widget.dart': <String, String>{
-    'amount': 'written by PriceConverter, or a per cent, two lines above',
+  'lib/features/wallet/widgets/wallet_ledger.dart': <String, String>{
+    'entry.amount': 'written by PriceConverter where the entry is made',
+  },
+  'lib/features/loyaltyPoint/widget/points_diary.dart': <String, String>{
+    'entry.amount': 'a count of points',
+  },
+  'lib/features/order_details/widgets/order_payment_info_widget.dart':
+      <String, String>{
+    'amount': 'written by PriceConverter where the change is asked for',
   },
   'lib/features/dynamic_theme/renderers/content_section_renderer.dart':
       <String, String>{
@@ -39,10 +47,6 @@ const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
   'lib/features/dynamic_theme/renderers/utility_section_renderer.dart':
       <String, String>{
     'discount.truncate()': 'a discount in per cent',
-  },
-  'lib/common/page/lavkoo_entries.dart': <String, String>{
-    'entry.amount': 'written by whoever opens the page: money by '
-        'PriceConverter, points as a count',
   },
 };
 
@@ -104,6 +108,29 @@ bool _isOnAScreen(String path) =>
         path.contains('/widget/') ||
         path.contains('/renderers/') ||
         path.startsWith('lib/common/'));
+
+class _Holder implements ProfileServiceInterface {
+  _Holder(this.balance);
+
+  final double balance;
+
+  @override
+  Future<dynamic> getProfileInfo() async =>
+      answered(<String, dynamic>{'id': 1, 'wallet_balance': balance});
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
+}
+
+/// The customer, with [balance] in their wallet.
+Future<SingleChildWidget> _holding(double balance) async {
+  final ProfileController profile =
+      ProfileController(profileServiceInterface: _Holder(balance));
+  addTearDown(profile.dispose);
+  await profile.getUserInfo();
+
+  return ChangeNotifierProvider<ProfileController>.value(value: profile);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -188,15 +215,12 @@ void main() {
     ]) {
       testWidgets('is written $written', (WidgetTester tester) async {
         await ScreenHarness.open(tester,
-            screen: Scaffold(
-                body: SquareButtonWidget(
-                    image: Images.wallet,
-                    title: 'Wallet',
-                    count: 0,
-                    hasCount: false,
-                    isWallet: true,
-                    balance: 13.99)),
-            providers: <SingleChildWidget>[_chosen(currency)]);
+            screen: const Scaffold(
+                body: AccountPurse(hasWallet: true, hasPoints: false)),
+            providers: <SingleChildWidget>[
+              _chosen(currency),
+              await _holding(13.99)
+            ]);
 
         expect(find.text(written), findsOneWidget);
       }, skip: StorefrontConfig.enabled);
@@ -205,14 +229,9 @@ void main() {
     testWidgets('is written with the fils of a storefront of Kuwait',
         (WidgetTester tester) async {
       await ScreenHarness.open(tester,
-          screen: Scaffold(
-              body: SquareButtonWidget(
-                  image: Images.wallet,
-                  title: 'Wallet',
-                  count: 0,
-                  hasCount: false,
-                  isWallet: true,
-                  balance: 1.255)),
+          screen: const Scaffold(
+              body: AccountPurse(hasWallet: true, hasPoints: false)),
+          providers: <SingleChildWidget>[await _holding(1.255)],
           customerOn: 'KW',
           listed: const <StorefrontCountry>[
             StorefrontCountry(

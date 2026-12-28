@@ -214,12 +214,11 @@ void main() {
             'lib/features/health/trackers/period_tracker_screen.dart',
             'lib/features/health/data/health_database_helper.dart',
             // Files written to be opened at once, not read before a network answer: a downloaded order PDF, a downloaded digital product, a
-            // chat attachment, a notification's picture.
+            // chat attachment, from the talk and from the page of its pictures alike, a notification's picture.
             'lib/data/datasource/remote/dio/dio_client.dart',
             'lib/features/order_details/controllers/order_details_controller.dart',
             'lib/features/product_details/controllers/product_details_controller.dart',
-            'lib/features/chat/screens/media_viewer_screen.dart',
-            'lib/features/chat/widgets/message_bubble_widget.dart',
+            'lib/features/chat/widgets/download_from_talk.dart',
             'lib/push_notification/notification_helper.dart',
           },
           reason: 'a new store has to be looked at');

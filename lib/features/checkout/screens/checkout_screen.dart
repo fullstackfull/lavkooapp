@@ -267,28 +267,30 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   /// Whether it is known where the order and its bill go. Where it is not, the customer is told what is missing and brought to it.
   bool _isAddressed() {
-    final checkout = Provider.of<CheckoutController>(context, listen: false);
+    final orderProvider =
+        Provider.of<CheckoutController>(context, listen: false);
 
-    if (checkout.addressIndex == null && widget.hasPhysical) {
+    if (orderProvider.addressIndex == null && widget.hasPhysical) {
       RouterHelper.getSavedAddressListRoute(fromGuest: _isGuest);
       _warn('select_a_shipping_address');
       return false;
     }
-    if (checkout.deliveryAddressRefusal case final refusal?) {
+    if (orderProvider.deliveryAddressRefusal != null) {
       // The order is not attempted to an address this storefront cannot be sent a parcel at (J-14).
       // The server refuses it anyway; stopping it here is what tells the customer which address is the
       // problem instead of letting the refusal arrive after the payment method and the coupon.
-      showCustomSnackBarWidget(refusal, Get.context!,
+      showCustomSnackBarWidget(
+          orderProvider.deliveryAddressRefusal, Get.context!,
           snackBarType: SnackBarType.error);
       return false;
     }
-    if (checkout.billingAddressIndex == null &&
+    if (orderProvider.billingAddressIndex == null &&
         !widget.hasPhysical &&
         !_billingAddress) {
       _warn('you_cant_place_order_of_digital_product_without_billing_address');
       return false;
     }
-    if (_billingAddress && checkout.addressOfTheBill == null) {
+    if (_billingAddress && orderProvider.addressOfTheBill == null) {
       RouterHelper.getSavedBillingAddressListRoute(fromGuest: _isGuest);
       _warn('select_a_billing_address');
       return false;

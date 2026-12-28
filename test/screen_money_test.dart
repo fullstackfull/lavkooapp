@@ -17,7 +17,7 @@ import 'package:syriapharmacy/features/checkout/screens/checkout_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
-import 'package:syriapharmacy/features/more/widgets/square_item_widget.dart';
+import 'package:syriapharmacy/features/more/widgets/account_purse.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
@@ -27,17 +27,18 @@ import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/domain/services/wallet_service_interface.dart';
 import 'package:syriapharmacy/features/wallet/widgets/wallet_card_widget.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:just_the_tooltip/just_the_tooltip.dart';
 
 import 'app_screen_harness.dart';
 
 /// The storefronts a customer is put on here: the Emirates, whose currency is written with two decimals, and Kuwait, whose currency is
 /// written with three. Both may sell, so nothing is gated and only the money is in question.
-const StorefrontCountry _emirates = StorefrontCountry(
-    code: 'AE', path: '/ae', currency: 'AED', sellable: true);
+const StorefrontCountry _emirates =
+    StorefrontCountry(code: 'AE', path: '/ae', currency: 'AED', sellable: true);
 const StorefrontCountry _kuwait =
     StorefrontCountry(code: 'KW', path: '/kw', currency: 'KWD', sellable: true);
+
+/// The total of the checkout is the last line of its receipt, and stands beside the button that sends the order as well.
+final Matcher _onThePaperAndTheBar = findsNWidgets(2);
 
 class _Cart implements CartServiceInterface {
   _Cart(this.rows);
@@ -94,9 +95,13 @@ class _Addresses implements AddressServiceInterface {
 }
 
 class _Profile implements ProfileServiceInterface {
+  _Profile({this.balance});
+
+  final double? balance;
+
   @override
   Future<dynamic> getProfileInfo() async =>
-      answered(const <String, dynamic>{'id': 1});
+      answered(<String, dynamic>{'id': 1, 'wallet_balance': balance});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
@@ -179,8 +184,7 @@ List<SingleChildWidget> _cartProviders({CouponController? coupons}) =>
     <SingleChildWidget>[
       ChangeNotifierProvider<CartController>.value(
           value: CartController(
-              cartServiceInterface:
-                  _Cart(<Map<String, dynamic>>[_cartRow()]))),
+              cartServiceInterface: _Cart(<Map<String, dynamic>>[_cartRow()]))),
       ChangeNotifierProvider<ShippingController>.value(
           value: ShippingController(shippingServiceInterface: _Shipping())),
       ChangeNotifierProvider<AuthController>.value(
@@ -213,7 +217,10 @@ Widget _checkoutScreen() => const CheckoutScreen(
 
 /// Every amount of a surface, in the words a customer reads: what the storefront's own currency gives in a build with storefronts on,
 /// and what the platform's money gives in a build without them, which is what a Saudi customer reads today.
-typedef _Amounts = ({Map<String, String> withStorefronts, Map<String, String> asToday});
+typedef _Amounts = ({
+  Map<String, String> withStorefronts,
+  Map<String, String> asToday
+});
 
 /// J-05 criterion 3: the cart, the checkout, the wallet and the coupons write every amount through the one formatter, and this reads
 /// the exact words each surface draws — the currency mark, the number and its decimals — off the real screens, built through the app's
@@ -307,13 +314,13 @@ void main() {
       withStorefronts: <String, String>{
         'the sub total': 'AED 20.75',
         'the shipping fee': 'AED 1.25',
-        'the discount': 'AED 0.75',
+        'the discount': '− AED 0.75',
         'the total payable': 'AED 21.25',
       },
       asToday: <String, String>{
         'the sub total': 'SR 77.81',
         'the shipping fee': 'SR 4.69',
-        'the discount': 'SR 2.81',
+        'the discount': '− SR 2.81',
         'the total payable': 'SR 79.69',
       },
     );
@@ -328,7 +335,9 @@ void main() {
           providers: _checkoutProviders());
 
       expected(summary).forEach((String what, String written) {
-        expect(find.text(written), findsOneWidget, reason: what);
+        expect(find.text(written),
+            what == 'the total payable' ? _onThePaperAndTheBar : findsOneWidget,
+            reason: what);
       });
     });
 
@@ -342,7 +351,7 @@ void main() {
           providers: _checkoutProviders());
 
       expect(find.text('KD 20.750'), findsOneWidget, reason: 'the sub total');
-      expect(find.text('KD 21.250'), findsOneWidget,
+      expect(find.text('KD 21.250'), _onThePaperAndTheBar,
           reason: 'the total payable');
     }, skip: !StorefrontConfig.enabled);
   });
@@ -361,13 +370,11 @@ void main() {
       addTearDown(wallet.dispose);
 
       await ScreenHarness.open(tester,
-          screen: Scaffold(
-              body: WalletCardWidget(
-                  tooltipController: JustTheController(),
-                  focusNode: FocusNode(),
-                  inputAmountController: TextEditingController())),
+          screen: const Scaffold(body: WalletCardWidget()),
           customerOn: 'AE',
-          listed: const <StorefrontCountry>[_emirates],
+          listed: const <StorefrontCountry>[
+            _emirates
+          ],
           providers: <SingleChildWidget>[
             ChangeNotifierProvider<WalletController>.value(value: wallet),
           ]);
@@ -378,19 +385,24 @@ void main() {
       expect(find.text(expected(balance)['the balance']!), findsOneWidget);
     });
 
-    testWidgets('the tile of the more screen writes the balance in one way',
+    testWidgets('the purse of the more screen writes the balance in one way',
         (WidgetTester tester) async {
+      final ProfileController profile =
+          ProfileController(profileServiceInterface: _Profile(balance: 55.5));
+      addTearDown(profile.dispose);
+
       await ScreenHarness.open(tester,
-          screen: Scaffold(
-              body: SquareButtonWidget(
-                  image: Images.wallet,
-                  title: words('en', 'wallet'),
-                  count: 0,
-                  hasCount: false,
-                  isWallet: true,
-                  balance: 55.5)),
+          screen: const Scaffold(
+              body: AccountPurse(hasWallet: true, hasPoints: false)),
           customerOn: 'AE',
-          listed: const <StorefrontCountry>[_emirates]);
+          listed: const <StorefrontCountry>[
+            _emirates
+          ],
+          providers: <SingleChildWidget>[
+            ChangeNotifierProvider<ProfileController>.value(value: profile),
+          ]);
+      await profile.getUserInfo();
+      await tester.pump();
 
       expect(find.text(expected(balance)['the balance']!), findsOneWidget);
     });
@@ -427,9 +439,8 @@ void main() {
 
       expect(find.text('SAVE'), findsOneWidget);
       expect(
-          find.text(words('en', 'coupon_saves')
-              .replaceFirst('{amount}',
-                  '\u2068${expected(discount)['the discount']}\u2069')),
+          find.text(words('en', 'coupon_saves').replaceFirst(
+              '{amount}', '\u2068${expected(discount)['the discount']}\u2069')),
           findsOneWidget);
     });
   });

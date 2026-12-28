@@ -140,6 +140,8 @@ class _LightPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+
     final x =
         size.width * (direction == TextDirection.ltr ? light.at : 1 - light.at);
     final foot = size.height * light.floor;

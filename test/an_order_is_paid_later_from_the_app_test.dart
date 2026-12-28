@@ -422,9 +422,15 @@ void main() {
     final GatewayPage page = GatewayPage.ofTheApp();
     di.sl.registerSingleton<DioClient>(_AskedNothing());
     addTearDown(di.sl.unregister<DioClient>);
+    final CheckoutController checkout =
+        CheckoutController(checkoutServiceInterface: _Checkout());
+    addTearDown(checkout.dispose);
     await ScreenHarness.open(tester,
         screen: const DigitalPaymentScreen(
-            url: '$shop/pay?payment_id=a-payment', orderId: 'null'));
+            url: '$shop/pay?payment_id=a-payment', orderId: 'null'),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<CheckoutController>.value(value: checkout),
+        ]);
 
     for (final String added in <String>[
       '',

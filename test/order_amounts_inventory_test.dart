@@ -17,9 +17,21 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   ),
   'lib/features/order/widgets/order_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['widget.orderModel!.market'],
+    markets: <String>['order.market'],
     reason:
         'the amount of the order on the list item, whether it is the amount the server sent or the one worked out for a POS order',
+  ),
+  'lib/features/order/widgets/order_on_its_way.dart': (
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['order.market'],
+    reason:
+        'the amount of an order that is on its way, on the card with its road at the head of the list',
+  ),
+  'lib/features/tracking/widgets/tracked_order.dart': (
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['order.market'],
+    reason:
+        'the amount of the order that is followed, on the card under its road',
   ),
   'lib/features/order_details/widgets/order_amount_calculation.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
@@ -28,10 +40,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'every amount of the billing summary, through the one helper of the widget, the change of a POS order it works out itself among them',
   ),
   'lib/features/order_details/widgets/order_details_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 2},
-    markets: <String>['widget.orderDetailsModel.order?.market'],
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['line.order?.market'],
     reason:
-        'the price of a line is the order\'s; the badge on a line writes the discount of its product, a percentage or an amount in the platform\'s money, and is not changed',
+        'every amount of a line: its price for one, its price for all and what was taken off it, all in the money the order was sold in',
   ),
   'lib/features/order_details/screens/order_details_screen.dart': (
     writers: <String, int>{'convertOrderPrice': 2},
@@ -57,12 +69,13 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   'lib/features/order_details/widgets/order_payment_bottomsheet_widget.dart': (
     writers: <String, int>{
       'amountToType': 1,
+      'convertOrderPrice': 1,
       'decimalsToType': 1,
       'currencySymbolToShow': 1
     },
-    markets: <String>[],
+    markets: <String>['orderDetailsController.orders?.market'],
     reason:
-        'the mark and the decimals of the amount the customer types when paying what is still due: the money the payment itself is made in, which is the storefront the customer is on, not the currency the order was sold in',
+        'what is still due is an amount of the order. The mark and the decimals of the amount the customer types are of the money the payment itself is made in, which is the storefront the customer is on',
   ),
   'lib/features/order_details/controllers/order_details_controller.dart': (
     writers: <String, int>{'currencyCodeToSend': 1},
@@ -77,20 +90,20 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'the price of the line the customer is reviewing, the same line the details screen they came from writes; the badge on it writes the discount of its product, an amount in the platform\'s money, and is not changed',
   ),
   'lib/features/order_details/widgets/refund_product_widget.dart': (
-    writers: <String, int>{'convertPrice': 1, 'percentageCalculation': 2},
-    markets: <String>[],
-    reason:
-        'the refund request of a line: the price and the discount of its product, not changed',
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['line.order?.market'],
+    reason: 'what was paid for the line that may go back',
   ),
   'lib/features/refund/widgets/refund_request_widget.dart': (
-    writers: <String, int>{'convertPrice': 7},
-    markets: <String>[],
-    reason: 'the amounts of a refund request, not changed',
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['widget.line.order?.market'],
+    reason:
+        'every amount of the reckoning of what comes back, through the one list of it: money of the order, not of the storefront the customer is on now',
   ),
   'lib/features/refund/widgets/refunded_details_widget.dart': (
-    writers: <String, int>{'convertPrice': 1},
-    markets: <String>[],
-    reason: 'the amount of a refunded line, not changed',
+    writers: <String, int>{'convertOrderPrice': 1},
+    markets: <String>['line.order?.market'],
+    reason: 'the amount that comes back, in the money the order was sold in',
   ),
 };
 

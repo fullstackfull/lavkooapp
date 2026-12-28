@@ -430,8 +430,8 @@ void main() {
       expect(find.text('Kuwait'), findsOneWidget);
       expect(find.text('KD 12.500'), findsOneWidget, reason: 'sub total');
       expect(find.text('KD 1.250'), findsOneWidget, reason: 'shipping fee');
-      expect(find.text('KD 0.500'), findsOneWidget, reason: 'discount');
-      expect(find.text('KD 0.750'), findsOneWidget, reason: 'coupon');
+      expect(find.text('− KD 0.500'), findsOneWidget, reason: 'discount');
+      expect(find.text('− KD 0.750'), findsOneWidget, reason: 'coupon');
       expect(find.text('KD 0.625'), findsOneWidget, reason: 'tax');
       expect(find.text('KD 13.125'), findsOneWidget, reason: 'total payable');
     }, skip: !StorefrontConfig.enabled);
@@ -583,7 +583,7 @@ void main() {
       );
 
       expect(find.text('KD 20.000'), findsOneWidget, reason: 'paid amount');
-      expect(find.text('KD 0.500'), findsNWidgets(2),
+      expect(find.text('− KD 0.500'), findsNWidgets(2),
           reason: 'discount and extra discount');
       // 12.5 - 0.5 of extra discount - 0.75 of coupon - 0.5 of discount = 10.75 payable, so 9.25 of change
       expect(find.text('KD 10.750'), findsOneWidget, reason: 'total payable');

@@ -229,6 +229,7 @@ void main() {
       r.server.answer = [_entry('SA'), _entry('KW')];
       await pump(tester, r.controller);
 
+      await tester.ensureVisible(find.text(_words('en', 'try_again')));
       await tester.tap(find.text(_words('en', 'try_again')));
       await tester.pump();
       await tester.pump();
