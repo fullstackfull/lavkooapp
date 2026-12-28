@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
-import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
@@ -38,6 +38,7 @@ import 'package:syriapharmacy/features/shop/widgets/shop_more_product_view_list.
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/product_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
@@ -47,6 +48,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The page of one product: it stands on a lit stage at the head, what is chosen of it is chosen
 /// under it, and it is ordered from the bar over the thumb.
@@ -211,7 +213,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   name: _nameOf(product),
                   onBack: _leave,
                   onShare: product == null ? null : _share,
-                  stage: parts.hasAbove || !isWaiting && product == null
+                  stage: parts.hasAbove
                       ? null
                       : LavkooGallery.heightOf(context,
                           look: LavkooLook.of(context),
@@ -272,7 +274,7 @@ class _ProductDetailsState extends State<ProductDetails> {
             ),
             parts.below(),
           ] else if (choice == null) ...[
-            _NotThere(clear: parts.hasAbove ? 0 : top, onRetry: _ask),
+            _NotThere(onRetry: _ask),
             parts.below(),
           ] else
             ..._product(parts, choice),
@@ -356,28 +358,65 @@ class _Words extends StatelessWidget {
       Padding(padding: EdgeInsets.fromLTRB(20, top, 20, 0), child: child);
 }
 
-/// In place of a product the shop does not have, or did not answer about.
+/// The shop has no such product, or did not answer about it: the stage is there, with nothing on it to be sold and its lamp turned down.
 class _NotThere extends StatelessWidget {
-  const _NotThere({required this.clear, required this.onRetry});
+  const _NotThere({required this.onRetry});
 
-  final double clear;
   final Future<void> Function() onRetry;
 
+  static const double _still = 200;
+
   @override
-  Widget build(BuildContext context) => SliverFillRemaining(
-        hasScrollBody: false,
-        child: Column(children: [
-          SizedBox(height: clear + 8),
-          LavkooNoAnswer(onRetry: onRetry),
-          Expanded(
-            child: LavkooEmpty(
-              scene: LavkooScene.searchNone,
-              title: getTranslated('no_product_found', context) ?? '',
-              action: LavkooButton(
-                look: LavkooLook.of(context),
-                label: getTranslated('continue_shopping', context) ?? '',
-                onTap: () => LavkooPage.leave(context),
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+        child: ValueListenableBuilder(
+          valueListenable: ShopsAnswer.trouble,
+          builder: (context, trouble, _) => Column(children: [
+            LavkooGallery(
+              look: LavkooLook.of(context),
+              heroTag: 'no-product',
+              photos: const [],
+              isGone: true,
+              instead: Align(
+                alignment: Alignment.bottomCenter,
+                child: LavkooStill(
+                    trouble == null
+                        ? LavkooScene.bottleEmpty
+                        : LavkooScene.candleOut,
+                    size: _still),
               ),
+            ),
+            const SizedBox(height: 26),
+            if (trouble == null)
+              const _NotForSale()
+            else
+              LavkooNoAnswer(onRetry: onRetry),
+          ]),
+        ),
+      );
+}
+
+class _NotForSale extends StatelessWidget {
+  const _NotForSale();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(children: [
+          LavkooEvenLines(Text(
+            getTranslated('product_not_for_sale', context) ?? '',
+            textAlign: TextAlign.center,
+            style: tajawalBlack.copyWith(
+                fontSize: 23,
+                height: 1.4,
+                color: LavkooLook.of(context).palette.text),
+          )),
+          const SizedBox(height: 22),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 260),
+            child: LavkooButton(
+              look: LavkooLook.of(context),
+              label: getTranslated('continue_shopping', context) ?? '',
+              onTap: () => LavkooPage.leave(context),
             ),
           ),
         ]),

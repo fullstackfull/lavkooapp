@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
@@ -71,7 +72,9 @@ class _AllTopSellerScreenState extends State<AllTopSellerScreen> {
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 10)),
         if (sellers == null)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 3, height: 230))
+          const SliverToBoxAdapter(
+              child:
+                  LavkooIfReached(child: LavkooSkeleton(count: 3, height: 230)))
         else if (sellers.isEmpty)
           SliverToBoxAdapter(
             child: LavkooEmpty(

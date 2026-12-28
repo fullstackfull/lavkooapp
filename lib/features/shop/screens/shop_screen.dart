@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/narrowing/found_products.dart';
@@ -10,6 +11,7 @@ import 'package:syriapharmacy/common/narrowing/narrowed_products.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/common/narrowing/what_the_shop_offers.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
@@ -195,6 +197,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
     final shops = context.watch<ShopController>();
     final info = shops.sellerInfoModel;
     final shop = info?.seller?.shop;
+    final isUnknown = widget.sellerId == null && info == null;
     final isOwn = widget.sellerId == 0;
     final name = widget.name ?? (info == null ? '' : _nameOf(info));
     final sellerId = _sellerOf(info);
@@ -256,11 +259,12 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                     totalProduct: widget.totalProduct ?? info?.totalProduct)),
           ),
         ],
+        onRefresh: _load,
         slivers: [
           SliverToBoxAdapter(
             key: _front,
-            child: widget.sellerId == null && info == null
-                ? const LavkooSkeleton(count: 1, height: 250)
+            child: isUnknown
+                ? const _ShopOnItsWay()
                 : ShopInfoWidget(
                     name: name,
                     shut: ShopHelper.shutWords(context,
@@ -276,48 +280,52 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                     totalProduct: widget.totalProduct,
                     rating: widget.rating),
           ),
-          LavkooPinned(
-            height: 68,
-            child: LavkooSegments(
-              margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
-              labels: [
-                getTranslated('overview', context)!,
-                getTranslated('all_products', context)!,
-              ],
-              index: _part,
-              onSelect: _show,
-            ),
-          ),
-          if (_part == _overview)
-            ShopOverviewScreen(
-                slug: _slug,
-                scrollController: _scrolling,
-                aisles: ShopCategoryRail(isIn: _isIn, onWalk: _walkInto),
-                sellerNavigationModel: _thisShop)
-          else ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: LavkooSearchField(
-                    controller: _written,
-                    hint: getTranslated('search_hint', context)!,
-                    onClear: () => _found.askFor(words: ''),
-                    onSearch: _search),
-              ),
-            ),
-            FoundProducts(
-              found: _found,
-              scrolling: _scrolling,
-              offer: whatASellerOffers,
-              nothing: _Nothing(found: _found, onClear: _askForAll),
-              list: (products) =>
-                  LavkooProducts(products: products, card: _card),
-            ),
-          ],
+          if (!isUnknown) ..._parts(),
         ],
       ),
     );
   }
+
+  /// What the shop puts forward, or everything it sells, and the way from one to the other.
+  List<Widget> _parts() => [
+        LavkooPinned(
+          height: 68,
+          child: LavkooSegments(
+            margin: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            labels: [
+              getTranslated('overview', context)!,
+              getTranslated('all_products', context)!,
+            ],
+            index: _part,
+            onSelect: _show,
+          ),
+        ),
+        if (_part == _overview)
+          ShopOverviewScreen(
+              slug: _slug,
+              scrollController: _scrolling,
+              aisles: ShopCategoryRail(isIn: _isIn, onWalk: _walkInto),
+              sellerNavigationModel: _thisShop)
+        else ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: LavkooSearchField(
+                  controller: _written,
+                  hint: getTranslated('search_hint', context)!,
+                  onClear: () => _found.askFor(words: ''),
+                  onSearch: _search),
+            ),
+          ),
+          FoundProducts(
+            found: _found,
+            scrolling: _scrolling,
+            offer: whatASellerOffers,
+            nothing: _Nothing(found: _found, onClear: _askForAll),
+            list: (products) => LavkooProducts(products: products, card: _card),
+          ),
+        ],
+      ];
 
   /// The platform's own shop is answered without a seller.
   String _nameOf(SellerInfoModel info) => info.seller != null
@@ -354,6 +362,19 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
       vacationStatus: widget.vacationStatus,
       name: widget.name,
       image: widget.image);
+}
+
+/// Of a shop opened by a link nothing is known before it is answered.
+class _ShopOnItsWay extends StatelessWidget {
+  const _ShopOnItsWay();
+
+  @override
+  Widget build(BuildContext context) => const LavkooIfReached(
+        child: Column(children: [
+          LavkooSkeleton(count: 1, height: 250),
+          ProductShimmer(),
+        ]),
+      );
 }
 
 /// The shop has nothing that was asked for, or nothing at all.

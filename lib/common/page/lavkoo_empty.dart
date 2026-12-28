@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -36,21 +37,21 @@ class LavkooEmpty extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         LavkooStill(scene, size: size, hasHalo: true),
         const SizedBox(height: 14),
-        Text(title,
+        LavkooEvenLines(Text(title,
             textAlign: TextAlign.center,
             style: tajawalBlack.copyWith(
                 fontSize: note == null ? 18 : 23,
                 height: 1.4,
-                color: palette.text)),
+                color: palette.text))),
         if (note case final note?)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
-              child: Text(note,
+              child: LavkooEvenLines(Text(note,
                   textAlign: TextAlign.center,
                   style: textRegular.copyWith(
-                      fontSize: 15, height: 1.6, color: palette.mutedText)),
+                      fontSize: 15, height: 1.6, color: palette.mutedText))),
             ),
           ),
         if (action case final action?)

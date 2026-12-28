@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/clearance_sale/widgets/tagged_shelf.dart';
@@ -89,7 +90,9 @@ class ShopOverviewScreen extends StatelessWidget {
     final hasNone = featured != null && (featured.products?.isEmpty ?? true);
     final shown = hasNone ? chosen.sellerWiseRecommendedProduct : featured;
     if (shown == null) {
-      return const [SliverToBoxAdapter(child: ProductShimmer())];
+      return const [
+        SliverToBoxAdapter(child: LavkooIfReached(child: ProductShimmer()))
+      ];
     }
     if (shown.products?.isEmpty ?? true) return const [];
 

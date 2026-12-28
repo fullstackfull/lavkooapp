@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
@@ -24,7 +25,7 @@ class FeaturedDealScreenView extends StatelessWidget {
       onRefresh: deals.getFeaturedDealList,
       slivers: [
         if (products == null)
-          const SliverToBoxAdapter(child: _Bones())
+          const SliverToBoxAdapter(child: LavkooIfReached(child: _Bones()))
         else if (products.isEmpty)
           LavkooProductList(
             products: products,

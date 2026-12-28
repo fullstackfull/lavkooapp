@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
@@ -52,7 +53,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
       ],
       slivers: [
         if (departments.isEmpty)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 6, height: 108))
+          const SliverToBoxAdapter(
+              child: LavkooIfReached(
+                  child: LavkooSkeleton(count: 6, height: 108)))
         else
           SliverList.builder(
             itemCount: departments.length,

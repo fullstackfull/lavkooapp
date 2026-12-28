@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
@@ -40,7 +41,7 @@ class _MostSearchedScreenState extends State<MostSearchedScreen> {
       onRefresh: () => controller.getMostSearchingProduct(1),
       slivers: [
         if (products == null)
-          const SliverToBoxAdapter(child: _Bones())
+          const SliverToBoxAdapter(child: LavkooIfReached(child: _Bones()))
         else if (products.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: UnderTheLens(
