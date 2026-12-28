@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:intl/intl.dart';
@@ -229,11 +230,11 @@ class DateConverter {
     if (hoursDifference < 1) {
       return _written('hh:mm a').format(parsedDate);
     } else if (hoursDifference >= 1 && hoursDifference <= 23) {
-      return '$hoursDifference ${getTranslated("hr_ago", Get.context!)}';
+      return countedWords(Get.context!, hoursDifference, 'hours_ago');
     } else if (daysDifference == 1) {
       return '${getTranslated("yesterday", Get.context!)}';
     } else if (daysDifference >= 2 && daysDifference <= 7) {
-      return '$daysDifference ${getTranslated("days_ago", Get.context!)}';
+      return countedWords(Get.context!, daysDifference, 'days_ago');
     } else {
       return dayOf(parsedDate);
     }

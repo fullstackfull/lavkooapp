@@ -152,6 +152,10 @@ void main() {
         if (!isOfTheHouse)
           'seller': {
             'id': 3 + at,
+            'pos_status': 0,
+            'minimum_order_amount': 0,
+            'free_delivery_status': 0,
+            'free_delivery_over_amount': 0,
             'shop': {
               'id': 30 + at,
               'seller_id': 3 + at,

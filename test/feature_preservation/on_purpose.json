@@ -118,6 +118,7 @@
   "shared does setProductTypeIndex": "A list is narrowed on one sheet for the whole app now. The sheet hands its page what was chosen, and nothing is ticked off in a controller any more.",
   "shared says add": "The word on the button of a product card, which is an icon with add_to_cart for a screen reader.",
   "shared says all_offers": "The title of a row nobody built any more.",
+  "shared says hr_ago": "How long ago something was is told in words that agree with the number: two hours, three hours, eleven hours.",
   "shared says select_author_or_publishing_first": "The button of the sheet shows what there is, with nothing chosen as well.",
   "shared says select_brand_or_category_first": "The button of the sheet shows what there is, with nothing chosen as well.",
   "shop does getSellerProductList": "The page asks for its products together with its words and everything it is narrowed by, for the first part of them and every further one.",

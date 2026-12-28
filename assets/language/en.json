@@ -2903,5 +2903,15 @@
   "stop_waiting_for_all": "Stop all",
   "stop_waiting_for_all_asked": "Stop all alerts?",
   "stop_waiting_for_all_note": "We will not tell you when any of these products is in stock.",
-  "no_restock_request_how": "When a product is out of stock, tap “{button}” on its page."
+  "no_restock_request_how": "When a product is out of stock, tap “{button}” on its page.",
+  "hours_ago_one": "1 hour ago",
+  "hours_ago_two": "2 hours ago",
+  "hours_ago_few": "%s hours ago",
+  "hours_ago_many": "%s hours ago",
+  "hours_ago_hundred": "%s hours ago",
+  "days_ago_one": "Yesterday",
+  "days_ago_two": "2 days ago",
+  "days_ago_few": "%s days ago",
+  "days_ago_many": "%s days ago",
+  "days_ago_hundred": "%s days ago"
 }

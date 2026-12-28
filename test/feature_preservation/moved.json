@@ -41,6 +41,7 @@
   "clearance_sale says search_by_publishing_house": "shared",
   "clearance_sale windows CustomLoaderWidget": "blog cart shared",
   "clearance_sale writes searchController": "chat",
+  "compare says brand": "deep_link dynamic_theme home shared",
   "compare says cancel": "checkout dashboard shared",
   "compare windows showGeneralDialog": "shared",
   "coupon does showTooltip": "order refer_and_earn wallet",

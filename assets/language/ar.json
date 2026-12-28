@@ -2959,5 +2959,15 @@
   "stop_waiting_for_all": "إلغاء الكل",
   "stop_waiting_for_all_asked": "هل تلغي كل التنبيهات؟",
   "stop_waiting_for_all_note": "لن نخبرك عند توفر أي من هذه المنتجات.",
-  "no_restock_request_how": "إذا نفدت كمية منتج، اضغط «{button}» في صفحته."
+  "no_restock_request_how": "إذا نفدت كمية منتج، اضغط «{button}» في صفحته.",
+  "hours_ago_one": "قبل ساعة",
+  "hours_ago_two": "قبل ساعتين",
+  "hours_ago_few": "قبل %s ساعات",
+  "hours_ago_many": "قبل %s ساعة",
+  "hours_ago_hundred": "قبل %s ساعة",
+  "days_ago_one": "أمس",
+  "days_ago_two": "قبل يومين",
+  "days_ago_few": "قبل %s أيام",
+  "days_ago_many": "قبل %s يومًا",
+  "days_ago_hundred": "قبل %s يوم"
 }

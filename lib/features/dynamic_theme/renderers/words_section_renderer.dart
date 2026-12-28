@@ -753,7 +753,7 @@ class _TabsState extends State<_Tabs> {
             labels: names,
             index: open,
             onSelect: _show,
-            edge: SectionEdge.of(context)),
+            edge: Dimensions.paddingSizeDefault),
       panel,
     ]);
   }
