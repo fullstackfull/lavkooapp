@@ -101,11 +101,15 @@ class LavkooStars extends StatelessWidget {
 
 /// What others gave something, in one line: a star, the average, and quietly after it how many they were.
 class LavkooRated extends StatelessWidget {
-  const LavkooRated({super.key, required this.average, required this.reviews});
+  const LavkooRated(
+      {super.key, required this.average, required this.reviews, this.ink});
 
   /// 0 where it is not known.
   final double average;
   final int reviews;
+
+  /// Of all of it, where it stands on a ground of its own colour.
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +124,7 @@ class LavkooRated extends StatelessWidget {
       label: [average, given].nonNulls.join(', '),
       child: ExcludeSemantics(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.star_rounded, size: 17, color: look.garden.sand),
+          Icon(Icons.star_rounded, size: 17, color: ink ?? look.garden.sand),
           for (final (at, word) in words.nonNulls.indexed)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 5),
@@ -128,9 +132,10 @@ class LavkooRated extends StatelessWidget {
                   style: textMedium.copyWith(
                       fontSize: 13,
                       height: 1.4,
-                      color: at == 0
-                          ? look.palette.text
-                          : look.palette.mutedText)),
+                      color: ink ??
+                          (at == 0
+                              ? look.palette.text
+                              : look.palette.mutedText))),
             ),
         ]),
       ),

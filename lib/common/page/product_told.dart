@@ -184,6 +184,7 @@ class ProductWords extends StatelessWidget {
     this.maxLines = 2,
     this.hasRating = true,
     this.isCentred = false,
+    this.ink,
   });
 
   final Product product;
@@ -193,6 +194,9 @@ class ProductWords extends StatelessWidget {
   final int maxLines;
   final bool hasRating;
   final bool isCentred;
+
+  /// Of all of them, where they stand on a ground of its own colour.
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
@@ -211,16 +215,18 @@ class ProductWords extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textDirection: directionOf(maker),
               style: textMedium.copyWith(
-                  fontSize: 13, height: 1.5, color: look.garden.sandText)),
+                  fontSize: 13,
+                  height: 1.5,
+                  color: ink ?? look.garden.sandText)),
         LavkooName(withoutMaker(product.name ?? '', maker),
             maxLines: hasLargeLetters(context) ? maxLines + 1 : maxLines,
             isCentred: isCentred,
             style: textBold.copyWith(
-                fontSize: size, height: 1.4, color: look.palette.text)),
+                fontSize: size, height: 1.4, color: ink ?? look.palette.text)),
         if (hasRating && rating > 0)
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: LavkooRated(average: rating, reviews: reviews),
+            child: LavkooRated(average: rating, reviews: reviews, ink: ink),
           ),
       ],
     );
@@ -241,6 +247,7 @@ class ProductPrice extends StatelessWidget {
     this.size = 21,
     this.hasSaving = true,
     this.isCentred = false,
+    this.isLevel = false,
     this.color,
     this.photo,
     this.shade,
@@ -259,7 +266,12 @@ class ProductPrice extends StatelessWidget {
   /// Off where the place around it tells the saving in its own way.
   final bool hasSaving;
   final bool isCentred;
+
+  /// Whether others stand beside it, whose prices and buttons are on the same lines.
+  final bool isLevel;
   final Color? color;
+
+  static const double _button = 48;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +283,7 @@ class ProductPrice extends StatelessWidget {
       ProductWidget.sellingPrice(context, product),
       size: size,
       isCentred: isCentred,
+      hasFormerAbove: isLevel,
       color: color ?? LavkooLook.of(context).palette.text,
       formerColor: color?.withValues(alpha: .78),
       former: saving == null
@@ -280,6 +293,8 @@ class ProductPrice extends StatelessWidget {
       button: switch (photo) {
         final photo? when !ProductWidget.isSoldOut(product) =>
           OrderRoundButton(product: product, photo: photo, shade: shade),
+        // The room of the button that its neighbours have.
+        _ when isLevel => SizedBox(height: photo == null ? 0 : _button),
         _ => null,
       },
     );

@@ -21,6 +21,7 @@ class LavkooPrice extends StatelessWidget {
     this.color,
     this.formerColor,
     this.isCentred = false,
+    this.hasFormerAbove = false,
     this.button,
   });
 
@@ -36,6 +37,9 @@ class LavkooPrice extends StatelessWidget {
   /// The quiet ink of the page where nothing is said.
   final Color? formerColor;
   final bool isCentred;
+
+  /// Whether what it cost before stands over it. Prices beside each other are on one line then, whether something is taken off or not.
+  final bool hasFormerAbove;
 
   /// A round one at the end of the line. Where the whole amount has no room beside it, it stands one line lower.
   final Widget? button;
@@ -55,7 +59,11 @@ class LavkooPrice extends StatelessWidget {
     return switch (button) {
       null => _inOneLine([amount, if (before != null) before]),
       final button => _AmountAndButton(
-          amount: amount, before: before, button: button, isCentred: isCentred),
+          amount: amount,
+          before: before,
+          button: button,
+          isCentred: isCentred,
+          isBeforeAbove: hasFormerAbove),
     };
   }
 
@@ -172,12 +180,14 @@ class _AmountAndButton
     required this.before,
     required this.button,
     required this.isCentred,
+    required this.isBeforeAbove,
   });
 
   final Widget amount;
   final Widget? before;
   final Widget button;
   final bool isCentred;
+  final bool isBeforeAbove;
 
   @override
   Iterable<_Part> get slots => _Part.values;
@@ -192,19 +202,21 @@ class _AmountAndButton
   @override
   SlottedContainerRenderObjectMixin<_Part, RenderBox> createRenderObject(
           BuildContext context) =>
-      _RenderAmountAndButton(Directionality.of(context), isCentred);
+      _RenderAmountAndButton(
+          Directionality.of(context), isCentred, isBeforeAbove);
 
   @override
   void updateRenderObject(BuildContext context,
           covariant _RenderAmountAndButton renderObject) =>
       renderObject
         ..direction = Directionality.of(context)
-        ..isCentred = isCentred;
+        ..isCentred = isCentred
+        ..isBeforeAbove = isBeforeAbove;
 }
 
 class _RenderAmountAndButton extends RenderBox
     with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
-  _RenderAmountAndButton(this._direction, this._isCentred);
+  _RenderAmountAndButton(this._direction, this._isCentred, this._isBeforeAbove);
 
   static const double _beforeTheButton = 8;
   static const double _betweenLines = 2;
@@ -223,6 +235,13 @@ class _RenderAmountAndButton extends RenderBox
     markNeedsLayout();
   }
 
+  bool _isBeforeAbove;
+  set isBeforeAbove(bool isBeforeAbove) {
+    if (isBeforeAbove == _isBeforeAbove) return;
+    _isBeforeAbove = isBeforeAbove;
+    markNeedsLayout();
+  }
+
   RenderBox get _amount => childForSlot(_Part.amount)!;
   RenderBox? get _before => childForSlot(_Part.before);
   RenderBox get _button => childForSlot(_Part.button)!;
@@ -232,14 +251,42 @@ class _RenderAmountAndButton extends RenderBox
       [void Function(RenderBox part, double from, double top, Size size)?
           place]) {
     final button = measure(_button, const BoxConstraints());
-    final besideIt = width - button.width - _beforeTheButton;
+    final besideIt =
+        width - button.width - (button.width > 0 ? _beforeTheButton : 0);
     final hasRoom = _amount.getMinIntrinsicWidth(double.infinity) <= besideIt;
     final first = hasRoom ? besideIt : width;
     final amount = measure(_amount, BoxConstraints(maxWidth: first));
     final before = switch (_before) {
-      final before? => measure(before, BoxConstraints(maxWidth: besideIt)),
+      final before? => measure(
+          before, BoxConstraints(maxWidth: _isBeforeAbove ? width : besideIt)),
       null => Size.zero,
     };
+    double from(Size part, double room) =>
+        _isCentred ? (room - part.width) / 2 : 0;
+
+    if (_isBeforeAbove) {
+      final line = before.height > 0 ? before.height + _betweenLines : 0.0;
+      final beside = math.max(amount.height, button.height);
+      final height = line +
+          (hasRoom ? beside : amount.height + _betweenLines + button.height);
+      if (place != null) {
+        if (_before case final part?) {
+          place(part, from(before, before.width > first ? width : first), 0,
+              before);
+        }
+        place(_amount, from(amount, first),
+            hasRoom ? line + (beside - amount.height) / 2 : line, amount);
+        place(
+            _button,
+            width - button.width,
+            hasRoom
+                ? line + (beside - button.height) / 2
+                : height - button.height,
+            button);
+      }
+      return Size(width, height);
+    }
+
     final second =
         amount.height + (before.height > 0 || !hasRoom ? _betweenLines : 0);
     final words = second + before.height;
@@ -248,8 +295,6 @@ class _RenderAmountAndButton extends RenderBox
         : second + math.max(before.height, button.height);
 
     if (place != null) {
-      double from(Size part, double room) =>
-          _isCentred ? (room - part.width) / 2 : 0;
       final top = hasRoom ? height - words : 0.0;
       place(_amount, from(amount, first), top, amount);
       if (_before case final part?) {

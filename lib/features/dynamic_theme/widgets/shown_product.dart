@@ -97,6 +97,7 @@ class _ShownProductState extends State<ShownProduct> with OrdersFromACard {
                         size: 19,
                         hasSaving: widget.hasSaving,
                         isCentred: widget.isCentred,
+                        isLevel: true,
                         photo: widget.hasButton ? _photo : null,
                         shade: _shade),
                   ]),

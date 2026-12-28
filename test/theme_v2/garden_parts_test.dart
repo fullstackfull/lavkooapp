@@ -199,6 +199,41 @@ void main() {
     }
   });
 
+  testWidgets(
+      'prices beside each other are on one line, whether something is taken off, whether it can be ordered or not',
+      (tester) async {
+    const button = SizedBox.square(key: ValueKey('button'), dimension: 48);
+    Widget price(String written, {String? former, Widget button = button}) =>
+        Expanded(
+            child: Column(children: [
+          const Spacer(),
+          LavkooPrice(written,
+              former: former,
+              saving: former == null ? null : LavkooSaving.written(25),
+              hasFormerAbove: true,
+              button: button),
+        ]));
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        Center(
+            child: SizedBox(
+                width: 780,
+                height: 120,
+                child: Row(children: [
+                  price('SAR 72.00', former: 'SAR 96.00'),
+                  price('SAR 48.25'),
+                  price('SAR 33.10', button: const SizedBox(height: 48)),
+                ])))));
+
+    double lineOf(String words) => tester.getCenter(find.text(words)).dy;
+    expect(lineOf('SAR 48.25'), lineOf('SAR 72.00'));
+    expect(lineOf('SAR 33.10'), lineOf('SAR 72.00'));
+    expect(lineOf('SAR 96.00'), lessThan(lineOf('SAR 72.00')));
+    final buttons = find.byKey(const ValueKey('button'));
+    expect(tester.getCenter(buttons.at(0)).dy, lineOf('SAR 72.00'));
+    expect(tester.getCenter(buttons.at(1)).dy, lineOf('SAR 72.00'));
+  });
+
   testWidgets('a count waits for the shop\'s answer', (tester) async {
     final steps = <String>[];
     Widget stepper({required int quantity, required bool isBusy}) => wearing(
