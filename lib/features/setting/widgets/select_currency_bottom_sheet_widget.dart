@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/localization/currency_name.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -70,7 +71,7 @@ class _SelectCurrencyBottomSheetWidgetState
               if (currency.status != false)
                 _Coin(
                   sign: currency.symbol ?? '',
-                  name: currency.name!,
+                  name: currencyName(context, currency),
                   isChosen: index == selectedIndex,
                   onTap: () => setState(() => selectedIndex = index),
                 ),

@@ -68,6 +68,9 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
             showNavigationArrow: true,
             monthViewSettings: DateRangePickerMonthViewSettings(
                 viewHeaderHeight: 34,
+                dayFormat: Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'EEEEE'
+                    : 'EEE',
                 viewHeaderStyle: DateRangePickerViewHeaderStyle(
                     textStyle: textBold.copyWith(
                         fontSize: 13, color: palette.mutedText))),

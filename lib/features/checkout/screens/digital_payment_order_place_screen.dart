@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
@@ -80,7 +81,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   void _initWebViewController() {
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Theme.of(context).cardColor)
+      ..setBackgroundColor(LavkooLook.of(context).palette.surface)
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (int progress) {

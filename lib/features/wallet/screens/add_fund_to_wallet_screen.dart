@@ -9,8 +9,10 @@ import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/order_place_dialog_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/provider_window.dart';
 import 'package:provider/provider.dart';
 
+/// Stands behind the browser in which a provider takes the money for the wallet.
 class AddFundToWalletScreen extends StatefulWidget {
   final String url;
   const AddFundToWalletScreen({super.key, required this.url});
@@ -19,17 +21,11 @@ class AddFundToWalletScreen extends StatefulWidget {
 }
 
 class PaymentScreenState extends State<AddFundToWalletScreen> {
-  String? selectedUrl;
-  double value = 0.0;
-  final bool _isLoading = true;
-
-  PullToRefreshController? pullToRefreshController;
   late MyInAppBrowser browser;
 
   @override
   void initState() {
     super.initState();
-    selectedUrl = widget.url;
     _initData();
   }
 
@@ -47,7 +43,7 @@ class PaymentScreenState extends State<AddFundToWalletScreen> {
     );
 
     await browser.openUrlRequest(
-      urlRequest: URLRequest(url: WebUri(selectedUrl ?? '')),
+      urlRequest: URLRequest(url: WebUri(widget.url)),
       settings: settings,
     );
   }
@@ -58,22 +54,10 @@ class PaymentScreenState extends State<AddFundToWalletScreen> {
       canPop: false,
       onPopInvokedWithResult: (val, canExecute) =>
           canExecute == true ? null : _exitApp(context),
-      child: Scaffold(
-          appBar: AppBar(
-              title: const Text(''),
-              backgroundColor: Theme.of(context).cardColor),
-          body: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                                Theme.of(context).primaryColor)),
-                      )
-                    : const SizedBox.shrink()
-              ])),
+      child: ProviderWindow(
+          isLoading: true,
+          onClose: () => _exitApp(context),
+          child: const SizedBox.expand()),
     );
   }
 

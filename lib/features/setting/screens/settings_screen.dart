@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/storefront/controllers/storefront_control
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_money.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_settings_entry.dart';
+import 'package:syriapharmacy/localization/currency_name.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/setting/widgets/select_currency_bottom_sheet_widget.dart';
 import 'package:provider/provider.dart';
@@ -31,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
         builder: (_) => sheet);
 
     final hasMarkets = context.watch<StorefrontController>().canChoose;
+    final currency = context.watch<SplashController>().myCurrency;
     final language = AppConstants
         .languages[context.watch<LocalizationController>().languageIndex ?? 0];
 
@@ -70,8 +72,7 @@ class SettingsScreen extends StatelessWidget {
               TitleButton(
                   icon: Icons.payments_outlined,
                   title: getTranslated('currency', context),
-                  value:
-                      context.watch<SplashController>().myCurrency?.name ?? '',
+                  value: currency == null ? '' : currencyName(context, currency),
                   onTap: () => ask(const SelectCurrencyBottomSheetWidget())),
             const MotionSettingsEntry(),
             const MarketingConsentSettingsEntry(),
