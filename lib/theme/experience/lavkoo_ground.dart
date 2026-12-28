@@ -122,8 +122,11 @@ class _LavkooSafeGroundState extends State<LavkooSafeGround> {
               ]),
             ),
           ),
+          // Only a film lies on its side, and it goes to all of the edges.
           SafeArea(
             top: false,
+            left: false,
+            right: false,
             child: _Foot(height: foot, strip: this, child: widget.child),
           ),
         ],
