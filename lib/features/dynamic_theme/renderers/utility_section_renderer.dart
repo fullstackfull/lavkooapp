@@ -7,10 +7,12 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/common/page/lavkoo_ticket.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -148,6 +150,8 @@ class _StoriesRail extends StatelessWidget {
   final ThemeSectionSchema section;
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
+  static const double _aboveTheName = 8;
+  static const int _lines = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -165,8 +169,13 @@ class _StoriesRail extends StatelessWidget {
         if (StoryView.opens(card.settings)) card.settings
     ];
 
+    final letters = textMedium.copyWith(fontSize: 13, height: 1.35);
+    final names = LavkooArch.highestOf(context,
+        [for (final card in cards) card.settings.string('title') ?? ''],
+        style: letters, width: width, maxLines: _lines);
+
     return SizedBox(
-      height: rowHeight(context, fixed: height + 20, letters: 20),
+      height: height + _aboveTheName + names,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
@@ -200,13 +209,18 @@ class _StoriesRail extends StatelessWidget {
                 ),
                 if (block.settings.string('title') != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
+                    padding: const EdgeInsets.only(top: _aboveTheName),
+                    child: LavkooWholeWords(Text(
                       block.settings.string('title')!,
-                      maxLines: 1,
+                      maxLines: _lines,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                      textAlign: bubbles ? TextAlign.center : null,
+                      textDirection:
+                          directionOf(block.settings.string('title')!),
+                      strutStyle: exactLines(letters),
+                      style:
+                          letters.copyWith(color: style.look.garden.secondInk),
+                    )),
                   ),
               ],
             ),

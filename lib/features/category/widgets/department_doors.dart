@@ -197,6 +197,7 @@ class DepartmentDoor extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
+                    strutStyle: exactLines(nameStyle),
                     style: nameStyle.copyWith(
                         color: isOpen ? garden.sandText : garden.secondInk),
                   )),

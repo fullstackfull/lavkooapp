@@ -210,6 +210,9 @@ class MedalRail extends StatelessWidget {
   static const double size = 78;
   static const double _width = size + 12;
 
+  /// The names of shops are longer than those of departments, and none is cut.
+  static const int _lines = 3;
+
   static TextStyle get _nameStyle =>
       textBold.copyWith(fontSize: 13, height: 1.3);
 
@@ -223,7 +226,7 @@ class MedalRail extends StatelessWidget {
       height: size +
           8 +
           LavkooArch.highestOf(context, entries.map((entry) => entry.name),
-              style: _nameStyle, width: _width, maxLines: 2),
+              style: _nameStyle, width: _width, maxLines: _lines),
       gap: 8,
       item: (index) {
         final entry = entries[index];
@@ -244,7 +247,7 @@ class MedalRail extends StatelessWidget {
             const SizedBox(height: 8),
             LavkooWholeWords(Text(
               entry.name,
-              maxLines: 2,
+              maxLines: _lines,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               textDirection: directionOf(entry.name),
