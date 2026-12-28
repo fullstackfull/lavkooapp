@@ -1,113 +1,113 @@
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/home/shimmers/wallet_bonus_shimmer.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ticket.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
+import 'package:syriapharmacy/features/wallet/domain/models/wallet_bonus_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:provider/provider.dart';
 
+/// What the shop lays on top of money that is added, each offer a ticket of its own.
 class WalletBonusWidget extends StatelessWidget {
   const WalletBonusWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final wallet = context.watch<WalletController>();
-    if (wallet.walletBonusModel == null) {
+    final model = context.watch<WalletController>().walletBonusModel;
+    if (model == null) {
       return const Padding(
-          padding: EdgeInsets.only(bottom: 18),
-          child: WalletBonusListShimmer());
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 26),
+        child: LavkooBones(
+            child: LavkooBone(height: 112, outline: TicketOutline())),
+      );
     }
-    final bonuses = wallet.walletBonusModel?.bonusList ?? const [];
+    final bonuses = model.bonusList ?? const <BonusList>[];
     if (bonuses.isEmpty) return const SizedBox.shrink();
-
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final text = MediaQuery.textScalerOf(context);
+    final page = MediaQuery.sizeOf(context).width;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(children: [
-        CarouselSlider.builder(
-          options: CarouselOptions(
-            height: 58 + text.scale(118),
-            viewportFraction: bonuses.length == 1 ? 1 : .88,
-            // Nothing slides on its own where the look, the shopper or the phone asks for stillness.
-            autoPlay: bonuses.length > 1 && LavkooMotion.of(context).continuous,
-            enableInfiniteScroll: false,
-            padEnds: false,
-            onPageChanged: (index, _) => wallet.setCurrentIndex(index),
-          ),
-          itemCount: bonuses.length,
-          itemBuilder: (context, index, _) {
-            final bonus = bonuses[index];
-            final amount = bonus.bonusType == 'fixed'
-                ? PriceConverter.convertPrice(context, bonus.bonusAmount)
-                : '${bonus.bonusAmount?.toStringAsFixed(bonus.bonusAmount! % 1 == 0 ? 0 : 1)}%';
-
-            return Container(
-              margin: EdgeInsetsDirectional.only(
-                  start: 16, end: index == bonuses.length - 1 ? 16 : 0),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  color: palette.accent.withValues(alpha: .16),
-                  borderRadius: look.cardCorners,
-                  border:
-                      Border.all(color: palette.accent.withValues(alpha: .5))),
-              child:
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const LavkooMark(icon: Icons.redeem_rounded, size: 44),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${bonus.title}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tajawalHeavy.copyWith(
-                              fontSize: 16, color: palette.text)),
-                      const SizedBox(height: 4),
-                      Text(
-                          getTranslated('wallet_bonus_offer', context)!
-                              .replaceAll('{least}',
-                                  '\u2066${PriceConverter.convertPrice(context, bonus.minAddMoneyAmount)}\u2069')
-                              .replaceAll('{bonus}', '\u2066$amount\u2069'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: textRegular.copyWith(
-                              fontSize: 13, height: 1.45, color: palette.text)),
-                      if ((bonus.description ?? '').isNotEmpty)
-                        Text('${bonus.description}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textRegular.copyWith(
-                                fontSize: 12, color: palette.mutedText)),
-                      if (bonus.endDateTime case final end?)
-                        Text(
-                            '${getTranslated('valid_till', context)} '
-                            '${DateConverter.dateTimeStringToDateTime(end)}',
-                            style: textBold.copyWith(
-                                fontSize: 12, color: palette.mutedText)),
-                    ],
-                  ),
-                ),
-              ]),
-            );
-          },
+      padding: const EdgeInsets.only(bottom: 26),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (index, bonus) in bonuses.indexed)
+              Container(
+                width: bonuses.length == 1 ? page - 32 : page * .82,
+                margin: EdgeInsetsDirectional.only(start: index == 0 ? 0 : 12),
+                child: _BonusTicket(bonus),
+              ),
+          ]),
         ),
-        if (bonuses.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: ThemeCarouselDots(
-                count: bonuses.length, activeIndex: wallet.currentIndex),
+      ),
+    );
+  }
+}
+
+/// What a bonus is worth, as the shop counts it: a share, or an amount.
+String worthOfBonus(BuildContext context, BonusList bonus) {
+  final worth = bonus.bonusAmount ?? 0;
+  return bonus.bonusType == 'fixed'
+      ? PriceConverter.convertPrice(context, worth)
+      : '${worth.toStringAsFixed(worth % 1 == 0 ? 0 : 1)}%';
+}
+
+class _BonusTicket extends StatelessWidget {
+  const _BonusTicket(this.bonus);
+
+  final BonusList bonus;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final quiet = textRegular.copyWith(
+        fontSize: 13, height: 1.5, color: look.palette.mutedText);
+
+    return LavkooTicket(
+      worth: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(getTranslated('bonus', context)!,
+              style: textBold.copyWith(
+                  fontSize: 14, height: 1.4, color: look.garden.sandText)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: LavkooMoney('+${worthOfBonus(context, bonus)}', size: 30),
           ),
-      ]),
+        ]),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 14, 14),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(bonus.title ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textBold.copyWith(
+                    fontSize: 15, height: 1.4, color: look.palette.text)),
+            Text(
+                getTranslated('wallet_bonus_from', context)!.replaceAll(
+                    '{least}',
+                    '\u2066${PriceConverter.convertPrice(context, bonus.minAddMoneyAmount)}\u2069'),
+                style: quiet),
+            if ((bonus.description ?? '').isNotEmpty)
+              Text(bonus.description!,
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
+            if (DateTime.tryParse(bonus.endDateTime ?? '') case final end?)
+              Text(
+                  '${getTranslated('valid_till', context)} ${DateConverter.dayOf(end)}',
+                  style: quiet),
+          ],
+        ),
+      ),
     );
   }
 }

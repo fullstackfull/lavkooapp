@@ -114,25 +114,22 @@ class LoyaltyPointController extends ChangeNotifier
     notifyListeners();
   }
 
-  Future convertPointToCurrency(BuildContext context, int point) async {
+  /// Whether the shop turned them into money.
+  Future<bool> convertPointToCurrency(BuildContext context, int point) async {
     _isConvert = true;
     notifyListeners();
     ApiResponseModel apiResponse =
         await loyaltyPointServiceInterface.convertPointToCurrency(point);
-    if (apiResponse.response != null &&
-        apiResponse.response?.statusCode == 200) {
-      _isConvert = false;
+    final isDone = apiResponse.response?.statusCode == 200;
+    _isConvert = false;
+    if (isDone) {
       showCustomSnackBarWidget(
           getTranslated('point_converted_successfully', Get.context!),
           Get.context!,
           snackBarType: SnackBarType.success);
-    } else {
-      _isConvert = false;
-      showCustomSnackBarWidget(
-          getTranslated('point_converted_failed', Get.context!), Get.context!,
-          snackBarType: SnackBarType.error);
     }
     notifyListeners();
+    return isDone;
   }
 
   void setSelectedProductType({String? type, bool isUpdate = true}) {

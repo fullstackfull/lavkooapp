@@ -1,25 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
 import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/home/shimmers/transaction_shimmer.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/domain/models/wallet_transaction_model.dart';
-import 'package:syriapharmacy/features/wallet/widgets/wallet_ledger.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/wallet/widgets/wallet_bonus_widget.dart';
 import 'package:syriapharmacy/features/wallet/widgets/wallet_card_widget.dart';
 import 'package:syriapharmacy/features/wallet/widgets/wallet_filter_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/wallet/widgets/wallet_ledger.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:just_the_tooltip/just_the_tooltip.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 class WalletScreen extends StatefulWidget {
   final bool isBacButtonExist;
@@ -30,48 +27,38 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
-  final tooltipController = JustTheController();
-  final TextEditingController inputAmountController = TextEditingController();
-  final FocusNode focusNode = FocusNode();
-
   final ScrollController scrollController = ScrollController();
-  final bool isGuestMode =
-  !Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn();
+  late final bool isGuestMode = !context.read<AuthController>().isLoggedIn();
 
   @override
   void initState() {
     super.initState();
-
-    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-      Provider.of<WalletController>(context, listen: false)
-          .getTransactionList(1, isUpdate: false);
-      Provider.of<ProfileController>(context, listen: false)
-          .getUserInfo(context);
-      Provider.of<WalletController>(context, listen: false)
-          .getWalletBonusBannerList();
-    }
+    if (isGuestMode) return;
+    final wallet = context.read<WalletController>()
+      ..getTransactionList(1, isUpdate: false);
+    context.read<ProfileController>().getUserInfo(context);
+    wallet.getWalletBonusBannerList();
   }
 
   @override
   void dispose() {
+    scrollController.dispose();
     super.dispose();
-
-    tooltipController.dispose();
-    inputAmountController.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final wallet = context.watch<WalletController>();
     final model = wallet.walletTransactionModel;
+    final hasBonuses =
+        context.read<SplashController>().configModel?.addFundsToWallet == 1;
 
     return LavkooPage(
       screen: 'shop-wallet',
       title: getTranslated('wallet', context)!,
       controller: scrollController,
-      onRefresh: () => wallet.getTransactionList(1),
+      onRefresh: isGuestMode ? null : () => wallet.getTransactionList(1),
       hasBack: widget.isBacButtonExist,
-      keepsKeyboardOver: true,
       slivers: isGuestMode
           ? const [
               SliverFillRemaining(
@@ -80,23 +67,12 @@ class _WalletScreenState extends State<WalletScreen> {
                       NotLoggedInWidget(fromPage: RouterHelper.walletScreen)),
             ]
           : [
-              SliverToBoxAdapter(
-                child: WalletCardWidget(
-                  tooltipController: tooltipController,
-                  focusNode: focusNode,
-                  inputAmountController: inputAmountController,
-                ),
-              ),
-              if (context
-                      .read<SplashController>()
-                      .configModel
-                      ?.addFundsToWallet ==
-                  1)
-                const SliverToBoxAdapter(child: WalletBonusWidget()),
-              SliverToBoxAdapter(
-                child: LavkooHeading(
+              SliverList.list(children: [
+                const WalletCardWidget(),
+                if (hasBonuses) const WalletBonusWidget(),
+                LavkooHeading(
                   getTranslated('wallet_history', context)!,
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 10, 8),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 10, 6),
                   trailing: LavkooRoundButton(
                     icon: Icons.tune_rounded,
                     label: getTranslated('filter', context)!,
@@ -112,33 +88,29 @@ class _WalletScreenState extends State<WalletScreen> {
                             ),
                   ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: model?.walletTransactionList == null
-                    ? const TransactionShimmer()
-                    : model!.walletTransactionList!.isEmpty
-                        ? const NoInternetOrDataScreenWidget(
-                            padding: EdgeInsets.only(top: 40),
-                            isNoInternet: false,
-                            message: 'no_transaction_history',
-                            icon: Images.noTransactionIcon,
-                          )
-                        : PaginatedListView(
-                            scrollController: scrollController,
-                            onPaginate: (offset) async =>
-                                wallet.getTransactionList(
-                              offset ?? 1,
-                              startDate: model.startDate,
-                              endDate: model.endDate,
-                              filterBy: model.filterBy,
-                              transactionTypes: model.transactionTypes,
-                            ),
-                            totalSize: model.totalSize,
-                            offset: model.offset,
-                            itemView: WalletLedger(
-                                transactions: model.walletTransactionList!),
-                          ),
-              ),
+                if (model?.walletTransactionList == null)
+                  const WalletLedgerBones()
+                else if (model!.walletTransactionList!.isEmpty)
+                  LavkooEmpty(
+                      scene: LavkooScene.receipt,
+                      size: 140,
+                      title: getTranslated('no_transaction_history', context)!)
+                else
+                  PaginatedListView(
+                    scrollController: scrollController,
+                    onPaginate: (offset) async => wallet.getTransactionList(
+                      offset ?? 1,
+                      startDate: model.startDate,
+                      endDate: model.endDate,
+                      filterBy: model.filterBy,
+                      transactionTypes: model.transactionTypes,
+                    ),
+                    totalSize: model.totalSize,
+                    offset: model.offset,
+                    itemView: WalletLedger(
+                        transactions: model.walletTransactionList!),
+                  ),
+              ]),
             ],
     );
   }

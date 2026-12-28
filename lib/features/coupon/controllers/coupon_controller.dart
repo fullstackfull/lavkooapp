@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/coupon/domain/models/coupon_item_model.da
 import 'package:syriapharmacy/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
+import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
@@ -31,48 +32,65 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
   String _couponCode = '';
   String get couponCode => _couponCode;
 
-  void removeCoupon() async {
-    _discount = null;
-    _couponCode = '';
-    Provider.of<CheckoutController>(Get.context!, listen: false)
-        .getReferralAmount('0');
-    await Provider.of<CartController>(Get.context!, listen: false)
-        .getCartData(Get.context!);
+  /// Whether a coupon takes something off the basket as it is now.
+  bool get isApplied => (_discount ?? 0) != 0;
+
+  Future<void> removeCoupon() async {
+    removePrevCouponData();
+    notifyListeners();
+    await _readTheBasket();
     notifyListeners();
   }
 
-  Future<void> applyCoupon(
+  /// Puts a coupon in, and answers why the shop refused it, or null when it did not.
+  Future<String?> applyCoupon(
       BuildContext context, String coupon, double order) async {
     _isLoading = true;
-    _discount = 0;
     notifyListeners();
-    ApiResponseModel apiResponse = await couponRepo!.get(coupon);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
-      _couponCode = coupon;
-      Map map = apiResponse.response!.data;
-      String dis = map['coupon_discount'].toString();
-      if (map['coupon_discount'] != null) {
-        _discount = double.parse(dis);
-      }
-
-      showCustomSnackBarWidget(
-          getTranslated('coupon_saves', Get.context!)!.replaceFirst(
-              '{amount}', PriceConverter.convertPrice(Get.context!, _discount)),
-          Get.context!,
-          snackBarType: SnackBarType.success);
-      await Provider.of<CartController>(Get.context!, listen: false)
-          .getCartData(Get.context!, couponCode: coupon);
-      Provider.of<CheckoutController>(Get.context!, listen: false)
-          .getReferralAmount(PriceConverter.convertPriceWithoutSymbol(
-              Get.context!, _discount));
-    } else {
-      showCustomSnackBarWidget(apiResponse.response?.data, Get.context!,
-          snackBarType: SnackBarType.error);
-    }
+    final refusal = await _ask(coupon);
+    if (refusal == null) await _readTheBasket();
     _isLoading = false;
     notifyListeners();
+    return refusal;
+  }
+
+  /// What is in the basket has changed: the shop is asked again what the coupon takes off it, and one that no longer holds is taken out.
+  Future<void> askAgain() async {
+    final refusal = await _ask(_couponCode);
+    if (refusal != null) {
+      removePrevCouponData();
+      showCustomSnackBarWidget(refusal, Get.context!,
+          snackBarType: SnackBarType.warning);
+    }
+    await _readTheBasket();
+    notifyListeners();
+  }
+
+  Future<String?> _ask(String coupon) async {
+    final String? storefront = StorefrontScope.current;
+    final ApiResponseModel answer = await couponRepo!.get(coupon);
+    // What the storefront the customer has left takes off is nothing to the basket of the one they are on.
+    if (!StorefrontScope.isCurrent(storefront)) return null;
+
+    if (answer.response?.statusCode != 200) {
+      return '${answer.response?.data ?? getTranslated('no_internet_connection', Get.context!)}';
+    }
+    _couponCode = coupon;
+    _discount =
+        double.tryParse('${answer.response!.data['coupon_discount']}') ?? 0;
+    return null;
+  }
+
+  /// The basket with the coupon taken off it, and what an invitation takes off the rest.
+  Future<void> _readTheBasket() async {
+    await Provider.of<CartController>(Get.context!, listen: false).getCartData(
+        Get.context!,
+        reload: false,
+        couponCode: isApplied ? _couponCode : null);
+    Provider.of<CheckoutController>(Get.context!, listen: false)
+        .getReferralAmount(isApplied
+            ? PriceConverter.convertPriceWithoutSymbol(Get.context!, _discount)
+            : '0');
   }
 
   List<Coupons>? couponList;
@@ -94,13 +112,16 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
 
   List<Coupons>? availableCouponList;
   Future<void> getAvailableCouponList() async {
-    availableCouponList = [];
-    ApiResponseModel apiResponse = await couponRepo!.getAvailableCouponList();
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      apiResponse.response?.data.forEach(
-          (coupon) => availableCouponList?.add(Coupons.fromJson(coupon)));
-    }
+    final String? storefront = StorefrontScope.current;
+    final ApiResponseModel apiResponse =
+        await couponRepo!.getAvailableCouponList();
+    if (!StorefrontScope.isCurrent(storefront)) return;
+
+    availableCouponList = [
+      if (apiResponse.response?.statusCode == 200)
+        for (final coupon in apiResponse.response!.data)
+          Coupons.fromJson(coupon),
+    ];
     notifyListeners();
   }
 
@@ -143,6 +164,6 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
     _coupon = null;
     _isLoading = false;
     _discount = null;
-    _coupon = null;
+    _couponCode = '';
   }
 }

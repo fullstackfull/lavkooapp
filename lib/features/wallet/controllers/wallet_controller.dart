@@ -116,16 +116,18 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
   }
 
-  Future<void> addFundToWallet(String amount, String paymentMethod) async {
+  /// Opens the provider's page, and answers null once it did; otherwise with what stands in the way, in the customer's words.
+  Future<String?> addFundToWallet(String amount, String paymentMethod) async {
     // Adding funds starts a payment, which a storefront that may not sell yet refuses, so it is refused here before any request.
     if (!StorefrontController.maySellIn(Get.context)) {
       showCustomSnackBarWidget(
           getTranslated('storefront_browse_only_notice', Get.context!),
           Get.context!,
           snackBarType: SnackBarType.warning);
-      return;
+      return getTranslated('storefront_browse_only_notice', Get.context!);
     }
 
+    String? refusal;
     _isConvert = true;
     notifyListeners();
     ApiResponseModel apiResponse =
@@ -135,32 +137,28 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
         : null;
     final bool hasLink = redirectLink is String && redirectLink.isNotEmpty;
 
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200 &&
-        hasLink) {
-      _isConvert = false;
-
+    _isConvert = false;
+    if (apiResponse.response?.statusCode == 200 && hasLink) {
       RouterHelper.getAddFundToWalletRoute(
           action: RouteAction.push, url: redirectLink);
-    } else if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+    } else if (apiResponse.response?.statusCode == 200) {
       // A 200 with no usable payment link. Nothing has been charged, so this is reported as a
       // failure to start the top-up, never as one that succeeded or is pending.
-      _isConvert = false;
-
-      showCustomSnackBarWidget(
-          getTranslated('failedToGenerateLink', Get.context!), Get.context!,
+      refusal = getTranslated('failedToGenerateLink', Get.context!);
+      showCustomSnackBarWidget(refusal, Get.context!,
           snackBarType: SnackBarType.error);
     } else if (apiResponse.response?.statusCode == 202) {
-      showCustomSnackBarWidget(
-          "Minimum= ${PriceConverter.convertPrice(Get.context!, double.tryParse('${apiResponse.response?.data['minimum_amount']}'))} and Maximum=${PriceConverter.convertPrice(Get.context!, double.tryParse('${apiResponse.response?.data['maximum_amount']}'))}",
-          Get.context!,
-          snackBarType: SnackBarType.warning);
+      String limit(String key) => PriceConverter.convertPrice(Get.context!,
+          double.tryParse('${apiResponse.response?.data[key]}'));
+      refusal = getTranslated('min_max_add_fund_amount', Get.context!)
+          ?.replaceAll('{min}', limit('minimum_amount'))
+          .replaceAll('{max}', limit('maximum_amount'));
     } else {
-      _isConvert = false;
       ApiChecker.checkApi(apiResponse);
+      refusal = getTranslated('payment_failed', Get.context!);
     }
     notifyListeners();
+    return refusal;
   }
 
   WalletBonusModel? walletBonusModel;

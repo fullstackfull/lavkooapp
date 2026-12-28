@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/order_place_dialog_widget.dart';
@@ -83,7 +84,6 @@ class PaymentScreenState extends State<AddFundToWalletScreen> {
       showAnimatedDialog(
           Get.context!,
           OrderPlaceDialogWidget(
-            icon: Icons.clear,
             title: getTranslated('payment_cancelled', Get.context!),
             description: getTranslated('your_payment_cancelled', Get.context!),
             isFailed: true,
@@ -138,7 +138,6 @@ class MyInAppBrowser extends InAppBrowser {
       showAnimatedDialog(
           context,
           OrderPlaceDialogWidget(
-            icon: Icons.clear,
             title: getTranslated('payment_failed', context),
             description: getTranslated('your_payment_failed', context),
             isFailed: true,
@@ -179,7 +178,7 @@ class MyInAppBrowser extends InAppBrowser {
         showAnimatedDialog(
             context,
             OrderPlaceDialogWidget(
-              icon: Icons.done,
+              scene: LavkooScene.bottleFull,
               title: getTranslated('fund_added_into_wallet', context),
               description: getTranslated(
                   'your_fund_successfully_added_to_your_wallet', context),
@@ -191,7 +190,6 @@ class MyInAppBrowser extends InAppBrowser {
         showAnimatedDialog(
             context,
             OrderPlaceDialogWidget(
-              icon: Icons.clear,
               title: getTranslated('payment_failed', context),
               description: getTranslated('your_payment_failed', context),
               isFailed: true,
@@ -203,7 +201,6 @@ class MyInAppBrowser extends InAppBrowser {
         showAnimatedDialog(
             context,
             OrderPlaceDialogWidget(
-              icon: Icons.clear,
               title: getTranslated('payment_cancelled', context),
               description: getTranslated('your_payment_cancelled', context),
               isFailed: true,
