@@ -1,0 +1,11 @@
+{
+  "lib/features/coupon/screens/coupon_screen.dart#CouponList": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

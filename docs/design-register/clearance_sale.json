@@ -1,0 +1,43 @@
+{
+  "lib/features/clearance_sale/screens/clearance_sale_all_product_screen.dart#ClearanceSaleAllProductScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "ClearanceProductFilterDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
+  },
+  "lib/features/clearance_sale/screens/clearance_sale_shop_all_product_screen.dart#ClearanceSaleShopProductScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "ClearanceProductFilterDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
+  },
+  "lib/features/clearance_sale/widgets/clearance_sale_filter_dialog_widget.dart#ClearanceProductFilterDialog": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomLoaderWidget"
+      ]
+    },
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  }
+}

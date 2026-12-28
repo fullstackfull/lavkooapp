@@ -1,0 +1,49 @@
+{
+  "lib/features/chat/screens/chat_screen.dart#ChatScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 4,
+      "opens": [
+        "CustomImagePickBottomSheet"
+      ]
+    },
+    "ios": [
+      "TargetPlatform.iOS"
+    ],
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/chat/screens/inbox_screen.dart#InboxScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/chat/screens/media_viewer_screen.dart#MediaViewerScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "old sizes": 3,
+      "colours of the old theme": 4,
+      "plain waiting": 2,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/chat/widgets/custom_image_pick_bottom_sheet.dart#CustomImagePickBottomSheet": {
+    "family": "chat",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

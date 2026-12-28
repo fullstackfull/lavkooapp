@@ -1,0 +1,24 @@
+{
+  "lib/features/wishlist/screens/wishlist_screen.dart#WishListScreen": {
+    "family": "wishlist",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "RemoveFromWishlistBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart#RemoveFromWishlistBottomSheet": {
+    "family": "wishlist",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

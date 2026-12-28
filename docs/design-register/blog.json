@@ -1,0 +1,14 @@
+{
+  "lib/features/blog/screens/blog_screen.dart#BlogScreen": {
+    "family": "blog",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 1,
+      "picture files": 1,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

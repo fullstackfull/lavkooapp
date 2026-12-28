@@ -1,0 +1,13 @@
+{
+  "lib/features/update/screen/update_screen.dart#UpdateScreen": {
+    "family": "update",
+    "kind": "frame",
+    "holds": {},
+    "ios": [
+      "TargetPlatform.iOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "One drawn scene, one sentence and one way on in the middle of the page."
+  }
+}

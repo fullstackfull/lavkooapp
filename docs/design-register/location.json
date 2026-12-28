@@ -1,0 +1,29 @@
+{
+  "lib/features/location/screens/select_location_screen.dart#SelectLocationScreen": {
+    "family": "location",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "LocationSearchDialogWidget"
+      ]
+    },
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/location/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
+    "family": "location",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

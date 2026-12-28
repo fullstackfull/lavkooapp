@@ -1,0 +1,83 @@
+{
+  "lib/features/checkout/screens/checkout_screen.dart#CheckoutScreen": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CouponBottomSheetWidget",
+        "OrderPlaceBottomSheetWidget",
+        "PaymentMethodBottomSheetWidget",
+        "WalletPaymentWidget"
+      ]
+    },
+    "old look": {
+      "old sizes": 7,
+      "colours of the old theme": 8,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/checkout/screens/digital_payment_order_place_screen.dart#DigitalPaymentScreen": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "OrderPlaceBottomSheetWidget",
+        "OrderPlaceDialogWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 2,
+      "plain waiting": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/checkout/widgets/coupon_bottom_sheet_widget.dart#CouponBottomSheetWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/checkout/widgets/order_place_bottomsheet_widget.dart#OrderPlaceBottomSheetWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/checkout/widgets/order_place_dialog_widget.dart#OrderPlaceDialogWidget": {
+    "family": "checkout",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/checkout/widgets/payment_method_bottom_sheet_widget.dart#PaymentMethodBottomSheetWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/checkout/widgets/wallet_payment_widget.dart#WalletPaymentWidget": {
+    "family": "checkout",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

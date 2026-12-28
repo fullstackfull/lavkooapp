@@ -1,0 +1,24 @@
+{
+  "lib/features/compare/screens/compare_product_screen.dart#CompareProductScreen": {
+    "family": "compare",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "RemoveFromCompareListBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/compare/widgets/remove_compare_list_bottom_sheet_widget.dart#RemoveFromCompareListBottomSheet": {
+    "family": "compare",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

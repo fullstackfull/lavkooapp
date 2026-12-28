@@ -1,0 +1,38 @@
+{
+  "lib/features/restock/screens/restock_list_screen.dart#RestockListScreen": {
+    "family": "restock",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "CustomLoaderWidget",
+        "DeleteRestockCustomBottomSheetWidget"
+      ]
+    },
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart#DeleteRestockCustomBottomSheetWidget": {
+    "family": "restock",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomLoaderWidget"
+      ]
+    },
+    "old look": {
+      "picture files": 1,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/restock/widgets/restock_bottom_sheet.dart#RestockSheetWidget": {
+    "family": "restock",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

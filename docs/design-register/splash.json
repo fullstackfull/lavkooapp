@@ -1,0 +1,12 @@
+{
+  "lib/features/splash/screens/splash_screen.dart#SplashScreen": {
+    "family": "splash",
+    "kind": "frame",
+    "holds": {},
+    "ios": [
+      "Platform.isIOS"
+    ],
+    "old look": {},
+    "state": "waits"
+  }
+}

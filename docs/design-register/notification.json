@@ -1,0 +1,21 @@
+{
+  "lib/features/notification/screens/notification_screen.dart#NotificationScreen": {
+    "family": "notification",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "NotificationDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/notification/widget/notification_dialog_widget.dart#NotificationDialogWidget": {
+    "family": "notification",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "lib/features/refund/widgets/refund_request_widget.dart#RefundRequestWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/refund/widgets/refunded_details_widget.dart#RefundDetailsWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ImageDialog"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

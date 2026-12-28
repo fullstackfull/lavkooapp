@@ -1,0 +1,29 @@
+{
+  "lib/features/storefront/widgets/dropped_storefront_notice.dart#DroppedStorefrontNotice._tellThem": {
+    "family": "storefront",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/storefront/widgets/storefront_chooser_sheet.dart#StorefrontChooserSheet": {
+    "family": "storefront",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/storefront/widgets/storefront_maintenance_screen.dart#StorefrontMaintenanceScreen": {
+    "family": "storefront",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "picture files": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

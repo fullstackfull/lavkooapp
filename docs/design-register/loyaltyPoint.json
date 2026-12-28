@@ -1,0 +1,42 @@
+{
+  "lib/features/loyaltyPoint/screens/loyalty_point_screen.dart#LoyaltyPointScreen": {
+    "family": "loyaltyPoint",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "HowToUseDialogWidget",
+        "LoyaltyFilterBottomSheetWidget",
+        "LoyaltyPointConverterDialogueWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 5,
+      "colours by hand": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/loyaltyPoint/widget/how_to_use_dialog_widget.dart#HowToUseDialogWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/loyaltyPoint/widget/loyalty_filter_bottom_sheet_widget.dart#LoyaltyFilterBottomSheetWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart#LoyaltyPointConverterDialogueWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "lib/features/contact_us/screens/contact_us_screen.dart#ContactUsScreen": {
+    "family": "contact_us",
+    "kind": "page",
+    "holds": {
+      "fields": 5,
+      "lists": 1
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}
