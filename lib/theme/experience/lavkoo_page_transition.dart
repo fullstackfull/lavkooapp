@@ -57,7 +57,7 @@ class LavkooPageTransitionsBuilder extends PageTransitionsBuilder {
         ),
       ),
       FadeTransition(
-        opacity: animation.drive(CurveTween(curve: _comesUp)),
+        opacity: animation.drive(CurveTween(curve: pageComesUp)),
         child: SlideTransition(
           position: animation.drive(Tween<Offset>(
             begin: Offset(0, height == 0 ? 0 : motion.distance / height),
@@ -70,7 +70,6 @@ class LavkooPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 
   static const Curve _goesOut = Interval(0, .38, curve: Curves.easeOut);
-  static const Curve _comesUp = Interval(.36, .88, curve: Curves.easeOut);
 }
 
 /// A page that stays where it is and is shown again, such as that of a tab: its light comes up. The

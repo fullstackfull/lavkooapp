@@ -132,6 +132,9 @@ class _LavkooSafeGroundState extends State<LavkooSafeGround> {
   }
 }
 
+/// When the light of a page comes up: once that of the page beneath has gone out. The strip under the phone's own bar keeps to it too.
+const Curve pageComesUp = Interval(.36, .88, curve: Curves.easeOut);
+
 /// What stands on the foot of the screen in a colour of its own, a sheet or a dark page: the strip
 /// under the phone's own bar wears that colour for as long as it is there.
 class LavkooToTheEdge extends StatefulWidget {
@@ -188,8 +191,14 @@ class _Cover {
   final Color color;
   final ModalRoute<Object?>? route;
 
-  (Color, Animation<double>) get layer =>
-      (color, route?.animation ?? kAlwaysCompleteAnimation);
+  (Color, Animation<double>) get layer => (
+        color,
+        switch (route) {
+          PageRoute(:final animation?) =>
+            animation.drive(CurveTween(curve: pageComesUp)),
+          _ => route?.animation ?? kAlwaysCompleteAnimation,
+        }
+      );
 }
 
 /// Tells the strip under the phone's own bar, which lies outside the pages, what is open over it:
