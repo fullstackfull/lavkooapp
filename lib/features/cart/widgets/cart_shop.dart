@@ -212,7 +212,7 @@ class _ShopHead extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: tajawalHeavy.copyWith(
                               fontSize: 17, height: 1.3, color: palette.text)),

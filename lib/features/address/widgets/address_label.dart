@@ -58,7 +58,7 @@ class AddressLabel extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 14),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final (index, kind) in places.indexed)
               Expanded(
                 child: _Place(

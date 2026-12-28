@@ -244,7 +244,7 @@ class _Beside extends StatelessWidget {
       Expanded(
         flex: ((1 - _ours) * 100).round(),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 11, 8, 11),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 11, 8, 11),
           child: Text(getTranslated(theirs, context)!,
               style: (isHead ? textBold : textRegular).copyWith(
                   fontSize: isHead ? 16 : 14.5,

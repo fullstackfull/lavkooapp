@@ -311,7 +311,7 @@ class _Note extends StatelessWidget {
     final look = LavkooLook.of(context);
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(24, 0, 16, 22),
+      margin: const EdgeInsetsDirectional.fromSTEB(24, 0, 16, 22),
       padding: const EdgeInsetsDirectional.only(start: 16),
       decoration: BoxDecoration(
           border: BorderDirectional(

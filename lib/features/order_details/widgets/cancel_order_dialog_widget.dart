@@ -27,7 +27,7 @@ class CancelOrderDialogWidget extends StatelessWidget {
       onConfirm: () {
         if (!orderController.isLoading) {
           orderController.cancelOrder(context, orderId).then((value) {
-            if (value.response!.statusCode == 200) {
+            if (value.response?.statusCode == 200) {
               orderController.getOrderList(1, orderController.selectedType);
               if (context.mounted) {
                 Navigator.pop(context);

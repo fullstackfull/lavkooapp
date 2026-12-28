@@ -78,7 +78,7 @@ class _Portrait extends StatelessWidget {
       onTap: open,
       borderRadius: look.stageCorners,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 14, 20),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 14, 20),
         child: Row(children: [
           LavkooWindow(
             outline: const NicheOutline(),
@@ -99,26 +99,32 @@ class _Portrait extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: tajawalBlack.copyWith(
-                        fontSize: 26, height: 1.2, color: palette.text)),
-                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(
+                    child: Text(name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tajawalBlack.copyWith(
+                            fontSize: 26, height: 1.2, color: palette.text)),
+                  ),
+                  const SizedBox(width: 8),
+                  LavkooRoundButton(
+                      icon: Icons.edit_outlined,
+                      label: getTranslated('profile', context)!,
+                      onTap: open),
+                ]),
+                const SizedBox(height: 6),
                 Text(user?.email ?? user?.phone ?? '',
                     textDirection: TextDirection.ltr,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: textRegular.copyWith(
-                        fontSize: 14, color: look.garden.secondInk)),
+                        fontSize: 14,
+                        height: 1.4,
+                        color: look.garden.secondInk)),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          LavkooRoundButton(
-              icon: Icons.edit_outlined,
-              label: getTranslated('profile', context)!,
-              onTap: open),
         ]),
       ),
     );

@@ -35,7 +35,7 @@ class LavkooNeed extends StatelessWidget {
   final Widget? sign;
   final String? note;
 
-  /// Before the chevron, such as what it costs.
+  /// At the end of the title's line, such as what it costs.
   final Widget? trailing;
 
   /// The customer has asked to go on without it.
@@ -73,9 +73,17 @@ class LavkooNeed extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: textBold.copyWith(
-                          fontSize: 15, height: 1.4, color: palette.text)),
+                  Row(children: [
+                    Expanded(
+                      child: Text(title,
+                          style: textBold.copyWith(
+                              fontSize: 15, height: 1.4, color: palette.text)),
+                    ),
+                    if (trailing case final trailing?) ...[
+                      const SizedBox(width: 10),
+                      trailing,
+                    ],
+                  ]),
                   if (note case final note?)
                     Text(note,
                         style: textRegular.copyWith(
@@ -85,10 +93,6 @@ class LavkooNeed extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing case final trailing?) ...[
-              const SizedBox(width: 10),
-              trailing,
-            ],
             const SizedBox(width: 6),
             Icon(forwardChevron(context), size: 20, color: palette.mutedText),
           ]),

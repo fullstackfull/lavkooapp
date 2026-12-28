@@ -21,7 +21,8 @@ class LavkooCallOrWrite extends StatelessWidget {
       _isGiven(telephone) || _isGiven(email);
 
   @override
-  Widget build(BuildContext context) => Row(children: [
+  Widget build(BuildContext context) => IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_isGiven(telephone))
           Expanded(
             child: _Way(
@@ -39,7 +40,7 @@ class LavkooCallOrWrite extends StatelessWidget {
                 at: email!,
                 link: 'mailto:$email'),
           ),
-      ]);
+      ]));
 }
 
 class _Way extends StatelessWidget {

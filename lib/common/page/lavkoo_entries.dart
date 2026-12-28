@@ -18,11 +18,11 @@ class LavkooEntry {
   final bool isIn;
 }
 
-/// What happened, by the day it happened on.
+/// What happened, by the day it happened on where the reader is.
 Map<DateTime, List<LavkooEntry>> entriesByDay(List<LavkooEntry> entries) {
   final days = <DateTime, List<LavkooEntry>>{};
   for (final entry in entries) {
-    (days[DateUtils.dateOnly(entry.when)] ??= []).add(entry);
+    (days[DateUtils.dateOnly(entry.when.toLocal())] ??= []).add(entry);
   }
   return days;
 }

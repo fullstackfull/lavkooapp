@@ -246,7 +246,7 @@ class DateConverter {
 
   static String getRelativeDateStatus(String inputDate, BuildContext context) {
     try {
-      final parsedDate = DateTime.parse(inputDate);
+      final parsedDate = DateTime.parse(inputDate).toLocal();
       final currentDate = DateTime.now();
       final normalizedParsedDate =
           DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
