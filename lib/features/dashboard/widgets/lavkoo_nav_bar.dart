@@ -17,6 +17,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/words_width.dart';
 
 /// The bottom bar of the shop: a slab of glass floating over the page, or docked to its edge, and
 /// one lamp that stands out over it and travels to the tab that was chosen. Search has the middle
@@ -185,7 +186,11 @@ class _Room {
   static _Room of(
       BuildContext context, List<String> words, double width, LavkooLook look) {
     final asked = [
-      for (final word in words) _widthOf(context, word, look) + 2 * _besideAWord
+      for (final word in words)
+        widthOfWords(context, word,
+                _Place.wordStyle(look, _Place.word, isSelected: true),
+                scaler: _Place.scalerOf(context)) +
+            2 * _besideAWord
     ];
     final written = asked.fold(0.0, (sum, one) => sum + one);
     final share = math.min(1.0, width / written);
@@ -194,22 +199,6 @@ class _Room {
         (width - widths.fold(0.0, (sum, one) => sum + one)) / widths.length;
 
     return _Room([for (final one in widths) one + over], _Place.word * share);
-  }
-
-  static double _widthOf(BuildContext context, String word, LavkooLook look) {
-    final text = TextPainter(
-      text: TextSpan(
-          text: word,
-          style: DefaultTextStyle.of(context)
-              .style
-              .merge(_Place.wordStyle(look, _Place.word, isSelected: true))),
-      textDirection: Directionality.of(context),
-      textScaler: _Place.scalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = text.width;
-    text.dispose();
-    return width;
   }
 
   /// From where the bar begins to the middle of a [place].

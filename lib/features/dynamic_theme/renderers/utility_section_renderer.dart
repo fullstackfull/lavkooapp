@@ -7,7 +7,6 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
@@ -20,17 +19,15 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
-import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/before_after.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_tabs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
-import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -77,7 +74,7 @@ class UtilitySectionRenderer extends SectionRenderer {
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) {
     final Widget body = switch (utilityLayoutFor(section.type, section.variant)) {
-      UtilityLayout.tabs => _ProductTabs(section: section),
+      UtilityLayout.tabs => ProductTabs(section: section),
       UtilityLayout.stories => _StoriesRail(section: section),
       UtilityLayout.branchCards => _BranchList(section: section),
       UtilityLayout.branchList => _BranchList(section: section, plain: true),
@@ -143,137 +140,6 @@ UtilityLayout utilityLayoutFor(String type, String? variant) {
       },
     _ => UtilityLayout.html,
   };
-}
-
-/// One product row, several sources, switched by chips — each tab fetched on first open only.
-class _ProductTabs extends StatefulWidget {
-  const _ProductTabs({required this.section});
-
-  final ThemeSectionSchema section;
-
-  @override
-  State<_ProductTabs> createState() => _ProductTabsState();
-}
-
-class _ProductTabsState extends State<_ProductTabs> {
-  int _active = 0;
-
-  String _keyFor(int index) => '${widget.section.uuid}#$index';
-
-  @override
-  Widget build(BuildContext context) {
-    final tabs = widget.section.source.tabs;
-    final labels = [
-      // The tab block's merchant-typed name travels as `label` (its registry title key);
-      // reading `title` here left every chip numbered while the web showed the real names.
-      for (var i = 0; i < tabs.length; i++)
-        widget.section.blocks.length > i
-            ? (widget.section.blocks[i].settings.string('label') ??
-                widget.section.blocks[i].settings.string('title') ??
-                '${i + 1}')
-            : '${i + 1}',
-    ];
-
-    return Consumer<DynamicThemeController>(
-      builder: (context, controller, _) {
-        final key = _keyFor(_active);
-        final activeIsApi = _active < tabs.length && tabs[_active].isApi;
-        final held = controller.keyedData(key);
-        if (activeIsApi && (held == null || !held.isSuccess)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) controller.loadKeyedData(key, tabs[_active]);
-          });
-        }
-
-        final response = controller.keyedData(key);
-        final products = response == null
-            ? const <Product>[]
-            : productsFrom(response.response?.data)
-                .take(widget.section.settings.integer('limit', 8).clamp(1, 40))
-                .toList();
-
-        final settings = widget.section.settings;
-        final showCart = settings.flag('add_to_cart', true);
-        final columns =
-            settings.forScreen(context, 'columns')?.clamp(1, 4) ?? 2;
-        final side = SectionEdge.of(context);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: math.max(40, MediaQuery.textScalerOf(context).scale(13) + 24),
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                itemCount: labels.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                itemBuilder: (context, index) {
-                  final selected = index == _active;
-                  final style = ThemeStyle.of(context);
-
-                  // Filled pill for the active tab, hairline ghost for the rest — reads as one
-                  // segmented control instead of a row of chips with checkmarks.
-                  return ChoiceChip(
-                    label: Text(labels[index]),
-                    labelStyle: (selected ? textBold : textMedium).copyWith(
-                      color: selected
-                          ? style.look.palette.onPrimary
-                          : style.textPrimary,
-                      fontSize: 13,
-                    ),
-                    selected: selected,
-                    showCheckmark: false,
-                    selectedColor: style.primary,
-                    backgroundColor: Theme.of(context).cardColor,
-                    side: BorderSide(
-                      color: selected
-                          ? Colors.transparent
-                          : Theme.of(context).dividerColor.withValues(alpha: .6),
-                    ),
-                    shape: const StadiumBorder(),
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _active = index),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            if (activeIsApi && (response == null || controller.isKeyLoading(key)))
-              const ProductRailShimmer()
-            else if (products.isEmpty)
-              const SizedBox.shrink()
-            else if (widget.section.variant == 'grid' ||
-                widget.section.settings.string('style') == 'grid')
-              // The builder's "grid" display, honored: the web draws a grid for it, and the app
-              // silently rendering a rail made the same section disagree between clients.
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: side),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisExtent: productRowHeight(
-                      context,
-                      (MediaQuery.sizeOf(context).width -
-                              side * 2 -
-                              Dimensions.paddingSizeSmall * (columns - 1)) /
-                          columns),
-                  crossAxisSpacing: Dimensions.paddingSizeSmall,
-                  mainAxisSpacing: Dimensions.paddingSizeSmall,
-                ),
-                itemCount: products.length,
-                itemBuilder: (context, index) => ProductWidget(
-                    productModel: products[index], showCartButton: showCart),
-              )
-            else
-              ProductRail(products: products, showCart: showCart),
-          ],
-        );
-      },
-    );
-  }
 }
 
 /// Tall story cards that lead somewhere — the block's own link, resolved as a typed action.

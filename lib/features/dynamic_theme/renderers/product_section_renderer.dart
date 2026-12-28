@@ -385,7 +385,7 @@ class _ProductSectionState extends State<_ProductSection> {
     final showCart = section.settings.flag('add_to_cart', true);
     return switch (layout) {
       ProductLayout.grid =>
-        _Grid(section: section, products: products),
+        ProductGrid(settings: section.settings, products: products),
       ProductLayout.list => _List(products: products, showCart: showCart),
       ProductLayout.carousel => _Carousel(section: section, products: products),
       ProductLayout.spotlight =>
@@ -445,24 +445,30 @@ ProductLayout productLayoutFor(String type, String? variant) {
   };
 }
 
-/// A row of products on its way, in the measures it will have.
+/// A row of products on its way, in the measures most rows have: without room for shades to pick.
 class ProductRailShimmer extends StatelessWidget {
   const ProductRailShimmer({super.key, this.hasAction = true});
 
   final bool hasAction;
 
   @override
-  Widget build(BuildContext context) => LavkooBones(
-        child: SizedBox(
-          height: _railHeight(context, hasAction: hasAction),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-            itemCount: 4,
-            separatorBuilder: (_, __) => const SizedBox(width: _railGap),
-            itemBuilder: (_, __) => const SizedBox(
-                width: _railCard, child: ProductShimmerItemWidget()),
+  Widget build(BuildContext context) => LavkooLevelCards(
+        hasShades: false,
+        child: LavkooBones(
+          child: Builder(
+            builder: (context) => SizedBox(
+              height: _railHeight(context, hasAction: hasAction),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                padding:
+                    EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+                itemCount: 4,
+                separatorBuilder: (_, __) => const SizedBox(width: _railGap),
+                itemBuilder: (_, __) => const SizedBox(
+                    width: _railCard, child: ProductShimmerItemWidget()),
+              ),
+            ),
           ),
         ),
       );
@@ -494,19 +500,6 @@ double _railHeight(BuildContext context, {bool hasAction = true}) =>
     LavkooProductCard.heightOf(context, LavkooLook.of(context), _railCard,
         hasAction: hasAction);
 
-
-
-/// A row is as high as its cards of [width]: what a photo and its words need at the size the reader
-/// asked for.
-double productRowHeight(BuildContext context, double width,
-    {bool areLarge = false}) {
-  const margin = Dimensions.paddingSizeExtraSmall * 2;
-
-  return LavkooProductCard.heightOf(
-          context, LavkooLook.of(context), width - margin,
-          isLarge: areLarge) +
-      margin;
-}
 
 /// One large card, [share] of the screen wide.
 double _largeHeight(BuildContext context, double share) {
@@ -641,17 +634,19 @@ class _ProductRailState extends State<ProductRail> {
   }
 }
 
-/// A fixed grid. The merchant's column count is capped at three — four product cards across a
-/// phone leaves no room for a price and a name.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.section, required this.products});
+/// Products under each other, as many beside each other as the merchant wrote for this screen, or
+/// the look has for it. Null is on their way.
+class ProductGrid extends StatelessWidget {
+  const ProductGrid({super.key, required this.settings, required this.products});
 
-
-  final ThemeSectionSchema section;
-  final List<Product> products;
+  final ThemeSettings settings;
+  final List<Product>? products;
 
   /// More than this, and a card has no room for its price.
   static const int _mostColumns = 4;
+
+  /// How many are drawn while they are on their way.
+  static const int _onTheirWay = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -660,36 +655,36 @@ class _Grid extends StatelessWidget {
     // The section's columns are of the website's page; a look has a phone's and a tablet's own,
     // and gives way to the number the merchant wrote for this very screen.
     final columns =
-        section.settings.forScreen(context, 'columns')?.clamp(1, _mostColumns) ??
+        settings.forScreen(context, 'columns')?.clamp(1, _mostColumns) ??
             look.layout.columnsAt(width);
-    final showCart = section.settings.flag('add_to_cart', true);
-
+    final showCart = settings.flag('add_to_cart', true);
     final side = SectionEdge.of(context);
     final gap = look.layout.gridGap;
-    final cardWidth =
-        (width - side * 2 - gap * (columns - 1)) / columns;
+    final card = (width - side * 2 - gap * (columns - 1)) / columns;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: side),
       clipBehavior: Clip.none,
-      itemCount: products.length,
+      itemCount: products?.length ?? _onTheirWay,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
-        childAspectRatio: 0.52,
-        mainAxisExtent: LavkooProductCard.heightOf(context, look, cardWidth,
-                hasAction: showCart),
+        mainAxisExtent: LavkooProductCard.heightOf(context, look, card,
+            hasAction: showCart),
         mainAxisSpacing: gap,
         crossAxisSpacing: gap,
       ),
-      itemBuilder: (context, index) => SectionPart(
-        index: index,
-        child: ProductWidget(
-            productModel: products[index],
-            margin: 0,
-            showCartButton: showCart),
-      ),
+      itemBuilder: (context, index) => switch (products) {
+        null => const LavkooBones(child: ProductShimmerItemWidget()),
+        final some => SectionPart(
+            index: index,
+            child: ProductWidget(
+                productModel: some[index],
+                margin: 0,
+                showCartButton: showCart),
+          ),
+      },
     );
   }
 }

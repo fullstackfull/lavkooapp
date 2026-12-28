@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_tabs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
@@ -683,11 +685,7 @@ class _TabsState extends State<_Tabs> {
     final open = _open.clamp(0, panels.length - 1);
     final isAtSide = widget.section.variant == 'side' &&
         MediaQuery.sizeOf(context).width >= 768;
-    final names = [
-      for (var index = 0; index < panels.length; index++)
-        _name(context, panels[index].string('title')!, index, index == open,
-            isAtSide: isAtSide),
-    ];
+    final names = [for (final panel in panels) panel.string('title')!];
     final words = panels[open].string('content');
     final panel = Padding(
       padding: isAtSide
@@ -707,7 +705,8 @@ class _TabsState extends State<_Tabs> {
             padding: _besideWords,
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: names),
+                spacing: 8,
+                children: _chips(names, open)),
           ),
         ),
         Expanded(child: panel),
@@ -715,68 +714,28 @@ class _TabsState extends State<_Tabs> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: _besideWords,
-        child: Row(children: names),
-      ),
+      if (widget.section.variant == 'pills')
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _besideWords,
+          child: Row(spacing: 8, children: _chips(names, open)),
+        )
+      else
+        LavkooTabs(
+            labels: names,
+            index: open,
+            onSelect: _show,
+            edge: SectionEdge.of(context)),
       panel,
     ]);
   }
 
-  Widget _name(BuildContext context, String name, int index, bool isOpen,
-      {required bool isAtSide}) {
-    final style = ThemeStyle.of(context);
-    final isFilled = widget.section.variant == 'pills' || isAtSide;
-    final ink = !isOpen
-        ? style.mutedText
-        : isFilled
-            ? style.look.palette.onPrimary
-            : style.primary;
+  void _show(int index) => setState(() => _open = index);
 
-    return Semantics(
-      selected: isOpen,
-      button: true,
-      child: Padding(
-        padding: isFilled
-            ? const EdgeInsetsDirectional.only(end: 8, bottom: 4)
-            : EdgeInsets.zero,
-        child: Material(
-          color: !isFilled
-              ? Colors.transparent
-              : isOpen
-                  ? style.primary
-                  : style.surface,
-          shape: isFilled
-              ? StadiumBorder(
-                  side:
-                      BorderSide(color: isOpen ? style.primary : style.border))
-              : null,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => setState(() => _open = index),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              alignment: isAtSide ? AlignmentDirectional.centerStart : null,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: isFilled
-                  ? null
-                  : BoxDecoration(
-                      border: Border(
-                          bottom: BorderSide(
-                              color: isOpen ? style.primary : style.border,
-                              width: isOpen ? 3 : 1))),
-              child: Text(name,
-                  style: TextStyle(
-                      color: ink,
-                      fontSize: 15,
-                      fontWeight: isOpen ? FontWeight.w700 : FontWeight.w600)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  List<Widget> _chips(List<String> names, int open) => [
+        for (final (index, name) in names.indexed)
+          LavkooChip(name, isOn: index == open, onTap: () => _show(index)),
+      ];
 }
 
 /// The time left until a moment the merchant chose.
