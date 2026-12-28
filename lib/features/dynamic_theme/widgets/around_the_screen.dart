@@ -91,11 +91,15 @@ class ScreenParts {
       );
 
   /// Whether what stands first over the screen writes this [name] of it already.
-  bool begins(String name) {
-    final state = _state;
-    if (state == null || !state._isAboveShown) return false;
-    return state._above.first.beginsWith(name);
-  }
+  bool begins(String name) => _first?.beginsWith(name) ?? false;
+
+  /// Whether what stands first over the screen says what it is, in whatever words.
+  bool get hasHeading => _first?.isAHeading ?? false;
+
+  ThemeSectionSchema? get _first => switch (_state) {
+        final state? when state._isAboveShown => state._above.first,
+        _ => null,
+      };
 
   ScreenHeading get heading =>
       ScreenHeading.values

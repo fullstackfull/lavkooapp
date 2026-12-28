@@ -394,6 +394,15 @@ class ThemeSectionSchema {
   bool beginsWith(String words) =>
       title == words || cards?.firstOrNull?.title == words;
 
+  /// Whether it is there to say what the page under it is: one picture with words on it, or words alone.
+  bool get isAHeading => switch (type) {
+        'section_heading' => title?.isNotEmpty ?? false,
+        'hero_banner' ||
+        'banner_strip' =>
+          cards?.length == 1 && (firstWords?.isNotEmpty ?? false),
+        _ => false,
+      };
+
   /// Whether it lies over the foot of the page and not in it.
   bool get floats => type == 'floating_strip';
 

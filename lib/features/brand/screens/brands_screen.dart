@@ -45,6 +45,7 @@ class _BrandsViewState extends State<BrandsView> {
 
     return LavkooPage(
       screen: 'shop-brands',
+      isNamedByItsHead: true,
       title: getTranslated('all_brand', context)!,
       isEmpty: brands?.isEmpty ?? false,
       onRefresh: () => controller.getBrandList(offset: 1),
