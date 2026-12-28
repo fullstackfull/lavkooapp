@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -14,6 +15,9 @@ class PictureWall extends StatelessWidget {
     required this.place,
     this.isRound = false,
   });
+
+  /// Its first pictures, while the products are on their way.
+  static Widget bones() => const _Bones();
 
   final List<Product> products;
 
@@ -134,4 +138,42 @@ class _PictureState extends State<_Picture> {
       ]),
     );
   }
+}
+
+class _Bones extends StatelessWidget {
+  const _Bones();
+
+  static const List<_Frame> _first = [_Frame.tall, _Frame.low];
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LavkooPage.gutter),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _column(_first)),
+            const SizedBox(width: PictureWall._gap),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: PictureWall._lower),
+                child: _column(_first.reversed),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  Widget _column(Iterable<_Frame> frames) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final frame in frames) ...[
+          AspectRatio(
+            aspectRatio: frame.shape,
+            child: LavkooBone(outline: frame.outline),
+          ),
+          const SizedBox(height: 14),
+          LavkooBone.line(13, share: .8),
+          const SizedBox(height: 10),
+          LavkooBone.line(18, share: .5),
+          const SizedBox(height: 28),
+        ],
+      ]);
 }

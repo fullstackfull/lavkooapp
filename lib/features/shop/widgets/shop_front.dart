@@ -56,6 +56,10 @@ class ShopFront extends StatelessWidget {
   static const double _over = 5;
   static const double _awning = 34;
   static const double _sign = 58;
+  static const double _toTheSign = 12;
+
+  /// What the sign takes of the window, with some air.
+  static const double _besideTheSign = _toTheSign + _sign + 10;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +101,7 @@ class ShopFront extends StatelessWidget {
                 ),
               ),
               PositionedDirectional(
-                end: _pillar + 12,
+                end: _pillar + _toTheSign,
                 top: _awning - 8,
                 child: _HangingSign(name: name, mark: mark),
               ),
@@ -229,9 +233,13 @@ class _Window extends StatelessWidget {
             ),
           ),
           if (shut case final words?)
-            Align(
-                alignment: const Alignment(0, .5),
-                child: _CardBehindGlass(words)),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                  start: 14, end: ShopFront._besideTheSign),
+              child: Align(
+                  alignment: const Alignment(0, .5),
+                  child: _CardBehindGlass(words)),
+            ),
         ]),
       );
 }
@@ -249,9 +257,9 @@ class _CardBehindGlass extends StatelessWidget {
     final light = look.experience.light;
 
     return CustomPaint(
-      painter: CordsPainter(look.garden.sand, drop: _cords),
+      painter: CordsPainter(look.garden.sand, drop: _cords, from: .2),
       child: Container(
-        margin: const EdgeInsets.fromLTRB(48, _cords, 48, 0),
+        margin: const EdgeInsets.only(top: _cords),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         decoration: BoxDecoration(
             color: light.surface, borderRadius: BorderRadius.circular(8)),
