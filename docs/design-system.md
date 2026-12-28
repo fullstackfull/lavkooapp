@@ -7,6 +7,8 @@ A perfume counter in the evening. The page is a dark green room (by day a pale o
 
 `test/theme_v2/the_kit_is_described_test.dart` fails when a part of these folders is not named on this page.
 
+Which screens are already composed from it, and which still wait, is written in the [register](design-register/README.md). Whoever composes a screen says so there with `dart run tool/design_register.dart composed`.
+
 ## 1. How a screen is made
 
 Before any part is chosen, answer three questions: what is the one thing a person comes here for, what of LAVKOO's own world shows it (road, shelf, bottle, niche, ribbon, stamp, ticket, rings, receipt), and how does everything else step back so that it leads? A page that keeps its old order and only wears new parts is not done.

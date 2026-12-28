@@ -1,0 +1,13 @@
+{
+  "lib/features/refer_and_earn/screens/refer_and_earn_screen.dart#ReferAndEarnScreen": {
+    "family": "refer_and_earn",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

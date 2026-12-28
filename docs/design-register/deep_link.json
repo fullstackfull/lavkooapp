@@ -1,0 +1,27 @@
+{
+  "lib/features/deep_link/screens/deep_link_gateway_screen.dart#DeepLinkGatewayScreen": {
+    "family": "deep_link",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "DeepLinkGatewayScreen._askWhetherToFollow"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/deep_link/screens/deep_link_gateway_screen.dart#DeepLinkGatewayScreen._askWhetherToFollow": {
+    "family": "deep_link",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "lib/features/address/screens/add_new_address_screen.dart#AddNewAddressScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "fields": 7,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog"
+      ]
+    },
+    "old look": {
+      "old sizes": 1,
+      "colours of the old theme": 2,
+      "colours by hand": 1,
+      "picture files": 2,
+      "plain dialogs": 2,
+      "plain controls": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/address/screens/address_list_screen.dart#AddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "RemoveFromAddressBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/address/screens/saved_address_list_screen.dart#SavedAddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/address/screens/saved_billing_address_list_screen.dart#SavedBillingAddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/address/widgets/remove_address_bottom_sheet_widget.dart#RemoveFromAddressBottomSheet": {
+    "family": "address",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

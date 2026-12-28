@@ -1,0 +1,35 @@
+{
+  "lib/features/shop/screens/all_shop_screen.dart#AllTopSellerScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The shops stand in panes that are all as high as the highest, each with its mark and its rating."
+  },
+  "lib/features/shop/screens/overview_screen.dart#ShopOverviewScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 5
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/shop/screens/shop_screen.dart#TopSellerProductScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2,
+      "opens": [
+        "NotLoggedInBottomSheetWidget",
+        "ProductFilterDialog"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

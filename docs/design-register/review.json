@@ -1,0 +1,25 @@
+{
+  "lib/features/review/screens/review_screen.dart#ReviewScreen": {
+    "family": "review",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ImageDialog"
+      ]
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  },
+  "lib/features/review/widgets/review_dialog_widget.dart#ReviewDialog": {
+    "family": "review",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

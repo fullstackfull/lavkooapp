@@ -1,0 +1,43 @@
+{
+  "lib/features/setting/screens/settings_screen.dart#SettingsScreen": {
+    "family": "setting",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "SelectCurrencyBottomSheetWidget",
+        "SelectLanguageBottomSheetWidget",
+        "_Levels"
+      ]
+    },
+    "ios": [
+      "Switch.adaptive"
+    ],
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/setting/widgets/motion_settings_entry.dart#_Levels": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/setting/widgets/select_currency_bottom_sheet_widget.dart#SelectCurrencyBottomSheetWidget": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/setting/widgets/select_language_bottom_sheet_widget.dart#SelectLanguageBottomSheetWidget": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

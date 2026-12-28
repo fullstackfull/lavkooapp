@@ -13,6 +13,16 @@ This instruction is **active now**. The historical restrictions and existing aud
 
 This is the **Customer Flutter** application. The product/repository was renamed; **do not automatically rename package IDs, bundle IDs, Firebase settings, imports or version numbers**. Existing code remains authoritative.
 
+## Design
+
+One look for the website, the panels and the two apps. Before drawing or changing anything a person sees, read:
+
+- `docs/design-system.md` — the kit of this app: how a screen is composed, colours, letters, light, movement, touch, and when to take which part. Its code is in `lib/theme/experience/`, `lib/common/page/`, `lib/common/basewidget/`.
+- `docs/design-references/README.md` — the owner's references, what this app took from each, and the terms of everything that is shipped with it.
+- `docs/design-register/README.md` — every page, sheet and dialog with its design state. A new screen needs its row (`dart run tool/design_register.dart build`), and `composed` is written only when the screen has a composition of its own.
+
+Take a part of the kit before drawing a new one; a new part is described in the kit's page in the same change.
+
 ## Shared GCC plan and multi-Claude handoffs
 
 Canonical backend/planning repository: `fullstackfull/lavkoo`

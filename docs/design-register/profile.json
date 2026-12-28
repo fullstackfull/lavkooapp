@@ -1,0 +1,27 @@
+{
+  "lib/features/profile/screens/profile_screen1.dart#ProfileScreen1": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "fields": 6,
+      "lists": 1,
+      "opens": [
+        "DeleteAccountBottomSheet"
+      ]
+    },
+    "old look": {
+      "old sizes": 2,
+      "colours of the old theme": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/profile/widgets/delete_account_bottom_sheet_widget.dart#DeleteAccountBottomSheet": {
+    "family": "profile",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

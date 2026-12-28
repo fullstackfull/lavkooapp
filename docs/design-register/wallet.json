@@ -1,0 +1,54 @@
+{
+  "lib/features/wallet/screens/add_fund_to_wallet_screen.dart#AddFundToWalletScreen": {
+    "family": "wallet",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "OrderPlaceDialogWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 2,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  },
+  "lib/features/wallet/screens/wallet_screen.dart#WalletScreen": {
+    "family": "wallet",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "AddFundDialogueWidget",
+        "WalletFilterBottomSheetWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 5,
+      "colours by hand": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/wallet/widgets/add_fund_dialogue_widget.dart#AddFundDialogueWidget": {
+    "family": "wallet",
+    "kind": "dialog",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "plain dialogs": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/wallet/widgets/wallet_filter_bottom_sheet_widget.dart#WalletFilterBottomSheetWidget": {
+    "family": "wallet",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

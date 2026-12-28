@@ -1,0 +1,79 @@
+{
+  "lib/common/basewidget/custom_calendar_widget.dart#CustomCalendarWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 6,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidget/custom_loader_widget.dart#CustomLoaderWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 2,
+      "plain waiting": 2,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidget/demo_reset_dialog_widget.dart#DemoResetDialogWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "old letters": 1,
+      "old sizes": 4,
+      "colours of the old theme": 2,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidget/image_diaglog_widget.dart#ImageDialog": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 1,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidget/no_internet_screen_widget.dart#NoInternetOrDataScreenWidget": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/common/basewidget/not_logged_in_bottom_sheet_widget.dart#NotLoggedInBottomSheetWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old sizes": 2,
+      "colours of the old theme": 1,
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidget/product_filter_dialog_widget.dart#ProductFilterDialog": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomLoaderWidget"
+      ]
+    },
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "lib/features/order_details/screens/guest_track_order_screen.dart#GuestTrackOrderScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/screens/order_details_screen.dart#OrderDetailsScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "lists": 3,
+      "opens": [
+        "CancelOrderDialogWidget",
+        "DeliveryManReviewDialogWidget",
+        "ImageDialog",
+        "NotLoggedInBottomSheetWidget",
+        "OrderPaymentMethodBottomSheetWidget",
+        "RefundProductBottomSheetWidget",
+        "ReviewDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 1,
+      "old sizes": 4,
+      "colours of the old theme": 6,
+      "colours by hand": 1,
+      "picture files": 1,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/cancel_order_dialog_widget.dart#CancelOrderDialogWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/delivery_man_review_dialog_widget.dart#DeliveryManReviewDialogWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/order_offline_payment_screen.dart#OrderOfflinePaymentScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/order_payment_bottomsheet_widget.dart#OrderPaymentMethodBottomSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "WalletPaymentWidget"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/refund_product_bottomsheet.dart#RefundProductBottomSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

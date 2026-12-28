@@ -1,0 +1,29 @@
+{
+  "lib/features/product/screens/brand_and_category_product_screen.dart#BrandAndCategoryProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 3,
+      "opens": [
+        "_FilterSheet"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/product/screens/brand_and_category_product_screen.dart#_FilterSheet": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "lists": 3
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

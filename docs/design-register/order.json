@@ -1,0 +1,17 @@
+{
+  "lib/features/order/screens/order_screen.dart#OrderScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 4,
+      "old sizes": 3,
+      "colours of the old theme": 10,
+      "colours by hand": 3,
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

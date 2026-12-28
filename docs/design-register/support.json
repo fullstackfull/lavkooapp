@@ -1,0 +1,59 @@
+{
+  "lib/features/support/screens/add_ticket_screen.dart#AddTicketScreen": {
+    "family": "support",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PriorityBottomSheetWidget"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/support/screens/support_conversation_screen.dart#SupportConversationScreen": {
+    "family": "support",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2
+    },
+    "old look": {
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/support/screens/support_ticket_screen.dart#SupportTicketScreen": {
+    "family": "support",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "SupportTicketTypeWidget"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/support/widgets/priority_bottom_sheet_widget.dart#PriorityBottomSheetWidget": {
+    "family": "support",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/support/widgets/support_ticket_type_widget.dart#SupportTicketTypeWidget": {
+    "family": "support",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}
