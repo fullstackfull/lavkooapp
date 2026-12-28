@@ -138,12 +138,14 @@ class _ProductDetailsState extends State<ProductDetails> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isBackInFront =
-        _hasAsked && (ModalRoute.isCurrentOf(context) ?? true);
-    if (isBackInFront &&
+    final isInFront = ModalRoute.isCurrentOf(context) ?? true;
+    if (_hasAsked &&
+        isInFront &&
         !context.read<ProductDetailsController>().isAbout(_slug)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _loadData(context);
+        if (!mounted) return;
+        _scrollController.jumpTo(0);
+        _loadData(context);
       });
     }
   }

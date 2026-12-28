@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/product_details/domain/models/product_det
 import 'package:syriapharmacy/features/product_details/widgets/product_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -154,8 +155,9 @@ class ProductTitleWidget extends StatelessWidget {
                                 borderRadius:
                                     LavkooLook.of(context).innerCorners),
                             child: Text('$option'.trim(),
+                                textDirection: directionOf('$option'),
                                 style: textMedium.copyWith(
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     height: 1.4,
                                     color: palette.text)),
                           ),
