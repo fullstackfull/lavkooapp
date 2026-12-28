@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
-import 'package:syriapharmacy/helper/shops_answer.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
@@ -33,25 +33,16 @@ class _LavkooAskAgainState extends State<LavkooAskAgain> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: ShopsAnswer.trouble,
-        builder: (context, trouble, _) => trouble == null
-            ? LavkooEmpty(
-                scene: LavkooScene.candleOut,
-                size: _size,
-                title: widget.title ??
-                    getTranslated('internal_server_error', context)!,
-                action: CustomButton(
-                    buttonText: getTranslated('RETRY', context),
-                    isLoading: _isAsking,
-                    onTap: _ask),
-              )
-            : const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(
-                  child: LavkooStill(LavkooScene.candleOut,
-                      size: _size, hasHalo: true),
-                ),
-              ),
+  Widget build(BuildContext context) => LavkooIfReached(
+        child: LavkooEmpty(
+          scene: LavkooScene.candleOut,
+          size: _size,
+          title:
+              widget.title ?? getTranslated('internal_server_error', context)!,
+          action: CustomButton(
+              buttonText: getTranslated('RETRY', context),
+              isLoading: _isAsking,
+              onTap: _ask),
+        ),
       );
 }

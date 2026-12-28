@@ -18,17 +18,17 @@ class CartSums extends StatelessWidget {
         sums: [
           LavkooSum(getTranslated('sub_total', context)!,
               bill.amount + bill.discount),
+          if (bill.shipping > 0)
+            LavkooSum(getTranslated('shipping_fee', context)!, bill.shipping),
+          if (bill.freeDelivery > 0)
+            LavkooSum(
+                getTranslated('free_delivery', context)!, bill.freeDelivery,
+                isLess: true),
           if (bill.discount > 0)
             LavkooSum(getTranslated('discount', context)!, bill.discount,
                 isLess: true),
           if (bill.coupon > 0)
             LavkooSum(getTranslated('coupon_voucher', context)!, bill.coupon,
-                isLess: true),
-          if (bill.shipping > 0)
-            LavkooSum(getTranslated('shipping_cost', context)!, bill.shipping),
-          if (bill.freeDelivery > 0)
-            LavkooSum(
-                getTranslated('free_delivery', context)!, bill.freeDelivery,
                 isLess: true),
           if (bill.tax > 0) LavkooSum(getTranslated('tax', context)!, bill.tax),
         ],

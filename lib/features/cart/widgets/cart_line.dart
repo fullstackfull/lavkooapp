@@ -161,7 +161,7 @@ class CartLine extends StatelessWidget {
     final notes = [
       if (line.variant?.isNotEmpty ?? false) line.variant!,
       if (line.shippingType != 'order_wise')
-        '${getTranslated('shipping_cost', context)}: '
+        '${getTranslated('shipping_fee', context)}: '
             '${inOnePiece(PriceConverter.convertPrice(context, line.shippingCost))}',
     ];
     final troubles = [

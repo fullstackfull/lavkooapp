@@ -83,7 +83,7 @@ class OrderName extends StatelessWidget {
         Text(DateConverter.dayOf(DateTime.parse(order.createdAt!)),
             style: quiet),
         if ((order.orderDetailsCount ?? 0) > 0)
-          Text(countOfItems(context, order.orderDetailsCount!), style: quiet),
+          Text(countOfPieces(context, order.orderDetailsCount!), style: quiet),
         MarketOfOrder(order.market, style: quiet),
       ]),
       if (isEdited && change != null)

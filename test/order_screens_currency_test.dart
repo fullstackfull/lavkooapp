@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
@@ -558,6 +559,7 @@ void main() {
         }),
       );
       await pumpSummary(tester, controller: returned);
+      await tester.pump(LavkooCount.time);
 
       expect(find.text('KD 14.625'), findsOneWidget, reason: 'paid');
       expect(find.text('KD 1.500'), findsOneWidget, reason: 'to return');

@@ -8,6 +8,7 @@ import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_field_group.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -232,7 +233,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         slivers: [
           SliverToBoxAdapter(
             child: user == null
-                ? const ProfileBones()
+                ? const LavkooIfReached(child: ProfileBones())
                 : Form(
                     key: _form,
                     child: Column(
@@ -305,8 +306,10 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
               : ProfileProof(
                   isProved: hasMail,
                   whenNot: 'email_not_verified',
-                  onProve: () => _askForCode(config!,
-                      SignUpModel(email: _emailController.text.trim()), 'email'),
+                  onProve: () => _askForCode(
+                      config!,
+                      SignUpModel(email: _emailController.text.trim()),
+                      'email'),
                 ),
           onChanged: (value) =>
               setState(() => isMailChanged = user.email != value),
@@ -325,8 +328,10 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
               : ProfileProof(
                   isProved: hasPhone,
                   whenNot: 'phone_number_not_verified',
-                  onProve: () => _askForCode(config!,
-                      SignUpModel(phone: _phoneController.text.trim()), 'phone'),
+                  onProve: () => _askForCode(
+                      config!,
+                      SignUpModel(phone: _phoneController.text.trim()),
+                      'phone'),
                 ),
           onChanged: (value) =>
               setState(() => isPhoneChanged = user.phone != value),

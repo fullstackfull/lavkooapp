@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
-import 'package:syriapharmacy/helper/shops_answer.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
@@ -13,16 +12,13 @@ class OrderNotShown extends StatelessWidget {
   final Future<void> Function() onAsk;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: ShopsAnswer.trouble,
-        builder: (context, trouble, _) => trouble != null
-            ? LavkooAskAgain(onAsk: onAsk)
-            : LavkooEmpty(
-                scene: LavkooScene.searchNone,
-                title: getTranslated('order_cannot_be_shown', context)!,
-                note: getTranslated('order_cannot_be_shown_note', context),
-                action: CustomButton(
-                    buttonText: getTranslated('retry', context), onTap: onAsk),
-              ),
+  Widget build(BuildContext context) => LavkooIfReached(
+        child: LavkooEmpty(
+          scene: LavkooScene.searchNone,
+          title: getTranslated('order_cannot_be_shown', context)!,
+          note: getTranslated('order_cannot_be_shown_note', context),
+          action: CustomButton(
+              buttonText: getTranslated('retry', context), onTap: onAsk),
+        ),
       );
 }
