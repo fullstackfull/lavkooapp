@@ -75,7 +75,7 @@ class WishListWidget extends StatelessWidget {
                 tooltip: getTranslated('remove', context),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.favorite_rounded,
-                    size: 22, color: look.garden.back),
+                    size: 22, color: look.garden.sand),
                 onPressed: () => showModalBottomSheet(
                     backgroundColor: Colors.transparent,
                     isScrollControlled: true,

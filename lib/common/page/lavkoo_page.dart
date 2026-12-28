@@ -236,16 +236,22 @@ class _Header extends SliverPersistentHeaderDelegate {
       : text.scale(_large) * 1.35 +
           (subtitle == null ? 8 : text.scale(13) * 1.5 + 10);
 
+  /// Where the name stands under the edge of the screen: below the buttons, or higher where there
+  /// are none.
+  double get _above =>
+      _isCentred || leading != null || actions.isNotEmpty ? _row : 26;
+
   @override
   double get minExtent => top + _row;
 
   @override
-  double get maxExtent => minExtent + _name;
+  double get maxExtent => math.max(minExtent, top + _above + _name);
 
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
-    final gathered = (shrink / math.max(1, _name)).clamp(0.0, 1.0);
-    final isUnder = overlaps || shrink > _name;
+    final most = maxExtent - minExtent;
+    final gathered = (shrink / math.max(1, most)).clamp(0.0, 1.0);
+    final isUnder = overlaps || shrink > most;
     final strength = isUnder ? 1.0 : gathered;
     final isPlain = heading == ScreenHeading.plain;
     final isCapsule = !isPlain && look.components.header == LookHeader.capsule;
@@ -299,7 +305,7 @@ class _Header extends SliverPersistentHeaderDelegate {
             : lerpDouble(20, ends, gathered),
         top: _isCentred
             ? top
-            : lerpDouble(top + _row, top, Curves.easeOut.transform(gathered)),
+            : lerpDouble(top + _above, top, Curves.easeOut.transform(gathered)),
         height: _isCentred
             ? _row
             : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
@@ -323,7 +329,7 @@ class _Header extends SliverPersistentHeaderDelegate {
           start: 20,
           end: 20,
           top: top +
-              _row +
+              _above +
               (_isCentred ? 0 : text.scale(_large) * 1.35) -
               shrink,
           child: Opacity(
