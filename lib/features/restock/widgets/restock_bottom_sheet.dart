@@ -1,31 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/push_notification/models/notification_body.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/push_notification/models/notification_body.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
-class RestockSheetWidget extends StatefulWidget {
+/// The bell has rung: a product that was waited for stands in the light again.
+class RestockSheetWidget extends StatelessWidget {
   final NotificationBody? notificationBody;
   const RestockSheetWidget({super.key, this.notificationBody});
 
   @override
-  RestockSheetWidgetState createState() => RestockSheetWidgetState();
-}
-
-class RestockSheetWidgetState extends State<RestockSheetWidget> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
+    final isBack = notificationBody?.status == 'product_restocked';
 
     return LavkooSheet(
       action: CustomButton(
@@ -34,37 +29,53 @@ class RestockSheetWidgetState extends State<RestockSheetWidget> {
             Navigator.of(context).pop();
             RouterHelper.getProductDetailsRoute(
               action: RouteAction.push,
-              productId: int.tryParse(widget.notificationBody?.productId ?? ''),
-              slug: widget.notificationBody?.slug,
+              productId: int.tryParse(notificationBody?.productId ?? ''),
+              slug: notificationBody?.slug,
               isNotification: true,
             );
           }),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(children: [
-          ClipRRect(
-            borderRadius: look.cardCorners,
-            child: CustomImageWidget(
-                image: widget.notificationBody?.image ?? '',
-                height: 150,
-                width: 150,
-                fit: BoxFit.cover),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LavkooStage(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+            child: SizedBox(
+              height: 210,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: LavkooNiche(
+                      width: 172,
+                      height: 202,
+                      isChosen: isBack,
+                      child: CustomImageWidget(
+                          image: notificationBody?.image ?? '',
+                          width: 172,
+                          height: 202)),
+                ),
+                const PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    child: LavkooStill(LavkooScene.bell,
+                        size: 76, hasHalo: false)),
+              ]),
+            ),
           ),
-          const SizedBox(height: 18),
-          LavkooStatus(
+          const SizedBox(height: 20),
+          Text(
               getTranslated(
-                  widget.notificationBody?.status == 'product_restocked'
+                  isBack
                       ? 'this_product_has_been_restock'
                       : 'this_product_has_been_updated',
                   context)!,
-              tone: LavkooTone.good),
-          const SizedBox(height: 12),
-          Text(widget.notificationBody?.title ?? '',
+              style:
+                  textBold.copyWith(fontSize: 15, color: look.garden.sandText)),
+          const SizedBox(height: 4),
+          LavkooName(notificationBody?.title ?? '',
               maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
               style: tajawalBlack.copyWith(
-                  fontSize: 19, height: 1.4, color: look.palette.text)),
+                  fontSize: 21, height: 1.4, color: look.palette.text)),
         ]),
       ),
     );

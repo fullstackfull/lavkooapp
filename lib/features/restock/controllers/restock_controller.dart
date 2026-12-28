@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/restock/domain/services/restock_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
+import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'dart:async';
@@ -92,9 +93,11 @@ class RestockController with ChangeNotifier, StorefrontChangeAware {
         restockProductModel!.data = [];
         restockProductModel!.totalSize = 0;
       }
-      _isLoading = false;
-      notifyListeners();
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
+    _isLoading = false;
+    notifyListeners();
   }
 
   /// The customer is on another storefront: the products they asked to be told about belong to the one they left. A signed-in customer's

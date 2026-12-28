@@ -1,16 +1,17 @@
-import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_leaving.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart';
 import 'package:syriapharmacy/features/restock/widgets/restock_list_item_widget.dart';
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 class RestockListScreen extends StatefulWidget {
   const RestockListScreen({super.key});
@@ -43,7 +44,7 @@ class _RestockListScreenState extends State<RestockListScreen> {
 
     return PopScope(
       canPop: Navigator.of(context).canPop(),
-      onPopInvokedWithResult: (didPop, _) async {
+      onPopInvokedWithResult: (didPop, _) {
         if (didPop) _forget();
       },
       child: LavkooPage(
@@ -53,31 +54,30 @@ class _RestockListScreenState extends State<RestockListScreen> {
             : countedWords(
                 context, restock.restockProductModel?.totalSize ?? 0, 'items'),
         controller: scrollController,
-        onRefresh: () async => await restock.getRestockProductList(1),
+        isEmpty: asked?.isEmpty ?? false,
+        onRefresh: () => restock.getRestockProductList(1),
         actions: [
           if (asked?.isNotEmpty ?? false)
             LavkooRoundButton(
                 icon: Icons.delete_sweep_outlined,
                 label: getTranslated('clear_all', context)!,
-                onTap: () async {
-                  showModalBottomSheet(
-                      backgroundColor: Colors.transparent,
-                      context: context,
-                      builder: (_) =>
-                          const DeleteRestockCustomBottomSheetWidget());
-                }),
+                onTap: () => showModalBottomSheet<void>(
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    context: context,
+                    builder: (_) =>
+                        const DeleteRestockCustomBottomSheetWidget())),
         ],
         slivers: [
           if (asked == null)
-            const SliverToBoxAdapter(
-                child: LavkooSkeleton(count: 5, hasPicture: true))
+            const SliverToBoxAdapter(child: _AwaitedBones())
           else if (asked.isEmpty)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
-              child: NoInternetOrDataScreenWidget(
-                  isNoInternet: false,
-                  message: 'no_restock_request',
-                  icon: Images.noProduct),
+              child: LavkooEmpty(
+                  scene: LavkooScene.bell,
+                  title: getTranslated('no_restock_request', context)!,
+                  note: getTranslated('no_restock_note', context)),
             )
           else
             LavkooPager(
@@ -86,23 +86,46 @@ class _RestockListScreenState extends State<RestockListScreen> {
                   await restock.getRestockProductList(offset),
               totalSize: restock.restockProductModel?.totalSize,
               offset: int.tryParse(restock.restockProductModel!.offset!),
-              sliver: SliverList.builder(
-                itemCount: asked.length,
-                itemBuilder: (context, index) {
-                  final data = asked[index];
-                  final product = data.product;
-
-                  return RestockListItemWidget(
-                          product: product,
-                          ratting: product?.averageRating ?? 0,
-                          data: data,
-                          index: index)
-                      .animateListEntrance(index);
-                },
+              sliver: SliverToBoxAdapter(
+                child: LavkooLeaving(
+                  members: asked,
+                  idOf: (one) => one.id,
+                  builder: (context, one, _) =>
+                      RestockListItemWidget(awaited: one),
+                ),
               ),
             ),
         ],
       ),
     );
   }
+}
+
+/// The products before the shop has answered.
+class _AwaitedBones extends StatelessWidget {
+  const _AwaitedBones();
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Column(children: [
+          for (var one = 0; one < 4; one++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(children: [
+                const LavkooBone(
+                    width: 92, height: 108, outline: NicheOutline()),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(children: [
+                    LavkooBone.line(17),
+                    const SizedBox(height: 10),
+                    LavkooBone.line(17, share: .6),
+                    const SizedBox(height: 12),
+                    LavkooBone.line(20, share: .4),
+                  ]),
+                ),
+              ]),
+            ),
+        ]),
+      );
 }
