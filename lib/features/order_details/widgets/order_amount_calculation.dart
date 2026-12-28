@@ -71,7 +71,7 @@ class OrderAmountCalculation extends StatelessWidget {
               isLess: true),
         if (tax > 0) LavkooSum(words('tax'), tax),
       ],
-      total: LavkooSum(words('total_payable'), _total,
+      total: LavkooSum(words('total'), _total,
           note: order.taxModel == 'include' ? words('inc_vat_tax') : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (line.order?.editedStatus == 1) const _HasBeenChanged(),

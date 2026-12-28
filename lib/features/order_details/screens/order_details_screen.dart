@@ -121,7 +121,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         final details = context.read<OrderDetailsController>();
         WidgetsBinding.instance
             .addPostFrameCallback((_) => details.emptyOrderDetails());
-        if (widget.isNotification) {
+        if (widget.isNotification || !didPop) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home');
         }

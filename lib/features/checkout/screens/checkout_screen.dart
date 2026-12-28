@@ -485,7 +485,7 @@ class _BackToTheBasket extends StatelessWidget {
         ),
         child: CustomButton(
             buttonText: getTranslated('look_at_the_basket', context),
-            onTap: () => RouterHelper.getDashboardRoute(
-                action: RouteAction.pushNamedAndRemoveUntil, page: 'cart')),
+            onTap: () => RouterHelper.getCartScreenRoute(
+                action: RouteAction.pushReplacement)),
       );
 }

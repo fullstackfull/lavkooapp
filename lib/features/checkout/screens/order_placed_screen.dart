@@ -89,6 +89,22 @@ class _Thanks extends StatelessWidget {
   final PlacedOrder order;
   final bool isGuest;
 
+  static const LinearGradient _softEdges = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: [
+        0,
+        .02,
+        .95,
+        1
+      ],
+      colors: [
+        Colors.transparent,
+        Colors.black,
+        Colors.black,
+        Colors.transparent
+      ]);
+
   /// What the thanks and the paper take of the height. The flower steps back before them, so that a small phone shows the number and the
   /// amount at once as well.
   double get _words =>
@@ -111,32 +127,36 @@ class _Thanks extends StatelessWidget {
     ];
 
     return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: Column(children: [
-          LavkooFlower(
-              size: math
-                  .min(box.maxHeight * .42, box.maxHeight - _words)
-                  .clamp(104.0, 300.0),
-              label: headline),
-          Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(headline,
-                textAlign: TextAlign.center,
-                style: tajawalBlack.copyWith(
-                    fontSize: 29, height: 1.3, color: night.palette.text)),
-          ),
-          const SizedBox(height: 8),
-          LavkooEvenLines(Text(
-            said.map((key) => getTranslated(key, context)).join(' '),
-            textAlign: TextAlign.center,
-            style: textRegular.copyWith(
-                fontSize: 15, height: 1.65, color: night.palette.mutedText),
-          )),
-          const SizedBox(height: 22),
-          if (order.numbers.isNotEmpty) _Paper(order, isGuest: isGuest),
-        ]),
+      builder: (context, box) => ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: _softEdges.createShader,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(children: [
+            LavkooFlower(
+                size: math
+                    .min(box.maxHeight * .42, box.maxHeight - _words)
+                    .clamp(104.0, 300.0),
+                label: headline),
+            Semantics(
+              header: true,
+              liveRegion: true,
+              child: Text(headline,
+                  textAlign: TextAlign.center,
+                  style: tajawalBlack.copyWith(
+                      fontSize: 29, height: 1.3, color: night.palette.text)),
+            ),
+            const SizedBox(height: 8),
+            LavkooEvenLines(Text(
+              said.map((key) => getTranslated(key, context)).join(' '),
+              textAlign: TextAlign.center,
+              style: textRegular.copyWith(
+                  fontSize: 15, height: 1.65, color: night.palette.mutedText),
+            )),
+            const SizedBox(height: 22),
+            if (order.numbers.isNotEmpty) _Paper(order, isGuest: isGuest),
+          ]),
+        ),
       ),
     );
   }
