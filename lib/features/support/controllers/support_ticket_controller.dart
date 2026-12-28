@@ -63,6 +63,7 @@ class SupportTicketController extends ChangeNotifier {
       snackBarType: SnackBarType.error);
 
   Future<void> getSupportTicketList() async {
+    _couldNotRead = false;
     ApiResponseModel apiResponse =
         await supportTicketServiceInterface.getList();
     _couldNotRead = apiResponse.response?.statusCode != 200;
@@ -72,7 +73,7 @@ class SupportTicketController extends ChangeNotifier {
       apiResponse.response!.data.forEach((supportTicket) =>
           _supportTicketList!.add(SupportTicketModel.fromJson(supportTicket)));
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
   }
@@ -80,6 +81,7 @@ class SupportTicketController extends ChangeNotifier {
   Future<void> getSupportTicketReplyList(
       BuildContext context, int? ticketID) async {
     _supportReplyList = null;
+    _couldNotRead = false;
     ApiResponseModel apiResponse = await supportTicketServiceInterface
         .getSupportReplyList(ticketID.toString());
     _couldNotRead = apiResponse.response?.statusCode != 200;
@@ -89,7 +91,7 @@ class SupportTicketController extends ChangeNotifier {
       apiResponse.response!.data.forEach((supportReply) =>
           _supportReplyList!.add(SupportReplyModel.fromJson(supportReply)));
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
   }

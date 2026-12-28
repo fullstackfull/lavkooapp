@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -39,7 +40,8 @@ class _CouponListState extends State<CouponList> {
   Widget build(BuildContext context) {
     final isSignedIn = context.read<AuthController>().isLoggedIn();
     context.watch<ProfileController>();
-    final coupons = context.watch<CouponController>().couponList;
+    final couponController = context.watch<CouponController>();
+    final coupons = couponController.couponList;
     final mine = [
       for (final coupon in coupons ?? const <Coupons>[])
         if (CouponItemWidget.isFor(context, coupon)) coupon,
@@ -48,10 +50,8 @@ class _CouponListState extends State<CouponList> {
     return LavkooPage(
       screen: 'shop-account',
       title: getTranslated('coupons', context)!,
-      onRefresh: isSignedIn
-          ? () async =>
-              context.read<CouponController>().getCouponList(context, 1)
-          : null,
+      onRefresh:
+          isSignedIn ? () => couponController.getCouponList(context, 1) : null,
       slivers: [
         if (!isSignedIn)
           SliverFillRemaining(
@@ -61,6 +61,11 @@ class _CouponListState extends State<CouponList> {
                 onLoginSuccess: () => RouterHelper.getCouponListScreenRoute(
                     action: RouteAction.pushReplacement)),
           )
+        else if (coupons == null && couponController.areCouponsMissing)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(
+                  onAsk: () => couponController.getCouponList(context, 1)))
         else if (coupons == null)
           const SliverToBoxAdapter(child: _TicketBones())
         else if (mine.isEmpty)
@@ -78,8 +83,10 @@ class _CouponListState extends State<CouponList> {
   }
 
   List<Widget> _groups(BuildContext context, List<Coupons> mine) {
-    List<Coupons> those(bool Function(String? kind) are) =>
-        [for (final one in mine) if (are(one.couponType)) one];
+    List<Coupons> those(bool Function(String? kind) are) => [
+          for (final one in mine)
+            if (are(one.couponType)) one
+        ];
     final forTheFirst = those((kind) => kind == 'first_order');
     final forDelivery = those((kind) => kind == 'free_delivery');
     final forLess =

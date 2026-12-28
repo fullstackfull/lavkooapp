@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/domain/models/loyalty_point_model.dart';
@@ -95,30 +96,42 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
                             ),
                   ),
                 ),
-                if (model?.loyaltyPointList == null)
-                  const PointsDiaryBones()
-                else if (model!.loyaltyPointList!.isEmpty)
-                  LavkooEmpty(
-                      scene: LavkooScene.bottleEmpty,
-                      size: 140,
-                      title: getTranslated('no_points_yet', context)!)
-                else
-                  PaginatedListView(
-                    scrollController: _scroll,
-                    onPaginate: (offset) => loyalty.getLoyaltyPointList(
-                      context,
-                      offset ?? 1,
-                      filterBy: model.filterBy,
-                      startDate: model.startDate,
-                      endDate: model.endDate,
-                      transactionTypes: model.transactionTypes,
-                    ),
-                    totalSize: model.totalSize,
-                    offset: model.offset,
-                    itemView: PointsDiary(entries: model.loyaltyPointList!),
-                  ),
               ]),
+              _diary(loyalty),
             ],
+    );
+  }
+
+  Widget _diary(LoyaltyPointController loyalty) {
+    final model = loyalty.loyaltyPointModel;
+    final entries = model?.loyaltyPointList;
+
+    if (entries?.isNotEmpty ?? false) {
+      return LavkooPager(
+        controller: _scroll,
+        onPaginate: (offset) => loyalty.getLoyaltyPointList(
+          context,
+          offset,
+          filterBy: model.filterBy,
+          startDate: model.startDate,
+          endDate: model.endDate,
+          transactionTypes: model.transactionTypes,
+        ),
+        totalSize: model!.totalSize,
+        offset: model.offset,
+        sliver: SliverToBoxAdapter(child: PointsDiary(entries: entries!)),
+      );
+    }
+
+    return SliverToBoxAdapter(
+      child: loyalty.isLedgerMissing
+          ? LavkooAskAgain(onAsk: () => loyalty.getLoyaltyPointList(context, 1))
+          : entries == null
+              ? const PointsDiaryBones()
+              : LavkooEmpty(
+                  scene: LavkooScene.bottleEmpty,
+                  size: 140,
+                  title: getTranslated('no_points_yet', context)!),
     );
   }
 

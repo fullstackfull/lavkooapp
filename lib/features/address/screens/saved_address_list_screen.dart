@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -29,7 +30,8 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final addresses = context.watch<AddressController>().addressList;
+    final controller = context.watch<AddressController>();
+    final addresses = controller.addressList;
     final chosen = context
         .select<CheckoutController, int?>((checkout) => checkout.addressIndex);
 
@@ -43,7 +45,11 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
             onTap: () => RouterHelper.getAddNewAddressRoute(isBilling: false)),
       ),
       slivers: [
-        if (addresses == null)
+        if (addresses == null && controller.areAddressesMissing)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(onAsk: controller.getAddressList))
+        else if (addresses == null)
           const SliverToBoxAdapter(child: AddressBones())
         else if (addresses.isEmpty)
           const SliverFillRemaining(hasScrollBody: false, child: NoAddressYet())

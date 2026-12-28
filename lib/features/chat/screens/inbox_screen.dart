@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
+import 'package:syriapharmacy/features/chat/domain/models/chat_model.dart';
 import 'package:syriapharmacy/features/chat/widgets/chat_item_widget.dart';
 import 'package:syriapharmacy/features/chat/widgets/whom_to_talk_to.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
@@ -33,6 +36,7 @@ class InboxScreen extends StatefulWidget {
 
 class _InboxScreenState extends State<InboxScreen> {
   TextEditingController searchController = TextEditingController();
+  final ScrollController _scroll = ScrollController();
 
   /// Whom the customer talks to: 0 whoever brings the orders, 1 the shops.
   late int _whom = widget.initIndex;
@@ -49,9 +53,12 @@ class _InboxScreenState extends State<InboxScreen> {
     isGuestMode =
         !Provider.of<AuthController>(context, listen: false).isLoggedIn();
 
-    if (widget.fromNotification) {
-      chatController.getChatList(1, reload: false, userType: 0);
-      chatController.getChatList(1, reload: false, userType: 1);
+    if (!isGuestMode) {
+      for (final int kind in const [0, 1]) {
+        if (widget.fromNotification || chatController.talksOf(kind) == null) {
+          chatController.getChatList(1, reload: false, userType: kind);
+        }
+      }
     }
 
     if (!isGuestMode && !widget.fromDashboard) {
@@ -68,6 +75,7 @@ class _InboxScreenState extends State<InboxScreen> {
   @override
   void dispose() {
     searchController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -102,6 +110,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
     return LavkooPage(
       title: getTranslated('inbox', context) ?? '',
+      controller: _scroll,
       hasBack: !widget.fromDashboard,
       onBack: () {
         if (Navigator.of(context).canPop()) {
@@ -115,6 +124,7 @@ class _InboxScreenState extends State<InboxScreen> {
           ? null
           : () async {
               searchController.clear();
+              chat.showSuffixIcon(context, '');
               await chat.getChatList(1, userType: _whom);
             },
       slivers: [
@@ -145,29 +155,53 @@ class _InboxScreenState extends State<InboxScreen> {
           ),
           SliverToBoxAdapter(
               child: WhomToTalkTo(index: _whom, onChoose: _choose)),
-          if (talks == null)
-            const SliverToBoxAdapter(child: _TalkBones())
-          else if (talks.chat?.isEmpty ?? true)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: LavkooEmpty(
-                  scene: LavkooScene.chat,
-                  title: getTranslated('no_talk_yet', context)!,
-                  note: getTranslated(
-                      _whom == 0 ? 'no_deliveryman_found' : 'no_vendor_found',
-                      context)),
-            )
-          else
-            SliverList.builder(
-              itemCount: talks.chat!.length,
-              itemBuilder: (context, index) => ChatItemWidget(
-                chat: talks.chat![index],
-                isShop: _whom != 0,
-                onRead: () => talks.chat![index].unseenMessageCount = 0,
-              ),
-            ),
+          _talks(chat, talks),
         ],
       ],
+    );
+  }
+
+  Widget _talks(ChatController chat, ChatModel? talks) {
+    final all = talks?.chat;
+    if (all?.isNotEmpty ?? false) {
+      return LavkooPager(
+        controller: _scroll,
+        onPaginate: (offset) =>
+            chat.getChatList(offset, reload: false, userType: _whom),
+        totalSize: talks!.totalSize,
+        offset: int.tryParse(talks.offset ?? '') ?? 1,
+        sliver: SliverList.builder(
+          itemCount: all!.length,
+          itemBuilder: (context, index) => ChatItemWidget(
+            chat: all[index],
+            isShop: _whom != 0,
+            onRead: () => all[index].unseenMessageCount = 0,
+          ),
+        ),
+      );
+    }
+    if (talks == null && !chat.areTalksMissing(_whom)) {
+      return const SliverToBoxAdapter(child: _TalkBones());
+    }
+
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: talks == null
+          ? LavkooAskAgain(onAsk: () => chat.getChatList(1, userType: _whom))
+          : LavkooEmpty(
+              scene: chat.isSearchComplete
+                  ? LavkooScene.searchNone
+                  : LavkooScene.chat,
+              title: getTranslated(
+                  chat.isSearchComplete ? 'no_talk_found' : 'no_talk_yet',
+                  context)!,
+              note: getTranslated(
+                  chat.isSearchComplete
+                      ? 'no_talk_found_note'
+                      : _whom == 0
+                          ? 'no_deliveryman_found'
+                          : 'no_vendor_found',
+                  context)),
     );
   }
 }

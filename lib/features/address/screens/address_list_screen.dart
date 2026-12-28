@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
@@ -43,7 +44,12 @@ class _AddressListScreenState extends State<AddressListScreen> {
             onTap: () => RouterHelper.getAddNewAddressRoute(isBilling: false)),
       ),
       slivers: [
-        if (addresses == null)
+        if (addresses == null && addressController.areAddressesMissing)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(
+                  onAsk: () => addressController.getAddressList(all: true)))
+        else if (addresses == null)
           const SliverToBoxAdapter(child: AddressBones())
         else if (addresses.isEmpty)
           const SliverFillRemaining(hasScrollBody: false, child: NoAddressYet())

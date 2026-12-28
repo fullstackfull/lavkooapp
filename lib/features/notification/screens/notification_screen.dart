@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
@@ -67,8 +68,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       onBack: () => Navigator.of(context).canPop()
           ? Navigator.of(context).pop()
           : RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement),
-      onRefresh:
-          isSignedIn ? () => notifications.getNotificationList(1) : null,
+      onRefresh: isSignedIn ? () => notifications.getNotificationList(1) : null,
       slivers: [
         if (!isSignedIn)
           SliverFillRemaining(
@@ -78,6 +78,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 onLoginSuccess: () => RouterHelper.getNotificationRoute(
                     action: RouteAction.pushReplacement)),
           )
+        else if (notifications.areMissing)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(
+                  onAsk: () => notifications.getNotificationList(1)))
         else if (model == null)
           const SliverToBoxAdapter(child: _LetterBones())
         else if (list?.isEmpty ?? true)
@@ -89,15 +94,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 note: getTranslated('no_notification_note', context)),
           )
         else
-          SliverToBoxAdapter(
-            child: PaginatedListView(
-              scrollController: scrollController,
-              onPaginate: (offset) =>
-                  notifications.getNotificationList(offset ?? 1),
-              totalSize: model.totalSize,
-              offset: model.offset,
-              itemView: _Letters(list!),
-            ),
+          LavkooPager(
+            controller: scrollController,
+            onPaginate: notifications.getNotificationList,
+            totalSize: model.totalSize,
+            offset: model.offset,
+            sliver: SliverToBoxAdapter(child: _Letters(list!)),
           ),
       ],
     );
@@ -111,7 +113,10 @@ class _Letters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unread = [for (final one in all) if (one.seen == null) one];
+    final unread = [
+      for (final one in all)
+        if (one.seen == null) one
+    ];
     final byDay = <String, List<NotificationItem>>{};
     for (final one in all.where((one) => one.seen != null)) {
       (byDay[DateConverter.getRelativeDateStatus(
@@ -127,7 +132,8 @@ class _Letters extends StatelessWidget {
       ],
       for (final MapEntry(key: day, value: letters) in byDay.entries) ...[
         LavkooHeading(day, padding: const EdgeInsets.fromLTRB(20, 18, 20, 4)),
-        for (final one in letters) NotificationItemWidget(notificationItem: one),
+        for (final one in letters)
+          NotificationItemWidget(notificationItem: one),
       ],
     ]);
   }

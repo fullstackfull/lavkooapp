@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -65,11 +66,12 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                 onLoginSuccess: () => RouterHelper.getSupportTicketRoute(
                     action: RouteAction.pushReplacement)),
           )
+        else if (requests == null && support.couldNotRead)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(onAsk: support.getSupportTicketList))
         else if (requests == null)
-          SliverToBoxAdapter(
-              child: support.couldNotRead
-                  ? _Unread(onAgain: support.getSupportTicketList)
-                  : const _RequestBones())
+          const SliverToBoxAdapter(child: _RequestBones())
         else if (requests.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -101,20 +103,6 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
 
   Widget _heading(String key) =>
       SliverToBoxAdapter(child: LavkooHeading(getTranslated(key, context)!));
-}
-
-/// In place of the requests when the shop did not answer.
-class _Unread extends StatelessWidget {
-  const _Unread({required this.onAgain});
-
-  final VoidCallback onAgain;
-
-  @override
-  Widget build(BuildContext context) => LavkooEmpty(
-      scene: LavkooScene.candleOut,
-      title: getTranslated('could_not_be_read', context)!,
-      action: CustomButton(
-          buttonText: getTranslated('try_again', context), onTap: onAgain));
 }
 
 class _RequestBones extends StatelessWidget {

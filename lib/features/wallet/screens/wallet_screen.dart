@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -88,30 +89,42 @@ class _WalletScreenState extends State<WalletScreen> {
                             ),
                   ),
                 ),
-                if (model?.walletTransactionList == null)
-                  const WalletLedgerBones()
-                else if (model!.walletTransactionList!.isEmpty)
-                  LavkooEmpty(
-                      scene: LavkooScene.receipt,
-                      size: 140,
-                      title: getTranslated('no_transaction_history', context)!)
-                else
-                  PaginatedListView(
-                    scrollController: scrollController,
-                    onPaginate: (offset) async => wallet.getTransactionList(
-                      offset ?? 1,
-                      startDate: model.startDate,
-                      endDate: model.endDate,
-                      filterBy: model.filterBy,
-                      transactionTypes: model.transactionTypes,
-                    ),
-                    totalSize: model.totalSize,
-                    offset: model.offset,
-                    itemView: WalletLedger(
-                        transactions: model.walletTransactionList!),
-                  ),
               ]),
+              _ledger(wallet),
             ],
+    );
+  }
+
+  Widget _ledger(WalletController wallet) {
+    final model = wallet.walletTransactionModel;
+    final transactions = model?.walletTransactionList;
+
+    if (transactions?.isNotEmpty ?? false) {
+      return LavkooPager(
+        controller: scrollController,
+        onPaginate: (offset) => wallet.getTransactionList(
+          offset,
+          startDate: model.startDate,
+          endDate: model.endDate,
+          filterBy: model.filterBy,
+          transactionTypes: model.transactionTypes,
+        ),
+        totalSize: model!.totalSize,
+        offset: model.offset,
+        sliver: SliverToBoxAdapter(
+            child: WalletLedger(transactions: transactions!)),
+      );
+    }
+
+    return SliverToBoxAdapter(
+      child: wallet.isLedgerMissing
+          ? LavkooAskAgain(onAsk: () => wallet.getTransactionList(1))
+          : transactions == null
+              ? const WalletLedgerBones()
+              : LavkooEmpty(
+                  scene: LavkooScene.receipt,
+                  size: 140,
+                  title: getTranslated('no_transaction_history', context)!),
     );
   }
 

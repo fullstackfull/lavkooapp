@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dar
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/features/wallet/domain/services/wallet_service_interface.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/helper/newest_list.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -50,9 +51,15 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
   bool _ledgerWasAsked = false;
   bool _bonusesWereAsked = false;
 
-  Future<void> getTransactionList(
+  final NewestList _ledger = NewestList();
+
+  /// Whether the shop did not give the ledger that was asked for last.
+  bool _isLedgerMissing = false;
+  bool get isLedgerMissing => _isLedgerMissing;
+
+  /// Reads a page of the ledger. False where it did not come.
+  Future<bool> getTransactionList(
       int offset, {
-        bool reload = false,
         bool isUpdate = true,
         String? filterBy,
         DateTime? startDate,
@@ -60,8 +67,10 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
         List<String>? transactionTypes,
       }) async {
     _ledgerWasAsked = true;
-    if (reload || offset == 1) {
+    final int ledger = _ledger.askedFor(page: offset);
+    if (offset == 1) {
       _walletTransactionModel = null;
+      _isLedgerMissing = false;
 
       if (isUpdate) {
         notifyListeners();
@@ -79,32 +88,33 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
 
     // The ledger is read for one storefront: the answer of the storefront the customer has left is never shown as the ledger of the one
     // they are on.
-    if (!StorefrontScope.isCurrent(storefront)) return;
+    if (!StorefrontScope.isCurrent(storefront) || !_ledger.isStill(ledger)) {
+      return true;
+    }
 
-    if (apiResponse.response?.data != null &&
-        apiResponse.response?.statusCode == 200) {
-      if (offset == 1) {
-        _walletTransactionModel =
-            WalletTransactionModel.fromJson(apiResponse.response?.data);
-      } else {
-        _walletTransactionModel?.offset =
-            WalletTransactionModel.fromJson(apiResponse.response?.data).offset;
-        _walletTransactionModel?.totalWalletBalance =
-            WalletTransactionModel.fromJson(apiResponse.response?.data)
-                .totalWalletBalance;
-        _walletTransactionModel?.totalSize =
-            WalletTransactionModel.fromJson(apiResponse.response?.data)
-                .totalSize;
-        _walletTransactionModel?.walletTransactionList?.addAll(
-            WalletTransactionModel.fromJson(apiResponse.response?.data)
-                .walletTransactionList ??
-                []);
-      }
+    final bool hasCome = apiResponse.response?.data != null &&
+        apiResponse.response?.statusCode == 200;
+    if (hasCome) {
+      _showPage(offset,
+          WalletTransactionModel.fromJson(apiResponse.response?.data));
     } else {
-      _walletTransactionModel?.walletTransactionList = [];
-      ApiChecker.checkApi(apiResponse);
+      _isLedgerMissing = offset == 1;
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
+    return hasCome;
+  }
+
+  void _showPage(int offset, WalletTransactionModel page) {
+    if (offset == 1) {
+      _walletTransactionModel = page;
+    } else {
+      _walletTransactionModel!
+        ..offset = page.offset
+        ..totalWalletBalance = page.totalWalletBalance
+        ..totalSize = page.totalSize
+        ..walletTransactionList!.addAll(page.walletTransactionList ?? []);
+    }
   }
 
   void showBottomLoader() {
@@ -162,6 +172,7 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     return refusal;
   }
 
+  /// What the shop lays on top of money that is added. The wallet stands without it where the shop does not say.
   WalletBonusModel? walletBonusModel;
   Future<void> getWalletBonusBannerList() async {
     _bonusesWereAsked = true;
@@ -174,7 +185,8 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
         apiResponse.response!.statusCode == 200) {
       walletBonusModel = WalletBonusModel.fromJson(apiResponse.response?.data);
     } else {
-      ApiChecker.checkApi(apiResponse);
+      walletBonusModel ??= WalletBonusModel();
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
   }

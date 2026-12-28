@@ -3088,5 +3088,8 @@
   "request_cannot_be_shown": "تعذّر عرض طلب الاسترداد",
   "from_your_points": "من نقاطك",
   "money_you_added": "رصيد أضفته",
-  "keep_the_order": "احتفظ به"
+  "keep_the_order": "احتفظ به",
+  "no_talk_found": "لا محادثة بهذا الاسم",
+  "no_talk_found_note": "جرّب جزءًا من اسم المتجر أو المندوب.",
+  "file_is_gone": "لم يعد هذا الملف متاحًا"
 }

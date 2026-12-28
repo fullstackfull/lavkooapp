@@ -944,8 +944,8 @@
   "min_price_should_not_grater": "Min price should not grater then max price",
   "stock_out": "Stock Out",
   "minimum_order_amount": "Minimum order amount",
-  "maximum_image_size": "Maximum image size ",
-  "maximum_file_size": "Maximum file size ",
+  "maximum_image_size": "Maximum image size",
+  "maximum_file_size": "Maximum file size",
   "please_set_your_delivery_info": "Please set your delivery info",
   "name": "Name",
   "please_set_your_billing_info": "Please set your billing info",
@@ -3032,5 +3032,8 @@
   "request_cannot_be_shown": "This refund request cannot be shown",
   "from_your_points": "From your points",
   "money_you_added": "Money you added",
-  "keep_the_order": "Keep it"
+  "keep_the_order": "Keep it",
+  "no_talk_found": "No talk by this name",
+  "no_talk_found_note": "Try a part of the name of the shop or the courier.",
+  "file_is_gone": "This file is no longer available"
 }

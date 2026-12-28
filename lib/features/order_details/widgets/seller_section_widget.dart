@@ -70,6 +70,7 @@ class SellerSectionWidget extends StatelessWidget {
       name: _isOfTheHouse ? house?.name : shop?.name,
       image:
           _isOfTheHouse ? house?.imageFullUrl?.path : shop?.imageFullUrl?.path,
+      userType: 1,
       isShopOnVacation: ShopHelper.isVacationActive(context,
           startDate: shop?.vacationStartDate,
           endDate: shop?.vacationEndDate,

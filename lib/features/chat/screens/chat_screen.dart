@@ -5,12 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_entries.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/chat/domain/models/message_body.dart';
@@ -71,7 +72,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void initState() {
-    loadDaa();
+    _open();
     super.initState();
   }
 
@@ -82,10 +83,9 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> loadDaa() async {
-    await Provider.of<ChatController>(context, listen: false)
-        .getMessageList(context, widget.id, 1, userType: widget.userType);
-  }
+  Future<void> _open() => context
+      .read<ChatController>()
+      .getMessageList(context, widget.id, 1, userType: widget.userType);
 
   bool _isMediaExist(ChatController chatController) {
     return (chatController.pickedMediaStored?.isNotEmpty ?? false) ||
@@ -110,7 +110,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final chat = context.watch<ChatController>();
-    final messages = chat.messageModel?.message;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -125,55 +124,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (!isClosed && widget.isShopTemporaryClosed)
           _notice(getTranslated("shop_available_message", context) ?? '',
               Icons.access_time_rounded),
-        Expanded(
-          child: messages == null
-              ? const Center(child: LavkooRings(width: 72))
-              : messages.isEmpty
-                  ? SingleChildScrollView(
-                      child: LavkooEmpty(
-                          scene: LavkooScene.chat,
-                          title: getTranslated('no_talk_yet', context)!,
-                          note: getTranslated('say_the_first_word', context)),
-                    )
-                  : SingleChildScrollView(
-                      controller: scrollController,
-                      reverse: true,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                      child: PaginatedListView(
-                        reverse: true,
-                        scrollController: scrollController,
-                        onPaginate: (int? offset) => chat.getMessageList(
-                            context, widget.id, offset ?? 1,
-                            reload: false),
-                        totalSize: chat.messageModel?.totalSize,
-                        offset: chat.messageModel?.offset,
-                        limit: chat.messageModel?.limit,
-                        itemView: ListView.builder(
-                          itemCount: messages.length,
-                          padding: EdgeInsets.zero,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          reverse: true,
-                          itemBuilder: (context, index) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (_willShowDate(index, chat.messageModel)
-                                    case final day?)
-                                  _Day(day),
-                                MessageBubbleWidget(
-                                    message: messages[index],
-                                    previous:
-                                        index == 0 ? null : messages[index - 1],
-                                    next: index == messages.length - 1
-                                        ? null
-                                        : messages[index + 1]),
-                              ]),
-                        ),
-                      ),
-                    ),
-        ),
+        Expanded(child: _said(chat)),
         if (chat.isSending)
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -230,6 +181,67 @@ class _ChatScreenState extends State<ChatScreen> {
           below: emojiPicker ? _faces(look) : null,
         ),
       ])),
+    );
+  }
+
+  Widget _said(ChatController chat) {
+    final model = chat.messageModel;
+    final messages = model?.message;
+    if (messages == null) {
+      return Center(
+        child: chat.isTalkMissing
+            ? SingleChildScrollView(
+                child: LavkooEmpty(
+                    scene: LavkooScene.candleOut,
+                    title: getTranslated('could_not_be_read', context)!,
+                    action: CustomButton(
+                        buttonText: getTranslated('try_again', context),
+                        onTap: _open)),
+              )
+            : const LavkooRings(width: 72),
+      );
+    }
+    if (messages.isEmpty) {
+      return SingleChildScrollView(
+        child: LavkooEmpty(
+            scene: LavkooScene.chat,
+            title: getTranslated('no_talk_yet', context)!,
+            note: getTranslated('say_the_first_word', context)),
+      );
+    }
+
+    return CustomScrollView(
+      controller: scrollController,
+      reverse: true,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          sliver: LavkooPager(
+            controller: scrollController,
+            onPaginate: (offset) => chat.getMessageList(
+                context, widget.id, offset,
+                reload: false, userType: widget.userType),
+            totalSize: model!.totalSize,
+            offset: model.offset,
+            limit: model.limit,
+            sliver: SliverList.builder(
+              itemCount: messages.length,
+              itemBuilder: (context, index) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_willShowDate(index, model) case final day?) _Day(day),
+                    MessageBubbleWidget(
+                        message: messages[index],
+                        previous: index == 0 ? null : messages[index - 1],
+                        next: index == messages.length - 1
+                            ? null
+                            : messages[index + 1]),
+                  ]),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

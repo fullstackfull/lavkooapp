@@ -123,7 +123,16 @@ class MessageBubbleWidget extends StatelessWidget {
           chatProvider.getChatTimeWithPrevious(message, previous).isNotEmpty);
 }
 
-/// A file of the talk, which a touch keeps on the telephone.
+/// A size as the shop writes it, "14.00B", the way one reads it: "14 B".
+String sizeInWords(String written) {
+  final parts = RegExp(r'^([\d.]+)\s*(\D+)$').firstMatch(written);
+  final size = double.tryParse(parts?[1] ?? '');
+  if (size == null) return written;
+
+  return '${size % 1 == 0 ? size.round() : size}\u00A0${parts![2]}';
+}
+
+/// A file of the talk, which a touch keeps on the telephone while the shop still has it.
 class _FileItem extends StatelessWidget {
   final Attachment file;
 
@@ -134,13 +143,19 @@ class _FileItem extends StatelessWidget {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final name = '${file.key}';
+    final address = file.path;
+    final size = file.size;
 
     return LavkooPane(
       kind: PaneKind.solid,
       outline: RoundOutline(look.innerCorners),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      onTap: () => downloadFromTalk(context, url: file.path!, name: name),
-      label: '${getTranslated('download', context)} $name',
+      onTap: address == null
+          ? null
+          : () => downloadFromTalk(context, url: address, name: name),
+      label: address == null
+          ? null
+          : '${getTranslated('download', context)} $name',
       child: SizedBox(
         width: 220,
         child: Row(children: [
@@ -157,14 +172,17 @@ class _FileItem extends StatelessWidget {
                       textAlign: beginningOf(context),
                       style: textBold.copyWith(
                           fontSize: 14.5, color: palette.text)),
-                  Text('${file.size}',
-                      textDirection: TextDirection.ltr,
-                      textAlign: beginningOf(context),
-                      style: textRegular.copyWith(
-                          fontSize: 13, color: palette.mutedText)),
+                  if (address == null || size != null)
+                    Text(
+                        address == null
+                            ? getTranslated('file_is_gone', context)!
+                            : keptApart(sizeInWords(size!)),
+                        style: textRegular.copyWith(
+                            fontSize: 13, color: palette.mutedText)),
                 ]),
           ),
-          Icon(Icons.file_download_outlined, color: palette.text),
+          if (address != null)
+            Icon(Icons.file_download_outlined, color: palette.text),
         ]),
       ),
     );
@@ -219,9 +237,7 @@ class _MediaGridWidgetState extends State<MediaGridWidget> {
       }
     }
 
-    setState(() {
-      _videoThumbnails = thumbnails;
-    });
+    if (mounted) setState(() => _videoThumbnails = thumbnails);
   }
 
   /// How many are drawn; the last of them counts those that are not.

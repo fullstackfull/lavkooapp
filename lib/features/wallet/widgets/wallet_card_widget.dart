@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/widgets/add_fund_dialogue_widget.dart';
@@ -56,7 +57,11 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = LavkooLook.of(context).garden.lampCardInk;
-    final ledger = context.watch<WalletController>().walletTransactionModel;
+    final wallet = context.watch<WalletController>();
+    final balance = wallet.walletTransactionModel?.totalWalletBalance ??
+        (wallet.isLedgerMissing
+            ? context.watch<ProfileController>().balance
+            : null);
 
     return LavkooPane(
       kind: PaneKind.lamp,
@@ -76,17 +81,19 @@ class _Card extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             // A balance that is not known yet is no zero.
-            child: ledger == null
-                ? const LavkooBones(child: LavkooBone(width: 190, height: 36))
-                : FittedBox(
+            child: balance != null
+                ? FittedBox(
                     fit: BoxFit.scaleDown,
                     child: LavkooMoney(
-                        PriceConverter.convertPrice(
-                            context, ledger.totalWalletBalance ?? 0),
+                        PriceConverter.convertPrice(context, balance),
                         size: 50,
                         color: ink,
                         smallColor: ink),
-                  ),
+                  )
+                : wallet.isLedgerMissing
+                    ? null
+                    : const LavkooBones(
+                        child: LavkooBone(width: 190, height: 36)),
           ),
         ),
       ]),

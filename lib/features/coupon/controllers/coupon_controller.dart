@@ -95,17 +95,23 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
 
   List<Coupons>? couponList;
   CouponItemModel? couponItemModel;
+
+  /// Whether the shop was asked for the customer's coupons and did not give them.
+  bool get areCouponsMissing => _areCouponsMissing;
+  bool _areCouponsMissing = false;
+
   Future<void> getCouponList(BuildContext context, int offset) async {
+    _areCouponsMissing = false;
     _isLoading = true;
-    ApiResponseModel apiResponse = await couponRepo!.getList(offset: offset);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      couponList = [];
-      _isLoading = false;
-      couponList!.addAll(
-          CouponItemModel.fromJson(apiResponse.response!.data).coupons!);
-      couponItemModel = CouponItemModel.fromJson(apiResponse.response!.data);
+    final ApiResponseModel apiResponse =
+        await couponRepo!.getList(offset: offset);
+    final bool haveCome = apiResponse.response?.statusCode == 200;
+    if (haveCome) {
+      final page = CouponItemModel.fromJson(apiResponse.response!.data);
+      couponItemModel = page;
+      couponList = [...page.coupons!];
     }
+    _areCouponsMissing = !haveCome;
     _isLoading = false;
     notifyListeners();
   }

@@ -28,6 +28,10 @@ class AddressController with ChangeNotifier {
   List<AddressModel>? _addressList;
   List<AddressModel>? get addressList => _addressList;
 
+  /// Whether the shop was asked for the addresses and did not give them.
+  bool get areAddressesMissing => _areAddressesMissing;
+  bool _areAddressesMissing = false;
+
   List<AddressRegionModel> _addressRegions = const <AddressRegionModel>[];
   List<AddressCityModel> _addressCities = const <AddressCityModel>[];
   AddressRegionModel? _chosenRegion;
@@ -243,11 +247,13 @@ class AddressController with ChangeNotifier {
       bool isBilling = false,
       bool all = false}) async {
     _addressList = null;
+    _areAddressesMissing = false;
     _addressList = await addressServiceInterface.getList(
         isShipping: isShipping,
         isBilling: isBilling,
         fromRemove: fromRemove,
         all: all);
+    _areAddressesMissing = _addressList == null;
     notifyListeners();
     return _addressList;
   }

@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_tabs.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -113,21 +114,26 @@ class _OrderScreenState extends State<OrderScreen> {
       // customer while storefronts are off: the screen is unchanged until there is something to choose.
       const SliverToBoxAdapter(child: OrderMarketFilterWidget()),
       const SliverToBoxAdapter(child: SizedBox(height: 10)),
-      if (model == null)
+      if (orders.isHistoryMissing)
+        SliverFillRemaining(
+            hasScrollBody: false,
+            child: LavkooAskAgain(
+                onAsk: () =>
+                    orders.getOrderList(1, orders.selectedType, refresh: true)))
+      else if (model == null)
         const SliverToBoxAdapter(child: OrderShimmerWidget())
       else if (model.orders?.isEmpty ?? true)
         SliverFillRemaining(
             hasScrollBody: false, child: _nothing(orders.orderTypeIndex))
       else
-        SliverToBoxAdapter(
-          child: PaginatedListView(
-            scrollController: _scroll,
-            onPaginate: (offset) async =>
-                orders.getOrderList(offset!, orders.selectedType),
-            totalSize: model.totalSize,
-            offset: int.tryParse(model.offset ?? '') ?? 1,
-            itemView: _shelves(orders.orderTypeIndex, model.orders!),
-          ),
+        LavkooPager(
+          controller: _scroll,
+          onPaginate: (offset) =>
+              orders.getOrderList(offset, orders.selectedType),
+          totalSize: model.totalSize,
+          offset: int.tryParse(model.offset ?? '') ?? 1,
+          sliver: SliverToBoxAdapter(
+              child: _shelves(orders.orderTypeIndex, model.orders!)),
         ),
     ];
   }
