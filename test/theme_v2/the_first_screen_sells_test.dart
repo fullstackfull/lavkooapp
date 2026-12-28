@@ -25,9 +25,10 @@ class _Addresses extends Fake implements AddressServiceInterface {}
 
 /// A shop whose home is made of [home].
 class _AHome extends FakeThemeService {
-  _AHome(this.home, {this.isSoldOut = false});
+  _AHome(this.home, {this.header = const [], this.isSoldOut = false});
 
   final List<Map<String, dynamic>> home;
+  final List<Map<String, dynamic>> header;
   final bool isSoldOut;
 
   @override
@@ -43,7 +44,7 @@ class _AHome extends FakeThemeService {
         'checksum': page,
         'schema_version': 1,
         'engine_version': 1,
-        'sections': page == 'home' ? home : const <Map<String, dynamic>>[],
+        'sections': page == 'home' ? home : header,
       }));
 
   @override
@@ -78,6 +79,16 @@ void main() {
     ];
   final categories = aSection('category_grid')..['id'] = 2;
   final products = aSection('product_slider')..['id'] = 3;
+  final header = [
+    for (final (id, type) in const [
+      (4, 'announcement_bar'),
+      (5, 'announcement_bar'),
+      (6, 'product_signs')
+    ])
+      aSection(type)
+        ..['id'] = id
+        ..['uuid'] = '$id',
+  ];
 
   Future<void> open(WidgetTester tester, _AHome shop, Size screen,
       {String language = 'ar'}) async {
@@ -115,33 +126,36 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  for (final screen in const [Size(390, 844), Size(360, 740)]) {
-    for (final language in const ['ar', 'en']) {
-      testWidgets(
-          'on ${screen.width.round()} by ${screen.height.round()} in $language',
-          (tester) async {
-        await open(tester, _AHome([lead, categories, products]), screen,
-            language: language);
+  for (final (screen, language, above) in [
+    for (final screen in const [Size(390, 844), Size(360, 740)])
+      for (final language in const ['ar', 'en'])
+        for (final above in [const <Map<String, dynamic>>[], header])
+          (screen, language, above),
+  ]) {
+    testWidgets(
+        'on ${screen.width.round()} by ${screen.height.round()} in $language'
+        '${above.isEmpty ? '' : ' under two announcements'}', (tester) async {
+      await open(
+          tester, _AHome([lead, categories, products], header: above), screen,
+          language: language);
 
-        final seen = Rect.fromLTRB(
-            0, clock, screen.width, screen.height - hand - LavkooNavBar.height);
-        final first = find.byType(LavkooSmallProduct).first;
-        for (final part in [
-          find.byIcon(Icons.search_rounded).first,
-          find.descendant(of: first, matching: find.byType(LavkooName)),
-          find.descendant(of: first, matching: find.textContaining('1,500')),
-        ]) {
-          final place = tester.getRect(part);
-          expect(
-              seen.contains(place.topLeft) && seen.contains(place.bottomRight),
-              isTrue,
-              reason: '$place in $seen');
-        }
-        expect(tester.getRect(find.byType(LavkooLeadingPicture)).bottom,
-            lessThan(screen.height * 2 / 3));
-        await leave(tester);
-      });
-    }
+      final seen = Rect.fromLTRB(
+          0, clock, screen.width, screen.height - hand - LavkooNavBar.height);
+      final first = find.byType(LavkooSmallProduct).first;
+      for (final part in [
+        find.byIcon(Icons.search_rounded).first,
+        find.descendant(of: first, matching: find.byType(LavkooName)),
+        find.descendant(of: first, matching: find.textContaining('1,500')),
+      ]) {
+        final place = tester.getRect(part);
+        expect(seen.contains(place.topLeft) && seen.contains(place.bottomRight),
+            isTrue,
+            reason: '$place in $seen');
+      }
+      expect(tester.getRect(find.byType(LavkooLeadingPicture)).bottom,
+          lessThan(screen.height * 2 / 3));
+      await leave(tester);
+    });
   }
 
   testWidgets('and what stands right under its first part is not shown twice',

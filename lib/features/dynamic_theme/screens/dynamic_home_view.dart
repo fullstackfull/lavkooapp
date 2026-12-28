@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/first_products.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
 import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
@@ -30,10 +31,13 @@ class HomeLead {
   /// What the header stands over while it is open.
   final LavkooLook look;
 
+  /// The strips of words that lie on the picture where they stand before it.
+  static const _strips = {'announcement_bar', 'ticker'};
+
   /// The part that leads [theme]'s home in the look of [page], or null where none reaches up there.
   static HomeLead? of(LavkooLook page, DynamicThemeController theme) {
     final shown = _shownBy(theme);
-    final place = shown.indexWhere((part) => part.type != 'announcement_bar');
+    final place = shown.indexWhere((part) => !_strips.contains(part.type));
     if (place < 0) return null;
 
     final look = BannerSectionRenderer.leadingLook(page, shown[place]);
@@ -43,7 +47,10 @@ class HomeLead {
   static List<ThemeSectionSchema> _shownBy(DynamicThemeController theme) => [
         ...theme.headerSections,
         ...theme.sections,
-      ].where((section) => !section.floats).toList(growable: false);
+      ]
+          .where((section) =>
+              !section.floats && section.type != ProductSigns.type)
+          .toList(growable: false);
 }
 
 /// The published home content, embedded INSIDE the app's own home screen.

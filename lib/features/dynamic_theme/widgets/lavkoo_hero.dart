@@ -80,6 +80,10 @@ enum HeroStyle {
 class _LavkooHeroState extends State<LavkooHero> {
   static const double _mostOfTheScreen = .78;
 
+  /// How far down the screen a picture that leads the page reaches at most, with all that lies on
+  /// it: under it something of the shop is seen before anybody scrolls.
+  static const double _mostOfALead = .65;
+
   int _slide = 0;
 
   @override
@@ -98,6 +102,7 @@ class _LavkooHeroState extends State<LavkooHero> {
     final kind = HeroStyle.of(widget.section, look);
     final motion = LavkooMotion.of(context);
     final screen = MediaQuery.sizeOf(context);
+    final lead = LavkooLead.of(context);
 
     final isImmersive = kind == HeroStyle.immersive;
     final isFullscreen = kind == HeroStyle.fullscreen;
@@ -117,7 +122,12 @@ class _LavkooHeroState extends State<LavkooHero> {
         : math.min(
             (screen.width * share)
                 .clamp(200.0, asked.clamp(200, 640).toDouble()),
-            math.max(180.0, screen.height * look.layout.heroMost),
+            math.max(
+                180.0,
+                math.min(
+                    screen.height * look.layout.heroMost,
+                    screen.height * _mostOfALead -
+                        (lead?.covered ?? double.negativeInfinity))),
           );
     final corners = isFullscreen
         ? BorderRadius.zero
@@ -126,7 +136,6 @@ class _LavkooHeroState extends State<LavkooHero> {
                 bottom: Radius.circular(look.shape.radiusCard))
             : look.cardCorners;
 
-    final lead = LavkooLead.of(context);
     final interval = Duration(
         milliseconds: settings.integer('interval', 5000).clamp(3000, 20000));
     // As high as the place it is given: large words may need more than the photo's own height.
