@@ -22,17 +22,17 @@
     "family": "shared",
     "kind": "dialog",
     "holds": {},
-    "old look": {
-      "plain dialogs": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The picture hangs in a frame on two cords under a lamp in a dark room, can be drawn nearer with two fingers and is pulled down to be put away."
   },
   "lib/common/basewidget/no_internet_screen_widget.dart#NoInternetOrDataScreenWidget": {
     "family": "shared",
     "kind": "frame",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The thing that is missed stands in a lit niche with one way on, and the lamp of the niche is out while the shop cannot be reached."
   },
   "lib/common/basewidget/not_logged_in_bottom_sheet_widget.dart#NotLoggedInBottomSheetWidget": {
     "family": "shared",
@@ -61,7 +61,8 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A long choice is a register with a letter at the head of each group and a search that finds a word however it is written; the chosen one carries the lamp."
   },
   "lib/common/page/lavkoo_sheet.dart#LavkooConfirm": {
     "family": "shared",

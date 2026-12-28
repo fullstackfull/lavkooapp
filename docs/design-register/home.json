@@ -5,7 +5,6 @@
     "holds": {
       "lists": 7,
       "opens": [
-        "ImageDialog",
         "NotLoggedInBottomSheetWidget",
         "ProductSigns.open"
       ]

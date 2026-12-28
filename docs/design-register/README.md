@@ -60,9 +60,7 @@ picture, has to be looked at. `shared` tells how often each mark stands there an
 
 | Part | Old look |
 |---|---|
-| `lib/common/basewidget/custom_button_widget.dart#CustomButton` | picture files |
-| `lib/common/basewidget/custom_image_widget.dart#CustomImageWidget` | picture files |
-| `lib/common/basewidget/lavkoo_shade_picker.dart#LavkooShadePicker` | colours by hand |
+
 
 ## What nothing shows any more
 
@@ -76,12 +74,12 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 
 | Kind | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| dialog | 2 | 2 | 9 | 13 |
-| frame | 3 | 5 | 1 | 9 |
+| dialog | 0 | 4 | 9 | 13 |
+| frame | 0 | 8 | 1 | 9 |
 | page | 5 | 65 | 32 | 102 |
-| section | 9 | 52 | 0 | 61 |
-| sheet | 13 | 34 | 6 | 53 |
-| **all** | 32 | 158 | 48 | 238 |
+| section | 0 | 61 | 0 | 61 |
+| sheet | 12 | 35 | 6 | 53 |
+| **all** | 17 | 173 | 48 | 238 |
 
 44 of them are opened by nothing in the app.
 
@@ -103,7 +101,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [dashboard](dashboard.json) | 0 | 4 | 0 | 4 |
 | [deal](deal.json) | 0 | 2 | 0 | 2 |
 | [deep_link](deep_link.json) | 1 | 1 | 0 | 2 |
-| [dynamic_theme](dynamic_theme.json) | 11 | 54 | 2 | 67 |
+| [dynamic_theme](dynamic_theme.json) | 0 | 65 | 2 | 67 |
 | [health](health.json) | 0 | 0 | 40 | 40 |
 | [home](home.json) | 0 | 2 | 0 | 2 |
 | [location](location.json) | 0 | 0 | 2 | 2 |
@@ -125,10 +123,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [review](review.json) | 1 | 0 | 1 | 2 |
 | [search_product](search_product.json) | 0 | 1 | 0 | 1 |
 | [setting](setting.json) | 0 | 4 | 0 | 4 |
-| [shared](shared.json) | 3 | 5 | 0 | 8 |
+| [shared](shared.json) | 0 | 8 | 0 | 8 |
 | [shipping](shipping.json) | 0 | 1 | 0 | 1 |
 | [shop](shop.json) | 1 | 4 | 0 | 5 |
-| [splash](splash.json) | 1 | 0 | 0 | 1 |
+| [splash](splash.json) | 0 | 1 | 0 | 1 |
 | [storefront](storefront.json) | 0 | 3 | 0 | 3 |
 | [support](support.json) | 0 | 4 | 0 | 4 |
 | [tracking](tracking.json) | 0 | 1 | 0 | 1 |

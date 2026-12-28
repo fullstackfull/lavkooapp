@@ -17,7 +17,6 @@
       "opens": [
         "CancelOrderDialogWidget",
         "DeliveryManReviewDialogWidget",
-        "ImageDialog",
         "NotLoggedInBottomSheetWidget",
         "OrderPaymentMethodBottomSheetWidget",
         "RefundProductBottomSheetWidget",

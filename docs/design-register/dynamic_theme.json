@@ -278,7 +278,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The name of the brand hangs on two cords as a lit plate with its mark, and what it makes stands below on a wooden shelf in arches that come up one after the other."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#bundle": {
     "family": "dynamic_theme",
@@ -287,7 +288,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The pieces look out of a box tied with a bow, the saving of the whole set hangs from it as a tag, and a line of each piece ticks when it goes into the bag."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#category_showcase": {
     "family": "dynamic_theme",
@@ -296,7 +298,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The department is a gate with its picture in it, its smaller departments are doors beside each other on a floor of light, and its products follow."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#clearance_sale": {
     "family": "dynamic_theme",
@@ -305,7 +308,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The last pieces hang from a rail as tags on loops with the saving written large above each, and swing when they are pushed."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#deal_of_the_day": {
     "family": "dynamic_theme",
@@ -314,7 +318,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "One product stands on a lit stage in an arch, a line around it tells what is left of the day, and its price and the two ways on stand at its foot."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#featured_deal": {
     "family": "dynamic_theme",
@@ -323,7 +328,8 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "Each chosen product stands under a bell of glass on a plate of sand that carries its saving, all of them in one dark window."
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#flash_deal": {
     "family": "dynamic_theme",
@@ -362,14 +368,16 @@
       "lists": 4
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The shop is its own front with its name over a striped awning, its cover in the window and its sign hanging in it; a shut shop has its lights out and says so on the door."
   },
   "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#blog_posts": {
     "family": "dynamic_theme",
     "kind": "section",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The newest article is the opening page of a magazine with its picture and its day in large figures, and the others follow as its contents."
   },
   "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#trending_searches": {
     "family": "dynamic_theme",
@@ -406,14 +414,8 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
-  },
-  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#_StoryView": {
-    "family": "dynamic_theme",
-    "kind": "dialog",
-    "holds": {},
-    "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "Shops stand beside each other as a street of fronts under awnings, each with its window, its sign and what customers gave it."
   },
   "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#before_after": {
     "family": "dynamic_theme",
@@ -574,7 +576,8 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "What a merchant lets float rises from beneath the foot on a spring, its picture stands in an arch and looks over the edge, and it is pulled down or closed to be put away."
   },
   "lib/features/dynamic_theme/widgets/product_signs.dart#ProductSigns.open": {
     "family": "dynamic_theme",
@@ -593,5 +596,13 @@
     },
     "state": "apart",
     "why": "It draws nothing: it tells the first section of a page that it is the head of it."
+  },
+  "lib/features/dynamic_theme/widgets/story_view.dart#StoryView": {
+    "family": "dynamic_theme",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A story opens as a circle out of the medal that was touched, fills the whole screen with beads that tell how far it is, and goes with the hand that pulls it down."
   }
 }

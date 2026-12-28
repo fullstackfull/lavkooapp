@@ -14,10 +14,7 @@
     "family": "refund",
     "kind": "page",
     "holds": {
-      "lists": 1,
-      "opens": [
-        "ImageDialog"
-      ]
+      "lists": 1
     },
     "old look": {},
     "state": "composed",

@@ -10,7 +10,7 @@ import 'support/this_app.dart';
 /// it was composed anew wears nothing of the old look, and the screens that still wait only become fewer.
 void main() {
   /// How many screens still wait. Take it down when some were composed; it never goes up.
-  const int waitingAtMost = 32;
+  const int waitingAtMost = 17;
 
   const String how =
       'Run `dart run tool/design_register.dart build` and commit docs/design-register.';
