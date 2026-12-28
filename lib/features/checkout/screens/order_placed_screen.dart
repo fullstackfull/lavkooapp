@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -87,8 +89,10 @@ class _Thanks extends StatelessWidget {
   final PlacedOrder order;
   final bool isGuest;
 
-  /// Of the flower, as a part of the height that is free. It steps back before a paper with several numbers.
-  double get _share => order.isSeveral ? .28 : .42;
+  /// What the thanks and the paper take of the height. The flower steps back before them, so that a small phone shows the number and the
+  /// amount at once as well.
+  double get _words =>
+      420 + (order.isSeveral ? 40.0 * order.numbers.length : 0);
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +115,9 @@ class _Thanks extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
         child: Column(children: [
           LavkooFlower(
-              size: (box.maxHeight * _share).clamp(170.0, 300.0),
+              size: math
+                  .min(box.maxHeight * .42, box.maxHeight - _words)
+                  .clamp(104.0, 300.0),
               label: headline),
           Semantics(
             header: true,
