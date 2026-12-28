@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// One thing that was said. What the customer said stands at the end of the line in the colour of the shop, what was answered at its start.
 /// Several in a row by the same one are drawn as one group.
@@ -32,8 +34,9 @@ class TalkBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final wide = Radius.circular(look.shape.radiusCard.clamp(4, 20).toDouble());
-    const near = Radius.circular(5);
+    const wide = Radius.circular(20);
+    const near = Radius.circular(6);
+    final night = look.night;
     final corners = isMe
         ? BorderRadiusDirectional.only(
             topStart: wide,
@@ -52,29 +55,32 @@ class TalkBubble extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
             borderRadius: corners,
-            color: isMe ? palette.primary : palette.surface,
-            border: isMe ? null : Border.all(color: palette.border)),
+            gradient: isMe ? PaneDecoration.stageOf(night) : null,
+            color: isMe ? null : palette.surface,
+            border:
+                Border.all(color: isMe ? night.garden.line : look.garden.line)),
         child: InkWell(
           onTap: onTap,
           borderRadius: corners.resolve(Directionality.of(context)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(words,
-                      style: textRegular.copyWith(
-                          fontSize: 15,
+                      textDirection: directionOf(words),
+                      style: textMedium.copyWith(
+                          fontSize: 15.5,
                           height: 1.55,
-                          color: isMe ? palette.onPrimary : palette.text)),
+                          color: isMe ? night.palette.text : palette.text)),
                   if (time != null)
                     Text(time!,
                         style: textRegular.copyWith(
-                            fontSize: 12,
+                            fontSize: 13,
                             height: 1.7,
                             color: isMe
-                                ? palette.onPrimary.withValues(alpha: .82)
+                                ? night.garden.secondInk
                                 : palette.mutedText)),
                 ]),
           ),
@@ -124,14 +130,12 @@ class TalkComposer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final corners =
-        BorderRadius.circular(look.shape.radiusButton.clamp(4, 24).toDouble());
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-          color: palette.surface,
-          border: Border(top: BorderSide(color: palette.border))),
+      decoration: PaneDecoration.of(look,
+          kind: PaneKind.solid,
+          outline: RoundOutline(
+              BorderRadius.vertical(top: look.stageCorners.topLeft))),
       child: SafeArea(
         top: false,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -141,109 +145,16 @@ class TalkComposer extends StatelessWidget {
             child: AbsorbPointer(
               absorbing: isBusy || isShut,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                 child:
                     Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minHeight: 50, maxHeight: 140),
-                      decoration: BoxDecoration(
-                          color: palette.surfaceAlt, borderRadius: corners),
-                      child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (onFace != null)
-                              IconButton(
-                                  tooltip: 'Emoji',
-                                  constraints: const BoxConstraints.tightFor(
-                                      width: 46, height: 50),
-                                  onPressed: onFace,
-                                  icon: Icon(
-                                      isFaceOn
-                                          ? Icons.keyboard_alt_outlined
-                                          : Icons.emoji_emotions_outlined,
-                                      size: 22,
-                                      color: isFaceOn
-                                          ? palette.primary
-                                          : palette.mutedText))
-                            else
-                              const SizedBox(width: 16),
-                            Expanded(
-                              child: TextField(
-                                controller: controller,
-                                minLines: 1,
-                                maxLines: 5,
-                                textInputAction: TextInputAction.newline,
-                                onTap: onFocus,
-                                style: textRegular.copyWith(
-                                    fontSize: 15,
-                                    height: 1.5,
-                                    color: palette.text),
-                                decoration: InputDecoration(
-                                    isDense: true,
-                                    filled: false,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    hintText: hint,
-                                    hintStyle: textRegular.copyWith(
-                                        fontSize: 15, color: palette.mutedText),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 14)),
-                              ),
-                            ),
-                            IconButton(
-                                tooltip: getTranslated('attachment', context),
-                                constraints: const BoxConstraints.tightFor(
-                                    width: 48, height: 50),
-                                onPressed: onAttach,
-                                icon: Icon(Icons.attach_file_rounded,
-                                    size: 22, color: palette.mutedText)),
-                          ]),
-                    ),
-                  ),
+                  Expanded(child: _field(context, look)),
                   const SizedBox(width: 8),
-                  ListenableBuilder(
-                    listenable: controller,
-                    builder: (context, _) {
-                      final isReady =
-                          hasMore || controller.text.trim().isNotEmpty;
-
-                      return Semantics(
-                        button: true,
-                        label: getTranslated('send', context),
-                        excludeSemantics: true,
-                        child: AnimatedContainer(
-                          duration: LavkooMotion.of(context).duration * .5,
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                              color: isReady
-                                  ? palette.primary
-                                  : palette.surfaceAlt,
-                              borderRadius: corners),
-                          child: InkWell(
-                            borderRadius: corners,
-                            onTap: onSend,
-                            child: isBusy
-                                ? Padding(
-                                    padding: const EdgeInsets.all(15),
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: isReady
-                                            ? palette.onPrimary
-                                            : palette.primary))
-                                : Icon(Icons.send_rounded,
-                                    size: 22,
-                                    color: isReady
-                                        ? palette.onPrimary
-                                        : palette.mutedText),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  _SendButton(
+                      controller: controller,
+                      hasMore: hasMore,
+                      isBusy: isBusy,
+                      onSend: onSend),
                 ]),
               ),
             ),
@@ -253,6 +164,112 @@ class TalkComposer extends StatelessWidget {
       ),
     );
   }
+
+  Widget _field(BuildContext context, LavkooLook look) {
+    final palette = look.palette;
+    final words =
+        textMedium.copyWith(fontSize: 15.5, height: 1.5, color: palette.text);
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52, maxHeight: 140),
+      decoration: BoxDecoration(
+          color: look.garden.fill, borderRadius: BorderRadius.circular(26)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        if (onFace != null)
+          _InField(
+              icon: isFaceOn
+                  ? Icons.keyboard_alt_outlined
+                  : Icons.emoji_emotions_outlined,
+              label: getTranslated('emoji', context)!,
+              isOn: isFaceOn,
+              onTap: onFace!)
+        else
+          const SizedBox(width: 18),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            minLines: 1,
+            maxLines: 5,
+            textInputAction: TextInputAction.newline,
+            onTap: onFocus,
+            style: words,
+            decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintText: hint,
+                hintStyle: words.copyWith(color: palette.mutedText),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14)),
+          ),
+        ),
+        _InField(
+            icon: Icons.attach_file_rounded,
+            label: getTranslated('attachment', context)!,
+            onTap: onAttach),
+      ]),
+    );
+  }
+}
+
+/// A small way beside the words that are being written.
+class _InField extends StatelessWidget {
+  const _InField(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      this.isOn = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return LavkooPress(
+      onTap: onTap,
+      label: label,
+      outline: RoundOutline.all(26),
+      child: SizedBox(
+        width: 48,
+        height: 52,
+        child: Icon(icon,
+            size: 22,
+            color: isOn ? look.garden.sandText : look.garden.secondInk),
+      ),
+    );
+  }
+}
+
+/// Lights up as soon as there is something to send.
+class _SendButton extends StatelessWidget {
+  const _SendButton(
+      {required this.controller,
+      required this.hasMore,
+      required this.isBusy,
+      required this.onSend});
+
+  final TextEditingController controller;
+  final bool hasMore;
+  final bool isBusy;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => LavkooRoundGlass(
+          size: 48,
+          isLit: hasMore || controller.text.trim().isNotEmpty,
+          label: getTranslated('send', context)!,
+          onTap: onSend,
+          icon: isBusy ? null : Icons.send_rounded,
+          child: isBusy ? const LavkooRings(width: 26) : null,
+        ),
+      );
 }
 
 /// A picture that will go with what is written, and what takes it away again.

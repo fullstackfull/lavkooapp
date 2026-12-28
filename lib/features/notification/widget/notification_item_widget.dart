@@ -1,114 +1,171 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
-import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/features/notification/widget/notification_dialog_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
+import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
+import 'package:syriapharmacy/features/notification/widget/notification_dialog_widget.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// Something the shop wrote. While nobody has opened it, it stands out with its picture in a niche; once it was read, it is a line of its day.
 class NotificationItemWidget extends StatelessWidget {
+  const NotificationItemWidget({super.key, required this.notificationItem});
+
   final NotificationItem notificationItem;
-  final int index;
-  const NotificationItemWidget(
-      {super.key, required this.notificationItem, required this.index});
+
+  bool get _isNew => notificationItem.seen == null;
+
+  void _open(BuildContext context) {
+    context.read<NotificationController>().seenNotification(notificationItem.id!);
+    showModalBottomSheet(
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        useSafeArea: true,
+        context: context,
+        builder: (_) =>
+            NotificationDialogWidget(notificationModel: notificationItem));
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final notifications = context.watch<NotificationController>();
-    final isNew = notificationItem.seen == null;
-    final written = notificationItem.createdAt ?? '';
+  Widget build(BuildContext context) =>
+      _isNew ? _asLetter(context) : _asLine(context);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_willShowDate(index, notifications.notificationModel?.notification))
-        LavkooHeading(DateConverter.getRelativeDateStatus(written, context),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10)),
-      LavkooPanel(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+  Widget _asLetter(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Semantics(
+      hint: getTranslated('not_read_yet', context),
+      child: LavkooPane(
+        margin: const EdgeInsets.fromLTRB(
+            LavkooPage.gutter, 0, LavkooPage.gutter, 12),
         padding: const EdgeInsets.all(14),
-        color: isNew ? palette.surfaceAlt : null,
-        onTap: () {
-          notifications.seenNotification(notificationItem.id!);
-          showModalBottomSheet(
-              backgroundColor: Colors.transparent,
-              isScrollControlled: true,
-              context: context,
-              builder: (context) => NotificationDialogWidget(
-                  notificationModel: notificationItem));
-        },
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: (notificationItem.imageFullUrl?.path ?? '').isEmpty
-                ? const LavkooMark(
-                    icon: Icons.notifications_none_rounded, size: 52)
-                : CustomImageWidget(
-                    width: 52,
-                    height: 52,
-                    image: notificationItem.imageFullUrl!.path!),
-          ),
-          const SizedBox(width: 12),
+        isUnderLamp: true,
+        onTap: () => _open(context),
+        child: Row(children: [
+          LavkooNiche(
+              width: 88, height: 112, child: NotificationPicture(notificationItem)),
+          const SizedBox(width: 16),
           Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                  child: Text(notificationItem.title ?? '',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: (isNew ? textBold : textMedium).copyWith(
-                          fontSize: 15, height: 1.4, color: palette.text)),
-                ),
-                if (isNew) ...[
-                  const SizedBox(width: 8),
-                  Semantics(
-                    label: getTranslated('not_read_yet', context),
-                    child: Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                            color: palette.accent, shape: BoxShape.circle)),
-                  ),
-                ],
-              ]),
-              const SizedBox(height: 2),
-              Text(notificationItem.description ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textRegular.copyWith(
-                      fontSize: 13.5, height: 1.55, color: palette.mutedText)),
-              const SizedBox(height: 4),
-              Text(
-                  written.isEmpty
-                      ? ''
-                      : DateConverter.timeOf(
-                          DateConverter.isoStringToLocalDate(written)),
-                  style: textRegular.copyWith(
-                      fontSize: 12, color: palette.mutedText)),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _title(context, 17, tajawalBlack),
+                const SizedBox(height: 3),
+                Text(notificationItem.description ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection:
+                        directionOf(notificationItem.description ?? ''),
+                    textAlign: beginningOf(context),
+                    style: textRegular.copyWith(
+                        fontSize: 14.5,
+                        height: 1.55,
+                        color: look.garden.secondInk)),
+                const SizedBox(height: 8),
+                Text(momentOf(notificationItem),
+                    style: textBold.copyWith(
+                        fontSize: 13.5,
+                        height: 1.4,
+                        color: look.garden.sandText)),
+              ],
+            ),
           ),
         ]),
       ),
-    ]);
+    );
   }
 
-  bool _willShowDate(int index, List<NotificationItem>? notificationList) {
-    if (notificationList?.isEmpty ?? true) return false;
-    if (index == 0) return true;
+  Widget _asLine(BuildContext context) {
+    final look = LavkooLook.of(context);
 
-    final currentSupportTicket = notificationList?[index];
-    final currentSupportTicketDate =
-        DateTime.tryParse(currentSupportTicket?.createdAt ?? '');
+    return LavkooPress(
+      onTap: () => _open(context),
+      outline: RoundOutline(look.innerCorners),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        child: Row(children: [
+          LavkooMedal(size: 50, child: NotificationPicture(notificationItem)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _title(context, 15, textBold),
+                Text(notificationItem.description ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection:
+                        directionOf(notificationItem.description ?? ''),
+                    textAlign: beginningOf(context),
+                    style: textRegular.copyWith(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: look.palette.mutedText)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(hourOf(notificationItem),
+              style: textRegular.copyWith(
+                  fontSize: 13, color: look.palette.mutedText)),
+        ]),
+      ),
+    );
+  }
 
-    final previousSupportTicket = notificationList?[index - 1];
-    final previousSupportTicketDate =
-        DateTime.tryParse(previousSupportTicket?.createdAt ?? '');
+  Widget _title(BuildContext context, double size, TextStyle style) => Text(
+      notificationItem.title ?? '',
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textDirection: directionOf(notificationItem.title ?? ''),
+      textAlign: beginningOf(context),
+      style: style.copyWith(
+          fontSize: size,
+          height: 1.4,
+          color: LavkooLook.of(context).palette.text));
 
-    return currentSupportTicketDate?.day != previousSupportTicketDate?.day;
+  static DateTime? _when(NotificationItem item) =>
+      DateTime.tryParse(item.createdAt ?? '')?.toLocal();
+
+  static String hourOf(NotificationItem item) {
+    final when = _when(item);
+    return when == null ? '' : DateConverter.timeOf(when);
+  }
+
+  static String momentOf(NotificationItem item) {
+    final when = _when(item);
+    return when == null ? '' : DateConverter.shortMomentOf(when);
+  }
+}
+
+/// The picture that was sent along, or the bell of the shop.
+class NotificationPicture extends StatelessWidget {
+  const NotificationPicture(this.item, {super.key});
+
+  final NotificationItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = item.imageFullUrl?.path ?? '';
+
+    return LayoutBuilder(
+      builder: (context, room) => picture.isEmpty
+          ? Center(
+              child: LavkooStill(LavkooScene.bell, size: room.maxWidth * .72))
+          : CustomImageWidget(
+              image: picture,
+              width: room.maxWidth,
+              height: room.maxHeight,
+              fit: BoxFit.cover),
+    );
   }
 }
