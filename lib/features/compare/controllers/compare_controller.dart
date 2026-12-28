@@ -36,10 +36,64 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
   List<int> compIds = [];
   CompareModel? compareModel;
 
+  /// What was taken from the comparison last. It can be put back until something else is done with the list.
+  List<CompareLists> _takenAway = const [];
+  List<CompareLists> get takenAway => _takenAway;
+
+  bool _isPuttingBack = false;
+  bool get isPuttingBack => _isPuttingBack;
+
+  Future<void> takeAway(CompareLists one) async {
+    final ApiResponseModel answer =
+        await compareServiceInterface.addCompareProductList(one.productId!);
+    if (_isRefused(answer)) return;
+    _takenAway = [one];
+    await _read();
+  }
+
+  Future<void> removeAllCompareList() async {
+    final all = [...?compareModel?.compareLists];
+    final ApiResponseModel answer =
+        await compareServiceInterface.removeAllCompareProductList();
+    if (_isRefused(answer)) return;
+    _takenAway = all;
+    await _read();
+  }
+
+  /// One after the other, so that they stand in the order they had. What the shop does not take back is still offered.
+  Future<void> putBack() async {
+    if (_isPuttingBack) return;
+    _isPuttingBack = true;
+    notifyListeners();
+
+    for (final one in _takenAway) {
+      // Another storefront was opened meanwhile: they belong to the one that was left.
+      if (!_takenAway.contains(one)) break;
+      final ApiResponseModel answer =
+          await compareServiceInterface.addCompareProductList(one.productId!);
+      if (_isRefused(answer)) break;
+      _takenAway = [..._takenAway]..remove(one);
+    }
+    _isPuttingBack = false;
+    await _read();
+  }
+
+  bool _isRefused(ApiResponseModel answer) {
+    if (answer.response?.statusCode == 200) return false;
+    showCustomSnackBarWidget(answer.error.toString(), Get.context!,
+        snackBarType: SnackBarType.error);
+    return true;
+  }
+
   /// Whether the shop said what is compared, or that it cannot.
   bool hasAnswered = false;
 
-  void getCompareList() async {
+  void getCompareList() {
+    _takenAway = const [];
+    _read();
+  }
+
+  Future<void> _read() async {
     ApiResponseModel apiResponse = await compareServiceInterface.getList();
     hasAnswered = true;
     if (apiResponse.response != null &&
@@ -50,22 +104,6 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
       for (int i = 0; i < compareModel!.compareLists!.length; i++) {
         compIds.add(compareModel!.compareLists![i].productId!);
       }
-    } else {
-      showCustomSnackBarWidget(apiResponse.error.toString(), Get.context!,
-          snackBarType: SnackBarType.error);
-    }
-    notifyListeners();
-  }
-
-  void removeAllCompareList() async {
-    ApiResponseModel apiResponse =
-        await compareServiceInterface.removeAllCompareProductList();
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: SnackBarType.success);
-      getCompareList();
     } else {
       showCustomSnackBarWidget(apiResponse.error.toString(), Get.context!,
           snackBarType: SnackBarType.error);
@@ -97,6 +135,7 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
 
     compIds = [];
     compareModel = null;
+    _takenAway = const [];
     hasAnswered = false;
     notifyListeners();
 

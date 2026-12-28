@@ -216,5 +216,6 @@
   "wallet windows CustomCalendarWidget": "shared",
   "wishlist opens getProductDetailsRoute": "banner cart deep_link dynamic_theme home order_details restock search_product shared splash",
   "wishlist says cancel": "checkout dashboard shared",
+  "wishlist says remove": "checkout compare search_product shared",
   "wishlist says search_products": "clearance_sale"
 }

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
-import 'package:syriapharmacy/features/compare/controllers/compare_controller.dart';
+import 'package:syriapharmacy/features/compare/domain/models/compare_model.dart';
 import 'package:syriapharmacy/features/compare/widgets/find_to_compare.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -31,9 +34,10 @@ class _Niche extends StatelessWidget {
 
 /// A product of the comparison in its niche: a touch leads to its page, and in the free corner of the arch it is taken away.
 class CompareCard extends StatelessWidget {
-  const CompareCard({super.key, required this.product});
+  const CompareCard({super.key, required this.product, this.onTakeAway});
 
   final Product? product;
+  final VoidCallback? onTakeAway;
 
   static String tagOf(Product product) =>
       WayToProduct.tagOf(product, 'compared');
@@ -72,18 +76,68 @@ class CompareCard extends StatelessWidget {
             size: _button,
             icon: Icons.close_rounded,
             label: getTranslated('remove', context)!,
-            onTap: () =>
-                context.read<CompareController>().addCompareList(product.id!)),
+            onTap: onTakeAway),
       ),
     ]);
   }
 }
 
-/// On the front of the counter, under a product: another one is chosen in its place.
-class ChooseAnother extends StatelessWidget {
-  const ChooseAnother({super.key, required this.compareId});
+/// Where a product stood until it was taken away. It is still seen as a shade of itself, and a touch puts it back.
+class PlaceOfOneGone extends StatelessWidget {
+  const PlaceOfOneGone(this.product,
+      {super.key, required this.isComingBack, required this.onPutBack});
 
-  final int? compareId;
+  final Product product;
+  final bool isComingBack;
+  final VoidCallback onPutBack;
+
+  static const double _shade = .22;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final undo = getTranslated('undo', context)!;
+
+    return LavkooPress(
+      outline: _Niche.outline,
+      label: '$undo, ${product.name ?? ''}',
+      onTap: isComingBack ? null : onPutBack,
+      child: _Niche(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 1, end: isComingBack ? 1 : _shade),
+          duration: LavkooMotion.of(context).time(MotionFeature.wishlist),
+          builder: (context, seen, _) => Stack(fit: StackFit.expand, children: [
+            DecoratedBox(
+              decoration: PaneDecoration.of(look,
+                  kind: PaneKind.inset, outline: _Niche.outline),
+            ),
+            Opacity(
+              opacity: seen,
+              child: LavkooWindow(
+                outline: _Niche.outline,
+                child: CustomImageWidget(
+                    image: product.thumbnailFullUrl?.path ?? ''),
+              ),
+            ),
+            Center(
+              child: LavkooRoundPlate(
+                child: isComingBack
+                    ? const LavkooRings(width: 28)
+                    : const Icon(Icons.undo_rounded, size: 22),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// On the front of the counter, under a product: another one is chosen in its place. Under a place that is free again, one is added.
+class ChooseAnother extends StatelessWidget {
+  const ChooseAnother({super.key, this.insteadOf});
+
+  final CompareLists? insteadOf;
 
   @override
   Widget build(BuildContext context) {
@@ -91,17 +145,25 @@ class ChooseAnother extends StatelessWidget {
 
     return LavkooPress(
       outline: RoundOutline.all(16),
-      label: getTranslated('choose_another', context),
-      onTap: () => findToCompare(context, insteadOf: compareId),
+      label: getTranslated(
+          insteadOf == null ? 'compare_add' : 'choose_another', context),
+      onTap: () => findToCompare(context, insteadOf: insteadOf),
       child: ExcludeSemantics(
         child: SizedBox(
           height: 44,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(children: [
-              Icon(Icons.swap_horiz_rounded, size: 18, color: ink),
+              Icon(
+                  insteadOf == null
+                      ? Icons.add_rounded
+                      : Icons.swap_horiz_rounded,
+                  size: 18,
+                  color: ink),
               const SizedBox(width: 6),
-              Text(getTranslated('change', context)!,
+              Text(
+                  getTranslated(
+                      insteadOf == null ? 'add_here' : 'change', context)!,
                   style: textBold.copyWith(fontSize: 14, color: ink)),
             ]),
           ),

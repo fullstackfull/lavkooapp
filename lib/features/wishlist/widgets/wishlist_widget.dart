@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_heart.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
@@ -7,8 +8,8 @@ import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/features/wishlist/domain/models/wishlist_model.dart';
-import 'package:syriapharmacy/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -18,6 +19,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -220,7 +222,7 @@ class _WayBack extends StatelessWidget {
   }
 }
 
-/// A product in its niche, with the heart that takes it off the shelf.
+/// A product in its niche, with the heart that takes it off the shelf. Nothing is asked first: the empty niche is the way back.
 class _Standing extends StatelessWidget {
   const _Standing({required this.product, required this.photo});
 
@@ -234,6 +236,8 @@ class _Standing extends StatelessWidget {
     final look = LavkooLook.of(context);
     final isGone = ProductWidget.isSoldOut(product);
     final tag = WayToProduct.tagOf(product, _place);
+    final isLeaving = context.select<WishListController, bool>(
+        (wishes) => wishes.isAsked(product.id));
 
     return Stack(children: [
       LavkooPress(
@@ -274,22 +278,18 @@ class _Standing extends StatelessWidget {
           label: getTranslated('remove_from_wish', context),
           excludeSemantics: true,
           child: GestureDetector(
-            onTap: () => _ask(context),
-            child: LavkooHeart(look: look, isAdded: true, isNew: false),
+            onTap: isLeaving ? null : () => _takeAway(context),
+            child: LavkooHeart(look: look, isAdded: !isLeaving),
           ),
         ),
       ),
     ]);
   }
 
-  void _ask(BuildContext context) => showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) => RemoveFromWishlistBottomSheet(
-          productId: product.id,
-          name: product.name,
-          photo: product.thumbnailFullUrl?.path));
+  void _takeAway(BuildContext context) {
+    LavkooTouch.light();
+    context.read<WishListController>().removeWishList(product.id);
+  }
 }
 
 /// Who makes it, what it is, what others gave it, its price and the way to the basket.

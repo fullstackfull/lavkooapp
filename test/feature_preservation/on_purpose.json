@@ -45,7 +45,9 @@
   "clearance_sale windows ClearanceProductFilterDialog": "The one sheet that narrows and orders every list takes its place.",
   "clearance_sale windows CustomLoaderWidget": "The list behind the sheet shows that it is being read again, so no window stands over the page.",
   "compare says no_color": "What a product does not tell is said in the same words for all it is compared by.",
-  "compare says remove_from_compare_list": "One product goes at a touch and leaves its place open; only the whole comparison is asked about.",
+  "compare says remove_all_compare": "Nothing is asked before the comparison is emptied: every place offers its product back.",
+  "compare says remove_from_compare_list": "A product goes at a touch and its place offers it back, so nothing is asked.",
+  "compare windows RemoveFromCompareListBottomSheet": "A product leaves the comparison at a touch and its place offers it back, so nothing has to be asked first; taking all away works the same way.",
   "contact_us says contact_us_subtitle": "The page opens with one line, we_are_here, and with the ways to call and to write themselves.",
   "contact_us says enter_full_name": "The field is named full_name inside itself; the hint said the same a second time.",
   "contact_us says get_in_touch": "The page opens with one line, we_are_here, and with the ways to call and to write themselves.",
@@ -181,7 +183,8 @@
   "wallet says fast_and_secure": "The ways to pay stand under add_money_via_online; the promise beside them said nothing about any of them.",
   "wallet says if_you_want_to_add_fund_to_your_wallet_then_click_add_fund_button": "The button beside it says add_fund; the sentence explained the button.",
   "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet.",
-  "wishlist says remove_this_item": "The question names the act and shows the product it is about: remove_from_wish.",
+  "wishlist says remove_this_item": "Nothing is asked before a favourite goes: its place offers it back.",
   "wishlist says stock_out": "A product that is sold out says so with the words every card of the shop uses: out_of_stock.",
+  "wishlist windows RemoveFromWishlistBottomSheet": "The heart takes a favourite away at a touch and its place offers it back, so nothing has to be asked first.",
   "wishlist writes searchTextEditingController": "The page is written in through the search field of the kit, which keeps its own words."
 }

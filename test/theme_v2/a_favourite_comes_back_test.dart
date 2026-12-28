@@ -104,8 +104,6 @@ void main() {
 
   Future<void> takeAway(WidgetTester tester, int at) async {
     await tester.tap(find.byType(LavkooHeart).at(at));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(words('en', 'remove')));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 6));
   }
