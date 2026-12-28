@@ -340,8 +340,8 @@ void main() {
       (<String, dynamic>{}, 0, false),
     ]) {
       await page(tester, look, card(aProduct(stock: stock)));
-      expect(
-          find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
+      expect(find.text('Tell me when it is back'),
+          asks ? findsOneWidget : findsNothing);
       expect(find.byTooltip('Add to cart'),
           stock > 0 ? findsOneWidget : findsNothing);
       expect(
@@ -351,7 +351,7 @@ void main() {
     }
 
     await page(tester, {'sold_out': 'tell_me'}, card(aProduct(stock: 0)));
-    await tester.tap(find.text('Request Restock'));
+    await tester.tap(find.text('Tell me when it is back'));
     await tester.pump();
     expect(find.text('Product not found'), findsOneWidget,
         reason: 'it goes the way of the sheet that already asks for it');
