@@ -50,22 +50,41 @@ class LavkooMoney extends StatelessWidget {
     final look = LavkooLook.of(context);
     return LavkooWholeWords(
       Text.rich(
-        TextSpan(children: [
-          for (final (words, isWhole) in partsOf(written))
-            TextSpan(
-                text: words,
-                style: isWhole
-                    ? null
-                    : _small(look, isLetters: !_isFigure(words))),
-        ]),
+        _inParts(look),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         textAlign: textAlign,
-        style: look.figure(size, color: color).copyWith(fontWeight: weight),
+        style: _whole(look),
       ),
       least: least,
     );
   }
+
+  /// How much room it asks for on one line, in letters as large as the reader wants them.
+  double widthIn(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final line = TextPainter(
+      text: TextSpan(
+          style: DefaultTextStyle.of(context).style.merge(_whole(look)),
+          children: [_inParts(look)]),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = line.width;
+    line.dispose();
+    return width;
+  }
+
+  TextSpan _inParts(LavkooLook look) => TextSpan(children: [
+        for (final (words, isWhole) in partsOf(written))
+          TextSpan(
+              text: words,
+              style:
+                  isWhole ? null : _small(look, isLetters: !_isFigure(words))),
+      ]);
+
+  TextStyle _whole(LavkooLook look) =>
+      look.figure(size, color: color).copyWith(fontWeight: weight);
 
   TextStyle _small(LavkooLook look, {required bool isLetters}) => TextStyle(
         fontSize: min(size, max(_leastSmall, size * _smallShare)),

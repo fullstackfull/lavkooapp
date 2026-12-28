@@ -64,3 +64,7 @@ class OrderStateMark extends StatelessWidget {
 /// How many products, in words that agree with the number.
 String countOfItems(BuildContext context, int count) =>
     countedWords(context, count, 'items');
+
+/// How many of them all together: two creams and one oil are three pieces, and two products.
+String countOfPieces(BuildContext context, int count) =>
+    countedWords(context, count, 'pieces');

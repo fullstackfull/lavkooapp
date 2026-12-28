@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_flower.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
@@ -13,7 +12,6 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
-import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
@@ -88,8 +86,8 @@ class _Thanks extends StatelessWidget {
   final PlacedOrder order;
   final bool isGuest;
 
-  /// Of the flower, as a part of the height that is free.
-  static const double _share = .42;
+  /// Of the flower, as a part of the height that is free. It steps back before a paper with several numbers.
+  double get _share => order.isSeveral ? .28 : .42;
 
   @override
   Widget build(BuildContext context) {
@@ -161,12 +159,18 @@ class _Paper extends StatelessWidget {
           const LavkooDots(),
           const SizedBox(height: 8),
         ],
-        for (final number in order.numbers) _Number(number, isGuest: isGuest),
+        if (order.isSeveral) const _WhySeveral(),
+        for (final number in order.numbers)
+          _Number(number, isGuest: isGuest, isAlone: !order.isSeveral),
         if (amount != null) ...[
           const SizedBox(height: 8),
           const LavkooDots(),
-          const SizedBox(height: 10),
-          _Sum(amount, paidWith: order.payment),
+          const SizedBox(height: 5),
+          LavkooSumLine(
+              LavkooSum(
+                  order.payment ?? getTranslated('total_payable', context)!,
+                  amount),
+              isTotal: true),
         ],
       ]),
     );
@@ -192,7 +196,7 @@ class _Photos extends StatelessWidget {
           ),
         Expanded(
           child: Text(
-            pieces == null ? '' : countOfItems(context, pieces!),
+            pieces == null ? '' : countOfPieces(context, pieces!),
             textAlign: TextAlign.end,
             style: textBold.copyWith(
                 fontSize: 15, color: LavkooLook.of(context).palette.text),
@@ -201,13 +205,33 @@ class _Photos extends StatelessWidget {
       ]);
 }
 
+/// Whoever bought one basket is given three numbers: this says why.
+class _WhySeveral extends StatelessWidget {
+  const _WhySeveral();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          getTranslated('each_shop_has_an_order_of_its_own', context)!,
+          style: textRegular.copyWith(
+              fontSize: 14,
+              height: 1.6,
+              color: LavkooLook.of(context).palette.mutedText),
+        ),
+      );
+}
+
 /// The number the customer names when they ask about the order. It is copied with one touch; a guest, who has no list of orders to
 /// find it in again, takes the invoice from here as well.
 class _Number extends StatelessWidget {
-  const _Number(this.number, {required this.isGuest});
+  const _Number(this.number, {required this.isGuest, required this.isAlone});
 
   final int number;
   final bool isGuest;
+
+  /// Whether it is the only one, and says what it is.
+  final bool isAlone;
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(
@@ -224,9 +248,10 @@ class _Number extends StatelessWidget {
     return Row(children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(getTranslated('order_id', context)!,
-              style: textRegular.copyWith(
-                  fontSize: 13, height: 1.4, color: look.palette.mutedText)),
+          if (isAlone)
+            Text(getTranslated('order_id', context)!,
+                style: textRegular.copyWith(
+                    fontSize: 13, height: 1.4, color: look.palette.mutedText)),
           Text('#$number',
               textDirection: TextDirection.ltr,
               style: look.figure(30, color: look.palette.text)),
@@ -273,36 +298,6 @@ class _InvoiceState extends State<_Invoice> {
       );
 }
 
-class _Sum extends StatelessWidget {
-  const _Sum(this.amount, {required this.paidWith});
-
-  final double amount;
-  final String? paidWith;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-
-    return Row(children: [
-      Expanded(
-        child: Text(
-          paidWith ?? getTranslated('total_payable', context)!,
-          style: textMedium.copyWith(
-              fontSize: 14.5, height: 1.45, color: palette.text),
-        ),
-      ),
-      const SizedBox(width: 14),
-      Flexible(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: LavkooMoney(PriceConverter.convertPrice(context, amount),
-              size: 24, color: palette.text),
-        ),
-      ),
-    ]);
-  }
-}
-
 /// Follow the order, or go on looking. More than one order is followed from the list of them; a guest follows theirs by its number.
 class _WaysOn extends StatelessWidget {
   const _WaysOn(this.order, {required this.isGuest});
@@ -334,7 +329,9 @@ class _WaysOn extends StatelessWidget {
           child: LavkooButton(
               look: night,
               height: 54,
-              label: getTranslated('track_order', context)!,
+              label: order.isSeveral
+                  ? getTranslated('track_orders', context)!
+                  : getTranslated('track_order', context)!,
               onTap: _follow),
         ),
         const SizedBox(height: 10),

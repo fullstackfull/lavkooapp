@@ -2882,6 +2882,11 @@
   "points_few": "%s نقاط",
   "points_many": "%s نقطة",
   "points_hundred": "%s نقطة",
+  "pieces_one": "قطعة واحدة",
+  "pieces_two": "قطعتان",
+  "pieces_few": "%s قطع",
+  "pieces_many": "%s قطعة",
+  "pieces_hundred": "%s قطعة",
   "about_mission": "الرسالة",
   "about_mission_words": "تقديم تجربة تسوق فريدة وآمنة لعملائنا من خلال توفير منتجات عالية الجودة وخدمات متميزة.",
   "about_vision": "الرؤية",
@@ -3091,5 +3096,7 @@
   "keep_the_order": "احتفظ به",
   "no_talk_found": "لا محادثة بهذا الاسم",
   "no_talk_found_note": "جرّب جزءًا من اسم المتجر أو المندوب.",
-  "file_is_gone": "لم يعد هذا الملف متاحًا"
+  "file_is_gone": "لم يعد هذا الملف متاحًا",
+  "each_shop_has_an_order_of_its_own": "اشتريت من أكثر من متجر، فلكل متجر طلب برقمه.",
+  "track_orders": "تتبّع الطلبات"
 }

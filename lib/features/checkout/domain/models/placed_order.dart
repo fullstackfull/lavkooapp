@@ -22,6 +22,8 @@ class PlacedOrder {
   /// Whether the guest who ordered has an account now.
   final bool hasOpenedAccount;
 
+  bool get isSeveral => numbers.length > 1;
+
   PlacedOrder takenAs(List<int> numbers, {bool hasOpenedAccount = false}) =>
       PlacedOrder(
         numbers: numbers,

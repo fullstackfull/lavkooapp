@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_bar_total.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_pay_line.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -33,11 +33,12 @@ class CartPayBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LavkooActionBar(
-        child: Row(children: [
-          Expanded(child: LavkooBarTotal(total, isAsking: isAsking)),
-          const SizedBox(width: 12),
-          _CheckoutButton(isOffered: isOffered, count: count, onTap: onTap),
-        ]),
+        child: LavkooPayLine(
+          total: total,
+          isAsking: isAsking,
+          button:
+              _CheckoutButton(isOffered: isOffered, count: count, onTap: onTap),
+        ),
       );
 }
 
@@ -60,8 +61,9 @@ class _CheckoutButton extends StatelessWidget {
       onTap: onTap,
       outline: RoundOutline(corners),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 52, minWidth: 148),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isOffered
               ? Theme.of(context).primaryColor
@@ -70,10 +72,9 @@ class _CheckoutButton extends StatelessWidget {
           boxShadow: isOffered ? lampShade(look) : null,
           borderRadius: corners,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(getTranslated('checkout', context)!,
                 style: textBold.copyWith(fontSize: 15.5, color: ink)),
             if (count > 0) ...[
@@ -82,7 +83,7 @@ class _CheckoutButton extends StatelessWidget {
                   write: (count) => '($count)',
                   style: textMedium.copyWith(fontSize: 14, color: ink)),
             ],
-          ],
+          ]),
         ),
       ),
     );

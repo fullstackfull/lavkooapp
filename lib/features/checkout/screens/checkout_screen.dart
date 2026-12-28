@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_bar_total.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_pay_line.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
@@ -170,22 +170,18 @@ class CheckoutScreenState extends State<CheckoutScreen> {
           ],
           const CheckoutConditionCheckBox(),
         ]),
-        child: Row(children: [
-          Expanded(
-            child: LavkooBarTotal(_payableAmount, isAsking: cart.isAsking),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: CustomButton(
-                isLoading: checkout.isLoading,
-                onTap: !saleGate.permits(
-                        otherwiseEnabled:
-                            !checkout.isLoading && checkout.isAcceptTerms)
-                    ? null
-                    : _proceed,
-                buttonText: '${getTranslated('proceed', context)}'),
-          ),
-        ]),
+        child: LavkooPayLine(
+          total: _payableAmount,
+          isAsking: cart.isAsking,
+          button: CustomButton(
+              isLoading: checkout.isLoading,
+              onTap: !saleGate.permits(
+                      otherwiseEnabled:
+                          !checkout.isLoading && checkout.isAcceptTerms)
+                  ? null
+                  : _proceed,
+              buttonText: '${getTranslated('proceed', context)}'),
+        ),
       ),
       slivers: [
         SliverToBoxAdapter(
@@ -227,7 +223,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       title: words('order_summary'),
       sums: [
         LavkooSum(words('sub_total'), _order,
-            note: countOfItems(context, widget.quantity)),
+            note: countOfPieces(context, widget.quantity)),
         LavkooSum(words('shipping_fee'), widget.shippingFee,
             // What the shop quotes for customs duty, right after the shipping it is charged beside (H1-09).
             below: const CustomsDutyAmountWidget()),

@@ -16,7 +16,7 @@ void main() {
       final words =
           jsonDecode(File('assets/language/$language.json').readAsStringSync())
               as Map<String, dynamic>;
-      for (final noun in ['items', 'ratings', 'orders', 'points']) {
+      for (final noun in ['items', 'pieces', 'ratings', 'orders', 'points']) {
         for (final form in ['one', 'two', 'few', 'many', 'hundred']) {
           expect(words['${noun}_$form'], isA<String>(),
               reason: '$language ${noun}_$form');

@@ -254,7 +254,7 @@ class _Brought extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: Text(countOfItems(context, pieces),
+          child: Text(countOfPieces(context, pieces),
               textAlign: TextAlign.end,
               style: textMedium.copyWith(
                   fontSize: 14, color: night.palette.mutedText)),

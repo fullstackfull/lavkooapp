@@ -2826,6 +2826,11 @@
   "points_few": "%s points",
   "points_many": "%s points",
   "points_hundred": "%s points",
+  "pieces_one": "1 piece",
+  "pieces_two": "2 pieces",
+  "pieces_few": "%s pieces",
+  "pieces_many": "%s pieces",
+  "pieces_hundred": "%s pieces",
   "about_mission": "Our mission",
   "about_mission_words": "To give our customers a distinctive and safe way to shop, with high quality products and outstanding service.",
   "about_vision": "Our vision",
@@ -3035,5 +3040,7 @@
   "keep_the_order": "Keep it",
   "no_talk_found": "No talk by this name",
   "no_talk_found_note": "Try a part of the name of the shop or the courier.",
-  "file_is_gone": "This file is no longer available"
+  "file_is_gone": "This file is no longer available",
+  "each_shop_has_an_order_of_its_own": "You bought from more than one shop, so each has an order with its own number.",
+  "track_orders": "Track the orders"
 }

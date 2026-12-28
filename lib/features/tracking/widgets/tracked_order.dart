@@ -89,7 +89,7 @@ class _WhatIsInIt extends StatelessWidget {
         ]),
         const SizedBox(width: 14),
         Text(
-            countOfItems(context,
+            countOfPieces(context,
                 lines.fold(0, (pieces, line) => pieces + (line.qty ?? 0))),
             style: textBold.copyWith(fontSize: 15, color: palette.text)),
         const SizedBox(width: 12),

@@ -108,60 +108,81 @@ class LavkooSumLine extends StatelessWidget {
   /// In what money, where that is not the shop's of today, as on an order of another market.
   final String Function(double amount)? write;
 
-  @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final ink = sum.isSaved ? look.garden.good : palette.text;
-    String written(double amount) =>
-        '${sum.isLess ? '− ' : ''}${write?.call(amount) ?? PriceConverter.convertPrice(context, amount)}';
+  /// The share of the line a total may take. A longer one stands under its name.
+  static const double _mostBesideAName = .6;
 
-    final line =
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Flexible(
-        child: Text.rich(
-          TextSpan(text: sum.name, children: [
-            if (sum.note case final note?)
-              TextSpan(
-                  text: ' ${note.replaceAll(' ', '\u00A0')}',
-                  style: textRegular.copyWith(
-                      fontSize: 13, color: palette.mutedText)),
-          ]),
-          style: isTotal
-              ? tajawalHeavy.copyWith(fontSize: 16, color: palette.text)
-              : textRegular.copyWith(fontSize: 14.5, color: palette.text),
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LayoutBuilder(
+                builder: (context, room) => _line(context, room.maxWidth)),
+            if (sum.below case final below?) below,
+          ],
         ),
-      ),
+      );
+
+  Widget _line(BuildContext context, double width) {
+    final inFull = _drawn(context, _written(context, sum.amount));
+    if (isTotal && inFull.widthIn(context) > width * _mostBesideAName) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _name(context),
+          Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _amount(context)),
+        ],
+      );
+    }
+    return Row(children: [
+      Expanded(child: _name(context)),
       const SizedBox(width: 14),
-      Flexible(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: LavkooCount(
-            value: sum.amount,
-            text: written(sum.amount),
-            write: written,
-            builder: (context, words) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: LavkooMoney(words,
-                  size: isTotal ? 27 : 17,
-                  weight: isTotal ? null : FontWeight.w500,
-                  color: ink),
-            ),
-          ),
-        ),
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width * .7),
+        child: _amount(context),
       ),
     ]);
+  }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: sum.below == null
-          ? line
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [line, sum.below!],
-            ),
+  Widget _name(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    return Text.rich(
+      TextSpan(text: sum.name, children: [
+        if (sum.note case final note?)
+          TextSpan(
+              text: ' ${note.replaceAll(' ', '\u00A0')}',
+              style:
+                  textRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+      ]),
+      style: isTotal
+          ? tajawalHeavy.copyWith(fontSize: 16, color: palette.text)
+          : textRegular.copyWith(fontSize: 14.5, color: palette.text),
     );
   }
+
+  Widget _amount(BuildContext context) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: LavkooCount(
+          value: sum.amount,
+          text: _written(context, sum.amount),
+          write: (amount) => _written(context, amount),
+          builder: _drawn,
+        ),
+      );
+
+  LavkooMoney _drawn(BuildContext context, String words) {
+    final look = LavkooLook.of(context);
+    return LavkooMoney(words,
+        size: isTotal ? 27 : 17,
+        weight: isTotal ? null : FontWeight.w500,
+        color: sum.isSaved ? look.garden.good : look.palette.text);
+  }
+
+  String _written(BuildContext context, double amount) =>
+      '${sum.isLess ? '− ' : ''}${write?.call(amount) ?? PriceConverter.convertPrice(context, amount)}';
 }
 
 /// The dotted line between two parts of a paper.
