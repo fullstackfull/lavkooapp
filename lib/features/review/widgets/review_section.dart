@@ -1,74 +1,96 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/review/widgets/overall_rating_widget.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/review/widgets/review_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
-class ReviewSection extends StatelessWidget {
-  final ProductDetailsController details;
-  const ReviewSection({super.key, required this.details});
+/// What customers say of a product. The newest stand on its page, the others come when they are
+/// asked for.
+class ReviewSection extends StatefulWidget {
+  const ReviewSection({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      Consumer<ReviewController>(builder: (context, controller, _) {
-        final reviews = controller.reviewList ?? [];
-        final hasMore = reviews.length < controller.totalReviews;
+  State<ReviewSection> createState() => _ReviewSectionState();
+}
 
-        return LavkooPanel(
+class _ReviewSectionState extends State<ReviewSection> {
+  static const int _first = 3;
+
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final answer = context.watch<ReviewController>();
+    final reviews = answer.reviewList;
+    final told = context
+        .watch<ProductDetailsController>()
+        .productDetailsModel
+        ?.reviewsCount;
+    final palette = LavkooLook.of(context).palette;
+    final count = answer.countedReviews ?? told ?? 0;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooHeading(getTranslated('reviews', context) ?? '',
+          padding: const EdgeInsets.fromLTRB(20, 32, 20, 10),
+          trailing: count == 0 ? null : LavkooTally(count)),
+      if (reviews == null && answer.isLoading)
+        const LavkooSkeleton(
+            count: 2, height: 72, padding: EdgeInsets.fromLTRB(20, 4, 20, 0))
+      else if (reviews == null || reviews.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+              getTranslated('no_rating_and_review_found', context) ?? '',
+              style: textRegular.copyWith(
+                  fontSize: 15, height: 1.6, color: palette.mutedText)),
+        )
+      else
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            OverallRatingWidget(
-              averageRating:
-                  double.tryParse(controller.averageRating ?? '0') ?? 0.0,
-              totalReviews: controller.totalReviews,
-              fiveStar: controller.getStarCount(5),
-              fourStar: controller.getStarCount(4),
-              threeStar: controller.getStarCount(3),
-              twoStar: controller.getStarCount(2),
-              oneStar: controller.getStarCount(1),
-            ),
-            const SizedBox(height: 6),
-            if (reviews.isEmpty)
-              controller.isLoading
-                  ? const LavkooSkeleton(
-                      count: 3, height: 72, padding: EdgeInsets.only(top: 12))
-                  : Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                          getTranslated(
-                                  'no_rating_and_review_found', context) ??
-                              '',
-                          textAlign: TextAlign.center,
-                          style: textMedium.copyWith(
-                              fontSize: 15,
-                              color: LavkooLook.of(context).palette.mutedText)))
-            else
-              Column(children: [
-                for (final (index, review) in (reviews).indexed) ...[
-                  if (index > 0)
-                    Divider(
-                        height: 1,
-                        color: LavkooLook.of(context).palette.border),
-                  ReviewWidget(reviewModel: review),
-                ],
-              ]),
-            if (hasMore && reviews.isNotEmpty) ...[
-              const SizedBox(height: 12),
+            _average(answer),
+            const SizedBox(height: 10),
+            ReviewList(
+                reviews: _isOpen ? reviews : reviews.take(_first).toList()),
+            if (_hasMore(answer))
               CustomButton(
                   isBorder: true,
-                  isLoading: controller.isLoading,
+                  isLoading: answer.isLoading,
                   buttonText: getTranslated('see_more_reviews', context),
-                  onTap: () =>
-                      controller.getReviewList(controller.currentPage + 1)),
-            ],
+                  onTap: () => _showMore(answer)),
           ]),
-        );
-      });
+        ),
+    ]);
+  }
+
+  Widget _average(ReviewController answer) => OverallRatingWidget(
+        averageRating: double.tryParse(answer.averageRating ?? '') ?? 0,
+        totalReviews: answer.totalReviews,
+        fiveStar: answer.getStarCount(5),
+        fourStar: answer.getStarCount(4),
+        threeStar: answer.getStarCount(3),
+        twoStar: answer.getStarCount(2),
+        oneStar: answer.getStarCount(1),
+      );
+
+  bool _hidesSome(ReviewController answer) =>
+      !_isOpen && (answer.reviewList?.length ?? 0) > _first;
+
+  bool _hasMore(ReviewController answer) =>
+      _hidesSome(answer) ||
+      (answer.reviewList?.length ?? 0) < answer.totalReviews;
+
+  void _showMore(ReviewController answer) {
+    final wasShort = _hidesSome(answer);
+    setState(() => _isOpen = true);
+    if (!wasShort) answer.getReviewList(answer.currentPage + 1);
+  }
 }

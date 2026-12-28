@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
+import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/common/page/lavkoo_stepper.dart';
@@ -14,25 +15,19 @@ import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
-import 'package:syriapharmacy/features/product_details/widgets/cart_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
-import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 
 /// The compositions one product card can take.
@@ -111,7 +106,7 @@ class ProductWidget extends StatefulWidget {
   State<ProductWidget> createState() => _ProductWidgetState();
 }
 
-class _ProductWidgetState extends State<ProductWidget> {
+class _ProductWidgetState extends State<ProductWidget> with OrdersFromACard {
   final GlobalKey productImageKey = GlobalKey();
 
   /// The code of the shade picked on this card. It goes along into the sheet of the basket.
@@ -245,13 +240,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     final id = widget.productModel.brandId;
     if (named != null || id == null) return named;
 
-    return context
-        .watch<BrandController?>()
-        ?.brandModel
-        ?.brands
-        ?.where((brand) => brand.id == id)
-        .firstOrNull
-        ?.name;
+    return context.watch<BrandController?>()?.makerOf(id)?.name;
   }
 
   bool _isNewArrival() {
@@ -400,11 +389,11 @@ class _ProductWidgetState extends State<ProductWidget> {
       Builder(builder: (context) {
         final look = LavkooLook.of(context);
         return LavkooShake(
-          refusals: _refusals,
+          refusals: refusals,
           child: LavkooRoundGlass(
             label: label,
             onTap: _openCartSheet,
-            child: _isAsking
+            child: isAsking
                 ? const LavkooRings(width: 24)
                 : Icon(icon,
                     size: 23,
@@ -425,11 +414,11 @@ class _ProductWidgetState extends State<ProductWidget> {
           child: Center(
             heightFactor: 1,
             child: LavkooShake(
-              refusals: _refusals,
+              refusals: refusals,
               child: LavkooButton(
                 look: look,
                 label: label,
-                stage: _isAsking ? ButtonStage.working : ButtonStage.ready,
+                stage: isAsking ? ButtonStage.working : ButtonStage.ready,
                 icon: Icon(icon),
                 isQuiet: isQuiet,
                 color: isOverPhoto
@@ -444,61 +433,8 @@ class _ProductWidgetState extends State<ProductWidget> {
         );
       });
 
-  /// The shop is being asked for the product, and the button of the card says so.
-  bool _isAsking = false;
-
-  /// How often it answered that it has none to put into the basket.
-  int _refusals = 0;
-
-  Future<void> _openCartSheet() async {
-    if (_isAsking) return;
-    setState(() => _isAsking = true);
-
-    final detailsController = Provider.of<ProductDetailsController>(context, listen: false);
-    ProductDetailsModel? product;
-    try {
-      // جلب مستقل لا يغيّر صفحة التفاصيل المفتوحة (كان سبب تعليق التحميل)
-      product = await detailsController.fetchProductForCartSheet(widget.productModel.slug.toString());
-    } catch (e) {
-      debugPrint('Quick add fetch failed: $e');
-    } finally {
-      if (mounted) setState(() => _isAsking = false);
-    }
-
-    // Whoever has gone on to another page meanwhile is not followed there by a sheet.
-    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
-
-    // نتأكد أن المنتج الذي وصل هو نفسه الذي ضغط عليه المستخدم
-    if (product == null || product.id != widget.productModel.id) {
-      LavkooTouch.error();
-      setState(() => _refusals++);
-      showCustomSnackBarWidget(getTranslated('product_not_found', context) ?? '', context,
-          snackBarType: SnackBarType.error);
-      return;
-    }
-
-    final ProductDetailsModel sheetProduct = product;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (con) => CartBottomSheetWidget(
-        product: sheetProduct,
-        color: _shade,
-        callback: () {
-          if (Navigator.of(con).canPop()) {
-            Navigator.of(con).pop();
-          }
-          final BuildContext msgContext = Get.context ?? con;
-          showCustomSnackBarWidget(getTranslated('added_to_cart', msgContext)!, msgContext,
-              snackBarType: SnackBarType.success);
-          // By now the server has it in the cart.
-          flyToBasket(productImageKey,
-                '${widget.productModel.thumbnailFullUrl?.path}');
-        },
-      ),
-    );
-  }
+  Future<void> _openCartSheet() =>
+      order(widget.productModel, photo: productImageKey, shade: _shade);
 
   bool hasDiscount() =>
       (widget.productModel.discount != null &&

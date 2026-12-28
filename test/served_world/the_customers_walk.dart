@@ -113,9 +113,6 @@ Future<void> putInTheCart(ACustomer customer, {Seen seen = _unseen}) async {
   await customer.see(find.text(customer.words('add_to_cart')));
   await seen('product');
   await customer.tap(find.text(customer.words('add_to_cart')));
-  await customer.see(find.text(customer.words('total_price')));
-  await seen('product-quantity');
-  await customer.tap(find.text(customer.words('add_to_cart')));
   await customer.see(find.text(customer.words('added_to_cart')));
   await customer.hearItOut();
 }

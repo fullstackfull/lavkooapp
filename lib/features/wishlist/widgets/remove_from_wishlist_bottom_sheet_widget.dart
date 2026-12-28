@@ -1,31 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:provider/provider.dart';
 
+/// Asks before a product is taken from what the customer keeps, and shows which one it is.
 class RemoveFromWishlistBottomSheet extends StatelessWidget {
-  final int? productId;
-  final int? index;
   const RemoveFromWishlistBottomSheet(
-      {super.key, required this.productId, required this.index});
+      {super.key, required this.productId, this.name, this.photo});
 
-  void _confirm(BuildContext context) {
-    Provider.of<WishListController>(context, listen: false)
-        .removeWishList(productId, index: index);
-    Navigator.of(context).pop();
-  }
+  final int? productId;
+  final String? name;
+  final String? photo;
 
   @override
-  Widget build(BuildContext context) {
-    return LavkooConfirm(
-      picture: Image.asset(Images.removeWish),
-      title: getTranslated('remove_from_wish', context)!,
-      note: getTranslated('remove_this_item', context),
-      confirm: getTranslated('remove', context)!,
-      isDanger: true,
-      onConfirm: () => _confirm(context),
-    );
-  }
+  Widget build(BuildContext context) => LavkooConfirm(
+        photo: photo,
+        title: getTranslated('remove_from_wish', context) ?? '',
+        note: name,
+        confirm: getTranslated('remove', context) ?? '',
+        isDanger: true,
+        onConfirm: () {
+          context.read<WishListController>().removeWishList(productId);
+          Navigator.of(context).pop();
+        },
+      );
 }

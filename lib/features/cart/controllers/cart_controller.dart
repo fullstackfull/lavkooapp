@@ -176,6 +176,7 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     return apiResponse;
   }
 
+  /// Whoever asks quietly says itself what came of it, and nothing is closed for it.
   Future<ApiResponseModel> addToCartAPI(
       CartModelBody cart,
       BuildContext context,
@@ -183,20 +184,21 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       List<int>? variationIndexes,
       {int buyNow = 0,
       int? shippingMethodExist,
-      int? shippingMethodId}) async {
+      int? shippingMethodId,
+      bool isQuiet = false}) async {
     _addToCartLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!
         .addToCartListData(cart, choices, variationIndexes, buyNow,
             shippingMethodExist, shippingMethodId);
     _addToCartLoading = false;
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _addToCartLoading = false;
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: SnackBarType.success);
+    if (apiResponse.isDone) {
+      if (!isQuiet) {
+        Navigator.of(Get.context!).pop();
+        showCustomSnackBarWidget(
+            apiResponse.response!.data['message'], Get.context!,
+            snackBarType: SnackBarType.success);
+      }
       getCartData(Get.context!);
       // ✅ Meta Tracking: Add to Cart event
       MetaTrackingService().logAddToCart(
@@ -205,8 +207,12 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
         price: cart.digitalVariantPrice ?? 0.0,
         currency: PriceConverter.analyticsCurrencyCode(Get.context),
       );
+    } else if (apiResponse.refusal case final refusal?) {
+      if (!isQuiet) {
+        showCustomSnackBarWidget(refusal, Get.context!,
+            snackBarType: SnackBarType.error);
+      }
     } else {
-      _addToCartLoading = false;
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
@@ -221,7 +227,8 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       {int buyNow = 0,
       int? shippingMethodExist,
       int? shippingMethodId,
-      String? variationType}) async {
+      String? variationType,
+      bool isQuiet = false}) async {
     _addToCartLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!.restockRequest(
@@ -235,19 +242,20 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     _addToCartLoading = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _addToCartLoading = false;
+      if (!isQuiet) Navigator.of(Get.context!).pop();
       if (context.mounted) {
         Provider.of<ProductDetailsController>(context, listen: false)
-            .updateProductRestock(variantKey: variationType);
+            .updateProductRestock(
+                variantKey: variationType, productId: cart.productId);
       }
       await FirebaseMessaging.instance
           .subscribeToTopic(apiResponse.response!.data['topic']);
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: apiResponse.response!.data['status'] == 0
-              ? SnackBarType.error
-              : SnackBarType.success);
+      if (!isQuiet) {
+        showCustomSnackBarWidget(
+            apiResponse.response!.data['message'], Get.context!,
+            snackBarType:
+                apiResponse.isDone ? SnackBarType.success : SnackBarType.error);
+      }
     } else {
       _addToCartLoading = false;
       ApiChecker.checkApi(apiResponse);
@@ -333,4 +341,21 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     }
     notifyListeners();
   }
+}
+
+/// How the shop answered an order: it can refuse one with a code, and with an answer of its own as
+/// well, in which `status` is 0 and `message` says why.
+extension AnswerToAnOrder on ApiResponseModel {
+  bool get _isAnswered => response?.statusCode == 200;
+
+  bool get _isRefused {
+    final answer = response?.data;
+    return answer is Map && answer['status'] == 0;
+  }
+
+  bool get isDone => _isAnswered && !_isRefused;
+
+  /// Why it was refused, in the shop's own words.
+  String? get refusal =>
+      _isAnswered && _isRefused ? '${response!.data['message']}' : null;
 }

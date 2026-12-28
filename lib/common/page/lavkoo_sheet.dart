@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -20,6 +23,7 @@ class LavkooSheet extends StatelessWidget {
     this.title,
     this.note,
     this.picture,
+    this.photo,
     this.scene,
     this.action,
     this.trailing,
@@ -31,6 +35,9 @@ class LavkooSheet extends StatelessWidget {
 
   /// A drawing over the title, for a question that is asked once in a while.
   final Widget? picture;
+
+  /// The photograph of the very thing that is asked about, in its niche.
+  final String? photo;
 
   /// One of LAVKOO's own objects in its place.
   final LavkooScene? scene;
@@ -48,11 +55,23 @@ class LavkooSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final isCentred = picture != null || scene != null;
+    final isCentred = picture != null || photo != null || scene != null;
     final head = [
       if (scene case final scene?) ...[
         Center(child: LavkooStill(scene, size: 132, hasHalo: true)),
         const SizedBox(height: 8),
+      ] else if (photo case final photo?) ...[
+        Center(
+          child: SizedBox(
+            width: 92,
+            height: 112,
+            child: LavkooWindow(
+              outline: const NicheOutline(foot: 14),
+              child: CustomImageWidget(image: photo),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
       ] else if (picture case final picture?) ...[
         Center(child: SizedBox.square(dimension: 56, child: picture)),
         const SizedBox(height: 14),
@@ -84,56 +103,60 @@ class LavkooSheet extends StatelessWidget {
       if (title != null || note != null) const SizedBox(height: 14),
     ];
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        constraints:
-            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .88),
-        decoration: PaneDecoration.of(look,
-            kind: PaneKind.solid,
-            isUnderLamp: true,
-            outline: RoundOutline(BorderRadius.vertical(
-                top: Radius.circular(look.shape.radiusCard == 0
-                    ? 0
-                    : look.shape.radiusCard + 6)))),
-        child: Material(
-          type: MaterialType.transparency,
-          child: SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    margin: const EdgeInsets.only(top: 12, bottom: 18),
-                    decoration: BoxDecoration(
-                        color: look.garden.strongLine,
-                        borderRadius: BorderRadius.circular(3)),
+    return LavkooToTheEdge(
+      color: look.palette.surface,
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Container(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * .88),
+          decoration: PaneDecoration.of(look,
+              kind: PaneKind.solid,
+              isUnderLamp: true,
+              outline: RoundOutline(BorderRadius.vertical(
+                  top: Radius.circular(look.shape.radiusCard == 0
+                      ? 0
+                      : look.shape.radiusCard + 6)))),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      margin: const EdgeInsets.only(top: 12, bottom: 18),
+                      decoration: BoxDecoration(
+                          color: look.garden.strongLine,
+                          borderRadius: BorderRadius.circular(3)),
+                    ),
                   ),
-                ),
-                if (!isScrolled && rows.isEmpty) ...head,
-                Flexible(
-                    child: rows.isNotEmpty
-                        ? ListView(
-                            shrinkWrap: true,
-                            padding: EdgeInsets.zero,
-                            children: [...head, ...rows])
-                        : isScrolled
-                            ? SingleChildScrollView(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [...head, child]))
-                            : child),
-                if (action case final action?)
-                  Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                      child: action),
-              ],
+                  if (!isScrolled && rows.isEmpty) ...head,
+                  Flexible(
+                      child: rows.isNotEmpty
+                          ? ListView(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              children: [...head, ...rows])
+                          : isScrolled
+                              ? SingleChildScrollView(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [...head, child]))
+                              : child),
+                  if (action case final action?)
+                    Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                        child: action),
+                ],
+              ),
             ),
           ),
         ),
@@ -264,6 +287,7 @@ class LavkooConfirm extends StatelessWidget {
     required this.onConfirm,
     this.note,
     this.picture,
+    this.photo,
     this.scene,
     this.cancel,
     this.isDanger = false,
@@ -273,6 +297,9 @@ class LavkooConfirm extends StatelessWidget {
   final String title;
   final String? note;
   final Widget? picture;
+
+  /// See [LavkooSheet.photo].
+  final String? photo;
   final LavkooScene? scene;
   final String confirm;
   final VoidCallback? onConfirm;
@@ -283,6 +310,7 @@ class LavkooConfirm extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LavkooSheet(
         picture: picture,
+        photo: photo,
         scene: scene,
         title: title,
         note: note,
@@ -314,10 +342,14 @@ class LavkooChip extends StatelessWidget {
       required this.isOn,
       required this.onTap,
       this.leading,
-      this.note});
+      this.note,
+      this.isGone = false});
 
   final String label;
   final bool isOn;
+
+  /// Whether nothing is left of it. It can still be chosen, and is crossed out.
+  final bool isGone;
   final VoidCallback? onTap;
   final Widget? leading;
 
@@ -362,7 +394,12 @@ class LavkooChip extends StatelessWidget {
                     style: textBold.copyWith(
                         fontSize: 13.5,
                         height: 1.3,
-                        color: isOn ? palette.background : palette.text)),
+                        decoration: isGone ? TextDecoration.lineThrough : null,
+                        color: isOn
+                            ? palette.background
+                            : isGone
+                                ? palette.mutedText
+                                : palette.text)),
                 if (note case final note?)
                   DefaultTextStyle.merge(
                       style: textRegular.copyWith(

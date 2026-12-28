@@ -21,6 +21,10 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
   Brand? get brandModel => _brandModel;
   Brand? get sellerWiseBrandModel => _sellerWiseBrandModel;
 
+  /// The maker with this number, where the shop has listed it by now.
+  BrandModel? makerOf(int? id) =>
+      _brandModel?.brands?.where((maker) => maker.id == id).firstOrNull;
+
   final List<BrandModel> _brandList = [];
   List<BrandModel> get brandList => _brandList;
 

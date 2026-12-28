@@ -16,9 +16,9 @@ import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
-import 'package:syriapharmacy/features/product_details/widgets/review_and_specification_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/shop_info_widget.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
+import 'package:syriapharmacy/features/review/widgets/review_section.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
 import 'package:syriapharmacy/features/shop/domain/models/seller_info_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -96,9 +96,6 @@ class _Product extends ChangeNotifier implements ProductDetailsController {
       ProductDetailsModel(reviewsCount: 4);
 
   @override
-  bool get isReviewSelected => false;
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
@@ -110,6 +107,9 @@ class _Reviews extends ChangeNotifier implements ReviewController {
 
   @override
   int get totalReviews => 0;
+
+  @override
+  bool get isLoading => countedReviews == null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
@@ -171,9 +171,9 @@ void main() {
   });
 
   testWidgets(
-      'the tab counts the reviews the line above it does, until the shop answered',
+      'the reviews are counted as the line under the name does it, until the shop answered',
       (tester) async {
-    for (final (answered, told) in const [(null, '· 4'), (5, '· 5')]) {
+    for (final (answered, told) in const [(null, '4'), (5, '5')]) {
       await tester.pumpWidget(MultiProvider(
         key: UniqueKey(),
         providers: [
@@ -182,10 +182,9 @@ void main() {
           ChangeNotifierProvider<ReviewController>(
               create: (_) => _Reviews(answered)),
         ],
-        child: wearing(lookOf(),
-            const ReviewAndSpecificationSectionWidget(averageReview: 3.5)),
+        child: wearing(lookOf(), const ReviewSection()),
       ));
-      expect(find.textContaining(told), findsOneWidget);
+      expect(find.text(told), findsOneWidget);
     }
   });
 }

@@ -87,11 +87,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       use: _Use.points,
       reason:
           'the loyalty points; the wallet balance in the same widget goes through PriceConverter.convertPrice'),
-  'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason:
-          'the rating of the product in the sheet that adds it to the cart; its prices go through PriceConverter.convertPrice'),
   'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
       count: 1,
       use: _Use.rating,

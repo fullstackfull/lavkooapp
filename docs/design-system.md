@@ -84,6 +84,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooGround` | the ground of a page; `LavkooPage` has it already | `LavkooGround(child: …)` |
 | `LavkooGroundPatch` | the ground behind something pinned, with a soft edge | `LavkooGroundPatch(strength: 1)` |
 | `LavkooSafeGround` | stands once around the whole app: pages end above the phone's own bar and the ground goes on beneath it | `LavkooSafeGround(child: …)` |
+| `LavkooToTheEdge` | what stands on the foot of the screen in a colour of its own, a sheet or a dark page: the strip under the phone's own bar wears that colour too, as long as it is on top. `LavkooSheet` has it already | `LavkooToTheEdge(color: surface, child: …)` |
 | `LavkooPane` | a surface. `kind:` `pane` glass, `solid` over others, `inset` pressed in, `stage` dark by day too, `lamp` the lit card | `LavkooPane(isUnderLamp: true, notch: LavkooRoundGlass(…), child: …)` |
 | `LavkooStage` | a dark stage with a cone of light, for the one picture that leads | `LavkooStage(light: const StageLight(at: .7), child: …)` |
 | `StageLight`, `LavkooStageLight` | where the lamp hangs and how wide it falls | `StageLight(at: .5, floor: .82)` |
@@ -103,6 +104,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooGoingOver` | a photograph at the head of a pane that goes over into it | `LavkooGoingOver(into: garden.paneOver, child: photo)` |
 | `LavkooEmergingPicture` | a large picture that goes out **above** its words | `LavkooEmergingPicture(height: 420, picture: …, words: …)` |
 | `LavkooPhotoTile` | a photograph with words on a veil at its foot | `LavkooPhotoTile(photo: …, words: …, onTap: …)` |
+| `LavkooGallery` | the photographs of a product, pushed aside with the finger, with their thumbnails in niches | `LavkooGallery(…)`, used by the product page |
 | `LavkooLead`, `LavkooLeadingPicture` | the picture that begins a page behind its header and moves slower than it | used by the home |
 | `SharedPhoto` | a photograph that travels to the next page | see chapter 8 |
 | `LavkooPictureOrLetter`, `LavkooLetter` | the picture of a category, or its first letter | `LavkooPictureOrLetter(name: …, picture: url)` |
@@ -132,20 +134,20 @@ Words never lie on a photograph without the night under them. Photographs decode
 |---|---|---|
 | `LavkooSegments` | two to four views of one page | `LavkooSegments(labels: […], index: 0, onSelect: …)` |
 | `LavkooTabs` | several shelves or parts under one heading, however many | `LavkooTabs(labels: […], index: 0, onSelect: …)` |
-| `LavkooChip` | a filter | `LavkooChip(label, isOn: true, onTap: …)` |
+| `LavkooChip` | a filter; `isGone` strikes through what cannot be had | `LavkooChip(label, isOn: true, onTap: …)` |
 | `LavkooChoice` | one of several with an explanation: address, way to pay | `LavkooChoice(title: …, isChosen: …, onTap: …)` |
-| `LavkooStepper` | a quantity | `LavkooStepper(look: look, quantity: 2, …)` |
+| `LavkooStepper` | a quantity; with `onWrite` a touch on the number lets it be typed | `LavkooStepper(look: look, quantity: 2, …)` |
 | `LavkooSearchField` | a field that finds; `drawnOn(look)` for a field of another kind | `LavkooSearchField(controller: …, hint: …, onSearch: …)` |
 | `SearchExamples` | what may be asked, one after the other, in the field's hint | `SearchExamples(usual: hint, builder: …)` |
 
-**Buttons.** `CustomButton` is the usual one, `LavkooButton` the same with everything open. A button that asks the server shows its own work: `ButtonStage.ready`, `working`, `done`, `failed`, and keeps its size. `LavkooPress` makes anything pressable: light comes in 160 ms, goes in 420. The words name what happens; no arrow stands on a button.
+**Buttons.** `CustomButton` is the usual one, `LavkooButton` the same with everything open. A button that asks the server shows its own work: `ButtonStage.ready`, `working`, `done`, `failed`, and keeps its size. `LavkooPress` makes anything pressable: light comes in 160 ms, goes in 420. The words name what happens; no arrow stands on a button. `note` is a second line in the button, such as the price of what is chosen. A card that puts its product into the bag mixes in `OrdersFromACard` and shows `OrderRoundButton`: the photograph flies only once the shop has said yes, and a refusal shakes the card once and says why.
 
 **Sheets and words that pass**
 
 | Part | For | Example |
 |---|---|---|
-| `LavkooSheet` | everything that comes from below | `LavkooSheet(title: …, action: …, child: …)` |
-| `LavkooConfirm` | a question before something happens | `LavkooConfirm(title: …, confirm: …, onConfirm: …)` |
+| `LavkooSheet` | everything that comes from below; `photo` is the thing it is about, in a niche beside its name | `LavkooSheet(title: …, action: …, child: …)` |
+| `LavkooConfirm` | a question before something happens, with the `photo` of what it is about | `LavkooConfirm(title: …, confirm: …, onConfirm: …)` |
 | `LavkooNotice` | a whole page that says one thing: success, an update | `LavkooNotice(picture: …, title: …, note: …)` |
 | `CustomToast` | a word that goes by itself, through `showCustomSnackBarWidget` | |
 
@@ -157,6 +159,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 |---|---|---|
 | `ProductWidget` | a product, in the kind of card the theme chose | `ProductWidget(productModel: product, style: ProductCardStyle.standard)` |
 | `LavkooProducts`, `LavkooRail` | a grid; a row to push aside | `LavkooRail(products: …)` |
+| `LavkooShelf`, `LavkooBoard` | things standing side by side on one board, what is told of each under it: the favourites | `LavkooShelf(standing: […], told: […])` |
 | `LavkooProductList` | a page's whole list: bones, products, pages, nothing | `LavkooProductList(products: null)` |
 | `LavkooPager` | asks for the next page near the end of any sliver | `LavkooPager(controller: …, sliver: …, …)` |
 | `LavkooSmallProduct`, `LavkooSmallProductBones`, `LavkooCounter` | a small one; a row of them on the edge of a stage | `LavkooCounter(products: …, …)` |

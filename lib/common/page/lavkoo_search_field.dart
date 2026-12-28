@@ -95,6 +95,7 @@ class _LavkooSearchFieldState extends State<LavkooSearchField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSearch,
       style: textMedium.copyWith(fontSize: 15, color: look.palette.text),
+      scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
       decoration: LavkooSearchField.drawnOn(
         look,
         hint: widget.hint,

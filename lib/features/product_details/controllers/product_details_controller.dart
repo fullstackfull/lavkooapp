@@ -7,6 +7,7 @@ import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
+import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/domain/services/product_details_service_interface.dart';
 import 'package:syriapharmacy/features/product_details/enums/preview_type.dart';
@@ -35,15 +36,59 @@ class ProductDetailsController extends ChangeNotifier
   }
 
   int? _imageSliderIndex = 0;
-  int? _quantity = 0;
-  int? _variantIndex;
-  List<int>? _variationIndex;
   int? _orderCount;
   int? _wishCount;
   String? _sharableLink;
-  int? _digitalVariationIndex = 0;
-  int? _digitalVariationSubindex = 0;
   bool _isDownloadLoading = false;
+
+  /// What is chosen of each product that is open, on a page or in a sheet over it, by its number.
+  final Map<int?, ProductChoice> _choices = {};
+
+  /// The product whose choice changes from here on.
+  int? _choosing;
+
+  ProductChoice? get _choice => _choices[_choosing];
+  ProductChoice get _chosen =>
+      _choice ?? ProductChoice(ProductDetailsModel(), quantity: 0);
+
+  void _choose(ProductChoice choice) {
+    _choices[_choosing] = choice;
+    notifyListeners();
+  }
+
+  /// What is chosen of [product], wherever it was chosen.
+  ProductChoice choiceOf(ProductDetailsModel product) {
+    final chosen = _choices[product.id];
+    if (identical(chosen?.product, product)) return chosen!;
+
+    final options = List.filled(product.choiceOptions?.length ?? 0, 0);
+    return _choices[product.id] = ProductChoice(product, options: options);
+  }
+
+  /// What is chosen from here on is chosen of [product]: a sheet for another one may have been open
+  /// over its page.
+  void chooseOf(ProductDetailsModel product) {
+    choiceOf(product);
+    _choosing = product.id;
+  }
+
+  /// The product was read anew: what was chosen of it stays chosen where it still has it.
+  void _goOnChoosing(ProductDetailsModel product) {
+    final before = _choices[product.id];
+    if (before == null || !identical(before.product, _productDetailsModel)) {
+      return;
+    }
+    final chosen = ProductChoice(product,
+        shade: before.shade,
+        options: before.options,
+        fileType: before.fileType,
+        file: before.file,
+        quantity: before.quantity);
+    final isStillThere = chosen.kind == before.kind &&
+        chosen.fileKey == before.fileKey &&
+        chosen.isOffered;
+    if (isStillThere) _choices[product.id] = chosen;
+  }
 
   bool _isDetails = false;
   bool get isDetails => _isDetails;
@@ -55,21 +100,24 @@ class ProductDetailsController extends ChangeNotifier
   bool isAbout(String slug) => _askedAbout == slug;
 
   int? get imageSliderIndex => _imageSliderIndex;
-  int? get quantity => _quantity;
-  int? get variantIndex => _variantIndex;
-  List<int>? get variationIndex => _variationIndex;
+  int? get quantity => _choice?.quantity ?? 0;
+  int? get variantIndex => _choice?.shade;
+  List<int>? get variationIndex => _choice?.options;
   int? get orderCount => _orderCount;
   int? get wishCount => _wishCount;
   String? get sharableLink => _sharableLink;
   ProductDetailsModel? _productDetailsModel;
   ProductDetailsModel? get productDetailsModel => _productDetailsModel;
-  int? get digitalVariationIndex => _digitalVariationIndex;
-  int? get digitalVariationSubindex => _digitalVariationSubindex;
+  int? get digitalVariationIndex => _choice?.fileType ?? 0;
+  int? get digitalVariationSubindex => _choice?.file ?? 0;
   bool get isDownloadLoading => _isDownloadLoading;
 
   Future<void> getProductDetails(
       BuildContext context, String productId, String slug) async {
     _isDetails = true;
+    // The page of one product never shows what another one's was, not even where the shop does not
+    // answer.
+    if (!isAbout(slug)) _productDetailsModel = null;
     _askedAbout = slug;
     notifyListeners();
     log("=====slug===>$slug/ $productId");
@@ -80,11 +128,12 @@ class ProductDetailsController extends ChangeNotifier
         apiResponse.response!.statusCode == 200) {
       _isDetails = false;
       // A product taken off sale, or of another market, is answered with nothing in it: the page says so.
-      final Object? product = apiResponse.response!.data;
-      _productDetailsModel = product is Map<String, dynamic> &&
-              product['id'] != null
-          ? ProductDetailsModel.fromJson(product)
+      final Object? answer = apiResponse.response!.data;
+      final product = answer is Map<String, dynamic> && answer['id'] != null
+          ? ProductDetailsModel.fromJson(answer)
           : null;
+      if (product != null) _goOnChoosing(product);
+      _productDetailsModel = product;
       if (_productDetailsModel != null) {
         log("=====slug===>$slug/ $productId");
 
@@ -132,14 +181,11 @@ class ProductDetailsController extends ChangeNotifier
     _productDetailsModel = null;
     _isDetails = false;
     _imageSliderIndex = 0;
-    _quantity = 0;
-    _variantIndex = null;
-    _variationIndex = null;
+    _choices.clear();
+    _choosing = null;
     _orderCount = null;
     _wishCount = null;
     _sharableLink = null;
-    _digitalVariationIndex = 0;
-    _digitalVariationSubindex = 0;
     notifyListeners();
   }
 
@@ -175,21 +221,11 @@ class ProductDetailsController extends ChangeNotifier
   void initData(ProductDetailsModel product, int? minimumOrderQuantity,
       BuildContext context, {String? color}) {
     final picked = product.colors?.indexWhere((each) => each.code == color) ?? 0;
-    _variantIndex = picked < 0 ? 0 : picked;
-    _quantity = minimumOrderQuantity;
-    _variationIndex = [];
-    for (int i = 0; i <= product.choiceOptions!.length; i++) {
-      _variationIndex!.add(0);
-    }
-  }
-
-  bool isReviewSelected = false;
-  void selectReviewSection(bool review, {bool isUpdate = true}) {
-    isReviewSelected = review;
-
-    if (isUpdate) {
-      notifyListeners();
-    }
+    chooseOf(product);
+    _choices[_choosing] = ProductChoice(product,
+        shade: picked < 0 ? 0 : picked,
+        options: List.filled(product.choiceOptions?.length ?? 0, 0),
+        quantity: minimumOrderQuantity);
   }
 
   void getCount(String productID, BuildContext context) async {
@@ -223,26 +259,17 @@ class ProductDetailsController extends ChangeNotifier
     }
   }
 
-  void setQuantity(int value, {bool isUpdate = true}) {
-    _quantity = value;
-    if (isUpdate) {
-      notifyListeners();
-    }
-  }
+  void setQuantity(int value) => _choose(_chosen.copyWith(quantity: value));
 
   void setCartVariantIndex(
-      int? minimumOrderQuantity, int index, BuildContext context) {
-    _variantIndex = index;
-    _quantity = minimumOrderQuantity;
-    notifyListeners();
-  }
+          int? minimumOrderQuantity, int index, BuildContext context) =>
+      _choose(_chosen.copyWith(shade: index, quantity: minimumOrderQuantity));
 
-  void setCartVariationIndex(
-      int? minimumOrderQuantity, int index, int i, BuildContext context) {
-    _variationIndex![index] = i;
-    _quantity = minimumOrderQuantity;
-    notifyListeners();
-  }
+  void setCartVariationIndex(int? minimumOrderQuantity, int index, int i,
+          BuildContext context) =>
+      _choose(_chosen.copyWith(
+          options: [..._chosen.options]..[index] = i,
+          quantity: minimumOrderQuantity));
 
   void removePrevLink() {
     _sharableLink = null;
@@ -257,17 +284,9 @@ class ProductDetailsController extends ChangeNotifier
   }
 
   void setDigitalVariationIndex(int? minimumOrderQuantity, int index,
-      int subIndex, BuildContext context) {
-    _quantity = minimumOrderQuantity;
-    _digitalVariationIndex = index;
-    _digitalVariationSubindex = subIndex;
-    notifyListeners();
-  }
-
-  void initDigitalVariationIndex() {
-    _digitalVariationIndex = 0;
-    _digitalVariationSubindex = 0;
-  }
+          int subIndex, BuildContext context) =>
+      _choose(_chosen.copyWith(
+          fileType: index, file: subIndex, quantity: minimumOrderQuantity));
 
   PreviewType getFileType(String url) {
     if (url.contains('.pdf')) {
@@ -437,11 +456,13 @@ class ProductDetailsController extends ChangeNotifier
     return '';
   }
 
-  void updateProductRestock({String? variantKey}) {
-    if (_productDetailsModel != null) {
-      _productDetailsModel?.isRestockRequested = 1;
+  /// The product of [productId] is waited for now, or the one of the page where no other is named.
+  void updateProductRestock({String? variantKey, int? productId}) {
+    final product = _choices[productId]?.product ?? _productDetailsModel;
+    if (product != null) {
+      product.isRestockRequested = 1;
       if (variantKey != null && variantKey.isNotEmpty) {
-        _productDetailsModel?.restockRequestedList?.add(variantKey);
+        (product.restockRequestedList ??= []).add(variantKey);
       }
     }
     notifyListeners();

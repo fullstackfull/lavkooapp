@@ -120,7 +120,12 @@
   "product writes maxController": "search_product",
   "product writes minController": "search_product",
   "product_details does animateScreenEntrance": "home shared",
+  "product_details does then": "address auth cart chat shared",
+  "product_details says message": "contact_us dynamic_theme shared storefront",
   "product_details says products": "dynamic_theme",
+  "product_details says quantity": "checkout shared",
+  "product_details says reviews": "review",
+  "product_details says total_price": "cart checkout refund",
   "profile does animateSectionEntrance": "auth home product_details shared",
   "profile does clearSharedData": "dashboard more shared",
   "profile says cancel": "checkout dashboard shared",
@@ -129,6 +134,7 @@
   "refund says upload_image": "shared",
   "restock says cancel": "checkout dashboard shared",
   "restock says products": "dynamic_theme",
+  "review windows ImageDialog": "order order_details refund shared",
   "search_product does getSuggestionProductName": "shared",
   "search_product says product_list": "deep_link",
   "shared does setFilterIndex": "search_product",
@@ -155,5 +161,7 @@
   "wallet says filter_by": "shared",
   "wallet says filter_data": "shared",
   "wallet windows CustomCalendarWidget": "shared",
-  "wishlist says cancel": "checkout dashboard shared"
+  "wishlist says cancel": "checkout dashboard shared",
+  "wishlist says search_products": "clearance_sale",
+  "wishlist writes searchTextEditingController": "product"
 }

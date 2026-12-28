@@ -81,6 +81,9 @@ class LavkooPage extends StatelessWidget {
   /// The space on either side of what a page holds.
   static const double gutter = 16;
 
+  /// How softly a page goes out above the phone's own bar.
+  static const double _goesOut = 26;
+
   /// A page the app was opened on, from a notification or a link, has nothing behind it: back from it is the front page.
   static void leave(BuildContext context) => Navigator.canPop(context)
       ? Navigator.pop(context)
@@ -144,15 +147,25 @@ class LavkooPage extends StatelessWidget {
       floatingActionButton: floating,
       bottomNavigationBar: bottom,
       body: LavkooGround(
-        child: StripsOverTheScreen(
-          child: onRefresh == null
-              ? page
-              : LavkooRefresh(
-                  onRefresh: onRefresh!,
-                  from: MediaQuery.paddingOf(context).top + _Header._row,
-                  child: page,
-                ),
-        ),
+        child: Stack(fit: StackFit.expand, children: [
+          StripsOverTheScreen(
+            child: onRefresh == null
+                ? page
+                : LavkooRefresh(
+                    onRefresh: onRefresh!,
+                    from: MediaQuery.paddingOf(context).top + _Header._row,
+                    child: page,
+                  ),
+          ),
+          if (bottom == null && LavkooSafeGround.footOf(context) > 0)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: _goesOut,
+              child: LavkooGroundPatch(isAtTheFoot: true, softEdge: _goesOut),
+            ),
+        ]),
       ),
     );
   }

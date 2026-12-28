@@ -33,11 +33,19 @@
   "product says lets_shopping_today": "A slogan beside a countdown to midnight that no deal stood behind.",
   "product says min": "Part of a countdown to midnight that no deal stood behind; real deals count down in FlashStrip.",
   "product says sec": "Part of a countdown to midnight that no deal stood behind; real deals count down in FlashStrip.",
+  "product_details does initDigitalVariationIndex": "What was chosen is kept for each product by itself now, so nothing has to be set back when another product opens.",
+  "product_details does selectReviewSection": "The page has no tabs any more: what a product is and what people say of it stand under each other.",
   "product_details says available": "The product says in_stock with how many there are.",
   "product_details says day": "The deal of a product counts down in one line now, without a box and a word for each unit.",
   "product_details says hour": "The deal of a product counts down in one line now, without a box and a word for each unit.",
   "product_details says min": "The deal of a product counts down in one line now, without a box and a word for each unit.",
+  "product_details says minimum_quantity_is": "The least that is sold stands beside the price from the start, and is said with its number when fewer are asked for.",
   "product_details says sec": "The deal of a product counts down in one line now, without a box and a word for each unit.",
+  "product_details says see_more...": "The word with three dots gave way to the one every other text of the shop opens with: see_more.",
+  "product_details says shipping_method": "The sheet is headed choose_shipping_method, which says what is to be done in it.",
+  "product_details says specification": "The part is headed product_specification; the tab with the short word is gone.",
+  "product_details windows EdgeInsets.all": "A picture opens over the whole screen on a page of its own, not in a window with a margin round it.",
+  "product_details writes productQuantityController": "The number is written straight into the stepper of the bar, which keeps its own field.",
   "refer_and_earn says or_share": "The words stood over the picture of sharing; the button at the foot of the page says it itself.",
   "screen AsterThemeHomeScreen": "The home of the Aster template of the server. One home, drawn by the published theme, takes its place, with every section only this one had.",
   "shared asks decimalPointSettings": "The owner's decision 1 of 2026-12-26 (F-045): an amount is written with the decimals of its own currency, which the server names in currency_decimals and the standard gives otherwise, so the one number an operator types for all of them is read and not asked.",
@@ -52,5 +60,7 @@
   "wallet says and": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
   "wallet says bonus": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
   "wallet says enjoy": "The sentence of the bonus was put together word by word; it is one sentence now, wallet_bonus_offer, with the two amounts in their places.",
-  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet."
+  "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet.",
+  "wishlist says remove_this_item": "The question names the act and shows the product it is about: remove_from_wish.",
+  "wishlist says stock_out": "A product that is sold out says so with the words every card of the shop uses: out_of_stock."
 }
