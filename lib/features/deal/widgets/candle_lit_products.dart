@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/light_on_the_floor.dart';
 
 /// What is sold in a deal, two and two on ledges under its candle. The light grows weaker from ledge to ledge.
@@ -18,6 +20,9 @@ class CandleLitProducts extends StatelessWidget {
 
   /// Names the page, see [ProductPhoto.place].
   final String place;
+
+  /// The same while they are on their way.
+  static Widget bones() => const _Bones();
 
   static const double _least = 200;
   static const double _gap = 14;
@@ -60,6 +65,42 @@ class CandleLitProducts extends StatelessWidget {
             ),
           );
         },
+      );
+}
+
+class _Bones extends StatelessWidget {
+  const _Bones();
+
+  static const Widget _thing = Column(children: [
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: _LitState._air),
+      child: AspectRatio(
+        aspectRatio: _LitState._aspect,
+        child: LavkooBone(outline: NicheOutline()),
+      ),
+    ),
+    LavkooBone(height: 3),
+    SizedBox(height: 20),
+    LavkooBone(width: 110, height: 13),
+    SizedBox(height: 10),
+    LavkooBone(width: 74, height: 18),
+  ]);
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LavkooPage.gutter),
+          child: Column(children: [
+            for (var row = 0; row < 2; row++)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 26),
+                child: Row(spacing: CandleLitProducts._gap, children: [
+                  Expanded(child: _thing),
+                  Expanded(child: _thing),
+                ]),
+              ),
+          ]),
+        ),
       );
 }
 

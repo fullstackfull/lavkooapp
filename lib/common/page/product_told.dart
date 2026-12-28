@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -164,7 +166,7 @@ class ProductWords extends StatelessWidget {
               style: textMedium.copyWith(
                   fontSize: 13, height: 1.5, color: look.garden.sandText)),
         LavkooName(withoutMaker(product.name ?? '', maker),
-            maxLines: maxLines,
+            maxLines: hasLargeLetters(context) ? maxLines + 1 : maxLines,
             isCentred: isCentred,
             style: textBold.copyWith(
                 fontSize: size, height: 1.4, color: look.palette.text)),
@@ -193,10 +195,15 @@ class ProductPrice extends StatelessWidget {
     this.hasSaving = true,
     this.isCentred = false,
     this.color,
+    this.photo,
   });
 
   final Product product;
   final double size;
+
+  /// Marks the photograph that flies into the bag. With it the round button that puts the product there stands beside the price, unless it
+  /// is sold out.
+  final GlobalKey? photo;
 
   /// Off where the place around it tells the saving in its own way.
   final bool hasSaving;
@@ -218,6 +225,11 @@ class ProductPrice extends StatelessWidget {
           ? null
           : PriceConverter.convertPrice(context, product.unitPrice),
       saving: hasSaving ? saving : null,
+      button: switch (photo) {
+        final photo? when !ProductWidget.isSoldOut(product) =>
+          OrderRoundButton(product: product, photo: photo),
+        _ => null,
+      },
     );
   }
 }

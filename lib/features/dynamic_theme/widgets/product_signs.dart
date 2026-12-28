@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
@@ -94,16 +95,20 @@ class ProductSigns extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 0, 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (index, sign) in signs.indexed)
-                  Padding(
-                      padding: EdgeInsets.only(top: index > 0 ? 4 : 0),
-                      child: _Sign(look: look, sign: sign)),
-              ],
+            // Letters larger still would cover the product. They are as large as the reader wants them in what a touch opens.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (index, sign) in signs.indexed)
+                    Padding(
+                        padding: EdgeInsets.only(top: index > 0 ? 4 : 0),
+                        child: _Sign(look: look, sign: sign, maxLines: 2)),
+                ],
+              ),
             ),
           ),
         ),
@@ -113,11 +118,17 @@ class ProductSigns extends StatelessWidget {
 }
 
 class _Sign extends StatelessWidget {
-  const _Sign({required this.look, required this.sign, this.size = 13});
+  const _Sign(
+      {required this.look, required this.sign, this.size = 13, this.maxLines});
 
   final LavkooLook look;
   final ThemeSettings sign;
   final double size;
+
+  /// None where all of its words are to be read.
+  final int? maxLines;
+
+  static const double _least = .85;
 
   @override
   Widget build(BuildContext context) {
@@ -138,10 +149,13 @@ class _Sign extends StatelessWidget {
             ? Border.all(color: palette.border)
             : null,
       ),
-      child: Text(sign.string('text')!,
-          maxLines: size > 13 ? null : 2,
-          overflow: size > 13 ? null : TextOverflow.ellipsis,
-          style: textBold.copyWith(fontSize: size, height: 1.5, color: ink)),
+      child: LavkooWholeWords(
+        Text(sign.string('text')!,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+            style: textBold.copyWith(fontSize: size, height: 1.5, color: ink)),
+        least: _least,
+      ),
     );
   }
 }

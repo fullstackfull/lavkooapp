@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/search_product/domain/models/author_model.dart';
@@ -567,7 +568,7 @@ class _Maker extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LavkooWholeWords(Text(
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -576,7 +577,7 @@ class _Maker extends StatelessWidget {
             strutStyle: exactLines(_Makers._nameStyle),
             style: _Makers._nameStyle.copyWith(
                 color: isChosen ? look.garden.sandText : look.garden.secondInk),
-          ),
+          )),
         ]),
       ),
     );

@@ -101,7 +101,7 @@ const Map<String, _Looked> _looked = <String, _Looked>{
   'lib/features/review/widgets/guest_book.dart': _Looked(
       count: 1,
       use: _Use.rating,
-      reason: 'the average rating of a product, on the ribbon of its book'),
+      reason: 'the average on the ribbon of the book of all reviews'),
   'lib/features/review/widgets/overall_rating_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the average rating of reviews'),
   'lib/features/wallet/widgets/wallet_bonus_widget.dart':

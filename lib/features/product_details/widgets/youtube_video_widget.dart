@@ -138,18 +138,10 @@ class _YoutubeVideoWidgetState extends State<YoutubeVideoWidget> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Get exact screen width
-    double width = MediaQuery.of(context).size.width;
-
     if (widget.url == null || widget.url!.isEmpty) return const SizedBox.shrink();
 
-    return SizedBox(
-      // 2. FIXED: Use standard 16:9 YouTube aspect ratio (width * 0.5625)
-      // This ensures the container fits the video exactly with no black bars.
-      height: width * 9.0 / 16.0,
-      width: width,
-
-      // 3. FIXED: Removed margin/padding so it touches the screen edges
+    return AspectRatio(
+      aspectRatio: 16 / 9,
       child: WebViewWidget(controller: _controller),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
@@ -32,6 +33,18 @@ class FlashStrip extends StatelessWidget {
         deal.flashDeal?.title ??
         getTranslated('flash_deal', context) ??
         '';
+    final clock = runs
+        ? ThemeClock(
+            left: left,
+            label: getTranslated('ends_in', context),
+            ink: ink,
+            quiet: ink.withValues(alpha: .86),
+            hasDays: left.inDays > 0,
+            hasSeconds: left.inDays == 0,
+            size: ThemeClock.smallest,
+          )
+        : null;
+    final isStacked = hasLargeLetters(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -40,30 +53,29 @@ class FlashStrip extends StatelessWidget {
         outline: RoundOutline(look.innerCorners),
         onTap: onTap,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        child: Row(children: [
-          Icon(Icons.bolt_rounded, color: ink),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(said,
-                textDirection: directionOf(said),
-                style:
-                    textBold.copyWith(fontSize: 14, height: 1.45, color: ink)),
-          ),
-          if (runs) ...[
-            const SizedBox(width: 12),
-            ThemeClock(
-              left: left,
-              label: getTranslated('ends_in', context),
-              ink: ink,
-              quiet: ink.withValues(alpha: .86),
-              hasDays: left.inDays > 0,
-              hasSeconds: left.inDays == 0,
-              size: ThemeClock.smallest,
+        child: Column(children: [
+          Row(children: [
+            Icon(Icons.bolt_rounded, color: ink),
+            const SizedBox(width: 10),
+            Expanded(
+              child: LavkooWholeWords(Text(said,
+                  textDirection: directionOf(said),
+                  textAlign: beginningOf(context),
+                  style: textBold.copyWith(
+                      fontSize: 14, height: 1.45, color: ink))),
             ),
-          ],
-          if (onTap != null) ...[
-            const SizedBox(width: 8),
-            Icon(forwardChevron(context), size: 16, color: ink),
+            if (clock != null && !isStacked) ...[
+              const SizedBox(width: 12),
+              clock,
+            ],
+            if (onTap != null) ...[
+              const SizedBox(width: 8),
+              Icon(forwardChevron(context), size: 16, color: ink),
+            ],
+          ]),
+          if (clock != null && isStacked) ...[
+            const SizedBox(height: 8),
+            clock,
           ],
         ]),
       ),

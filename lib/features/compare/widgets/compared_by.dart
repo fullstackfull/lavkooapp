@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/compare/domain/models/attribute_model.dart';
 import 'package:syriapharmacy/features/compare/widgets/side_by_side.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -24,8 +25,14 @@ class ComparedNames extends StatelessWidget {
   static const double _size = 14;
   static const double _line = 1.35;
 
+  /// Three names stand beside each other, and letters larger still would leave no more than their beginnings.
+  static TextScaler _scalerIn(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
+
+  static int _linesIn(BuildContext context) => hasLargeLetters(context) ? 3 : 2;
+
   static double heightOf(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(_size) * _line * 2 + 22;
+      _scalerIn(context).scale(_size) * _line * _linesIn(context) + 22;
 
   @override
   Widget build(BuildContext context) => SideBySide(
@@ -47,13 +54,14 @@ class ComparedNames extends StatelessWidget {
         height: _line,
         color: LavkooLook.of(context).palette.text);
 
-    return Text(name,
-        maxLines: 2,
+    return LavkooWholeWords(Text(name,
+        maxLines: _linesIn(context),
+        textScaler: _scalerIn(context),
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         textDirection: directionOf(name),
         strutStyle: exactLines(style),
-        style: style);
+        style: style));
   }
 }
 
@@ -210,11 +218,11 @@ class _Words extends StatelessWidget {
         height: 1.5,
         color: isStrong ? palette.text : palette.mutedText);
 
-    return Text(words,
+    return LavkooWholeWords(Text(words,
         textAlign: TextAlign.center,
         textDirection: directionOf(words),
         strutStyle: exactLines(style),
-        style: style);
+        style: style));
   }
 }
 

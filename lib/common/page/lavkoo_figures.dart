@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -36,6 +37,9 @@ class LavkooMoney extends StatelessWidget {
   static const double _smallShare = .6;
   static const double _leastSmall = 13;
 
+  /// An amount steps down further than words would, because it is never cut.
+  static const double least = .5;
+
   static final RegExp _figure = RegExp(r'[-−+]?\d[\d,٬]*');
   static final RegExp _amount =
       RegExp(r'^[^\d]{0,8}[-−]?\d[\d,٬]*([.٫]\d+)?[^\d]{0,8}$');
@@ -44,18 +48,22 @@ class LavkooMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    return Text.rich(
-      TextSpan(children: [
-        for (final (words, isWhole) in partsOf(written))
-          TextSpan(
-              text: words,
-              style:
-                  isWhole ? null : _small(look, isLetters: !_isFigure(words))),
-      ]),
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      textAlign: textAlign,
-      style: look.figure(size, color: color).copyWith(fontWeight: weight),
+    return LavkooWholeWords(
+      Text.rich(
+        TextSpan(children: [
+          for (final (words, isWhole) in partsOf(written))
+            TextSpan(
+                text: words,
+                style: isWhole
+                    ? null
+                    : _small(look, isLetters: !_isFigure(words))),
+        ]),
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        textAlign: textAlign,
+        style: look.figure(size, color: color).copyWith(fontWeight: weight),
+      ),
+      least: least,
     );
   }
 

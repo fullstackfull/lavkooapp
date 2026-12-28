@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price_tag.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
@@ -103,11 +102,7 @@ class _TaggedState extends State<_Tagged> {
         ProductWords(product, hasRating: false),
         const Spacer(),
         const SizedBox(height: 4),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: ProductPrice(product, size: 19, hasSaving: false)),
-          if (!ProductWidget.isSoldOut(product))
-            OrderRoundButton(product: product, photo: _photo),
-        ]),
+        ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
       ]),
     );
   }

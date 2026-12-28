@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/category/domain/models/department_place.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -182,14 +183,14 @@ class _Door extends StatelessWidget {
                 child: OverflowBox(
                   maxWidth: isOpen ? wide : narrow,
                   alignment: Alignment.topCenter,
-                  child: Text(
+                  child: LavkooWholeWords(Text(
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: nameStyle.copyWith(
                         color: isOpen ? garden.sandText : garden.secondInk),
-                  ),
+                  )),
                 ),
               ),
               if (note case final note?)

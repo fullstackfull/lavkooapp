@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -93,11 +91,7 @@ class _RankedState extends State<_Ranked> {
           ProductWords(widget.product, hasRating: false),
           const Spacer(),
           const SizedBox(height: 6),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(child: ProductPrice(widget.product, size: 19)),
-            if (!ProductWidget.isSoldOut(widget.product))
-              OrderRoundButton(product: widget.product, photo: _photo),
-          ]),
+          ProductPrice(widget.product, size: 19, photo: _photo),
         ]),
       );
 }

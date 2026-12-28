@@ -153,7 +153,7 @@ class _RankedState extends State<_Ranked> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ProductWords(product),
+                ProductWords(product, maxLines: 3),
                 const SizedBox(height: 4),
                 ProductPrice(product, size: 19),
                 if (ProductSigns.of(context, look, product) case final signs?)

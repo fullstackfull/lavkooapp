@@ -106,7 +106,7 @@ class _Taken extends StatelessWidget {
       if ((details.orderCount ?? 0) > 0)
         countedWords(context, details.orderCount!, 'orders'),
       if ((details.wishCount ?? 0) > 0)
-        '${details.wishCount} ${getTranslated('wish_listed', context)}',
+        '${getTranslated('wish_listed', context)}: ${details.wishCount}',
     ];
     if (rating <= 0 && counts.isEmpty) return const SizedBox.shrink();
 
