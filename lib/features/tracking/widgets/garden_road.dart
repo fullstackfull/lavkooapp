@@ -224,14 +224,17 @@ abstract final class _RoadShape {
   static double roomFor(int place) =>
       const <double>[156, 156, 170, 150, 146][place];
 
-  /// Where an order that was stopped after [place] lies.
+  /// Where an order that was stopped after [place] lies. What is told of it stands under it, so the last two lie high enough for that.
   static Offset exitOf(int place) => const [
-        Offset(324, 176),
-        Offset(66, 236),
-        Offset(322, 312),
+        Offset(324, 160),
+        Offset(66, 228),
+        Offset(326, 284),
         Offset(62, 392),
-        Offset(62, 448),
+        Offset(62, 400),
       ][place];
+
+  /// The lamp in whose place the words about the end stand, if the order was stopped after [place].
+  static int besideTheExitOf(int place) => place + 2;
 
   /// The middle of the road from the shop to the reader, each point with how many stations it has passed.
   static final List<(Offset, double)> middle = () {
@@ -309,10 +312,13 @@ class _GardenPainter extends CustomPainter {
     if (places.contains(_RoadShape.door)) {
       _door(canvas, _lightOf(_RoadShape.door));
     }
+    final last = endsAfter;
     for (final place in places) {
-      if (place != _RoadShape.door) _lamp(canvas, place, _lightOf(place));
+      if (place == _RoadShape.door) continue;
+      if (last != null && place == _RoadShape.besideTheExitOf(last)) continue;
+      _lamp(canvas, place, _lightOf(place));
     }
-    if (endsAfter case final last?) {
+    if (last != null) {
       _wayOut(canvas, last);
     } else if (lit > 0 && lit < _RoadShape.door + 1) {
       _walker(canvas, _pointAt(lit));
