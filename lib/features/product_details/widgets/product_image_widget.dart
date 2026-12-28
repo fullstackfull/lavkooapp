@@ -20,6 +20,7 @@ class ProductImageWidget extends StatelessWidget {
   final ProductDetailsModel? productModel;
   final bool fromFlashDeals;
   final GlobalKey? productImageKey;
+  final Key? galleryKey;
   final String? heroTag;
   final String? arrivedAs;
   const ProductImageWidget(
@@ -27,6 +28,7 @@ class ProductImageWidget extends StatelessWidget {
       required this.productModel,
       required this.fromFlashDeals,
       this.productImageKey,
+      this.galleryKey,
       this.heroTag,
       this.arrivedAs});
 
@@ -47,6 +49,7 @@ class ProductImageWidget extends StatelessWidget {
         (preview?.path?.isNotEmpty ?? false);
 
     return LavkooGallery(
+      key: galleryKey,
       look: look,
       heroTag: heroTag ?? 'product-image-${productModel!.id}',
       photoKey: productImageKey,

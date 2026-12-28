@@ -1,205 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/look_shimmer.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 
+/// A product's page while it is asked for: the photograph that travelled here from its card, and
+/// bones where the words will stand.
 class ProductDetailsShimmer extends StatelessWidget {
+  const ProductDetailsShimmer(
+      {super.key, this.heroTag, this.image, this.galleryKey, this.photoKey});
+
   final String? heroTag;
-  final String? image; // The product thumbnail to show during load
-  const ProductDetailsShimmer({
-    super.key,
-    this.heroTag,
-    this.image,
-  });
+
+  /// Those of the page's own gallery, which takes the place of this one.
+  final Key? galleryKey;
+  final Key? photoKey;
+
+  /// Unknown where the page was opened from a link.
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final bool isDark = Provider.of<ThemeController>(context).darkTheme;
-    final Color shimmerBase = look.palette.surfaceAlt;
-    final Color shimmerHighlight =
-        isDark ? const Color(0xFF3A3A3A) : Colors.white;
+    final photograph = image ?? '';
 
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Hero image (real image if available, else shimmer box) ──
-          if ((image?.isNotEmpty ?? false))
-            LavkooGallery(
+    return LavkooBones(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (photograph.isEmpty)
+          LavkooBone(
+              height: MediaQuery.sizeOf(context).width,
+              outline: const RoundOutline(BorderRadius.zero))
+        else
+          LavkooGallery(
+              key: galleryKey,
+              photoKey: photoKey,
               look: look,
-              heroTag: heroTag ?? 'product-details-image-shimmer',
-              photos: [image!],
-            )
-          else
-            Hero(
-              tag: heroTag ?? 'product-details-image-shimmer',
-              child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(30)),
-                child: image != null && image!.isNotEmpty
-                    ? CustomImageWidget(
-                        image: image!,
-                        height: MediaQuery.of(context).size.width,
-                        width: MediaQuery.of(context).size.width,
-                        fit: BoxFit.cover,
-                      )
-                    : Container(
-                        height: MediaQuery.of(context).size.width,
-                        width: MediaQuery.of(context).size.width,
-                        color: shimmerBase,
-                      ),
-              ),
-            ),
-
-          const SizedBox(height: 16),
-
-          // ── Shimmer skeleton below the image ──
-          Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault),
-            child: LookShimmer(
-              baseColor: shimmerBase,
-              highlightColor: shimmerHighlight,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title card skeleton
-                  Container(
-                    padding:
-                        const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E1E2C) : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Product name
-                        Container(
-                          height: 22,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: shimmerBase,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          height: 22,
-                          width: MediaQuery.of(context).size.width * 0.6,
-                          decoration: BoxDecoration(
-                            color: shimmerBase,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        // Price
-                        Container(
-                          height: 30,
-                          width: 130,
-                          decoration: BoxDecoration(
-                            color: shimmerBase,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Divider(color: shimmerBase, height: 1),
-                        const SizedBox(height: 16),
-                        // Rating row
-                        Row(children: [
-                          Container(
-                            height: 28,
-                            width: 70,
-                            decoration: BoxDecoration(
-                              color: shimmerBase,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Container(
-                            height: 18,
-                            width: 90,
-                            decoration: BoxDecoration(
-                              color: shimmerBase,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ]),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Tabs skeleton (Reviews / Specification)
-                  Container(
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E1E2C) : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(children: [
-                      Container(
-                        height: 20,
-                        width: 100,
-                        decoration: BoxDecoration(
-                          color: shimmerBase,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Container(
-                        height: 20,
-                        width: 100,
-                        decoration: BoxDecoration(
-                          color: shimmerBase,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ]),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Description lines skeleton
-                  Container(
-                    padding:
-                        const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E1E2C) : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(children: [
-                      for (int i = 0; i < 5; i++) ...[
-                        Container(
-                          height: 14,
-                          width: i == 4
-                              ? MediaQuery.of(context).size.width * 0.5
-                              : double.infinity,
-                          decoration: BoxDecoration(
-                            color: shimmerBase,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        if (i < 4) const SizedBox(height: 10),
-                      ],
-                    ]),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 100), // padding for bottom bar
-        ],
-      ),
+              heroTag: heroTag ?? 'product-on-its-way',
+              photos: [photograph]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 26, 16, 100),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            LavkooBone.line(22, share: .9),
+            const SizedBox(height: 10),
+            LavkooBone.line(22, share: .55),
+            const SizedBox(height: 22),
+            const LavkooBone(width: 150, height: 32),
+            const SizedBox(height: 26),
+            LavkooBone(height: 116, outline: RoundOutline(look.cardCorners)),
+            const SizedBox(height: 12),
+            LavkooBone(height: 88, outline: RoundOutline(look.cardCorners)),
+          ]),
+        ),
+      ]),
     );
   }
 }

@@ -47,6 +47,13 @@ class ProductDetailsController extends ChangeNotifier
 
   bool _isDetails = false;
   bool get isDetails => _isDetails;
+
+  String? _askedAbout;
+
+  /// Whether the product of [slug] was the last one asked for. Every product's page shares what is
+  /// held here, so a page opened from another one takes its place.
+  bool isAbout(String slug) => _askedAbout == slug;
+
   int? get imageSliderIndex => _imageSliderIndex;
   int? get quantity => _quantity;
   int? get variantIndex => _variantIndex;
@@ -63,10 +70,12 @@ class ProductDetailsController extends ChangeNotifier
   Future<void> getProductDetails(
       BuildContext context, String productId, String slug) async {
     _isDetails = true;
+    _askedAbout = slug;
     notifyListeners();
     log("=====slug===>$slug/ $productId");
     ApiResponseModel apiResponse =
     await productDetailsServiceInterface.get(slug);
+    if (!isAbout(slug)) return;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _isDetails = false;

@@ -70,14 +70,23 @@ class ProductDetails extends StatefulWidget {
 
 class _ProductDetailsState extends State<ProductDetails> {
   final GlobalKey productImageKey = GlobalKey();
+  final GlobalKey _gallery = GlobalKey();
   final GlobalKey<CartIconKey> cartDetailsKey = GlobalKey<CartIconKey>();
   Function(GlobalKey)? runAddToCartAnimation;
 
   final GlobalKey<BottomCartWidgetState> _buy = GlobalKey();
   final GlobalKey _faces = GlobalKey();
 
+  String get _slug => widget.slug.toString();
+  bool _hasAsked = false;
+
+  /// Nothing is drawn of a product that another page asked for.
+  bool _isWaiting(ProductDetailsController details) =>
+      !_hasAsked || details.isDetails || !details.isAbout(_slug);
+
   Future<void> _loadData(BuildContext context) async {
     if (!mounted) return;
+    _hasAsked = true;
     Provider.of<ProductDetailsController>(context, listen: false)
         .getProductDetails(
             context, widget.slug.toString(), widget.slug.toString());
@@ -127,6 +136,19 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isBackInFront =
+        _hasAsked && (ModalRoute.isCurrentOf(context) ?? true);
+    if (isBackInFront &&
+        !context.read<ProductDetailsController>().isAbout(_slug)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadData(context);
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
@@ -172,7 +194,9 @@ class _ProductDetailsState extends State<ProductDetails> {
                   onRefresh: () async => _loadData(context),
                   child: Consumer<ProductDetailsController>(
                     builder: (context, details, _) => OpenProduct(
-                      id: details.productDetailsModel?.id,
+                      id: _isWaiting(details)
+                          ? null
+                          : details.productDetailsModel?.id,
                       child: CustomScrollView(
                         controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(
@@ -212,7 +236,7 @@ class _ProductDetailsState extends State<ProductDetails> {
         ),
         bottomNavigationBar: Consumer<ProductDetailsController>(
             builder: (context, details, child) {
-          return !details.isDetails &&
+          return !_isWaiting(details) &&
                   details.productDetailsModel?.userId != null
               ? BottomCartWidget(
  key: _buy,
@@ -239,11 +263,14 @@ class _ProductDetailsState extends State<ProductDetails> {
 
   List<Widget> _slivers(BuildContext context, ProductDetailsController details,
       ScreenParts parts) {
-    if (details.isDetails) {
+    if (_isWaiting(details)) {
       return [
         SliverToBoxAdapter(
             child: ProductDetailsShimmer(
-                heroTag: widget.heroTag, image: widget.image)),
+                galleryKey: _gallery,
+                photoKey: productImageKey,
+                heroTag: widget.heroTag,
+                image: widget.image)),
         parts.below(),
       ];
     }
@@ -275,6 +302,7 @@ class _ProductDetailsState extends State<ProductDetails> {
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ProductImageWidget(
               productImageKey: productImageKey,
+              galleryKey: _gallery,
               productModel: product,
               fromFlashDeals: widget.fromFlashDeals,
               heroTag: widget.heroTag,
@@ -356,7 +384,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   Widget _wornBar(BuildContext context, LavkooLook look,
       ProductDetailsController details) {
     final palette = look.palette;
-    final product = details.productDetailsModel;
+    final product = _isWaiting(details) ? null : details.productDetailsModel;
     final isGathered = _appBarOpacity > .5;
 
     Widget plate(Widget child) => DecoratedBox(

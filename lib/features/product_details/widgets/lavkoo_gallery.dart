@@ -4,11 +4,14 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
 
 /// The photos of one product at the head of its page, with small ones to pick from or dots to count
 /// by, as the theme says. While the page loads it holds the photo that travelled here, in the same
-/// place and at the same size.
+/// place and at the same size. The same key before and after keeps it the same gallery: the answer
+/// often comes while the photo is still on its way to it.
 class LavkooGallery extends StatefulWidget {
   const LavkooGallery({
     super.key,
@@ -77,9 +80,10 @@ class _LavkooGalleryState extends State<LavkooGallery> {
     return Column(children: [
       SizedBox(
         height: width,
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(look.shape.radiusCard + 6)),
+        child: LavkooWindow(
+          outline: RoundOutline(BorderRadius.vertical(
+              bottom: Radius.circular(look.shape.radiusCard + 6))),
+          isDimmed: false,
           child: ColoredBox(
             color: look.palette.surfaceAlt,
             child: Stack(children: [
