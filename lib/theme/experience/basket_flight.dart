@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -118,10 +120,12 @@ void flyToBasket(GlobalKey photo, String image) {
     return;
   }
 
+  final seen = _pictureIn(box);
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (context) => _Flight(
       look: look,
+      seen: seen,
       image: image,
       from: box.localToGlobal(Offset.zero) & box.size,
       to: target,
@@ -137,9 +141,27 @@ void flyToBasket(GlobalKey photo, String image) {
   overlay.insert(entry);
 }
 
+/// The largest picture that is drawn within [place], as it was decoded for it: what flies is there at once.
+ui.Image? _pictureIn(RenderObject place) {
+  RenderImage? largest;
+  void look(RenderObject part) {
+    if (part is RenderImage &&
+        part.image != null &&
+        part.hasSize &&
+        part.size.longestSide > (largest?.size.longestSide ?? 0)) {
+      largest = part;
+    }
+    part.visitChildren(look);
+  }
+
+  look(place);
+  return largest?.image?.clone();
+}
+
 class _Flight extends StatefulWidget {
   const _Flight({
     required this.look,
+    required this.seen,
     required this.image,
     required this.from,
     required this.to,
@@ -148,6 +170,9 @@ class _Flight extends StatefulWidget {
   });
 
   final LavkooLook look;
+
+  /// The picture as it was seen where it flies from; where none was, [image] is fetched.
+  final ui.Image? seen;
   final String image;
   final Rect from;
   final Rect to;
@@ -174,6 +199,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _way.dispose();
+    widget.seen?.dispose();
     super.dispose();
   }
 
@@ -231,7 +257,10 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
               ),
             ]);
           },
-          child: CustomImageWidget(image: widget.image, fit: BoxFit.cover),
+          child: widget.seen == null
+              ? CustomImageWidget(
+                  image: widget.image, drawnWidth: _start, fit: BoxFit.cover)
+              : RawImage(image: widget.seen, fit: BoxFit.cover),
         ),
       ),
     );
