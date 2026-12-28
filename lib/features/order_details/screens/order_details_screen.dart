@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -130,7 +131,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         screen: 'shop-orders',
         title: widget.orderId == null
             ? getTranslated('order_details', context)!
-            : '${getTranslated('order', context)} #${widget.orderId}',
+            : '${getTranslated('order', context)} ${numbered(context, widget.orderId)}',
         onBack: _leave,
         onRefresh: () async => _loadData(context),
         actions: const [OrderDetailsMenu()],

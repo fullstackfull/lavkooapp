@@ -27,5 +27,11 @@ String oneAfterAnother(BuildContext context, Iterable<String> names) =>
 /// [words] as they are read by themselves, inside a line that may be read the other way: «50 ml» in an Arabic one, a name in brackets.
 String keptApart(String words) => '\u2068$words\u2069';
 
+/// The number of an order as its sign and its figures belong together, also in an Arabic line.
+String numbered(BuildContext context, Object? number) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? keptApart('#$number')
+        : '#$number';
+
 /// An amount inside a sentence: read by itself, and never torn between its currency and its figure.
 String inOnePiece(String amount) => keptApart(amount.replaceAll(' ', '\u00A0'));

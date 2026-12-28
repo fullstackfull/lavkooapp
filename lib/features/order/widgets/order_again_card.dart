@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
@@ -31,7 +32,8 @@ class OrderAgainCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
-            child: Text('${getTranslated('order', context)} #${order.id}',
+            child: Text(
+                '${getTranslated('order', context)} ${numbered(context, order.id)}',
                 style: textBold.copyWith(fontSize: 15, color: palette.text)),
           ),
           LavkooStatus(getTranslated('delivered', context)!,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
@@ -54,7 +55,7 @@ class RefundDetailsWidgetState extends State<RefundDetailsWidget> {
     return LavkooPage(
       title: getTranslated('refund_request_details', context)!,
       subtitle:
-          '${getTranslated('order_id_refund_details', context)} #${widget.line.orderId}',
+          '${getTranslated('order_id_refund_details', context)} ${numbered(context, widget.line.orderId)}',
       slivers: [
         if (asked == null && refunds.isLoading)
           const SliverToBoxAdapter(child: _WhileItIsAsked())

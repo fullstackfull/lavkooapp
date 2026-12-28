@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
@@ -55,7 +56,7 @@ class OrderDetailsMenu extends StatelessWidget {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (sheet) => _WhatCanBeAsked(
-            orderNumber: '#${order.id}',
+            orderNumber: numbered(context, order.id),
             onInvoice: download,
             onRefund: showBottomSheet),
       ),
@@ -99,7 +100,7 @@ class _WhatCanBeAsked extends StatelessWidget {
     }
 
     return LavkooSheet(
-      title: '${getTranslated('order', context)} \u2066$orderNumber\u2069',
+      title: '${getTranslated('order', context)} $orderNumber',
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: LavkooPage.gutter),
         child: IntrinsicHeight(

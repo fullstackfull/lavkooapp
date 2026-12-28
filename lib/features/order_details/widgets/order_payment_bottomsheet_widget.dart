@@ -281,7 +281,7 @@ class _Of extends StatelessWidget {
         const SizedBox(width: 2),
         Flexible(
           child: Text(
-              '${getTranslated('order', context)} ${keptApart('#$order')}',
+              '${getTranslated('order', context)} ${numbered(context, order)}',
               style: textRegular.copyWith(
                   fontSize: 14,
                   height: 1.3,

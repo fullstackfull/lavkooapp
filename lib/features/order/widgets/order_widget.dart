@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_amount.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
@@ -72,7 +73,8 @@ class OrderName extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          Text('${getTranslated('order', context)!} #${order.id}',
+          Text(
+              '${getTranslated('order', context)!} ${numbered(context, order.id)}',
               style: tajawalHeavy.copyWith(
                   fontSize: 16, height: 1.5, color: palette.text)),
           if (isEdited)

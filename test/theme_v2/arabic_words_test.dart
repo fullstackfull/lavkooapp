@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/dashboard/models/navigation_model.dart';
 import 'package:syriapharmacy/features/dashboard/widgets/lavkoo_nav_bar.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/helper/payment_method_words.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 import '../app_screen_harness.dart';
 import '../the_apps_letters.dart';
@@ -159,4 +160,18 @@ void main() {
       }
     });
   }
+
+  testWidgets('the number of an order keeps its sign before its figures',
+      (tester) async {
+    for (final (language, written) in const [
+      ('ar', '\u2068#4217\u2069'),
+      ('en', '#4217'),
+    ]) {
+      await tester.pumpWidget(wearing(
+          lookOf(), Builder(builder: (page) => Text(numbered(page, 4217))),
+          language: language));
+      await tester.pumpAndSettle();
+      expect(find.text(written), findsOneWidget, reason: language);
+    }
+  });
 }

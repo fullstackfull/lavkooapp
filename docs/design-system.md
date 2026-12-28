@@ -216,7 +216,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 - An amount is written by the shop's money writer (`PriceConverter`) and by nobody else. `LavkooMoney(written, size: 30)` draws exactly these words, the currency and the decimals smaller, on one line that gets smaller before it breaks. Try nine digits (SYP) and three decimals (KWD).
 - `LavkooCount(value:, text:, write:)` moves to a new figure in 600 ms, can be caught on the way, and ends on exactly `text`. A screen reader hears `text` at once. `LavkooRoll` is for a small whole number, `LavkooCountMark` for the number on the bag.
 - Amounts of different currencies are never added.
-- Words of the other language are drawn in their own direction and still begin on the page's side: `textDirection: directionOf(words), textAlign: beginningOf(context)` (`words_direction.dart`). Inside a sentence they are written with `keptApart(words)`, or "50 ml" turns into "ml 50" in an Arabic one; `oneAfterAnother(context, names)` puts several beside each other.
+- Words of the other language are drawn in their own direction and still begin on the page's side: `textDirection: directionOf(words), textAlign: beginningOf(context)` (`words_direction.dart`). Inside a sentence they are written with `keptApart(words)`, or "50 ml" turns into "ml 50" in an Arabic one; `oneAfterAnother(context, names)` puts several beside each other, and `numbered(context, id)` writes the number of an order so that its sign stays before its figures.
 - Where words and a figure share a line, the words get the room they need and the figure steps down a size.
 
 ## 8. Movement

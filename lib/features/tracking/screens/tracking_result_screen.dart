@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -58,7 +59,8 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
 
     return LavkooPage(
       title: getTranslated('TRACK_ORDER', context)!,
-      subtitle: '${getTranslated('your_order', context)} #${widget.orderID}',
+      subtitle:
+          '${getTranslated('your_order', context)} ${numbered(context, widget.orderID)}',
       isEmpty: isUnknown,
       onRefresh: _ask,
       slivers: [
