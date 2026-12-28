@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
@@ -10,10 +12,12 @@ import 'package:syriapharmacy/features/shop/widgets/bought_there.dart';
 import 'package:syriapharmacy/features/shop/widgets/carrier_bag.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The shops a customer bought from before: the bags they carried home stand on boards, and each of them leads back to its shop.
@@ -31,6 +35,22 @@ class ShopsAgainScreen extends StatelessWidget {
       title: getTranslated('recent_store', context) ?? '',
       onRefresh: controller.getShopAgainFromRecentStore,
       slivers: [
+        if (bought.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: LavkooEmpty(
+                scene: LavkooScene.bagEmpty,
+                title: getTranslated('no_shops_yet', context)!,
+                note: getTranslated('no_shops_yet_note', context),
+                action: CustomButton(
+                    buttonText: getTranslated('start_shopping', context),
+                    onTap: () => RouterHelper.getDashboardRoute(
+                        action: RouteAction.pushNamedAndRemoveUntil,
+                        page: 'home')),
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.only(top: 12),
           sliver: SliverList.builder(
