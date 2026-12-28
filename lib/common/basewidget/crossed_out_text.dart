@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A price that no longer holds, with a line through the middle of each line it is written on.
 ///
@@ -21,7 +22,12 @@ class CrossedOutText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _CrossedOut(
         color: style.color ?? DefaultTextStyle.of(context).style.color!,
-        child: Text(text, maxLines: maxLines, overflow: overflow, style: style),
+        child: Text(text,
+            maxLines: maxLines,
+            overflow: overflow,
+            style: style,
+            strutStyle:
+                exactLines(DefaultTextStyle.of(context).style.merge(style))),
       );
 }
 

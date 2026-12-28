@@ -46,7 +46,7 @@ class OverallRatingWidget extends StatelessWidget {
         RatingBarIndicator(
           rating: averageRating,
           itemBuilder: (context, _) =>
-              const Icon(Icons.star_rounded, color: BrandColors.star),
+              Icon(Icons.star_rounded, color: BrandColors.star),
           unratedColor: palette.border,
           itemCount: 5,
           itemSize: 17,

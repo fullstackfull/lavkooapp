@@ -83,6 +83,23 @@ class ProductWidget extends StatefulWidget {
     );
   }
 
+  /// How much is taken off [product], as [LavkooSaving] draws it: an amount is told as its share of
+  /// the price, and a share that makes no sense, nothing or all of it, is not told.
+  static String? savingOf(Product product) {
+    final clearance = product.clearanceSale;
+    final isCleared = (clearance?.discountAmount ?? 0) > 0;
+    final off =
+        ((isCleared ? clearance?.discountAmount : product.discount) ?? 0)
+            .toDouble();
+    final kind = isCleared ? clearance?.discountType : product.discountType;
+    final price = (product.unitPrice ?? 0).toDouble();
+    if (off <= 0 || price <= 0) return null;
+
+    final isAShare = kind == 'percent' || kind == 'percentage';
+    final share = (isAShare ? off : off / price * 100).round();
+    return share > 0 && share < 100 ? LavkooSaving.written(share) : null;
+  }
+
   @override
   State<ProductWidget> createState() => _ProductWidgetState();
 }
@@ -116,7 +133,7 @@ class _ProductWidgetState extends State<ProductWidget> {
     // Prices are written in the currency the settings carry, and are written again when it changes.
     context.watch<SplashController>();
     final isRow = widget.style == ProductCardStyle.horizontal;
-    final percentOff = _discountPercent();
+    final saving = ProductWidget.savingOf(widget.productModel);
 
     return Padding(
       padding:
@@ -134,8 +151,8 @@ class _ProductWidgetState extends State<ProductWidget> {
             ? PriceConverter.convertPrice(
             context, widget.productModel.unitPrice)
             : null,
-        saving: percentOff == null ? null : LavkooSaving.written(percentOff),
-        badge: _wornBadge(context, percentOff),
+        saving: saving,
+        badge: _wornBadge(context, saving),
         shades: [
           for (final color in widget.productModel.colors ?? const [])
             ColorHelper.hexCodeToColor(color.code),
@@ -196,10 +213,8 @@ class _ProductWidgetState extends State<ProductWidget> {
     );
   }
 
-  (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {
-    if (percentOff != null) {
-      return (LavkooSaving.written(percentOff), BadgeRole.saving);
-    }
+  (String, BadgeRole)? _wornBadge(BuildContext context, String? saving) {
+    if (saving != null) return (saving, BadgeRole.saving);
     // A section of the theme wears no more than the website's own card does.
     if (!SectionBoundary.isAround(context) && _isNewArrival()) {
       return (getTranslated('new_badge', context) ?? '', BadgeRole.fresh);
@@ -427,26 +442,6 @@ class _ProductWidgetState extends State<ProductWidget> {
           ),
         );
       });
-
-  /// The saving as the reference apps speak it: "-42%" beside the price. A flat discount is
-  /// expressed against the unit price; a nonsensical result (0% or 100%+) shows nothing.
-  int? _discountPercent() {
-    final double price = (widget.productModel.unitPrice ?? 0).toDouble();
-    final clearance = widget.productModel.clearanceSale;
-    final bool clearanceWins = (clearance?.discountAmount ?? 0) > 0;
-    final double amount =
-    ((clearanceWins ? clearance?.discountAmount : widget.productModel.discount) ?? 0)
-        .toDouble();
-    final String? type = clearanceWins
-        ? clearance?.discountType
-        : widget.productModel.discountType;
-    if (amount <= 0 || price <= 0) return null;
-    final double percent = (type == 'percent' || type == 'percentage')
-        ? amount
-        : (amount / price) * 100;
-    final int rounded = percent.round();
-    return (rounded > 0 && rounded <= 99) ? rounded : null;
-  }
 
   /// The shop is being asked for the product, and the button of the card says so.
   bool _isAsking = false;

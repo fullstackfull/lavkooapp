@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_fills.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A part of a page that is read as one thing, with its name over it when it needs one.
@@ -180,6 +183,7 @@ class LavkooRow extends StatelessWidget {
     required this.title,
     this.icon,
     this.picture,
+    this.photo,
     this.subtitle,
     this.value,
     this.trailing,
@@ -192,6 +196,9 @@ class LavkooRow extends StatelessWidget {
 
   /// A drawing of the shop's own in place of [icon].
   final Widget? picture;
+
+  /// The address of a photograph of what the row is about, shown in a niche.
+  final String? photo;
   final String? subtitle;
 
   /// What is chosen now, before the arrow.
@@ -199,6 +206,8 @@ class LavkooRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool isDanger;
+
+  static const Size _niche = Size(50, 62);
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +224,14 @@ class LavkooRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 14, 10),
             child: Row(children: [
-              if (icon != null || picture != null) ...[
+              if (photo case final photo?) ...[
+                LavkooNiche(
+                  width: _niche.width,
+                  height: _niche.height,
+                  child: LavkooPictureOrLetter(name: title, picture: photo),
+                ),
+                const SizedBox(width: 12),
+              ] else if (icon != null || picture != null) ...[
                 LavkooMark(icon: icon, picture: picture, isDanger: isDanger),
                 const SizedBox(width: 12),
               ],
@@ -224,6 +240,8 @@ class LavkooRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
+                        textDirection: directionOf(title),
+                        textAlign: beginningOf(context),
                         style: textBold.copyWith(
                             fontSize: 15, height: 1.4, color: ink)),
                     if (subtitle case final subtitle? when subtitle.isNotEmpty)
@@ -386,22 +404,26 @@ class LavkooSegments extends StatelessWidget {
           child: IntrinsicHeight(
             child: Stack(children: [
               Positioned.fill(
-                child: AnimatedAlign(
-                  duration: time,
-                  curve: LavkooSpring.tight,
-                  alignment: AlignmentDirectional(
-                      labels.length < 2
-                          ? 0
-                          : -1 + 2 * index / (labels.length - 1),
-                      0),
-                  child: FractionallySizedBox(
-                    widthFactor: 1 / labels.length,
-                    heightFactor: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          gradient: garden.lamp,
-                          borderRadius: corners,
-                          boxShadow: lampShade(look)),
+                child: LavkooFollow(
+                  to: index.toDouble(),
+                  time: LavkooMotion.of(context).distance > 0
+                      ? time
+                      : Duration.zero,
+                  builder: (context, place, _) => Align(
+                    alignment: AlignmentDirectional(
+                        labels.length < 2
+                            ? 0
+                            : -1 + 2 * place / (labels.length - 1),
+                        0),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / labels.length,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            gradient: garden.lamp,
+                            borderRadius: corners,
+                            boxShadow: lampShade(look)),
+                      ),
                     ),
                   ),
                 ),

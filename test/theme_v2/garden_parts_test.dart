@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
@@ -46,20 +47,25 @@ void main() {
   }
 
   group('a name', () {
-    testWidgets('leaves no number alone on its last line', (tester) async {
-      const name = 'كريم مرطب للوجه من الورد الطائفي 2';
-      final text = TextPainter(
-          text: TextSpan(
-              text: name, style: style.copyWith(fontFamily: 'Tajawal')),
-          textDirection: TextDirection.rtl)
-        ..layout();
-      // Wide enough for all of it but the number.
-      final lines = widthsOf(await named(tester, name, text.width - 6));
+    for (final name in [
+      'كريم مرطب للوجه من الورد الطائفي 2',
+      'سيروم للوجه الصبار من إلفين 2',
+      'Rose Oud Eau de Parfum 100',
+    ]) {
+      testWidgets('leaves no number alone on its last line: $name',
+          (tester) async {
+        await named(tester, name, 700);
+        final whole = tester.getSize(find.text(name)).width;
 
-      expect(lines, hasLength(2));
-      expect(lines.last, greaterThan(lines.first * .5));
-      expect(find.text(name), findsOneWidget);
-    });
+        // Wide enough for all of it but the number, or for a little less.
+        for (final missing in [2.0, 6.0, 12.0]) {
+          final lines = widthsOf(await named(tester, name, whole - missing));
+          expect(lines, hasLength(2));
+          expect(lines.last, greaterThan(lines.first * .5), reason: '$missing');
+        }
+        expect(find.text(name), findsOneWidget);
+      });
+    }
 
     testWidgets('is read in its own direction and begins where the page does',
         (tester) async {
@@ -81,6 +87,40 @@ void main() {
       expect(tester.getSize(find.byType(LavkooName)).width, 120);
     });
   });
+
+  for (final kind in ['signature', 'minimal', 'framed']) {
+    testWidgets(
+        'a $kind card has room for a name and prices in letters of two scripts',
+        (tester) async {
+      final look = lookOf({
+        'components': {'product_card': kind}
+      });
+      for (final scale in [1.0, 1.4]) {
+        await tester.pumpWidget(wearing(
+            look,
+            Builder(
+                builder: (context) => Center(
+                    child: SizedBox(
+                        width: 172,
+                        height: LavkooProductCard.heightOf(context, look, 172),
+                        child: LavkooProductCard(
+                            look: look,
+                            heroTag: '$scale',
+                            photoKey: GlobalKey(),
+                            photo: '',
+                            name: 'ماء عطر الصبار من فيرنويل 527',
+                            meta: 'فيرنويل Paris',
+                            rating: const ('4.0', '12'),
+                            price: 'SAR 218.88',
+                            oldPrice: 'SAR 257.50',
+                            heart: const SizedBox.square(dimension: 44),
+                            onTap: () {})))),
+            language: 'ar',
+            textScale: scale));
+        expect(tester.takeException(), isNull, reason: '$scale');
+      }
+    });
+  }
 
   testWidgets('a price tells what it is, what it was and what is taken off',
       (tester) async {

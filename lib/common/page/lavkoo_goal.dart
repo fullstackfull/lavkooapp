@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -125,4 +127,80 @@ class _WayPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WayPainter old) =>
       old.dots != dots || old.line != line || old.from != from;
+}
+
+/// The same way drawn round something small, as a thin ring that closes: the bag at the foot of the
+/// screen wears it on its way to free delivery.
+class LavkooGoalRing extends StatelessWidget {
+  const LavkooGoalRing(
+      {super.key, required this.reached, required this.size, this.child});
+
+  /// From nothing to all of it.
+  final double reached;
+  final double size;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final garden = LavkooLook.of(context).garden;
+    final share = reached.clamp(0.0, 1.0);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: share),
+      duration: LavkooMotion.of(context).distance > 0
+          ? LavkooGoalBar._time
+          : Duration.zero,
+      curve: Curves.easeInOutCubic,
+      builder: (context, at, child) => CustomPaint(
+        painter: _RingPainter(
+          at: at,
+          lit: share == 1 ? garden.good : garden.sand,
+          dots: garden.strongLine,
+        ),
+        child: child,
+      ),
+      child: SizedBox.square(dimension: size, child: Center(child: child)),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.at, required this.lit, required this.dots});
+
+  final double at;
+  final Color lit;
+  final Color dots;
+
+  static const double _line = 2.4;
+  static const int _marks = 18;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ring = (Offset.zero & size).deflate(_line / 2);
+    final radius = ring.width / 2;
+    final dot = Paint()..color = dots;
+    for (var mark = 0; mark < _marks; mark++) {
+      final share = mark / _marks;
+      if (share <= at) continue;
+      canvas.drawCircle(
+          ring.center + Offset.fromDirection(_angleOf(share), radius), 1, dot);
+    }
+    canvas.drawArc(
+        ring,
+        _angleOf(0),
+        math.pi * 2 * at,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = _line
+          ..color = lit);
+  }
+
+  /// It begins at the top, as a clock does.
+  static double _angleOf(double share) => math.pi * 2 * share - math.pi / 2;
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.at != at || old.lit != lit || old.dots != dots;
 }

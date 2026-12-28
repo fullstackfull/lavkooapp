@@ -118,7 +118,7 @@ class LavkooCount extends StatefulWidget {
   final Widget Function(BuildContext context, String words)? builder;
   final TextStyle? style;
 
-  static const Duration time = Duration(milliseconds: 620);
+  static const Duration time = Duration(milliseconds: 600);
 
   @override
   State<LavkooCount> createState() => _LavkooCountState();

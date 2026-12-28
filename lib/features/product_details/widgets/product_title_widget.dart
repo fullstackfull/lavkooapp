@@ -74,7 +74,7 @@ class ProductTitleWidget extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 44),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (rating > 0) ...[
-                      const Icon(Icons.star_rounded,
+                      Icon(Icons.star_rounded,
                           size: 20, color: BrandColors.star),
                       const SizedBox(width: 4),
                       Text(rating.toStringAsFixed(1),

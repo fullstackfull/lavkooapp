@@ -240,7 +240,7 @@ void main() {
         tester, aSection('banner_mosaic', settings: {'words_place': 'below'}),
         screen: const Size(390, 1600));
     expect(over, const Color(0xFFFFFFFF));
-    expect(ink(), experienceOf().light.text);
+    expect(ink(), lookOf().palette.text);
     await leave(tester);
   });
 

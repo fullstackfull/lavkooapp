@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -40,6 +42,20 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
   bool get addToCartLoading => _addToCartLoading;
   List<CartModel> get cartList => _cartList;
   bool get getData => _getData;
+
+  /// How far the basket has come towards being sent for nothing, from nothing to all of it: as far
+  /// as the shop in it that has come least. Null where none of its shops offers it.
+  double? get wayToFreeDelivery {
+    final reached = [
+      for (final line in _cartList)
+        if (line.freeDeliveryOrderAmount case final offer?
+            when offer.status == 1)
+          (offer.percentage ?? 0) / 100,
+    ];
+    return reached.isEmpty
+        ? null
+        : reached.reduce(math.min).clamp(0.0, 1.0).toDouble();
+  }
 
   void setCartData() {
     _getData = true;

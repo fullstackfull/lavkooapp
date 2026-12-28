@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_goal.dart';
+import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
@@ -356,6 +361,102 @@ void main() {
       expect(spring.transform(0), 0);
       expect(spring.transform(1), 1);
       expect(spring.transform(.98), closeTo(1, .02));
+    }
+  });
+
+  group('what follows on a spring', () {
+    late double at;
+    late double speed;
+    Widget following(double to, {bool isReduced = false}) => wearing(
+        lookOf(),
+        LavkooFollow(
+            to: to,
+            time: isReduced ? Duration.zero : const Duration(milliseconds: 400),
+            builder: (_, place, pace) {
+              at = place;
+              speed = pace;
+              return const SizedBox();
+            }));
+
+    testWidgets('goes on from where it was caught, as fast as it was',
+        (tester) async {
+      await tester.pumpWidget(following(0));
+      expect((at, speed), (0, 0));
+
+      await tester.pumpWidget(following(4));
+      await tester.pump(const Duration(milliseconds: 90));
+      final (caught, pace) = (at, speed);
+      expect(caught, inExclusiveRange(0, 4));
+      expect(pace, greaterThan(0));
+
+      await tester.pumpWidget(following(0));
+      await tester.pump(const Duration(milliseconds: 8));
+      expect(at, greaterThan(caught), reason: 'it cannot turn on the spot');
+      expect(at, closeTo(caught, .4));
+
+      await tester.pumpAndSettle();
+      expect((at, speed), (0, 0));
+    });
+
+    testWidgets('is there at once where nothing may move', (tester) async {
+      await tester.pumpWidget(following(0, isReduced: true));
+      await tester.pumpWidget(following(3, isReduced: true));
+      await tester.pump();
+      expect((at, speed), (3, 0));
+    });
+  });
+
+  testWidgets('a page that is pulled down is read again, and then rests',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final answer = Completer<void>();
+    var asked = 0;
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        LavkooRefresh(
+            from: 100,
+            onRefresh: () {
+              asked++;
+              return answer.future;
+            },
+            child: ListView(children: const [
+              SizedBox(height: 2000, child: Text('page'))
+            ]))));
+    expect(find.byType(LavkooRings), findsNothing);
+
+    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(asked, 1);
+    final rings = find.byType(LavkooRings);
+    expect(tester.getCenter(rings).dx, 195);
+    expect(tester.getTopLeft(rings).dy, greaterThan(100));
+
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(rings, findsNothing);
+  });
+
+  testWidgets('a photograph is seen above its words, however many they are',
+      (tester) async {
+    for (final (words, height) in [(60.0, 300.0), (400.0, 464.0)]) {
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          Align(
+              alignment: Alignment.topCenter,
+              child: LavkooEmergingPicture(
+                  height: 300,
+                  picture: const SizedBox.expand(key: ValueKey('picture')),
+                  words:
+                      SizedBox(key: const ValueKey('words'), height: words)))));
+      final picture = tester.getRect(find.byKey(const ValueKey('picture')));
+      final text = tester.getRect(find.byKey(const ValueKey('words')));
+      expect(tester.getSize(find.byType(LavkooEmergingPicture)).height, height);
+      expect(text.bottom, height);
+      expect(text.top - picture.top, greaterThanOrEqualTo(64));
+      expect(picture.bottom, lessThan(height), reason: 'the words are read');
     }
   });
 

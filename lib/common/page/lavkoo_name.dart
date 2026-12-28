@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The name of something that is sold, or of a way into the shop. It is read in its own direction
 /// and begins where the page's words begin, and its lines are about of one length: the number at
@@ -22,21 +23,21 @@ class LavkooName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final direction = directionOf(name);
-    final isPageRtl = Directionality.of(context) == TextDirection.rtl;
+    final written = DefaultTextStyle.of(context).style.merge(style);
 
     return _EvenLines(
-      measure: TextSpan(
-          text: name, style: DefaultTextStyle.of(context).style.merge(style)),
+      measure: TextSpan(text: name, style: written),
       direction: direction,
       scaler: MediaQuery.textScalerOf(context),
       maxLines: maxLines,
       child: Text(
         name,
         style: style,
+        strutStyle: exactLines(written),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         textDirection: direction,
-        textAlign: isPageRtl ? TextAlign.right : TextAlign.left,
+        textAlign: beginningOf(context),
       ),
     );
   }
@@ -91,20 +92,21 @@ class _RenderEvenLines extends RenderProxyBox {
       text: _words.measure,
       textDirection: _words.direction,
       textScaler: _words.scaler,
-    )..layout(maxWidth: room.maxWidth);
-    final lines = text.computeLineMetrics().length;
+    );
+    // Not their height: two lines of the same words may differ in it with where they break.
+    int linesIn(double width) =>
+        (text..layout(maxWidth: width)).computeLineMetrics().length;
+    final lines = linesIn(room.maxWidth);
     if (lines < 2 || lines > _words.maxLines) {
       text.dispose();
       return room;
     }
 
-    final height = text.height;
     var least = math.min(text.minIntrinsicWidth, room.maxWidth);
     var enough = room.maxWidth;
     while (enough - least > _step) {
       final middle = (least + enough) / 2;
-      text.layout(maxWidth: middle);
-      if (text.height > height) {
+      if (linesIn(middle) > lines) {
         least = middle;
       } else {
         enough = middle;

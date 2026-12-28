@@ -6,7 +6,9 @@ import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The products of a page, side by side as many as fit. Only the ones in sight are built.
@@ -179,15 +181,9 @@ class _LavkooPagerState extends State<LavkooPager> {
                 ]),
               )
             : _isLoading
-                ? Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Center(
-                      child: SizedBox.square(
-                        dimension: 26,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2.6, color: palette.primary),
-                      ),
-                    ),
+                ? const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Center(child: LavkooRings(width: 34)),
                   )
                 : const SizedBox.shrink(),
       ),
@@ -206,21 +202,19 @@ class LavkooPinned extends StatelessWidget {
   Widget build(BuildContext context) => SliverPersistentHeader(
         pinned: true,
         delegate: _Pinned(
-            child: child,
-            height: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                ? height * 1.25
-                : height,
-            look: LavkooLook.of(context)),
+          child: child,
+          height: MediaQuery.textScalerOf(context).scale(1) > 1.3
+              ? height * 1.25
+              : height,
+        ),
       );
 }
 
 class _Pinned extends SliverPersistentHeaderDelegate {
-  const _Pinned(
-      {required this.child, required this.height, required this.look});
+  const _Pinned({required this.child, required this.height});
 
   final Widget child;
   final double height;
-  final LavkooLook look;
 
   @override
   double get minExtent => height;
@@ -229,85 +223,20 @@ class _Pinned extends SliverPersistentHeaderDelegate {
   double get maxExtent => height;
 
   @override
-  Widget build(BuildContext context, double shrink, bool overlaps) =>
-      DecoratedBox(
-        decoration: BoxDecoration(
-          color: look.palette.background,
-          border: Border(
-              bottom: BorderSide(
-                  color: overlaps
-                      ? look.palette.border
-                      : look.palette.border.withValues(alpha: 0))),
-        ),
-        child: SizedBox.expand(child: child),
+  Widget build(BuildContext context, double shrink, bool overlaps) => Stack(
+        fit: StackFit.expand,
+        children: [
+          // What scrolls beneath it goes out in the ground of the page.
+          Positioned.fill(
+            bottom: -LavkooGroundPatch.softness,
+            child: LavkooGroundPatch(strength: overlaps ? 1 : 0),
+          ),
+          child,
+        ],
       );
 
   @override
-  bool shouldRebuild(_Pinned old) =>
-      old.child != child || old.height != height || old.look != look;
-}
-
-/// A picture with its name under it: a category, a part of one, a brand.
-class LavkooTile extends StatelessWidget {
-  const LavkooTile(
-      {super.key,
-      required this.name,
-      required this.picture,
-      required this.onTap,
-      this.note,
-      this.isOn = false});
-
-  final String name;
-  final Widget picture;
-  final String? note;
-  final VoidCallback onTap;
-  final bool isOn;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-
-    return Semantics(
-      button: true,
-      selected: isOn,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: look.innerCorners,
-        child: Column(children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isOn ? palette.surfaceAlt : palette.surface,
-                borderRadius: look.innerCorners,
-                border: Border.all(
-                    color: isOn ? palette.primary : palette.border,
-                    width: isOn ? 1.6 : 1),
-              ),
-              child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8), child: picture),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: textBold.copyWith(
-                  fontSize: 13, height: 1.35, color: palette.text)),
-          if (note != null)
-            Text(note!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: textRegular.copyWith(
-                    fontSize: 13, height: 1.5, color: palette.mutedText)),
-        ]),
-      ),
-    );
-  }
+  bool shouldRebuild(_Pinned old) => old.child != child || old.height != height;
 }
 
 /// Products in one row that slides under the finger. The cards are as high as they need to be, with small words and with large ones.
@@ -346,11 +275,17 @@ class LavkooAll extends StatelessWidget {
 
     return TextButton(
       onPressed: onTap,
-      style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+      style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48), foregroundColor: palette.primary),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(
-            [getTranslated('all', context), if (note != null) note].join(' · '),
-            style: textBold.copyWith(fontSize: 13.5, color: palette.primary)),
+        if (note case final note?) ...[
+          Text(note,
+              style:
+                  textRegular.copyWith(fontSize: 14, color: palette.mutedText)),
+          const SizedBox(width: 10),
+        ],
+        Text(getTranslated('all', context) ?? '',
+            style: textBold.copyWith(fontSize: 14, color: palette.primary)),
         const SizedBox(width: 4),
         Icon(forwardChevron(context), size: 14, color: palette.primary),
       ]),

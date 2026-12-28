@@ -122,6 +122,103 @@ class LavkooArch extends StatelessWidget {
   }
 }
 
+/// Arches in rows, as many beside each other as have room and all of one width.
+class LavkooArches extends StatelessWidget {
+  const LavkooArches({
+    super.key,
+    required this.count,
+    required this.arch,
+    this.least = 98,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
+
+  final int count;
+  final Widget Function(int index, double width) arch;
+
+  /// The narrowest an arch is before there is one fewer beside it.
+  final double least;
+  final EdgeInsetsGeometry padding;
+
+  static const double _gap = 14;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: padding,
+        child: LayoutBuilder(builder: (context, box) {
+          final columns = math.max(2, (box.maxWidth + _gap) ~/ (least + _gap));
+          final width =
+              ((box.maxWidth - _gap * (columns - 1)) / columns).floorToDouble();
+
+          return Wrap(
+            spacing: _gap,
+            runSpacing: _gap,
+            children: [
+              for (var index = 0; index < count; index++) arch(index, width),
+            ],
+          );
+        }),
+      );
+}
+
+/// Arches in one row that is swiped.
+class LavkooArchRow extends StatelessWidget {
+  const LavkooArchRow({
+    super.key,
+    required this.count,
+    required this.arch,
+    this.controller,
+    this.width = 92,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
+
+  /// The same row while what stands in it is on its way.
+  static Widget bones({double width = 92, int count = 5}) => LavkooBones(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(children: [
+            for (var at = 0; at < count; at++)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: at > 0 ? _gap : 0),
+                child: Column(children: [
+                  LavkooBone(
+                      width: width,
+                      height: width * LavkooArch._rise,
+                      outline: NicheOutline(foot: width * .2)),
+                  const SizedBox(height: 11),
+                  LavkooBone(width: width * .6, height: 12),
+                  const SizedBox(height: 11),
+                ]),
+              ),
+          ]),
+        ),
+      );
+
+  final int count;
+  final Widget Function(int index, double width) arch;
+  final ScrollController? controller;
+  final double width;
+  final EdgeInsetsGeometry padding;
+
+  static const double _gap = 12;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        controller: controller,
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        clipBehavior: Clip.none,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var index = 0; index < count; index++)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: index > 0 ? _gap : 0),
+              child: arch(index, width),
+            ),
+        ]),
+      );
+}
+
 /// A photograph, or the first letter of what it is of on a small lit stage where there is none.
 class LavkooPictureOrLetter extends StatelessWidget {
   const LavkooPictureOrLetter({

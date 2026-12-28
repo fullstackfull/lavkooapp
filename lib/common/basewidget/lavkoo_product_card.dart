@@ -191,11 +191,7 @@ class LavkooProductCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: PaneDecoration(
           outline: outline,
-          fill: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [garden.paneOver, look.palette.surface],
-          ),
+          fill: LinearGradient(colors: [garden.paneOver, garden.paneOver]),
           lineWidth: 0,
           shade: PaneDecoration.paneShade(look),
           isShadeUnderneath: true,
@@ -274,8 +270,7 @@ class LavkooProductCard extends StatelessWidget {
               : heightOf(context, look, box.maxWidth, isLarge: true),
           child: LavkooPhotoTile(
             onTap: onTap,
-            photoRatio: look.layout.imageAspect,
-            photo: _photo(context, hasCorners: false),
+            photo: _photo(context, hasCorners: false, fit: BoxFit.cover),
             atStart: _marks(context),
             atEnd: Padding(
                 padding: const EdgeInsets.all(_corner + 4), child: heart),
@@ -323,7 +318,7 @@ class LavkooProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (_metaLine(context) case final line?) ...[
+                if (_metaLine(context, mayBreak: true) case final line?) ...[
                   line,
                   const SizedBox(height: 2),
                 ],
@@ -398,45 +393,65 @@ class LavkooProductCard extends StatelessWidget {
             color: LavkooLook.of(context).palette.text),
       );
 
-  Widget? _metaLine(BuildContext context) {
-    final rating = this.rating;
-    if (meta.isEmpty && rating == null) return null;
-    final look = LavkooLook.of(context);
+  /// Who makes it and what is thought of it, on one line or, where it [mayBreak], under each other.
+  Widget? _metaLine(BuildContext context, {bool mayBreak = false}) {
     final letters = textRegular.copyWith(
-        fontSize: _metaSize, height: _line, color: look.palette.mutedText);
+        fontSize: _metaSize,
+        height: _line,
+        color: LavkooLook.of(context).palette.mutedText);
+    final maker = meta.isEmpty
+        ? null
+        : Text(meta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: letters,
+            strutStyle: exactLines(letters));
+    final thought = switch (rating) {
+      null => null,
+      (final average, final many) => _stars(context, average, many, letters),
+    };
+    if (maker == null && thought == null) return null;
 
+    if (mayBreak) {
+      return Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [if (maker != null) maker, if (thought != null) thought],
+      );
+    }
     return Row(children: [
-      if (meta.isNotEmpty)
-        Expanded(
-          child: Text(meta,
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: letters),
-        ),
-      if (rating case (final average, final many)) ...[
-        if (meta.isNotEmpty) const SizedBox(width: 6),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _ratingMost),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(children: [
-              Icon(Icons.star_rounded,
-                  size: MediaQuery.textScalerOf(context).scale(15),
-                  color: look.garden.sand),
-              const SizedBox(width: 2),
-              Text.rich(
-                TextSpan(
-                  text: average,
-                  style: letters.copyWith(
-                      color: look.palette.text, fontWeight: FontWeight.w700),
-                  children: [TextSpan(text: ' ($many)', style: letters)],
-                ),
-                textDirection: TextDirection.ltr,
-              ),
-            ]),
-          ),
-        ),
+      if (maker != null) Expanded(child: maker),
+      if (thought != null) ...[
+        if (maker != null) const SizedBox(width: 6),
+        thought,
       ],
     ]);
   }
+
+  Widget _stars(BuildContext context, String average, String many,
+          TextStyle letters) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _ratingMost),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(children: [
+            Icon(Icons.star_rounded,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: LavkooLook.of(context).garden.sand),
+            const SizedBox(width: 2),
+            Text.rich(
+              TextSpan(
+                text: average,
+                style: letters.copyWith(
+                    color: LavkooLook.of(context).palette.text,
+                    fontWeight: FontWeight.w700),
+                children: [TextSpan(text: ' ($many)', style: letters)],
+              ),
+              textDirection: TextDirection.ltr,
+            ),
+          ]),
+        ),
+      );
 
   /// The photograph, or the photographs that are swiped, and what lies on it.
   ///
@@ -447,7 +462,7 @@ class LavkooProductCard extends StatelessWidget {
       BoxFit fit = BoxFit.contain}) {
     final width = isRow ? null : _drawnWidth(context);
 
-    return Stack(fit: StackFit.expand, children: [
+    return Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
       ColoredBox(
         color: look.garden.fill,
         child: LavkooCardPhotos(
@@ -468,7 +483,9 @@ class LavkooProductCard extends StatelessWidget {
       ),
       if (look.isDark)
         const IgnorePointer(child: ColoredBox(color: LavkooWindow.nightShade)),
-      if (goesOverInto case final pane?) _goingOver(pane),
+      if (goesOverInto case final pane?)
+        // One pixel further than the photograph, or a line of it would be seen on the pane.
+        Positioned.fill(bottom: -1, child: _goingOver(pane)),
       if (isSoldOut && !isRow) ...[
         IgnorePointer(
           child: ColoredBox(color: look.palette.surface.withValues(alpha: .5)),

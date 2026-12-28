@@ -30,14 +30,23 @@ class LavkooGround extends StatelessWidget {
       );
 }
 
-/// The piece of the page's ground that lies behind a bar held at the top of the screen, so that what
-/// scrolls under the bar goes out in the ground and not behind a plate. Its lower edge is soft.
+/// The piece of the page's ground that lies behind a bar held at the top of the screen or at its
+/// foot, so that what scrolls under the bar goes out in the ground and not behind a plate. Its edge
+/// towards the page is soft.
 class LavkooGroundPatch extends StatelessWidget {
-  const LavkooGroundPatch({super.key, this.strength = 1, this.softEdge = 18});
+  const LavkooGroundPatch({
+    super.key,
+    this.strength = 1,
+    this.softEdge = softness,
+    this.isAtTheFoot = false,
+  });
+
+  static const double softness = 18;
 
   /// Nothing at the top of the page, everything once the page runs beneath the bar.
   final double strength;
   final double softEdge;
+  final bool isAtTheFoot;
 
   @override
   Widget build(BuildContext context) => strength == 0
@@ -50,6 +59,7 @@ class LavkooGroundPatch extends StatelessWidget {
                 LavkooLook.of(context).garden,
                 screen: MediaQuery.sizeOf(context),
                 softEdge: softEdge,
+                isAtTheFoot: isAtTheFoot,
               ),
               child: const SizedBox.expand(),
             ),
@@ -71,45 +81,48 @@ class GroundPainter extends CustomPainter {
 }
 
 class _PatchPainter extends CustomPainter {
-  const _PatchPainter(this.garden,
-      {required this.screen, required this.softEdge});
+  const _PatchPainter(
+    this.garden, {
+    required this.screen,
+    required this.softEdge,
+    required this.isAtTheFoot,
+  });
 
   final GardenColors garden;
   final Size screen;
   final double softEdge;
+  final bool isAtTheFoot;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final solid = Rect.fromLTWH(0, 0, size.width, size.height - softEdge);
+    final whole = Offset.zero & size;
     canvas
+      ..saveLayer(whole, Paint())
       ..save()
-      ..clipRect(solid);
+      ..clipRect(whole)
+      ..translate(0, isAtTheFoot ? size.height - screen.height : 0);
     _paintGround(canvas, screen, garden);
-    canvas.restore();
-
-    final foot = Rect.fromLTWH(0, solid.bottom, size.width, softEdge);
-    final colour = _colourAt(solid.bottom / screen.height);
-    canvas.drawRect(
-      foot,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [colour, colour.withValues(alpha: 0)],
-        ).createShader(foot),
-    );
+    canvas
+      ..restore()
+      ..drawRect(
+          whole,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..shader = LinearGradient(
+              begin: isAtTheFoot ? Alignment.topCenter : Alignment.bottomCenter,
+              end: isAtTheFoot ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+              stops: [0, (softEdge / size.height).clamp(0.0, 1.0)],
+            ).createShader(whole))
+      ..restore();
   }
-
-  /// The ground near the top of the page, where the light above has already half gone out.
-  Color _colourAt(double height) => Color.alphaBlend(
-        garden.lightAbove.withValues(alpha: garden.lightAbove.a * .3),
-        Color.lerp(garden.ground[0], garden.ground[1],
-            (height / _middle).clamp(0, 1))!,
-      );
 
   @override
   bool shouldRepaint(_PatchPainter old) =>
-      old.garden != garden || old.screen != screen || old.softEdge != softEdge;
+      old.garden != garden ||
+      old.screen != screen ||
+      old.softEdge != softEdge ||
+      old.isAtTheFoot != isAtTheFoot;
 }
 
 const double _middle = .46;

@@ -24,7 +24,7 @@ class BrandColors {
   static Color get surface => WornLook.palette.surfaceAlt;
   static Color get surfaceDeep => WornLook.palette.surfaceAlt;
   static Color get mutedText => WornLook.palette.mutedText;
-  static const Color star = Color(0xFFF5A623);
+  static Color get star => WornLook.look.garden.sand;
   static Color get hairline => WornLook.palette.border; // rgba(20,8,46,.09)
 }
 

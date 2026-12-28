@@ -71,7 +71,7 @@ class RestockListItemWidget extends StatelessWidget {
                       fontSize: 13, height: 1.6, color: palette.mutedText)),
             if (ratting! > 0)
               Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.star_rounded,
+                Icon(Icons.star_rounded,
                     color: BrandColors.star, size: 17),
                 const SizedBox(width: 3),
                 Text(ratting!.toStringAsFixed(1),

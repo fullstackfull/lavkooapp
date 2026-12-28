@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -140,11 +141,9 @@ class LavkooPage extends StatelessWidget {
         child: StripsOverTheScreen(
           child: onRefresh == null
               ? page
-              : RefreshIndicator(
+              : LavkooRefresh(
                   onRefresh: onRefresh!,
-                  edgeOffset: MediaQuery.paddingOf(context).top + 60,
-                  color: LavkooLook.of(context).palette.onPrimary,
-                  backgroundColor: LavkooLook.of(context).palette.primary,
+                  from: MediaQuery.paddingOf(context).top + _Header._row,
                   child: page,
                 ),
         ),

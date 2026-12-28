@@ -55,7 +55,7 @@ class ReviewWidget extends StatelessWidget {
             label: '${reviewModel.rating?.toInt() ?? 0} / 5',
             excludeSemantics: true,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.star_rounded, size: 19, color: BrandColors.star),
+              Icon(Icons.star_rounded, size: 19, color: BrandColors.star),
               const SizedBox(width: 3),
               Text('${reviewModel.rating?.toInt() ?? 0}',
                   style:

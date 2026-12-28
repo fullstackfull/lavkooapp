@@ -431,7 +431,7 @@ List<String> variationFileType = [];
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Row(children: [
-                            const Icon(Icons.star_rounded,
+                            Icon(Icons.star_rounded,
                                 size: 17, color: BrandColors.star),
                             const SizedBox(width: 3),
                             Text(

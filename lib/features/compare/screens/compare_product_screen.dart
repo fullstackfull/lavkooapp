@@ -364,7 +364,7 @@ class _Stars extends StatelessWidget {
     if (average == null) return const _Words('—');
 
     return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-      const Icon(Icons.star_rounded, color: BrandColors.star, size: 18),
+      Icon(Icons.star_rounded, color: BrandColors.star, size: 18),
       const SizedBox(width: 3),
       Text(average.toStringAsFixed(1),
           style: textBold.copyWith(fontSize: 14, color: palette.text)),
