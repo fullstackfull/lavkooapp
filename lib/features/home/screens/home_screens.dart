@@ -4,11 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/home/widgets/home_sections.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_counter.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
@@ -365,19 +364,13 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       const LavkooPinned(child: HomeProductKinds()),
-      if (selected == null)
-        const SliverToBoxAdapter(child: LavkooSkeleton(count: 3, height: 200))
-      else if (selected.products?.isEmpty ?? true)
-        const SliverToBoxAdapter(
-            child: NoInternetOrDataScreenWidget(isNoInternet: false))
-      else
-        LavkooPager(
-          controller: _scrollController,
-          onPaginate: (offset) => products.getSelectedProductModel(offset),
-          totalSize: selected.totalSize,
-          offset: selected.offset,
-          sliver: LavkooProducts(products: selected.products!),
-        ),
+      LavkooProductList(
+        products: selected == null ? null : selected.products ?? const [],
+        controller: _scrollController,
+        onPaginate: (offset) => products.getSelectedProductModel(offset),
+        totalSize: selected?.totalSize,
+        offset: selected?.offset,
+      ),
       const SliverToBoxAdapter(child: SizedBox(height: 120)),
     ];
   }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
 class FeaturedDealScreenView extends StatelessWidget {
@@ -20,14 +19,11 @@ class FeaturedDealScreenView extends StatelessWidget {
       onRefresh: () async =>
           await context.read<FeaturedDealController>().getFeaturedDealList(),
       slivers: [
-        if (products == null)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
-        else if (products.isEmpty)
-          const SliverFillRemaining(
-              hasScrollBody: false,
-              child: NoInternetOrDataScreenWidget(isNoInternet: false))
-        else
-          LavkooProducts(products: products),
+        LavkooProductList(
+          products: products,
+          nothing: 'currently_no_offers_available',
+          scene: LavkooScene.megaphone,
+        ),
       ],
     );
   }

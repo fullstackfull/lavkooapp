@@ -15,6 +15,12 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
   final Widget? child;
   final String? message;
   final String? icon;
+
+  /// The object that stands for it, on a page that names one itself.
+  final LavkooScene? scene;
+
+  /// The way on from a page that has nothing.
+  final Widget? action;
   final bool icCart;
   final EdgeInsets? padding;
   final double? iconSize;
@@ -24,6 +30,8 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
       this.child,
       this.message,
       this.icon,
+      this.scene,
+      this.action,
       this.icCart = false,
       this.padding,
       this.iconSize = 75});
@@ -65,10 +73,10 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
         size: (iconSize ?? 75) * _grown,
         scene: isNoInternet || trouble != null
             ? LavkooScene.candleOut
-            : _sceneOf[icon] ?? LavkooScene.searchNone,
+            : scene ?? _sceneOf[icon] ?? LavkooScene.searchNone,
         title: isNoInternet ? getTranslated('OPPS', context)! : said,
         note: isNoInternet ? said : null,
-        action: _action(context),
+        action: trouble == null ? _action(context) : null,
       ),
     );
   }
@@ -85,7 +93,7 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
         },
       );
     }
-    if (!icCart) return null;
+    if (!icCart) return action;
     return CustomButton(
       buttonText: getTranslated('continue_shopping', context)!,
       onTap: () => RouterHelper.getDashboardRoute(action: RouteAction.push),

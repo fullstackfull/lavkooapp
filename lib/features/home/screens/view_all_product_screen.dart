@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -47,21 +45,14 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
       title: getTranslated(_getTitle(widget.productType), context) ?? '',
       controller: _scrollController,
       slivers: [
-        if (found?.products == null)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
-        else if (found!.products!.isEmpty)
-          const SliverFillRemaining(
-              hasScrollBody: false,
-              child: NoInternetOrDataScreenWidget(isNoInternet: false))
-        else
-          LavkooPager(
-            controller: _scrollController,
-            onPaginate: (offset) => controller.getAllProductModelByType(
-                offset: offset, type: widget.productType),
-            totalSize: found.totalSize,
-            offset: found.offset,
-            sliver: LavkooProducts(products: found.products!),
-          ),
+        LavkooProductList(
+          products: found?.products,
+          controller: _scrollController,
+          onPaginate: (offset) => controller.getAllProductModelByType(
+              offset: offset, type: widget.productType),
+          totalSize: found?.totalSize,
+          offset: found?.offset,
+        ),
       ],
     );
   }

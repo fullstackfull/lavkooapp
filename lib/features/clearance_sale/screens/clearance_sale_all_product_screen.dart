@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/features/clearance_sale/widgets/clearance_sale_filter_dialog_widget.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
@@ -111,21 +109,16 @@ class _ClearanceSaleAllProductScreenState
                 }),
           ),
         ),
-        if (found == null || controller.isSearchLoading)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
-        else if (found.products?.isEmpty ?? true)
-          const SliverFillRemaining(
-              hasScrollBody: false,
-              child: NoInternetOrDataScreenWidget(isNoInternet: false))
-        else
-          LavkooPager(
-            controller: _scrollController,
-            onPaginate: (offset) async => applyFilter(
-                context: context, fromPagination: true, offset: offset),
-            totalSize: found.totalSize,
-            offset: found.offset,
-            sliver: LavkooProducts(products: found.products!),
-          ),
+        LavkooProductList(
+          products: found == null || controller.isSearchLoading
+              ? null
+              : found.products ?? const [],
+          controller: _scrollController,
+          onPaginate: (offset) async => applyFilter(
+              context: context, fromPagination: true, offset: offset),
+          totalSize: found?.totalSize,
+          offset: found?.offset,
+        ),
       ],
     );
   }
