@@ -693,6 +693,48 @@ void main() {
     }
   });
 
+  for (final language in const ['ar', 'en']) {
+    testWidgets(
+        'a checkout whose terms are not agreed to says so at a touch and sends nothing, $language',
+        (WidgetTester tester) async {
+      final service = _Checkout();
+      final checkout = CheckoutController(checkoutServiceInterface: service);
+      await ScreenHarness.open(tester,
+          screen: const CheckoutScreen(
+              cartList: <CartModel>[],
+              discount: 0,
+              tax: 0,
+              totalOrderAmount: 20,
+              shippingFee: 0,
+              quantity: 2,
+              hasPhysical: true),
+          locale: Locale(language),
+          providers: _checkoutProviders(checkout));
+      await _customerIsReadyToOrder(tester, checkout);
+      checkout
+        ..setOfflineChecked('cod')
+        ..toggleTermsCheck();
+      await tester.pump(const Duration(milliseconds: 400));
+      final button =
+          find.widgetWithText(CustomButton, words(language, 'proceed'));
+      final needed = find.text(words(language, 'agree_to_go_on'));
+      expect(tester.widget<CustomButton>(button).onTap, isNull);
+      expect(needed, findsNothing);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(needed, findsOneWidget);
+      expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
+
+      checkout.toggleTermsCheck();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(needed, findsNothing);
+      expect(tester.widget<CustomButton>(button).onTap, isNotNull);
+    });
+  }
+
   group('the screens of a build with storefronts off', () {
     testWidgets(
         'the cart shows no notice and Checkout is live, whatever the server said about the storefront the customer is on',

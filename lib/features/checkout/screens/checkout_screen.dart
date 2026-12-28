@@ -75,6 +75,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   /// The customer has pressed the button before a way to pay was chosen.
   bool _hasAskedWithoutPayment = false;
+  int _timesNotAgreed = 0;
 
   double _order = 0;
   double _tax = 0;
@@ -180,19 +181,28 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   const StorefrontBrowseOnlyNotice(),
                   const SizedBox(height: 8),
                 ],
-                const CheckoutConditionCheckBox(),
+                CheckoutConditionCheckBox(timesTried: _timesNotAgreed),
               ]),
               child: LavkooPayLine(
                 total: _payableAmount,
                 isAsking: cart.isAsking,
-                button: CustomButton(
-                    isLoading: checkout.isLoading,
-                    onTap: !saleGate.permits(
-                            otherwiseEnabled:
-                                !checkout.isLoading && checkout.isAcceptTerms)
-                        ? null
-                        : _proceed,
-                    buttonText: '${getTranslated('proceed', context)}'),
+                // The button stays shut until the terms are agreed to; a touch on it meanwhile brings the customer to them.
+                button: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: saleGate.permits(
+                          otherwiseEnabled:
+                              !checkout.isLoading && !checkout.isAcceptTerms)
+                      ? () => setState(() => _timesNotAgreed++)
+                      : null,
+                  child: CustomButton(
+                      isLoading: checkout.isLoading,
+                      onTap: !saleGate.permits(
+                              otherwiseEnabled:
+                                  !checkout.isLoading && checkout.isAcceptTerms)
+                          ? null
+                          : _proceed,
+                      buttonText: '${getTranslated('proceed', context)}'),
+                ),
               ),
             ),
       slivers: [

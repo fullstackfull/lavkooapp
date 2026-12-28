@@ -3,16 +3,21 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
+import 'package:syriapharmacy/features/product_details/widgets/order_refusal.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// What the customer agrees to with an order. The order cannot be sent before.
+/// What the customer agrees to with an order. The order cannot be sent before, and whoever tries is told so here.
 class CheckoutConditionCheckBox extends StatelessWidget {
-  const CheckoutConditionCheckBox({super.key});
+  const CheckoutConditionCheckBox({super.key, this.timesTried = 0});
+
+  /// How often the customer touched the button of the order without having agreed.
+  final int timesTried;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,7 @@ class CheckoutConditionCheckBox extends StatelessWidget {
     final isArabic = Directionality.of(context) == TextDirection.rtl;
     final comma = isArabic ? '، ' : ', ';
 
-    return Row(children: [
+    final line = Row(children: [
       LavkooTick(
           label: agreed,
           isChosen: checkout.isAcceptTerms,
@@ -68,6 +73,13 @@ class CheckoutConditionCheckBox extends StatelessWidget {
           ),
         ),
       ),
+    ]);
+
+    return Column(children: [
+      OrderRefusal(timesTried > 0 && !checkout.isAcceptTerms
+          ? getTranslated('agree_to_go_on', context)
+          : null),
+      LavkooShake(refusals: timesTried, child: line),
     ]);
   }
 
