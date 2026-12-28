@@ -939,13 +939,13 @@ class PictureTile extends StatelessWidget {
         _ => 0,
       };
 
-  /// What a lighter one leaves of the shade above the words. Under them it stays as dark as pale
-  /// letters need it.
+  /// How soon a photograph goes out above its words: later under a lighter veil, and never at once.
   double get _middle => switch (_askedVeil) {
         (final asked, final start) when asked < start =>
-          math.max(.35, asked / start),
+          _soonest + (1 - _soonest) * asked / start,
         _ => 1,
       };
+  static const double _soonest = .72;
 
   /// The same tile with its words on the page under the picture.
   Widget _withWordsBelow(BuildContext context) {

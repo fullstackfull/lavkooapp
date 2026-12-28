@@ -491,8 +491,9 @@ class LavkooProductCard extends StatelessWidget {
       if (look.isDark)
         const IgnorePointer(child: ColoredBox(color: LavkooWindow.nightShade)),
       if (goesOverInto case final pane?)
-        // One pixel further than the photograph, or a line of it would be seen on the pane.
-        Positioned.fill(bottom: -1, child: _goingOver(pane)),
+        // One pixel further than the photograph, or a line of it would be seen beside the pane.
+        Positioned.fill(
+            left: -1, right: -1, bottom: -1, child: _goingOver(pane)),
       if (isSoldOut && !isRow) ...[
         IgnorePointer(
           child: ColoredBox(color: look.palette.surface.withValues(alpha: .5)),

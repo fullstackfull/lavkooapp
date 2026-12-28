@@ -120,8 +120,8 @@ class _GoingOut extends CustomPainter {
     double at(double fromTheFoot) =>
         _shareOf(size.height - fromTheFoot, size.height);
     // One pixel further than the photograph: where both end inside of a pixel, a line of it would be
-    // seen on the ground.
-    final place = Rect.fromLTWH(0, 0, size.width, size.height + 1);
+    // seen beside the ground.
+    final place = Rect.fromLTRB(-1, 0, size.width + 1, size.height + 1);
     void pour(List<(double, Color)> stops, BlendMode mode) => canvas.drawRect(
         place,
         Paint()
@@ -137,9 +137,11 @@ class _GoingOut extends CustomPainter {
       ], BlendMode.multiply);
     }
     pour([
-      (at(fades * .8), ground.withValues(alpha: 0)),
-      (at(fades * .42), ground.withValues(alpha: .4)),
-      (at(fades * .2), ground.withValues(alpha: .9)),
+      (at(fades * .92), ground.withValues(alpha: 0)),
+      (at(fades * .68), ground.withValues(alpha: .1)),
+      (at(fades * .44), ground.withValues(alpha: .38)),
+      (at(fades * .24), ground.withValues(alpha: .74)),
+      (at(fades * .1), ground.withValues(alpha: .95)),
       (1, ground),
     ], BlendMode.srcOver);
   }
