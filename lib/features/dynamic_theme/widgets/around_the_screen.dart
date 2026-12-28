@@ -39,6 +39,9 @@ class ScreenParts {
 
   final _AroundTheScreenState? _state;
 
+  /// Whether anything stands over what the screen itself does.
+  bool get hasAbove => _state?._isAboveShown ?? false;
+
   /// The sections over what the screen itself does, [clear] of whatever lies over its head.
   Widget above({double clear = 0}) => SliverToBoxAdapter(
         child: switch (_state) {

@@ -737,6 +737,49 @@ void main() {
     }
     expect(furthest, lessThan(4), reason: 'the grain of a gradient is 2');
   });
+
+  testWidgets('a sheet goes on in its own colour under the phone\'s own bar',
+      (tester) async {
+    const sheet = Color(0xFF123456);
+    tester.view
+      ..physicalSize = const Size(390, 700)
+      ..devicePixelRatio = 1
+      ..padding = FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(RepaintBoundary(
+      child: wearing(
+        lookOf(),
+        LavkooSafeGround(
+          child: Navigator(
+            onGenerateRoute: (_) => PageRouteBuilder<void>(
+                pageBuilder: (_, __, ___) =>
+                    const LavkooGround(child: SizedBox.expand())),
+          ),
+        ),
+      ),
+    ));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    Future<Color> foot() async {
+      final at = ((700 - 10) * 390 + 195) * 4;
+      final pixels = await _pixels(tester);
+      return Color.fromARGB(pixels.getUint8(at + 3), pixels.getUint8(at),
+          pixels.getUint8(at + 1), pixels.getUint8(at + 2));
+    }
+
+    final ground = await foot();
+    expect(ground, isNot(sheet));
+
+    navigator.push(PageRouteBuilder<void>(
+        opaque: false,
+        pageBuilder: (_, __, ___) =>
+            const LavkooToTheEdge(color: sheet, child: SizedBox.expand())));
+    await tester.pumpAndSettle();
+    expect(await foot(), sheet);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(await foot(), ground);
+  });
 }
 
 /// What the outermost [RepaintBoundary] shows, one pixel to each point.

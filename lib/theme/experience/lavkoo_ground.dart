@@ -37,30 +37,147 @@ class LavkooGround extends StatelessWidget {
 
 /// Keeps [child] above the phone's own bar at the bottom of the screen and lets the ground go on
 /// beneath that bar, so that no page ends in a strip of another colour.
-class LavkooSafeGround extends StatelessWidget {
+class LavkooSafeGround extends StatefulWidget {
   const LavkooSafeGround({super.key, required this.child});
 
   final Widget child;
 
+  /// How much of the screen the phone keeps for its own bar beneath every page.
+  static double footOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Foot>()?.height ?? 0;
+
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: LavkooLook.of(context).palette.background,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: MediaQuery.paddingOf(context).bottom,
-              child: const RepaintBoundary(
-                child: LavkooGroundPatch(isAtTheFoot: true, softEdge: 0),
-              ),
+  State<LavkooSafeGround> createState() => _LavkooSafeGroundState();
+}
+
+class _LavkooSafeGroundState extends State<LavkooSafeGround> {
+  final _worn = ValueNotifier<List<_Cover>>(const []);
+
+  @override
+  void dispose() {
+    _worn.dispose();
+    super.dispose();
+  }
+
+  /// Once the frame is drawn: whoever comes or goes says so while pages are being built.
+  void _swap(_Cover? before, _Cover? after) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        _worn.value = [
+          for (final cover in _worn.value)
+            if (cover != before) cover,
+          if (after != null) after,
+        ];
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final foot = MediaQuery.paddingOf(context).bottom;
+
+    return ColoredBox(
+      color: LavkooLook.of(context).palette.background,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: foot,
+            child: RepaintBoundary(
+              child: Stack(fit: StackFit.expand, children: [
+                const LavkooGroundPatch(isAtTheFoot: true, softEdge: 0),
+                ValueListenableBuilder(
+                  valueListenable: _worn,
+                  builder: (_, covers, __) =>
+                      Stack(fit: StackFit.expand, children: [
+                    for (final cover in covers)
+                      FadeTransition(
+                          opacity: cover.shown,
+                          child: ColoredBox(color: cover.color)),
+                  ]),
+                ),
+              ]),
             ),
-            SafeArea(top: false, child: child),
-          ],
-        ),
-      );
+          ),
+          SafeArea(
+            top: false,
+            child: _Foot(height: foot, strip: this, child: widget.child),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What stands on the foot of the screen in a colour of its own, a sheet or a dark page: the strip
+/// under the phone's own bar wears that colour for as long as it is there.
+class LavkooToTheEdge extends StatefulWidget {
+  const LavkooToTheEdge({super.key, required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  State<LavkooToTheEdge> createState() => _LavkooToTheEdgeState();
+}
+
+class _LavkooToTheEdgeState extends State<LavkooToTheEdge> {
+  _LavkooSafeGroundState? _strip;
+  _Cover? _cover;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _strip = context.dependOnInheritedWidgetOfExactType<_Foot>()?.strip;
+    _wear();
+  }
+
+  @override
+  void didUpdateWidget(LavkooToTheEdge old) {
+    super.didUpdateWidget(old);
+    if (old.color != widget.color) _wear();
+  }
+
+  @override
+  void dispose() {
+    _strip?._swap(_cover, null);
+    super.dispose();
+  }
+
+  /// Under another page the strip is that page's.
+  void _wear() {
+    final route = ModalRoute.of(context);
+    final before = _cover;
+    _cover = route?.isCurrent ?? true
+        ? _Cover(widget.color, route?.animation ?? kAlwaysCompleteAnimation)
+        : null;
+    _strip?._swap(before, _cover);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _Cover {
+  const _Cover(this.color, this.shown);
+
+  final Color color;
+  final Animation<double> shown;
+}
+
+class _Foot extends InheritedWidget {
+  const _Foot(
+      {required this.height, required this.strip, required super.child});
+
+  final double height;
+  final _LavkooSafeGroundState strip;
+
+  @override
+  bool updateShouldNotify(_Foot old) => old.height != height;
 }
 
 /// The piece of the page's ground that lies behind a bar held at the top of the screen or at its

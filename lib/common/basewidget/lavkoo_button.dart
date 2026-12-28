@@ -23,6 +23,7 @@ class LavkooButton extends StatefulWidget {
     required this.onTap,
     this.stage = ButtonStage.ready,
     this.stageLabel,
+    this.note,
     this.isQuiet = false,
     this.icon,
     this.color,
@@ -41,6 +42,9 @@ class LavkooButton extends StatefulWidget {
 
   /// What a screen reader hears, and the eye reads once the work is over, in place of [label].
   final String? stageLabel;
+
+  /// A figure under its words, such as the sum it is pressed for, while it is ready.
+  final Widget? note;
 
   /// The second button of a pair: an outline, whatever the theme's buttons are.
   final bool isQuiet;
@@ -186,10 +190,11 @@ class _LavkooButtonState extends State<LavkooButton> {
           _words(widget.stageLabel ?? widget.label, ink, Icons.check_rounded),
         ButtonStage.failed =>
           _words(widget.stageLabel ?? widget.label, ink, Icons.refresh_rounded),
-        ButtonStage.ready => _words(widget.label, ink, null),
+        ButtonStage.ready => _words(widget.label, ink, null, note: widget.note),
       };
 
-  Widget _words(String text, Color ink, IconData? mark) => Padding(
+  Widget _words(String text, Color ink, IconData? mark, {Widget? note}) =>
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: widget.air),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -203,10 +208,20 @@ class _LavkooButtonState extends State<LavkooButton> {
                   child: widget.icon!),
               const SizedBox(width: 8),
             ],
-            Text(
-              text,
-              maxLines: 1,
-              style: textBold.copyWith(fontSize: widget.fontSize, color: ink),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  maxLines: 1,
+                  style:
+                      textBold.copyWith(fontSize: widget.fontSize, color: ink),
+                ),
+                if (note != null)
+                  DefaultTextStyle.merge(
+                      style: TextStyle(color: ink), child: note),
+              ],
             ),
           ]),
         ),
@@ -226,6 +241,7 @@ class LavkooOrderButton extends StatefulWidget {
     required this.onOrder,
     this.doneLabel,
     this.failedLabel,
+    this.note,
     this.isBusy = false,
     this.isQuiet = false,
     this.icon,
@@ -237,6 +253,9 @@ class LavkooOrderButton extends StatefulWidget {
   final Future<bool?> Function() onOrder;
   final String? doneLabel;
   final String? failedLabel;
+
+  /// See [LavkooButton.note].
+  final Widget? note;
 
   /// Another button is asking the same thing: this one waits without a spinner of its own.
   final bool isBusy;
@@ -304,6 +323,7 @@ class _LavkooOrderButtonState extends State<LavkooOrderButton> {
             ButtonStage.failed => widget.failedLabel,
             _ => null,
           },
+          note: widget.note,
           isQuiet: widget.isQuiet,
           icon: widget.icon,
           height: widget.height,
