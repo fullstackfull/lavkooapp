@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -49,7 +50,7 @@ class CreateAccountWidget extends StatelessWidget {
               onTap: () =>
                   checkout.setIsCheckCreateAccount(!isWanted, update: true)),
         ]),
-        AnimatedSize(
+        LavkooGrows(
           duration: motion.distance > 0 ? motion.duration : Duration.zero,
           curve: motion.curve,
           alignment: Alignment.topCenter,

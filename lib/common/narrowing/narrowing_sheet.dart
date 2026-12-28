@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/search_product/domain/models/author_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -368,7 +369,7 @@ class _Departments extends StatelessWidget {
           onTap: () => onAsk(draft.turning(all[at])),
         ),
       ),
-      AnimatedSize(
+      LavkooGrows(
         duration: motion.distance > 0 ? motion.duration : Duration.zero,
         curve: motion.curve,
         alignment: Alignment.topCenter,

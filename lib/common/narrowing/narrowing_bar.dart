@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/narrowing/narrowing_sheet.dart';
 import 'package:syriapharmacy/common/narrowing/price_road.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -121,7 +122,7 @@ class NarrowedBy extends StatelessWidget {
     final motion = LavkooMotion.of(context);
     final words = _words(context);
 
-    return AnimatedSize(
+    return LavkooGrows(
       duration: motion.distance > 0 ? motion.duration : Duration.zero,
       curve: motion.curve,
       alignment: Alignment.topCenter,

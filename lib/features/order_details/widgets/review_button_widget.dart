@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/review/controllers/review_controller.dart
 import 'package:syriapharmacy/features/review/widgets/review_dialog_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
@@ -82,7 +83,7 @@ class _ReviewButtonWidgetState extends State<ReviewButtonWidget> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _head(orders, motion, isOpen: isOpen),
-      AnimatedSize(
+      LavkooGrows(
         duration: motion.duration,
         curve: motion.curve,
         alignment: Alignment.topCenter,

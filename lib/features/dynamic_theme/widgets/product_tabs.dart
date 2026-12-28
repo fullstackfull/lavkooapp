@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.da
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
@@ -79,7 +80,7 @@ class _ProductTabsState extends State<ProductTabs> {
   Widget _shelf(BuildContext context, List<Product>? products) {
     final time = LavkooMotion.of(context).duration * .6;
 
-    return AnimatedSize(
+    return LavkooGrows(
       duration: time,
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,

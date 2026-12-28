@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dar
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -242,7 +243,7 @@ class _InsideState extends State<_Inside> {
               ),
             ),
           ),
-        AnimatedSize(
+        LavkooGrows(
           duration: motion.distance > 0 ? motion.duration : Duration.zero,
           curve: motion.curve,
           alignment: Alignment.topCenter,

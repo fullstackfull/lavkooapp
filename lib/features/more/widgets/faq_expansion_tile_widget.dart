@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -64,7 +65,7 @@ class FaqExpansionTileWidget extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedSize(
+        LavkooGrows(
           duration: motion.duration,
           curve: motion.curve,
           alignment: Alignment.topCenter,

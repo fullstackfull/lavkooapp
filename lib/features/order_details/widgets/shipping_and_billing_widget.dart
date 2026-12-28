@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
@@ -40,7 +41,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _head(context, motion),
-            AnimatedSize(
+            LavkooGrows(
               duration: motion.duration,
               curve: motion.curve,
               alignment: Alignment.topCenter,

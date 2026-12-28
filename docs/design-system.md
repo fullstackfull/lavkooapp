@@ -233,6 +233,7 @@ if (motion.moves(MotionFeature.addToCart)) …
 | Light on a thing that is touched | in 160 ms, out 420 ms | `LavkooPress` |
 | A lamp, a chosen place, a ring | a spring that is caught and goes on (`LavkooSpring.tight`, `.soft`) | `LavkooFollow` |
 | What fills the whole screen, a story or a picture | it goes with the hand that pulls it down, and springs back or is gone | `LavkooPulledAway(onGone: …, child: …)` |
+| What opens or closes within a page | the page makes room for it; without any time the room is there at once, where a bare `AnimatedSize` breaks the page it stands in | `LavkooGrows(duration: motion.duration, child: …)` |
 | A pane whose figure changed | lights up once, 900 ms | `LavkooFlash(of: amount, …)` |
 | A figure | 600 ms | `LavkooCount` |
 | A bar, a liquid | 620 ms, once | `LavkooGoalBar` |

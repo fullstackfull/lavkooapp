@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/more/widgets/html_policy_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -106,7 +107,7 @@ class _Chapter extends StatelessWidget {
           ),
         ),
       ),
-      AnimatedSize(
+      LavkooGrows(
         duration: motion.duration,
         curve: motion.curve,
         alignment: Alignment.topCenter,

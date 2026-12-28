@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -14,7 +15,7 @@ class OrderRefusal extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
 
-    return AnimatedSize(
+    return LavkooGrows(
       duration: LavkooMotion.of(context).duration * .8,
       curve: Curves.easeOutCubic,
       alignment: Alignment.bottomCenter,
