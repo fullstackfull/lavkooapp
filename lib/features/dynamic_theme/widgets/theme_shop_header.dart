@@ -187,11 +187,13 @@ class _BeforeTheDoor extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: hasLargeLetters(context)
+      child: hasLargeLetters(context) || facts.isEmpty
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              told,
+              if (facts.isNotEmpty) told,
               if (wayIn != null)
-                Padding(padding: const EdgeInsets.only(top: 12), child: wayIn),
+                Padding(
+                    padding: EdgeInsets.only(top: facts.isEmpty ? 0 : 12),
+                    child: wayIn),
             ])
           : Row(children: [
               Expanded(child: told),
