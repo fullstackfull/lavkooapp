@@ -35,6 +35,16 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   int? _justAdded;
   int? get justAdded => _justAdded;
 
+  /// What was taken from the list last. Its place offers it again until it is back or the list is asked for anew.
+  WishlistModel? _takenAway;
+  WishlistModel? get takenAway => _isKept(_takenAway) ? null : _takenAway;
+
+  bool _isKept(WishlistModel? wish) =>
+      _wishList?.any((kept) => kept.productId == wish?.productId) ?? true;
+
+  /// Whether the server has not answered yet for the heart of this product.
+  bool isAsked(int? productID) => _asked.contains(productID);
+
   void addWishList(int? productID) async {
     if (!_asked.add(productID!)) return;
     final asked = _asked;
@@ -47,6 +57,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
         addedIntoWish.add(productID);
         _justAdded = productID;
       }
+      if (_takenAway?.productId == productID) _fetch(_lookedFor);
       showCustomSnackBarWidget(
           getTranslated("successfully_added_to_wishlist", Get.context!),
           Get.context!,
@@ -61,6 +72,8 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   void removeWishList(int? productID, {int? index}) async {
     if (!_asked.add(productID!)) return;
     final asked = _asked;
+    final wish =
+        _wishList?.where((wish) => wish.productId == productID).firstOrNull;
     ApiResponseModel apiResponse =
         await wishlistServiceInterface!.delete(productID);
     asked.remove(productID);
@@ -69,8 +82,9 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
       if (identical(asked, _asked)) {
         addedIntoWish.remove(productID);
         if (_justAdded == productID) _justAdded = null;
+        _takenAway = wish;
       }
-      getWishList(_lookedFor);
+      _fetch(_lookedFor);
       showCustomSnackBarWidget(
           getTranslated("successfully_removed_from_wishlist", Get.context!),
           Get.context!,
@@ -84,10 +98,15 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getWishList(String searchText,
       {bool clearSearch = false}) async {
+    _takenAway = null;
     if (clearSearch) {
       _wishList = null;
       notifyListeners();
     }
+    await _fetch(searchText);
+  }
+
+  Future<void> _fetch(String searchText) async {
     final String? storefront = StorefrontScope.current;
     _lookedFor = searchText;
     ApiResponseModel apiResponse =
@@ -122,6 +141,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
     addedIntoWish = [];
     _asked = {};
     _justAdded = null;
+    _takenAway = null;
     notifyListeners();
 
     if (change.signedIn) {
@@ -134,6 +154,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
     addedIntoWish = [];
     _asked = {};
     _justAdded = null;
+    _takenAway = null;
     notifyListeners();
   }
 }

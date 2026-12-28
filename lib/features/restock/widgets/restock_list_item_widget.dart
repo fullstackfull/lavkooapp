@@ -117,8 +117,9 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
       child: GlassBell(
         lifted: widget.awaited.isBack ? 1 : 0,
         photo: SharedPhoto(
+          key: _photo,
           tag: tag,
-          child: CustomImageWidget(key: _photo, image: picture ?? ''),
+          child: CustomImageWidget(image: picture ?? ''),
         ),
       ),
     );

@@ -17,6 +17,7 @@ class SharedPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(child.key is! GlobalKey, 'The key goes round the photo');
     final motion = LavkooMotion.of(context);
 
     return HeroMode(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
@@ -101,6 +103,7 @@ class _WishListScreenState extends State<WishListScreen> {
     _askOnceSignedIn(isLoggedIn);
     final wishes = context.watch<WishListController>();
     final kept = wishes.wishList;
+    final takenAway = wishes.takenAway;
     final isKeeping = isLoggedIn && (kept?.isNotEmpty ?? false);
 
     return PopScope(
@@ -129,10 +132,10 @@ class _WishListScreenState extends State<WishListScreen> {
                 if (kept == null)
                   const SliverToBoxAdapter(
                       child: LavkooIfReached(child: ShelvesOnTheirWay()))
-                else if (kept.isEmpty)
+                else if (kept.isEmpty && takenAway == null)
                   SliverToBoxAdapter(child: _nothing())
                 else
-                  _shelves(kept),
+                  _shelves(_withThePlaceOf(takenAway, kept), wishes),
               ],
       ),
     );
@@ -152,21 +155,32 @@ class _WishListScreenState extends State<WishListScreen> {
         ),
       );
 
-  Widget _shelves(List<WishlistModel> kept) {
+  /// What is kept, and what was just taken away where it stood: the others keep their places.
+  List<WishlistModel> _withThePlaceOf(
+      WishlistModel? takenAway, List<WishlistModel> kept) {
+    if (takenAway == null) return kept;
+    final place = _places[takenAway.productId] ?? kept.length;
+    return [...kept]..insert(math.min(place, kept.length), takenAway);
+  }
+
+  Widget _shelves(List<WishlistModel> standing, WishListController wishes) {
     final before = _places;
     WidgetsBinding.instance.addPostFrameCallback((_) => _places = {
-          for (final (place, wish) in kept.indexed) wish.productId: place,
+          for (final (place, wish) in standing.indexed) wish.productId: place,
         });
     const wide = WishListShelf.places;
 
     return SliverList.builder(
-      itemCount: (kept.length / wide).ceil(),
+      itemCount: (standing.length / wide).ceil(),
       itemBuilder: (context, shelf) => Padding(
         padding: const EdgeInsets.only(bottom: 26),
         child: WishListShelf(
-          wishes: kept.skip(shelf * wide).take(wide).toList(),
+          wishes: standing.skip(shelf * wide).take(wide).toList(),
           first: shelf * wide,
           before: before,
+          takenAway: wishes.takenAway?.productId,
+          isPuttingBack: wishes.isAsked(wishes.takenAway?.productId),
+          onPutBack: wishes.addWishList,
         ),
       ),
     );
