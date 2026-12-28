@@ -446,10 +446,14 @@ class _Header extends SliverPersistentHeaderDelegate {
           height: _isCentred
               ? _row
               : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
-          child: Align(
+          // Its line may be higher than its place: a mark over a letter would be cut off there.
+          child: OverflowBox(
             alignment: _isCentred
                 ? Alignment.center
                 : AlignmentDirectional.centerStart,
+            minWidth: 0,
+            minHeight: 0,
+            maxHeight: double.infinity,
             child: _comingUp(
               context,
               shrink,

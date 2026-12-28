@@ -1,5 +1,6 @@
 import '../the_apps_letters.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'worn.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
@@ -210,5 +211,17 @@ void main() {
       expect(page.right - glass.right, beside, reason: bar);
       expect(page.bottom - glass.bottom, below, reason: bar);
     }
+  });
+
+  testWidgets('the marks over the letters of a title are drawn whole',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+        lookOf(), const LavkooPage(title: 'الأكثر بحثًا', slivers: []),
+        language: 'ar'));
+    await tester.pumpAndSettle();
+    final title =
+        tester.renderObject<RenderParagraph>(find.text('الأكثر بحثًا').first);
+    expect(title.size.height,
+        greaterThanOrEqualTo(title.getMaxIntrinsicHeight(title.size.width)));
   });
 }
