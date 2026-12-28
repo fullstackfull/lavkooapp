@@ -135,6 +135,8 @@ class ProductOrdering {
         _product.choiceOptions ?? const [],
         choice.options,
         (_, line, delivery) => _openCheckout(line, delivery),
+        name: _product.name,
+        photo: choice.photo,
       ),
     );
   }
