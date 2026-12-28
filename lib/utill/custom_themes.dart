@@ -68,6 +68,11 @@ TextStyle get robotoBold => TextStyle(
       fontWeight: FontWeight.w700,
     );
 
+/// Lines of [style] that stand on one height beside each other, whether there is a space in them or not: the space comes out of another
+/// family than the Arabic letters and moves their line.
+StrutStyle evenLines(TextStyle style) =>
+    StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+
 TextStyle get tajawalHeavy => TextStyle(
       fontFamily: WornLook.family,
       fontFamilyFallback: WornLook.familyFallback,

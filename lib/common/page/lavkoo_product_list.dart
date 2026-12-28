@@ -21,6 +21,8 @@ class LavkooProductList extends StatelessWidget {
     this.onPaginate,
     this.totalSize,
     this.offset,
+    this.list,
+    this.bones,
   });
 
   /// Null while they are on their way.
@@ -36,11 +38,16 @@ class LavkooProductList extends StatelessWidget {
   final int? totalSize;
   final int? offset;
 
+  /// The sliver a page draws its products in, and what stands in its place while they are on their way. The cards of the shop, two and two,
+  /// where nothing is said.
+  final Widget Function(List<Product> products)? list;
+  final Widget? bones;
+
   @override
   Widget build(BuildContext context) {
     final products = this.products;
     if (products == null) {
-      return const SliverToBoxAdapter(child: ProductShimmer());
+      return SliverToBoxAdapter(child: bones ?? const ProductShimmer());
     }
     if (products.isEmpty) {
       return SliverFillRemaining(
@@ -56,7 +63,8 @@ class LavkooProductList extends StatelessWidget {
         ),
       );
     }
-    final list = LavkooProducts(products: products);
+    final list =
+        this.list?.call(products) ?? LavkooProducts(products: products);
     final onPaginate = this.onPaginate;
     if (controller == null || onPaginate == null) return list;
 

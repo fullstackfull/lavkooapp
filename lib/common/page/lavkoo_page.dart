@@ -33,6 +33,7 @@ class LavkooPage extends StatelessWidget {
     this.onBack,
     this.hasBack = true,
     this.leading,
+    this.field,
     this.bottom,
     this.floating,
     this.keepsKeyboardOver = false,
@@ -54,6 +55,10 @@ class LavkooPage extends StatelessWidget {
   final VoidCallback? onBack;
   final bool hasBack;
   final Widget? leading;
+
+  /// Stands in the header in place of the name, which is then only read aloud: a field, on a page that
+  /// is about what is written in it.
+  final Widget? field;
 
   /// The bar that holds what the page is for, see [LavkooActionBar].
   final Widget? bottom;
@@ -83,6 +88,10 @@ class LavkooPage extends StatelessWidget {
 
   /// How softly a page goes out above the phone's own bar.
   static const double _goesOut = 26;
+
+  /// How high the header is that lies over what a page begins with, the phone's clock and all.
+  static double headerOf(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + _Header._row;
 
   /// A page the app was opened on, from a notification or a link, has nothing behind it: back from it is the front page.
   static void leave(BuildContext context) => Navigator.canPop(context)
@@ -123,6 +132,7 @@ class LavkooPage extends StatelessWidget {
                       )
                     : null),
             actions: actions,
+            field: field,
             heading: parts.heading,
             isWrittenBelow: beginsWithItsName || parts.begins(title),
           ),
@@ -229,6 +239,7 @@ class _Header extends SliverPersistentHeaderDelegate {
     required this.text,
     required this.leading,
     required this.actions,
+    required this.field,
     required this.heading,
     required this.isWrittenBelow,
   });
@@ -243,6 +254,7 @@ class _Header extends SliverPersistentHeaderDelegate {
   final TextScaler text;
   final Widget? leading;
   final List<Widget> actions;
+  final Widget? field;
   final ScreenHeading heading;
 
   static const double _row = 60;
@@ -254,7 +266,9 @@ class _Header extends SliverPersistentHeaderDelegate {
       heading == ScreenHeading.center ||
       look.components.header == LookHeader.centered;
 
-  double get _name => isWrittenBelow
+  bool get _isGathered => isWrittenBelow || field != null;
+
+  double get _name => _isGathered
       ? 0
       : _isCentred
           ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
@@ -276,9 +290,9 @@ class _Header extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrink, bool overlaps) {
     final most = maxExtent - minExtent;
     final gathered =
-        isWrittenBelow ? 1.0 : (shrink / math.max(1, most)).clamp(0.0, 1.0);
+        _isGathered ? 1.0 : (shrink / math.max(1, most)).clamp(0.0, 1.0);
     final isUnder = overlaps || shrink > most;
-    final strength = isWrittenBelow
+    final strength = _isGathered
         ? (shrink / 24).clamp(0.0, 1.0)
         : isUnder
             ? 1.0
@@ -322,41 +336,56 @@ class _Header extends SliverPersistentHeaderDelegate {
         height: _row,
         child: Row(children: [
           if (leading case final leading?) leading,
-          const Spacer(),
+          if (field case final field?)
+            Expanded(
+              child: Semantics(
+                container: true,
+                label: title,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: SizedBox(height: 48, child: field),
+                ),
+              ),
+            )
+          else
+            const Spacer(),
           ...actions,
         ]),
       ),
-      PositionedDirectional(
-        start: _isCentred
-            ? math.max(starts, ends)
-            : lerpDouble(20, starts, gathered),
-        end: _isCentred
-            ? math.max(starts, ends)
-            : lerpDouble(20, ends, gathered),
-        top: _isCentred
-            ? top
-            : lerpDouble(top + _above, top, Curves.easeOut.transform(gathered)),
-        height: _isCentred
-            ? _row
-            : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
-        child: Align(
-          alignment:
-              _isCentred ? Alignment.center : AlignmentDirectional.centerStart,
-          child: Opacity(
-            opacity: isWrittenBelow ? (shrink / _row).clamp(0, 1) : 1,
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tajawalBlack.copyWith(
-                    fontSize: size, height: 1.25, color: look.palette.text),
+      if (field == null)
+        PositionedDirectional(
+          start: _isCentred
+              ? math.max(starts, ends)
+              : lerpDouble(20, starts, gathered),
+          end: _isCentred
+              ? math.max(starts, ends)
+              : lerpDouble(20, ends, gathered),
+          top: _isCentred
+              ? top
+              : lerpDouble(
+                  top + _above, top, Curves.easeOut.transform(gathered)),
+          height: _isCentred
+              ? _row
+              : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
+          child: Align(
+            alignment: _isCentred
+                ? Alignment.center
+                : AlignmentDirectional.centerStart,
+            child: Opacity(
+              opacity: isWrittenBelow ? (shrink / _row).clamp(0, 1) : 1,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tajawalBlack.copyWith(
+                      fontSize: size, height: 1.25, color: look.palette.text),
+                ),
               ),
             ),
           ),
         ),
-      ),
       if (subtitle case final subtitle? when gathered < 1 && !isWrittenBelow)
         PositionedDirectional(
           start: 20,
@@ -389,6 +418,7 @@ class _Header extends SliverPersistentHeaderDelegate {
       old.text != text ||
       old.leading != leading ||
       old.actions != actions ||
+      old.field != field ||
       old.heading != heading ||
       old.isWrittenBelow != isWrittenBelow;
 }

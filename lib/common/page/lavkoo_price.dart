@@ -15,6 +15,7 @@ class LavkooPrice extends StatelessWidget {
     this.saving,
     this.size = 20,
     this.color,
+    this.isCentred = false,
   });
 
   /// As the money writer wrote it.
@@ -25,12 +26,14 @@ class LavkooPrice extends StatelessWidget {
   final String? saving;
   final double size;
   final Color? color;
+  final bool isCentred;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
 
     return Wrap(
+      alignment: isCentred ? WrapAlignment.center : WrapAlignment.start,
       spacing: 8,
       runSpacing: 2,
       crossAxisAlignment: WrapCrossAlignment.center,

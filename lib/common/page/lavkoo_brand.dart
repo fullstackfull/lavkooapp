@@ -60,6 +60,7 @@ class LavkooBrand extends StatelessWidget {
         Text(name,
             textAlign: TextAlign.center,
             textDirection: directionOf(name),
+            strutStyle: evenLines(_nameStyle),
             style: _nameStyle.copyWith(color: look.palette.text)),
       ]),
     );

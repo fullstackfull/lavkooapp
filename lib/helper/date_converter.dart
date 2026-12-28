@@ -25,8 +25,20 @@ class DateConverter {
         .format(day);
   }
 
+  static String monthAndYearOf(DateTime moment) =>
+      _written('MMMM yyyy').format(moment.toLocal());
+
   static String timeOf(DateTime moment) =>
       _written('h:mm a').format(moment.toLocal());
+
+  /// Until when something lasts that is over at [end]: the day alone where that is midnight, which nobody counts to the day that begins
+  /// then, and else the day and the time.
+  static String untilOf(DateTime end) {
+    final moment = end.toLocal();
+    return moment.hour == 0 && moment.minute == 0
+        ? dayOf(moment.subtract(const Duration(minutes: 1)))
+        : '${dayOf(moment)} ${timeOf(moment)}';
+  }
 
   /// A moment the shop names in UTC, as the clock of the reader shows it; what cannot be read is left as it was written.
   static String ofUtc(String written) {

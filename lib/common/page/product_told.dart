@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
+import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/product_photo.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
+
+/// The parts a product is told by where a page shows it in a shape of its own and not on the card of the shop: its photograph, who makes it
+/// and what it is called, what others gave it, and what it costs.
+
+/// The photograph, cut to an outline of the page. Touched, it grows into the stage of the product's own page. The heart lies on its upper
+/// corner, what the merchant wrote for its cards stands at its foot, and so does that it is sold out.
+///
+/// It is as large as the place it is given.
+class ProductPhoto extends StatelessWidget {
+  const ProductPhoto(
+    this.product, {
+    super.key,
+    required this.photo,
+    required this.place,
+    this.outline = const NicheOutline(),
+    this.seller,
+    this.heart,
+    this.isFromWishList = false,
+  });
+
+  final Product product;
+
+  /// Marks what flies to the basket.
+  final GlobalKey photo;
+
+  /// Names the page, so that the same product on another one is another photograph.
+  final String place;
+  final PaneOutline outline;
+
+  /// The shop whose page this is, to which a sign-in for the heart leads back.
+  final SellerNavigationModel? seller;
+
+  /// Another one than the heart that adds and takes away.
+  final Widget? heart;
+  final bool isFromWishList;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final isGone = ProductWidget.isSoldOut(product);
+    final tag = '$place-${product.id}';
+
+    return Stack(fit: StackFit.expand, children: [
+      LavkooPress(
+        onTap: () => RouterHelper.getProductDetailsRoute(
+            action: RouteAction.push,
+            productId: product.id,
+            slug: product.slug,
+            heroTag: tag,
+            image: product.thumbnailFullUrl?.path,
+            isFromWishList: isFromWishList),
+        outline: outline,
+        label: product.name,
+        child: LavkooWindow(
+          outline: outline,
+          child: Opacity(
+            opacity: isGone ? .5 : 1,
+            child: SharedPhoto(
+              tag: tag,
+              child: CustomImageWidget(
+                  key: photo, image: product.thumbnailFullUrl?.path ?? ''),
+            ),
+          ),
+        ),
+      ),
+      PositionedDirectional(
+        start: 8,
+        end: 8,
+        bottom: 10,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (ProductSigns.of(context, look, product) case final signs?)
+              signs,
+            if (isGone)
+              Center(
+                child: LavkooTag(getTranslated('out_of_stock', context) ?? '',
+                    color: look.palette.surface, ink: look.palette.text),
+              ),
+          ],
+        ),
+      ),
+      PositionedDirectional(
+        end: 0,
+        top: 0,
+        child: heart ??
+            FavouriteButtonWidget(
+                sellerNavigationModel: seller,
+                backgroundColor: look.palette.surface,
+                productId: product.id),
+      ),
+    ]);
+  }
+}
+
+/// Who makes a product, on a line of its own, and what it is called; and what others gave it, where anybody did.
+class ProductWords extends StatelessWidget {
+  const ProductWords(
+    this.product, {
+    super.key,
+    this.size = 14.5,
+    this.maxLines = 2,
+    this.hasRating = true,
+    this.isCentred = false,
+  });
+
+  final Product product;
+
+  /// Of its name.
+  final double size;
+  final int maxLines;
+  final bool hasRating;
+  final bool isCentred;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final maker = makerOf(context, product);
+    final rating = product.averageRating ?? 0;
+    final reviews = product.reviewCount ?? 0;
+
+    return Column(
+      crossAxisAlignment:
+          isCentred ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        if (maker.isNotEmpty)
+          Text(maker,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: directionOf(maker),
+              style: textMedium.copyWith(
+                  fontSize: 13, height: 1.5, color: look.garden.sandText)),
+        LavkooName(withoutMaker(product.name ?? '', maker),
+            maxLines: maxLines,
+            isCentred: isCentred,
+            style: textBold.copyWith(
+                fontSize: size, height: 1.4, color: look.palette.text)),
+        if (hasRating && rating > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: LavkooRated(average: rating, reviews: reviews),
+          ),
+      ],
+    );
+  }
+
+  /// The maker a product came with, or the one the shop's list of makers holds under its number.
+  static String makerOf(BuildContext context, Product product) =>
+      product.brand?.name ??
+      context.watch<BrandController?>()?.makerOf(product.brandId)?.name ??
+      '';
+}
+
+/// What a product costs today and, where something is taken off, what it cost before and how much that is.
+class ProductPrice extends StatelessWidget {
+  const ProductPrice(
+    this.product, {
+    super.key,
+    this.size = 21,
+    this.hasSaving = true,
+    this.isCentred = false,
+    this.color,
+  });
+
+  final Product product;
+  final double size;
+
+  /// Off where the place around it tells the saving in its own way.
+  final bool hasSaving;
+  final bool isCentred;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    // Prices are written in the currency the settings carry, and are written again when it changes.
+    context.watch<SplashController>();
+    final saving = ProductWidget.savingOf(product);
+
+    return LavkooPrice(
+      ProductWidget.sellingPrice(context, product),
+      size: size,
+      isCentred: isCentred,
+      color: color ?? LavkooLook.of(context).palette.text,
+      former: saving == null
+          ? null
+          : PriceConverter.convertPrice(context, product.unitPrice),
+      saving: hasSaving ? saving : null,
+    );
+  }
+}

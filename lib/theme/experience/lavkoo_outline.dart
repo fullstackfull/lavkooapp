@@ -45,6 +45,29 @@ class RoundOutline extends PaneOutline {
   int get hashCode => corners.hashCode;
 }
 
+/// A sheet that comes up from the foot of the screen: it has an edge on every side but its own foot, where it goes on below the glass.
+class SheetOutline extends PaneOutline {
+  const SheetOutline(this.radius);
+
+  final double radius;
+
+  static const double _below = 80;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) => Path()
+    ..addRRect(RRect.fromRectAndCorners(
+        Rect.fromLTRB(box.left, box.top, box.right, box.bottom + _below),
+        topLeft: Radius.circular(radius),
+        topRight: Radius.circular(radius)));
+
+  @override
+  bool operator ==(Object other) =>
+      other is SheetOutline && other.radius == radius;
+
+  @override
+  int get hashCode => radius.hashCode;
+}
+
 /// The niche: an arch above, small corners below. The window of whatever is counted or sold.
 class NicheOutline extends PaneOutline {
   const NicheOutline({this.foot = 16});
@@ -218,4 +241,81 @@ class TicketOutline extends PaneOutline {
 
   @override
   int get hashCode => Object.hash(radius, bite, tearAt, foot);
+}
+
+/// A swing tag: two corners are cut off on the side it is tied at, and between them is the hole for its cord.
+class TagOutline extends PaneOutline {
+  const TagOutline({
+    this.tiedAt = AlignmentDirectional.centerStart,
+    this.cut = 22,
+    this.corner = 16,
+    this.hole = 4.5,
+    this.holeAt = 16,
+  });
+
+  /// The middle of one of its four sides.
+  final AlignmentDirectional tiedAt;
+  final double cut;
+  final double corner;
+  final double hole;
+
+  /// How far the hole lies from the side it is tied at.
+  final double holeAt;
+
+  Offset holeIn(Rect box, TextDirection direction) {
+    final side = tiedAt.resolve(direction);
+    return side.withinRect(box).translate(-side.x * holeAt, -side.y * holeAt);
+  }
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) {
+    final side = tiedAt.resolve(direction);
+    final isUpright = side.y != 0;
+    final long = isUpright ? box.height : box.width;
+    final high = isUpright ? box.width : box.height;
+    final c = math.min(cut, high / 2);
+    final r = Radius.circular(math.min(corner, high / 2));
+    // Drawn lying, tied at its left, and then turned to where it is tied.
+    final lying = Path()
+      ..moveTo(c, 0)
+      ..lineTo(long - r.x, 0)
+      ..arcToPoint(Offset(long, r.x), radius: r)
+      ..lineTo(long, high - r.x)
+      ..arcToPoint(Offset(long - r.x, high), radius: r)
+      ..lineTo(c, high)
+      ..lineTo(0, high - c)
+      ..lineTo(0, c)
+      ..close();
+    final isFar = isUpright ? side.y > 0 : side.x > 0;
+    final turned = Matrix4.identity()
+      ..translateByDouble(box.left, box.top, 0, 1);
+    if (isUpright) {
+      turned.multiply(Matrix4(0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+    }
+    if (isFar) {
+      turned
+        ..translateByDouble(long, 0, 0, 1)
+        ..scaleByDouble(-1, 1, 1, 1);
+    }
+
+    return Path.combine(
+      PathOperation.difference,
+      lying.transform(turned.storage),
+      Path()
+        ..addOval(
+            Rect.fromCircle(center: holeIn(box, direction), radius: hole)),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TagOutline &&
+      other.tiedAt == tiedAt &&
+      other.cut == cut &&
+      other.corner == corner &&
+      other.hole == hole &&
+      other.holeAt == holeAt;
+
+  @override
+  int get hashCode => Object.hash(tiedAt, cut, corner, hole, holeAt);
 }

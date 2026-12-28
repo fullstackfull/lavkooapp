@@ -102,6 +102,7 @@ class LavkooArch extends StatelessWidget {
             maxLines: _nameLines,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
+            strutStyle: evenLines(_nameStyle),
             style: _nameStyle.copyWith(
                 color: isChosen ? look.garden.sandText : look.garden.secondInk),
           ),
