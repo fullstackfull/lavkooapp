@@ -183,6 +183,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooPager` | asks for the next page near the end of any sliver | `LavkooPager(controller: …, sliver: …, …)` |
 | `LavkooSmallProduct`, `LavkooSmallProductBones`, `LavkooCounter` | a small one; a row of them on the edge of a stage | `LavkooCounter(products: …, …)` |
 | `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs, one of them on a narrow photograph and the rest behind a touch on it; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')`, `ProductPrice(product, photo: key)` with the button that puts it into the bag |
+| `ProductShades` | the real colours of a product under its words: a touch shows it in that colour and puts it into the bag so. Nothing where the shop sends none | `ProductShades(product, picked: shade, onPick: …, onMore: …)` |
 | `WayToProduct` | what is told of a product beside its photograph leads to its page too; a button within keeps its own touch | `WayToProduct(product, tag: WayToProduct.tagOf(product, place), child: …)` |
 | `LavkooName` | the name of a product, never cut to its last word; `withoutMaker` where the maker stands above; `found` lights the letters that were looked for | `LavkooName(name, style: …)` |
 | `LavkooWholeWords` | words in a narrow place, such as under an arch: they step down until the longest has room, so that none is broken in the middle | `LavkooWholeWords(Text(name, …))` |
@@ -231,6 +232,7 @@ if (motion.moves(MotionFeature.addToCart)) …
 |---|---|---|
 | Light on a thing that is touched | in 160 ms, out 420 ms | `LavkooPress` |
 | A lamp, a chosen place, a ring | a spring that is caught and goes on (`LavkooSpring.tight`, `.soft`) | `LavkooFollow` |
+| What fills the whole screen, a story or a picture | it goes with the hand that pulls it down, and springs back or is gone | `LavkooPulledAway(onGone: …, child: …)` |
 | A pane whose figure changed | lights up once, 900 ms | `LavkooFlash(of: amount, …)` |
 | A figure | 600 ms | `LavkooCount` |
 | A bar, a liquid | 620 ms, once | `LavkooGoalBar` |
@@ -273,7 +275,7 @@ Nothing of the app moves for ever. A row of a merchant's theme that runs by itse
 
 - **Waiting** is drawn as the thing that is coming: `LavkooBones` with `LavkooBone` in the outline of what will stand there, or a ready one: `LavkooSkeleton`, `ProductShimmer`, `LavkooArchRow.bones()`, `LavkooSmallProductBones`. No spinner in a window. `LavkooRings` is for a short wait inside something, such as the next page of a list.
 - **Gone**: `LavkooLeaving(members: lines, idOf: …, builder: …)` folds away the line that is no longer in a list, and what stood under it comes up.
-- **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow.
+- **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow. `NoInternetOrDataScreenWidget` stands the scene in a niche under a lamp; while the shop does not answer the lamp is out.
 - **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come, and its button tells while it asks. The page says it, so the controller says nothing more: `ApiChecker.checkApi(answer, isQuiet: true)`. Around the bones of a page, and around the words that there is nothing, stands `LavkooIfReached(child: …)`: neither is true while the shop cannot be reached, and its candle has gone out there. `LavkooBones` stop shining by themselves.
 - **A list one can leave** while its answer is on the way (another heading, another talk) counts what it asked for with `NewestList`, and gives up what comes too late.
 

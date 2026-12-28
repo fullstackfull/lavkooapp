@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
@@ -24,7 +23,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/product_tabs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/story_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
@@ -161,6 +160,10 @@ class _StoriesRail extends StatelessWidget {
         .where((block) => block.settings.string('image') != null)
         .toList(growable: false);
     if (cards.isEmpty) return const SizedBox.shrink();
+    final opened = [
+      for (final card in cards)
+        if (StoryView.opens(card.settings)) card.settings
+    ];
 
     return SizedBox(
       height: rowHeight(context, fixed: height + 20, letters: 20),
@@ -209,116 +212,25 @@ class _StoriesRail extends StatelessWidget {
             ),
           );
 
-          // A story with a film or a button is opened and looked at; one that is only a picture
-          // with a link leads there at once.
-          final opens = block.settings.string('button_text') != null ||
-              ThemeFilm.addressOf(block.settings.string('video')) != null;
+          final opens = StoryView.opens(block.settings);
           final leads = _actions.isNavigable(action);
 
           return SectionPart(
             index: index,
             child: !opens && !leads
                 ? card
-                : InkWell(
-                    onTap: opens
-                        ? () => _StoryView.open(context, block.settings)
-                        : () => _actions.go(context, action),
-                    child: card,
+                : Builder(
+                    builder: (context) => InkWell(
+                      onTap: opens
+                          ? () => StoryView.open(
+                              context, opened, opened.indexOf(block.settings))
+                          : () => _actions.go(context, action),
+                      child: card,
+                    ),
                   ),
           );
         },
       ),
-    );
-  }
-}
-
-/// One story over the whole screen: its film or its picture, its words, and its button.
-class _StoryView extends StatelessWidget {
-  const _StoryView({required this.story});
-
-  final ThemeSettings story;
-
-  static const ThemeActionResolver _actions = ThemeActionResolver();
-  static const Color _night = Color(0xFF04231A);
-
-  static void open(BuildContext context, ThemeSettings story) {
-    // Read where the section stands: the page above it does not have its look.
-    final theme = Theme.of(context);
-    showDialog<void>(
-      context: context,
-      useSafeArea: false,
-      barrierColor: _night,
-      builder: (_) => Theme(data: theme, child: _StoryView(story: story)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final video = story.string('video');
-    final title = story.string('title');
-    final hasFilm = ThemeFilm.addressOf(video) != null;
-    final leads = _actions.isNavigable(story.action);
-    final still = ThemePicture(settings: story);
-
-    return Material(
-      color: _night,
-      child: Stack(fit: StackFit.expand, children: [
-        // A film is asked for by whoever opened it, and begins at once.
-        hasFilm
-            ? ThemeFilm(video: video!, still: still, fit: BoxFit.contain)
-            : still,
-        SafeArea(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Material(
-                color: _night.withValues(alpha: .7),
-                borderRadius: BorderRadius.circular(26),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: getTranslated('close', context),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
-                  ),
-                  if (title != null)
-                    Flexible(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 18),
-                        child: Text(title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700)),
-                      ),
-                    ),
-                ]),
-              ),
-            ),
-          ),
-        ),
-        if (leads)
-          SafeArea(
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: Padding(
-                // The film's own button stands at the other end.
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 76, 12),
-                child: LavkooButton(
-                  look: LavkooLook.of(context),
-                  label: story.string('button_text') ??
-                      getTranslated('shop_now', context) ??
-                      '',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    _actions.go(context, story.action);
-                  },
-                ),
-              ),
-            ),
-          ),
-      ]),
     );
   }
 }
