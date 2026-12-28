@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_heart.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
-import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
-import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
-import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/wishlist/domain/models/wishlist_model.dart';
 import 'package:syriapharmacy/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -24,8 +19,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
-import 'package:syriapharmacy/theme/experience/words_direction.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 
 const double _nicheShape = .86;
 
@@ -225,54 +218,13 @@ class _Told extends StatelessWidget {
   final GlobalKey photo;
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final maker = _makerOf(context);
-    final saving = ProductWidget.savingOf(product);
-    final rating = product.averageRating ?? 0;
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (maker.isNotEmpty)
-        Text(maker,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textDirection: directionOf(maker),
-            style: textMedium.copyWith(
-                fontSize: 13, height: 1.5, color: look.garden.sandText)),
-      LavkooName(withoutMaker(product.name ?? '', maker),
-          style: textBold.copyWith(
-              fontSize: 14.5, height: 1.4, color: look.palette.text)),
-      if (rating > 0)
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child:
-              LavkooRated(average: rating, reviews: product.reviewCount ?? 0),
-        ),
-      const Spacer(),
-      const SizedBox(height: 6),
-      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(
-          child: LavkooPrice(
-            ProductWidget.sellingPrice(context, product),
-            size: 21,
-            color: look.palette.text,
-            former: saving == null
-                ? null
-                : PriceConverter.convertPrice(context, product.unitPrice),
-            saving: saving,
-          ),
-        ),
-        if (!ProductWidget.isSoldOut(product))
-          OrderRoundButton(product: product, photo: photo),
-      ]),
-    ]);
-  }
-
-  /// The maker the product came with, or the one the shop's list of makers holds under its number.
-  String _makerOf(BuildContext context) =>
-      product.brand?.name ??
-      context.watch<BrandController>().makerOf(product.brandId)?.name ??
-      '';
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ProductWords(product),
+        const Spacer(),
+        const SizedBox(height: 6),
+        ProductPrice(product, photo: photo),
+      ]);
 }
 
 /// The shelves while the shop is asked what stands on them.

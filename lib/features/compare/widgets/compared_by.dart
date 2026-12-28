@@ -25,8 +25,14 @@ class ComparedNames extends StatelessWidget {
   static const double _size = 14;
   static const double _line = 1.35;
 
+  /// Three names stand beside each other, and letters larger still would leave no more than their beginnings.
+  static TextScaler _scalerIn(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
+
+  static int _linesIn(BuildContext context) => hasLargeLetters(context) ? 3 : 2;
+
   static double heightOf(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(_size) * _line * 2 + 22;
+      _scalerIn(context).scale(_size) * _line * _linesIn(context) + 22;
 
   @override
   Widget build(BuildContext context) => SideBySide(
@@ -49,7 +55,8 @@ class ComparedNames extends StatelessWidget {
         color: LavkooLook.of(context).palette.text);
 
     return LavkooWholeWords(Text(name,
-        maxLines: 2,
+        maxLines: _linesIn(context),
+        textScaler: _scalerIn(context),
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         textDirection: directionOf(name),

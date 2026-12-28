@@ -167,10 +167,10 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooProductList` | a page's whole list: bones, products, pages, nothing | `LavkooProductList(products: null)` |
 | `LavkooPager` | asks for the next page near the end of any sliver | `LavkooPager(controller: …, sliver: …, …)` |
 | `LavkooSmallProduct`, `LavkooSmallProductBones`, `LavkooCounter` | a small one; a row of them on the edge of a stage | `LavkooCounter(products: …, …)` |
-| `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')` |
+| `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')`, `ProductPrice(product, photo: key)` with the button that puts it into the bag |
 | `LavkooName` | the name of a product, never cut to its last word; `withoutMaker` where the maker stands above; `found` lights the letters that were looked for | `LavkooName(name, style: …)` |
 | `LavkooWholeWords` | words in a narrow place, such as under an arch: they step down until the longest has room, so that none is broken in the middle | `LavkooWholeWords(Text(name, …))` |
-| `LavkooPrice`, `LavkooFormerPrice`, `LavkooSaving`, `LavkooTag` | price, price before, what is saved, a sign | `LavkooPrice(written, former: before, saving: saving)` |
+| `LavkooPrice`, `LavkooFormerPrice`, `LavkooSaving`, `LavkooTag` | price, price before, what is saved, a sign. With a `button` the round one stands beside the amount where all of it has room, and one line lower where it has not | `LavkooPrice(written, former: before, saving: saving)` |
 | `LavkooPriceTag` | what is saved, on a paper tag that hangs from the thing on a cord | `LavkooPriceTag(saving)` |
 | `LavkooArch`, `LavkooArches`, `LavkooArchRow` | a category; a page of them; a row of them | `LavkooArchRow(count: …, arch: …)` |
 | `LavkooBrand`, `LavkooMarkPlate` | the mark of a maker on ivory | `LavkooBrand(name: …, mark: url, onTap: …)` |

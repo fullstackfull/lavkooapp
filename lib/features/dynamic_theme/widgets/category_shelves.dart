@@ -5,6 +5,7 @@ import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_photo_tile.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
@@ -241,14 +242,15 @@ class MedalRail extends StatelessWidget {
                       name: entry.name, picture: entry.image),
             ),
             const SizedBox(height: 8),
-            Text(
+            LavkooWholeWords(Text(
               entry.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               textDirection: directionOf(entry.name),
+              strutStyle: exactLines(_nameStyle),
               style: _nameStyle.copyWith(color: look.garden.secondInk),
-            ),
+            )),
           ]),
         );
       },

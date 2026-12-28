@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -202,11 +201,7 @@ class _HangingState extends State<_Hanging> {
         const SizedBox(height: 10),
         ProductWords(product),
         const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: ProductPrice(product, size: 19, hasSaving: false)),
-          if (!ProductWidget.isSoldOut(product))
-            OrderRoundButton(product: product, photo: _photo),
-        ]),
+        ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
       ]),
       if (saving != null)
         Positioned.fill(

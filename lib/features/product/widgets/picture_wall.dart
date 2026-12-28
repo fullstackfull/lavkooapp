@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -132,11 +130,7 @@ class _PictureState extends State<_Picture> {
             width: double.infinity,
             child: ProductWords(product, isCentred: isRound)),
         const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: ProductPrice(product, size: 19, isCentred: isRound)),
-          if (!ProductWidget.isSoldOut(product))
-            OrderRoundButton(product: product, photo: _photo),
-        ]),
+        ProductPrice(product, size: 19, isCentred: isRound, photo: _photo),
       ]),
     );
   }

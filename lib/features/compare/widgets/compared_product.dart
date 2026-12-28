@@ -114,23 +114,28 @@ class EmptyPlace extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              LavkooRoundPlate(
-                isLit: true,
-                child: Icon(Icons.add_rounded,
-                    size: 22, color: look.garden.lampInk),
+            child: LayoutBuilder(
+              builder: (context, room) => FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: room.maxWidth,
+                  child: Column(children: [
+                    LavkooRoundPlate(
+                      isLit: true,
+                      child: Icon(Icons.add_rounded,
+                          size: 22, color: look.garden.lampInk),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(getTranslated('compare_add', context)!,
+                        textAlign: TextAlign.center,
+                        style: textMedium.copyWith(
+                            fontSize: 13,
+                            height: 1.35,
+                            color: look.palette.text)),
+                  ]),
+                ),
               ),
-              const SizedBox(height: 10),
-              Flexible(
-                child: Text(getTranslated('compare_add', context)!,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: textMedium.copyWith(
-                        fontSize: 13, height: 1.35, color: look.palette.text)),
-              ),
-            ]),
+            ),
           ),
         ),
       ),

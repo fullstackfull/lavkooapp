@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -375,13 +376,13 @@ class _Header extends SliverPersistentHeaderDelegate {
               opacity: isWrittenBelow ? (shrink / _row).clamp(0, 1) : 1,
               child: Semantics(
                 header: true,
-                child: Text(
+                child: LavkooWholeWords(Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: tajawalBlack.copyWith(
                       fontSize: size, height: 1.25, color: look.palette.text),
-                ),
+                )),
               ),
             ),
           ),

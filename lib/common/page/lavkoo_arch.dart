@@ -59,7 +59,7 @@ class LavkooArch extends StatelessWidget {
         (hasNote ? scaler.scale(_noteSize) * _nameLine : 0);
   }
 
-  /// How high the highest of [names] is where each has [width] to stand in.
+  /// How high the highest of [names] is where each stands on [exactLines] in [width] and none of its words is broken.
   static double highestOf(BuildContext context, Iterable<String> names,
       {required TextStyle style, required double width, int? maxLines}) {
     var highest = 0.0;
@@ -69,6 +69,7 @@ class LavkooArch extends StatelessWidget {
             text: name, style: DefaultTextStyle.of(context).style.merge(style)),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
+        strutStyle: exactLines(style),
         maxLines: maxLines,
       )..layout();
       final share = LavkooWholeWords.shareOf(words.minIntrinsicWidth, width);

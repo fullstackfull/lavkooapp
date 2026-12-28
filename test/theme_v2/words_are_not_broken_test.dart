@@ -67,6 +67,27 @@ void main() {
     expect(linesOf(tester), 2);
   });
 
+  testWidgets('words with one line alone step down until they stand on it',
+      (tester) async {
+    Future<void> writeOnALine(double width) => tester.pumpWidget(wearing(
+          lookOf(),
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: const LavkooWholeWords(Text('Body care and hair care',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: _style)),
+            ),
+          ),
+        ));
+    await writeOnALine(double.infinity);
+    final needs = paragraph(tester).getMaxIntrinsicWidth(double.infinity);
+    await writeOnALine(needs * .8);
+
+    expect(sizeOf(tester), closeTo(16, .1));
+    expect(paragraph(tester).didExceedMaxLines, isFalse);
+  });
+
   testWidgets('a word far too long is broken before it is too small to read',
       (tester) async {
     await write(tester, 'Donaudampfschifffahrtsgesellschaft', 90);

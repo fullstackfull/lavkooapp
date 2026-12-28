@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
@@ -169,13 +168,9 @@ class _PaperTag extends StatelessWidget {
                       .figure(38, color: look.garden.sandText)
                       .copyWith(height: 1.05)),
             ),
-          ProductWords(product),
+          ProductWords(product, maxLines: 3),
           const SizedBox(height: 6),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(child: ProductPrice(product, hasSaving: false)),
-            if (!ProductWidget.isSoldOut(product))
-              OrderRoundButton(product: product, photo: photo),
-          ]),
+          ProductPrice(product, hasSaving: false, photo: photo),
         ],
       ),
     );

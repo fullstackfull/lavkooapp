@@ -33,30 +33,30 @@ class ChoicePrice extends StatelessWidget {
     final price = choice.price;
     if (price == null) return const SizedBox.shrink();
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        LavkooCount(
-          value: PriceConverter.convertWithDiscount(
-                  context, price, choice.discount, choice.discountType) ??
-              price,
-          text: writtenPriceOf(context, choice),
-          write: (value) => PriceConverter.convertPrice(context, value),
-          builder: (context, words) => FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: LavkooMoney(words,
-                size: size, color: palette.text, smallColor: palette.text),
-          ),
-        ),
-        if (choice.discount > 0)
+    return _inOneLine([
+      LavkooCount(
+        value: PriceConverter.convertWithDiscount(
+                context, price, choice.discount, choice.discountType) ??
+            price,
+        text: writtenPriceOf(context, choice),
+        write: (value) => PriceConverter.convertPrice(context, value),
+        builder: (context, words) => LavkooMoney(words,
+            size: size, color: palette.text, smallColor: palette.text),
+      ),
+      if (choice.discount > 0)
+        _inOneLine([
           LavkooFormerPrice(PriceConverter.convertPrice(context, price),
               size: (size * .46).clamp(14, 18)),
-        if (choice.saving case final saving?)
-          LavkooSaving(LavkooSaving.written(saving)),
-      ],
-    );
+          if (choice.saving case final saving?)
+            LavkooSaving(LavkooSaving.written(saving)),
+        ]),
+    ]);
   }
+
+  Widget _inOneLine(List<Widget> parts) => Wrap(
+        spacing: 10,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: parts,
+      );
 }

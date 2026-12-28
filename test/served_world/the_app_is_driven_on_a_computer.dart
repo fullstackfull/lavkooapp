@@ -28,7 +28,8 @@ import 'served_world.dart';
 
 /// The whole app held open on this computer, and driven over HTTP: every order below is `POST http://127.0.0.1:$DRIVER_PORT/<order>` with a JSON body,
 /// and answers what the order led to: the page, what is written on it, what it asked the server and what of the answers can be read, what it asked the
-/// phone, and what was thrown. `drive/` holds the walks that give the orders and keep the results. No run of the whole folder starts it:
+/// phone, what was thrown, and how many movements are still under way. `drive/` holds the walks that give the orders and keep the results. No run of the
+/// whole folder starts it:
 ///
 /// `SERVED_WORLD_ADDRESS=http://127.0.0.1:8500 DRIVER_PORT=8509 flutter test --dart-define=SHOP_ADDRESS=http://127.0.0.1:8500
 /// --dart-define=GCC_STOREFRONTS_ENABLED=true test/served_world/the_app_is_driven_on_a_computer.dart`
@@ -365,7 +366,7 @@ class _Driver {
       case 'restart': // the app closed and opened again on the same phone
         await _close();
         await _open();
-      case 'phone': // {"width", "height", "ratio", "top", "bottom", "keyboard", "offline", "broken": {"/api/…": 500}, "picture"}
+      case 'phone': // {"width", "height", "ratio", "top", "bottom", "keyboard", "letters", "still", "offline", "broken": {"/api/…": 500}, "picture"}
         if (order.containsKey('width')) {
           await _beAsLargeAs(
               Size((order['width'] as num).toDouble(),
@@ -376,6 +377,11 @@ class _Driver {
         if (order.containsKey('letters')) {
           tester.platformDispatcher.textScaleFactorTestValue =
               (order['letters'] as num).toDouble();
+        }
+        if (order.containsKey('still')) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              FakeAccessibilityFeatures(
+                  disableAnimations: order['still'] as bool);
         }
         _APhoneWithoutANetworkNowAndThen.isOffline =
             order['offline'] as bool? ??
@@ -735,6 +741,7 @@ class _Driver {
       'phone': List.of(_askedOfThePhone),
       'parts': parts.toList(),
       'sheets': find.byType(ModalBarrier).evaluate().length,
+      'moving': binding.transientCallbackCount,
       'market': StorefrontScope.current,
       'direction': _direction(),
       if (order['controls'] == true)
