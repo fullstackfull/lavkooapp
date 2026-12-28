@@ -178,5 +178,9 @@
   "wallet says to_view_the_wishlist": "A sentence about the wishlist that was shown to a guest who opened the wallet.",
   "wishlist says remove_this_item": "The question names the act and shows the product it is about: remove_from_wish.",
   "wishlist says stock_out": "A product that is sold out says so with the words every card of the shop uses: out_of_stock.",
-  "wishlist writes searchTextEditingController": "The page is written in through the search field of the kit, which keeps its own words."
+  "wishlist writes searchTextEditingController": "The page is written in through the search field of the kit, which keeps its own words.",
+  "cart windows CustomLoaderWidget": "The line that is being changed waits by itself and the rest of the cart can be used meanwhile, so no window stands over the page.",
+  "clearance_sale windows CustomLoaderWidget": "The list behind the sheet shows that it is being read again, so no window stands over the page.",
+  "restock windows CustomLoaderWidget": "The request that is being given up waits by itself, so no window stands over the page.",
+  "shared windows CustomLoaderWidget": "What is asked for waits in its own place, so no window stands over the page."
 }

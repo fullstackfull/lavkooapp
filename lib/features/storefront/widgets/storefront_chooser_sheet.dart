@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 
 /// The sheet in which the customer chooses the country whose store they shop in: every storefront the server lists, with whether it takes
 /// orders yet or is open for browsing only. It looks like the language and currency sheets next to it in the settings.
@@ -143,6 +144,7 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
   }
 }
 
+/// A market as a window in the street of the shop's fronts. Its light is out where one can only look so far.
 class _StorefrontOption extends StatelessWidget {
   const _StorefrontOption({
     required this.name,
@@ -176,7 +178,13 @@ class _StorefrontOption extends StatelessWidget {
       child: LavkooChoice(
         title: name,
         subtitle: status,
-        leading: MarketFlag(code, width: 42),
+        leading: Opacity(
+          opacity: sells ? 1 : .55,
+          child: LavkooNiche(
+              width: 46,
+              height: 56,
+              child: Center(child: MarketFlag(code, width: 29))),
+        ),
         isChosen: selected,
         onTap: onTap,
       ),

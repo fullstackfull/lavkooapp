@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -94,33 +96,76 @@ class _MarketingConsentSheetState extends State<MarketingConsentSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
+  Widget build(BuildContext context) => LavkooSheet(
+        scene: LavkooScene.megaphone,
+        title: getTranslated('marketing_consent', context) ?? '',
+        note: (getTranslated('marketing_consent_hint', context) ?? '')
+            .replaceAll(
+                '{market}', StorefrontChooserSheet.nameOf(context, _market)),
+        // The rows are a ListTile each, and a ListTile paints its ink on the nearest Material: without one of their own it would be under
+        // the colour of the sheet.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final MapEntry<String, String> channel
+                in MarketingConsentSheet.channelNameKeys.entries)
+              _wayOf(channel.key,
+                  getTranslated(channel.value, context) ?? channel.key),
+          ]),
+        ),
+      );
 
-    return LavkooSheet(
-      title: getTranslated('marketing_consent', context) ?? '',
-      note: '${getTranslated('marketing_consent_hint', context) ?? ''} '
-          '${StorefrontChooserSheet.nameOf(context, _market)}',
-      // The rows are a ListTile each, and a ListTile paints its ink on the nearest Material: without one of their own it would be under
-      // the colour of the sheet.
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          for (final MapEntry<String, String> channel
-              in MarketingConsentSheet.channelNameKeys.entries)
-            SwitchListTile(
-              key: ValueKey<String>('marketing_consent_${channel.key}'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              value: _allows(channel.key),
-              activeThumbColor: palette.onPrimary,
-              activeTrackColor: palette.primary,
-              title: Text(getTranslated(channel.value, context) ?? channel.key,
-                  style: textMedium.copyWith(
-                      fontSize: 15.5, color: palette.text)),
-              onChanged: (bool granted) => _answer(channel.key, granted),
-            ),
-        ]),
+  Widget _wayOf(String channel, String name) {
+    final palette = LavkooLook.of(context).palette;
+    final isOpen = _allows(channel);
+
+    return SwitchListTile(
+      key: ValueKey<String>('marketing_consent_$channel'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      minVerticalPadding: 12,
+      value: isOpen,
+      activeThumbColor: palette.onPrimary,
+      activeTrackColor: palette.primary,
+      secondary: _WayMark(channel, isOpen: isOpen),
+      title: Text(name,
+          style: textBold.copyWith(fontSize: 15.5, color: palette.text)),
+      onChanged: (bool granted) => _answer(channel, granted),
+    );
+  }
+}
+
+/// The picture of a way the shop may write by, with a ring round it once the customer has opened that way.
+class _WayMark extends StatelessWidget {
+  const _WayMark(this.channel, {required this.isOpen});
+
+  final String channel;
+  final bool isOpen;
+
+  static const Map<String, IconData> _pictures = {
+    MarketingConsent.channelEmail: Icons.mail_outline_rounded,
+    MarketingConsent.channelSms: Icons.sms_outlined,
+    MarketingConsent.channelWhatsapp: Icons.forum_outlined,
+    MarketingConsent.channelPush: Icons.notifications_none_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return AnimatedContainer(
+      duration: LavkooMotion.of(context).duration * .6,
+      width: 46,
+      height: 46,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isOpen ? look.garden.strongFill : look.garden.fill,
+        border: Border.all(
+            color: isOpen ? look.garden.sand : look.garden.line,
+            width: isOpen ? 1.8 : 1),
       ),
+      child: Icon(_pictures[channel],
+          size: 22, color: isOpen ? look.palette.text : look.palette.mutedText),
     );
   }
 }

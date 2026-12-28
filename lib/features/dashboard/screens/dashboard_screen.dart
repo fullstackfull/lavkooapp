@@ -27,6 +27,7 @@ import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/wishlist/screens/wishlist_screen.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:provider/provider.dart';
 
 class DashBoardScreen extends StatefulWidget {
@@ -117,7 +118,6 @@ class DashBoardScreenState extends State<DashBoardScreen> {
       return const StorefrontMaintenanceScreen();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
@@ -190,14 +190,8 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         // ZoomDrawer makes its shadows by drawing the whole screen again, keys and all.
         showShadow: false,
         angle: isLtr ? -10.0 : 10.0,
-        drawerShadowsBackgroundColor: (isDark
-                ? Theme.of(context).scaffoldBackgroundColor
-                : Theme.of(context).primaryColor)
-            .withOpacity(0.3),
         slideWidth: width * 0.75,
-        menuBackgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : Theme.of(context).primaryColor,
+        menuBackgroundColor: PaneDecoration.stageOf(look.night).colors.last,
         mainScreenScale: 0.15,
         isRtl: !isLtr,
     );

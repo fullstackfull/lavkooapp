@@ -5,12 +5,15 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/data/services/deep_link_resolver.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/deep_link/deep_link_storefront_rule.dart';
+import 'package:syriapharmacy/features/deep_link/widgets/link_to_another_market.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
-import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The screen a shop link lands on before it knows which screen it is.
@@ -116,29 +119,18 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
     }
   }
 
-  /// Names both markets and lets the customer decide. A dialog dismissed any other way is "stay",
+  /// Shows both markets and lets the customer decide. A sheet put away any other way is "stay",
   /// because moving a customer between markets is never the default answer to a question they did
   /// not answer.
   Future<bool> _askWhetherToFollow(StorefrontCountry target) async {
-    final String there = StorefrontChooserSheet.nameOf(context, target.code);
-
-    final bool? follow = await showDialog<bool>(
+    final bool? follow = await showModalBottomSheet<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(getTranslated('deep_link_other_market_title', dialogContext) ?? ''),
-        content: Text((getTranslated('deep_link_other_market_body', dialogContext) ?? '')
-            .replaceAll('{store}', there)),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(getTranslated('deep_link_stay_here', dialogContext) ?? ''),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(getTranslated('deep_link_open_there', dialogContext) ?? ''),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => LinkToAnotherMarket(
+          there: target,
+          here: DeepLinkStorefrontTarget.read<StorefrontController>(context)
+              ?.current),
     );
 
     return follow ?? false;
@@ -190,11 +182,11 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
     }
   }
 
+  /// A link that opened the app goes on with its opening until the page is there. One that was touched inside the shop waits in the shop.
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: const Center(child: CircularProgressIndicator()),
-    );
-  }
+  Widget build(BuildContext context) => GoRouter.of(context).canPop()
+      ? const Scaffold(
+          backgroundColor: Colors.transparent,
+          body: LavkooGround(child: Center(child: LavkooRings(width: 84))))
+      : const LavkooLaunch();
 }

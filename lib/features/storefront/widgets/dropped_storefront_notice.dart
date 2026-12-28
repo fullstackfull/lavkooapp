@@ -5,10 +5,9 @@ import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
-import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
+import 'package:syriapharmacy/features/storefront/widgets/market_window.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 
 /// Tells the customer, ONCE, that the shop has closed the market they had chosen, and which market they are shopping in now (I2-10.6).
 ///
@@ -119,23 +118,7 @@ class FromOneToTheOther extends StatelessWidget {
         action: CustomButton(
             buttonText: getTranslated('ok', context),
             onTap: () => Navigator.of(context).pop()),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _window(closed, isOpen: false),
-            const SizedBox(width: 24),
-            _window(open, isOpen: true),
-          ]),
-        ),
-      );
-
-  Widget _window(StorefrontCountry market, {required bool isOpen}) => Opacity(
-        opacity: isOpen ? 1 : .5,
-        child: LavkooNiche(
-          width: 118,
-          height: 146,
-          isChosen: isOpen,
-          child: Center(child: MarketFlag(market.code, width: 62)),
-        ),
+        child: TwoMarkets(MarketWindow(closed, isShut: true),
+            MarketWindow(open, isHere: true)),
       );
 }
