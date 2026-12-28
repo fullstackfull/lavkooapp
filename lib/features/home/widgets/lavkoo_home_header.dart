@@ -304,8 +304,7 @@ class _DeliverTo extends StatelessWidget {
                       Flexible(
                         child: Text(
                           city ??
-                              getTranslated(
-                                  'select_delivery_address', context) ??
+                              getTranslated('your_delivery_address', context) ??
                               '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

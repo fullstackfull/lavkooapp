@@ -116,7 +116,11 @@ class LavkooRoundPlate extends StatelessWidget {
               ]
             : null,
       ),
-      child: child,
+      child: IconTheme.merge(
+        data:
+            IconThemeData(color: LavkooRoundGlass.plateInk(look, isLit: isLit)),
+        child: child,
+      ),
     );
   }
 }

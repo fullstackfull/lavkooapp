@@ -66,8 +66,8 @@ class _CheckoutButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isOffered
-              ? Theme.of(context).primaryColor
-              : Theme.of(context).disabledColor,
+              ? look.palette.primary
+              : Color.lerp(look.palette.surfaceAlt, look.palette.mutedText, .4),
           gradient: isOffered ? look.buttonGradient : null,
           boxShadow: isOffered ? lampShade(look) : null,
           borderRadius: corners,

@@ -104,6 +104,13 @@ class ScreenParts {
   /// Whether what stands first over the screen says what it is, in whatever words.
   bool get hasHeading => _first?.isAHeading ?? false;
 
+  /// Whether a section of this [type] stands anywhere around the screen, so that the screen need not say the same again.
+  bool holds(String type) => switch (_state) {
+        final state? =>
+          state._above.followedBy(state._below).any((one) => one.type == type),
+        _ => false,
+      };
+
   ThemeSectionSchema? get _first => switch (_state) {
         final state? when state._isAboveShown => state._above.first,
         _ => null,

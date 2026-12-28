@@ -330,7 +330,7 @@ class _ProductDetailsState extends State<ProductDetails> {
             ),
           KeyedSubtree(key: _reviews, child: const ReviewSection()),
           ShopInfoWidget(sellerId: _shopOf(product)),
-          const PromiseWidget(),
+          if (!parts.holds('usp_strip')) const PromiseWidget(),
           const RelatedProductWidget(),
         ]),
       ),

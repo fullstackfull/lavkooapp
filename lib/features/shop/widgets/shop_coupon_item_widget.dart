@@ -13,8 +13,10 @@ class ShopCouponItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CouponTicket(
         coupon: coupons,
-        title:
-            '${getTranslated('on', context)} ${getTranslated(coupons.couponType, context) ?? ''}',
+        title: switch (coupons.title?.trim()) {
+          final name? when name.isNotEmpty => name,
+          _ => getTranslated(coupons.couponType, context) ?? '',
+        },
         notes: [
           // The sentence follows the language of the app; the amount alone is held left to right.
           '${getTranslated('minimum_purchase_amount', context)} \u2066${PriceConverter.convertPrice(context, coupons.minPurchase)}\u2069',

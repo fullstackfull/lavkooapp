@@ -65,6 +65,9 @@ class ProductPhoto extends StatelessWidget {
   /// Whether it wears the signs of its merchant. A small photograph has no room for them: its page says them beside it.
   final bool hasSigns;
 
+  /// Of a photograph with room for one sign only.
+  static const double _narrow = 190;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
@@ -99,7 +102,10 @@ class ProductPhoto extends StatelessWidget {
           children: [
             if (hasSigns)
               if (ProductSigns.of(context, look, product) case final signs?)
-                signs,
+                LayoutBuilder(
+                  builder: (context, room) =>
+                      room.maxWidth < _narrow ? signs.onNarrow : signs,
+                ),
             if (isGone)
               Center(
                 child: LavkooTag(getTranslated('out_of_stock', context) ?? '',

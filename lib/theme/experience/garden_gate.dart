@@ -10,7 +10,8 @@ import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 /// The gate of the garden, which a customer passes on the way to the account. It opens as far as what it asks for is written.
 class GardenGate extends StatelessWidget {
-  const GardenGate({super.key, this.opening = 0, this.object});
+  const GardenGate(
+      {super.key, this.opening = 0, this.object, this.high = height});
 
   /// From shut (0) to wide open (1).
   final double opening;
@@ -18,14 +19,18 @@ class GardenGate extends StatelessWidget {
   /// What stands before the gate and says what the page is about.
   final LavkooScene? object;
 
+  /// How high the picture is drawn; all of it grows with this.
+  final double high;
+
   static const double height = 214;
+  static const double _objectSize = 128;
 
   @override
   Widget build(BuildContext context) {
     final motion = LavkooMotion.of(context);
 
     return SizedBox(
-      height: height,
+      height: high,
       child: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(
           child: LavkooFollow(
@@ -39,7 +44,8 @@ class GardenGate extends StatelessWidget {
         if (object case final object?)
           Align(
             alignment: const AlignmentDirectional(.74, 1),
-            child: LavkooStill(object, size: 128, hasHalo: false),
+            child: LavkooStill(object,
+                size: _objectSize * high / height, hasHalo: false),
           ),
       ]),
     );
@@ -72,7 +78,10 @@ class _GatePainter extends CustomPainter {
     ..color = garden.sand;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size room) {
+    final scale = room.height / GardenGate.height;
+    final size = room / scale;
+    canvas.scale(scale);
     final foot = Offset(size.width / 2, size.height - _ground);
     _hills(canvas, size, foot.dy);
     paintGardenGlow(canvas, foot.translate(0, -_high * .45), 188, _light * .8,

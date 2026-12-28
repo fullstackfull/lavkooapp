@@ -21,7 +21,10 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 /// price and no basket reads them. One button holds them, and it opens what they mean.
 class ProductSigns extends StatelessWidget {
   const ProductSigns._(
-      {required this.look, required this.signs, required this.photo});
+      {required this.look,
+      required this.signs,
+      required this.photo,
+      this.shown = most});
 
   static const String type = 'product_signs';
 
@@ -33,6 +36,13 @@ class ProductSigns extends StatelessWidget {
 
   /// The photograph of the product that wears them.
   final String? photo;
+
+  /// How many of them are written out. What a touch opens has them all.
+  final int shown;
+
+  /// These on a photograph so narrow that two of them would hide what it shows.
+  ProductSigns get onNarrow =>
+      ProductSigns._(look: look, signs: signs, photo: photo, shown: 1);
 
   /// Those of [product], or null where it has none now.
   static ProductSigns? of(
@@ -103,7 +113,7 @@ class ProductSigns extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final (index, sign) in signs.indexed)
+                  for (final (index, sign) in signs.take(shown).indexed)
                     Padding(
                         padding: EdgeInsets.only(top: index > 0 ? 4 : 0),
                         child: _Sign(look: look, sign: sign, maxLines: 2)),

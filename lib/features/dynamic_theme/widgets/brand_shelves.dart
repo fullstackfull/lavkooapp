@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/taxonomy_entry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
@@ -28,17 +29,19 @@ class BrandStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strip = RunningStrip(
-      time: const Duration(seconds: 32),
-      times: math.max(1, (_least / entries.length).ceil()),
-      children: [
-        for (final entry in entries)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _between / 2),
-            child: _plate(entry),
-          ),
-      ],
-    );
+    final strip = WhileInSight(
+        builder: (_) => RunningStrip(
+              time: const Duration(seconds: 32),
+              times: math.max(1, (_least / entries.length).ceil()),
+              children: [
+                for (final entry in entries)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: _between / 2),
+                    child: _plate(entry),
+                  ),
+              ],
+            ));
     // One that was asked to fill the page runs out of it on both sides.
     if (SectionEdge.of(context) == 0) return strip;
 

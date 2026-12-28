@@ -134,6 +134,7 @@ class _Places extends StatelessWidget {
         Positioned.fill(
           top: LavkooSmallProduct._over,
           child: LavkooPane(
+            kind: PaneKind.solid,
             padding: EdgeInsetsDirectional.only(
                 start: LavkooSmallProduct._air * 2 +
                     LavkooSmallProduct._niche.width,

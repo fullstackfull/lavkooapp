@@ -9,6 +9,7 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
@@ -250,6 +251,33 @@ void main() {
         }
         await leave(tester);
       }
+    });
+
+    testWidgets('is one word on a narrow photograph, and all of it in the key',
+        (tester) async {
+      final theme = await aShopThatSays([
+        {'text': 'Of the house', 'product_ids': '1'},
+        {'text': 'Without scent', 'product_ids': '1'},
+      ]);
+      Widget wide(double width) => Center(
+          child: SizedBox(
+              width: width,
+              height: 240,
+              child: ProductPhoto(Product.fromJson(product),
+                  photo: GlobalKey(), place: 'test')));
+
+      await page(tester, const {}, wide(240), theme: theme);
+      expect(find.text('Without scent'), findsOneWidget);
+      await leave(tester);
+
+      await page(tester, const {}, wide(150), theme: theme);
+      expect(find.text('Of the house'), findsOneWidget);
+      expect(find.text('Without scent'), findsNothing);
+      await tester.tap(find.text('Of the house'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Without scent'), findsWidgets);
+      await leave(tester);
     });
 
     testWidgets('is nothing where nothing was written', (tester) async {

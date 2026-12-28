@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
@@ -43,70 +44,146 @@ class Door extends StatelessWidget {
   /// For a door that opened over the page the customer was on, and gives it back.
   final VoidCallback? onClose;
 
-  static const double _overlap = 26;
   static const double _above = 26;
   static const double _below = 20;
+
+  /// Keeps a gate that has room to grow clear of the name over it.
+  static double _airOver(double room) => math.min(16, room - GardenGate.height);
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final room = MediaQuery.paddingOf(context);
-    final head = room.top + DoorSign.height + GardenGate.height - _overlap;
 
     return DoorNight(
-      child: Stack(children: [
-        LavkooStage(
+      child: _GateOverSheet(
+        gateBeginsAt: room.top + DoorSign.height,
+        viewport: MediaQuery.sizeOf(context).height,
+        gate: LavkooStage(
           outline: const ScreenOutline(),
           padding: EdgeInsets.only(top: room.top),
           child: Column(children: [
             DoorSign(onBack: onBack, onClose: onClose),
-            GardenGate(opening: opening, object: object),
-          ]),
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: head),
-          child: LavkooPane(
-            kind: PaneKind.solid,
-            isUnderLamp: true,
-            outline: SheetOutline(look.stageCorners.topLeft.x),
-            padding: EdgeInsets.fromLTRB(22, _above, 22, _below + room.bottom),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  minHeight: math.max(
-                      0,
-                      MediaQuery.sizeOf(context).height -
-                          head -
-                          _above -
-                          _below -
-                          room.bottom)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title,
-                        style: tajawalBlack.copyWith(
-                            fontSize: 28, height: 1.3, color: palette.text)),
-                  ),
-                  if (note case final note? when note.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(note,
-                        style: textRegular.copyWith(
-                            fontSize: 15,
-                            height: 1.6,
-                            color: palette.mutedText)),
-                  ],
-                  const SizedBox(height: 22),
-                  child,
-                ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, room) => Padding(
+                  padding: EdgeInsets.only(top: _airOver(room.maxHeight)),
+                  child: GardenGate(
+                      opening: opening,
+                      object: object,
+                      high: room.maxHeight - _airOver(room.maxHeight)),
+                ),
               ),
             ),
+          ]),
+        ),
+        sheet: LavkooPane(
+          kind: PaneKind.solid,
+          isUnderLamp: true,
+          outline: SheetOutline(look.stageCorners.topLeft.x),
+          padding: EdgeInsets.fromLTRB(22, _above, 22, _below + room.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title,
+                    style: tajawalBlack.copyWith(
+                        fontSize: 28, height: 1.3, color: palette.text)),
+              ),
+              if (note case final note? when note.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(note,
+                    style: textRegular.copyWith(
+                        fontSize: 15, height: 1.6, color: palette.mutedText)),
+              ],
+              const SizedBox(height: 22),
+              child,
+            ],
           ),
         ),
-      ]),
+      ),
     );
   }
+}
+
+/// The gate with the sheet of the form drawn over its foot. A short form leaves the gate more of the screen, a long one the least it
+/// needs, and the sheet always reaches the foot of the screen.
+class _GateOverSheet extends MultiChildRenderObjectWidget {
+  _GateOverSheet(
+      {required this.gateBeginsAt,
+      required this.viewport,
+      required Widget gate,
+      required Widget sheet})
+      : super(children: [gate, sheet]);
+
+  /// What stands over the gate itself.
+  final double gateBeginsAt;
+  final double viewport;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGateOverSheet(gateBeginsAt, viewport);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderGateOverSheet renderObject) =>
+      renderObject.measure(gateBeginsAt, viewport);
+}
+
+class _SheetPlace extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderGateOverSheet extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _SheetPlace>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _SheetPlace> {
+  _RenderGateOverSheet(this._gateBeginsAt, this._viewport);
+
+  static const double _overlap = 26;
+  static const double _highest = 350;
+
+  double _gateBeginsAt;
+  double _viewport;
+
+  void measure(double gateBeginsAt, double viewport) {
+    if (gateBeginsAt == _gateBeginsAt && viewport == _viewport) return;
+    _gateBeginsAt = gateBeginsAt;
+    _viewport = viewport;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SheetPlace) child.parentData = _SheetPlace();
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final gate = firstChild!;
+    final sheet = lastChild!;
+    final wide = BoxConstraints.tightFor(width: width);
+
+    sheet.layout(wide, parentUsesSize: true);
+    final left = _viewport - _gateBeginsAt - sheet.size.height + _overlap;
+    final high = left.clamp(GardenGate.height, _highest);
+    final head = _gateBeginsAt + high - _overlap;
+    sheet.layout(wide.copyWith(minHeight: math.max(0, _viewport - head)),
+        parentUsesSize: true);
+    gate.layout(BoxConstraints.tight(Size(width, _gateBeginsAt + high)));
+
+    (sheet.parentData! as _SheetPlace).offset = Offset(0, head);
+    size = constraints.constrain(Size(width, head + sheet.size.height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// The ground of every page before the gate: night at its head in both lights, and one length to scroll.
