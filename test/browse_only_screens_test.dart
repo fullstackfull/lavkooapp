@@ -482,7 +482,8 @@ void main() {
     expect(find.text(words('en', 'look_at_the_basket')), findsOneWidget);
   });
 
-  for (final changed in <String, Object>{'quantity': 3, 'price': 12.5}.entries) {
+  for (final changed
+      in <String, Object>{'quantity': 3, 'price': 12.5}.entries) {
     testWidgets(
         'a basket whose ${changed.key} was changed on another device is read again before it is ordered, and is not ordered',
         (WidgetTester tester) async {
@@ -509,7 +510,8 @@ void main() {
       await tester.pumpAndSettle();
 
       rows.single[changed.key] = changed.value;
-      await tester.tap(find.widgetWithText(CustomButton, words('en', 'proceed')));
+      await tester
+          .tap(find.widgetWithText(CustomButton, words('en', 'proceed')));
       await tester.pumpAndSettle();
 
       expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
@@ -591,7 +593,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
 
         // The notice is the one the controller read out of the language files for the language the app is in, and the screen put it up.
-        expect(find.text(words(language, 'storefront_browse_only_notice')),
+        // The page is drawn again when the basket was read, so from then on it says the same itself.
+        final Finder said =
+            find.text(words(language, 'storefront_browse_only_notice'));
+        expect(find.descendant(of: find.byType(SnackBar), matching: said),
+            findsOneWidget);
+        expect(
+            find.descendant(
+                of: find.byType(StorefrontBrowseOnlyNotice), matching: said),
             findsOneWidget);
         expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
         expect(checkout.isLoading, isFalse);
