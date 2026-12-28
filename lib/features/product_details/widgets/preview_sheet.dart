@@ -10,9 +10,11 @@ import 'package:syriapharmacy/features/product_details/enums/preview_type.dart';
 import 'package:syriapharmacy/features/product_details/widgets/preview_of_a_file.dart';
 import 'package:syriapharmacy/features/product_details/widgets/preview_of_a_sound.dart';
 import 'package:syriapharmacy/features/product_details/widgets/preview_of_a_video.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A look into a product that is read, heard or watched, before it is bought. What the app cannot show, or the phone does not open, is
 /// offered to be kept.
@@ -63,6 +65,7 @@ class _PreviewSheetState extends State<PreviewSheet> {
   @override
   Widget build(BuildContext context) => LavkooSheet(
         title: widget.name,
+        note: getTranslated('a_look_before_buying', context),
         trailing: LavkooRoundButton(
             icon: Icons.close_rounded,
             label: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -73,8 +76,8 @@ class _PreviewSheetState extends State<PreviewSheet> {
             PreviewType.pdf =>
               _Pages(url: widget.url, onFailure: _offerTheFile),
             PreviewType.image => _Picture(url: widget.url),
-            PreviewType.video =>
-              PreviewOfAVideo(url: widget.url, onFailure: _offerTheFile),
+            PreviewType.video => PreviewOfAVideo(
+                url: widget.url, name: widget.name, onFailure: _offerTheFile),
             PreviewType.audio => PreviewOfASound(
                 url: widget.url, photo: widget.photo, onFailure: _offerTheFile),
             PreviewType.others =>
@@ -87,25 +90,74 @@ class _PreviewSheetState extends State<PreviewSheet> {
 /// How high what is read or looked at stands on this phone.
 double _tall(BuildContext context) => MediaQuery.sizeOf(context).height * .6;
 
-class _Pages extends StatelessWidget {
+/// The first pages of a book, on the edges of those that follow, and which of them is open.
+class _Pages extends StatefulWidget {
   const _Pages({required this.url, required this.onFailure});
 
   final String url;
   final VoidCallback onFailure;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  State<_Pages> createState() => _PagesState();
+}
+
+class _PagesState extends State<_Pages> {
+  int _open = 1;
+  int? _all;
+
+  static const int _edges = 2;
+  static const double _edge = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Column(children: [
+      SizedBox(
         height: _tall(context),
-        child: LavkooWindow(
-          outline: RoundOutline(LavkooLook.of(context).innerCorners),
-          isDimmed: false,
-          child: SfPdfViewerTheme(
-            data: const SfPdfViewerThemeData(backgroundColor: Colors.white),
-            child: SfPdfViewer.network(url,
-                onDocumentLoadFailed: (_) => onFailure()),
-          ),
-        ),
-      );
+        child: Stack(children: [
+          for (var edge = _edges; edge >= 0; edge--)
+            Positioned.fill(
+              left: (_edges - edge) * _edge,
+              right: (_edges - edge) * _edge,
+              top: (_edges - edge) * _edge,
+              bottom: edge * _edge,
+              child: edge > 0
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                          color: look.garden.strongFill,
+                          borderRadius: look.innerCorners,
+                          border: Border.all(color: look.garden.strongLine)),
+                    )
+                  : LavkooWindow(
+                      outline: RoundOutline(look.innerCorners),
+                      isDimmed: false,
+                      child: SfPdfViewerTheme(
+                        data: SfPdfViewerThemeData(
+                            backgroundColor: look.palette.surfaceAlt,
+                            progressBarColor: look.garden.sand),
+                        child: SfPdfViewer.network(widget.url,
+                            onDocumentLoaded: (book) => setState(
+                                () => _all = book.document.pages.count),
+                            onPageChanged: (page) =>
+                                setState(() => _open = page.newPageNumber),
+                            onDocumentLoadFailed: (_) => widget.onFailure()),
+                      ),
+                    ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      Text(
+          _all == null
+              ? ''
+              : getTranslated('page_of_pages', context)!
+                  .replaceFirst('{page}', '$_open')
+                  .replaceFirst('{pages}', '$_all'),
+          style: textMedium.copyWith(
+              fontSize: 14, height: 1.4, color: look.palette.mutedText)),
+    ]);
+  }
 }
 
 class _Picture extends StatelessWidget {

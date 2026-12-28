@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/features/product_details/widgets/played_way.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -80,7 +81,7 @@ class _PreviewOfASoundState extends State<PreviewOfASound> {
   Widget build(BuildContext context) => Column(children: [
         _cover(context),
         const SizedBox(height: 16),
-        _way(context),
+        PlayedWay(place: _place, whole: _whole, onSeek: _player.seek),
       ]);
 
   Widget _cover(BuildContext context) => SizedBox.square(
@@ -116,32 +117,6 @@ class _PreviewOfASoundState extends State<PreviewOfASound> {
           ]),
         ),
       );
-
-  Widget _way(BuildContext context) {
-    final look = LavkooLook.of(context);
-    Text time(Duration time) =>
-        Text(_written(time), style: look.figure(15, color: look.palette.text));
-
-    // A sound runs from the left in every language, as its time does.
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(children: [
-        time(_place),
-        Expanded(
-          child: Slider(
-            value: _heard,
-            onChanged: _whole == Duration.zero
-                ? null
-                : (share) => _player.seek(_whole * share),
-          ),
-        ),
-        time(_whole),
-      ]),
-    );
-  }
-
-  static String _written(Duration time) =>
-      '${time.inMinutes}:${(time.inSeconds % 60).toString().padLeft(2, '0')}';
 }
 
 /// The ring round the window: a line all the way, and the light on it as far as was heard.

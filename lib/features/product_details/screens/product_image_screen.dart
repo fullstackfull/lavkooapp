@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +21,7 @@ import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// Photographs over the whole screen, in the night, to be looked at from near: with two fingers, or
-/// with two taps.
+/// with two taps. Pulled down, they go back to the product.
 class ProductImageScreen extends StatefulWidget {
   const ProductImageScreen(
       {super.key,
@@ -51,6 +53,14 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
       0;
   late final PageController _pages = PageController(initialPage: _shown);
 
+  /// How far a finger has pulled the photograph down.
+  double _pulled = 0;
+  bool _isHeld = false;
+  bool _isNear = false;
+
+  static const double _farEnough = 120;
+  static const double _fastEnough = 700;
+
   List<ImageFullUrl> get _photos => widget.imageList ?? const [];
 
   @override
@@ -62,6 +72,22 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
   void _turned(int index) {
     setState(() => _shown = index);
     widget.onTurn?.call(index);
+  }
+
+  void _pull(DragUpdateDetails move) => setState(() {
+        _isHeld = true;
+        _pulled = math.max(0, _pulled + move.delta.dy);
+      });
+
+  void _letGo(DragEndDetails end) {
+    if (_pulled > _farEnough || end.velocity.pixelsPerSecond.dy > _fastEnough) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() {
+      _isHeld = false;
+      _pulled = 0;
+    });
   }
 
   void _show(int index) {
@@ -84,7 +110,7 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
                 body: SafeArea(
                   child: Column(children: [
                     _head(context),
-                    Expanded(child: _gallery(context, ground)),
+                    Expanded(child: _pulledDown(_gallery(context, ground))),
                     if (_photos.length > 1) _niches(context),
                   ]),
                 ),
@@ -125,6 +151,18 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
     );
   }
 
+  /// From near, a finger moves the photograph about instead.
+  Widget _pulledDown(Widget gallery) => GestureDetector(
+        onVerticalDragUpdate: _isNear ? null : _pull,
+        onVerticalDragEnd: _isNear ? null : _letGo,
+        child: AnimatedContainer(
+          duration: _isHeld ? Duration.zero : LavkooMotion.of(context).duration,
+          curve: LavkooMotion.of(context).curve,
+          transform: Matrix4.translationValues(0, _pulled, 0),
+          child: gallery,
+        ),
+      );
+
   Widget _gallery(BuildContext context, Color ground) {
     final motion = LavkooMotion.of(context);
     final travels = widget.heroTag != null &&
@@ -137,6 +175,8 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
         pageController: _pages,
         itemCount: _photos.length,
         onPageChanged: _turned,
+        scaleStateChangedCallback: (state) =>
+            setState(() => _isNear = state != PhotoViewScaleState.initial),
         backgroundDecoration: BoxDecoration(color: ground),
         loadingBuilder: (_, __) => const SizedBox.shrink(),
         builder: (context, index) => _page(index),
