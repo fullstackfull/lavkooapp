@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// What the shop wrote last, and what its customers look for: both come with the page.
@@ -138,6 +139,7 @@ class _PostWords extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textDirection: directionOf(post.title),
+          textAlign: beginningOf(context),
           style: TextStyle(
               color: style.textPrimary,
               fontSize: 14.5,
@@ -191,8 +193,12 @@ class _PostCard extends StatelessWidget {
         post: post,
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(
-              aspectRatio: shape, child: CustomImageWidget(image: post.image)),
+          LavkooGoingOver(
+            into: ThemeStyle.of(context).surface,
+            child: AspectRatio(
+                aspectRatio: shape,
+                child: CustomImageWidget(image: post.image)),
+          ),
           Padding(
               padding: const EdgeInsets.all(14), child: _PostWords(post: post)),
         ]),

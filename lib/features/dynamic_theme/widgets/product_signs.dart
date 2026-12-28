@@ -80,7 +80,7 @@ class ProductSigns extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 0, 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -117,7 +117,7 @@ class _Sign extends StatelessWidget {
     };
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: size * .85, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: size * .7, vertical: 3),
       decoration: BoxDecoration(
         color: ground,
         borderRadius: BorderRadius.circular(size + 2),

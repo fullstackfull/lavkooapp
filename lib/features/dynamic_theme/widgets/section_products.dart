@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -45,8 +47,13 @@ class SectionProducts extends StatelessWidget {
       ? builder(context, const [])
       : SectionAnswer(
           section: section,
-          builder: (context, isAnswered, data) =>
-              builder(context, isAnswered ? productsFrom(data) : null),
+          builder: (context, isAnswered, data) {
+            final products = isAnswered ? productsFrom(data) : null;
+            return LavkooLevelCards(
+              hasShades: products?.any(ProductWidget.offersShades) ?? false,
+              child: Builder(builder: (context) => builder(context, products)),
+            );
+          },
         );
 }
 

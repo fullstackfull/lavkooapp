@@ -83,6 +83,13 @@ class ProductWidget extends StatefulWidget {
     );
   }
 
+  static bool isSoldOut(Product product) =>
+      (product.currentStock ?? 0) == 0 && product.productType == 'physical';
+
+  /// Whether one of its shades can be picked: one is no choice, and what is sold out offers none.
+  static bool offersShades(Product product) =>
+      (product.colors?.length ?? 0) > 1 && !isSoldOut(product);
+
   /// How much is taken off [product], as [LavkooSaving] draws it: an amount is told as its share of
   /// the price, and a share that makes no sense, nothing or all of it, is not told.
   static String? savingOf(Product product) {
@@ -120,11 +127,8 @@ class _ProductWidgetState extends State<ProductWidget> {
   Widget build(BuildContext context) {
     final String finalHeroTag =
         widget.heroTag ?? 'product-image-${widget.productModel.id}-$hashCode';
-    final bool outOfStock = (widget.productModel.currentStock ?? 0) == 0 &&
-        widget.productModel.productType == 'physical';
-
-    final look = LavkooLook.of(context);
-    return _worn(context, look, finalHeroTag, outOfStock);
+    return _worn(context, LavkooLook.of(context), finalHeroTag,
+        ProductWidget.isSoldOut(widget.productModel));
   }
 
   /// The same product, prices, heart and basket in the shop's look.
@@ -160,7 +164,7 @@ class _ProductWidgetState extends State<ProductWidget> {
         morePhotos: look.components.cardPictures == LookCardPictures.swipe
             ? _morePhotos
             : const [],
-        shadePicker: _shadePicker(context, look, outOfStock),
+        shadePicker: _shadePicker(look),
         signs: ProductSigns.of(context, look, widget.productModel),
         isSoldOut: outOfStock,
         keepsActionRoom: widget.showCartButton,
@@ -196,17 +200,14 @@ class _ProductWidgetState extends State<ProductWidget> {
             if (photo.path case final String path) path,
       }.take(4).toList();
 
-  /// One shade is no choice, and what is sold out offers none.
-  Widget? _shadePicker(BuildContext context, LavkooLook look, bool outOfStock) {
-    final shades = widget.productModel.colors ?? const <ProductColors>[];
+  Widget? _shadePicker(LavkooLook look) {
     if (look.components.shades != LookShades.pick ||
-        shades.length < 2 ||
-        outOfStock) {
+        !ProductWidget.offersShades(widget.productModel)) {
       return null;
     }
 
     return LavkooShadePicker(
-      shades: shades,
+      shades: widget.productModel.colors!,
       picked: _shade,
       onPick: (shade) => setState(() => _shade = shade),
       onMore: _openCartSheet,

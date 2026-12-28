@@ -52,6 +52,52 @@ class LavkooWindow extends StatelessWidget {
       : ClipPath(clipper: OutlineClipper(outline, direction), child: child);
 }
 
+/// A photograph at the head of a pane whose foot goes over into the pane, so that no line is drawn
+/// between the two.
+class LavkooGoingOver extends StatelessWidget {
+  const LavkooGoingOver({super.key, required this.into, required this.child});
+
+  /// The colour of the pane right under the photograph.
+  final Color into;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          if (LavkooLook.of(context).isDark)
+            const Positioned.fill(
+                child: IgnorePointer(
+                    child: ColoredBox(color: LavkooWindow.nightShade))),
+          // One pixel further than the photograph, or a line of it would be seen beside the pane.
+          Positioned.fill(
+            left: -1,
+            right: -1,
+            bottom: -1,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      into.withValues(alpha: 0),
+                      into.withValues(alpha: 0),
+                      into.withValues(alpha: .5),
+                      into,
+                    ],
+                    stops: const [0, .7, .9, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
 /// Cuts what it holds to an outline of the garden.
 class OutlineClipper extends CustomClipper<Path> {
   const OutlineClipper(this.outline, this.direction);

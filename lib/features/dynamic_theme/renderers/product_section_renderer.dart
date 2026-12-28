@@ -372,12 +372,15 @@ class _ProductSectionState extends State<_ProductSection> {
     final goesOn = section.settings.flag('autoplay', false) &&
         products.length > 1 &&
         (layout == ProductLayout.rail || layout == ProductLayout.carousel);
-    return goesOn
-        ? HeldByHand(
-            goesOnByItself: true,
-            isUnder: true,
-            builder: (_) => _arranged(layout, section, products))
-        : _arranged(layout, section, products);
+    return LavkooLevelCards(
+      hasShades: products.any(ProductWidget.offersShades),
+      child: goesOn
+          ? HeldByHand(
+              goesOnByItself: true,
+              isUnder: true,
+              builder: (_) => _arranged(layout, section, products))
+          : _arranged(layout, section, products),
+    );
   }
 
   Widget _arranged(ProductLayout layout, ThemeSectionSchema section,
@@ -943,6 +946,7 @@ class _CategoryBanner extends StatelessWidget {
 
     Widget line(String words, double size, FontWeight weight) => Text(words,
         textDirection: directionOf(words),
+        textAlign: beginningOf(context),
         style: TextStyle(
             color: Colors.white,
             fontSize: size,

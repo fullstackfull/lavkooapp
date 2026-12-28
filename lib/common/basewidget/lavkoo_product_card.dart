@@ -106,6 +106,9 @@ class LavkooProductCard extends StatelessWidget {
   /// Between the edge of a card and what lies in the corners of its photograph.
   static const double _corner = 2;
 
+  /// What the heart in the other corner takes of the photograph's width.
+  static const double _besideTheHeart = 44;
+
   static const double _metaSize = 13;
   static const double _nameSize = 14.5;
   static const double _priceSize = 19;
@@ -142,9 +145,14 @@ class LavkooProductCard extends StatelessWidget {
     return (_isATile(look, isLarge: isLarge) ? photo * .74 : photo) +
         air.vertical +
         _wordsHeight(context, isCompact: isCompact, isLarge: isLarge) +
-        (_hasPicker(look) && !isCompact ? LavkooShadePicker.height : 0) +
+        (_keepsPickerRoom(context, look) && !isCompact
+            ? LavkooShadePicker.height
+            : 0) +
         (hasButton ? actionHeight + _aboveTheAction : 0);
   }
+
+  static bool _keepsPickerRoom(BuildContext context, LavkooLook look) =>
+      _hasPicker(look) && LavkooLevelCards.haveShades(context);
 
   /// Between the edge of a framed card and its photograph.
   static const double _frame = 8;
@@ -286,11 +294,12 @@ class LavkooProductCard extends StatelessWidget {
                     const SizedBox(height: 2),
                   ],
                   _nameOf(context, _nameSize * _large),
-                  const SizedBox(height: 4),
+                  if (shadePicker case final picker?)
+                    SizedBox(height: LavkooShadePicker.height, child: picker)
+                  else
+                    const SizedBox(height: 4),
                   LavkooPrice(price,
                       former: oldPrice, size: _priceSize * _large),
-                  if (shadePicker case final picker?)
-                    SizedBox(height: LavkooShadePicker.height, child: picker),
                   if (action case final action?) ...[
                     const SizedBox(height: _aboveTheAction),
                     SizedBox(
@@ -344,12 +353,17 @@ class LavkooProductCard extends StatelessWidget {
   Widget _words(BuildContext context, {required bool isLevel}) {
     final size = isLarge ? _large : 1.0;
     final hasButton = !isCompact && writesItsAction(look, isLarge: isLarge);
+    final picker = isCompact ? null : shadePicker;
+    final keepsPickerRoom = picker != null ||
+        !isCompact && isLevel && _keepsPickerRoom(context, look);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: _wordsHeight(context, isCompact: isCompact, isLarge: isLarge),
+          height:
+              _wordsHeight(context, isCompact: isCompact, isLarge: isLarge) +
+                  (keepsPickerRoom ? LavkooShadePicker.height : 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -359,6 +373,8 @@ class LavkooProductCard extends StatelessWidget {
               ],
               _nameOf(context, _nameSize * size),
               const Spacer(),
+              if (picker != null)
+                SizedBox(height: LavkooShadePicker.height, child: picker),
               if (oldPrice case final former? when !isCompact)
                 LavkooFormerPrice(former, size: _metaSize),
               SizedBox(
@@ -375,8 +391,6 @@ class LavkooProductCard extends StatelessWidget {
             ],
           ),
         ),
-        if (!isCompact && (shadePicker != null || _hasPicker(look) && isLevel))
-          SizedBox(height: LavkooShadePicker.height, child: shadePicker),
         if (hasButton && (action != null || keepsActionRoom && isLevel))
           Padding(
             padding: const EdgeInsets.only(top: _aboveTheAction),
@@ -469,36 +483,39 @@ class LavkooProductCard extends StatelessWidget {
       BoxFit fit = BoxFit.contain}) {
     final width = isRow ? null : _drawnWidth(context);
 
-    return Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-      ColoredBox(
-        color: look.garden.fill,
-        child: LavkooCardPhotos(
-          firstAddress: photo,
-          more: morePhotos,
-          first: KeyedSubtree(
-            key: photoKey,
-            child: SharedPhoto(
-              tag: heroTag,
-              child: CustomImageWidget(
-                image: photo,
-                fit: fit,
-                drawnWidth: width ?? 120,
-              ),
+    final photograph = ColoredBox(
+      color: look.garden.fill,
+      child: LavkooCardPhotos(
+        firstAddress: photo,
+        more: morePhotos,
+        first: KeyedSubtree(
+          key: photoKey,
+          child: SharedPhoto(
+            tag: heroTag,
+            child: CustomImageWidget(
+              image: photo,
+              fit: fit,
+              drawnWidth: width ?? 120,
             ),
           ),
         ),
       ),
-      if (look.isDark)
-        const IgnorePointer(child: ColoredBox(color: LavkooWindow.nightShade)),
+    );
+
+    return Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
       if (goesOverInto case final pane?)
-        // One pixel further than the photograph, or a line of it would be seen beside the pane.
-        Positioned.fill(
-            left: -1, right: -1, bottom: -1, child: _goingOver(pane)),
+        LavkooGoingOver(into: pane, child: photograph)
+      else ...[
+        photograph,
+        if (look.isDark)
+          const IgnorePointer(
+              child: ColoredBox(color: LavkooWindow.nightShade)),
+      ],
       if (isSoldOut && !isRow) ...[
         IgnorePointer(
           child: ColoredBox(color: look.palette.surface.withValues(alpha: .5)),
         ),
-        Center(child: _soldOut(context)),
+        if (signs == null) Center(child: _soldOut(context)),
       ],
       if (hasCorners) ..._corners(context),
     ]);
@@ -507,24 +524,6 @@ class LavkooProductCard extends StatelessWidget {
   double _drawnWidth(BuildContext context) => isLarge
       ? MediaQuery.sizeOf(context).width
       : MediaQuery.sizeOf(context).width * .62;
-
-  Widget _goingOver(Color pane) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                pane.withValues(alpha: 0),
-                pane.withValues(alpha: 0),
-                pane.withValues(alpha: .5),
-                pane,
-              ],
-              stops: const [0, .7, .9, 1],
-            ),
-          ),
-        ),
-      );
 
   Widget _soldOut(BuildContext context) => LavkooTag(
         getTranslated('out_of_stock', context) ?? '',
@@ -536,7 +535,14 @@ class LavkooProductCard extends StatelessWidget {
   List<Widget> _corners(BuildContext context, {bool isArched = false}) => [
         if (_marks(context) case final marks?)
           PositionedDirectional(
-              top: isArched ? -4 : 0, start: isArched ? -4 : 0, child: marks),
+            top: isArched ? -4 : 0,
+            start: isArched ? -4 : 0,
+            end: _corner + _besideTheHeart,
+            child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: marks),
+          ),
         // One colour is no choice, and what is sold out offers none.
         if (shades.length > 1 &&
             !isSoldOut &&
@@ -569,9 +575,12 @@ class LavkooProductCard extends StatelessWidget {
           ),
       ];
 
-  /// The badge, and under it what the shop wrote for the product.
+  /// The badge, and under it what the shop wrote for the product. Where it wrote something, there
+  /// is no room in the middle of the photograph for what matters more than a saving: that nobody
+  /// can have it now.
   Widget? _marks(BuildContext context) {
-    final isCut = look.components.badge == LookBadge.corner;
+    final saysSoldOut = isSoldOut && !isRow && signs != null;
+    final isCut = look.components.badge == LookBadge.corner && !saysSoldOut;
     if (badge == null && signs == null) return null;
 
     return ConstrainedBox(
@@ -580,17 +589,17 @@ class LavkooProductCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (badge case final badge?)
+          if (saysSoldOut || badge != null)
             Padding(
               padding: isCut
                   ? EdgeInsets.zero
                   : const EdgeInsetsDirectional.only(top: 10, start: 10),
-              child: _badge(context, badge),
+              child: saysSoldOut ? _soldOut(context) : _badge(context, badge!),
             ),
           if (signs case final signs?)
             Padding(
               padding: EdgeInsetsDirectional.only(
-                  top: badge == null ? 2 : 0, start: 6),
+                  top: badge == null && !saysSoldOut ? 2 : 0, start: 6),
               child: signs,
             ),
         ],
@@ -613,6 +622,25 @@ class LavkooProductCard extends StatelessWidget {
         LavkooSaving.coloursOf(look, palette.primary, ink: palette.onPrimary);
     return LavkooTag(text, color: ground, ink: ink, corners: corners);
   }
+}
+
+/// Cards that stand level with each other: each of them keeps the room for what one of them has.
+class LavkooLevelCards extends InheritedWidget {
+  const LavkooLevelCards(
+      {super.key, required this.hasShades, required super.child});
+
+  /// Whether shades can be picked on one of them.
+  final bool hasShades;
+
+  /// Where nobody says it, there may be one.
+  static bool haveShades(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<LavkooLevelCards>()
+          ?.hasShades ??
+      true;
+
+  @override
+  bool updateShouldNotify(LavkooLevelCards old) => old.hasShades != hasShades;
 }
 
 class _Shades extends StatelessWidget {
