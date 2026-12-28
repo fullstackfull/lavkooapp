@@ -40,7 +40,7 @@ class CustomsDutyAmountWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (duty.isPayable)
-          LavkooSumLine(LavkooSum(name, duty.amount ?? 0))
+          LavkooSumLine(LavkooSum(name, duty.amount))
         else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
