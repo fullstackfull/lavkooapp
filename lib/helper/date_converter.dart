@@ -39,6 +39,9 @@ class DateConverter {
   static String timeOf(DateTime moment) =>
       _written('h:mm a').format(moment.toLocal()).replaceAll(' ', '\u00A0');
 
+  static String dayAndMonthOf(DateTime moment) =>
+      _written('d MMM').format(moment.toLocal());
+
   /// The day and the hour as short as they can be told, where the year goes without saying.
   static String shortMomentOf(DateTime moment) =>
       _written('d MMM h:mm a').format(moment.toLocal());

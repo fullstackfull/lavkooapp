@@ -133,16 +133,16 @@ class NotificationItemWidget extends StatelessWidget {
           height: 1.4,
           color: LavkooLook.of(context).palette.text));
 
-  static DateTime? _when(NotificationItem item) =>
+  static DateTime? sentAt(NotificationItem item) =>
       DateTime.tryParse(item.createdAt ?? '')?.toLocal();
 
   static String hourOf(NotificationItem item) {
-    final when = _when(item);
+    final when = sentAt(item);
     return when == null ? '' : DateConverter.timeOf(when);
   }
 
   static String momentOf(NotificationItem item) {
-    final when = _when(item);
+    final when = sentAt(item);
     return when == null ? '' : DateConverter.shortMomentOf(when);
   }
 }
