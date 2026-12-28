@@ -18,6 +18,8 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_film.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -122,119 +124,119 @@ class _Beside extends StatelessWidget {
   }
 }
 
+/// A film, or its still, that goes out into the night above what is said about it.
 class _VideoBanner extends StatelessWidget {
   const _VideoBanner({required this.section});
 
   final ThemeSectionSchema section;
 
-  static const Color _night = Color(0xFF04231A);
   static const Color _ivory = Color(0xFFFFFDF7);
 
-  /// As light as the shade under the words may be made and still let them be read over a white
-  /// picture.
-  static const double _least = .6;
+  /// The darkness the shop's editor begins with. The words stand under the film and need none of it:
+  /// what a merchant asks for beyond it deepens the film, and with less it goes out later.
+  static const int _untouched = 65;
 
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
+    final look = LavkooLook.of(context);
     final settings = section.settings;
     final edge = SectionEdge.of(context);
-    final video = settings.string('video');
-    final hasFilm = ThemeFilm.addressOf(video) != null;
-    final framing = PictureFraming.chosen([settings]);
-    final still = ThemePicture(settings: settings);
     final button =
         ThemeButton.of(context, settings, usual: 'discover', isOnPicture: true);
-    final hasWords = section.title != null ||
-        section.subtitle != null ||
-        section.eyebrow != null;
     final side = switch (settings.string('content_position')) {
       'center' => SectionSide.center,
       'end' => SectionSide.end,
       _ => SectionSide.start,
     };
-    final veil = math.max(hasWords ? _least : 0.0,
-        settings.integer('overlay', 65).clamp(0, 95) / 100);
+    final darkness = settings.integer('overlay', _untouched).clamp(0, 95);
+    final height = _heightOf(context, settings, untouched: 520, share: 1.25);
+    final film = _film(settings, darkness);
+    final isSilent = section.eyebrow == null &&
+        section.title == null &&
+        section.subtitle == null &&
+        button == null;
 
-    Widget line(String text, double size, FontWeight weight) => Text(text,
-        textAlign: side.linesIn(context),
-        textDirection: directionOf(text),
-        style: TextStyle(
-            color: _ivory, fontSize: size, height: 1.3, fontWeight: weight));
+    Widget line(String text, double size, FontWeight weight, {Color? color}) =>
+        Text(text,
+            textAlign: side.linesIn(context),
+            textDirection: directionOf(text),
+            style: TextStyle(
+                color: color ?? _ivory,
+                fontSize: size,
+                height: 1.4,
+                fontWeight: weight));
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: edge),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-            edge == 0 ? 0 : style.look.glass.radius * 1.15),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-              minHeight:
-                  _heightOf(context, settings, untouched: 520, share: 1.25)),
-          child: Stack(
-            alignment: AlignmentDirectional.bottomStart,
-            children: [
-              Positioned.fill(
-                child: hasFilm
-                    ? ThemeFilm(
-                        video: video!,
-                        still: still,
-                        fit: framing.fit,
-                        alignment: framing.alignment,
-                        autoplay: settings.flag('autoplay', true),
-                        loop: settings.flag('loop', true),
-                        veil: _shade(veil),
-                      )
-                    : DecoratedBox(
-                        position: DecorationPosition.foreground,
-                        decoration: _shade(veil),
-                        child: still),
-              ),
-              if (hasWords || button != null)
-                SizedBox(
+        borderRadius: edge == 0 ? BorderRadius.zero : look.stageCorners,
+        child: isSilent
+            ? SizedBox(height: height, width: double.infinity, child: film)
+            : LavkooEmergingPicture(
+                height: height,
+                ground: LavkooEmergingPicture.night,
+                fades: 72 + 60 * math.min(1, darkness / _untouched),
+                picture: film,
+                words: SizedBox(
                   width: double.infinity,
                   child: Padding(
-                    // The film's own button stands under the words, in its corner.
-                    padding: EdgeInsets.fromLTRB(20, 20, 20, hasFilm ? 72 : 22),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: side.cross,
                       children: [
                         if (section.eyebrow case final eyebrow?)
-                          line(eyebrow, 12.5, FontWeight.w700),
+                          line(eyebrow, 14, FontWeight.w700,
+                              color: look.night.garden.sandBright),
                         if (section.title case final title?)
-                          line(title, 28, style.look.typography.headingWeight),
+                          LavkooHeadline(title,
+                              size: 30,
+                              color: _ivory,
+                              textAlign: side.linesIn(context)),
                         if (section.subtitle case final subtitle?)
                           Padding(
                               padding: const EdgeInsets.only(top: 6),
                               child: line(subtitle, 15.5, FontWeight.w400)),
                         if (button != null)
                           Padding(
-                              padding: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.only(top: 18),
                               child: button),
                       ],
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
+              ),
       ),
     );
   }
 
-  static BoxDecoration _shade(double veil) => BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          stops: const [0, .6, 1],
-          colors: [
-            _night.withValues(alpha: math.min(.95, veil * 1.15)),
-            _night.withValues(alpha: veil),
-            _night.withValues(alpha: veil * .3),
-          ],
-        ),
-      );
+  Widget _film(ThemeSettings settings, int darkness) {
+    final video = settings.string('video');
+    final still = ThemePicture(settings: settings);
+    final framing = PictureFraming.chosen([settings]);
+    // Multiplied, so that a dark film gets darker and not misty.
+    final veil = darkness <= _untouched
+        ? const BoxDecoration()
+        : BoxDecoration(
+            color: LavkooEmergingPicture.night
+                .withValues(alpha: (darkness - _untouched) / 100),
+            backgroundBlendMode: BlendMode.multiply);
+
+    return ThemeFilm.addressOf(video) == null
+        ? DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: veil,
+            child: still)
+        : ThemeFilm(
+            video: video!,
+            still: still,
+            fit: framing.fit,
+            alignment: framing.alignment,
+            autoplay: settings.flag('autoplay', true),
+            loop: settings.flag('loop', true),
+            veil: veil,
+          );
+  }
 }
 
 /// Whose the shop's things are: a photograph that goes over into the pane of its story, and on the
@@ -829,7 +831,7 @@ class _Routine extends StatelessWidget {
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
-      decoration: style.look.card,
+      decoration: PaneDecoration.of(style.look),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

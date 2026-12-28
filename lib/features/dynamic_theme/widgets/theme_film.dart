@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -179,23 +180,13 @@ class _ThemeFilmState extends State<ThemeFilm> {
         IgnorePointer(child: DecoratedBox(decoration: widget.veil)),
         if (isPlayable)
           PositionedDirectional(
-            end: 12,
-            bottom: 12,
-            child: Material(
-              color: const Color(0x8C04231A),
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: IconButton(
-                onPressed: _turn,
-                tooltip: label,
-                constraints:
-                    const BoxConstraints.tightFor(width: 48, height: 48),
-                icon: Icon(
-                    _shouldPlay
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: Colors.white),
-              ),
+            top: 10,
+            end: 10,
+            child: LavkooRoundGlass(
+              label: label,
+              onTap: _turn,
+              icon:
+                  _shouldPlay ? Icons.pause_rounded : Icons.play_arrow_rounded,
             ),
           ),
       ],
