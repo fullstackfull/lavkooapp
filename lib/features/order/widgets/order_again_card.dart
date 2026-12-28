@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -21,8 +23,7 @@ class OrderAgainCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
+    final palette = LavkooLook.of(context).palette;
     final things = order.details ?? const [];
     final again = context.watch<ReOrderController>();
 
@@ -50,12 +51,11 @@ class OrderAgainCard extends StatelessWidget {
                     context: context,
                     builder: (_) => ImageDialog(
                         imageUrl: thing.product?.thumbnailFullUrl?.path ?? '')),
-                child: ClipRRect(
-                  borderRadius: look.innerCorners,
+                child: LavkooNiche(
+                  width: 56,
+                  height: 68,
                   child: CustomImageWidget(
-                      image: thing.product?.thumbnailFullUrl?.path ?? '',
-                      width: 58,
-                      height: 58),
+                      image: thing.product?.thumbnailFullUrl?.path ?? ''),
                 ),
               ),
             ),
@@ -72,11 +72,14 @@ class OrderAgainCard extends StatelessWidget {
               Text(getTranslated('final_total', context) ?? '',
                   style: textRegular.copyWith(
                       fontSize: 13, color: palette.mutedText)),
-              Text(
-                  PriceConverter.convertOrderPrice(context, order.orderAmount,
-                      market: order.market),
-                  style:
-                      tajawalHeavy.copyWith(fontSize: 17, color: palette.text)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: LavkooMoney(
+                    PriceConverter.convertOrderPrice(context, order.orderAmount,
+                        market: order.market),
+                    size: 24,
+                    color: palette.text),
+              ),
             ]),
           ),
           SizedBox(

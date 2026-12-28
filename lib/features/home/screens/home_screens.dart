@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/home/widgets/home_sections.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_counter.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
@@ -230,17 +233,20 @@ class _HomePageState extends State<HomePage> {
             );
           }
         },
-        backgroundColor: Theme.of(context).primaryColor,
-        // elevation: 4,
-        shape: const CircleBorder(),
+        backgroundColor: look.palette.surface,
+        foregroundColor: look.palette.primary,
+        elevation: 5,
+        shape: CircleBorder(side: BorderSide(color: look.garden.strongLine)),
         child: const Icon(Icons.chat_bubble_outline_rounded, size: 24),
       ))),
-      body: Stack(
+      body: LavkooGround(
+        child: Stack(
         children: [
           SafeArea(
             top: false,
               bottom: false,
-              child: RefreshIndicator(
+              child: LavkooRefresh(
+                from: LavkooHomeHeader.heightOf(context),
                 onRefresh: () async {
                   DioClient.clearMemoryCache();  // ← امسح Memory فقط
                   await HomePage.loadData(true);
@@ -271,7 +277,7 @@ class _HomePageState extends State<HomePage> {
                 sections: theme.sections,
                 height: _stripsHeight),
         ],
-      ),
+      )),
     );
   }
 
@@ -285,8 +291,13 @@ class _HomePageState extends State<HomePage> {
 
     final parts = <Widget>[
       const HomeAnnouncement(),
-      const BannersWidget(),
-      const CategoryListWidget(isHomePage: true),
+      LavkooCounter(
+          products: (products.featuredProductModel ??
+                  products.latestProductModel)
+              ?.products,
+          place: 'home',
+          lead: (_) => const BannersWidget()),
+      const CategoryListWidget(),
       const HomeFlashDeal(),
       const HomeFindWhatYouNeed(),
       if (isKnown) const HomeOrderAgain(),

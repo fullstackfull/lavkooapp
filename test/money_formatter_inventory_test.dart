@@ -94,11 +94,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of the shop of a product'),
-  'lib/features/home/widgets/home_sections.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason:
-          'the average rating of a product; its prices go through PriceConverter'),
   'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
       count: 1,
       use: _Use.fileSize,
