@@ -89,11 +89,11 @@ class _ClearedState extends State<_Cleared> {
   @override
   Widget build(BuildContext context) {
     final isBehind = widget.isTagBehind;
+    final place = '${widget.place}-tagged';
     final photo = SizedBox(
       width: _photoWide,
       height: _photoHigh,
-      child: ProductPhoto(widget.product,
-          photo: _photo, place: '${widget.place}-tagged'),
+      child: ProductPhoto(widget.product, photo: _photo, place: place),
     );
 
     return Stack(alignment: AlignmentDirectional.center, children: [
@@ -101,8 +101,10 @@ class _ClearedState extends State<_Cleared> {
         padding: EdgeInsetsDirectional.only(
             start: isBehind ? _photoWide + _tuck : 0,
             end: isBehind ? 0 : _photoWide + _tuck),
-        child:
-            _PaperTag(widget.product, isTiedAtStart: isBehind, photo: _photo),
+        child: WayToProduct(widget.product,
+            tag: WayToProduct.tagOf(widget.product, place),
+            child: _PaperTag(widget.product,
+                isTiedAtStart: isBehind, photo: _photo)),
       ),
       PositionedDirectional(
         start: isBehind ? 0 : null,

@@ -9,7 +9,6 @@ import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/wishlist/domain/models/wishlist_model.dart';
 import 'package:syriapharmacy/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -228,21 +227,17 @@ class _Standing extends StatelessWidget {
   final Product product;
   final GlobalKey photo;
 
+  static const String _place = 'kept';
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final isGone = ProductWidget.isSoldOut(product);
-    final tag = 'kept-${product.id}';
+    final tag = WayToProduct.tagOf(product, _place);
 
     return Stack(children: [
       LavkooPress(
-        onTap: () => RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push,
-            productId: product.id,
-            slug: product.slug,
-            heroTag: tag,
-            image: product.thumbnailFullUrl?.path,
-            isFromWishList: true),
+        onTap: () => WayToProduct.go(product, tag: tag, isFromWishList: true),
         outline: const NicheOutline(),
         label: product.name,
         child: AspectRatio(
@@ -305,13 +300,15 @@ class _Told extends StatelessWidget {
   final GlobalKey photo;
 
   @override
-  Widget build(BuildContext context) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => WayToProduct(product,
+      tag: WayToProduct.tagOf(product, _Standing._place),
+      isFromWishList: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ProductWords(product),
         const Spacer(),
         const SizedBox(height: 6),
         ProductPrice(product, photo: photo),
-      ]);
+      ]));
 }
 
 /// The shelves while the shop is asked what stands on them.

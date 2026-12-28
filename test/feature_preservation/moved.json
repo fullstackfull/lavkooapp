@@ -182,6 +182,7 @@
   "wallet says filter_by": "shared",
   "wallet says filter_data": "shared",
   "wallet windows CustomCalendarWidget": "shared",
+  "wishlist opens getProductDetailsRoute": "banner cart deep_link dynamic_theme home order_details restock search_product shared splash",
   "wishlist says cancel": "checkout dashboard shared",
   "wishlist says search_products": "clearance_sale"
 }

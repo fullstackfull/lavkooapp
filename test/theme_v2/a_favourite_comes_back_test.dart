@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_heart.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
@@ -132,6 +133,18 @@ void main() {
     expect(wishes.addedIntoWish, [2, 1, 3]);
     expect(undo, findsNothing);
     expect(find.text('3 items'), findsOneWidget);
+  });
+
+  testWidgets('its name and its price lead to it, as its photograph does',
+      (tester) async {
+    await open(tester, [1, 2]);
+    for (final told in [find.text('Cream 1'), find.text('Cream 2')]) {
+      expect(
+          find
+              .descendant(of: find.byType(WayToProduct), matching: told)
+              .hitTestable(),
+          findsOneWidget);
+    }
   });
 
   testWidgets('one place is offered at a time, the last one taken',

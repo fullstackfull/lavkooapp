@@ -131,19 +131,21 @@ class _InLightState extends State<_InLight> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    final words = Column(mainAxisSize: MainAxisSize.min, children: [
-      ProductWords(product, size: 18, isCentred: true),
-      const SizedBox(height: 8),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(child: ProductPrice(product, size: 28, isCentred: true)),
-        if (!ProductWidget.isSoldOut(product)) ...[
-          const SizedBox(width: 14),
-          OrderRoundButton(product: product, photo: _photo),
-        ],
-      ]),
-    ]);
-    final photo =
-        ProductPhoto(product, photo: _photo, place: '${widget.place}-in-light');
+    final place = '${widget.place}-in-light';
+    final words = WayToProduct(product,
+        tag: WayToProduct.tagOf(product, place),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ProductWords(product, size: 18, isCentred: true),
+          const SizedBox(height: 8),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(child: ProductPrice(product, size: 28, isCentred: true)),
+            if (!ProductWidget.isSoldOut(product)) ...[
+              const SizedBox(width: 14),
+              OrderRoundButton(product: product, photo: _photo),
+            ],
+          ]),
+        ]));
+    final photo = ProductPhoto(product, photo: _photo, place: place);
 
     return AnimatedBuilder(
       animation: widget.way,

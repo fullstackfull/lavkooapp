@@ -63,35 +63,38 @@ class _RankedState extends State<_Ranked> {
   /// How much of the number is seen beside the photograph.
   static const double _numberSeen = 44;
 
+  String get _place => '${widget.place}-ranked';
+
   @override
   Widget build(BuildContext context) => SizedBox(
         width: _niche + _numberSeen,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            height: _nicheHigh,
-            child: Stack(children: [
-              PositionedDirectional(
-                start: 0,
-                bottom: 0,
-                child: RankNumber(widget.rank, size: 104),
+        child: WayToProduct(widget.product,
+            tag: WayToProduct.tagOf(widget.product, _place),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                height: _nicheHigh,
+                child: Stack(children: [
+                  PositionedDirectional(
+                    start: 0,
+                    bottom: 0,
+                    child: RankNumber(widget.rank, size: 104),
+                  ),
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _niche,
+                    child: ProductPhoto(widget.product,
+                        photo: _photo, place: _place, seller: widget.seller),
+                  ),
+                ]),
               ),
-              PositionedDirectional(
-                end: 0,
-                top: 0,
-                bottom: 0,
-                width: _niche,
-                child: ProductPhoto(widget.product,
-                    photo: _photo,
-                    place: '${widget.place}-ranked',
-                    seller: widget.seller),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 10),
-          ProductWords(widget.product, hasRating: false),
-          const Spacer(),
-          const SizedBox(height: 6),
-          ProductPrice(widget.product, size: 19, photo: _photo),
-        ]),
+              const SizedBox(height: 10),
+              ProductWords(widget.product, hasRating: false),
+              const Spacer(),
+              const SizedBox(height: 6),
+              ProductPrice(widget.product, size: 19, photo: _photo),
+            ])),
       );
 }

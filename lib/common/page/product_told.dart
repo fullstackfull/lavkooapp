@@ -42,7 +42,6 @@ class ProductPhoto extends StatelessWidget {
     this.heart,
     this.foot = 0,
     this.hasSigns = true,
-    this.isFromWishList = false,
   });
 
   final Product product;
@@ -65,23 +64,16 @@ class ProductPhoto extends StatelessWidget {
 
   /// Whether it wears the signs of its merchant. A small photograph has no room for them: its page says them beside it.
   final bool hasSigns;
-  final bool isFromWishList;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final isGone = ProductWidget.isSoldOut(product);
-    final tag = '$place-${product.id}';
+    final tag = WayToProduct.tagOf(product, place);
 
     return Stack(fit: StackFit.expand, children: [
       LavkooPress(
-        onTap: () => RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push,
-            productId: product.id,
-            slug: product.slug,
-            heroTag: tag,
-            image: product.thumbnailFullUrl?.path,
-            isFromWishList: isFromWishList),
+        onTap: () => WayToProduct.go(product, tag: tag),
         outline: outline,
         label: product.name,
         child: LavkooWindow(
@@ -127,6 +119,46 @@ class ProductPhoto extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// A way to the page of a product, for all that is told of it: a finger need not find the photograph. A button within keeps its own touch.
+class WayToProduct extends StatelessWidget {
+  const WayToProduct(
+    this.product, {
+    super.key,
+    required this.tag,
+    this.isFromWishList = false,
+    required this.child,
+  });
+
+  final Product product;
+
+  /// Of the [SharedPhoto] beside it, which goes over to the page.
+  final String tag;
+  final bool isFromWishList;
+  final Widget child;
+
+  /// What a [ProductPhoto] in this [place] is tagged with.
+  static String tagOf(Product product, String place) => '$place-${product.id}';
+
+  static void go(Product product,
+          {required String tag, bool isFromWishList = false}) =>
+      RouterHelper.getProductDetailsRoute(
+          action: RouteAction.push,
+          productId: product.id,
+          slug: product.slug,
+          heroTag: tag,
+          image: product.thumbnailFullUrl?.path,
+          isFromWishList: isFromWishList);
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // The photograph is read out as this way already.
+        excludeFromSemantics: true,
+        onTap: () => go(product, tag: tag, isFromWishList: isFromWishList),
+        child: child,
+      );
 }
 
 /// Who makes a product, on a line of its own, and what it is called; and what others gave it, where anybody did.

@@ -108,34 +108,36 @@ class _PictureState extends State<_Picture> {
   Widget build(BuildContext context) {
     final product = widget.product;
     final isRound = widget.frame == _Frame.round;
+    final place = '${widget.place}-wall';
     final photo = ProductPhoto(product,
-        photo: _photo,
-        place: '${widget.place}-wall',
-        outline: widget.frame.outline);
+        photo: _photo, place: place, outline: widget.frame.outline);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 28),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AspectRatio(
-          aspectRatio: widget.frame.shape,
-          child: isRound
-              ? DecoratedBox(
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: LavkooLook.of(context).garden.sand,
-                          width: _rim)),
-                  child: Padding(
-                      padding: const EdgeInsets.all(_rim), child: photo))
-              : photo,
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-            width: double.infinity,
-            child: ProductWords(product, isCentred: isRound)),
-        const SizedBox(height: 6),
-        ProductPrice(product, size: 19, isCentred: isRound, photo: _photo),
-      ]),
+      child: WayToProduct(product,
+          tag: WayToProduct.tagOf(product, place),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AspectRatio(
+              aspectRatio: widget.frame.shape,
+              child: isRound
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                              color: LavkooLook.of(context).garden.sand,
+                              width: _rim)),
+                      child: Padding(
+                          padding: const EdgeInsets.all(_rim), child: photo))
+                  : photo,
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+                width: double.infinity,
+                child: ProductWords(product, isCentred: isRound)),
+            const SizedBox(height: 6),
+            ProductPrice(product, size: 19, isCentred: isRound, photo: _photo),
+          ])),
     );
   }
 }

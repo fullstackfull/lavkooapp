@@ -59,42 +59,44 @@ class _FirstState extends State<_First> {
         light: const StageLight(at: .7, floor: .9, spread: .9),
         child: Builder(builder: (context) {
           final product = widget.product;
+          final place = '${widget.place}-ranking';
 
-          return Column(children: [
-            SizedBox(
-              height: _high,
-              child: Stack(children: [
-                PositionedDirectional(
-                  start: 4,
-                  bottom: -22,
-                  child: RankNumber(1, size: 210),
+          return WayToProduct(product,
+              tag: WayToProduct.tagOf(product, place),
+              child: Column(children: [
+                SizedBox(
+                  height: _high,
+                  child: Stack(children: [
+                    PositionedDirectional(
+                      start: 4,
+                      bottom: -22,
+                      child: RankNumber(1, size: 210),
+                    ),
+                    PositionedDirectional(
+                      end: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: _photoWide,
+                      child: ProductPhoto(product, photo: _photo, place: place),
+                    ),
+                  ]),
                 ),
-                PositionedDirectional(
-                  end: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: _photoWide,
-                  child: ProductPhoto(product,
-                      photo: _photo, place: '${widget.place}-ranking'),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 16),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ProductWords(product, size: 18),
-                    const SizedBox(height: 6),
-                    ProductPrice(product, size: 26),
-                  ],
-                ),
-              ),
-              if (!ProductWidget.isSoldOut(product))
-                OrderRoundButton(product: product, photo: _photo),
-            ]),
-          ]);
+                const SizedBox(height: 16),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ProductWords(product, size: 18),
+                        const SizedBox(height: 6),
+                        ProductPrice(product, size: 26),
+                      ],
+                    ),
+                  ),
+                  if (!ProductWidget.isSoldOut(product))
+                    OrderRoundButton(product: product, photo: _photo),
+                ]),
+              ]));
         }),
       );
 }
@@ -121,55 +123,60 @@ class _RankedState extends State<_Ranked> {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final product = widget.product;
+    final place = '${widget.place}-ranking';
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: look.garden.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(children: [
-          SizedBox(
-            width: _numberWide,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: RankNumber(widget.rank, size: 44),
+    return WayToProduct(product,
+        tag: WayToProduct.tagOf(product, place),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: look.garden.line)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(children: [
+              SizedBox(
+                width: _numberWide,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 10),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: RankNumber(widget.rank, size: 44),
+                  ),
+                ),
               ),
-            ),
+              SizedBox.fromSize(
+                size: _photoSize,
+                child: ProductPhoto(product,
+                    photo: _photo,
+                    place: place,
+                    outline: RoundOutline.all(16),
+                    hasSigns: false,
+                    heart: const SizedBox.shrink()),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ProductWords(product, maxLines: 3),
+                    const SizedBox(height: 4),
+                    ProductPrice(product, size: 19),
+                    if (ProductSigns.of(context, look, product)
+                        case final signs?)
+                      signs,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                FavouriteButtonWidget(
+                    backgroundColor: look.palette.surface,
+                    productId: product.id),
+                if (!ProductWidget.isSoldOut(product))
+                  OrderRoundButton(product: product, photo: _photo),
+              ]),
+            ]),
           ),
-          SizedBox.fromSize(
-            size: _photoSize,
-            child: ProductPhoto(product,
-                photo: _photo,
-                place: '${widget.place}-ranking',
-                outline: RoundOutline.all(16),
-                hasSigns: false,
-                heart: const SizedBox.shrink()),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProductWords(product, maxLines: 3),
-                const SizedBox(height: 4),
-                ProductPrice(product, size: 19),
-                if (ProductSigns.of(context, look, product) case final signs?)
-                  signs,
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            FavouriteButtonWidget(
-                backgroundColor: look.palette.surface, productId: product.id),
-            if (!ProductWidget.isSoldOut(product))
-              OrderRoundButton(product: product, photo: _photo),
-          ]),
-        ]),
-      ),
-    );
+        ));
   }
 }

@@ -81,29 +81,31 @@ class _TaggedState extends State<_Tagged> {
   Widget build(BuildContext context) {
     final product = widget.product;
     final saving = ProductWidget.savingOf(product);
+    final place = '${widget.place}-cleared';
 
     return SizedBox(
       width: _wide,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          height: TaggedShelf._high,
-          width: _wide,
-          child: ProductPhoto(product,
-              photo: _photo,
-              place: '${widget.place}-cleared',
-              seller: widget.seller),
-        ),
-        const SizedBox(height: _toTheFront),
-        if (saving != null)
-          Center(child: LavkooPriceTag(saving))
-        else
-          const SizedBox(height: LavkooBoard.height),
-        const SizedBox(height: 6),
-        ProductWords(product, hasRating: false),
-        const Spacer(),
-        const SizedBox(height: 4),
-        ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
-      ]),
+      child: WayToProduct(product,
+          tag: WayToProduct.tagOf(product, place),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              height: TaggedShelf._high,
+              width: _wide,
+              child: ProductPhoto(product,
+                  photo: _photo, place: place, seller: widget.seller),
+            ),
+            const SizedBox(height: _toTheFront),
+            if (saving != null)
+              Center(child: LavkooPriceTag(saving))
+            else
+              const SizedBox(height: LavkooBoard.height),
+            const SizedBox(height: 6),
+            ProductWords(product, hasRating: false),
+            const Spacer(),
+            const SizedBox(height: 4),
+            ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
+          ])),
     );
   }
 }

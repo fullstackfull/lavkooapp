@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/compare/controllers/compare_controller.dart';
 import 'package:syriapharmacy/features/compare/widgets/find_to_compare.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -35,6 +35,9 @@ class CompareCard extends StatelessWidget {
 
   final Product? product;
 
+  static String tagOf(Product product) =>
+      WayToProduct.tagOf(product, 'compared');
+
   static const double _button = 34;
 
   /// How far the button stands out over the corner of the niche.
@@ -43,17 +46,13 @@ class CompareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final product = this.product!;
-    final tag = 'compared-${product.id}';
+    final tag = tagOf(product);
 
     return Stack(clipBehavior: Clip.none, children: [
       LavkooPress(
         outline: _Niche.outline,
         label: product.name,
-        onTap: () => RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push,
-            productId: product.id,
-            slug: product.slug,
-            heroTag: tag),
+        onTap: () => WayToProduct.go(product, tag: tag),
         child: _Niche(
           child: LavkooWindow(
             outline: _Niche.outline,

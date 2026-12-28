@@ -188,21 +188,23 @@ class _HangingState extends State<_Hanging> {
   Widget _thing(LavkooLook look) {
     final product = widget.product;
     final saving = ProductWidget.savingOf(product);
+    final place = '${widget.place}-hung';
 
     return Stack(clipBehavior: Clip.none, children: [
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AspectRatio(
-          aspectRatio: .92,
-          child: ProductPhoto(product,
-              photo: _photo,
-              place: '${widget.place}-hung',
-              outline: RoundOutline.all(20)),
-        ),
-        const SizedBox(height: 10),
-        ProductWords(product),
-        const SizedBox(height: 6),
-        ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
-      ]),
+      WayToProduct(product,
+          tag: WayToProduct.tagOf(product, place),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AspectRatio(
+              aspectRatio: .92,
+              child: ProductPhoto(product,
+                  photo: _photo, place: place, outline: RoundOutline.all(20)),
+            ),
+            const SizedBox(height: 10),
+            ProductWords(product),
+            const SizedBox(height: 6),
+            ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
+          ])),
       if (saving != null)
         Positioned.fill(
           top: -_figure - 8,

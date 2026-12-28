@@ -44,57 +44,60 @@ class _UnderTheLensState extends State<UnderTheLens> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Column(children: [
-        AspectRatio(
-          aspectRatio: _shape,
-          child: LayoutBuilder(builder: (context, place) {
-            final size = place.biggest;
-            final niche = Rect.fromLTWH(
-                _niche.left * size.width,
-                _niche.top * size.height,
-                _niche.width * size.width,
-                _niche.height * size.height);
+      child: WayToProduct(product,
+          tag: WayToProduct.tagOf(product, widget.place),
+          child: Column(children: [
+            AspectRatio(
+              aspectRatio: _shape,
+              child: LayoutBuilder(builder: (context, place) {
+                final size = place.biggest;
+                final niche = Rect.fromLTWH(
+                    _niche.left * size.width,
+                    _niche.top * size.height,
+                    _niche.width * size.width,
+                    _niche.height * size.height);
 
-            return Stack(clipBehavior: Clip.none, children: [
-              Positioned.fromRect(
-                rect: niche,
-                child: ProductPhoto(product,
-                    photo: _photo,
-                    place: widget.place,
-                    outline: const NicheOutline(foot: 20)),
-              ),
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: moves ? 0 : 1, end: 1),
-                duration: moves
-                    ? motion.time(MotionFeature.productImage, 2)
-                    : Duration.zero,
-                curve: Curves.easeOutCubic,
-                builder: (context, at, _) {
-                  final over = Offset.lerp(_from, _rest, at)!;
+                return Stack(clipBehavior: Clip.none, children: [
+                  Positioned.fromRect(
+                    rect: niche,
+                    child: ProductPhoto(product,
+                        photo: _photo,
+                        place: widget.place,
+                        outline: const NicheOutline(foot: 20)),
+                  ),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: moves ? 0 : 1, end: 1),
+                    duration: moves
+                        ? motion.time(MotionFeature.productImage, 2)
+                        : Duration.zero,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, at, _) {
+                      final over = Offset.lerp(_from, _rest, at)!;
 
-                  return _ReadingGlass(
-                    centre: Offset(over.dx * size.width, over.dy * size.height),
-                    diameter: _glass * size.width,
-                    under: niche,
-                    picture: product.thumbnailFullUrl?.path ?? '',
-                  );
-                },
-              ),
-            ]);
-          }),
-        ),
-        const SizedBox(height: 14),
-        ProductWords(product, size: 18, isCentred: true),
-        const SizedBox(height: 8),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Flexible(child: ProductPrice(product, size: 26, isCentred: true)),
-          if (!ProductWidget.isSoldOut(product))
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 14),
-              child: OrderRoundButton(product: product, photo: _photo),
+                      return _ReadingGlass(
+                        centre:
+                            Offset(over.dx * size.width, over.dy * size.height),
+                        diameter: _glass * size.width,
+                        under: niche,
+                        picture: product.thumbnailFullUrl?.path ?? '',
+                      );
+                    },
+                  ),
+                ]);
+              }),
             ),
-        ]),
-      ]),
+            const SizedBox(height: 14),
+            ProductWords(product, size: 18, isCentred: true),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: ProductPrice(product, size: 26, isCentred: true)),
+              if (!ProductWidget.isSoldOut(product))
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 14),
+                  child: OrderRoundButton(product: product, photo: _photo),
+                ),
+            ]),
+          ])),
     );
   }
 }

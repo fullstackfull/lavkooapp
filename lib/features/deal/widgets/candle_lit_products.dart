@@ -132,42 +132,43 @@ class _LitState extends State<_Lit> {
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final product = widget.product;
+    final place = '${widget.place}-lit';
 
-    return Column(children: [
-      Stack(alignment: Alignment.bottomCenter, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(_air, 0, _air, _overTheFoot),
-          child: AspectRatio(
-            aspectRatio: _aspect,
-            child: ProductPhoto(product,
-                photo: _photo,
-                place: '${widget.place}-lit',
-                foot: _overTheFoot),
-          ),
-        ),
-        Positioned(
-          left: _air,
-          right: _air,
-          bottom: 0,
-          child: LightOnTheFloor(strength: widget.light),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 20,
-          height: 3,
-          child: ColoredBox(
-              color:
-                  look.garden.sand.withValues(alpha: .35 + .5 * widget.light)),
-        ),
-        if (!ProductWidget.isSoldOut(product))
-          OrderRoundButton(product: product, photo: _photo),
-      ]),
-      const SizedBox(height: 8),
-      ProductWords(product, isCentred: true),
-      const Spacer(),
-      const SizedBox(height: 8),
-      ProductPrice(product, size: 21, isCentred: true),
-    ]);
+    return WayToProduct(product,
+        tag: WayToProduct.tagOf(product, place),
+        child: Column(children: [
+          Stack(alignment: Alignment.bottomCenter, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(_air, 0, _air, _overTheFoot),
+              child: AspectRatio(
+                aspectRatio: _aspect,
+                child: ProductPhoto(product,
+                    photo: _photo, place: place, foot: _overTheFoot),
+              ),
+            ),
+            Positioned(
+              left: _air,
+              right: _air,
+              bottom: 0,
+              child: LightOnTheFloor(strength: widget.light),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 20,
+              height: 3,
+              child: ColoredBox(
+                  color: look.garden.sand
+                      .withValues(alpha: .35 + .5 * widget.light)),
+            ),
+            if (!ProductWidget.isSoldOut(product))
+              OrderRoundButton(product: product, photo: _photo),
+          ]),
+          const SizedBox(height: 8),
+          ProductWords(product, isCentred: true),
+          const Spacer(),
+          const SizedBox(height: 8),
+          ProductPrice(product, size: 21, isCentred: true),
+        ]));
   }
 }

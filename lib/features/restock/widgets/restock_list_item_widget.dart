@@ -11,7 +11,6 @@ import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/domain/models/restock_product_model.dart';
 import 'package:syriapharmacy/features/restock/widgets/glass_bell.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -87,39 +86,36 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ProductWords(_product,
-                          size: 16, maxLines: 3, hasRating: false),
-                      const SizedBox(height: 10),
-                      _Awaited(widget.awaited),
-                    ]),
+                child: WayToProduct(_product,
+                    tag: _tag,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ProductWords(_product,
+                              size: 16, maxLines: 3, hasRating: false),
+                          const SizedBox(height: 10),
+                          _Awaited(widget.awaited),
+                        ])),
               ),
             ),
           ]),
         ),
       ]);
 
-  Widget _underGlass() {
-    final tag = 'awaited-${widget.awaited.id}';
-    final picture = _product.thumbnailFullUrl?.path;
+  String get _tag => 'awaited-${widget.awaited.id}';
 
+  Widget _underGlass() {
     return LavkooPress(
-      onTap: () => RouterHelper.getProductDetailsRoute(
-          action: RouteAction.push,
-          productId: _product.id,
-          slug: _product.slug,
-          heroTag: tag,
-          image: picture),
+      onTap: () => WayToProduct.go(_product, tag: _tag),
       outline: const NicheOutline(foot: 4),
       label: _product.name,
       child: GlassBell(
         lifted: widget.awaited.isBack ? 1 : 0,
         photo: SharedPhoto(
           key: _photo,
-          tag: tag,
-          child: CustomImageWidget(image: picture ?? ''),
+          tag: _tag,
+          child:
+              CustomImageWidget(image: _product.thumbnailFullUrl?.path ?? ''),
         ),
       ),
     );

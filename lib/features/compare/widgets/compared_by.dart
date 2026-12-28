@@ -5,7 +5,9 @@ import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/compare/domain/models/attribute_model.dart';
+import 'package:syriapharmacy/features/compare/widgets/compared_product.dart';
 import 'package:syriapharmacy/features/compare/widgets/side_by_side.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/widgets/shade_pan.dart';
@@ -55,14 +57,16 @@ class ComparedNames extends StatelessWidget {
         height: _line,
         color: LavkooLook.of(context).palette.text);
 
-    return LavkooWholeWords(Text(name,
-        maxLines: _linesIn(context, places),
-        textScaler: _scalerIn(context),
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        textDirection: directionOf(name),
-        strutStyle: exactLines(style),
-        style: style));
+    return WayToProduct(product,
+        tag: CompareCard.tagOf(product),
+        child: LavkooWholeWords(Text(name,
+            maxLines: _linesIn(context, places),
+            textScaler: _scalerIn(context),
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            textDirection: directionOf(name),
+            strutStyle: exactLines(style),
+            style: style)));
   }
 }
 
