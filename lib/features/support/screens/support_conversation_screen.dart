@@ -86,7 +86,7 @@ class _SupportConversationScreenState extends State<SupportConversationScreen> {
           above: [
             if (support.pickedImageFileStored.isNotEmpty)
               SizedBox(
-                height: 88,
+                height: 104,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),

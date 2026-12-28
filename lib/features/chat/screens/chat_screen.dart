@@ -341,7 +341,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _pictures(ChatController chatController) => SizedBox(
-        height: 88,
+        height: 104,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),

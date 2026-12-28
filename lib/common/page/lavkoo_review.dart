@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// Five stars to press, and under them the word for how many were taken.
+/// Five lamps in the shape of stars, lit as far as one was pressed, one after the other, and under
+/// them the word for how many were taken.
 class LavkooStars extends StatelessWidget {
   const LavkooStars({super.key, required this.taken, required this.onTake});
 
   final int taken;
   final ValueChanged<int> onTake;
 
+  static const Duration _light = Duration(milliseconds: 160);
+  static const Duration _between = Duration(milliseconds: 34);
+
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-    final motion = LavkooMotion.of(context);
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final isMoving = LavkooMotion.of(context).distance > 0;
 
     return Column(children: [
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -27,21 +38,23 @@ class LavkooStars extends StatelessWidget {
               selected: star <= taken,
               label: '$star',
               child: InkResponse(
-                onTap: () => onTake(star),
+                onTap: () {
+                  LavkooTouch.selection();
+                  onTake(star);
+                },
                 radius: 28,
                 child: Padding(
                   padding: const EdgeInsets.all(5),
-                  child: AnimatedScale(
-                    scale: star <= taken ? 1 : .88,
-                    duration: motion.duration,
-                    curve: motion.curve,
-                    child: Icon(
-                        star <= taken
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        size: 42,
-                        color:
-                            star <= taken ? palette.accent : palette.mutedText),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: star <= taken ? 1 : 0),
+                    // Each is lit a little after the one before it, and all go out together.
+                    duration: !isMoving
+                        ? Duration.zero
+                        : star <= taken
+                            ? _light + _between * star
+                            : _light,
+                    curve: Curves.easeOut,
+                    builder: (context, light, _) => _star(look, light),
                   ),
                 ),
               ),
@@ -50,57 +63,84 @@ class LavkooStars extends StatelessWidget {
       ]),
       const SizedBox(height: 4),
       SizedBox(
-        height: MediaQuery.textScalerOf(context).scale(24),
+        height: MediaQuery.textScalerOf(context).scale(26),
         child: taken < 1
             ? null
             : Text(
                 getTranslated(
                     AppConstants.reviewList[taken.clamp(1, 5) - 1], context)!,
-                style: textBold.copyWith(fontSize: 14, color: palette.text)),
+                style: textBold.copyWith(fontSize: 15, color: palette.text)),
       ),
     ]);
   }
+
+  static const double _size = 42;
+
+  Widget _star(LavkooLook look, double light) => Transform.scale(
+        scale: .88 + .12 * light,
+        child: Stack(children: [
+          Icon(Icons.star_outline_rounded,
+              size: _size, color: look.palette.mutedText),
+          Opacity(
+            opacity: light,
+            child: Icon(Icons.star_rounded,
+                size: _size,
+                color: look.garden.sandText,
+                shadows: [
+                  Shadow(
+                      color: look.garden.sandBright
+                          .withValues(alpha: look.isDark ? .55 : .35),
+                      blurRadius: 14)
+                ]),
+          ),
+        ]),
+      );
 }
 
-/// The pictures of a review or of a request beside each other, and a place that takes one more.
+/// The pictures of a review or of a request beside each other in their niches, and an empty niche
+/// that takes one more.
 class LavkooPictures extends StatelessWidget {
   const LavkooPictures({super.key, this.children = const [], this.onAdd});
 
   final List<Widget> children;
   final VoidCallback? onAdd;
 
-  @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
+  /// Of each picture, and of the place that takes one.
+  static const Size window = Size(76, 92);
 
-    return Wrap(spacing: 10, runSpacing: 10, children: [
-      ...children,
-      if (onAdd case final onAdd?)
-        Semantics(
-          button: true,
-          label: getTranslated('upload_image', context),
-          child: Material(
-            color: palette.surfaceAlt,
-            shape: RoundedRectangleBorder(
-                borderRadius: look.innerCorners,
-                side: BorderSide(color: palette.border, width: 1.5)),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onAdd,
-              child: SizedBox.square(
-                dimension: 76,
-                child: Icon(Icons.add_photo_alternate_outlined,
-                    size: 28, color: palette.text),
-              ),
-            ),
-          ),
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          ...children,
+          if (onAdd case final onAdd?) _place(context, onAdd),
+        ],
+      );
+
+  Widget _place(BuildContext context, VoidCallback onAdd) {
+    final look = LavkooLook.of(context);
+    const outline = NicheOutline();
+
+    return LavkooPress(
+      onTap: onAdd,
+      outline: outline,
+      label: getTranslated('upload_image', context),
+      child: DecoratedBox(
+        decoration:
+            PaneDecoration.of(look, kind: PaneKind.inset, outline: outline),
+        child: SizedBox.fromSize(
+          size: window,
+          child: Icon(Icons.add_photo_alternate_outlined,
+              size: 28, color: look.garden.sandText),
         ),
-    ]);
+      ),
+    );
   }
 }
 
-/// What a review or a request is about: its picture, its name and what is to be known of it.
+/// What a review or a request is about: its picture in a niche, or a person's in a round window, its
+/// name and what is to be known of it.
 class LavkooAbout extends StatelessWidget {
   const LavkooAbout({
     super.key,
@@ -122,38 +162,34 @@ class LavkooAbout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
+    final photo = CustomImageWidget(image: picture, fit: BoxFit.cover);
+    final about = Row(children: [
+      isRound
+          ? LavkooMedal(size: 68, child: photo)
+          : LavkooNiche(width: 68, height: 84, child: photo),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooName(name,
+              style: textBold.copyWith(
+                  fontSize: 15, height: 1.45, color: look.palette.text)),
+          ...facts,
+        ]),
+      ),
+      if (trailing case final trailing?) ...[
+        const SizedBox(width: 10),
+        ConstrainedBox(
+          constraints:
+              BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .35),
+          child: trailing,
+        ),
+      ],
+    ]);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: look.innerCorners,
-      child: Row(children: [
-        ClipRRect(
-          borderRadius: isRound ? BorderRadius.circular(40) : look.innerCorners,
-          child: CustomImageWidget(
-              image: picture, width: 64, height: 64, fit: BoxFit.cover),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textBold.copyWith(
-                    fontSize: 15, height: 1.45, color: palette.text)),
-            ...facts,
-          ]),
-        ),
-        if (trailing case final trailing?) ...[
-          const SizedBox(width: 10),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * .35),
-            child: trailing,
-          ),
-        ],
-      ]),
-    );
+    return switch (onTap) {
+      final onTap? => LavkooPress(
+          onTap: onTap, outline: RoundOutline(look.innerCorners), child: about),
+      null => about,
+    };
   }
 }

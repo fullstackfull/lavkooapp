@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 class OverallRatingWidget extends StatelessWidget {

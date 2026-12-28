@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
@@ -258,7 +262,7 @@ class TalkPicture extends StatelessWidget {
       required this.child,
       required this.onRemove,
       this.width = 76,
-      this.height = 76});
+      this.height = 92});
 
   final Widget child;
   final VoidCallback onRemove;
@@ -266,31 +270,26 @@ class TalkPicture extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-
-    return Stack(children: [
-      ClipRRect(
-        borderRadius: look.innerCorners,
-        child: SizedBox(width: width, height: height, child: child),
-      ),
-      PositionedDirectional(
-        top: 0,
-        end: 0,
-        child: IconButton(
-            tooltip: getTranslated('delete', context),
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-            padding: EdgeInsets.zero,
-            onPressed: onRemove,
-            icon: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                  color: look.palette.surface, shape: BoxShape.circle),
-              child: Icon(Icons.close_rounded,
-                  size: 16, color: look.palette.error),
-            )),
-      ),
-    ]);
-  }
+  Widget build(BuildContext context) => Stack(children: [
+        LavkooNiche(width: width, height: height, child: child),
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: LavkooPress(
+            onTap: onRemove,
+            outline: RoundOutline.all(22),
+            label: getTranslated('delete', context),
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: LavkooRoundPlate(
+                  size: 28,
+                  child: Icon(Icons.close_rounded,
+                      size: 17, color: LavkooLook.of(context).palette.text),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]);
 }
