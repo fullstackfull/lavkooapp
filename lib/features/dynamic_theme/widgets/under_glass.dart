@@ -103,7 +103,7 @@ class _Bell extends StatelessWidget {
             ),
           ),
           child: saving == null
-              ? null
+              ? _Grooves(garden.lampCardInk.withValues(alpha: .2))
               : Text(saving!,
                   textDirection: TextDirection.ltr,
                   textScaler: TextScaler.noScaling,
@@ -114,6 +114,25 @@ class _Bell extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Turned into the brass of a foot that has nothing to say, so that it does not look like a plate somebody forgot to write on.
+class _Grooves extends StatelessWidget {
+  const _Grooves(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        ColoredBox(
+            color: color,
+            child: const SizedBox(width: double.infinity, height: 1.2)),
+        const SizedBox(height: 4),
+        ColoredBox(
+            color: color,
+            child: const SizedBox(width: double.infinity, height: 1.2)),
+      ]);
 }
 
 class _BellPainter extends CustomPainter {
