@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:provider/provider.dart';
 
 class ExistingAccountBottomSheet extends StatefulWidget {
   final ProfileModel profileModel;
@@ -28,126 +30,83 @@ class ExistingAccountBottomSheet extends StatefulWidget {
 
 class _ExistingAccountBottomSheetState
     extends State<ExistingAccountBottomSheet> {
+  Future<void> _answer(AuthController account, {required bool isMe}) async {
+    if (account.isPhoneNumberVerificationButtonLoading) return;
+    final known = widget.profileModel;
+
+    Navigator.pop(widget.con);
+    final (answer, tempToken) = await account.existingAccountCheck(
+        email: known.email!,
+        userResponse: isMe ? 1 : 0,
+        medium: widget.socialLoginMedium);
+    if (answer == null || !answer.isSuccess) return;
+
+    if (answer.message == 'token') {
+      account.saveUserEmailAndPassword(UserLogData(
+          phoneNumber: known.phone, email: known.email, password: null));
+      RouterHelper.getDashboardRoute(
+          action: RouteAction.pushNamedAndRemoveUntil);
+    } else if (answer.message == 'tempToken') {
+      RouterHelper.getOtpRegistrationRoute(
+          tempToken: tempToken!,
+          userInput: known.email ?? '',
+          userName: known.fullName,
+          action: RouteAction.push);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final quiet = textRegular.copyWith(
-        fontSize: 15, height: 1.6, color: palette.mutedText);
+    final palette = LavkooLook.of(context).palette;
+    final known = widget.profileModel;
 
     return LavkooSheet(
-      picture: ClipOval(
-        child: CustomImageWidget(
-            image: widget.profileModel.image != null
-                ? "${widget.profileModel.imageFullUrl?.path}"
-                : '',
-            fit: BoxFit.cover),
+      picture: SizedBox.square(
+        dimension: 104,
+        child: LavkooPane(
+          kind: PaneKind.lamp,
+          outline: RoundOutline.all(52),
+          padding: const EdgeInsets.all(5),
+          child: ClipOval(
+            child: LavkooPictureOrLetter(
+                name: known.fullName,
+                picture: known.imageFullUrl?.path,
+                fit: BoxFit.cover),
+          ),
+        ),
       ),
-      title:
-          "${widget.profileModel.fullName}\n${getTranslated('is_it_you', context)!}",
-      action: Consumer<AuthController>(builder: (context, authProvider, child) {
-        return Row(children: [
-          Expanded(
-            child: CustomButton(
+      title: known.fullName,
+      note: getTranslated('is_it_you', context),
+      action: Consumer<AuthController>(builder: (context, account, _) {
+        final isWorking = account.isPhoneNumberVerificationButtonLoading;
+
+        return Column(mainAxisSize: MainAxisSize.min, children: [
+          CustomButton(
+              isLoading: isWorking,
+              buttonText: getTranslated('yes_its_me', context),
+              onTap: () => _answer(account, isMe: true)),
+          const SizedBox(height: 10),
+          CustomButton(
               isBorder: true,
-              isLoading: authProvider.isPhoneNumberVerificationButtonLoading,
-              buttonText: getTranslated('no', context)!,
-              onTap: () {
-                if (authProvider.isPhoneNumberVerificationButtonLoading) {
-                } else {
-                  Navigator.pop(widget.con);
-                  authProvider
-                      .existingAccountCheck(
-                          email: widget.profileModel.email!,
-                          userResponse: 0,
-                          medium: widget.socialLoginMedium)
-                      .then((value) {
-                    final (responseModel, tempToken) = value;
-                    if (responseModel != null &&
-                        responseModel.isSuccess &&
-                        responseModel.message == 'token') {
-                      authProvider.saveUserEmailAndPassword(
-                        UserLogData(
-                          phoneNumber: widget.profileModel.phone,
-                          email: widget.profileModel.email,
-                          password: null,
-                        ),
-                      );
-                      RouterHelper.getDashboardRoute(
-                          action: RouteAction.pushNamedAndRemoveUntil);
-                    } else if (responseModel != null &&
-                        responseModel.isSuccess &&
-                        responseModel.message == 'tempToken') {
-                      RouterHelper.getOtpRegistrationRoute(
-                        tempToken: tempToken!,
-                        userInput: widget.profileModel.email ?? '',
-                        userName: widget.profileModel.fullName,
-                        action: RouteAction.push,
-                      );
-                    }
-                  });
-                }
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: CustomButton(
-              isLoading: authProvider.isPhoneNumberVerificationButtonLoading,
-              buttonText: getTranslated('yes_its_me', context)!,
-              onTap: () {
-                if (authProvider.isPhoneNumberVerificationButtonLoading) {
-                } else {
-                  Navigator.pop(widget.con);
-                  authProvider
-                      .existingAccountCheck(
-                          email: widget.profileModel.email!,
-                          userResponse: 1,
-                          medium: widget.socialLoginMedium)
-                      .then((value) {
-                    final (responseModel, tempToken) = value;
-                    if (responseModel != null &&
-                        responseModel.isSuccess &&
-                        responseModel.message == 'token') {
-                      authProvider.saveUserEmailAndPassword(
-                        UserLogData(
-                          phoneNumber: widget.profileModel.phone,
-                          email: widget.profileModel.email,
-                          password: null,
-                        ),
-                      );
-                      RouterHelper.getDashboardRoute(
-                          action: RouteAction.pushNamedAndRemoveUntil);
-                    } else if (responseModel != null &&
-                        responseModel.isSuccess &&
-                        responseModel.message == 'tempToken') {
-                      RouterHelper.getOtpRegistrationRoute(
-                        tempToken: tempToken!,
-                        userInput: widget.profileModel.email ?? '',
-                        userName: widget.profileModel.fullName,
-                        action: RouteAction.push,
-                      );
-                    }
-                  });
-                }
-              },
-            ),
-          ),
+              isLoading: isWorking,
+              buttonText: getTranslated('no', context),
+              onTap: () => _answer(account, isMe: false)),
         ]);
       }),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Text.rich(
           TextSpan(children: [
-            TextSpan(text: getTranslated('it_looks_like_the_email', context)!),
+            TextSpan(text: getTranslated('it_looks_like_the_email', context)),
             TextSpan(
-                text: ' ${widget.profileModel.email} ',
+                text: ' \u2068${known.email}\u2069 ',
                 style: textBold.copyWith(fontSize: 15, color: palette.text)),
             TextSpan(
-                text: getTranslated('already_used_existing_account', context)!),
+                text: getTranslated('already_used_existing_account', context)),
           ]),
           textAlign: TextAlign.center,
-          style: quiet,
+          style: textRegular.copyWith(
+              fontSize: 15, height: 1.6, color: palette.mutedText),
         ),
       ),
     );
