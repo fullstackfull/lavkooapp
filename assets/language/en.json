@@ -3066,5 +3066,7 @@
   "no_shops_yet": "You have not bought from a shop yet",
   "no_shops_yet_note": "After your first order you find your shops here.",
   "needed_for_the_order": "Choose to go on with your order",
-  "add_here": "Add"
+  "add_here": "Add",
+  "basket_has_changed": "Your cart has changed since you opened this page. Please check it before you confirm.",
+  "look_at_the_basket": "Check the cart"
 }

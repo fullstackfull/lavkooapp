@@ -222,9 +222,10 @@ List<SingleChildWidget> _cartProviders(CartController cart) =>
           value: CouponController(couponRepo: _Coupons())),
     ];
 
-List<SingleChildWidget> _checkoutProviders(CheckoutController checkout) =>
+List<SingleChildWidget> _checkoutProviders(CheckoutController checkout,
+        {CartController? cart}) =>
     <SingleChildWidget>[
-      ..._cartProviders(_cartWithOneRow()),
+      ..._cartProviders(cart ?? _cartWithOneRow()),
       ChangeNotifierProvider<CheckoutController>.value(value: checkout),
       ChangeNotifierProvider<AddressController>.value(
           value: AddressController(addressServiceInterface: _Addresses())),
@@ -448,6 +449,37 @@ void main() {
 
       expect(find.text(noticeInArabic), findsOneWidget);
     });
+  });
+
+  testWidgets(
+      'the checkout of a basket that was changed meanwhile leads back to the basket',
+      (WidgetTester tester) async {
+    final List<Map<String, dynamic>> rows = [_cartRow()];
+    final CartController cart =
+        CartController(cartServiceInterface: _Cart(rows));
+    await ScreenHarness.open(tester,
+        screen: CheckoutScreen(
+            cartList: [CartModel.fromJson(_cartRow())],
+            discount: 0,
+            tax: 0,
+            totalOrderAmount: 20,
+            shippingFee: 0,
+            quantity: 2,
+            hasPhysical: true),
+        customerOn: 'AE',
+        listed: const <StorefrontCountry>[_sellingEmirates],
+        storefrontsEnabled: true,
+        providers: _checkoutProviders(
+            CheckoutController(checkoutServiceInterface: _Checkout()),
+            cart: cart));
+    expect(find.text(words('en', 'proceed')), findsOneWidget);
+
+    rows.single['quantity'] = 3;
+    await cart.getCartData(tester.element(find.byType(CheckoutScreen)));
+    await tester.pumpAndSettle();
+    expect(find.text(words('en', 'proceed')), findsNothing);
+    expect(find.text(words('en', 'basket_has_changed')), findsOneWidget);
+    expect(find.text(words('en', 'look_at_the_basket')), findsOneWidget);
   });
 
   group('the checkout screen, built, on a storefront that may sell', () {

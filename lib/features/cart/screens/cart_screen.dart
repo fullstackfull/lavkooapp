@@ -53,6 +53,9 @@ class CartScreen extends StatefulWidget {
 
 class CartScreenState extends State<CartScreen> {
   final Map<String?, GlobalKey> _shops = {};
+
+  /// Where one way of sending is chosen for the whole basket.
+  final GlobalKey _sending = GlobalKey();
   final TextEditingController _coupon = TextEditingController();
 
   /// The customer asked to go on, so what is still missing is said out loud.
@@ -193,6 +196,7 @@ class CartScreenState extends State<CartScreen> {
           !_isSentByShops &&
           _config.inhouseSelectedShippingType == 'order_wise')
         CartDeliveryRow(
+          key: _sending,
           groupId: null,
           sellerId: 1,
           isMissing: _hasAsked &&
@@ -209,17 +213,19 @@ class CartScreenState extends State<CartScreen> {
 
   /// Brings what keeps the order from going on into sight, and lights it for a moment.
   Future<void> _pointAt(CartGroup? group) async {
-    final shop = _shops[group?.id]?.currentContext;
-    if (shop != null) {
-      await Scrollable.ensureVisible(shop,
-          duration: LavkooMotion.of(context).duration,
-          curve: Curves.easeInOutCubic,
-          alignment: .1);
-    }
+    await _bringIntoSight(_shops[group?.id]?.currentContext, at: .1);
     if (!mounted) return;
     setState(() => _hasAsked = _isPointing = true);
     await Future.delayed(const Duration(milliseconds: 900));
     if (mounted) setState(() => _isPointing = false);
+  }
+
+  Future<void> _bringIntoSight(BuildContext? what, {required double at}) async {
+    if (what == null) return;
+    await Scrollable.ensureVisible(what,
+        duration: LavkooMotion.of(context).duration,
+        curve: Curves.easeInOutCubic,
+        alignment: at);
   }
 
   /// Whether nothing of the basket keeps it from being ordered. What does is said, the first of it first.
@@ -287,7 +293,8 @@ class CartScreenState extends State<CartScreen> {
         bill.isCarried) {
       _warn(getTranslated('select_shipping_method', context)!);
       setState(() => _hasAsked = true);
-      CartDeliveryRow.choose(context, sellerId: 1);
+      await _bringIntoSight(_sending.currentContext, at: .3);
+      if (mounted) CartDeliveryRow.choose(context, sellerId: 1);
       return false;
     }
     return true;

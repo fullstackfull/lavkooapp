@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_pay_line.dart';
@@ -34,6 +35,8 @@ import 'package:syriapharmacy/features/checkout/widgets/order_tax_note_widget.da
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/wallet_payment_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 import '../../../services/meta_tracking_service.dart';
 
@@ -83,6 +86,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   bool _isTaken = false;
   late final CouponController _coupon;
 
+  /// The basket as it was known when the page opened, until the shop has told it again.
+  late final List<CartModel> _knownBefore;
+
   double get _payableAmount =>
       _order +
       widget.shippingFee -
@@ -104,6 +110,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   void initState() {
     super.initState();
     final checkout = Provider.of<CheckoutController>(context, listen: false);
+    _knownBefore = Provider.of<CartController>(context, listen: false).cartList;
     Provider.of<AddressController>(context, listen: false).getAddressList();
     // The coupon of the basket holds here as well.
     final coupon =
@@ -158,33 +165,36 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final CheckoutSaleGate saleGate =
         Provider.of<StorefrontController>(context).saleGate;
     final coupon = Provider.of<CouponController>(context);
-    if (!_isTaken) _reckon(cart, checkout, coupon);
+    final isAnother = !_isTaken && _isAnotherBasket(cart, checkout);
+    if (!_isTaken && !isAnother) _reckon(cart, checkout, coupon);
     final isGuest = !Provider.of<AuthController>(context).isLoggedIn();
 
     return LavkooPage(
       screen: 'shop-checkout',
       title: getTranslated('checkout', context)!,
-      bottom: LavkooActionBar(
-        summary: Column(children: [
-          if (saleGate.showsBrowseOnlyNotice) ...[
-            const StorefrontBrowseOnlyNotice(),
-            const SizedBox(height: 8),
-          ],
-          const CheckoutConditionCheckBox(),
-        ]),
-        child: LavkooPayLine(
-          total: _payableAmount,
-          isAsking: cart.isAsking,
-          button: CustomButton(
-              isLoading: checkout.isLoading,
-              onTap: !saleGate.permits(
-                      otherwiseEnabled:
-                          !checkout.isLoading && checkout.isAcceptTerms)
-                  ? null
-                  : _proceed,
-              buttonText: '${getTranslated('proceed', context)}'),
-        ),
-      ),
+      bottom: isAnother
+          ? const _BackToTheBasket()
+          : LavkooActionBar(
+              summary: Column(children: [
+                if (saleGate.showsBrowseOnlyNotice) ...[
+                  const StorefrontBrowseOnlyNotice(),
+                  const SizedBox(height: 8),
+                ],
+                const CheckoutConditionCheckBox(),
+              ]),
+              child: LavkooPayLine(
+                total: _payableAmount,
+                isAsking: cart.isAsking,
+                button: CustomButton(
+                    isLoading: checkout.isLoading,
+                    onTap: !saleGate.permits(
+                            otherwiseEnabled:
+                                !checkout.isLoading && checkout.isAcceptTerms)
+                        ? null
+                        : _proceed,
+                    buttonText: '${getTranslated('proceed', context)}'),
+              ),
+            ),
       slivers: [
         SliverToBoxAdapter(
           child:
@@ -215,6 +225,23 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ],
     );
+  }
+
+  /// The shop orders what is in the basket. Where that was changed meanwhile, on another device for instance, it is no longer what this page
+  /// tells the sum of.
+  bool _isAnotherBasket(CartController cart, CheckoutController checkout) {
+    if (widget.cartList.isEmpty ||
+        checkout.isLoading ||
+        cart.cartLoading ||
+        identical(cart.cartList, _knownBefore)) {
+      return false;
+    }
+    return !mapEquals({
+      for (final line in widget.cartList) line.id: line.quantity
+    }, {
+      for (final line in cart.cartList)
+        if (line.isChecked ?? false) line.id: line.quantity
+    });
   }
 
   void _reckon(CartController cart, CheckoutController checkout,
@@ -434,4 +461,31 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         hasOpenedAccount: createAccount);
     RouterHelper.getOrderPlacedRoute();
   }
+}
+
+/// Says that the basket is another one by now, and leads to it.
+class _BackToTheBasket extends StatelessWidget {
+  const _BackToTheBasket();
+
+  @override
+  Widget build(BuildContext context) => LavkooActionBar(
+        summary: Semantics(
+          liveRegion: true,
+          child: Row(children: [
+            const LavkooMark(icon: Icons.shopping_bag_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(getTranslated('basket_has_changed', context)!,
+                  style: textMedium.copyWith(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: LavkooLook.of(context).palette.text)),
+            ),
+          ]),
+        ),
+        child: CustomButton(
+            buttonText: getTranslated('look_at_the_basket', context),
+            onTap: () => RouterHelper.getDashboardRoute(
+                action: RouteAction.pushNamedAndRemoveUntil, page: 'cart')),
+      );
 }
