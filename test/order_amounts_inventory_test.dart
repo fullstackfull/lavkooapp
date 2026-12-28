@@ -70,12 +70,13 @@ const Map<String, _Looked> _looked = <String, _Looked>{
     writers: <String, int>{
       'amountToType': 1,
       'convertOrderPrice': 1,
+      'convertPrice': 1,
       'decimalsToType': 1,
       'currencySymbolToShow': 1
     },
     markets: <String>['orderDetailsController.orders?.market'],
     reason:
-        'what is still due is an amount of the order. The mark and the decimals of the amount the customer types are of the money the payment itself is made in, which is the storefront the customer is on',
+        'what is still due is an amount of the order. The mark and the decimals of the amount the customer types are of the money the payment itself is made in, which is the storefront the customer is on. What the wallet holds beside its way of paying is no amount of the order: it is written as on the page of the wallet',
   ),
   'lib/features/order_details/controllers/order_details_controller.dart': (
     writers: <String, int>{'currencyCodeToSend': 1},
@@ -84,10 +85,13 @@ const Map<String, _Looked> _looked = <String, _Looked>{
         'the currency a payment of what is still due is sent with, which is not written on a screen: the storefront the customer is on, as the mark on the field they type in says',
   ),
   'lib/features/review/widgets/review_dialog_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1, 'percentageCalculation': 1},
-    markets: <String>['orderDetailsModel.order?.market'],
+    writers: <String, int>{'convertOrderPrice': 2},
+    markets: <String>[
+      'orderDetailsModel.order?.market',
+      'orderDetailsModel.order?.market'
+    ],
     reason:
-        'the price of the line the customer is reviewing, the same line the details screen they came from writes; the badge on it writes the discount of its product, an amount in the platform\'s money, and is not changed',
+        'the price of the line the customer is reviewing and what was taken off it then, as the details screen they came from writes them',
   ),
   'lib/features/order_details/widgets/refund_product_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
