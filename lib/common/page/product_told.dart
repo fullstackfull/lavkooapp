@@ -272,6 +272,7 @@ class ProductPrice extends StatelessWidget {
       size: size,
       isCentred: isCentred,
       color: color ?? LavkooLook.of(context).palette.text,
+      formerColor: color?.withValues(alpha: .78),
       former: saving == null
           ? null
           : PriceConverter.convertPrice(context, product.unitPrice),
@@ -291,7 +292,8 @@ class ProductShades extends StatelessWidget {
       {super.key,
       required this.picked,
       required this.onPick,
-      required this.onMore});
+      required this.onMore,
+      this.ink});
 
   final Product product;
   final String? picked;
@@ -299,6 +301,9 @@ class ProductShades extends StatelessWidget {
 
   /// Opens all of them.
   final VoidCallback onMore;
+
+  /// Of the words, where they stand on a ground of its own colour.
+  final Color? ink;
 
   /// The photograph of the [picked] one, where the shop has it.
   static String? photoOf(Product product, String? picked) => product.colors
@@ -321,7 +326,7 @@ class ProductShades extends StatelessWidget {
             onMore: onMore)
         : Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: LavkooShades(isBare: true, [
+            child: LavkooShades(isBare: true, ink: ink, [
               for (final color in product.colors!)
                 ColorHelper.hexCodeToColor(color.code),
             ]),

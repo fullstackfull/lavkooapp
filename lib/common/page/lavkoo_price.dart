@@ -19,6 +19,7 @@ class LavkooPrice extends StatelessWidget {
     this.saving,
     this.size = 20,
     this.color,
+    this.formerColor,
     this.isCentred = false,
     this.button,
   });
@@ -31,6 +32,9 @@ class LavkooPrice extends StatelessWidget {
   final String? saving;
   final double size;
   final Color? color;
+
+  /// The quiet ink of the page where nothing is said.
+  final Color? formerColor;
   final bool isCentred;
 
   /// A round one at the end of the line. Where the whole amount has no room beside it, it stands one line lower.
@@ -43,7 +47,8 @@ class LavkooPrice extends StatelessWidget {
     final before = former == null && saving == null
         ? null
         : _inOneLine([
-            if (former case final former?) LavkooFormerPrice(former),
+            if (former case final former?)
+              LavkooFormerPrice(former, color: formerColor),
             if (saving case final saving?) LavkooSaving(saving),
           ]);
 
@@ -65,10 +70,12 @@ class LavkooPrice extends StatelessWidget {
 
 /// A price that no longer holds.
 class LavkooFormerPrice extends StatelessWidget {
-  const LavkooFormerPrice(this.written, {super.key, this.size = 13});
+  const LavkooFormerPrice(this.written,
+      {super.key, this.size = 13, this.color});
 
   final String written;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => LavkooWholeWords(
@@ -79,7 +86,7 @@ class LavkooFormerPrice extends StatelessWidget {
           style: textRegular.copyWith(
               fontSize: size,
               height: 1.3,
-              color: LavkooLook.of(context).palette.mutedText),
+              color: color ?? LavkooLook.of(context).palette.mutedText),
         ),
         least: LavkooMoney.least,
       );

@@ -643,7 +643,7 @@ class LavkooLevelCards extends InheritedWidget {
 
 /// The shades of a product as its look tells them: how many there are, or the first of them as dots.
 class LavkooShades extends StatelessWidget {
-  const LavkooShades(this.shades, {super.key, this.isBare = false});
+  const LavkooShades(this.shades, {super.key, this.isBare = false, this.ink});
 
   static const int _mostDots = 4;
 
@@ -651,14 +651,15 @@ class LavkooShades extends StatelessWidget {
 
   /// Among words rather than on a photograph, where they need no plate to be seen on.
   final bool isBare;
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final told = '${getTranslated('shades', context) ?? ''}: ${shades.length}';
-    final letters =
-        textMedium.copyWith(fontSize: 13, height: 1.35, color: palette.text);
+    final letters = textMedium.copyWith(
+        fontSize: 13, height: 1.35, color: ink ?? palette.text);
     final drawn = shades.nonNulls.take(_mostDots).toList();
     final more = shades.length - drawn.length;
 

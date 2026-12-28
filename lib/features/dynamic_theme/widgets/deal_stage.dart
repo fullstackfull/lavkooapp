@@ -112,7 +112,6 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
                     Center(child: SizedBox(width: 200, child: _stands(200))),
                     const SizedBox(height: 18),
                     _words(size: 25),
-                    _shades(),
                     const SizedBox(height: 16),
                     _foot(),
                   ]);
@@ -126,7 +125,6 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
                     const SizedBox(width: 18),
                     SizedBox(width: width, child: _stands(width)),
                   ]),
-                  _shades(),
                   const SizedBox(height: 16),
                   _foot(),
                 ]);
@@ -156,7 +154,6 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
                     ),
                     const SizedBox(height: 18),
                     _words(size: 29, isCentred: true),
-                    _shades(),
                     const SizedBox(height: 16),
                     _foot(isCentred: true),
                   ]);
@@ -178,7 +175,6 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
               SizedBox(width: 148, child: _stands(148, isOnLamp: true)),
               const SizedBox(height: 14),
               _words(size: 23, isCentred: true, isOnLamp: true),
-              _shades(),
               const SizedBox(height: 30),
               _foot(isOnLamp: true),
             ]),
@@ -198,12 +194,13 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
       place: widget.name,
       picture: ProductShades.photoOf(widget.product, _shade));
 
-  Widget _shades() => ProductShades(widget.product,
+  Widget _shades(Color? ink) => ProductShades(widget.product,
+      ink: ink,
       picked: _shade,
       onPick: (shade) => setState(() => _shade = shade),
       onMore: () => order(widget.product, photo: _photo, shade: _shade));
 
-  /// What it is called, what it is, and how long it lasts.
+  /// What it is called, what it is, its shades, and how long it lasts.
   Widget _words(
           {required double size,
           bool isCentred = false,
@@ -240,6 +237,7 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
               else
                 ProductWords(widget.product,
                     size: 15, maxLines: 3, isCentred: isCentred),
+              _shades(isOnLamp ? ink : null),
               if (widget.endsAt case final endsAt?)
                 Padding(
                   padding: const EdgeInsets.only(top: 14),
