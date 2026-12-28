@@ -345,7 +345,7 @@ void main() {
       expect(find.byTooltip('Add to cart'),
           stock > 0 ? findsOneWidget : findsNothing);
       expect(
-          find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
+          find.text('Out of stock'), stock > 0 ? findsNothing : findsOneWidget,
           reason: 'the sign on the photo stays');
       await leave(tester);
     }

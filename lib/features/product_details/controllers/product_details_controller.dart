@@ -293,6 +293,8 @@ class ProductDetailsController extends ChangeNotifier
       return PreviewType.pdf;
     } else if (url.contains('.jpg') ||
         url.contains('.jpeg') ||
+        url.contains('.webp') ||
+        url.contains('.gif') ||
         url.contains('.png')) {
       return PreviewType.image;
     } else if (url.contains('.mp4') ||

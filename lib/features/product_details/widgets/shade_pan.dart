@@ -38,15 +38,8 @@ class ShadePan extends StatelessWidget {
         gives: .9,
         child: SizedBox.square(
           dimension: size,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: isChosen ? 1 : 0),
-            duration: LavkooMotion.of(context).duration * .6,
-            curve: Curves.easeOut,
-            builder: (context, ring, _) => CustomPaint(
-              painter: PanOfColour(colourOf(shade.code),
-                  look: LavkooLook.of(context), ring: ring, isGone: isGone),
-            ),
-          ),
+          child: PanInItsWell(
+              colour: colourOf(shade.code), isChosen: isChosen, isGone: isGone),
         ),
       );
 
@@ -57,6 +50,31 @@ class ShadePan extends StatelessWidget {
         : int.tryParse('ff${code!.substring(1, 7)}', radix: 16);
     return Color(value ?? 0xFF9AA39E);
   }
+}
+
+/// The pan alone, round which the ring comes when it is chosen.
+class PanInItsWell extends StatelessWidget {
+  const PanInItsWell({
+    super.key,
+    required this.colour,
+    required this.isChosen,
+    this.isGone = false,
+  });
+
+  final Color colour;
+  final bool isChosen;
+  final bool isGone;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: isChosen ? 1 : 0),
+        duration: LavkooMotion.of(context).duration * .6,
+        curve: Curves.easeOut,
+        builder: (context, ring, _) => CustomPaint(
+          painter: PanOfColour(colour,
+              look: LavkooLook.of(context), ring: ring, isGone: isGone),
+        ),
+      );
 }
 
 class PanOfColour extends CustomPainter {

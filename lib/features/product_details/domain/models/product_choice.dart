@@ -128,6 +128,9 @@ class ProductChoice {
         ?.path;
   }
 
+  /// The one to show of it: of its shade, or else of the product.
+  String get photo => picture ?? product.thumbnailFullUrl?.path ?? '';
+
   /// Whether the customer asked to be told when it is back.
   bool get isWaitedFor {
     if (product.isRestockRequested != 1) return false;

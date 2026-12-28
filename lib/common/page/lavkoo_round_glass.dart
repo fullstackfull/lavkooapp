@@ -1,10 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 
 /// A round button that lies over a picture, or in the corner cut out of a pane: 48 for the finger,
-/// 44 for the eye.
+/// 44 for the eye, or as large as it is asked to be.
 class LavkooRoundGlass extends StatelessWidget {
   const LavkooRoundGlass({
     super.key,
@@ -47,7 +49,7 @@ class LavkooRoundGlass extends StatelessWidget {
         isSelected: isOn ? true : null,
         gives: .92,
         child: SizedBox.square(
-          dimension: 48,
+          dimension: math.max(48, size),
           child: Center(
             child: LavkooRoundPlate(
               size: size,

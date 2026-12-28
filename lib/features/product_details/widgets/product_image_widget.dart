@@ -54,7 +54,8 @@ class ProductImageWidget extends StatelessWidget {
       onTurn: details.setImageSliderSelectedIndex,
       label: product.name,
       onOpen: canOpen ? () => _open(context, photos) : null,
-      glow: choice.colour == null ? null : ShadePan.colourOf(choice.colour?.code),
+      glow:
+          choice.colour == null ? null : ShadePan.colourOf(choice.colour?.code),
       isGone: choice.isGone,
       corner: FavouriteButtonWidget(productId: product.id),
       inTheNiche: [
@@ -65,7 +66,8 @@ class ProductImageWidget extends StatelessWidget {
             onTap: () => PreviewSheet.open(context,
                 url: file,
                 name: product.name ?? '',
-                file: product.previewFileFullUrl?.key ?? ''),
+                file: product.previewFileFullUrl?.key ?? '',
+                photo: product.thumbnailFullUrl?.path ?? ''),
           ),
       ],
     );

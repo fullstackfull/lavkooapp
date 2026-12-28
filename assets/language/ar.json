@@ -2969,5 +2969,7 @@
   "days_ago_two": "قبل يومين",
   "days_ago_few": "قبل %s أيام",
   "days_ago_many": "قبل %s يومًا",
-  "days_ago_hundred": "قبل %s يوم"
+  "days_ago_hundred": "قبل %s يوم",
+  "product_not_for_sale": "هذا المنتج غير معروض للبيع حاليًا",
+  "sign_in_to_see_awaited": "سجّل الدخول لترى المنتجات التي طلبت التنبيه عند توفرها"
 }
