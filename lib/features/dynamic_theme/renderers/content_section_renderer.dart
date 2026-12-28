@@ -241,6 +241,9 @@ class _IconRow extends StatelessWidget {
 
   static const double _gap = 16;
 
+  /// How wide a screen is for two of them, measured in letters of the usual size.
+  static const double _leastForTwo = 300;
+
   @override
   Widget build(BuildContext context) {
     final side = SectionEdge.of(context);
@@ -250,13 +253,14 @@ class _IconRow extends StatelessWidget {
             : math.min(section.settings.integer('columns', 4),
                 math.max(1, section.blocks.length)));
 
-    // Two beside each other on a phone, under large letters each on a row of its own.
+    // Two beside each other on a phone. Where letters are too large for that, a word would be broken, and each has a row of its own.
+    final isNarrow = MediaQuery.sizeOf(context).width /
+            MediaQuery.textScalerOf(context).scale(1) <=
+        _leastForTwo;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: SectionColumns(
-        columns: columns == 2 && MediaQuery.textScalerOf(context).scale(1) > 1.4
-            ? 1
-            : columns.clamp(1, 6),
+        columns: columns == 2 && isNarrow ? 1 : columns.clamp(1, 6),
         gap: _gap,
         isLevel: true,
         isFull: true,
