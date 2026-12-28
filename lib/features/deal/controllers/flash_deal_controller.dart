@@ -13,7 +13,6 @@ import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:intl/intl.dart';
 
 class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
   final FlashDealServiceInterface flashDealServiceInterface;
@@ -68,31 +67,7 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
           cached is Map<String, dynamic> ? FlashDealModel.fromJson(cached) : null;
 
       if (_flashDeal?.id != null) {
-        // The deal runs through the end of its end_date day — the countdown
-        // is the true remainder, and it stops at zero instead of inventing time.
-        final DateTime endTime = _endsAt = DateFormat("yyyy-MM-dd")
-            .parse(_flashDeal!.endDate!)
-            .add(const Duration(days: 1));
-
-        _duration = endTime.difference(DateTime.now());
-        if (_duration!.isNegative) _duration = Duration.zero;
-
-        _timer?.cancel();
-
-        _timer = null;
-
-        if (_duration! > Duration.zero) {
-          _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-            _duration = _duration! - const Duration(seconds: 1);
-
-            if (_duration! <= Duration.zero) {
-              _duration = Duration.zero;
-              timer.cancel();
-            }
-
-            notifyListeners();
-          });
-        }
+        _countDownTo(_flashDeal!.endDate);
 
         localData2 = await _database
             .getCacheResponseById(AppConstants.flashDealProductUri);
@@ -153,31 +128,7 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
         }
 
         if (_flashDeal?.id != null) {
-          // The deal runs through the end of its end_date day — the countdown
-          // is the true remainder, and it stops at zero instead of inventing time.
-          final DateTime endTime = _endsAt = DateFormat("yyyy-MM-dd")
-              .parse(_flashDeal!.endDate!)
-              .add(const Duration(days: 1));
-
-          _duration = endTime.difference(DateTime.now());
-          if (_duration!.isNegative) _duration = Duration.zero;
-
-          _timer?.cancel();
-
-          _timer = null;
-
-          if (_duration! > Duration.zero) {
-            _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-              _duration = _duration! - const Duration(seconds: 1);
-
-              if (_duration! <= Duration.zero) {
-                _duration = Duration.zero;
-                timer.cancel();
-              }
-
-              notifyListeners();
-            });
-          }
+          _countDownTo(_flashDeal!.endDate);
 
           ApiResponseModel megaDealResponse =
               await flashDealServiceInterface.get(_flashDeal!.id.toString());
@@ -232,6 +183,29 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
         ApiChecker.checkApi(apiResponse);
       }
     }
+  }
+
+  /// A deal runs through the whole of its last day. [lastDay] is the moment that day begins where
+  /// the shop is, or a date alone, which is read on this phone's clock. The countdown is the true
+  /// remainder and stops at zero.
+  void _countDownTo(String? lastDay) {
+    _timer?.cancel();
+    _timer = null;
+    _endsAt = DateTime.tryParse(lastDay ?? '')?.add(const Duration(days: 1));
+    _duration = _endsAt?.difference(DateTime.now());
+    if (_duration case final left? when left <= Duration.zero) {
+      _duration = Duration.zero;
+    }
+    if (_duration == null || _duration == Duration.zero) return;
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _duration = _duration! - const Duration(seconds: 1);
+      if (_duration! <= Duration.zero) {
+        _duration = Duration.zero;
+        timer.cancel();
+      }
+      notifyListeners();
+    });
   }
 
   void _forgetTheDeal() {

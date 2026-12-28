@@ -611,6 +611,22 @@ void main() {
       return fresh.flashDeal?.id;
     }
 
+    test('a deal runs until its last day is over where the shop is', () async {
+      addTearDown(controller.dispose);
+      for (final (written, end) in [
+        // The first moment of the second of January in Riyadh.
+        ('2999-01-01T21:00:00.000000Z', DateTime.utc(2999, 1, 2, 21)),
+        ('2999-01-01 00:00:00', DateTime(2999, 1, 2)),
+        ('2999-01-01', DateTime(2999, 1, 2)),
+      ]) {
+        service.deal = () async => ApiResponseModel.withSuccess(
+            _ok({..._runningFlashDeal(1), 'end_date': written}));
+        await controller.getFlashDealList(true, true);
+        expect(controller.endsAt!.isAtSameMomentAs(end), isTrue,
+            reason: '$written is read as ${controller.endsAt}');
+      }
+    });
+
     test('a deal that is over takes its products and its clock along',
         () async {
       service.products = [
