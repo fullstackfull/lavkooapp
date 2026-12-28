@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -126,7 +127,8 @@ class _WishListScreenState extends State<WishListScreen> {
             : [
                 if (_isLooking) SliverToBoxAdapter(child: _searchField(wishes)),
                 if (kept == null)
-                  const SliverToBoxAdapter(child: ShelvesOnTheirWay())
+                  const SliverToBoxAdapter(
+                      child: LavkooIfReached(child: ShelvesOnTheirWay()))
                 else if (kept.isEmpty)
                   SliverToBoxAdapter(child: _nothing())
                 else

@@ -2975,6 +2975,8 @@
   "days_ago_few": "قبل %s أيام",
   "days_ago_many": "قبل %s يومًا",
   "days_ago_hundred": "قبل %s يوم",
+  "product_not_for_sale": "هذا المنتج غير معروض للبيع حاليًا",
+  "sign_in_to_see_awaited": "سجّل الدخول لترى المنتجات التي طلبت التنبيه عند توفرها",
   "left_for_free_delivery": "بقي %s على التوصيل المجاني",
   "only_so_many_there": "المتوفر منه %s فقط",
   "empty_basket_note": "تصفّح المتجر وأضف ما يعجبك، وستجده هنا.",

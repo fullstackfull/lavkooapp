@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -47,7 +48,8 @@ class LavkooProductList extends StatelessWidget {
   Widget build(BuildContext context) {
     final products = this.products;
     if (products == null) {
-      return SliverToBoxAdapter(child: bones ?? const ProductShimmer());
+      return SliverToBoxAdapter(
+          child: LavkooIfReached(child: bones ?? const ProductShimmer()));
     }
     if (products.isEmpty) {
       return SliverFillRemaining(

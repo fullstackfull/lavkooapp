@@ -86,9 +86,11 @@ class _RestockListScreenState extends State<RestockListScreen> {
         ],
         slivers: [
           if (!isLoggedIn)
-            const SliverToBoxAdapter(
-                child:
-                    NotLoggedInWidget(fromPage: RouterHelper.restockListScreen))
+            SliverToBoxAdapter(
+              child: NotLoggedInWidget(
+                  message: getTranslated('sign_in_to_see_awaited', context),
+                  fromPage: RouterHelper.restockListScreen),
+            )
           else if (model == null && restock.isUnanswered)
             SliverToBoxAdapter(
               child:

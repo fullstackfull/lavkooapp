@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -25,19 +26,35 @@ class _LavkooBonesState extends State<LavkooBones>
   late final AnimationController _way =
       AnimationController(vsync: this, duration: LavkooBones._round);
   final GlobalKey _place = GlobalKey();
+  bool _mayShine = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ShopsAnswer.trouble.addListener(_shine);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isLit = _BoneLight.of(context) == null &&
+    _mayShine = _BoneLight.of(context) == null &&
         LavkooMotion.of(context).distance > 0 &&
         LavkooLook.of(context).components.loading != LookLoading.none;
-    if (isLit && !_way.isAnimating) _way.repeat();
-    if (!isLit) _way.stop();
+    _shine();
+  }
+
+  /// Nothing is on its way where the shop does not answer.
+  void _shine() {
+    if (!_mayShine || ShopsAnswer.trouble.value != null) {
+      _way.reset();
+    } else if (!_way.isAnimating) {
+      _way.repeat();
+    }
   }
 
   @override
   void dispose() {
+    ShopsAnswer.trouble.removeListener(_shine);
     _way.dispose();
     super.dispose();
   }

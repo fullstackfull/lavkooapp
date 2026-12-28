@@ -76,11 +76,11 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
         _ => PictureWall(products: products, place: _place),
       };
 
-  Widget? get _bones => switch (widget.productType) {
+  Widget get _bones => switch (widget.productType) {
         ProductType.bestSelling =>
           const LavkooSkeleton(count: 6, height: 132, hasPicture: true),
         ProductType.discountedProduct => HangingOffers.bones(),
-        _ => null,
+        _ => PictureWall.bones(),
       };
 
   String _getTitle(ProductType productType) => switch (productType) {

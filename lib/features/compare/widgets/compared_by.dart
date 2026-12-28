@@ -29,10 +29,11 @@ class ComparedNames extends StatelessWidget {
   static TextScaler _scalerIn(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
 
-  static int _linesIn(BuildContext context) => hasLargeLetters(context) ? 3 : 2;
+  static int _linesIn(BuildContext context, int places) =>
+      places > 2 || hasLargeLetters(context) ? 3 : 2;
 
-  static double heightOf(BuildContext context) =>
-      _scalerIn(context).scale(_size) * _line * _linesIn(context) + 22;
+  static double heightOf(BuildContext context, {required int places}) =>
+      _scalerIn(context).scale(_size) * _line * _linesIn(context, places) + 22;
 
   @override
   Widget build(BuildContext context) => SideBySide(
@@ -55,7 +56,7 @@ class ComparedNames extends StatelessWidget {
         color: LavkooLook.of(context).palette.text);
 
     return LavkooWholeWords(Text(name,
-        maxLines: _linesIn(context),
+        maxLines: _linesIn(context, places),
         textScaler: _scalerIn(context),
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,

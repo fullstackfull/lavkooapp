@@ -18,6 +18,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A page of the app: its name written large at the top of what is read, gathering into the header of the look as the page scrolls, and what
@@ -183,15 +184,24 @@ class LavkooPage extends StatelessWidget {
 }
 
 /// Over a page that the shop does not answer: what stands in the way, and a way to ask again.
-class LavkooNoAnswer extends StatelessWidget {
+class LavkooNoAnswer extends StatefulWidget {
   const LavkooNoAnswer({super.key, this.onRetry});
 
   final Future<void> Function()? onRetry;
 
+  @override
+  State<LavkooNoAnswer> createState() => _LavkooNoAnswerState();
+}
+
+class _LavkooNoAnswerState extends State<LavkooNoAnswer> {
+  bool _isAsking = false;
+
   /// A page that cannot read itself again is opened anew in its own place.
-  void _again(BuildContext context) {
-    if (onRetry case final retry?) {
-      retry();
+  Future<void> _again() async {
+    if (widget.onRetry case final retry?) {
+      setState(() => _isAsking = true);
+      await retry();
+      if (mounted) setState(() => _isAsking = false);
       return;
     }
     final here = GoRouterState.of(context);
@@ -219,11 +229,18 @@ class LavkooNoAnswer extends StatelessWidget {
                     style:
                         textMedium.copyWith(fontSize: 14, color: palette.text)),
               ),
-              TextButton(
-                onPressed: () => _again(context),
-                child: Text(getTranslated('RETRY', context)!,
-                    style: textBold.copyWith(
-                        fontSize: 14, color: palette.primary)),
+              SizedBox(
+                height: 48,
+                child: _isAsking
+                    ? const AspectRatio(
+                        aspectRatio: 1,
+                        child: Center(child: LavkooRings(width: 26)))
+                    : TextButton(
+                        onPressed: _again,
+                        child: Text(getTranslated('RETRY', context)!,
+                            style: textBold.copyWith(
+                                fontSize: 14, color: palette.primary)),
+                      ),
               ),
             ]),
           );

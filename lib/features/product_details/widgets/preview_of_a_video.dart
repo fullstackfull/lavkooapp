@@ -8,9 +8,13 @@ import 'package:video_player/video_player.dart';
 
 /// Shows a film in a window of its own shape, and over the whole screen where that is asked for.
 class PreviewOfAVideo extends StatefulWidget {
-  const PreviewOfAVideo({super.key, required this.url});
+  const PreviewOfAVideo(
+      {super.key, required this.url, required this.onFailure});
 
   final String url;
+
+  /// Is told when the phone does not open it.
+  final VoidCallback onFailure;
 
   @override
   State<PreviewOfAVideo> createState() => _PreviewOfAVideoState();
@@ -20,9 +24,21 @@ class _PreviewOfAVideoState extends State<PreviewOfAVideo> {
   late final VideoPlayerController _film = VideoPlayerController.networkUrl(
     Uri.parse(widget.url),
     videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-  )
-    ..setLooping(true)
-    ..initialize();
+  )..setLooping(true);
+
+  @override
+  void initState() {
+    super.initState();
+    _begin();
+  }
+
+  Future<void> _begin() async {
+    try {
+      await _film.initialize();
+    } on Exception {
+      widget.onFailure();
+    }
+  }
 
   @override
   void dispose() {

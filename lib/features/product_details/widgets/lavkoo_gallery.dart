@@ -36,6 +36,7 @@ class LavkooGallery extends StatefulWidget {
     this.corner,
     this.glow,
     this.isGone = false,
+    this.instead,
   });
 
   final LavkooLook look;
@@ -66,6 +67,9 @@ class LavkooGallery extends StatefulWidget {
 
   /// Whether nothing is left of it. The lamp is turned down then.
   final bool isGone;
+
+  /// What stands in the niche where no photograph will come.
+  final Widget? instead;
 
   /// The room the page's own buttons take under the clock.
   static const double header = 58;
@@ -226,10 +230,13 @@ class _LavkooGalleryState extends State<LavkooGallery> {
           outline: const NicheOutline(foot: 22),
           isDimmed: false,
           child: ColoredBox(
-            color: widget.look.palette.surfaceAlt,
+            color: widget.instead == null
+                ? widget.look.palette.surfaceAlt
+                : widget.look.night.garden.fill,
             child: Stack(fit: StackFit.expand, children: [
               if (widget.photos.isEmpty)
-                const LavkooBone(outline: NicheOutline(foot: 22))
+                widget.instead ??
+                    const LavkooBone(outline: NicheOutline(foot: 22))
               else
                 GestureDetector(
                   onTap: widget.onOpen,
@@ -240,7 +247,8 @@ class _LavkooGalleryState extends State<LavkooGallery> {
                     itemBuilder: (context, index) => _photo(index, size),
                   ),
                 ),
-              IgnorePointer(child: _LightOnThePhoto(isGone: widget.isGone)),
+              if (widget.instead == null)
+                IgnorePointer(child: _LightOnThePhoto(isGone: widget.isGone)),
               ...widget.inTheNiche,
             ]),
           ),

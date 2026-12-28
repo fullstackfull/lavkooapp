@@ -71,24 +71,32 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
             padding: const EdgeInsets.symmetric(horizontal: SideBySide.outside),
             child: LavkooStage(
               light: const StageLight(floor: .86, spread: 1.1),
-              padding: const EdgeInsets.only(top: 26, bottom: 10),
-              child: Stack(alignment: Alignment.bottomCenter, children: [
-                const LavkooBoard(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: LavkooBoard.top),
-                  child: SideBySide(edge: SideBySide.inside, [
+              padding: const EdgeInsets.only(top: 26, bottom: 6),
+              child: Column(children: [
+                Stack(alignment: Alignment.bottomCenter, children: [
+                  const LavkooBoard(),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: LavkooBoard.top),
+                    child: SideBySide(edge: SideBySide.inside, [
+                      for (var place = 0; place < places; place++)
+                        if (isOnItsWay)
+                          const ComparedBones()
+                        else if (place < kept.length)
+                          CompareCard(
+                              key: ValueKey(kept[place].id),
+                              product: products[place])
+                        else
+                          const EmptyPlace(),
+                    ]),
+                  ),
+                ]),
+                if (kept.isNotEmpty)
+                  SideBySide(edge: SideBySide.inside, [
                     for (var place = 0; place < places; place++)
-                      if (isOnItsWay)
-                        const ComparedBones()
-                      else if (place < kept.length)
-                        CompareCard(
-                            key: ValueKey(kept[place].id),
-                            product: products[place],
-                            compareId: kept[place].id)
-                      else
-                        const EmptyPlace(),
+                      place < kept.length
+                          ? ChooseAnother(compareId: kept[place].id)
+                          : const SizedBox.shrink(),
                   ]),
-                ),
               ]),
             ),
           ),
@@ -97,7 +105,7 @@ class _CompareProductScreenState extends State<CompareProductScreen> {
           SliverToBoxAdapter(child: isOnItsWay ? null : const _HowItWorks())
         else ...[
           LavkooPinned(
-            height: ComparedNames.heightOf(context),
+            height: ComparedNames.heightOf(context, places: places),
             child: ComparedNames(products, places: places),
           ),
           SliverToBoxAdapter(

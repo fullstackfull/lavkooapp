@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -56,19 +57,19 @@ class EmptyShelf extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.fromLTRB(32, 26, 32, 12),
         child: Column(children: [
-          Text(title,
+          LavkooEvenLines(Text(title,
               textAlign: TextAlign.center,
               style: tajawalBlack.copyWith(
-                  fontSize: 23, height: 1.4, color: look.palette.text)),
+                  fontSize: 23, height: 1.4, color: look.palette.text))),
           if (note case final note?)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(note,
+              child: LavkooEvenLines(Text(note,
                   textAlign: TextAlign.center,
                   style: textRegular.copyWith(
                       fontSize: 15,
                       height: 1.6,
-                      color: look.palette.mutedText)),
+                      color: look.palette.mutedText))),
             ),
           if (action case final action?)
             Padding(

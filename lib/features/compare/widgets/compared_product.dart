@@ -29,17 +29,15 @@ class _Niche extends StatelessWidget {
       AspectRatio(aspectRatio: _shape, child: child);
 }
 
-/// A product of the comparison in its niche: a touch leads to its page, and in the free corners of the arch it is changed for another one or
-/// taken away.
+/// A product of the comparison in its niche: a touch leads to its page, and in the free corner of the arch it is taken away.
 class CompareCard extends StatelessWidget {
-  const CompareCard({super.key, required this.product, this.compareId});
+  const CompareCard({super.key, required this.product});
 
   final Product? product;
-  final int? compareId;
 
   static const double _button = 34;
 
-  /// How far the buttons stand out over the corners of the niche.
+  /// How far the button stands out over the corner of the niche.
   static const double _out = 13;
 
   @override
@@ -70,15 +68,6 @@ class CompareCard extends StatelessWidget {
       ),
       PositionedDirectional(
         top: -_out,
-        start: -_out,
-        child: LavkooRoundGlass(
-            size: _button,
-            icon: Icons.swap_horiz_rounded,
-            label: getTranslated('choose_another', context)!,
-            onTap: () => findToCompare(context, insteadOf: compareId)),
-      ),
-      PositionedDirectional(
-        top: -_out,
         end: -_out,
         child: LavkooRoundGlass(
             size: _button,
@@ -88,6 +77,38 @@ class CompareCard extends StatelessWidget {
                 context.read<CompareController>().addCompareList(product.id!)),
       ),
     ]);
+  }
+}
+
+/// On the front of the counter, under a product: another one is chosen in its place.
+class ChooseAnother extends StatelessWidget {
+  const ChooseAnother({super.key, required this.compareId});
+
+  final int? compareId;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = LavkooLook.of(context).garden.sandText;
+
+    return LavkooPress(
+      outline: RoundOutline.all(16),
+      label: getTranslated('choose_another', context),
+      onTap: () => findToCompare(context, insteadOf: compareId),
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: 44,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(children: [
+              Icon(Icons.swap_horiz_rounded, size: 18, color: ink),
+              const SizedBox(width: 6),
+              Text(getTranslated('change', context)!,
+                  style: textBold.copyWith(fontSize: 14, color: ink)),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 

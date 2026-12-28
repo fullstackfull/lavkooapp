@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
@@ -19,6 +20,7 @@ import '../app_screen_harness.dart';
 import 'worn.dart';
 
 const _shades = 12;
+const _photo = 'http://127.0.0.1/lips.webp';
 
 /// Twelve shades in two sizes. The big size of a shade costs more, the third shade is gone, and a tenth is taken off all of them.
 ProductDetailsModel _product() => ProductDetailsModel.fromJson({
@@ -32,6 +34,7 @@ ProductDetailsModel _product() => ProductDetailsModel.fromJson({
       'current_stock': 100,
       'minimum_order_qty': 1,
       'added_by': 'admin',
+      'thumbnail_full_url': {'key': 'lips.webp', 'path': _photo, 'status': 200},
       'category_ids': <dynamic>[],
       'images': <dynamic>[],
       'attributes': <dynamic>[],
@@ -129,6 +132,16 @@ void main() {
       .last
       .data!;
 
+  testWidgets('a shade without a picture of its own is shown on the product\'s',
+      (tester) async {
+    await open(tester, const {});
+
+    expect(
+        find.byWidgetPredicate(
+            (widget) => widget is CustomImageWidget && widget.image == _photo),
+        findsOneWidget);
+  });
+
   testWidgets(
       'every shade stands on the page and no price in an option until the look asks',
       (tester) async {
@@ -158,13 +171,15 @@ void main() {
             of: list, matching: find.text(words('en', 'out_of_stock'))),
         findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('10  Shade 10'), 120,
+    await tester.scrollUntilVisible(find.text('Shade 10'), 120,
         scrollable:
             find.descendant(of: list, matching: find.byType(Scrollable)));
-    await tester.ensureVisible(find.text('10  Shade 10'));
+    await tester.ensureVisible(find.text('Shade 10'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('10  Shade 10'));
+    await tester.tap(find.text('Shade 10'));
     await tester.pumpAndSettle();
+    expect(find.text('10  Shade 10'), findsOneWidget,
+        reason: 'the one that is looked at is laid on over the palette');
     expect(details.variantIndex, 0,
         reason: 'nothing is chosen before the button');
 
@@ -177,12 +192,33 @@ void main() {
         reason: 'the chosen one took a place on the line');
   });
 
+  testWidgets(
+      'a shade of which nothing is left says so over the palette, which stays in its place',
+      (tester) async {
+    await open(tester, const {'page_shades': 'sheet'});
+    await tester.tap(find.textContaining('+'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(EveryShadeSheet);
+    Finder said(String key) =>
+        find.descendant(of: sheet, matching: find.text(words('en', key)));
+    final place = tester.getTopLeft(find.text('Shade 2'));
+    expect(said('in_stock'), findsOneWidget);
+    expect(said('out_of_stock'), findsOneWidget);
+
+    await tester.tap(find.text('Shade 3'));
+    await tester.pumpAndSettle();
+    expect(find.text('3  Shade 3'), findsOneWidget);
+    expect(said('in_stock'), findsNothing);
+    expect(said('out_of_stock'), findsNWidgets(2));
+    expect(tester.getTopLeft(find.text('Shade 2')), place);
+  });
+
   testWidgets('a list that is closed leaves the shade as it was',
       (tester) async {
     await open(tester, const {'page_shades': 'sheet'});
     await tester.tap(find.textContaining('+'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2  Shade 2'));
+    await tester.tap(find.text('Shade 2'));
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
 

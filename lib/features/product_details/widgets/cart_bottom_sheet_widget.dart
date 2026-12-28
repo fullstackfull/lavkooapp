@@ -101,7 +101,7 @@ class _WhatItIs extends StatelessWidget {
         height: 116,
         child: LavkooWindow(
           outline: const NicheOutline(foot: 14),
-          child: CustomImageWidget(image: choice.picture ?? ''),
+          child: CustomImageWidget(image: choice.photo),
         ),
       ),
       const SizedBox(width: 16),
