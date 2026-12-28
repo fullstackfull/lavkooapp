@@ -113,6 +113,7 @@ class LavkooProductCard extends StatelessWidget {
 
   /// The widest a rating is written beside the brand.
   static const double _ratingMost = 104;
+  static const double _besideTheMaker = 6;
 
   /// Whether a card of this look has a button with words under its own, and not a round one in the
   /// corner of its photograph.
@@ -419,13 +420,19 @@ class LavkooProductCard extends StatelessWidget {
         children: [if (maker != null) maker, if (thought != null) thought],
       );
     }
-    return Row(children: [
-      if (maker != null) Expanded(child: maker),
-      if (thought != null) ...[
-        if (maker != null) const SizedBox(width: 6),
-        thought,
-      ],
-    ]);
+    return LayoutBuilder(
+      builder: (context, line) => Row(children: [
+        if (maker != null) Expanded(child: maker),
+        if (thought != null) ...[
+          if (maker != null) const SizedBox(width: _besideTheMaker),
+          ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth:
+                      line.maxWidth - (maker == null ? 0 : _besideTheMaker)),
+              child: thought),
+        ],
+      ]),
+    );
   }
 
   Widget _stars(BuildContext context, String average, String many,
