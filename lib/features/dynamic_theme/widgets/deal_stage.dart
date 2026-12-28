@@ -232,11 +232,15 @@ class _DealStageState extends State<DealStage> with OrdersFromACard {
                 ),
               if (widget.subtitle case final subtitle?) line(subtitle, quiet),
               const SizedBox(height: 8),
-              ProductWords(widget.product,
-                  size: 15,
-                  maxLines: 3,
-                  isCentred: isCentred,
-                  ink: isOnLamp ? ink : null),
+              WayToProduct(
+                widget.product,
+                tag: WayToProduct.tagOf(widget.product, widget.name),
+                child: ProductWords(widget.product,
+                    size: 15,
+                    maxLines: 3,
+                    isCentred: isCentred,
+                    ink: isOnLamp ? ink : null),
+              ),
               _shades(isOnLamp ? ink : null),
               if (widget.endsAt case final endsAt?)
                 Padding(
