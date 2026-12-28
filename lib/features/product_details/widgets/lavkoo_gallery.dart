@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
@@ -90,7 +91,7 @@ class LavkooGallery extends StatefulWidget {
 /// Where everything on the stage stands, measured from where the page begins to be read.
 class _Plan {
   const _Plan._(
-      {required this.stage, required this.niche, required this.hasThumbs});
+      {required this.stage, required this.niche, required this.thumbs});
 
   factory _Plan.of(BuildContext context,
       {required LavkooLook look, required int photos}) {
@@ -107,13 +108,32 @@ class _Plan {
     return _Plan._(
       stage: Size(screen.width, top + height + floor),
       niche: Rect.fromLTWH(_start + (room - width) / 2, top, width, height),
-      hasThumbs: hasThumbs,
+      thumbs: hasThumbs ? 1 : 0,
     );
   }
 
+  /// On the way from [from] to [to].
+  factory _Plan.between(_Plan from, _Plan to, double way) => _Plan._(
+        stage: Size.lerp(from.stage, to.stage, way)!,
+        niche: Rect.lerp(from.niche, to.niche, way)!,
+        thumbs: lerpDouble(from.thumbs, to.thumbs, way)!,
+      );
+
   final Size stage;
   final Rect niche;
-  final bool hasThumbs;
+
+  /// How much there is of the photographs in small beside the niche.
+  final double thumbs;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Plan &&
+      other.stage == stage &&
+      other.niche == niche &&
+      other.thumbs == thumbs;
+
+  @override
+  int get hashCode => Object.hash(stage, niche, thumbs);
 
   static const double _start = 24;
   static const double _between = 14;
@@ -125,6 +145,13 @@ class _Plan {
   static const double floor = 82;
   static const double notch = 72;
   static const Size thumb = Size(56, 66);
+}
+
+class _PlanTween extends Tween<_Plan> {
+  _PlanTween({super.end});
+
+  @override
+  _Plan lerp(double t) => _Plan.between(begin!, end!, t);
 }
 
 class _LavkooGalleryState extends State<LavkooGallery> {
@@ -157,10 +184,24 @@ class _LavkooGalleryState extends State<LavkooGallery> {
     }
   }
 
+  /// While the page is on its way one photograph has the stage for itself. It moves over once the others are there.
   @override
   Widget build(BuildContext context) {
+    final motion = LavkooMotion.of(context);
+
+    return TweenAnimationBuilder(
+      tween: _PlanTween(
+          end: _Plan.of(context,
+              look: widget.look, photos: widget.photos.length)),
+      duration:
+          motion.moves(MotionFeature.gallery) ? motion.duration : Duration.zero,
+      curve: motion.curve,
+      builder: (context, plan, _) => _standing(plan),
+    );
+  }
+
+  Widget _standing(_Plan plan) {
     final look = widget.look;
-    final plan = _Plan.of(context, look: look, photos: widget.photos.length);
     final hasMany = widget.photos.length > 1;
     final corners = look.stageCorners.bottomLeft.y;
 
@@ -192,15 +233,16 @@ class _LavkooGalleryState extends State<LavkooGallery> {
                   top: plan.niche.top,
                   width: plan.niche.width,
                   height: plan.niche.height,
-                  child: _niche(plan.niche.size),
+                  child: _niche(),
                 ),
-                if (plan.hasThumbs)
+                if (plan.thumbs > 0)
                   PositionedDirectional(
                     end: _Plan._edge,
                     top: plan.niche.top,
                     width: _Plan.thumb.width,
                     height: plan.niche.height - 12,
-                    child: _thumbs(),
+                    child: Opacity(
+                        opacity: plan.thumbs.clamp(0, 1), child: _thumbs()),
                   )
                 else if (hasMany)
                   PositionedDirectional(
@@ -221,7 +263,7 @@ class _LavkooGalleryState extends State<LavkooGallery> {
     );
   }
 
-  Widget _niche(Size size) => Semantics(
+  Widget _niche() => Semantics(
         button: widget.onOpen != null,
         image: true,
         label: widget.label,
@@ -244,7 +286,7 @@ class _LavkooGalleryState extends State<LavkooGallery> {
                     controller: _pages,
                     itemCount: widget.photos.length,
                     onPageChanged: widget.onTurn,
-                    itemBuilder: (context, index) => _photo(index, size),
+                    itemBuilder: (context, index) => _photo(index),
                   ),
                 ),
               if (widget.instead == null)
@@ -255,11 +297,15 @@ class _LavkooGalleryState extends State<LavkooGallery> {
         ),
       );
 
-  Widget _photo(int index, Size size) {
+  /// A photograph wider than the niche is cut at its sides, and is sharp in what is left of it.
+  static const double _wideOfTheScreen = 1.5;
+
+  Widget _photo(int index) {
+    // Decoded for the screen and not for the niche: the one that came along is then the very same picture where the niche grows narrower.
+    final drawnWidth = MediaQuery.sizeOf(context).width * _wideOfTheScreen;
     Widget drawn(String image, {Widget? meanwhile}) => CustomImageWidget(
           image: image,
-          width: size.width,
-          height: size.height,
+          drawnWidth: drawnWidth,
           fit: BoxFit.cover,
           meanwhile: meanwhile,
         );
