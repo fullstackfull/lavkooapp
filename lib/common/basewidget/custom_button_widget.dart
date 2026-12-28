@@ -16,7 +16,6 @@ class CustomButton extends StatelessWidget {
   final Color? loadingColor;
   final double? radius;
   final double? fontSize;
-  final String? leftIcon;
   final double? borderWidth;
   final bool isLoading;
   final double buttonHeight;
@@ -31,7 +30,6 @@ class CustomButton extends StatelessWidget {
     this.radius,
     this.textColor,
     this.fontSize,
-    this.leftIcon,
     this.borderColor,
     this.loadingColor = Colors.white,
     this.borderWidth,
@@ -62,7 +60,6 @@ class CustomButton extends StatelessWidget {
           : backgroundColor == null && textColor == Colors.white
               ? null
               : textColor,
-      icon: leftIcon == null ? null : Image.asset(leftIcon!, width: 20),
       fontSize: fontSize ?? 15,
       // A finger needs 48; a button a caller made small on purpose sits in a row that is.
       height: buttonHeight < 45 ? buttonHeight : math.max(48, buttonHeight),

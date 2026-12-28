@@ -8,7 +8,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 class CustomImageWidget extends StatelessWidget {
   final String image;
@@ -22,12 +21,11 @@ class CustomImageWidget extends StatelessWidget {
 
   /// The part of the image that stays in sight where it is cut.
   final Alignment alignment;
-  final String? placeholder;
 
-  /// What stands in its place until it is loaded, instead of [placeholder].
+  /// What stands in its place until it is loaded, instead of a quiet part of the page.
   final Widget? meanwhile;
 
-  /// What stands in its place where there is none or it did not come, instead of [placeholder].
+  /// What stands in its place where there is none or it did not come, instead of an empty stage.
   final Widget? instead;
   const CustomImageWidget(
       {super.key,
@@ -37,22 +35,20 @@ class CustomImageWidget extends StatelessWidget {
         this.drawnWidth,
         this.fit = BoxFit.cover,
         this.alignment = Alignment.center,
-        this.placeholder = Images.placeholder,
         this.meanwhile,
         this.instead});
 
   @override
   Widget build(BuildContext context) {
     // Guard: empty or whitespace-only URL causes CachedNetworkImage to crash
-    // with "No host specified in URI file:///" — fall back to placeholder.
+    // with "No host specified in URI file:///" — an empty stage stands there.
     final String url = image.trim();
     if (url.isEmpty) {
-      return instead ?? _placeholder(context, fit ?? BoxFit.cover);
+      return instead ?? _nothing();
     }
     final fade = LavkooMotion.of(context).duration * .6;
     return CachedNetworkImage(
-      placeholder: (context, _) =>
-          meanwhile ?? _placeholder(context, BoxFit.cover, isOnItsWay: true),
+      placeholder: (context, _) => meanwhile ?? _nothing(isOnItsWay: true),
       imageUrl: url,
       fit: fit ?? BoxFit.cover,
       alignment: alignment,
@@ -62,8 +58,7 @@ class CustomImageWidget extends StatelessWidget {
       // What stood in its place goes out over it: were both half gone at once, the ground would shine through two photographs.
       fadeInDuration: meanwhile == null ? fade : Duration.zero,
       fadeOutDuration: fade,
-      errorWidget: (context, _, __) =>
-          instead ?? _placeholder(context, BoxFit.cover),
+      errorWidget: (context, _, __) => instead ?? _nothing(),
     );
   }
 
@@ -81,22 +76,15 @@ class CustomImageWidget extends StatelessWidget {
         1, (drawn * MediaQuery.devicePixelRatioOf(context)).ceil());
   }
 
-  /// In a look the place of a photo is a quiet part of the page while the photo is on its way, and an
-  /// empty stage where there is none: never a grey picture of a picture.
-  Widget _placeholder(BuildContext context, BoxFit fit,
-      {bool isOnItsWay = false}) {
-    if ((placeholder ?? Images.placeholder) == Images.placeholder) {
-      return SizedBox(
+  /// The place of a photo is a quiet part of the page while the photo is on its way, and an empty stage
+  /// where there is none: never a grey picture of a picture.
+  Widget _nothing({bool isOnItsWay = false}) => SizedBox(
         height: height,
         width: width,
         child: isOnItsWay
             ? const LavkooBone(outline: RoundOutline(BorderRadius.zero))
             : const _EmptyStage(),
       );
-    }
-    return Image.asset(placeholder ?? Images.placeholder,
-        height: height, width: width, fit: fit);
-  }
 }
 
 /// A stage that is lit and has nothing on it.

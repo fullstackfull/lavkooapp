@@ -112,7 +112,7 @@ class LavkooShadePicker extends StatelessWidget {
                         color: ThemeData.estimateBrightnessForColor(color) ==
                                 Brightness.dark
                             ? Colors.white
-                            : Colors.black87)
+                            : Colors.black)
                     : null,
               ),
             ),
