@@ -207,8 +207,8 @@
   "payment_failed": "Payment failed",
   "payment_cancelled": "Payment cancelled",
   "your_payment_successfully_done": "Your payment successfully done.",
-  "your_payment_failed": "Something went wrong. Your payment failed.",
-  "your_payment_cancelled": "You cancelled your payment.",
+  "your_payment_failed": "You can try again or choose another way to pay.",
+  "your_payment_cancelled": "You can try again or choose another way to pay.",
   "create_new_account": "Create New Account",
   "pay_now": "Pay now",
   "no_connection": "No connection",
@@ -3048,5 +3048,7 @@
   "track_orders": "Track the orders",
   "shop_does_not_answer": "The shop is not answering",
   "try_again_in_a_while": "Please try again in a little while.",
-  "back_soon": "We will be back soon."
+  "back_soon": "We will be back soon.",
+  "for_a_larger_basket": "For a larger basket",
+  "off_the_whole_set": "off in your basket when you buy the whole set"
 }

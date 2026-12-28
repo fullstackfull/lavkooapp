@@ -206,8 +206,8 @@
   "payment_failed": "لم تكتمل عملية الدفع",
   "payment_cancelled": "أُلغيت عملية الدفع",
   "your_payment_successfully_done": "تم الدفع بنجاح.",
-  "your_payment_failed": "حدث خطأ ولم تكتمل عملية الدفع.",
-  "your_payment_cancelled": "ألغيت عملية الدفع.",
+  "your_payment_failed": "يمكنك المحاولة مرة أخرى أو اختيار طريقة دفع أخرى.",
+  "your_payment_cancelled": "يمكنك المحاولة مرة أخرى أو اختيار طريقة دفع أخرى.",
   "create_new_account": "إنشاء حساب جديد",
   "pay_now": "ادفع الآن",
   "no_connection": "لا يوجد اتصال",
@@ -3104,5 +3104,7 @@
   "track_orders": "تتبّع الطلبات",
   "shop_does_not_answer": "المتجر لا يستجيب الآن",
   "try_again_in_a_while": "حاول مرة أخرى بعد قليل.",
-  "back_soon": "سنعود قريبًا."
+  "back_soon": "سنعود قريبًا.",
+  "for_a_larger_basket": "لسلة أكبر",
+  "off_the_whole_set": "خصم من السلة عند شراء الطقم كاملًا"
 }

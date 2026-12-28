@@ -205,8 +205,8 @@
   "payment_failed": "Pago fallido",
   "payment_cancelled": "Pago cancelado",
   "your_payment_successfully_done": "Su pago se realizó exitosamente.",
-  "your_payment_failed": "Algo salió mal. Su pago falló.",
-  "your_payment_cancelled": "Cancelaste tu pago.",
+  "your_payment_failed": "Puedes intentarlo de nuevo o elegir otra forma de pago.",
+  "your_payment_cancelled": "Puedes intentarlo de nuevo o elegir otra forma de pago.",
   "create_new_account": "Crear nueva cuenta",
   "pay_now": "Paga ahora",
   "no_connection": "Sin conexión",
@@ -731,7 +731,7 @@
   "order_placed_date": "Pedido realizado",
   "paid": "Pagado",
   "fund_added_into_wallet": "Fondo agregado a la billetera",
-  "your_fund_successfully_added_to_your_wallet": "Su fondo se agregó exitosamente a su billetera",
+  "your_fund_successfully_added_to_your_wallet": "Puedes pagar con él en tu próximo pedido.",
   "copied": "¡Copiado!",
   "new_seller": "Nueva tienda",
   "all_seller": "Toda la tienda",
@@ -1100,5 +1100,7 @@
   "about_others_ease": "Dispersas y desordenadas",
   "about_ours_delivery": "Entrega rápida y fiable en todas las zonas",
   "about_others_delivery": "Entrega limitada y lenta",
-  "about_website": "Sitio web"
+  "about_website": "Sitio web",
+  "for_a_larger_basket": "Para una cesta mayor",
+  "off_the_whole_set": "de descuento en la cesta al comprar el conjunto completo"
 }

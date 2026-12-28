@@ -210,8 +210,8 @@
   "payment_failed": "भुगतान विफल रही",
   "payment_cancelled": "रद्द भुगतान",
   "your_payment_successfully_done": "आपका भुगतान सफलतापूर्वक किया गया।",
-  "your_payment_failed": "कुछ गलत हो गया। आपका भुगतान विफल रहा।",
-  "your_payment_cancelled": "आपने अपना भुगतान रद्द कर दिया।",
+  "your_payment_failed": "आप फिर से कोशिश कर सकते हैं या भुगतान का दूसरा तरीका चुन सकते हैं।",
+  "your_payment_cancelled": "आप फिर से कोशिश कर सकते हैं या भुगतान का दूसरा तरीका चुन सकते हैं।",
   "create_new_account": "नया खाता बनाएँ",
   "pay_now": "अब भुगतान करें",
   "no_connection": "कोई कनेक्शन नहीं",
@@ -735,7 +735,7 @@
   "order_placed_date": "आदेश रखा",
   "paid": "चुकाया गया",
   "fund_added_into_wallet": "बटुए में जोड़ा गया निधि",
-  "your_fund_successfully_added_to_your_wallet": "आपका फंड सफलतापूर्वक आपके वॉलेट में जोड़ा गया",
+  "your_fund_successfully_added_to_your_wallet": "आप अपने अगले ऑर्डर का भुगतान इससे कर सकते हैं।",
   "copied": "कॉपी!",
   "new_seller": "नया गोदाम",
   "all_seller": "सभी भंडार",
@@ -1102,5 +1102,7 @@
   "about_others_ease": "बिखरे और अव्यवस्थित",
   "about_ours_delivery": "हर क्षेत्र में तेज़ और भरोसेमंद डिलीवरी",
   "about_others_delivery": "सीमित और धीमी डिलीवरी",
-  "about_website": "वेबसाइट"
+  "about_website": "वेबसाइट",
+  "for_a_larger_basket": "बड़ी टोकरी के लिए",
+  "off_the_whole_set": "पूरा सेट ख़रीदने पर कार्ट में छूट"
 }

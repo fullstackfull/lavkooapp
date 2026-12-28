@@ -205,8 +205,8 @@
   "payment_failed": "পেমেন্ট ফেইলড হয়েছে",
   "payment_cancelled": "পেমেন্ট ক্যানসেলড",
   "your_payment_successfully_done": "আপনার পেমেন্ট সফলভাবে সম্পন্ন হয়েছে।",
-  "your_payment_failed": "কিছু ভুল হয়েছে, আপনার পেমেন্ট ফেইলড হয়েছে।",
-  "your_payment_cancelled": "আপনি আপনার পেমেন্ট ক্যানসেলড করেছেন।",
+  "your_payment_failed": "আপনি আবার চেষ্টা করতে পারেন বা অন্য উপায়ে পেমেন্ট করতে পারেন।",
+  "your_payment_cancelled": "আপনি আবার চেষ্টা করতে পারেন বা অন্য উপায়ে পেমেন্ট করতে পারেন।",
   "create_new_account": "নতুন অ্যাকাউন্ট তৈরি করুন",
   "pay_now": "এখন পরিশোধ করুন",
   "no_connection": "সংযোগ নেই",
@@ -731,7 +731,7 @@
   "order_placed_date": "অর্ডার স্থাপন",
   "paid": "প্রদত্ত",
   "fund_added_into_wallet": "ওয়ালেটে ফান্ড যোগ করা হয়েছে",
-  "your_fund_successfully_added_to_your_wallet": "আপনার ফান্ড সফলভাবে আপনার ওয়ালেটে যুক্ত হয়েছে",
+  "your_fund_successfully_added_to_your_wallet": "আপনি পরের অর্ডারে এটি দিয়ে পেমেন্ট করতে পারেন।",
   "copied": "কপি করা হয়েছে!",
   "new_seller": "নতুন স্টোর",
   "all_seller": "সমস্ত স্টোর",
@@ -1100,5 +1100,7 @@
   "about_others_ease": "বিচ্ছিন্ন ও অগোছালো",
   "about_ours_delivery": "সব এলাকায় দ্রুত ও নির্ভরযোগ্য ডেলিভারি",
   "about_others_delivery": "সীমিত ও ধীর ডেলিভারি",
-  "about_website": "ওয়েবসাইট"
+  "about_website": "ওয়েবসাইট",
+  "for_a_larger_basket": "আরও বড় ঝুড়ির জন্য",
+  "off_the_whole_set": "পুরো সেট কিনলে কার্টে ছাড়"
 }
