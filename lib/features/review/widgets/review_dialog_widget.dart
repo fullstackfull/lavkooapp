@@ -69,21 +69,13 @@ class _ReviewDialogState extends State<ReviewDialog> {
   }
 
   Future<void> loadData() async {
-    await Provider.of<ReviewController>(Get.context!, listen: false)
-        .getOrderWiseReview(widget.productID, widget.orderId);
-    if (Provider.of<ReviewController>(Get.context!, listen: false)
-            .orderWiseReview !=
-        null) {
-      Provider.of<ReviewController>(Get.context!, listen: false).setRating(
-          Provider.of<ReviewController>(Get.context!, listen: false)
-              .orderWiseReview!
-              .rating!);
-      _controller.text =
-          Provider.of<ReviewController>(Get.context!, listen: false)
-                  .orderWiseReview
-                  ?.comment ??
-              '';
-    }
+    final reviews = Provider.of<ReviewController>(Get.context!, listen: false);
+    await reviews.getOrderWiseReview(widget.productID, widget.orderId);
+    final written = reviews.orderWiseReview;
+    // The sheet may have been put away meanwhile.
+    if (!mounted || written == null) return;
+    reviews.setRating(written.rating!);
+    _controller.text = written.comment ?? '';
   }
 
   @override
