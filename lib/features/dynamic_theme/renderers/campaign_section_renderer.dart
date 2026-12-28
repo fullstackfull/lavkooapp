@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
@@ -20,10 +21,13 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The sections a shop speaks loudest with: one campaign that fills the screen, a strip that floats
@@ -330,6 +334,9 @@ class _FloatingStripState extends State<_FloatingStrip> {
   Timer? _comes;
   bool _isOpen = false;
 
+  /// How far above the strip the page begins to go out.
+  static const double _groundAbove = 16;
+
   ThemeSettings get _settings => widget.section.settings;
   String get _closedUntil => 'strip_closed_until_${widget.section.uuid}';
 
@@ -421,7 +428,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
       ),
     );
 
-    return Align(
+    final strip = Align(
       heightFactor: 1,
       alignment: switch (_settings.string('place')) {
         'start' => AlignmentDirectional.centerStart,
@@ -452,6 +459,22 @@ class _FloatingStripState extends State<_FloatingStrip> {
         ),
       ),
     );
+
+    // What runs on beneath it goes out in the ground, down to the edge of the screen, and is not
+    // read between the strip and the bar under it.
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned(
+        left: -FloatingStrips.air,
+        right: -FloatingStrips.air,
+        top: -_groundAbove,
+        bottom: -(MediaQuery.paddingOf(context).bottom + FloatingStrips.air),
+        child: const RepaintBoundary(
+          child: LavkooGroundPatch(
+              isAtTheFoot: true, softEdge: _groundAbove * 1.8),
+        ),
+      ),
+      strip,
+    ]);
   }
 
   Widget _held(BuildContext context,
@@ -502,6 +525,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         textDirection: directionOf(text),
+                        textAlign: beginningOf(context),
                         style: TextStyle(
                             color: ink,
                             fontSize: 14.5,
@@ -512,6 +536,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           textDirection: directionOf(detail),
+                          textAlign: beginningOf(context),
                           style: TextStyle(
                               color: quiet, fontSize: 13, height: 1.4)),
                   ],
@@ -569,44 +594,52 @@ class _Ticker extends StatelessWidget {
     final isLight = variant == 'light';
     final isPlain = variant == 'plain';
     final style = TextStyle(
-        color: isLight || isPlain ? palette.text : palette.onPrimary,
+        color: isLight || isPlain ? palette.text : look.garden.lampInk,
         fontSize: size,
         height: 1.35,
         fontWeight: weight);
     final messages = messagesOf(section);
-
-    return Material(
-      color: isPlain
-          ? Colors.transparent
-          : isLight
-              ? palette.surfaceAlt
-              : palette.primary,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: isLight
-              ? Border.symmetric(horizontal: BorderSide(color: palette.border))
-              : null,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: air),
-          child: RunningStrip(
-            time: Duration(
-                seconds: settings.integer('seconds', 40).clamp(10, 120)),
-            times: math.max(1, (_inARound / messages.length).ceil()),
-            isReversed: settings.flag('reverse', false),
-            label: messages.map((message) => message.string('text')).join('. '),
-            children: [
-              for (final message in messages)
-                Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _one(context, message, style)),
-            ],
-          ),
+    final running = Padding(
+      padding: EdgeInsets.symmetric(vertical: air),
+      child: _EndsSoftly(
+        by: isPlain ? 0 : _ribbon.cut,
+        child: RunningStrip(
+          time:
+              Duration(seconds: settings.integer('seconds', 40).clamp(10, 120)),
+          times: math.max(1, (_inARound / messages.length).ceil()),
+          isReversed: settings.flag('reverse', false),
+          label: messages.map((message) => message.string('text')).join('. '),
+          children: [
+            for (final message in messages)
+              Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _one(context, message, style)),
+          ],
         ),
       ),
     );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: isPlain
+          ? running
+          : DecoratedBox(
+              decoration: isLight
+                  ? PaneDecoration.of(look,
+                      kind: PaneKind.solid, outline: _ribbon)
+                  : PaneDecoration(
+                      outline: _ribbon,
+                      fill: look.buttonGradient,
+                      edge: const Color(0x99FFFFFF),
+                      line: const Color(0x00FFFFFF),
+                      shade: lampShade(look),
+                    ),
+              child: running,
+            ),
+    );
   }
+
+  static const _ribbon = RibbonOutline();
 
   List<Widget> _one(
       BuildContext context, ThemeSettings message, TextStyle style) {
@@ -648,4 +681,35 @@ class _Ticker extends StatelessWidget {
               child: mark),
     );
   }
+}
+
+/// Words that run past come out of the dark at one end and go back into it at the other, instead of
+/// being cut off in the middle of a letter.
+class _EndsSoftly extends StatelessWidget {
+  const _EndsSoftly({required this.by, required this.child});
+
+  /// How far from either end nothing is seen at all.
+  final double by;
+  final Widget child;
+
+  static const double _softness = 26;
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (box) {
+          final gone = (by / box.width).clamp(0.0, .5);
+          final whole = ((by + _softness) / box.width).clamp(0.0, .5);
+          return LinearGradient(
+            colors: const [
+              Color(0x00FFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            stops: [gone, whole, 1 - whole, 1 - gone],
+          ).createShader(box);
+        },
+        child: child,
+      );
 }
