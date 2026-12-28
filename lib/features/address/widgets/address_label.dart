@@ -113,9 +113,10 @@ class _Paper extends StatelessWidget {
                 tajawalBlack.copyWith(fontSize: 21, height: 1.35, color: ink)),
         const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: _Written(area, style: line)),
-          const SizedBox(width: 18),
+          Expanded(flex: 4, child: _Written(area, style: line)),
+          const SizedBox(width: 14),
           Expanded(
+              flex: 5,
               child: _Written(phone,
                   style: line, direction: TextDirection.ltr, isAtEnd: true)),
         ]),
@@ -154,16 +155,18 @@ class _Written extends StatelessWidget {
             : SizedBox(
                 key: const ValueKey(true),
                 width: double.infinity,
-                child: Text(words.trim(),
-                    maxLines: lines,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: direction,
-                    textAlign: isAtEnd
-                        ? (Directionality.of(context) == TextDirection.rtl
-                            ? TextAlign.left
-                            : TextAlign.right)
-                        : TextAlign.start,
-                    style: style)),
+                // A number is of no use without its end, so it is written smaller instead of cut.
+                child: isAtEnd
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(words.trim(),
+                            textDirection: direction, style: style))
+                    : Text(words.trim(),
+                        maxLines: lines,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: direction,
+                        style: style)),
       );
 }
 
