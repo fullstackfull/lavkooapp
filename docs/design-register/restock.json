@@ -5,8 +5,7 @@
     "holds": {
       "lists": 2,
       "opens": [
-        "DeleteRestockCustomBottomSheetWidget",
-        "_StopWaiting"
+        "DeleteRestockCustomBottomSheetWidget"
       ]
     },
     "old look": {},
@@ -28,13 +27,5 @@
     "old look": {},
     "state": "composed",
     "composed": "The product that is back stands on its board without the glass that was over it, with the one way to it."
-  },
-  "lib/features/restock/widgets/restock_list_item_widget.dart#_StopWaiting": {
-    "family": "restock",
-    "kind": "sheet",
-    "holds": {},
-    "old look": {},
-    "state": "composed",
-    "composed": "The one product stands under its glass bell, and the two buttons say that the customer waits on or waits no longer."
   }
 }

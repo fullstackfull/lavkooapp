@@ -5,7 +5,6 @@ import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
-import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
@@ -35,25 +34,39 @@ class RestockListItemWidget extends StatefulWidget {
 
 class _RestockListItemWidgetState extends State<RestockListItemWidget> {
   final GlobalKey _photo = GlobalKey();
+  bool _isAsked = false;
+  bool _isWorking = false;
   bool _isLeaving = false;
 
   static const Size _bell = Size(116, 158);
 
   Product get _product => widget.awaited.product!;
 
-  Future<void> _stopWaiting() async {
-    final isSure = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _StopWaiting(widget.awaited),
-    );
-    if (!mounted || isSure != true) return;
+  /// The board comes up with its question where it stood at the foot of the page, as far as its own room under it reaches.
+  void _ask() {
+    setState(() => _isAsked = true);
+    final time = LavkooMotion.of(context).duration;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(time);
+      if (!mounted) return;
+      await Scrollable.ensureVisible(context,
+          duration: time,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
 
+  Future<void> _stopWaiting() async {
     final restock = context.read<RestockController>();
     final time = LavkooMotion.of(context).time(MotionFeature.wishlist, 1);
-    if (!await restock.forget(widget.awaited)) return;
-    if (mounted) setState(() => _isLeaving = true);
+    setState(() => _isWorking = true);
+    final isForgotten = await restock.forget(widget.awaited);
+    if (mounted) {
+      setState(() {
+        _isWorking = false;
+        _isLeaving = isForgotten;
+      });
+    }
+    if (!isForgotten) return;
     await Future<void>.delayed(time);
     restock.takeAway(widget.awaited);
   }
@@ -69,7 +82,20 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
           opacity: _isLeaving ? 0 : 1,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 30),
-            child: Column(children: [_standing(context), _under(context)]),
+            child: Column(children: [
+              _standing(context),
+              AnimatedSize(
+                duration: LavkooMotion.of(context).duration,
+                curve: LavkooMotion.of(context).curve,
+                alignment: Alignment.topCenter,
+                child: _isAsked
+                    ? _AskedUnderTheBoard(
+                        isWorking: _isWorking,
+                        onEnd: _stopWaiting,
+                        onKeep: () => setState(() => _isAsked = false))
+                    : _under(context),
+              ),
+            ]),
           ),
         ),
       );
@@ -82,7 +108,14 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
               LavkooPage.gutter, 0, LavkooPage.gutter, LavkooBoard.top),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             const SizedBox(width: 6),
-            SizedBox.fromSize(size: _bell, child: _underGlass()),
+            SizedBox.fromSize(
+              size: _bell,
+              child: AnimatedOpacity(
+                duration: LavkooMotion.of(context).duration,
+                opacity: _isAsked ? .45 : 1,
+                child: _underGlass(),
+              ),
+            ),
             const SizedBox(width: 20),
             Expanded(
               child: Padding(
@@ -129,7 +162,7 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
           Expanded(child: ProductPrice(_product, size: 20)),
           const SizedBox(width: 8),
           TextButton(
-            onPressed: _stopWaiting,
+            onPressed: _ask,
             style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
               foregroundColor: LavkooLook.of(context).palette.mutedText,
@@ -175,24 +208,42 @@ class _Awaited extends StatelessWidget {
   }
 }
 
-/// Shows what is waited for, still under its glass, says plainly what comes of it, and closes with the answer.
-class _StopWaiting extends StatelessWidget {
-  const _StopWaiting(this.awaited);
+/// Asked where the product stands, whose light has gone down meanwhile, with what comes of it and the two answers.
+class _AskedUnderTheBoard extends StatelessWidget {
+  const _AskedUnderTheBoard({
+    required this.isWorking,
+    required this.onEnd,
+    required this.onKeep,
+  });
 
-  final AwaitedProduct awaited;
+  final bool isWorking;
+  final VoidCallback onEnd;
+  final VoidCallback onKeep;
 
   @override
-  Widget build(BuildContext context) => LavkooSheet(
-        title: getTranslated('stop_waiting_asked', context)!,
-        note: getTranslated('stop_waiting_note', context)!.replaceFirst(
-            '{name}',
-            keptApart(oneAfterAnother(context, [
-              awaited.product?.name ?? '',
-              ...awaited.kind.map(inOnePiece),
-            ]))),
-        action: WaitOrNot(
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          LavkooPage.gutter, 14, LavkooPage.gutter, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(getTranslated('stop_waiting_asked', context)!,
+              style: textBold.copyWith(fontSize: 16, color: palette.text)),
+        ),
+        const SizedBox(height: 4),
+        Text(getTranslated('stop_waiting_note', context)!,
+            style: textRegular.copyWith(
+                fontSize: 14, height: 1.45, color: palette.mutedText)),
+        const SizedBox(height: 14),
+        WaitOrNot(
             end: getTranslated('stop_waiting', context)!,
-            onEnd: () => Navigator.of(context).pop(true)),
-        child: BellsOnAStage([awaited], count: 1),
-      );
+            isWorking: isWorking,
+            onKeep: onKeep,
+            onEnd: onEnd),
+      ]),
+    );
+  }
 }

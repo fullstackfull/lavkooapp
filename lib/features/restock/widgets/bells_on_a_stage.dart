@@ -91,11 +91,19 @@ class WaitOrNot extends StatelessWidget {
     super.key,
     required this.end,
     required this.onEnd,
+    this.keep = 'go_on_waiting',
+    this.onKeep,
     this.isWorking = false,
   });
 
   final String end;
+
+  /// The key of the words that leave everything as it is.
+  final String keep;
   final VoidCallback onEnd;
+
+  /// Closes the sheet the two stand in, unless they stand somewhere else.
+  final VoidCallback? onKeep;
   final bool isWorking;
 
   @override
@@ -110,8 +118,8 @@ class WaitOrNot extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: CustomButton(
-              buttonText: getTranslated('go_on_waiting', context),
-              onTap: () => Navigator.of(context).pop()),
+              buttonText: getTranslated(keep, context),
+              onTap: onKeep ?? () => Navigator.of(context).pop()),
         ),
       ]);
 }

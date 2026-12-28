@@ -243,6 +243,37 @@ void main() {
       });
     }
 
+    testWidgets('asks on the board itself whether to stop, and keeps or goes',
+        (tester) async {
+      final shop = _Shop([_waitingFor(1, 'Balm'), _waitingFor(2, 'Cream')]);
+      await ScreenHarness.open(tester,
+          screen: const RestockListScreen(),
+          screenSize: const Size(390, 1200),
+          providers: await shopOf(shop));
+      Future<void> touch(String word) async {
+        await tester.tap(find.text(words('en', word)).first);
+        for (var step = 0; step < 4; step++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+      }
+
+      await tester.pump(const Duration(seconds: 1));
+      await touch('stop_waiting');
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text(words('en', 'stop_waiting_note')), findsOneWidget);
+
+      await touch('go_on_waiting');
+      expect(find.text(words('en', 'stop_waiting_note')), findsNothing);
+      expect(shop.deleted, isEmpty);
+
+      await touch('stop_waiting');
+      await touch('stop_waiting');
+      expect(shop.deleted, [' 1']);
+      expect(find.byType(GlassBell), findsOneWidget);
+      expect(find.text('Cream'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('of a shop that does not answer offers to ask again',
         (tester) async {
       final shop = _Shop([_waitingFor(1, 'Balm')])..isSilent = true;

@@ -78,8 +78,8 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | frame | 0 | 8 | 1 | 9 |
 | page | 0 | 70 | 32 | 102 |
 | section | 0 | 61 | 0 | 61 |
-| sheet | 0 | 45 | 6 | 51 |
-| **all** | 0 | 188 | 48 | 236 |
+| sheet | 0 | 44 | 6 | 50 |
+| **all** | 0 | 187 | 48 | 235 |
 
 44 of them are opened by nothing in the app.
 
@@ -119,7 +119,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [profile](profile.json) | 0 | 2 | 0 | 2 |
 | [refer_and_earn](refer_and_earn.json) | 0 | 1 | 0 | 1 |
 | [refund](refund.json) | 0 | 2 | 0 | 2 |
-| [restock](restock.json) | 0 | 4 | 0 | 4 |
+| [restock](restock.json) | 0 | 3 | 0 | 3 |
 | [review](review.json) | 0 | 1 | 1 | 2 |
 | [search_product](search_product.json) | 0 | 1 | 0 | 1 |
 | [setting](setting.json) | 0 | 4 | 0 | 4 |

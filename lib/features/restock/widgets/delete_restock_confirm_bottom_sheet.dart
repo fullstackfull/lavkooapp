@@ -43,6 +43,7 @@ class _DeleteRestockCustomBottomSheetWidgetState
       note: getTranslated('stop_waiting_for_all_note', context),
       action: WaitOrNot(
           end: getTranslated('stop_waiting_for_all', context)!,
+          keep: 'go_on_waiting_for_all',
           isWorking: _isWorking,
           onEnd: _forgetAll),
       child: BellsOnAStage(_awaited,
