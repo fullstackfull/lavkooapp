@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -65,6 +66,7 @@ class _SetInItsBoxState extends State<SetInItsBox> {
                 photo: _photoOf(product),
                 place: widget.place,
                 hasSigns: false,
+                heart: const SizedBox.shrink(),
                 picture: ProductShades.photoOf(product, _shades[product.id])),
         ]),
         SectionPart(
@@ -263,7 +265,13 @@ class _InTheBoxState extends State<_InTheBox> with OrdersFromACard {
           padding: const EdgeInsets.symmetric(vertical: 11),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ProductWords(widget.product),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: ProductWords(widget.product)),
+              const SizedBox(width: 8),
+              FavouriteButtonWidget(
+                  backgroundColor: LavkooLook.of(context).palette.surface,
+                  productId: widget.product.id),
+            ]),
             ProductShades(widget.product,
                 picked: widget.shade,
                 onPick: widget.onPick,
