@@ -167,10 +167,12 @@ class _Reason extends StatelessWidget {
           if (pictures.isNotEmpty) ...[
             const SizedBox(height: 14),
             LavkooPictures(children: [
-              for (final picture in pictures)
+              for (final (index, picture) in pictures.indexed)
                 LavkooPress(
                   outline: const NicheOutline(),
-                  label: getTranslated('image', context),
+                  label: getTranslated('picture_of_pictures', context)!
+                      .replaceAll('{number}', '${index + 1}')
+                      .replaceAll('{count}', '${pictures.length}'),
                   onTap: () => showDialog(
                       context: context,
                       builder: (_) => ImageDialog(imageUrl: picture)),

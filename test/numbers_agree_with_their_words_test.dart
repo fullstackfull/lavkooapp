@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 
 import 'app_screen_harness.dart';
 
@@ -55,7 +54,16 @@ void main() {
       '230 منتجًا',
     ]);
     expect(countedWords(context, 1200, 'items', written: '1.2K'), '1.2K منتج');
-    expect(getTranslated('points_many', context), 'نقطة');
+    expect([
+      for (final count in [1, 2, 3, 98, 100])
+        countedWords(context, count, 'points')
+    ], [
+      'نقطة واحدة',
+      'نقطتان',
+      '3 نقاط',
+      '98 نقطة',
+      '100 نقطة',
+    ]);
   });
 
   testWidgets('a telephone number keeps its plus before it in Arabic',

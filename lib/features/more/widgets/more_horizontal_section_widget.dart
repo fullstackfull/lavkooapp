@@ -96,7 +96,7 @@ class _Parcels extends StatelessWidget {
             Text(getTranslated('orders', context)!,
                 style: tajawalHeavy.copyWith(
                     fontSize: 19, height: 1.4, color: look.palette.text)),
-            Text(orders.toStringAsFixed(0),
+            Text('${orders.round()}',
                 style: look.figure(34, color: look.garden.sandText)),
           ]),
         ),

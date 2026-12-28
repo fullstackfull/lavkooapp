@@ -167,6 +167,7 @@ class _Points extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
+    final all = mine.toStringAsFixed(0);
 
     return LavkooPane(
       kind: PaneKind.inset,
@@ -179,10 +180,8 @@ class _Points extends StatelessWidget {
                 style: textBold.copyWith(
                     fontSize: 15, height: 1.4, color: look.palette.text)),
           ),
-          LavkooChip(
-              '${getTranslated('all', context)} \u2066${mine.toStringAsFixed(0)}\u2069',
-              isOn: controller.text == mine.toStringAsFixed(0),
-              onTap: onTakeAll),
+          LavkooChip('${getTranslated('all', context)} \u2066$all\u2069',
+              isOn: controller.text == all, onTap: onTakeAll),
         ]),
         TextField(
           controller: controller,
