@@ -28,6 +28,9 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
   /// storefront or an account starts a new set, so an answer that comes after it is recognised.
   Set<int> _asked = {};
 
+  /// What the shopper looks for among the products they keep; nothing where they see all of them.
+  String _lookedFor = '';
+
   /// The product the shopper has just put on the wishlist, once the server said it is there.
   int? _justAdded;
   int? get justAdded => _justAdded;
@@ -67,7 +70,7 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
         addedIntoWish.remove(productID);
         if (_justAdded == productID) _justAdded = null;
       }
-      getWishList('');
+      getWishList(_lookedFor);
       showCustomSnackBarWidget(
           getTranslated("successfully_removed_from_wishlist", Get.context!),
           Get.context!,
@@ -86,23 +89,25 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
       notifyListeners();
     }
     final String? storefront = StorefrontScope.current;
+    _lookedFor = searchText;
     ApiResponseModel apiResponse =
         await wishlistServiceInterface!.getWishList(search: searchText);
 
     // The wishlist is kept per storefront: the answer of the storefront the customer has left is never shown as the wishlist of the one
     // they are on.
     if (!StorefrontScope.isCurrent(storefront)) return;
+    // Something else is looked for by now.
+    if (searchText != _lookedFor) return;
 
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _wishList = [];
-      addedIntoWish = [];
-      apiResponse.response?.data
-          .forEach((wish) => _wishList?.add(WishlistModel.fromJson(wish)));
-      if (_wishList!.isNotEmpty) {
-        for (int i = 0; i < _wishList!.length; i++) {
-          addedIntoWish.add(_wishList![i].productId!);
-        }
+      _wishList = [
+        for (final wish in apiResponse.response?.data)
+          WishlistModel.fromJson(wish)
+      ];
+      // What was looked for is only a part of what is kept: the other hearts stay as they are.
+      if (searchText.isEmpty) {
+        addedIntoWish = [for (final wish in _wishList!) wish.productId!];
       }
     } else {
       ApiChecker.checkApi(apiResponse);
