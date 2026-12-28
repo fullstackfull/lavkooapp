@@ -1,9 +1,9 @@
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The marketing choice, as the shop asks it (A2-13).
 ///
@@ -58,19 +58,17 @@ class MarketingConsentBoxes extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.only(top: 14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             getTranslated('marketing_consent_ask', context) ??
                 'marketing_consent_ask',
-            style: textMedium.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-            ),
+            style: textBold.copyWith(
+                fontSize: 14.5,
+                height: 1.5,
+                color: LavkooLook.of(context).palette.text),
           ),
           for (final String channel in asked.channels)
             _ChannelBox(
@@ -94,7 +92,7 @@ class MarketingConsentBoxes extends StatelessWidget {
   }
 }
 
-/// One channel's row, drawn the way the terms box beside it is drawn, so the form reads as one form.
+/// One channel: its name, and the lamp that says whether the shop may write there.
 class _ChannelBox extends StatelessWidget {
   const _ChannelBox({
     required this.channel,
@@ -108,50 +106,22 @@ class _ChannelBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = MarketingConsentBoxes.labelFor(channel, context);
+
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            vertical: Dimensions.paddingSizeExtraSmall),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isTicked
-                      ? Theme.of(context).primaryColor
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: isTicked
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).primaryColor.withValues(alpha: .4),
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(Icons.done_rounded,
-                    size: 14,
-                    color:
-                        isTicked ? BrandColors.onPrimary : Colors.transparent),
-              ),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Flexible(
-              child: Text(
-                MarketingConsentBoxes.labelFor(channel, context),
-                style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-              ),
-            ),
-          ],
+      borderRadius: LavkooLook.of(context).innerCorners,
+      child: Row(children: <Widget>[
+        LavkooTick(label: name, isChosen: isTicked, onTap: onTap),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(name,
+              style: textRegular.copyWith(
+                  fontSize: 14.5,
+                  height: 1.45,
+                  color: LavkooLook.of(context).palette.text)),
         ),
-      ),
+      ]),
     );
   }
 }

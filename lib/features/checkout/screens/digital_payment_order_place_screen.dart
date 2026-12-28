@@ -1,20 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/myfatoorah_payment_status.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/myfatoorah_payment_service.dart';
-import 'package:syriapharmacy/features/checkout/widgets/order_place_bottomsheet_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/provider_window.dart';
+import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -225,9 +224,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       // The server says, on MyFatoorah's authority, that no money moved. Safe to say so.
       RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
 
-      _showResultUI(
-        isBottomSheet: false,
-        icon: Icons.clear,
+      _showResult(
         titleKey: status.status == 'cancelled' ? 'payment_cancelled' : 'payment_failed',
         descKey: status.status == 'cancelled' ? 'your_payment_cancelled' : 'your_payment_failed',
         isFailed: true,
@@ -241,41 +238,32 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   }
 
   void _onMyFatoorahPaid(MyFatoorahPaymentStatus status) {
-    final bool isLoggedIn = Provider.of<AuthController>(context, listen: false).isLoggedIn();
+    if (_isOfTheCheckout) _keepTheAnswerOfTheNewAccount();
+    _onPaid(status.orderIds.join(','));
+  }
 
-    if (widget.orderId.trim().isNotEmpty && widget.orderId.trim() != 'null') {
-      RouterHelper.getOrderDetailsScreenRoute(
-        orderId: int.tryParse(widget.orderId) ?? 0,
-        action: RouteAction.pushReplacement,
-        isNotification: true,
-      );
-      return;
-    }
-
+  /// The money has arrived. What was paid for says where the customer goes on: the wallet, the order that was still to be paid, or the
+  /// thanks for the one this checkout has just made.
+  void _onPaid(String? orderIds, {bool isNewUser = false}) {
     if (widget.fromWallet) {
       _onWalletFunded();
       return;
     }
 
-    _keepTheAnswerOfTheNewAccount();
-
-    if (isLoggedIn && status.orderIds.isNotEmpty) {
-      RouterHelper.getOrderScreenRoute(
-        isBackButtonExist: true,
-        action: RouteAction.push,
-        fromPlaceOrder: true,
-      );
-    } else {
-      RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
+    if (_orderStillToBePaid case final int order?) {
+      RouterHelper.getOrderDetailsScreenRoute(
+          orderId: order,
+          action: RouteAction.pushReplacement,
+          isNotification: true);
+      return;
     }
 
-    _showResultUI(
-      isBottomSheet: true,
-      orderIds: status.orderIds.isNotEmpty ? status.orderIds.join(',') : null,
-      icon: Icons.check,
-      titleKey: 'order_placed',
-      descKey: 'your_order_placed',
-    );
+    Provider.of<CouponController>(context, listen: false)
+        .removePrevCouponData();
+    Provider.of<CheckoutController>(context, listen: false).orderIsTaken(
+        PlacedOrder.numbersIn(orderIds),
+        hasOpenedAccount: isNewUser);
+    RouterHelper.getOrderPlacedRoute();
   }
 
   /// The payment opened the account the checkout asked for, and this device keeps the marketing answer given beside it. A checkout that
@@ -293,9 +281,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
     RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
 
-    _showResultUI(
-      isBottomSheet: false,
-      icon: Icons.done,
+    _showResult(
+      scene: LavkooScene.bottleFull,
       titleKey: 'fund_added_into_wallet',
       descKey: 'your_fund_successfully_added_to_your_wallet',
     );
@@ -306,96 +293,46 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   void _showMyFatoorahUnresolved() {
     RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
 
-    _showResultUI(
-      isBottomSheet: false,
-      icon: Icons.schedule,
+    _showResult(
+      scene: LavkooScene.hourglass,
       titleKey: 'confirming_your_payment',
       descKey: 'we_are_confirming_your_payment_do_not_pay_again',
-      isFailed: false,
     );
   }
+
+  /// The order that was placed before and is only paid here.
+  int? get _orderStillToBePaid => int.tryParse(widget.orderId.trim());
+
+  /// Whether an order is made with this payment.
+  bool get _isOfTheCheckout => !widget.fromWallet && _orderStillToBePaid == null;
+
+  /// What this payment comes to, where the checkout has said it.
+  double? get _amount => _isOfTheCheckout
+      ? Provider.of<CheckoutController>(context, listen: false)
+          .placedOrder
+          .amount
+      : null;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (val, _) {
-        if (_canRedirect) _exitApp(context);
-      },
-      child: Scaffold(
-        backgroundColor: palette.background,
-        body: SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-              child: Row(children: [
-                LavkooRoundButton(
-                    icon: Icons.close_rounded,
-                    label: MaterialLocalizations.of(context).closeButtonTooltip,
-                    onTap: () => _exitApp(context)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(getTranslated('payment', context) ?? 'Payment',
-                      style: tajawalBlack.copyWith(
-                          fontSize: 20, color: palette.text)),
-                ),
-                Icon(Icons.lock_outline_rounded,
-                    size: 20, color: palette.mutedText),
-              ]),
-            ),
-            Expanded(
-              child: Stack(children: [
-                WebViewWidget(controller: controller),
-                if (_isLoading)
-                  Center(
-                      child: CircularProgressIndicator(color: palette.primary)),
-
-                // Covers the WebView while the server is being asked what happened. Opaque on
-                // purpose: behind it is MyFatoorah's own "thank you" page, and letting the customer
-                // read that while we do not yet know the outcome is how they end up believing an
-                // unconfirmed payment succeeded.
-                if (_confirmingPayment)
-                  Positioned.fill(
-                    child: Container(
-                      color: palette.background,
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(color: palette.primary),
-                            const SizedBox(height: 24),
-                            Text(
-                                getTranslated(
-                                        _confirmingMessageKey ??
-                                            'confirming_your_payment',
-                                        context) ??
-                                    'Confirming your payment…',
-                                textAlign: TextAlign.center,
-                                style: tajawalHeavy.copyWith(
-                                    fontSize: 18, color: palette.text)),
-                            const SizedBox(height: 12),
-                            Text(
-                                getTranslated(
-                                        'we_are_confirming_your_payment_do_not_pay_again',
-                                        context) ??
-                                    'Please wait and do not pay again.',
-                                textAlign: TextAlign.center,
-                                style: textRegular.copyWith(
-                                    fontSize: 14,
-                                    height: 1.7,
-                                    color: palette.mutedText)),
-                          ]),
-                    ),
-                  ),
-              ]),
-            ),
-          ]),
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (val, _) {
+          if (_canRedirect) _exitApp(context);
+        },
+        child: ProviderWindow(
+          amount: _amount,
+          isLoading: _isLoading,
+          // Covers the WebView while the server is being asked what happened. Opaque on
+          // purpose: behind it is MyFatoorah's own "thank you" page, and letting the customer
+          // read that while we do not yet know the outcome is how they end up believing an
+          // unconfirmed payment succeeded.
+          confirming: _confirmingPayment
+              ? _confirmingMessageKey ?? 'confirming_your_payment'
+              : null,
+          onClose: () => _exitApp(context),
+          child: WebViewWidget(controller: controller),
         ),
-      ),
-    );
-  }
+      );
 
   void _checkRedirect(String url) {
     if (_canRedirect && _isRedirectUrl(url)) {
@@ -416,100 +353,36 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
   void _handlePaymentResult(bool isSuccess, bool isFailed, bool isCancel,
       bool isNewUser, String? orderIds) {
-    bool isLoggedIn =
-    Provider.of<AuthController>(context, listen: false).isLoggedIn();
-
-    // if (Navigator.canPop(context)) {
-    //   Navigator.pop(context);
-    // }
-
     if (isSuccess) {
-      if (widget.fromWallet) {
-        _onWalletFunded();
-        return;
-      }
-
       if (isNewUser) _keepTheAnswerOfTheNewAccount();
 
-      if (widget.orderId.trim().isNotEmpty && orderIds == null) {
-        RouterHelper.getOrderDetailsScreenRoute(
-            orderId: int.parse(widget.orderId),
-            action: RouteAction.pushReplacement,
-            isNotification: true);
-      } else if (isLoggedIn && orderIds != null && orderIds.isNotEmpty) {
-        RouterHelper.getOrderScreenRoute(
-            isBackButtonExist: true,
-            action: RouteAction.push,
-            fromPlaceOrder: true);
-      } else {
-        RouterHelper.getDashboardRoute(
-            action: RouteAction.pushReplacement, page: 'home');
-      }
-
-      if (widget.orderId.trim() == 'null') {
-        _showResultUI(
-            isBottomSheet: true,
-            orderIds: orderIds,
-            isNewUser: isNewUser,
-            icon: Icons.check,
-            titleKey:
-            isNewUser ? 'order_placed_Account_Created' : 'order_placed',
-            descKey: 'your_order_placed');
-      }
+      _onPaid(orderIds, isNewUser: isNewUser);
     } else {
       RouterHelper.getDashboardRoute(
           action: RouteAction.pushReplacement, page: 'home');
 
-      _showResultUI(
-          isBottomSheet: false,
-          icon: Icons.clear,
+      _showResult(
           titleKey: isFailed ? 'payment_failed' : 'payment_cancelled',
           descKey: isFailed ? 'your_payment_failed' : 'your_payment_cancelled',
           isFailed: true);
     }
   }
 
-  void _showResultUI(
-      {required bool isBottomSheet,
-        String? orderIds,
-        bool isNewUser = false,
-        required IconData icon,
+  void _showResult(
+      {LavkooScene? scene,
         required String titleKey,
         required String descKey,
         bool isFailed = false}) {
     Future.delayed(const Duration(milliseconds: 500), () {
-      if (isBottomSheet) {
-        showModalBottomSheet(
-          context: Get.context!,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) => SafeArea(
-            child: Container(
-              decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(20))),
-              child: OrderPlaceBottomSheetWidget(
-                  orderID: orderIds,
-                  icon: icon,
-                  title: getTranslated(titleKey, Get.context!),
-                  description: getTranslated(descKey, Get.context!),
-                  isFailed: isFailed),
-            ),
-          ),
-        );
-      } else {
-        showAnimatedDialog(
-            Get.context!,
-            OrderPlaceDialogWidget(
-                icon: icon,
-                title: getTranslated(titleKey, Get.context!),
-                description: getTranslated(descKey, Get.context!),
-                isFailed: isFailed),
-            dismissible: false,
-            willFlip: true);
-      }
+      showAnimatedDialog(
+          Get.context!,
+          OrderPlaceDialogWidget(
+              scene: scene,
+              title: getTranslated(titleKey, Get.context!),
+              description: getTranslated(descKey, Get.context!),
+              isFailed: isFailed),
+          dismissible: false,
+          willFlip: true);
     });
   }
 
@@ -553,18 +426,9 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
           action: RouteAction.pushReplacement, page: 'home');
     });
 
-    Future.delayed(const Duration(milliseconds: 600), () {
-      showAnimatedDialog(
-        Get.context!,
-        OrderPlaceDialogWidget(
-          icon: Icons.clear,
-          title: getTranslated('payment_cancelled', Get.context!),
-          description: getTranslated('your_payment_cancelled', Get.context!),
-          isFailed: true,
-        ),
-        dismissible: false,
-        willFlip: true,
-      );
-    });
+    _showResult(
+        titleKey: 'payment_cancelled',
+        descKey: 'your_payment_cancelled',
+        isFailed: true);
   }
 }

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bar_total.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
-import 'package:syriapharmacy/features/checkout/widgets/order_place_bottomsheet_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
@@ -15,7 +16,6 @@ import 'package:syriapharmacy/features/storefront/checkout_sale_gate.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_browse_only_notice.dart';
 import 'package:syriapharmacy/helper/cart_healper.dart';
-import 'package:syriapharmacy/helper/debounce_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -24,9 +24,6 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/amount_widget.dart';
-import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
@@ -70,247 +67,99 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class CheckoutScreenState extends State<CheckoutScreen> {
-  final GlobalKey _scaffoldKey = GlobalKey();
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _couponField = TextEditingController();
   final GlobalKey<FormState> passwordFormKey = GlobalKey<FormState>();
 
-  final FocusNode _orderNoteNode = FocusNode();
+  /// The customer has pressed the button before a way to pay was chosen.
+  bool _hasAskedWithoutPayment = false;
+
   double _order = 0;
   double _tax = 0;
   late bool _billingAddress;
-  double? _couponDiscount;
-  double? _referralDiscount;
+  double _couponDiscount = 0;
+  double _referralDiscount = 0;
 
   double get _payableAmount =>
       _order +
       widget.shippingFee -
-      (_referralDiscount ?? 0) -
+      _referralDiscount -
       widget.discount -
-      (_couponDiscount ?? 0) +
+      _couponDiscount +
       _tax;
 
-  DebounceHelper debounceHelper = DebounceHelper(milliseconds: 500);
   SplashController splashController =
       Provider.of<SplashController>(Get.context!, listen: false);
+
+  bool get _isTaxInside =>
+      splashController.configModel?.systemTaxIncludeStatus == 1;
+
+  bool get _isGuest =>
+      !Provider.of<AuthController>(context, listen: false).isLoggedIn();
 
   @override
   void initState() {
     super.initState();
+    final checkout = Provider.of<CheckoutController>(context, listen: false);
     Provider.of<AddressController>(context, listen: false).getAddressList();
-    Provider.of<CheckoutController>(context, listen: false)
-        .getReferralAmount('0');
-    Provider.of<CouponController>(context, listen: false)
-        .removePrevCouponData();
-    Provider.of<CartController>(context, listen: false).getCartData(context);
-    Provider.of<CheckoutController>(context, listen: false)
-        .resetPaymentMethod();
+    // The coupon of the basket holds here as well.
+    final coupon = Provider.of<CouponController>(context, listen: false);
+    if (coupon.isApplied) {
+      coupon.askAgain();
+    } else {
+      checkout.getReferralAmount('0');
+      Provider.of<CartController>(context, listen: false)
+          .getCartData(context, reload: false);
+    }
+    checkout.resetPaymentMethod();
     // The payment list comes from the admin panel and the app caches the config, so it is re-read here.
     // Without this, a gateway switched off in the admin panel keeps appearing on the payment sheet
     // until the cache happens to expire, and the customer picks a method the server will refuse.
     splashController.refreshPaymentMethods();
     Provider.of<ShippingController>(context, listen: false)
         .getChosenShippingMethod(context);
-    if (splashController.configModel != null &&
-        splashController.configModel!.offlinePayment != null) {
-      Provider.of<CheckoutController>(context, listen: false)
-          .getOfflinePaymentList();
+    if (splashController.configModel?.offlinePayment != null) {
+      checkout.getOfflinePaymentList();
     }
 
-    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-      Provider.of<CouponController>(context, listen: false)
-          .getAvailableCouponList();
+    if (!_isGuest) {
+      coupon.getAvailableCouponList();
       // The wallet is one of the ways to pay, and what is in it is asked for here: the customer may have come straight from signing in.
       Provider.of<ProfileController>(context, listen: false).getUserInfo();
     }
 
-    if (Provider.of<CheckoutController>(context, listen: false).isAcceptTerms) {
-      Provider.of<CheckoutController>(context, listen: false)
-          .toggleTermsCheck(isUpdate: false);
+    if (checkout.isAcceptTerms) {
+      checkout.toggleTermsCheck(isUpdate: false);
     }
 
-    _billingAddress = Provider.of<SplashController>(Get.context!, listen: false)
-            .configModel!
-            .billingInputByCustomer ==
-        1;
-    Provider.of<CheckoutController>(context, listen: false).clearData();
+    _billingAddress = splashController.configModel!.billingInputByCustomer == 1;
+    checkout.clearData();
 
-    if (splashController.configModel?.systemTaxIncludeStatus != 1) {
+    if (!_isTaxInside) {
       _tax = widget.tax;
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    _orderNoteNode.dispose();
+    _couponField.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    _order = widget.totalOrderAmount + widget.discount;
-    final cartProvider = Provider.of<CartController>(context);
-    final couponProvider = Provider.of<CouponController>(context);
-    final orderProvider = Provider.of<CheckoutController>(context);
-    final locationProvider = Provider.of<AddressController>(context);
-    final profileProvider = Provider.of<ProfileController>(context);
-    final authProvider = Provider.of<AuthController>(context);
+    final cart = Provider.of<CartController>(context);
+    final checkout = Provider.of<CheckoutController>(context);
     final CheckoutSaleGate saleGate =
         Provider.of<StorefrontController>(context).saleGate;
-    if (splashController.configModel?.systemTaxIncludeStatus != 1) {
-      _tax = CartHelper().calculateVatTax(cartProvider.cartList);
+    _order = widget.totalOrderAmount + widget.discount;
+    if (!_isTaxInside) {
+      _tax = CartHelper().calculateVatTax(cart.cartList);
     }
-    _couponDiscount = couponProvider.discount ?? 0;
-    _referralDiscount = orderProvider.referralAmount?.amount ?? 0;
-
-    final palette = LavkooLook.of(context).palette;
-    final isTaxInside =
-        splashController.configModel?.systemTaxIncludeStatus == 1;
-    String money(double? amount) =>
-        PriceConverter.convertPrice(context, amount);
-
-    Future<void> onProceed() async {
-      if (orderProvider.addressIndex == null && widget.hasPhysical) {
-        RouterHelper.getSavedAddressListRoute(
-            fromGuest: !Provider.of<AuthController>(context, listen: false)
-                .isLoggedIn());
-        showCustomSnackBarWidget(
-            getTranslated('select_a_shipping_address', context), Get.context!,
-            snackBarType: SnackBarType.warning);
-      } else if (orderProvider.deliveryAddressRefusal != null) {
-        // The order is not attempted to an address this storefront cannot be sent a parcel at (J-14).
-        // The server refuses it anyway; stopping it here is what tells the customer which address is the
-        // problem instead of letting the refusal arrive after the payment method and the coupon.
-        showCustomSnackBarWidget(
-            orderProvider.deliveryAddressRefusal, Get.context!,
-            snackBarType: SnackBarType.error);
-      } else if ((orderProvider.billingAddressIndex == null &&
-          !widget.hasPhysical &&
-          !_billingAddress)) {
-        showCustomSnackBarWidget(
-            getTranslated(
-                'you_cant_place_order_of_digital_product_without_billing_address',
-                context),
-            Get.context!,
-            snackBarType: SnackBarType.warning);
-      } else if (_billingAddress && orderProvider.addressOfTheBill == null) {
-        RouterHelper.getSavedBillingAddressListRoute(
-            fromGuest: !Provider.of<AuthController>(context, listen: false)
-                .isLoggedIn());
-        showCustomSnackBarWidget(
-            getTranslated('select_a_billing_address', context), Get.context!,
-            snackBarType: SnackBarType.warning);
-      } else {
-        if (!orderProvider.isCheckCreateAccount ||
-            (orderProvider.isCheckCreateAccount &&
-                (passwordFormKey.currentState?.validate() ?? false))) {
-          String orderNote = orderProvider.orderNoteController.text.trim();
-          String couponCode =
-              couponProvider.discount != null && couponProvider.discount != 0
-                  ? couponProvider.couponCode
-                  : '';
-          String couponCodeAmount =
-              couponProvider.discount != null && couponProvider.discount != 0
-                  ? couponProvider.discount.toString()
-                  : '0';
-
-          String addressId = orderProvider.addressIndex != null
-              ? locationProvider.addressList![orderProvider.addressIndex!].id
-                  .toString()
-              : '';
-
-          String billingAddressId = (_billingAddress)
-              ? locationProvider
-                  .addressList![orderProvider.addressOfTheBill!].id
-                  .toString()
-              : '';
-
-          if (orderProvider.paymentMethodIndex != -1) {
-            orderProvider.digitalPaymentPlaceOrder(
-                orderNote: orderNote,
-                customerId: Provider.of<AuthController>(context, listen: false)
-                        .isLoggedIn()
-                    ? profileProvider.userInfoModel?.id.toString()
-                    : Provider.of<AuthController>(context, listen: false)
-                        .getGuestToken(),
-                addressId: addressId,
-                billingAddressId: billingAddressId,
-                couponCode: couponCode,
-                couponDiscount: couponCodeAmount,
-                paymentMethod: orderProvider.selectedDigitalPaymentMethodName);
-          } else if (orderProvider.isCODChecked && !widget.onlyDigital) {
-            orderProvider.placeOrder(
-                callback: _callback,
-                addressID: addressId,
-                couponCode: couponCode,
-                couponAmount: couponCodeAmount,
-                billingAddressId: billingAddressId,
-                orderNote: orderNote);
-          } else if (orderProvider.isOfflineChecked) {
-            // Navigator.of(context).push(MaterialPageRoute(builder: (_)=> OfflinePaymentScreen(payableAmount: _order + widget.shippingFee - widget.discount - (_referralDiscount ?? 0) - _couponDiscount! + _tax, callback: _callback)));
-            RouterHelper.getOfflinePaymentScreen(
-                payableAmount: (_order +
-                    widget.shippingFee -
-                    widget.discount -
-                    (_referralDiscount ?? 0) -
-                    _couponDiscount! +
-                    _tax),
-                callback: _callback);
-          } else if (orderProvider.isWalletChecked) {
-            showAnimatedDialog(
-                context,
-                WalletPaymentWidget(
-                    currentBalance: profileProvider.balance ?? 0,
-                    orderAmount: _order +
-                        widget.shippingFee -
-                        widget.discount -
-                        (_referralDiscount ?? 0) -
-                        _couponDiscount! +
-                        _tax,
-                    onTap: () {
-                      if ((profileProvider.balance ?? 0) <
-                          (_order +
-                              widget.shippingFee -
-                              widget.discount -
-                              (_referralDiscount ?? 0) -
-                              _couponDiscount! +
-                              _tax)) {
-                        showCustomSnackBarWidget(
-                            getTranslated('insufficient_balance', context),
-                            context,
-                            snackBarType: SnackBarType.warning);
-                      } else {
-                        Navigator.pop(context);
-                        orderProvider.placeOrder(
-                            callback: _callback,
-                            wallet: true,
-                            addressID: addressId,
-                            couponCode: couponCode,
-                            couponAmount: couponCodeAmount,
-                            billingAddressId: billingAddressId,
-                            orderNote: orderNote);
-                      }
-                    }),
-                dismissible: false,
-                willFlip: true);
-          } else {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (c) {
-                return PaymentMethodBottomSheetWidget(
-                    onlyDigital: widget.onlyDigital,
-                    payableAmount: _payableAmount);
-              },
-            );
-          }
-        }
-      }
-    }
+    _couponDiscount = Provider.of<CouponController>(context).discount ?? 0;
+    _referralDiscount = checkout.referralAmount?.amount ?? 0;
+    final isGuest = !Provider.of<AuthController>(context).isLoggedIn();
 
     return LavkooPage(
-      key: _scaffoldKey,
       screen: 'shop-checkout',
       title: getTranslated('checkout', context)!,
       bottom: LavkooActionBar(
@@ -323,179 +172,257 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         ]),
         child: Row(children: [
           Expanded(
-            child: Text.rich(TextSpan(
-                text: '${getTranslated('total_price', context)}\n',
-                style: textRegular.copyWith(
-                    fontSize: 12.5, height: 1.4, color: palette.mutedText),
-                children: [
-                  TextSpan(
-                      text: money(_payableAmount),
-                      style: tajawalBlack.copyWith(
-                          fontSize: 19, color: palette.text)),
-                ])),
+            child: LavkooBarTotal(_payableAmount, isAsking: cart.isAsking),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: CustomButton(
-                isLoading: orderProvider.isLoading,
+                isLoading: checkout.isLoading,
                 onTap: !saleGate.permits(
-                        otherwiseEnabled: !orderProvider.isLoading &&
-                            orderProvider.isAcceptTerms)
+                        otherwiseEnabled:
+                            !checkout.isLoading && checkout.isAcceptTerms)
                     ? null
-                    : onProceed,
+                    : _proceed,
                 buttonText: '${getTranslated('proceed', context)}'),
           ),
         ]),
       ),
       slivers: [
         SliverToBoxAdapter(
-          child: Column(children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             ShippingDetailsWidget(
                 hasPhysical: widget.hasPhysical,
                 billingAddress: _billingAddress,
+                products: widget.cartList,
                 passwordFormKey: passwordFormKey),
             ChoosePaymentWidget(
                 onlyDigital: widget.onlyDigital,
+                isMissing: _hasAskedWithoutPayment && !_hasPayment(checkout),
                 payableAmount: () => _payableAmount),
-            if (authProvider.isLoggedIn())
+            if (!isGuest)
               CouponApplyWidget(
-                  couponController: _controller, orderAmount: _order),
-            LavkooPanel(
-              title: getTranslated('order_summary', context),
-              trailing: Text(countOfItems(context, widget.quantity),
-                  style: textRegular.copyWith(
-                      fontSize: 13, color: palette.mutedText)),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AmountWidget(
-                        title: getTranslated('sub_total', context),
-                        amount: money(_order)),
-                    AmountWidget(
-                        title: getTranslated('shipping_fee', context),
-                        amount: money(widget.shippingFee)),
-                    // What the shop quotes for customs duty, right after the shipping it is charged beside (H1-09).
-                    // Nothing at all for a basket that crosses no border, and nothing a shop with duty off: the
-                    // controller leaves it null and this draws no row.
-                    const CustomsDutyAmountWidget(),
-                    if (widget.discount != 0)
-                      AmountWidget(
-                          title: getTranslated('discount', context),
-                          amount: money(widget.discount)),
-                    if (_couponDiscount != 0)
-                      AmountWidget(
-                          title: getTranslated('coupon_voucher', context),
-                          amount: money(_couponDiscount)),
-                    if (!isTaxInside)
-                      AmountWidget(
-                          title: getTranslated('tax', context),
-                          amount: money(_tax)),
-                    // The name of that tax, on an order that crosses a border; the controller holds null for every other one (H-189).
-                    const OrderTaxNoteWidget(),
-                    if ((_referralDiscount ?? 0) > 0)
-                      AmountWidget(
-                          title: getTranslated('referral_discount', context),
-                          amount: money(_referralDiscount)),
-                    Divider(height: 20, color: palette.border),
-                    AmountWidget(
-                        isTitleBlack: true,
-                        title:
-                            '${getTranslated('total_payable', context)} ${isTaxInside ? getTranslated('inc_vat_tax', context) : ''}',
-                        amount: money(_payableAmount)),
-                  ]),
-            ),
-            LavkooPanel(
-              title: getTranslated('order_note', context),
+                  couponController: _couponField, orderAmount: _order),
+            LavkooFold(
+              title: getTranslated('order_note', context)!,
               child: CustomTextFieldWidget(
                   hintText: getTranslated('enter_note', context),
                   inputType: TextInputType.multiline,
                   inputAction: TextInputAction.done,
                   maxLines: 3,
-                  focusNode: _orderNoteNode,
-                  controller: orderProvider.orderNoteController),
+                  controller: checkout.orderNoteController),
             ),
+            _receipt(),
           ]),
         ),
       ],
     );
   }
 
+  Widget _receipt() {
+    String words(String key) => getTranslated(key, context)!;
+
+    return LavkooReceipt(
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      title: words('order_summary'),
+      sums: [
+        LavkooSum(words('sub_total'), _order,
+            note: countOfItems(context, widget.quantity)),
+        LavkooSum(words('shipping_fee'), widget.shippingFee,
+            // What the shop quotes for customs duty, right after the shipping it is charged beside (H1-09).
+            below: const CustomsDutyAmountWidget()),
+        if (widget.discount != 0)
+          LavkooSum(words('discount'), widget.discount, isLess: true),
+        if (_couponDiscount != 0)
+          LavkooSum(words('coupon_voucher'), _couponDiscount, isLess: true),
+        if (_referralDiscount > 0)
+          LavkooSum(words('referral_discount'), _referralDiscount,
+              isLess: true),
+        if (!_isTaxInside) LavkooSum(words('tax'), _tax),
+      ],
+      total: LavkooSum(words('total_payable'), _payableAmount,
+          note: _isTaxInside ? words('inc_vat_tax') : null,
+          // The name of that tax, on an order that crosses a border; the controller holds null for every other one (H-189).
+          below: const OrderTaxNoteWidget()),
+    );
+  }
+
+  static bool _hasPayment(CheckoutController checkout) =>
+      checkout.paymentMethodIndex != -1 ||
+      checkout.isCODChecked ||
+      checkout.isOfflineChecked ||
+      checkout.isWalletChecked;
+
+  void _proceed() {
+    if (!_isAddressed()) return;
+
+    final checkout = Provider.of<CheckoutController>(context, listen: false);
+    if (checkout.isCheckCreateAccount &&
+        !(passwordFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    _pay(checkout);
+  }
+
+  /// Whether it is known where the order and its bill go. Where it is not, the customer is told what is missing and brought to it.
+  bool _isAddressed() {
+    final checkout = Provider.of<CheckoutController>(context, listen: false);
+
+    if (checkout.addressIndex == null && widget.hasPhysical) {
+      RouterHelper.getSavedAddressListRoute(fromGuest: _isGuest);
+      _warn('select_a_shipping_address');
+      return false;
+    }
+    if (checkout.deliveryAddressRefusal case final refusal?) {
+      // The order is not attempted to an address this storefront cannot be sent a parcel at (J-14).
+      // The server refuses it anyway; stopping it here is what tells the customer which address is the
+      // problem instead of letting the refusal arrive after the payment method and the coupon.
+      showCustomSnackBarWidget(refusal, Get.context!,
+          snackBarType: SnackBarType.error);
+      return false;
+    }
+    if (checkout.billingAddressIndex == null &&
+        !widget.hasPhysical &&
+        !_billingAddress) {
+      _warn('you_cant_place_order_of_digital_product_without_billing_address');
+      return false;
+    }
+    if (_billingAddress && checkout.addressOfTheBill == null) {
+      RouterHelper.getSavedBillingAddressListRoute(fromGuest: _isGuest);
+      _warn('select_a_billing_address');
+      return false;
+    }
+    return true;
+  }
+
+  void _warn(String key) =>
+      showCustomSnackBarWidget(getTranslated(key, Get.context!), Get.context!,
+          snackBarType: SnackBarType.warning);
+
+  void _pay(CheckoutController checkout) {
+    final coupon = Provider.of<CouponController>(context, listen: false);
+    final profile = Provider.of<ProfileController>(context, listen: false);
+    final addresses =
+        Provider.of<AddressController>(context, listen: false).addressList;
+    final hasCoupon = coupon.discount != null && coupon.discount != 0;
+    final String orderNote = checkout.orderNoteController.text.trim();
+    final String couponCode = hasCoupon ? coupon.couponCode : '';
+    final String couponAmount = hasCoupon ? coupon.discount.toString() : '0';
+    final String addressId = checkout.addressIndex != null
+        ? addresses![checkout.addressIndex!].id.toString()
+        : '';
+    final String billingAddressId = _billingAddress
+        ? addresses![checkout.addressOfTheBill!].id.toString()
+        : '';
+
+    checkout.keepWhatIsOrdered(_whatIsOrdered(checkout));
+
+    if (checkout.paymentMethodIndex != -1) {
+      checkout.digitalPaymentPlaceOrder(
+          orderNote: orderNote,
+          customerId: _isGuest
+              ? Provider.of<AuthController>(context, listen: false)
+                  .getGuestToken()
+              : profile.userInfoModel?.id.toString(),
+          addressId: addressId,
+          billingAddressId: billingAddressId,
+          couponCode: couponCode,
+          couponDiscount: couponAmount,
+          paymentMethod: checkout.selectedDigitalPaymentMethodName);
+    } else if (checkout.isCODChecked && !widget.onlyDigital) {
+      checkout.placeOrder(
+          callback: _callback,
+          addressID: addressId,
+          couponCode: couponCode,
+          couponAmount: couponAmount,
+          billingAddressId: billingAddressId,
+          orderNote: orderNote);
+    } else if (checkout.isOfflineChecked) {
+      RouterHelper.getOfflinePaymentScreen(
+          payableAmount: _payableAmount, callback: _callback);
+    } else if (checkout.isWalletChecked) {
+      _openTheWallet(
+          balance: profile.balance ?? 0,
+          onPay: () => checkout.placeOrder(
+              callback: _callback,
+              wallet: true,
+              addressID: addressId,
+              couponCode: couponCode,
+              couponAmount: couponAmount,
+              billingAddressId: billingAddressId,
+              orderNote: orderNote));
+    } else {
+      setState(() => _hasAskedWithoutPayment = true);
+      _openSheet(PaymentMethodBottomSheetWidget(
+          onlyDigital: widget.onlyDigital, payableAmount: _payableAmount));
+    }
+  }
+
+  void _openTheWallet({required double balance, required VoidCallback onPay}) =>
+      _openSheet(WalletPaymentWidget(
+          currentBalance: balance,
+          orderAmount: _payableAmount,
+          onTap: () {
+            if (balance < _payableAmount) {
+              _warn('insufficient_balance');
+              return;
+            }
+            Navigator.pop(context);
+            onPay();
+          }));
+
+  void _openSheet(Widget sheet) => showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => sheet);
+
+  /// For the page that thanks for the order: the basket is empty by then.
+  PlacedOrder _whatIsOrdered(CheckoutController checkout) => PlacedOrder(
+        photos: [
+          for (final line in widget.cartList)
+            if (line.productInfo?.thumbnailFullUrl?.path case final photo?)
+              photo,
+        ],
+        pieces: widget.quantity,
+        amount: _payableAmount,
+        payment: ChoosePaymentWidget.wayOf(context, checkout),
+      );
+
   void _callback(bool isSuccess, String message, String orderID,
       bool createAccount) async {
-    if (isSuccess) {
-      // ✅ Meta Tracking: Purchase event
-      String? orderId = Provider.of<CheckoutController>(context, listen: false)
-          .getFirstOrderId(orderID);
-      if (orderId != null) {
-        MetaTrackingService().logPurchase(
-          orderId: orderId,
-          amount: widget.totalOrderAmount +
-              widget.shippingFee -
-              widget.discount +
-              widget.tax,
-          currency: PriceConverter.analyticsCurrencyCode(context),
-          items: widget.cartList
-              .map((cart) => {
-                    'product_id': cart.productId?.toString(),
-                    'product_name': cart.name,
-                    'quantity': cart.quantity,
-                    'price': cart.price,
-                  })
-              .toList(),
-        );
-      }
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        bool isLoggedIn =
-            Provider.of<AuthController>(context, listen: false).isLoggedIn();
-
-        if (isLoggedIn && orderId != null) {
-          RouterHelper.getOrderScreenRoute(
-              isBackButtonExist: true,
-              action: RouteAction.push,
-              fromPlaceOrder: true);
-        } else {
-          RouterHelper.getDashboardRoute(
-              action: RouteAction.pushReplacement, page: 'home');
-        }
-
-        Future.delayed(Duration(milliseconds: 300), () {
-          showModalBottomSheet(
-            isDismissible: false,
-            enableDrag: false,
-            context: Get.context!,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            builder: (context) {
-              return Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: OrderPlaceBottomSheetWidget(
-                  orderID: orderID,
-                  icon: Icons.check,
-                  title: getTranslated(
-                    createAccount
-                        ? 'order_placed_Account_Created'
-                        : 'order_placed',
-                    Get.context!,
-                  ),
-                  description: getTranslated('your_order_placed', Get.context!),
-                  isFailed: false,
-                ),
-              );
-            },
-          );
-        });
-      });
-    } else {
+    if (!isSuccess) {
       showCustomSnackBarWidget(message, context,
           snackBarType: SnackBarType.error);
+      return;
     }
+
+    final checkout = Provider.of<CheckoutController>(context, listen: false);
+    // ✅ Meta Tracking: Purchase event
+    if (checkout.getFirstOrderId(orderID) case final String orderId?) {
+      MetaTrackingService().logPurchase(
+        orderId: orderId,
+        amount: widget.totalOrderAmount +
+            widget.shippingFee -
+            widget.discount +
+            widget.tax,
+        currency: PriceConverter.analyticsCurrencyCode(context),
+        items: widget.cartList
+            .map((cart) => {
+                  'product_id': cart.productId?.toString(),
+                  'product_name': cart.name,
+                  'quantity': cart.quantity,
+                  'price': cart.price,
+                })
+            .toList(),
+      );
+    }
+
+    Provider.of<CouponController>(context, listen: false)
+        .removePrevCouponData();
+    checkout.orderIsTaken(PlacedOrder.numbersIn(orderID),
+        hasOpenedAccount: createAccount);
+    RouterHelper.getOrderPlacedRoute();
   }
 }

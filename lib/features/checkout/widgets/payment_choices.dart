@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/features/checkout/widgets/payment_stage.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 
@@ -27,7 +28,11 @@ class PaymentChoices extends StatelessWidget {
     this.onOffline,
     this.chosenOffline = 0,
     this.onOfflineMethod,
+    this.amount,
   });
+
+  /// What is to be paid, as it is written; null where the page says it itself.
+  final String? amount;
 
   /// Null where the order cannot be paid so.
   final VoidCallback? onCash;
@@ -52,6 +57,16 @@ class PaymentChoices extends StatelessWidget {
   final int? chosenOffline;
   final ValueChanged<int>? onOfflineMethod;
 
+  PaymentWay? get _way => isCash
+      ? PaymentWay.atTheDoor
+      : isWallet
+          ? PaymentWay.wallet
+          : isOffline
+              ? PaymentWay.transfer
+              : chosenOnline != -1
+                  ? PaymentWay.online
+                  : null;
+
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
@@ -59,6 +74,7 @@ class PaymentChoices extends StatelessWidget {
     Widget sign(IconData icon) => Icon(icon, size: 24, color: palette.primary);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (amount case final amount?) PaymentStage(amount: amount, way: _way),
       if (onCash != null) ...[
         LavkooChoice(
             title: words('cash_on_delivery'),
@@ -86,20 +102,7 @@ class PaymentChoices extends StatelessWidget {
           LavkooChoice(
             title: method.additionalDatas?.gatewayTitle ?? '',
             isChosen: chosenOnline == place,
-            // The signs of the gateways are drawn for a white ground.
-            leading: Container(
-              width: 52,
-              height: 34,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: palette.border)),
-              child: CustomImageWidget(
-                  image:
-                      '$imagePath/${method.additionalDatas?.gatewayImage ?? ''}',
-                  fit: BoxFit.contain),
-            ),
+            leading: GatewaySign(method, imagePath: imagePath),
             onTap: () => onOnline?.call(place, method.keyName!),
           ),
       ],
@@ -122,4 +125,28 @@ class PaymentChoices extends StatelessWidget {
       ],
     ]);
   }
+}
+
+/// The mark of a way to pay online, on a small card of its own.
+class GatewaySign extends StatelessWidget {
+  const GatewaySign(this.method, {super.key, required this.imagePath});
+
+  final PaymentMethods method;
+  final String? imagePath;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 52,
+        height: 36,
+        padding: const EdgeInsets.all(5),
+        // The marks are drawn for a white ground.
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: LavkooLook.of(context).garden.line)),
+        child: CustomImageWidget(
+            image: '$imagePath/${method.additionalDatas?.gatewayImage ?? ''}',
+            drawnWidth: 52,
+            fit: BoxFit.contain),
+      );
 }

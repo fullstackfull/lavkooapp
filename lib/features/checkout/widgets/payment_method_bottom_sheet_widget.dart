@@ -5,6 +5,7 @@ import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -50,6 +51,14 @@ class PaymentMethodBottomSheetWidgetState
       checkoutController.setOfflineChecked('cod', notify: false);
     }
     super.initState();
+  }
+
+  String? _balance(BuildContext context) {
+    final balance = Provider.of<ProfileController>(context).balance;
+    return balance == null
+        ? null
+        : '${getTranslated('your_current_balance', context)}: '
+            '\u2068${PriceConverter.convertPrice(context, balance)}\u2069';
   }
 
   /// The places in [ConfigModel.checkoutPaymentMethods] of what this order may be paid with: every gateway, and of the ways of paying later the
@@ -102,6 +111,9 @@ class PaymentMethodBottomSheetWidgetState
           child: _isPaymentMethodsAvailable(context, offline,
                   isOnlinePaymentMethodsOn: offered.isNotEmpty)
               ? PaymentChoices(
+                  amount: PriceConverter.convertPrice(
+                      context, widget.payableAmount),
+                  balance: _balance(context),
                   onCash: takesCash
                       ? () => checkoutController.setOfflineChecked('cod')
                       : null,
