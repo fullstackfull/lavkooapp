@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -686,17 +687,8 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
 
-    final (red, width) = (await tester.runAsync(() async {
-      final drawn = await tester
-          .renderObject<RenderRepaintBoundary>(
-              find.byType(RepaintBoundary).first)
-          .toImage();
-      final bytes = (await drawn.toByteData())!;
-      final width = drawn.width;
-      drawn.dispose();
-      return (bytes, width);
-    }))!;
-    int redAt(double y) => red.getUint8((y.toInt() * width + 8) * 4);
+    final red = await _pixels(tester);
+    int redAt(double y) => red.getUint8((y.toInt() * 390 + 8) * 4);
     for (var y = 0.0; y < 119; y++) {
       expect(redAt(y), lessThan(80), reason: 'at $y');
     }
@@ -717,7 +709,47 @@ void main() {
     expect(touched, isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets("the ground goes on under the phone's own bar without a seam",
+      (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<Uint8List> phone({required double bar}) async {
+      tester.view.padding = FakeViewPadding(bottom: bar);
+      await tester.pumpWidget(RepaintBoundary(
+        child: wearing(
+          lookOf(),
+          const LavkooSafeGround(
+              child: LavkooGround(child: SizedBox.expand(key: Key('page')))),
+        ),
+      ));
+      expect(tester.getSize(find.byKey(const Key('page'))).height, 700 - bar);
+      return (await _pixels(tester)).buffer.asUint8List();
+    }
+
+    final whole = await phone(bar: 0);
+    final withBar = await phone(bar: 34);
+    var furthest = 0;
+    for (var at = 0; at < whole.length; at++) {
+      furthest = math.max(furthest, (whole[at] - withBar[at]).abs());
+    }
+    expect(furthest, lessThan(4), reason: 'the grain of a gradient is 2');
+  });
 }
+
+/// What the outermost [RepaintBoundary] shows, one pixel to each point.
+Future<ByteData> _pixels(WidgetTester tester) async =>
+    (await tester.runAsync(() async {
+      final drawn = await tester
+          .renderObject<RenderRepaintBoundary>(
+              find.byType(RepaintBoundary).first)
+          .toImage();
+      final bytes = (await drawn.toByteData())!;
+      drawn.dispose();
+      return bytes;
+    }))!;
 
 Future<({int width, int height, VoidCallback dispose})> _decoded(
     String asset) async {

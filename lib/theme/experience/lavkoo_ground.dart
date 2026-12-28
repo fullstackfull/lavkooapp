@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/garden_colors.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -21,12 +23,43 @@ class LavkooGround extends StatelessWidget {
           Positioned.fill(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: GroundPainter((look ?? LavkooLook.of(context)).garden),
+                painter: GroundPainter(
+                  (look ?? LavkooLook.of(context)).garden,
+                  screen: MediaQuery.sizeOf(context),
+                ),
               ),
             ),
           ),
           child,
         ],
+      );
+}
+
+/// Keeps [child] above the phone's own bar at the bottom of the screen and lets the ground go on
+/// beneath that bar, so that no page ends in a strip of another colour.
+class LavkooSafeGround extends StatelessWidget {
+  const LavkooSafeGround({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: LavkooLook.of(context).palette.background,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: MediaQuery.paddingOf(context).bottom,
+              child: const RepaintBoundary(
+                child: LavkooGroundPatch(isAtTheFoot: true, softEdge: 0),
+              ),
+            ),
+            SafeArea(top: false, child: child),
+          ],
+        ),
       );
 }
 
@@ -75,15 +108,24 @@ class LavkooGroundPatch extends StatelessWidget {
 
 @visibleForTesting
 class GroundPainter extends CustomPainter {
-  const GroundPainter(this.garden);
+  const GroundPainter(this.garden, {required this.screen});
 
   final GardenColors garden;
 
-  @override
-  void paint(Canvas canvas, Size size) => _paintGround(canvas, size, garden);
+  /// The ground is as high as the screen, also where its page ends above a keyboard or the phone's
+  /// own bar: so it lies still and goes on beneath them.
+  final Size screen;
 
   @override
-  bool shouldRepaint(GroundPainter old) => old.garden != garden;
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    _paintGround(
+        canvas, Size(size.width, math.max(size.height, screen.height)), garden);
+  }
+
+  @override
+  bool shouldRepaint(GroundPainter old) =>
+      old.garden != garden || old.screen != screen;
 }
 
 class _PatchPainter extends CustomPainter {
@@ -105,6 +147,7 @@ class _PatchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final whole = Offset.zero & size;
     canvas
       ..saveLayer(whole, Paint())

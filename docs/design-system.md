@@ -82,6 +82,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 |---|---|---|
 | `LavkooGround` | the ground of a page; `LavkooPage` has it already | `LavkooGround(child: …)` |
 | `LavkooGroundPatch` | the ground behind something pinned, with a soft edge | `LavkooGroundPatch(strength: 1)` |
+| `LavkooSafeGround` | stands once around the whole app: pages end above the phone's own bar and the ground goes on beneath it | `LavkooSafeGround(child: …)` |
 | `LavkooPane` | a surface. `kind:` `pane` glass, `solid` over others, `inset` pressed in, `stage` dark by day too, `lamp` the lit card | `LavkooPane(isUnderLamp: true, notch: LavkooRoundGlass(…), child: …)` |
 | `LavkooStage` | a dark stage with a cone of light, for the one picture that leads | `LavkooStage(light: const StageLight(at: .7), child: …)` |
 | `StageLight`, `LavkooStageLight` | where the lamp hangs and how wide it falls | `StageLight(at: .5, floor: .82)` |
