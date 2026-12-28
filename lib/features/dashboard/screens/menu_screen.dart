@@ -1,23 +1,22 @@
-import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
-import '../../../localization/language_constrants.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
-import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
-import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
-import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/more/widgets/logout_confirm_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/theme_toggle.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// What is written on the menu's ground: ivory on the brand's green, whichever way round a look has
-/// its primary.
-Color get _ink => WornLook.look.isDark
-    ? WornLook.palette.text
-    : WornLook.palette.onPrimary;
-
+/// Behind the shop: every way the bar under it does not carry, on the night the shop's page stands before.
 class MenuScreen extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
@@ -29,355 +28,224 @@ class MenuScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color menuBgColor = isDark
-        ? Theme.of(context).scaffoldBackgroundColor
-        : Theme.of(context).primaryColor;
-
-    return Scaffold(
-      backgroundColor: menuBgColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // User profile header
-              Consumer<AuthController>(
-                builder: (context, authController, _) {
-                  final isLoggedIn = authController.isLoggedIn();
-                  return Consumer<ProfileController>(
-                    builder: (context, profileController, _) {
-                      final hasUser =
-                          isLoggedIn && profileController.userInfoModel != null;
-
-                      // استخدام getTranslated للاسم الافتراضي
-                      final name = hasUser
-                          ? profileController.userInfoModel?.fullName ?? ''
-                          : getTranslated('shoppe_user', context)!;
-
-                      final email = hasUser
-                          ? profileController.userInfoModel?.email
-                          : getTranslated('welcome_to_shoppe', context);
-
-                      final showProfileImage = hasUser &&
-                          profileController.userInfoModel?.imageFullUrl?.path !=
-                              null &&
-                          profileController.userInfoModel!.imageFullUrl!.path!
-                              .trim()
-                              .isNotEmpty;
-
-                      return Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 30,
-                            backgroundColor: _ink.withValues(alpha: .24),
-                            backgroundImage: showProfileImage
-                                ? NetworkImage(profileController
-                                .userInfoModel!.imageFullUrl!.path!)
-                                : null,
-                            child: !showProfileImage
-                                ? Icon(Icons.person,
-                                color: _ink, size: 30)
-                                : null,
-                          ),
-                          const SizedBox(width: 15),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  maxLines: 2,
-                                  style: TextStyle(
-                                    color: _ink,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    fontFamily: WornLook.family,
-                                  ),
-                                ),
-                                Text(
-                                  email ?? '',
-                                  style: TextStyle(
-                                    color: _ink.withValues(alpha: .7),
-                                    fontSize: 13,
-                                    fontFamily: WornLook.family,
-                                  ),
-                                  maxLines: 2,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 20),
-
-              // Menu items
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildMenuItem(
-                        Icons.home_outlined,
-                        getTranslated("home", context)!,
-                        selectedIndex == 0,
-                            () {
-                          onItemSelected(0);
-                          ZoomDrawer.of(context)?.close();
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.grid_view_outlined,
-                        getTranslated("categories", context)!, // تم التعديل
-                        selectedIndex == 1,
-                            () {
-                          onItemSelected(1);
-                          ZoomDrawer.of(context)?.close();
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.local_offer_outlined,
-                        getTranslated("offers_discounts", context)!, // تم التعديل
-                        false,
-                            () {
-                          ZoomDrawer.of(context)?.close();
-                          RouterHelper.getOfferProductListScreenRoute(
-                              action: RouteAction.push);
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.chat_bubble_outline,
-                        getTranslated("messages_contact", context)!, // تم التعديل
-                        false,
-                            () {
-                          ZoomDrawer.of(context)?.close();
-                          RouterHelper.getInboxScreenRoute(
-                              action: RouteAction.push);
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.shopping_cart_outlined,
-                        getTranslated("shopping_cart", context)!, // تم التعديل
-                        selectedIndex == 3,
-                            () {
-                          onItemSelected(3);
-                          ZoomDrawer.of(context)?.close();
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.receipt_long_outlined,
-                        getTranslated("my_orders", context)!, // تم التعديل
-                        false,
-                            () {
-                          ZoomDrawer.of(context)?.close();
-                          RouterHelper.getOrderScreenRoute(action: RouteAction.push);
-                        },
-                      ),
-                      _buildMenuItem(
-                        Icons.favorite_outline,
-                        getTranslated("wishlist", context)!, // تم التعديل
-                        false,
-                            () {
-                          ZoomDrawer.of(context)?.close();
-                          RouterHelper.getWishListRoute(action: RouteAction.push);
-                        },
-                      ),
-                      // This menu is where everything the bottom bar no longer
-                      // carries has to live.
-                      _buildMenuItem(
-                        Icons.person_outline_rounded,
-                        getTranslated("my_account", context)!,
-                        false,
-                            () {
-                          ZoomDrawer.of(context)?.close();
-                          RouterHelper.getMoreRoute(action: RouteAction.push);
-                        },
-                      ),
-                      //const SizedBox(height: 10),
-
-                      // Theme Switcher Widget with Ripple Animation
-                      ThemeToggle(
-                          builder: (isDark, toggle) => _buildMenuItem(
-                            isDark
-                                ? Icons.light_mode_outlined
-                                : Icons.dark_mode_outlined,
-                            getTranslated(
-                                isDark ? 'light_mode' : 'dark_mode', context)!,
-                            false,
-                            toggle,
-                          ),
+  Widget build(BuildContext context) => Scaffold(
+        body: LavkooStage(
+          outline: RoundOutline.all(0),
+          light: const StageLight(at: .28, floor: .5, spread: .5, strength: .8),
+          padding: EdgeInsets.zero,
+          child: SafeArea(
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _Whose(),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                      children: [
+                        _tab(context, Icons.home_outlined, 'home', 0),
+                        _tab(
+                            context, Icons.grid_view_outlined, 'categories', 1),
+                        _tab(context, Icons.shopping_bag_outlined,
+                            'shopping_cart', 3),
+                        _way(
+                            context,
+                            Icons.local_offer_outlined,
+                            'offers_discounts',
+                            () => RouterHelper.getOfferProductListScreenRoute(
+                                action: RouteAction.push)),
+                        _way(
+                            context,
+                            Icons.favorite_border_rounded,
+                            'wishlist',
+                            () => RouterHelper.getWishListRoute(
+                                action: RouteAction.push)),
+                        _way(
+                            context,
+                            Icons.receipt_long_outlined,
+                            'my_orders',
+                            () => RouterHelper.getOrderScreenRoute(
+                                action: RouteAction.push)),
+                        _way(
+                            context,
+                            Icons.chat_bubble_outline_rounded,
+                            'messages_contact',
+                            () => RouterHelper.getInboxScreenRoute(
+                                action: RouteAction.push)),
+                        _way(
+                            context,
+                            Icons.person_outline_rounded,
+                            'my_account',
+                            () => RouterHelper.getMoreRoute(
+                                action: RouteAction.push)),
+                        ThemeToggle(
+                          builder: (isDark, toggle) => _MenuRow(
+                              icon: isDark
+                                  ? Icons.light_mode_outlined
+                                  : Icons.dark_mode_outlined,
+                              title: isDark ? 'light_mode' : 'dark_mode',
+                              onTap: toggle),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Logout/Login action
-              Consumer<AuthController>(
-                builder: (context, authController, _) {
-                  final isLoggedIn = authController.isLoggedIn();
-                  return InkWell(
-                    onTap: () {
-                      if (isLoggedIn) {
-                        Provider.of<AuthController>(context, listen: false)
-                            .logOut()
-                            .then((condition) {
-                          if (context.mounted) {
-                            Provider.of<CartController>(context, listen: false)
-                                .resetCartList();
-                            Provider.of<AddressController>(context,
-                                listen: false)
-                                .resetAddressList();
-                            Provider.of<AuthController>(context, listen: false)
-                                .clearSharedData();
-                            Provider.of<ProfileController>(context,
-                                listen: false)
-                                .clearProfileData();
-                            Provider.of<AuthController>(context, listen: false)
-                                .getGuestIdUrl();
-                            Provider.of<OrderController>(context, listen: false)
-                                .resetOrderList();
-                            Provider.of<WishListController>(context,
-                                listen: false)
-                                .emptyWishList();
-                            RouterHelper.getSplashRoute(
-                                action: RouteAction.pushNamedAndRemoveUntil);
-                          }
-                        });
-                      } else {
-                        RouterHelper.getLoginRoute(action: RouteAction.push);
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: isLoggedIn
-                            ? Colors.redAccent.withOpacity(0.12)
-                            : _ink,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isLoggedIn
-                              ? Colors.redAccent.withOpacity(0.3)
-                              : _ink,
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          )
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: isLoggedIn
-                                  ? Colors.redAccent.withOpacity(0.15)
-                                  : menuBgColor.withOpacity(0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              isLoggedIn ? Icons.logout : Icons.login,
-                              color:
-                              isLoggedIn ? Colors.redAccent : menuBgColor,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              // تم التعديل
-                              isLoggedIn ? getTranslated('logout', context)! : getTranslated('login', context)!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: isLoggedIn
-                                    ? Colors.redAccent
-                                    : menuBgColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                fontFamily: WornLook.family,
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 14,
-                            color: isLoggedIn
-                                ? Colors.redAccent.withOpacity(0.7)
-                                : menuBgColor.withOpacity(0.7),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(10, 0, 10, 14),
+                    child: _InOrOut(),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 
-  Widget _buildMenuItem(
-      IconData icon,
-      String title,
-      bool isActive,
-      VoidCallback onTap, {
-        Color? tint,
-      }) {
-    final color = tint ?? _ink;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isActive ? _ink.withValues(alpha: 0.15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Icon(
-              icon,
-              color:
-              isActive ? WornLook.palette.accent : color.withValues(alpha: 0.8),
-              size: 22,
+  Widget _tab(BuildContext context, IconData icon, String title, int place) =>
+      _way(context, icon, title, () => onItemSelected(place),
+          isHere: selectedIndex == place);
+
+  Widget _way(
+          BuildContext context, IconData icon, String title, VoidCallback go,
+          {bool isHere = false}) =>
+      _MenuRow(
+        icon: icon,
+        title: title,
+        isHere: isHere,
+        onTap: () {
+          ZoomDrawer.of(context)?.close();
+          go();
+        },
+      );
+}
+
+class _Whose extends StatelessWidget {
+  const _Whose();
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final user = context.watch<AuthController>().isLoggedIn()
+        ? context.watch<ProfileController>().userInfoModel
+        : null;
+    if (user == null) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(20, 26, 20, 16),
+        child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LavkooBrand(height: 40, onDark: true)),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 22, 12, 10),
+      child: Row(children: [
+        LavkooWindow(
+          outline: const NicheOutline(),
+          child: SizedBox(
+            width: 62,
+            height: 78,
+            child: ColoredBox(
+              color: look.garden.strongFill,
+              child: LavkooPictureOrLetter(
+                  name: user.fullName,
+                  picture: user.imageFullUrl?.path,
+                  fit: BoxFit.cover),
             ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                  fontSize: 16,
-                  fontFamily: WornLook.family,
-                ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(user.fullName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tajawalBlack.copyWith(
+                    fontSize: 20, height: 1.25, color: look.palette.text)),
+            Text(user.email ?? '',
+                textDirection: TextDirection.ltr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-              ),
+                style: textRegular.copyWith(
+                    fontSize: 14, color: look.garden.secondInk)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow(
+      {required this.icon,
+      required this.title,
+      required this.onTap,
+      this.isHere = false});
+
+  final IconData icon;
+
+  /// A key of the language files.
+  final String title;
+  final VoidCallback onTap;
+
+  /// Whether this is the page the shop stands open at.
+  final bool isHere;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Semantics(
+      selected: isHere,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: look.innerCorners,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(children: [
+            if (isHere)
+              LavkooRoundPlate(
+                  isLit: true,
+                  child: Icon(icon, size: 21, color: look.garden.lampInk))
+            else
+              SizedBox.square(
+                  dimension: 44,
+                  child: Icon(icon, size: 23, color: look.garden.sandText)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(getTranslated(title, context)!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (isHere ? textBold : textMedium)
+                      .copyWith(fontSize: 17, color: look.palette.text)),
             ),
-          ],
+          ]),
         ),
       ),
     );
   }
+}
+
+class _InOrOut extends StatelessWidget {
+  const _InOrOut();
+
+  Future<void> _signOut(BuildContext context) async {
+    await context.read<AuthController>().logOut();
+    if (!context.mounted) return;
+    forgetTheCustomer(context);
+    RouterHelper.getSplashRoute(action: RouteAction.pushNamedAndRemoveUntil);
+  }
+
+  @override
+  Widget build(BuildContext context) => context
+          .watch<AuthController>()
+          .isLoggedIn()
+      ? _MenuRow(
+          icon: Icons.logout_rounded,
+          title: 'logout',
+          onTap: () => _signOut(context))
+      : _MenuRow(
+          icon: Icons.login_rounded,
+          title: 'login',
+          onTap: () => RouterHelper.getLoginRoute(action: RouteAction.push));
 }

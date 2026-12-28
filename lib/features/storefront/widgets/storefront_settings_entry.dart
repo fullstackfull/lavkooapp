@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/features/setting/screens/settings_screen.dart';
+import 'package:syriapharmacy/features/setting/widgets/setting_door.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
+import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
@@ -17,11 +18,12 @@ class StorefrontSettingsEntry extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return TitleButton(
-      icon: Icons.public_rounded,
-      value: StorefrontChooserSheet.nameOf(
-          context, context.watch<StorefrontController>().current.code),
-      title: getTranslated('choose_your_country', context),
+    final market = context.watch<StorefrontController>().current.code;
+
+    return SettingDoor(
+      picture: MarketFlag(market, width: 50),
+      title: getTranslated('choose_your_country', context)!,
+      value: StorefrontChooserSheet.nameOf(context, market),
       onTap: () => StorefrontChooserSheet.show(context),
     );
   }

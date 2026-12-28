@@ -1,14 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_field_group.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
@@ -20,17 +21,16 @@ import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/profile/widgets/profile_portrait.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:provider/provider.dart';
 
 class ProfileScreen1 extends StatefulWidget {
   final bool formVerification;
@@ -45,7 +45,6 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
   final FocusNode _lNameFocus = FocusNode();
   final FocusNode _emailFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
-  final FocusNode _addressFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _confirmPasswordFocus = FocusNode();
 
@@ -61,7 +60,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
   bool isPhoneChanged = false;
 
   File? file;
-  final picker = ImagePicker();
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
 
   /// The marketing channels ticked on this screen, and null until the customer touches a box: what is shown until then is what the
   /// profile answer says they HOLD. On this screen an unticked box is a WITHDRAWAL, so an answer nobody gave is never sent.
@@ -112,111 +111,72 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
         source: ImageSource.gallery, context: context);
 
     if (pickedFile != null) {
-      setState(() {
-        file = File(pickedFile.path);
-      });
+      setState(() => file = File(pickedFile.path));
     }
   }
 
-  final phoneToolTipKey = GlobalKey<State<Tooltip>>();
-  final emailToolTipKey = GlobalKey<State<Tooltip>>();
+  bool _isUnchanged(ProfileModel user) =>
+      user.fName == _firstNameController.text &&
+      user.lName == _lastNameController.text &&
+      user.phone == _phoneController.text &&
+      user.email == _emailController.text &&
+      file == null &&
+      _marketingChoice == null &&
+      _passwordController.text.isEmpty &&
+      _confirmPasswordController.text.isEmpty;
 
   Future<void> _updateUserAccount() async {
-    String firstName = _firstNameController.text.trim();
-    String lastName = _lastNameController.text.trim();
-    String email = _emailController.text.trim();
-    String phoneNumber = _phoneController.text.trim();
-    String password = _passwordController.text.trim();
-    String confirmPassword = _confirmPasswordController.text.trim();
-
-    if (Provider.of<ProfileController>(context, listen: false)
-                .userInfoModel!
-                .fName ==
-            _firstNameController.text &&
-        Provider.of<ProfileController>(context, listen: false)
-                .userInfoModel!
-                .lName ==
-            _lastNameController.text &&
-        Provider.of<ProfileController>(context, listen: false)
-                .userInfoModel!
-                .phone ==
-            _phoneController.text &&
-        Provider.of<ProfileController>(context, listen: false)
-                .userInfoModel!
-                .email ==
-            _emailController.text &&
-        file == null &&
-        _marketingChoice == null &&
-        _passwordController.text.isEmpty &&
-        _confirmPasswordController.text.isEmpty) {
+    final account = Provider.of<ProfileController>(context, listen: false);
+    final user = account.userInfoModel!;
+    if (_isUnchanged(user)) {
       showCustomSnackBarWidget(
           getTranslated('change_something_to_update', context), context,
           snackBarType: SnackBarType.warning);
-    } else if (firstName.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('first_name_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (lastName.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('last_name_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (email.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('email_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (phoneNumber.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('phone_must_be_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if ((password.isNotEmpty && password.length < 8) ||
-        (confirmPassword.isNotEmpty && confirmPassword.length < 8)) {
-      showCustomSnackBarWidget(
-          getTranslated('minimum_password_is_8_character', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (password != confirmPassword) {
-      showCustomSnackBarWidget(
-          getTranslated('confirm_password_not_matched', context), context,
-          snackBarType: SnackBarType.warning);
-    } else {
-      ProfileModel updateUserInfoModel =
-          Provider.of<ProfileController>(context, listen: false).userInfoModel!;
-      updateUserInfoModel.method = 'put';
-      updateUserInfoModel.fName = _firstNameController.text;
-      updateUserInfoModel.lName = _lastNameController.text;
-      updateUserInfoModel.phone = _phoneController.text;
-      updateUserInfoModel.email = _emailController.text;
-      String pass = _passwordController.text;
-
-      await Provider.of<ProfileController>(context, listen: false)
-          .updateUserInfo(
-        updateUserInfoModel,
-        pass,
-        file,
-        Provider.of<AuthController>(context, listen: false).getUserToken(),
-        marketingConsent: _marketingAnswer(),
-      )
-          .then((response) async {
-        if (response.isSuccess) {
-          await _recordTheAnswerOnThisDeviceToo();
-          Provider.of<ProfileController>(Get.context!, listen: false)
-              .getUserInfo(Get.context!);
-          showCustomSnackBarWidget(
-              getTranslated('profile_info_updated_successfully', Get.context!),
-              Get.context!,
-              snackBarType: SnackBarType.success);
-          if (!mounted) {
-            return;
-          }
-          _passwordController.clear();
-          _confirmPasswordController.clear();
-          setState(() {});
-        } else {
-          showCustomSnackBarWidget(response.message ?? '', Get.context!,
-              snackBarType: SnackBarType.error);
-        }
-      });
+      return;
     }
+    if (!(_form.currentState?.validate() ?? false)) return;
+
+    user
+      ..method = 'put'
+      ..fName = _firstNameController.text
+      ..lName = _lastNameController.text
+      ..phone = _phoneController.text
+      ..email = _emailController.text;
+    final response = await account.updateUserInfo(
+      user,
+      _passwordController.text,
+      file,
+      Provider.of<AuthController>(context, listen: false).getUserToken(),
+      marketingConsent: _marketingAnswer(),
+    );
+    if (!response.isSuccess) {
+      showCustomSnackBarWidget(response.message ?? '', Get.context!,
+          snackBarType: SnackBarType.error);
+      return;
+    }
+    await _recordTheAnswerOnThisDeviceToo();
+    account.getUserInfo(Get.context!);
+    showCustomSnackBarWidget(
+        getTranslated('profile_info_updated_successfully', Get.context!),
+        Get.context!,
+        snackBarType: SnackBarType.success);
+    if (!mounted) return;
+    _passwordController.clear();
+    _confirmPasswordController.clear();
+    setState(() {});
   }
+
+  String? _faultOfPassword(String? written) {
+    final length = (written ?? '').trim().length;
+    return length == 0 || length >= 8
+        ? null
+        : getTranslated('minimum_password_is_8_character', context);
+  }
+
+  String? _faultOfRepeat(String? written) =>
+      (written ?? '').trim() == _passwordController.text.trim()
+          ? null
+          : getTranslated('confirm_password_not_matched', context);
 
   bool _isFilled = false;
 
@@ -231,12 +191,15 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
     _phoneController.text = user.phone ?? '';
   }
 
+  void _askForCode(ConfigModel config, SignUpModel to, String way) =>
+      Provider.of<AuthController>(context, listen: false).sendVerificationCode(
+          config, to,
+          type: way, fromPage: FromPage.profile);
+
   @override
   Widget build(BuildContext context) {
     final config = context.read<SplashController>().configModel;
-    final authController = context.watch<AuthController>();
     final profile = context.watch<ProfileController>();
-    final look = LavkooLook.of(context);
     final user = profile.userInfoModel;
     if (user != null) _fill(user);
 
@@ -251,7 +214,6 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
       child: LavkooPage(
         screen: 'shop-account',
         title: getTranslated('profile', context)!,
-        subtitle: user?.email,
         onBack: () {
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();
@@ -268,290 +230,137 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                     onTap: profile.isLoading ? null : _updateUserAccount,
                     buttonText: getTranslated('update_profile', context))),
         slivers: [
-          if (user == null)
-            const SliverToBoxAdapter(child: LavkooSkeleton(count: 3))
-          else
-            SliverList.list(children: [
-              Center(child: _picture(look, user)),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 10, 24, 0),
-                child: MediaGuidanceWidget(
-                    of: 'person', textAlign: TextAlign.center),
-              ),
-              const SizedBox(height: 22),
-              LavkooPanel(
-                title: getTranslated('personal_info', context),
-                icon: Icons.badge_outlined,
-                child: Column(children: [
-                  CustomTextFieldWidget(
-                                      labelText:
-                                          getTranslated('first_name', context),
-                                      inputType: TextInputType.name,
-                                      focusNode: _fNameFocus,
-                                      nextFocus: _lNameFocus,
-                                      hintText:
-                                          profile.userInfoModel?.fName ?? '',
-                                      controller: _firstNameController,
-                                    ),
- const SizedBox(height: 16),
-CustomTextFieldWidget(
-                                      labelText:
-                                          getTranslated('last_name', context),
-                                      inputType: TextInputType.name,
-                                      focusNode: _lNameFocus,
-                                      nextFocus: _emailFocus,
-                                      hintText: profile.userInfoModel?.lName,
-                                      controller: _lastNameController,
-                                    ),
- const SizedBox(height: 16),
-CustomTextFieldWidget(
-                                      isEnabled:
-                                          config?.customerVerification?.email ==
-                                                  0 ||
-                                              profile.userInfoModel
-                                                      ?.emailVerifiedAt ==
-                                                  null,
-                                      labelText:
-                                          getTranslated('email', context),
-                                      inputType: TextInputType.emailAddress,
-                                      focusNode: _emailFocus,
-                                      nextFocus: _phoneFocus,
-                                      hintText:
-                                          profile.userInfoModel?.email ?? '',
-                                      controller: _emailController,
-                                      isToolTipSuffix: (isMailChanged ||
-                                              (config?.customerVerification
-                                                      ?.email ==
-                                                  0))
-                                          ? false
-                                          : true,
-                                      suffixIcon: (isMailChanged ||
-                                              (config?.customerVerification
-                                                      ?.email ==
-                                                  0))
-                                          ? null
-                                          : (config?.customerVerification
-                                                          ?.email ==
-                                                      1 &&
-                                                  profile.userInfoModel
-                                                          ?.emailVerifiedAt ==
-                                                      null)
-                                              ? Images.notVerifiedSvg
-                                              : Images.verifiedSvg,
-                                      toolTipMessage: (config
-                                                      ?.customerVerification
-                                                      ?.email ==
-                                                  1 &&
-                                              profile.userInfoModel
-                                                      ?.emailVerifiedAt ==
-                                                  null)
-                                          ? getTranslated(
-                                              'email_not_verified', context)!
-                                          : '',
-                                      toolTipKey: emailToolTipKey,
-                                      suffixOnTap: () {
-                                        if (profile.userInfoModel
-                                                ?.emailVerifiedAt ==
-                                            null) {
-                                          SignUpModel signUpModel = SignUpModel(
-                                            email: _emailController.text.trim(),
-                                          );
-                                          authController.sendVerificationCode(
-                                              config!, signUpModel,
-                                              type: 'email',
-                                              fromPage: FromPage.profile);
-                                        }
-                                      },
-                                      onChanged: (value) {
-                                        if (profile.userInfoModel?.email !=
-                                            value) {
-                                          setState(() => isMailChanged = true);
-                                        } else if (isMailChanged &&
-                                            profile.userInfoModel?.email ==
-                                                value) {
-                                          setState(() => isMailChanged = false);
-                                        }
-                                      },
-                                    ),
- const SizedBox(height: 16),
-CustomTextFieldWidget(
-                                      isEnabled:
-                                          config?.customerVerification?.phone ==
-                                                  0 ||
-                                              profile.userInfoModel
-                                                      ?.isPhoneVerified ==
-                                                  0,
-                                      labelText:
-                                          getTranslated('phone', context),
-                                      inputType: TextInputType.phone,
-                                      focusNode: _phoneFocus,
-                                      hintText:
-                                          profile.userInfoModel?.phone ?? "",
-                                      nextFocus: _addressFocus,
-                                      controller: _phoneController,
-                                      toolTipKey: phoneToolTipKey,
-                                      isToolTipSuffix: (isPhoneChanged ||
-                                              (config?.customerVerification
-                                                      ?.phone ==
-                                                  0))
-                                          ? false
-                                          : true,
-                                      toolTipMessage: (profile.userInfoModel
-                                                      ?.isPhoneVerified ==
-                                                  0 &&
-                                              config?.customerVerification
-                                                      ?.phone ==
-                                                  1)
-                                          ? getTranslated(
-                                              'phone_number_not_verified',
-                                              context)!
-                                          : '',
-                                      suffixIcon: (isPhoneChanged ||
-                                              (config?.customerVerification
-                                                      ?.phone ==
-                                                  0))
-                                          ? null
-                                          : config?.customerVerification
-                                                          ?.phone ==
-                                                      1 &&
-                                                  profile.userInfoModel
-                                                          ?.isPhoneVerified ==
-                                                      0
-                                              ? Images.notVerifiedSvg
-                                              : Images.verifiedSvg,
-                                      suffixOnTap: () {
-                                        if (profile.userInfoModel
-                                                ?.isPhoneVerified ==
-                                            0) {
-                                          final configModel =
-                                              Provider.of<SplashController>(
-                                                      context,
-                                                      listen: false)
-                                                  .configModel;
-                                          SignUpModel signUpModel = SignUpModel(
-                                            phone: _phoneController.text.trim(),
-                                          );
-                                          authController.sendVerificationCode(
-                                              configModel!, signUpModel,
-                                              type: 'phone',
-                                              fromPage: FromPage.profile);
-                                        }
-                                      },
-                                      isAmount: true,
-                                      onChanged: (value) {
-                                        if (profile.userInfoModel?.phone !=
-                                            value) {
-                                          setState(() => isPhoneChanged = true);
-                                        } else if (isPhoneChanged &&
-                                            profile.userInfoModel?.phone ==
-                                                value) {
-                                          setState(
-                                              () => isPhoneChanged = false);
-                                        }
-                                      },
-                                    ),
-                ]),
-              ),
-              LavkooPanel(
-                title: getTranslated('password', context),
-                icon: Icons.lock_outline_rounded,
-                child: Column(children: [
-                  CustomTextFieldWidget(
-                                        isPassword: true,
-                                        labelText:
-                                            getTranslated('password', context),
-                                        hintText: getTranslated(
-                                            'enter_7_plus_character', context),
-                                        controller: _passwordController,
-                                        focusNode: _passwordFocus,
-                                        nextFocus: _confirmPasswordFocus,
-                                        inputAction: TextInputAction.next),
- const SizedBox(height: 16),
-CustomTextFieldWidget(
-                                        labelText: getTranslated(
-                                            'confirm_password', context),
-                                        hintText: getTranslated(
-                                            'enter_7_plus_character', context),
-                                        isPassword: true,
-                                        controller: _confirmPasswordController,
-                                        focusNode: _confirmPasswordFocus,
-                                        inputAction: TextInputAction.done),
-                ]),
-              ),
-              // What the shop asks about marketing, and nothing when it asks nothing.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: MarketingConsentBoxes(
-                  block: config?.marketingConsent,
-                  ticked: _marketingChoice ?? user.marketingConsentHeld,
-                  onChanged: (Set<String> ticked) =>
-                      setState(() => _marketingChoice = ticked),
-                ),
-              ),
-              LavkooRows(children: [
-                LavkooRow(
-                  icon: Icons.delete_outline_rounded,
-                  title: getTranslated('delete_account', context)!,
-                  isDanger: true,
-                  onTap: () => showModalBottomSheet(
-                    backgroundColor: Colors.transparent,
-                    context: context,
-                    builder: (_) =>
-                        DeleteAccountBottomSheet(customerId: profile.userID),
+          SliverToBoxAdapter(
+            child: user == null
+                ? const ProfileBones()
+                : Form(
+                    key: _form,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ProfilePortrait(
+                              user: user, chosen: file, onChange: _choose),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: _fields(user, config),
+                          ),
+                          LavkooRow(
+                            icon: Icons.person_remove_outlined,
+                            title: getTranslated('delete_account', context)!,
+                            isDanger: true,
+                            onTap: () => showModalBottomSheet(
+                              backgroundColor: Colors.transparent,
+                              context: context,
+                              builder: (_) => DeleteAccountBottomSheet(
+                                  customerId: profile.userID),
+                            ),
+                          ),
+                        ]),
                   ),
-                ),
-              ]),
-            ]),
+          ),
         ],
       ),
     );
   }
 
-  Widget _picture(LavkooLook look, ProfileModel user) {
-    const size = 112.0;
-    final palette = look.palette;
+  Widget _fields(ProfileModel user, ConfigModel? config) {
+    final asksForMail = config?.customerVerification?.email != 0;
+    final asksForPhone = config?.customerVerification?.phone != 0;
+    final hasMail = user.emailVerifiedAt != null;
+    final hasPhone = user.isPhoneVerified != 0;
 
-    return Semantics(
-      button: true,
-      label: getTranslated('choose_from_gallery', context) ??
-          getTranslated('profile', context),
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: _choose,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Container(
-            width: size,
-            height: size,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-                color: palette.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: palette.accent, width: 2)),
-            child: ClipOval(
-              child: file == null
-                  ? CustomImageWidget(
-                      image: user.imageFullUrl?.path ?? '',
-                      fit: BoxFit.cover,
-                      placeholder: Images.guestProfile)
-                  : Image.file(file!, fit: BoxFit.cover),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooFieldGroup(getTranslated('who_you_are', context)!, children: [
+        CustomTextFieldWidget(
+          labelText: getTranslated('first_name', context),
+          inputType: TextInputType.name,
+          focusNode: _fNameFocus,
+          nextFocus: _lNameFocus,
+          controller: _firstNameController,
+          validator: (written) => ValidateCheck.validateEmptyText(
+              written, 'first_name_is_required'),
+        ),
+        CustomTextFieldWidget(
+          labelText: getTranslated('last_name', context),
+          inputType: TextInputType.name,
+          focusNode: _lNameFocus,
+          nextFocus: _emailFocus,
+          controller: _lastNameController,
+          validator: (written) =>
+              ValidateCheck.validateEmptyText(written, 'last_name_is_required'),
+        ),
+      ]),
+      LavkooFieldGroup(getTranslated('how_we_reach_you', context)!, children: [
+        CustomTextFieldWidget(
+          isEnabled: !asksForMail || !hasMail,
+          labelText: getTranslated('email', context),
+          inputType: TextInputType.emailAddress,
+          focusNode: _emailFocus,
+          nextFocus: _phoneFocus,
+          controller: _emailController,
+          validator: (written) =>
+              ValidateCheck.validateEmptyText(written, 'email_is_required'),
+          suffix: isMailChanged || !asksForMail
+              ? null
+              : ProfileProof(
+                  isProved: hasMail,
+                  whenNot: 'email_not_verified',
+                  onProve: () => _askForCode(config!,
+                      SignUpModel(email: _emailController.text.trim()), 'email'),
+                ),
+          onChanged: (value) =>
+              setState(() => isMailChanged = user.email != value),
+        ),
+        CustomTextFieldWidget(
+          isEnabled: !asksForPhone || !hasPhone,
+          labelText: getTranslated('phone', context),
+          inputType: TextInputType.phone,
+          focusNode: _phoneFocus,
+          nextFocus: _passwordFocus,
+          controller: _phoneController,
+          validator: (written) => ValidateCheck.validateEmptyText(
+              written, 'phone_must_be_required'),
+          suffix: isPhoneChanged || !asksForPhone
+              ? null
+              : ProfileProof(
+                  isProved: hasPhone,
+                  whenNot: 'phone_number_not_verified',
+                  onProve: () => _askForCode(config!,
+                      SignUpModel(phone: _phoneController.text.trim()), 'phone'),
+                ),
+          onChanged: (value) =>
+              setState(() => isPhoneChanged = user.phone != value),
+        ),
+      ]),
+      LavkooFieldGroup(getTranslated('new_password', context)!,
+          note: getTranslated('only_to_change_the_password', context),
+          children: [
+            CustomTextFieldWidget(
+              isPassword: true,
+              labelText: getTranslated('password', context),
+              hintText: getTranslated('minimum_password_length', context),
+              controller: _passwordController,
+              focusNode: _passwordFocus,
+              nextFocus: _confirmPasswordFocus,
+              validator: _faultOfPassword,
             ),
-          ),
-          PositionedDirectional(
-            end: -2,
-            bottom: 0,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                  color: palette.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: palette.background, width: 3)),
-              child: Icon(Icons.photo_camera_outlined,
-                  size: 17, color: palette.onPrimary),
+            CustomTextFieldWidget(
+              labelText: getTranslated('confirm_password', context),
+              isPassword: true,
+              controller: _confirmPasswordController,
+              focusNode: _confirmPasswordFocus,
+              inputAction: TextInputAction.done,
+              validator: _faultOfRepeat,
             ),
-          ),
-        ]),
+          ]),
+      // What the shop asks about marketing, and nothing when it asks nothing.
+      MarketingConsentBoxes(
+        block: config?.marketingConsent,
+        ticked: _marketingChoice ?? user.marketingConsentHeld,
+        onChanged: (Set<String> ticked) =>
+            setState(() => _marketingChoice = ticked),
       ),
-    );
+      const SizedBox(height: 6),
+    ]);
   }
 }

@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// Tells the customer that the storefront they are on is open for browsing only. It is shown by the cart and the checkout while the
 /// storefront may not sell, next to the buttons that are switched off for that reason.
@@ -57,37 +58,26 @@ class StorefrontBrowseOnlyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accentColor = Theme.of(context).primaryColor;
+    final look = LavkooLook.of(context);
 
-    return Container(
-      width: double.infinity,
+    return LavkooPane(
+      kind: PaneKind.stage,
       margin: margin,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: accentColor.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.info_outline,
-            size: Dimensions.iconSizeSmall,
-            color: accentColor,
-          ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          Expanded(
-            child: Text(
-              _whatToTellThem(context),
-              style: textRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+      child: Row(children: [
+        Icon(Icons.info_outline, size: 24, color: look.night.garden.sandBright),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            _whatToTellThem(context),
+            style: textMedium.copyWith(
+              fontSize: 14.5,
+              height: 1.6,
+              color: look.night.palette.text,
             ),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }
