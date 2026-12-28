@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
@@ -163,7 +164,7 @@ class OrderSellerInfoWidget extends StatelessWidget {
         const SizedBox(width: 12),
         Flexible(
           child: Text(sellerName,
-              maxLines: 2,
+              maxLines: hasLargeLetters(context) ? 4 : 2,
               overflow: TextOverflow.ellipsis,
               style: tajawalHeavy.copyWith(
                   fontSize: 17,
