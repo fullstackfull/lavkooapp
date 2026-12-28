@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
-import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
+import 'package:syriapharmacy/features/order/widgets/order_not_shown.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
@@ -16,7 +15,6 @@ import 'package:syriapharmacy/features/tracking/widgets/garden_sheet.dart';
 import 'package:syriapharmacy/features/tracking/widgets/tracked_order.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 /// Where an order is: its road through the garden, lit as far as it has come.
 class TrackingResultScreen extends StatefulWidget {
@@ -67,12 +65,7 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
         if (isUnknown)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: LavkooEmpty(
-              scene: LavkooScene.searchNone,
-              title: getTranslated('no_order_found', context)!,
-              action: CustomButton(
-                  buttonText: getTranslated('retry', context), onTap: _ask),
-            ),
+            child: OrderNotShown(onAsk: _ask),
           )
         else
           SliverToBoxAdapter(child: _garden(tracking, model)),

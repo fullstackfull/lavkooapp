@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
+import 'package:syriapharmacy/features/order/widgets/order_not_shown.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/cancel_and_support_center_widget.dart';
@@ -35,7 +34,6 @@ import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -56,7 +54,7 @@ class OrderDetailsScreen extends StatefulWidget {
 }
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
-  void _loadData(BuildContext context) async {
+  Future<void> _loadData(BuildContext context) async {
     if (Provider.of<AuthController>(context, listen: false).isLoggedIn() &&
         !widget.fromTrack) {
       await Provider.of<OrderDetailsController>(Get.context!, listen: false)
@@ -138,22 +136,15 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           if (isReady)
             SliverList.list(children: _parts(orderProvider))
           else if (isUnreadable)
-            SliverFillRemaining(hasScrollBody: false, child: _nothing())
+            SliverFillRemaining(
+                hasScrollBody: false,
+                child: OrderNotShown(onAsk: () => _loadData(context)))
           else
             SliverToBoxAdapter(child: _meanwhile()),
         ],
       ),
     );
   }
-
-  Widget _nothing() => LavkooEmpty(
-        scene: LavkooScene.searchNone,
-        title: getTranslated('order_cannot_be_shown', context)!,
-        note: getTranslated('order_cannot_be_shown_note', context),
-        action: CustomButton(
-            buttonText: getTranslated('retry', context),
-            onTap: () => _loadData(context)),
-      );
 
   /// Where the order stands is known at once to one who comes from the list of their orders.
   Widget _meanwhile() {

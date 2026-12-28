@@ -33,9 +33,11 @@ class MenuScreen extends StatelessWidget {
     this.covered = 0,
   });
 
+  /// No page of its own: a message to the customer stands on every page there is, and would stand here a second time.
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: LavkooStage(
+  Widget build(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: LavkooStage(
           outline: const ScreenOutline(),
           light: const StageLight(at: .14, floor: .17, spread: .34),
           padding: EdgeInsetsDirectional.only(end: covered),

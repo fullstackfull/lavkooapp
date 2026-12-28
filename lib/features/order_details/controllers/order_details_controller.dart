@@ -234,7 +234,7 @@ class OrderDetailsController with ChangeNotifier {
               .every((line) => line.productDetails?.productType == 'digital'));
     } else {
       searching = false;
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
     return apiResponse;

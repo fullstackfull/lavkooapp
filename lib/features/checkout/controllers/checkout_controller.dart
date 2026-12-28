@@ -721,7 +721,7 @@ class CheckoutController with ChangeNotifier {
         apiResponse.response?.data,
       );
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
 
     notifyListeners();
