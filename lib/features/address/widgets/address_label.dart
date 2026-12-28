@@ -113,10 +113,9 @@ class _Paper extends StatelessWidget {
                 tajawalBlack.copyWith(fontSize: 21, height: 1.35, color: ink)),
         const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(flex: 4, child: _Written(area, style: line)),
+          Expanded(child: _Written(area, style: line)),
           const SizedBox(width: 14),
           Expanded(
-              flex: 5,
               child: _Written(phone,
                   style: line, direction: TextDirection.ltr, isAtEnd: true)),
         ]),
