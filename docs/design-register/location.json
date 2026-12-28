@@ -11,7 +11,8 @@
     "old look": {
       "plain waiting": 1
     },
-    "state": "waits"
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
   "lib/features/location/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
     "family": "location",
@@ -24,6 +25,7 @@
       "plain controls": 1,
       "none of the new parts": 1
     },
-    "state": "waits"
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   }
 }

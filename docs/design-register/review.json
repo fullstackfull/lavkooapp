@@ -10,7 +10,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
   "lib/features/review/widgets/review_dialog_widget.dart#ReviewDialog": {
     "family": "review",
