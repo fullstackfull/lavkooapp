@@ -32,7 +32,7 @@ class ComparedNames extends StatelessWidget {
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
 
   static int _linesIn(BuildContext context, int places) =>
-      places > 2 || hasLargeLetters(context) ? 3 : 2;
+      2 + (places > 2 ? 1 : 0) + (hasLargeLetters(context) ? 1 : 0);
 
   static double heightOf(BuildContext context, {required int places}) =>
       _scalerIn(context).scale(_size) * _line * _linesIn(context, places) + 22;

@@ -6,6 +6,7 @@ import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_again_from_recent_store_model.dart';
 import 'package:syriapharmacy/features/shop/widgets/bought_there.dart';
@@ -113,7 +114,7 @@ class _WhatWasIn extends StatelessWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LavkooName(bought.name ?? '',
-          maxLines: 2,
+          maxLines: hasLargeLetters(context) ? 4 : 3,
           style: textBold.copyWith(
               fontSize: 14.5, height: 1.4, color: palette.text)),
       const SizedBox(height: 4),

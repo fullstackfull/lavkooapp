@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/features/shop/widgets/shop_front.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
-import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The bag a customer carried home from a shop: in the colour of the shop's own awning, with the shop's label on its front, and something
@@ -55,9 +55,9 @@ class CarrierBag extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: place.maxWidth * .16,
-              right: place.maxWidth * .16,
-              bottom: height * .1,
+              left: place.maxWidth * .13,
+              right: place.maxWidth * .13,
+              bottom: height * .07,
               child: _Label(shop: shop, mark: mark),
             ),
           ]);
@@ -78,23 +78,24 @@ class _Label extends StatelessWidget {
     final light = LavkooLook.of(context).experience.light;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
           color: light.surface, borderRadius: BorderRadius.circular(6)),
       child: Column(children: [
         SizedBox.square(
-          dimension: 40,
+          dimension: 34,
           child:
               ClipOval(child: LavkooMarkPlate.filled(name: shop, mark: mark)),
         ),
-        const SizedBox(height: 6),
-        Text(shop,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            textDirection: directionOf(shop),
-            style: tajawalHeavy.copyWith(
-                fontSize: 13.5, height: 1.25, color: light.text)),
+        const SizedBox(height: 4),
+        // It is printed on the bag, and the bag does not grow with the reader's letters.
+        MediaQuery.withNoTextScaling(
+          child: LavkooName(shop,
+              maxLines: 3,
+              isCentred: true,
+              style: tajawalHeavy.copyWith(
+                  fontSize: 13.5, height: 1.25, color: light.text)),
+        ),
       ]),
     );
   }
