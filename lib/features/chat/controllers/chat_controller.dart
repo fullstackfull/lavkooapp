@@ -19,6 +19,7 @@ import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/helper/newest_list.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:get_thumbnail_video/index.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
@@ -359,7 +360,8 @@ class ChatController extends ChangeNotifier {
               await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
 
           if (size > largest) {
-            _sayHowLargeItMayBe('maximum_file_size', largest);
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_file_size', Get.context!), largest);
           } else {
             pickedMediaStored?.add(MediaFileModel(
                 file: file.xFile,
@@ -373,7 +375,8 @@ class ChatController extends ChangeNotifier {
               await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
 
           if (size > largest) {
-            _sayHowLargeItMayBe('maximum_image_size', largest);
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_image_size', Get.context!), largest);
           } else {
             pickedMediaStored?.add(MediaFileModel(
               file: file.xFile,
@@ -427,9 +430,9 @@ class ChatController extends ChangeNotifier {
     return videoExtensions.contains(fileExtension);
   }
 
-  void _sayHowLargeItMayBe(String what, num megabytes) =>
+  void _sayHowLargeItMayBe(String? what, num megabytes) =>
       showCustomSnackBarWidget(
-          '${getTranslated(what, Get.context!)}: \u2068${megabytes.round()}\u00A0MB\u2069',
+          '$what: ${keptApart('${megabytes.round()}\u00A0MB')}',
           Get.context!,
           snackBarType: SnackBarType.warning);
 
@@ -586,7 +589,8 @@ class ChatController extends ChangeNotifier {
               ImageValidationHelper.getFileSizeFromPlatformFileToDouble(file);
 
           if (!hasInvalidFile && fileSize > largest) {
-            _sayHowLargeItMayBe('maximum_file_size', largest);
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_file_size', Get.context!), largest);
           } else if (allowedFileExtensions
               .contains(file.extension?.toLowerCase())) {
             validatedFiles.add(file);
@@ -623,13 +627,6 @@ class ChatController extends ChangeNotifier {
 
   void downloadFile(
       String url, String dir, String openFileUrl, String fileName) async {
-    var snackBar = SnackBar(
-      content: Text(getTranslated('downloading', Get.context!) ?? 'Downloading...'),
-      backgroundColor: Colors.black54,
-      duration: const Duration(seconds: 1),
-    );
-    ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
-
     final task = await FlutterDownloader.enqueue(
       url: url,
       savedDir: dir,
@@ -639,23 +636,23 @@ class ChatController extends ChangeNotifier {
       openFileFromNotification: true,
     );
 
-    if (kDebugMode) {
-      print('-----task-----${task != null} || $openFileUrl');
+    if (task == null) {
+      _sayThatNothingWasKept();
+      return;
     }
 
-    if (task != null) {
-      await OpenFile.open(openFileUrl);
-    }
+    showCustomSnackBarWidget(
+        getTranslated('downloading', Get.context!), Get.context!);
+    await OpenFile.open(openFileUrl);
   }
 
+  void _sayThatNothingWasKept() => showCustomSnackBarWidget(
+      getTranslated('failed_to_download_files', Get.context!), Get.context!,
+      snackBarType: SnackBarType.error);
+
   Future<void> multiDownload(List<String> urls, String zipFileName) async {
-    var snackBar = SnackBar(
-      content: Text(getTranslated('preparing_download', Get.context!) ??
-          'Preparing download...'),
-      backgroundColor: Colors.black54,
-      duration: const Duration(seconds: 1),
-    );
-    ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+    showCustomSnackBarWidget(
+        getTranslated('preparing_download', Get.context!), Get.context!);
 
     try {
       // Temporary directory for storing files and zip
@@ -686,13 +683,8 @@ class ChatController extends ChangeNotifier {
       encoder.close();
 
       // Notify user about downloading ZIP
-      snackBar = SnackBar(
-        content: Text(getTranslated('downloading_zip_file', Get.context!) ??
-            'Downloading ZIP file...'),
-        backgroundColor: Colors.black54,
-        duration: const Duration(seconds: 2),
-      );
-      ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+      showCustomSnackBarWidget(
+          getTranslated('downloading_zip_file', Get.context!), Get.context!);
 
       // Save ZIP file to specified location
       final dir = await getExternalStorageDirectory(); // Adjust as needed
@@ -703,13 +695,7 @@ class ChatController extends ChangeNotifier {
       await OpenFile.open(savedZipFile.path);
     } catch (e) {
       debugPrint('Error: $e');
-      snackBar = SnackBar(
-        content: Text(getTranslated('failed_to_download_files', Get.context!) ??
-            'Failed to download files'),
-        backgroundColor: Colors.red,
-        duration: const Duration(seconds: 2),
-      );
-      ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+      _sayThatNothingWasKept();
     }
   }
 

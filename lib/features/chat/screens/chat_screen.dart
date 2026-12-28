@@ -30,6 +30,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -154,7 +155,8 @@ class _ChatScreenState extends State<ChatScreen> {
               builder: (_) => CustomImagePickBottomSheet(chat)),
           onSend: () => _sendMessage(chat),
           above: [
-            if (chat.pickedMediaStored?.isNotEmpty ?? false) _pictures(chat),
+            if (chat.pickedMediaStored?.isNotEmpty ?? false)
+              _pictures(chat, look),
             if ((chat.pickedFiles?.isNotEmpty ?? false) && !chat.isLoading)
               _files(chat),
             if (chat.pickedFIleCrossMaxLimit ||
@@ -169,9 +171,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         if (chat.pickedFIleCrossMaxLength)
                           '${getTranslated('can_not_select_more_than', context)} ${AppConstants.maxLimitOfTotalFileSent.floor()} ${getTranslated('files', context)}',
                         if (chat.pickedFIleCrossMaxLimit)
-                          '${getTranslated('total_images_size_can_not_be_more_than', context)} ${AppConstants.maxLimitOfFileSentINConversation.floor()} MB',
+                          '${getTranslated('total_images_size_can_not_be_more_than', context)} ${keptApart('${AppConstants.maxLimitOfFileSentINConversation.floor()}\u00A0MB')}',
                         if (chat.singleFIleCrossMaxLimit)
-                          '${getTranslated('single_file_size_can_not_be_more_than', context)} ${AppConstants.maxSizeOfASingleFile.floor()} MB',
+                          '${getTranslated('single_file_size_can_not_be_more_than', context)} ${keptApart('${AppConstants.maxSizeOfASingleFile.floor()}\u00A0MB')}',
                       ].join('\n'),
                       style: textMedium.copyWith(
                           fontSize: 13, height: 1.5, color: palette.error)),
@@ -327,7 +329,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _pictures(ChatController chatController) => SizedBox(
+  Widget _pictures(ChatController chatController, LavkooLook look) => SizedBox(
         height: 104,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
@@ -346,7 +348,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (media.isSvg ?? false)
                   SvgPicture.file(file, fit: BoxFit.cover)
                 else
-                  Image.file(file, fit: BoxFit.cover),
+                  Image.file(file,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          ColoredBox(color: look.palette.surfaceAlt)),
                 if (media.isVideo ?? false)
                   Center(
                     child: LavkooRoundGlass(
@@ -400,7 +405,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ImageValidationHelper
                               .getFileSizeFromPlatformFileToString(file),
                           style: textRegular.copyWith(
-                              fontSize: 12.5, color: palette.mutedText)),
+                              fontSize: 13, color: palette.mutedText)),
                     ]),
               ),
               LavkooRoundButton(
