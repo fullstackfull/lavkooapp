@@ -8,6 +8,7 @@ import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The products a page found, under how many there are and the ways to narrow them and to put them in order. Whether they are on their
@@ -33,7 +34,7 @@ class FoundProducts extends StatelessWidget {
   /// Stands where the shop has none of what was asked for.
   final Widget nothing;
 
-  /// What the products are of, where the page has no other place that stays to say it.
+  /// What the products are of. The page says it above them; it is told here once that has scrolled away.
   final String? name;
 
   /// Stands between the ways and the first of the products.
@@ -49,11 +50,11 @@ class FoundProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SliverMainAxisGroup(slivers: [
         if (!_hasNoneAtAll)
-          LavkooPinned(
-            child: Padding(
+          LavkooPinned.telling(
+            builder: (context, isOver) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 16, 0),
               child: Row(children: [
-                Expanded(child: _HowMany(found, name: name)),
+                Expanded(child: _HowMany(found, name: isOver ? name : null)),
                 const SizedBox(width: 12),
                 NarrowingButton(
                   now: found.narrowing,
@@ -89,7 +90,7 @@ class FoundProducts extends StatelessWidget {
       ]);
 }
 
-/// What they are of, and how many there are once that is known.
+/// How many there are once that is known, under what they are of where that is given.
 class _HowMany extends StatelessWidget {
   const _HowMany(this.found, {required this.name});
 
@@ -99,6 +100,7 @@ class _HowMany extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
+    final motion = LavkooMotion.of(context);
     final count =
         found.hasCome ? countedWords(context, found.totalSize, 'items') : '';
     Widget line(String words, TextStyle style) =>
@@ -106,19 +108,29 @@ class _HowMany extends StatelessWidget {
     final strong =
         textBold.copyWith(fontSize: 16, height: 1.35, color: palette.text);
 
+    // What is read out is the count alone, so that scrolling says nothing.
     return Semantics(
       liveRegion: true,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          line(name ?? count, strong),
-          if (name != null)
-            line(
-                count,
-                textRegular.copyWith(
-                    fontSize: 13, height: 1.35, color: palette.mutedText)),
-        ],
+      label: count,
+      excludeSemantics: true,
+      child: AnimatedSwitcher(
+        duration: motion.duration,
+        layoutBuilder: (now, before) => Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [...before, if (now != null) now]),
+        child: Column(
+          key: ValueKey(name),
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            line(name ?? count, strong),
+            if (name != null)
+              line(
+                  count,
+                  textRegular.copyWith(
+                      fontSize: 13, height: 1.35, color: palette.mutedText)),
+          ],
+        ),
       ),
     );
   }

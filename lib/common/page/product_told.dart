@@ -38,6 +38,8 @@ class ProductPhoto extends StatelessWidget {
     this.outline = const NicheOutline(),
     this.seller,
     this.heart,
+    this.foot = 0,
+    this.hasSigns = true,
     this.isFromWishList = false,
   });
 
@@ -55,6 +57,12 @@ class ProductPhoto extends StatelessWidget {
 
   /// Another one than the heart that adds and takes away.
   final Widget? heart;
+
+  /// How much of its foot the page puts something of its own over.
+  final double foot;
+
+  /// Whether it wears the signs of its merchant. A small photograph has no room for them: its page says them beside it.
+  final bool hasSigns;
   final bool isFromWishList;
 
   @override
@@ -89,13 +97,14 @@ class ProductPhoto extends StatelessWidget {
       PositionedDirectional(
         start: 8,
         end: 8,
-        bottom: 10,
+        bottom: 10 + foot,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (ProductSigns.of(context, look, product) case final signs?)
-              signs,
+            if (hasSigns)
+              if (ProductSigns.of(context, look, product) case final signs?)
+                signs,
             if (isGone)
               Center(
                 child: LavkooTag(getTranslated('out_of_stock', context) ?? '',

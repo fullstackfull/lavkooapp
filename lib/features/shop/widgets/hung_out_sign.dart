@@ -97,7 +97,8 @@ class HungOutSign extends StatelessWidget {
         isFromTheStart ? beginningOf(context) : endOf(context);
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, _arm + 18, 4, 0),
+      padding: EdgeInsetsDirectional.fromSTEB(isFromTheStart ? 4 : _offTheWall,
+          _arm + 18, isFromTheStart ? _offTheWall : 4, 0),
       child: Column(
         crossAxisAlignment:
             isFromTheStart ? CrossAxisAlignment.start : CrossAxisAlignment.end,
