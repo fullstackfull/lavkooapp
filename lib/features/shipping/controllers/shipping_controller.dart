@@ -178,6 +178,17 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     return null;
   }
 
+  /// Where in [shippingList] the ways of a shop's part of the basket stand, or -1 while they are not known. The parts are asked for one after
+  /// another and one may have left the basket since, so its place there is not its place in the basket.
+  int placeOf(String? cartGroupId) =>
+      _shippingList?.indexWhere((ways) => ways.groupId == cartGroupId) ?? -1;
+
+  /// Whether a shop's part of the basket waits for the customer to say how it is sent.
+  bool isUnsent(String? cartGroupId) {
+    final place = placeOf(cartGroupId);
+    return place >= 0 && _shippingList![place].shippingIndex == -1;
+  }
+
   Future addShippingMethod(
       BuildContext context, int? id, String? cartGroupId) async {
     _isLoading = true;
@@ -192,27 +203,23 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200 &&
         refusal == null) {
-      await Provider.of<CartController>(Get.context!, listen: false)
-          .getCartData(Get.context!);
-      if (context.mounted) {
-        Navigator.pop(Get.context!);
-      }
-      getChosenShippingMethod(Get.context!);
+      await Future.wait([
+        Provider.of<CartController>(Get.context!, listen: false).readAgain(),
+        getChosenShippingMethod(Get.context!),
+      ]);
+      if (context.mounted) Navigator.pop(context);
       showCustomSnackBarWidget(
           getTranslated('shipping_method_added_successfully', Get.context!),
           Get.context!,
           snackBarType: SnackBarType.success);
-    } else if (refusal != null) {
-      if (context.mounted) {
-        Navigator.pop(Get.context!);
-      }
-      showCustomSnackBarWidget(refusal, Get.context!,
-          snackBarType: SnackBarType.error);
     } else {
-      if (context.mounted) {
-        Navigator.pop(Get.context!);
+      if (context.mounted) Navigator.pop(context);
+      if (refusal != null) {
+        showCustomSnackBarWidget(refusal, Get.context!,
+            snackBarType: SnackBarType.error);
+      } else {
+        ApiChecker.checkApi(apiResponse);
       }
-      ApiChecker.checkApi(apiResponse);
     }
     _isLoading = false;
     notifyListeners();
