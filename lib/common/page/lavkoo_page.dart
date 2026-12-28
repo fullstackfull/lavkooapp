@@ -340,6 +340,11 @@ class _Header extends SliverPersistentHeaderDelegate {
   @override
   double get maxExtent => math.max(minExtent, top + _above + _name);
 
+  /// A field after dark is clear glass: over the picture a page begins in it has a ground of its own.
+  Color? get _groundOfTheField => look.isDark && wayOfTheName != null
+      ? look.palette.background.withValues(alpha: .74)
+      : null;
+
   /// Lets [name] come up once the page has gone so far that what it begins with has taken its own name out of sight.
   Widget _comingUp(BuildContext context, double shrink, Widget name) {
     if (!isWrittenBelow) return name;
@@ -413,7 +418,11 @@ class _Header extends SliverPersistentHeaderDelegate {
                 label: title,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: SizedBox(height: 48, child: field),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                        shape: const StadiumBorder(), color: _groundOfTheField),
+                    child: SizedBox(height: 48, child: field),
+                  ),
                 ),
               ),
             )

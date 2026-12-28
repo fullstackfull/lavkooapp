@@ -120,8 +120,10 @@ class _Screen extends StatefulWidget {
       this.total,
       this.next,
       this.isEmpty,
+      this.field,
       this.isNamedByItsHead = false});
 
+  final Widget? field;
   final ValueNotifier<bool>? isEmpty;
 
   final String slug;
@@ -147,6 +149,7 @@ class _ScreenState extends State<_Screen> {
         title: 'The screen',
         screen: widget.slug,
         isNamedByItsHead: widget.isNamedByItsHead,
+        field: widget.field,
         isEmpty: widget.isEmpty?.value ?? false,
         controller: _scroll,
         bottom: const SizedBox(height: 70, child: Text('Buy')),
@@ -615,6 +618,36 @@ void main() {
       await leave(tester);
     });
   }
+
+  testWidgets('after dark the field of the header has a ground over a picture',
+      (tester) async {
+    Color? groundOfTheField() => tester
+        .widgetList<DecoratedBox>(find.ancestor(
+            of: find.byKey(const Key('field')),
+            matching: find.byType(DecoratedBox)))
+        .map((box) => box.decoration)
+        .whereType<ShapeDecoration>()
+        .single
+        .color;
+
+    for (final (part, brightness, hasGround) in [
+      (_aPicture(), Brightness.dark, true),
+      (_aPicture(), Brightness.light, false),
+      (_words('Some words'), Brightness.dark, false),
+    ]) {
+      final shop = _Shop('shop-products', [part, _itself()]);
+      await open(
+          tester,
+          shop,
+          const _Screen(
+              slug: 'shop-products', field: SizedBox(key: Key('field'))),
+          brightness: brightness);
+      await answer(tester, shop);
+      expect((groundOfTheField()?.a ?? 0) > .7, hasGround,
+          reason: '$brightness');
+      await leave(tester);
+    }
+  });
 
   testWidgets('a page named by its merchant is called what the picture says',
       (tester) async {

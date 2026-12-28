@@ -70,19 +70,33 @@ class ScreenHead extends StatelessWidget {
   /// How far its name lies under the header, at least.
   static double wayOfTheName(double height) => math.max(30, height - 56);
 
+  /// How far evening falls over a picture that is mostly light: a merchant chose it for the day.
+  static const double _evening = .36;
+
   @override
-  Widget build(BuildContext context) => SectionPart(
-        child: LavkooEmergingPicture(
-          height: height,
-          behind: page.behind,
-          underTheHeader: const (.3, .7),
-          free: 56,
-          under: 14,
-          fades: 84,
-          picture: picture,
-          words: _words(LavkooLook.of(context)),
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return SectionPart(
+      child: LavkooEmergingPicture(
+        height: height,
+        behind: page.behind,
+        underTheHeader: look.isDark ? const (.24, .6) : const (.3, .7),
+        free: 56,
+        under: 14,
+        fades: 84,
+        picture: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+              color: look.isDark
+                  ? look.palette.background.withValues(alpha: _evening)
+                  : null),
+          child: picture,
         ),
-      );
+        words: _words(look),
+      ),
+    );
+  }
 
   Widget _words(LavkooLook look) {
     final heading = card.title!;
