@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/utill/images.dart';
 
 import '../the_apps_letters.dart';
@@ -182,6 +183,33 @@ void main() {
         expect(tester.takeException(), isNull,
             reason: '$height high, with a picture: $hasPicture');
       }
+    }
+  });
+
+  testWidgets("what a page is for floats where the app's own bar floats",
+      (tester) async {
+    for (final (bar, beside, below) in [
+      ('floating', 14.0, 10.0),
+      ('docked', 0.0, 0.0),
+    ]) {
+      await tester.pumpWidget(wearing(
+        lookOf({
+          'components': {'mobile_nav': bar}
+        }),
+        const LavkooPage(
+          title: 'Basket',
+          slivers: [],
+          bottom: LavkooActionBar(child: SizedBox(height: 40)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byType(LavkooPage));
+      final glass = tester.getRect(find.descendant(
+          of: find.byType(LavkooActionBar),
+          matching: find.byType(LavkooGlass)));
+      expect(glass.left - page.left, beside, reason: bar);
+      expect(page.right - glass.right, beside, reason: bar);
+      expect(page.bottom - glass.bottom, below, reason: bar);
     }
   });
 }

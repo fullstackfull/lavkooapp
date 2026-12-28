@@ -431,7 +431,8 @@ class LavkooRoundButton extends StatelessWidget {
   }
 }
 
-/// The bar at the foot of a page that holds what the page is for, over whatever scrolls beneath it.
+/// The bar at the foot of a page that holds what the page is for. Where the bar of the look floats
+/// it floats as well, and what scrolls towards it goes out in the ground before it.
 class LavkooActionBar extends StatelessWidget {
   const LavkooActionBar({super.key, required this.child, this.summary});
 
@@ -440,32 +441,58 @@ class LavkooActionBar extends StatelessWidget {
   /// What the action is about, over it: a total, a choice that was made.
   final Widget? summary;
 
+  /// How far above the bar the page begins to go out.
+  static const double _goesOut = 22;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    const corners = BorderRadius.vertical(top: Radius.circular(24));
+    final floats = look.components.navFloats;
+    final corner = Radius.circular(look.shape.radiusCard == 0 ? 0 : 24);
+
+    Widget clearOfTheEdge(Widget child, {required EdgeInsets by}) =>
+        SafeArea(top: false, minimum: by, child: child);
+    Widget glass(Widget child) => LavkooGlass(
+          look: look,
+          place: GlassPlace.buyBar,
+          corners: floats
+              ? BorderRadius.all(corner)
+              : BorderRadius.vertical(top: corner),
+          child: child,
+        );
+    final held = Column(mainAxisSize: MainAxisSize.min, children: [
+      if (summary case final summary?) ...[
+        summary,
+        const SizedBox(height: 12),
+      ],
+      child,
+    ]);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: LavkooGlass(
-        look: look,
-        place: GlassPlace.buyBar,
-        corners: look.shape.radiusCard == 0 ? BorderRadius.zero : corners,
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (summary case final summary?) ...[
-                summary,
-                const SizedBox(height: 12),
-              ],
-              child,
-            ]),
-          ),
-        ),
-      ),
+      child: floats
+          ? Stack(
+              fit: StackFit.passthrough,
+              clipBehavior: Clip.none,
+              children: [
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: -_goesOut,
+                    bottom: 0,
+                    child: LavkooGroundPatch(
+                        isAtTheFoot: true, softEdge: _goesOut),
+                  ),
+                  clearOfTheEdge(
+                      glass(Padding(
+                          padding: const EdgeInsets.all(12), child: held)),
+                      by: const EdgeInsets.fromLTRB(14, 0, 14, 10)),
+                ])
+          : glass(clearOfTheEdge(
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: held),
+              by: const EdgeInsets.only(bottom: 12))),
     );
   }
 }

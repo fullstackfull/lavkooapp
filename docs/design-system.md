@@ -110,7 +110,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 
 ## 6. Parts of a page
 
-**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it such as the total, `LavkooPinned` for a row that stays, `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`.
+**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it such as the total (it floats where the app's own bar floats, and the page goes out before it), `LavkooPinned` for a row that stays, `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`.
 
 **Rows and panels**
 
