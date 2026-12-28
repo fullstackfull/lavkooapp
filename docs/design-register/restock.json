@@ -18,7 +18,8 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "All that is waited for stands under glass bells on one board, and the lamp over it goes out with the answer."
   },
   "lib/features/restock/widgets/restock_bottom_sheet.dart#RestockSheetWidget": {
     "family": "restock",
@@ -33,6 +34,7 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The one product stands under its glass bell, and the two buttons say that the customer waits on or waits no longer."
   }
 }

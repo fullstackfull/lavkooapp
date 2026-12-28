@@ -136,7 +136,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooTally` | how many of something | `LavkooTally(3)` |
 | `LavkooAbout` | what a form is about: photograph, name, facts | `LavkooAbout(picture: url, name: …, facts: […])` |
 | `LavkooRated` | what others gave a product or a shop, in one line: the star, the average, and how many they were | `LavkooRated(average: 4.2, reviews: 127)` |
-| `LavkooNeed` | what an order cannot go on without: its rim is the lamp's while it is still to be chosen, and quiet once it is | `LavkooNeed(icon: …, title: …, isGiven: false, onTap: …)` |
+| `LavkooNeed` | what an order cannot go on without: its rim is the lamp's while it is still to be chosen, and quiet once it is; asked to go on without it, `isMissing` says so in it | `LavkooNeed(icon: …, title: …, isGiven: false, onTap: …)` |
 | `LavkooCallOrWrite` | the ways to a person of the shop, two cards of one height | `LavkooCallOrWrite(telephone: …, email: …)` |
 | `LavkooStars`, `LavkooPictures` | a rating given with lamps; pictures added in niches | `LavkooStars(taken: 4, onTake: …)` |
 

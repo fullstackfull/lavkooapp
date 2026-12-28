@@ -125,6 +125,7 @@
   "order_details says review": "dynamic_theme home",
   "order_details says see_less": "review",
   "order_details says see_more": "review",
+  "order_details says total_payable": "checkout",
   "product does getProductDetails": "product_details",
   "product does then": "address auth cart chat clearance_sale contact_us dashboard loyaltyPoint maintenance more notification order_details product_details profile review shared splash wallet",
   "product opens getBrandCategoryRoute": "banner brand category deep_link dynamic_theme home product_details search_product",

@@ -76,10 +76,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 9 | 13 |
 | frame | 0 | 8 | 1 | 9 |
-| page | 5 | 65 | 32 | 102 |
+| page | 0 | 70 | 32 | 102 |
 | section | 0 | 61 | 0 | 61 |
-| sheet | 12 | 35 | 6 | 53 |
-| **all** | 17 | 173 | 48 | 238 |
+| sheet | 0 | 45 | 6 | 51 |
+| **all** | 0 | 188 | 48 | 236 |
 
 44 of them are opened by nothing in the app.
 
@@ -95,12 +95,12 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [chat](chat.json) | 0 | 4 | 0 | 4 |
 | [checkout](checkout.json) | 0 | 7 | 0 | 7 |
 | [clearance_sale](clearance_sale.json) | 0 | 2 | 0 | 2 |
-| [compare](compare.json) | 2 | 1 | 0 | 3 |
+| [compare](compare.json) | 0 | 2 | 0 | 2 |
 | [contact_us](contact_us.json) | 0 | 1 | 0 | 1 |
 | [coupon](coupon.json) | 0 | 1 | 0 | 1 |
 | [dashboard](dashboard.json) | 0 | 4 | 0 | 4 |
 | [deal](deal.json) | 0 | 2 | 0 | 2 |
-| [deep_link](deep_link.json) | 1 | 1 | 0 | 2 |
+| [deep_link](deep_link.json) | 0 | 2 | 0 | 2 |
 | [dynamic_theme](dynamic_theme.json) | 0 | 65 | 2 | 67 |
 | [health](health.json) | 0 | 0 | 40 | 40 |
 | [home](home.json) | 0 | 2 | 0 | 2 |
@@ -109,27 +109,27 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |
 | [marketing_consent](marketing_consent.json) | 0 | 1 | 0 | 1 |
 | [more](more.json) | 0 | 5 | 0 | 5 |
-| [notification](notification.json) | 1 | 1 | 0 | 2 |
+| [notification](notification.json) | 0 | 2 | 0 | 2 |
 | [offline_payment](offline_payment.json) | 0 | 1 | 0 | 1 |
 | [onboarding](onboarding.json) | 0 | 1 | 0 | 1 |
 | [order](order.json) | 0 | 1 | 0 | 1 |
-| [order_details](order_details.json) | 2 | 6 | 0 | 8 |
-| [product](product.json) | 1 | 1 | 0 | 2 |
-| [product_details](product_details.json) | 5 | 3 | 0 | 8 |
+| [order_details](order_details.json) | 0 | 8 | 0 | 8 |
+| [product](product.json) | 0 | 2 | 0 | 2 |
+| [product_details](product_details.json) | 0 | 8 | 0 | 8 |
 | [profile](profile.json) | 0 | 2 | 0 | 2 |
 | [refer_and_earn](refer_and_earn.json) | 0 | 1 | 0 | 1 |
 | [refund](refund.json) | 0 | 2 | 0 | 2 |
-| [restock](restock.json) | 2 | 2 | 0 | 4 |
-| [review](review.json) | 1 | 0 | 1 | 2 |
+| [restock](restock.json) | 0 | 4 | 0 | 4 |
+| [review](review.json) | 0 | 1 | 1 | 2 |
 | [search_product](search_product.json) | 0 | 1 | 0 | 1 |
 | [setting](setting.json) | 0 | 4 | 0 | 4 |
 | [shared](shared.json) | 0 | 8 | 0 | 8 |
 | [shipping](shipping.json) | 0 | 1 | 0 | 1 |
-| [shop](shop.json) | 1 | 4 | 0 | 5 |
+| [shop](shop.json) | 0 | 5 | 0 | 5 |
 | [splash](splash.json) | 0 | 1 | 0 | 1 |
 | [storefront](storefront.json) | 0 | 3 | 0 | 3 |
 | [support](support.json) | 0 | 4 | 0 | 4 |
 | [tracking](tracking.json) | 0 | 1 | 0 | 1 |
 | [update](update.json) | 0 | 1 | 0 | 1 |
 | [wallet](wallet.json) | 0 | 3 | 1 | 4 |
-| [wishlist](wishlist.json) | 1 | 1 | 0 | 2 |
+| [wishlist](wishlist.json) | 0 | 1 | 0 | 1 |

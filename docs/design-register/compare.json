@@ -4,8 +4,7 @@
     "kind": "page",
     "holds": {
       "opens": [
-        "FindToCompare",
-        "RemoveFromCompareListBottomSheet"
+        "FindToCompare"
       ]
     },
     "old look": {},
@@ -19,13 +18,7 @@
       "fields": 1
     },
     "old look": {},
-    "state": "waits"
-  },
-  "lib/features/compare/widgets/remove_compare_list_bottom_sheet_widget.dart#RemoveFromCompareListBottomSheet": {
-    "family": "compare",
-    "kind": "sheet",
-    "holds": {},
-    "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The counter stands there in small with the empty niche under the lamp, and what is found is put into that niche."
   }
 }
