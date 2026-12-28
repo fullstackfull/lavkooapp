@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.da
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
@@ -134,12 +135,12 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(title,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textDirection: directionOf(title),
               textAlign: beginningOf(context),
-              style:
-                  textBold.copyWith(fontSize: 15.5, color: look.palette.text)),
+              style: textBold.copyWith(
+                  fontSize: 15.5, height: 1.35, color: look.palette.text)),
         ),
         const SizedBox(width: 12),
         if (_photos.length > 1)
@@ -178,7 +179,9 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
         scaleStateChangedCallback: (state) =>
             setState(() => _isNear = state != PhotoViewScaleState.initial),
         backgroundDecoration: BoxDecoration(color: ground),
-        loadingBuilder: (_, __) => const SizedBox.shrink(),
+        loadingBuilder: (context, _) => Center(
+            child: LavkooRings(
+                width: 48, color: LavkooLook.of(context).night.garden.sand)),
         builder: (context, index) => _page(index),
       ),
     );
