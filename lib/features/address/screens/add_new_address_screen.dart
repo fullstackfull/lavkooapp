@@ -1,34 +1,28 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_chosen_field.dart';
+import 'package:syriapharmacy/common/page/lavkoo_field_group.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/address/widgets/delivery_postcode_widget.dart';
-import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
+import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
+import 'package:syriapharmacy/features/address/widgets/address_catalog_fields_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/address_label.dart';
+import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/delivery_postcode_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/where_i_am.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/location/controllers/location_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
-import 'package:syriapharmacy/features/splash/domain/models/config_model.dart'
-    as config;
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/country_code_helper.dart';
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
-import 'package:syriapharmacy/features/address/widgets/address_catalog_fields_widget.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:syriapharmacy/common/basewidget/success_dialog_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:provider/provider.dart';
 
 class AddNewAddressScreen extends StatefulWidget {
   final bool isEnableUpdate;
@@ -61,134 +55,114 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final FocusNode _emailNode = FocusNode();
   final FocusNode _numberNode = FocusNode();
   final FocusNode _cityNode = FocusNode();
-  final FocusNode _zipNode = FocusNode();
-  GoogleMapController? _controller;
-  CameraPosition? _cameraPosition;
-  bool _updateAddress = true;
-  Address? _address;
-  late LatLng _defaut;
 
   final GlobalKey<FormState> _addressFormKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-
-    config.DefaultLocation? dLocation =
-        Provider.of<SplashController>(context, listen: false)
-            .configModel
-            ?.defaultLocation;
-    _defaut = LatLng(double.parse(dLocation?.lat ?? '0'),
-        double.parse(dLocation?.lng ?? '0'));
-
-    if (widget.isBilling!) {
-      _address = Address.billing;
-    } else {
-      _address = Address.shipping;
-    }
+    final addresses = context.read<AddressController>();
+    final country = CountryCode.fromCountryCode(
+        context.read<SplashController>().configModel!.countryCode!);
 
     CountryCodeHelper.readShopNames();
-    Provider.of<AuthController>(context, listen: false).setCountryCode(
-        CountryCode.fromCountryCode(
-                Provider.of<SplashController>(context, listen: false)
-                    .configModel!
-                    .countryCode!)
-            .dialCode!,
-        notify: false);
-    _countryCodeController.text = CountryCode.fromCountryCode(
-                Provider.of<SplashController>(context, listen: false)
-                    .configModel!
-                    .countryCode!)
-            .name ??
-        '';
-    Provider.of<AddressController>(context, listen: false).getAddressType();
-    Provider.of<AddressController>(context, listen: false)
-        .getRestrictedDeliveryCountryList();
-    Provider.of<AddressController>(context, listen: false)
-        .getRestrictedDeliveryZipList();
+    context
+        .read<AuthController>()
+        .setCountryCode(country.dialCode!, notify: false);
+    _countryCodeController.text = country.name ?? '';
+    addresses.getAddressType();
+    addresses.getRestrictedDeliveryCountryList();
+    addresses.getRestrictedDeliveryZipList();
 
-    // Where the phone is says nothing of an address that is already written.
-    if (!widget.isEnableUpdate || widget.address == null) {
-      _checkPermission(
-          () => Provider.of<LocationController>(context, listen: false)
-              .getCurrentLocation(context, true, mapController: _controller),
-          context);
-    }
     if (widget.isEnableUpdate && widget.address != null) {
-      _updateAddress = false;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Provider.of<LocationController>(context, listen: false).updateMapPosition(
-            CameraPosition(
-                target: LatLng(
-              (widget.address!.latitude != null &&
-                      widget.address!.latitude != '0' &&
-                      widget.address!.latitude != '')
-                  ? double.parse(widget.address!.latitude!)
-                  : _defaut.latitude,
-              (widget.address!.longitude != null &&
-                      widget.address!.longitude != '0' &&
-                      widget.address!.longitude != '')
-                  ? double.parse(widget.address!.longitude!)
-                  : _defaut.longitude,
-            )),
-            true,
-            widget.address!.address,
-            context);
-      });
-      _contactPersonNameController.text =
-          '${widget.address?.contactPersonName}';
-      _countryCodeController.text = '${widget.address?.country}';
-      _contactPersonEmailController.text = '${widget.address?.email}';
-      // _contactPersonNumberController.text = '${widget.address?.phone}';
-      _cityController.text = '${widget.address?.city}';
-      _zipCodeController.text = '${widget.address?.zip}';
-      context.read<AddressController>().updateAddressIndex(
-          switch (widget.address!.addressType?.toLowerCase()) {
-            'home' => 0,
-            'office' || 'workplace' => 1,
-            _ => 2,
-          },
-          false);
-
-      String countryCode =
-          CountryCodeHelper.getCountryCode(widget.address?.phone ?? '')!;
-      Provider.of<AuthController>(context, listen: false)
-          .setCountryCode(countryCode, notify: false);
-      String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(
-          countryCode, widget.address?.phone ?? '');
-      _contactPersonNumberController.text = phoneNumberOnly;
+      _fillFrom(widget.address!);
     } else {
-      if (Provider.of<ProfileController>(context, listen: false)
-              .userInfoModel !=
-          null) {
-        _contactPersonNameController.text =
-            '${Provider.of<ProfileController>(context, listen: false).userInfoModel!.fName ?? ''}'
-            ' ${Provider.of<ProfileController>(context, listen: false).userInfoModel!.lName ?? ''}';
-
-        String countryCode = CountryCodeHelper.getCountryCode(
-            Provider.of<ProfileController>(context, listen: false)
-                    .userInfoModel!
-                    .phone ??
-                '')!;
-        Provider.of<AuthController>(context, listen: false)
-            .setCountryCode(countryCode, notify: false);
-        String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(
-            countryCode,
-            Provider.of<ProfileController>(context, listen: false)
-                    .userInfoModel!
-                    .phone ??
-                '');
-        _contactPersonNumberController.text = phoneNumberOnly;
-      }
+      // The street belongs to the page that was open before this one.
+      context.read<LocationController>().setLocationController('');
+      _fillWithTheCustomer();
     }
+  }
+
+  @override
+  void dispose() {
+    for (final field in [
+      _contactPersonNameController,
+      _contactPersonEmailController,
+      _contactPersonNumberController,
+      _cityController,
+      _zipCodeController,
+      _countryCodeController,
+    ]) {
+      field.dispose();
+    }
+    for (final node in [
+      _addressNode,
+      _nameNode,
+      _emailNode,
+      _numberNode,
+      _cityNode,
+    ]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _fillFrom(AddressModel address) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final fallback =
+          context.read<SplashController>().configModel?.defaultLocation;
+      context.read<LocationController>().updateMapPosition(
+          CameraPosition(
+              target: LatLng(_degrees(address.latitude, fallback?.lat),
+                  _degrees(address.longitude, fallback?.lng))),
+          true,
+          address.address,
+          context);
+    });
+    _contactPersonNameController.text = address.contactPersonName ?? '';
+    _contactPersonEmailController.text = address.email ?? '';
+    _countryCodeController.text = address.country ?? '';
+    _cityController.text = address.city ?? '';
+    _zipCodeController.text = address.zip ?? '';
+    context.read<AddressController>().updateAddressIndex(
+        switch (address.addressType?.toLowerCase()) {
+          'home' => 0,
+          'office' || 'workplace' => 1,
+          _ => 2,
+        },
+        false);
+    _fillNumber(address.phone);
+  }
+
+  static double _degrees(String? kept, String? fallback) {
+    final isKept = kept != null && kept.isNotEmpty && kept != '0';
+    return double.tryParse((isKept ? kept : fallback) ?? '') ?? 0;
+  }
+
+  void _fillWithTheCustomer() {
+    final customer = context.read<ProfileController>().userInfoModel;
+    if (customer == null) return;
+    _contactPersonNameController.text =
+        '${customer.fName ?? ''} ${customer.lName ?? ''}'.trim();
+    _fillNumber(customer.phone);
+  }
+
+  void _fillNumber(String? number) {
+    if (number == null || number.isEmpty) return;
+    final code = CountryCodeHelper.getCountryCode(number);
+    if (code != null && code.isNotEmpty) {
+      context.read<AuthController>().setCountryCode(code, notify: false);
+    }
+    _contactPersonNumberController.text =
+        CountryCodeHelper.extractPhoneNumber(code ?? '', number);
   }
 
   @override
   Widget build(BuildContext context) {
     final addressController = context.watch<AddressController>();
     final locationController = context.watch<LocationController>();
+    final dialCode = context.watch<AuthController>().countryDialCode;
     final isGuest = !context.read<AuthController>().isLoggedIn();
 
     if (_hasFixedCountries &&
@@ -221,124 +195,91 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                LavkooPanel(
-                  icon: Icons.place_outlined,
-                  title: getTranslated('delivery_address', context),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _types(addressController),
-                      const SizedBox(height: 20),
-                      CustomTextFieldWidget(
-                          labelText: getTranslated('delivery_address', context),
-                          hintText:
-                              getTranslated('delivery_address_hint', context),
-                          inputType: TextInputType.streetAddress,
-                          inputAction: TextInputAction.next,
-                          focusNode: _addressNode,
-                          required: true,
-                          nextFocus: _cityNode,
-                          controller: locationController.locationController,
-                          validator: (value) =>
-                              ValidateCheck.validateEmptyText(
-                                  value, "address_is_required")),
-                      const SizedBox(height: 18),
-                      _country(addressController),
-                      const SizedBox(height: 18),
-                      CustomTextFieldWidget(
-                          labelText: getTranslated('city', context),
-                          hintText: getTranslated('city', context),
-                          inputType: TextInputType.streetAddress,
-                          inputAction: TextInputAction.next,
-                          focusNode: _cityNode,
-                          required: true,
-                          nextFocus: _zipNode,
-                          controller: _cityController,
-                          validator: (value) =>
-                              ValidateCheck.validateEmptyText(
-                                  value, 'city_is_required')),
-                      if (_hasFixedPostcodes) ...[
-                        const SizedBox(height: 18),
-                        DeliveryPostcodeWidget(
-                            postcode: _zipCodeController),
-                      ],
-                      const SizedBox(height: 18),
-                      // The central catalogue's region, city, district and National Address (J-14).
-                      // Draws nothing at all unless this build asks for the catalogue AND the store
-                      // has rows in it, so the form above is untouched on every installation that
-                      // has not imported one.
-                      AddressCatalogFieldsWidget(existing: widget.address),
-                    ],
-                  ),
-                ),
-                LavkooPanel(
-                  icon: Icons.person_outline_rounded,
-                  title: getTranslated('who_receives_it', context),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CustomTextFieldWidget(
-                          required: true,
-                          labelText: getTranslated(
-                              'enter_contact_person_name', context),
-                          hintText: getTranslated(
-                              'enter_contact_person_name', context),
-                          inputType: TextInputType.name,
-                          controller: _contactPersonNameController,
-                          focusNode: _nameNode,
-                          nextFocus: _numberNode,
-                          inputAction: TextInputAction.next,
-                          capitalization: TextCapitalization.words,
-                          validator: (value) =>
-                              ValidateCheck.validateEmptyText(
-                                  value, 'contact_person_name_is_required')),
-                      const SizedBox(height: 18),
-                      Consumer<AuthController>(
-                        builder: (context, authProvider, _) =>
+                _label(addressController, locationController, dialCode),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(children: [
+                    LavkooFieldGroup(getTranslated('where_it_goes', context)!,
+                        children: [
+                          const WhereIAm(),
+                          CustomTextFieldWidget(
+                              labelText:
+                                  getTranslated('delivery_address', context),
+                              hintText: getTranslated(
+                                  'delivery_address_hint', context),
+                              inputType: TextInputType.streetAddress,
+                              focusNode: _addressNode,
+                              required: true,
+                              nextFocus: _cityNode,
+                              controller: locationController.locationController,
+                              validator: (value) =>
+                                  ValidateCheck.validateEmptyText(
+                                      value, 'address_is_required')),
+                          CustomTextFieldWidget(
+                              labelText: getTranslated('city', context),
+                              inputType: TextInputType.streetAddress,
+                              focusNode: _cityNode,
+                              required: true,
+                              nextFocus: _nameNode,
+                              controller: _cityController,
+                              validator: (value) =>
+                                  ValidateCheck.validateEmptyText(
+                                      value, 'city_is_required')),
+                          _country(addressController),
+                          if (_hasFixedPostcodes) ...[
+                            DeliveryPostcodeWidget(
+                                postcode: _zipCodeController),
+                          ],
+                          // The central catalogue's region, city, district and National Address (J-14). Draws nothing at all unless this
+                          // build asks for the catalogue and the store has rows in it.
+                          AddressCatalogFieldsWidget(existing: widget.address),
+                        ]),
+                    LavkooFieldGroup(getTranslated('who_receives_it', context)!,
+                        padding: EdgeInsets.zero,
+                        children: [
+                          CustomTextFieldWidget(
+                              required: true,
+                              labelText: getTranslated(
+                                  'enter_contact_person_name', context),
+                              inputType: TextInputType.name,
+                              controller: _contactPersonNameController,
+                              focusNode: _nameNode,
+                              nextFocus: _numberNode,
+                              capitalization: TextCapitalization.words,
+                              validator: (value) =>
+                                  ValidateCheck.validateEmptyText(value,
+                                      'contact_person_name_is_required')),
+                          CustomTextFieldWidget(
+                              required: true,
+                              labelText: getTranslated('phone', context),
+                              hintText:
+                                  getTranslated('enter_mobile_number', context),
+                              controller: _contactPersonNumberController,
+                              focusNode: _numberNode,
+                              nextFocus: isGuest ? _emailNode : null,
+                              showCodePicker: true,
+                              countryDialCode: dialCode,
+                              onCountryChanged: (country) => context
+                                  .read<AuthController>()
+                                  .setCountryCode(country.dialCode!),
+                              validator: (value) =>
+                                  ValidateCheck.validatePhoneNoText(value,
+                                      dialCode, 'phone_must_be_required'),
+                              inputAction: isGuest
+                                  ? TextInputAction.next
+                                  : TextInputAction.done,
+                              inputType: TextInputType.phone),
+                          if (isGuest)
                             CustomTextFieldWidget(
                                 required: true,
-                                labelText: getTranslated('phone', context),
-                                hintText: getTranslated(
-                                    'enter_mobile_number', context),
-                                controller: _contactPersonNumberController,
-                                focusNode: _numberNode,
-                                nextFocus: _emailNode,
-                                showCodePicker: true,
-                                countryDialCode: authProvider.countryDialCode,
-                                onCountryChanged: (CountryCode countryCode) {
-                                  authProvider.countryDialCode =
-                                      countryCode.dialCode!;
-                                  authProvider
-                                      .setCountryCode(countryCode.dialCode!);
-                                },
-                                isAmount: true,
-                                validator: (value) =>
-                                    ValidateCheck.validatePhoneNoText(
-                                        value,
-                                        authProvider.countryDialCode,
-                                        "phone_must_be_required"),
-                                inputAction: isGuest
-                                    ? TextInputAction.next
-                                    : TextInputAction.done,
-                                inputType: TextInputType.phone),
-                      ),
-                      if (isGuest) ...[
-                        const SizedBox(height: 18),
-                        CustomTextFieldWidget(
-                            required: true,
-                            labelText: getTranslated('email', context),
-                            hintText: getTranslated(
-                                'enter_contact_person_email', context),
-                            inputType: TextInputType.emailAddress,
-                            controller: _contactPersonEmailController,
-                            focusNode: _emailNode,
-                            inputAction: TextInputAction.done,
-                            capitalization: TextCapitalization.words,
-                            validator: (value) =>
-                                ValidateCheck.validateEmail(value)),
-                      ],
-                    ],
-                  ),
+                                labelText: getTranslated('email', context),
+                                inputType: TextInputType.emailAddress,
+                                controller: _contactPersonEmailController,
+                                focusNode: _emailNode,
+                                inputAction: TextInputAction.done,
+                                validator: ValidateCheck.validateEmail),
+                        ]),
+                  ]),
                 ),
               ],
             ),
@@ -347,6 +288,40 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       ],
     );
   }
+
+  Widget _label(AddressController addresses, LocationController location,
+          String? dialCode) =>
+      ListenableBuilder(
+        listenable: Listenable.merge([
+          location.locationController,
+          _contactPersonNameController,
+          _contactPersonNumberController,
+          _cityController,
+          _countryCodeController,
+          _zipCodeController,
+        ]),
+        builder: (context, _) => AddressLabel(
+          name: _contactPersonNameController.text,
+          street: location.locationController.text,
+          area: AddressModel(
+                  city: _cityController.text.trim(),
+                  country: _countryCodeController.text,
+                  zip: _zipCodeController.text)
+              .area(context),
+          phone: _contactPersonNumberController.text.isEmpty
+              ? ''
+              : '$dialCode ${_contactPersonNumberController.text}',
+          places: [
+            for (final type in addresses.addressTypeList)
+              (
+                icon: AddressModel(addressType: type.title).icon,
+                name: AddressModel(addressType: type.title).name(context)
+              ),
+          ],
+          place: addresses.selectAddressIndex,
+          onPlace: (index) => addresses.updateAddressIndex(index, true),
+        ),
+      );
 
   /// Whether the shop delivers to a list of countries of its own.
   bool get _hasFixedCountries =>
@@ -363,209 +338,68 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           .deliveryZipCodeAreaRestriction ==
       1;
 
-  /// Home, work or another place.
-  Widget _types(AddressController addressController) => Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          for (final (index, type) in addressController.addressTypeList.indexed)
-            LavkooChip(
-              AddressModel(addressType: type.title).name(context),
-              isOn: addressController.selectAddressIndex == index,
-              leading: Icon(AddressModel(addressType: type.title).icon,
-                  size: 18,
-                  color: addressController.selectAddressIndex == index
-                      ? LavkooLook.of(context).palette.onPrimary
-                      : LavkooLook.of(context).palette.mutedText),
-              onTap: () => addressController.updateAddressIndex(index, true),
-            ),
-        ],
-      );
-
   Widget _country(AddressController addressController) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final written = textMedium.copyWith(fontSize: 15, color: palette.text);
+    final label = getTranslated('country', context)!;
+    if (!_hasFixedCountries) {
+      return CodePickerWidget.named(
+        label: label,
+        onChanged: (country) => _countryCodeController.text = country.name!,
+        initialSelection: _countryCodeController.text,
+      );
+    }
+    final countries = {...addressController.restrictedCountryList}.toList();
 
-    return AddressFrame(
-      label: 'country',
-      child: _hasFixedCountries
-          ? DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                dropdownColor: palette.surface,
-                borderRadius: look.innerCorners,
-                icon: Icon(Icons.keyboard_arrow_down_rounded,
-                    color: palette.mutedText),
-                value: addressController.restrictedCountryList
-                        .contains(_countryCodeController.text)
-                    ? _countryCodeController.text
-                    : null,
-                hint: Text(_countryCodeController.text, style: written),
-                items: [
-                  for (final country in {
-                    ...addressController.restrictedCountryList
-                  })
-                    DropdownMenuItem(
-                        value: country, child: Text(country, style: written)),
-                ],
-                onChanged: (value) =>
-                    setState(() => _countryCodeController.text = value!),
-              ),
-            )
-          : CodePickerWidget(
-              fromCountryList: true,
-              padding: EdgeInsets.zero,
-              flagWidth: 25,
-              onChanged: (value) => _countryCodeController.text = value.name!,
-              initialSelection: _countryCodeController.text,
-              showDropDownButton: true,
-              showCountryOnly: true,
-              showOnlyCountryWhenClosed: true,
-              showFlagDialog: true,
-              hideMainText: false,
-              showFlagMain: false,
-              dialogBackgroundColor: palette.surface,
-              barrierColor: Colors.black.withValues(alpha: .4),
-              textStyle: written,
-              dialogTextStyle: written,
-            ),
+    return LavkooChosenField<String>(
+      label: label,
+      isRequired: true,
+      choices: countries,
+      chosen: countries.contains(_countryCodeController.text)
+          ? _countryCodeController.text
+          : null,
+      nameOf: (country) => country,
+      whenMissing: getTranslated('country_is_required', context),
+      onChoose: (country) =>
+          setState(() => _countryCodeController.text = country),
     );
   }
 
-  void _save(AddressController addressController,
-      LocationController locationController) {
-                                        if (_addressFormKey.currentState
-                                                ?.validate() ??
-                                            false) {
-                                          AddressModel addressModel =
-                                              AddressModel(
-                                            addressType: addressController
-                                                .addressTypeList[
-                                                    addressController
-                                                        .selectAddressIndex]
-                                                .title,
-                                            contactPersonName:
-                                                _contactPersonNameController
-                                                    .text,
-                                            phone:
-                                                '${Provider.of<AuthController>(context, listen: false).countryDialCode}${_contactPersonNumberController.text.trim()}',
-                                            email: _contactPersonEmailController
-                                                .text
-                                                .trim(),
-                                            city: _cityController.text,
-                                            zip: _zipCodeController.text.trim(),
-                                            country:
-                                                CountryCodeHelper.shopNameOf(
-                                                    _countryCodeController
-                                                        .text),
-                                            guestId:
-                                                Provider.of<AuthController>(
-                                                        context,
-                                                        listen: false)
-                                                    .getGuestToken(),
-                                            isBilling:
-                                                _address == Address.billing,
-                                            address: locationController
-                                                .locationController.text,
-                                            latitude: widget.isEnableUpdate
-                                                ? locationController
-                                                    .position.latitude
-                                                    .toString()
-                                                : locationController
-                                                    .position.latitude
-                                                    .toString(),
-                                            longitude: widget.isEnableUpdate
-                                                ? locationController
-                                                    .position.longitude
-                                                    .toString()
-                                                : locationController
-                                                    .position.longitude
-                                                    .toString(),
-                                            // All four are null unless the catalogue was offered and used,
-                                            // and a null is left out of the body rather than sent as one.
-                                            regionId: addressController
-                                                .chosenRegion?.id,
-                                            cityId: addressController
-                                                .chosenCity?.id,
-                                            district: addressController
-                                                .addressDistrict,
-                                            nationalAddress: addressController
-                                                .nationalAddress,
-                                          );
+  Future<void> _save(
+      AddressController addresses, LocationController location) async {
+    if (!(_addressFormKey.currentState?.validate() ?? false)) return;
+    final auth = context.read<AuthController>();
+    final address = AddressModel(
+      addressType:
+          addresses.addressTypeList[addresses.selectAddressIndex].title,
+      contactPersonName: _contactPersonNameController.text,
+      phone:
+          '${auth.countryDialCode}${_contactPersonNumberController.text.trim()}',
+      email: _contactPersonEmailController.text.trim(),
+      city: _cityController.text,
+      zip: _zipCodeController.text.trim(),
+      country: CountryCodeHelper.shopNameOf(_countryCodeController.text),
+      guestId: auth.getGuestToken(),
+      isBilling: widget.isBilling ?? false,
+      address: location.locationController.text,
+      latitude: location.position.latitude.toString(),
+      longitude: location.position.longitude.toString(),
+      // All four are null unless the catalogue was offered and used, and a null is left out of the body rather than sent as one.
+      regionId: addresses.chosenRegion?.id,
+      cityId: addresses.chosenCity?.id,
+      district: addresses.addressDistrict,
+      nationalAddress: addresses.nationalAddress,
+    );
 
-                                          if (widget.isEnableUpdate) {
-                                            addressModel.id =
-                                                widget.address!.id;
-                                            addressController.updateAddress(
-                                                context,
-                                                addressModel: addressModel,
-                                                addressId: addressModel.id);
-                                          } else if (_countryCodeController.text
-                                              .trim()
-                                              .isEmpty) {
-                                            showCustomSnackBarWidget(
-                                                getTranslated(
-                                                    'country_is_required',
-                                                    context),
-                                                Get.context!,
-                                                snackBarType:
-                                                    SnackBarType.warning);
-                                          } else {
-                                            addressController
-                                                .addAddress(addressModel)
-                                                .then((value) {
-                                              if (value.response?.statusCode ==
-                                                  200) {
-                                                if (mounted) {
-                                                  Navigator.pop(context);
-                                                }
-                                                if (widget.fromCheckout) {
-                                                  if (mounted) {
-                                                    Provider.of<CheckoutController>(
-                                                            context,
-                                                            listen: false)
-                                                        .setAddressIndex(0);
-                                                  }
-                                                }
-                                              }
-                                            });
-                                          }
-                                        }
-                                      }
-
-  void _checkPermission(Function callback, BuildContext context) async {
-    LocationPermission permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.whileInUse) {
-      InkWell(
-          onTap: () async {
-            Navigator.pop(context);
-            await Geolocator.requestPermission();
-            _checkPermission(callback, Get.context!);
-          },
-          child: AlertDialog(
-              content: SuccessDialog(
-                  icon: Icons.location_on_outlined,
-                  title: '',
-                  description: getTranslated('you_denied', Get.context!))));
-    } else if (permission == LocationPermission.deniedForever) {
-      InkWell(
-          onTap: () async {
-            if (context.mounted) {}
-            Navigator.pop(context);
-            await Geolocator.openAppSettings();
-            _checkPermission(callback, Get.context!);
-          },
-          child: AlertDialog(
-              content: SuccessDialog(
-                  icon: Icons.location_on_outlined,
-                  title: '',
-                  description: getTranslated('you_denied', Get.context!))));
-    } else {
-      callback();
+    if (widget.isEnableUpdate) {
+      address.id = widget.address!.id;
+      await addresses.updateAddress(context,
+          addressModel: address, addressId: address.id);
+      return;
     }
+    final answer = await addresses.addAddress(address);
+    if (answer.response?.statusCode != 200 || !mounted) return;
+    if (widget.fromCheckout) {
+      context.read<CheckoutController>().setAddressIndex(0);
+    }
+    Navigator.pop(context);
   }
 }
-
-enum Address { shipping, billing }

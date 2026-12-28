@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_chosen_field.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_catalog_models.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The four fields a Saudi address is built from in the central catalogue: the
 /// region and the city by their ids, the district, and the National Address
@@ -88,119 +87,57 @@ class _AddressCatalogFieldsWidgetState
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AddressController>(
-      builder: (BuildContext context, AddressController addressController,
-          Widget? child) {
-        if (!addressController.addressCatalogIsOffered) {
-          return const SizedBox.shrink();
-        }
+    final addresses = context.watch<AddressController>();
+    if (!addresses.addressCatalogIsOffered) return const SizedBox.shrink();
 
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _picker<AddressRegionModel>(
-            context: context,
-            label: getTranslated('address_region', context) ?? '',
-            value: addressController.chosenRegion,
-            rows: addressController.addressRegions,
-            nameOf: (AddressRegionModel region) => region.name,
-            keyOf: (AddressRegionModel region) => region.id,
-            onChanged: addressController.chooseAddressRegion,
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
-          _picker<AddressCityModel>(
-            context: context,
-            label: getTranslated('address_city_from_catalog', context) ?? '',
-            value: addressController.chosenCity,
-            rows: addressController.addressCities,
-            nameOf: (AddressCityModel city) => city.name,
-            keyOf: (AddressCityModel city) => city.id,
-            // Disabled rather than hidden until a region is chosen, so that the order of the two is
-            // visible instead of a field appearing from nowhere.
-            onChanged: addressController.chosenRegion == null
-                ? null
-                : addressController.chooseAddressCity,
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
-          CustomTextFieldWidget(
-            labelText: getTranslated('address_district', context),
-            hintText: getTranslated('address_district', context),
-            inputType: TextInputType.streetAddress,
-            inputAction: TextInputAction.next,
-            focusNode: _districtNode,
-            nextFocus: _nationalAddressNode,
-            controller: _districtController,
-            onChanged: addressController.writeAddressDistrict,
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
-          CustomTextFieldWidget(
-            labelText: getTranslated('national_address', context),
-            hintText: getTranslated('national_address_hint', context),
-            inputType: TextInputType.text,
-            inputAction: TextInputAction.next,
-            focusNode: _nationalAddressNode,
-            controller: _nationalAddressController,
-            onChanged: addressController.writeNationalAddress,
-          ),
-        ]);
-      },
-    );
-  }
-
-  /// One picker of the catalogue. A row is named by [nameOf] and chosen by
-  /// [keyOf], and the value is matched by that key rather than by identity, so
-  /// a list read again does not lose what was already chosen.
-  Widget _picker<T>({
-    required BuildContext context,
-    required String label,
-    required T? value,
-    required List<T> rows,
-    required String Function(T row) nameOf,
-    required int Function(T row) keyOf,
-    required void Function(T? row)? onChanged,
-  }) {
-    final int? held = value == null ? null : keyOf(value);
-    // A list read again must not lose what is already chosen, and a chosen row that has gone
-    // from the catalogue must not be handed to the dropdown, which throws on a value it has no
-    // item for.
-    final int? chosen = rows.any((T row) => keyOf(row) == held) ? held : null;
-
-    return FormField<int>(
-      initialValue: chosen,
-      // Reads the CURRENT choice from the build above rather than the field's own value: the
-      // choice lives in the controller, and this field exists only to join the form's validation
-      // so that the save cannot pass with a region or a city missing.
-      validator: (int? _) => chosen == null
-          ? getTranslated('address_catalog_choice_required', context)
-          : null,
-      builder: (FormFieldState<int> field) => InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: field.errorText,
-          border: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-        ),
-        child: DropdownButton<int>(
-          value: chosen,
-          isExpanded: true,
-          underline: const SizedBox.shrink(),
-          items: rows
-              .map((T row) => DropdownMenuItem<int>(
-                    value: keyOf(row),
-                    child: Text(nameOf(row),
-                        style: textRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall)),
-                  ))
-              .toList(),
-          onChanged: onChanged == null
-              ? null
-              : (int? picked) {
-                  field.didChange(picked);
-                  onChanged(picked == null
-                      ? null
-                      : rows.firstWhere((T row) => keyOf(row) == picked));
-                },
-        ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooChosenField<AddressRegionModel>(
+        label: getTranslated('address_region', context)!,
+        isRequired: true,
+        choices: addresses.addressRegions,
+        chosen: _held(addresses.addressRegions, addresses.chosenRegion,
+            (region) => region.id),
+        nameOf: (region) => region.name,
+        whenMissing: getTranslated('address_catalog_choice_required', context),
+        onChoose: addresses.chooseAddressRegion,
       ),
-    );
+      const SizedBox(height: 12),
+      LavkooChosenField<AddressCityModel>(
+        label: getTranslated('address_city_from_catalog', context)!,
+        isRequired: true,
+        choices: addresses.addressCities,
+        chosen: _held(
+            addresses.addressCities, addresses.chosenCity, (city) => city.id),
+        nameOf: (city) => city.name,
+        whenMissing: getTranslated('address_catalog_choice_required', context),
+        // Quiet rather than hidden until a region is chosen, so that the order of the two is seen.
+        onChoose:
+            addresses.chosenRegion == null ? null : addresses.chooseAddressCity,
+      ),
+      const SizedBox(height: 12),
+      CustomTextFieldWidget(
+        labelText: getTranslated('address_district', context),
+        inputType: TextInputType.streetAddress,
+        focusNode: _districtNode,
+        nextFocus: _nationalAddressNode,
+        controller: _districtController,
+        onChanged: addresses.writeAddressDistrict,
+      ),
+      const SizedBox(height: 12),
+      CustomTextFieldWidget(
+        labelText: getTranslated('national_address', context),
+        hintText: getTranslated('national_address_hint', context),
+        focusNode: _nationalAddressNode,
+        controller: _nationalAddressController,
+        onChanged: addresses.writeNationalAddress,
+      ),
+    ]);
   }
+
+  /// The row of the list that is chosen, found by its key: a list read again holds other objects, and a row that has gone from the
+  /// catalogue has to be chosen anew.
+  T? _held<T>(List<T> rows, T? chosen, int Function(T row) keyOf) =>
+      chosen == null
+          ? null
+          : rows.where((row) => keyOf(row) == keyOf(chosen)).firstOrNull;
 }

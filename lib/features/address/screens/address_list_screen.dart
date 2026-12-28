@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/widgets/address_shimmer.dart';
@@ -13,8 +11,8 @@ import 'package:syriapharmacy/features/address/widgets/remove_address_bottom_she
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
 class AddressListScreen extends StatefulWidget {
   const AddressListScreen({super.key});
@@ -46,31 +44,38 @@ class _AddressListScreenState extends State<AddressListScreen> {
       ),
       slivers: [
         if (addresses == null)
-          const SliverToBoxAdapter(child: AddressShimmerWidget())
+          const SliverToBoxAdapter(child: AddressBones())
         else if (addresses.isEmpty)
-          const SliverFillRemaining(
-            hasScrollBody: false,
-            child: NoInternetOrDataScreenWidget(
-                isNoInternet: false,
-                message: 'no_address_found',
-                icon: Images.noAddress),
-          )
+          const SliverFillRemaining(hasScrollBody: false, child: NoAddressYet())
         else
           SliverList.builder(
             itemCount: addresses.length,
-            itemBuilder: (context, index) =>
-                AddressItemWidget(address: addresses[index], index: index)
-                    .animateListEntrance(index),
+            itemBuilder: (context, index) => AddressStop(
+              addresses[index],
+              isFirst: index == 0,
+              isLast: index == addresses.length - 1,
+              below: _Deeds(address: addresses[index], index: index),
+            ),
           ),
       ],
     );
   }
 }
 
-/// One address of the customer, with what can be done with it in sight instead of behind a menu.
-class AddressItemWidget extends StatelessWidget {
-  const AddressItemWidget(
-      {super.key, required this.address, required this.index});
+class NoAddressYet extends StatelessWidget {
+  const NoAddressYet({super.key});
+
+  @override
+  Widget build(BuildContext context) => LavkooEmpty(
+        scene: LavkooScene.pin,
+        title: getTranslated('no_address_found', context)!,
+        note: getTranslated('no_address_note', context),
+      );
+}
+
+/// What can be done with an address, in sight instead of behind a menu.
+class _Deeds extends StatelessWidget {
+  const _Deeds({required this.address, required this.index});
 
   final AddressModel address;
   final int index;
@@ -78,130 +83,45 @@ class AddressItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final who = [
-      if (address.contactPersonName case final name? when name.isNotEmpty) name,
-      if (address.phone case final phone? when phone.isNotEmpty)
-        '\u2066$phone\u2069',
-    ].join('  ·  ');
 
-    return LavkooPanel(
-      padding: EdgeInsets.zero,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LavkooMark(
-                icon: address.icon,
-                size: 44,
-                isDanger: address.refusal != null),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(address.name(context),
-                            style: tajawalHeavy.copyWith(
-                                fontSize: 16,
-                                height: 1.4,
-                                color: palette.text)),
-                        LavkooStatus(getTranslated(
-                            address.isBilling ?? false
-                                ? 'billing_address'
-                                : 'shipping_address',
-                            context)!),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(address.address ?? '',
-                        style: textMedium.copyWith(
-                            fontSize: 14.5, height: 1.6, color: palette.text)),
-                    if (address.area.isNotEmpty)
-                      Text(address.area,
-                          style: textRegular.copyWith(
-                              fontSize: 13,
-                              height: 1.6,
-                              color: palette.mutedText)),
-                    if (who.isNotEmpty)
-                      Text(who,
-                          style: textRegular.copyWith(
-                              fontSize: 13,
-                              height: 1.6,
-                              color: palette.mutedText)),
-                  ]),
-            ),
-          ]),
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(spacing: 22, children: [
+        _deed(
+          Icons.edit_outlined,
+          getTranslated('edit', context)!,
+          look.garden.sandText,
+          () => RouterHelper.getAddNewAddressRoute(
+              isBilling: address.isBilling,
+              address: address,
+              isEnableUpdate: true),
         ),
-        if (address.refusal case final refusal?) AddressRefusal(refusal),
-        Divider(height: 1, thickness: 1, color: palette.border),
-        IntrinsicHeight(
-          child: Row(children: [
-            _Deed(
-              icon: Icons.edit_outlined,
-              label: getTranslated('edit', context)!,
-              onTap: () => RouterHelper.getAddNewAddressRoute(
-                  isBilling: address.isBilling,
-                  address: address,
-                  isEnableUpdate: true),
-            ),
-            VerticalDivider(width: 1, thickness: 1, color: palette.border),
-            _Deed(
-              icon: Icons.delete_outline_rounded,
-              label: getTranslated('delete', context)!,
-              isDanger: true,
-              onTap: () => showModalBottomSheet(
-                backgroundColor: Colors.transparent,
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => RemoveFromAddressBottomSheet(
-                    addressId: address.id!, index: index),
-              ),
-            ),
-          ]),
+        _deed(
+          Icons.delete_outline_rounded,
+          getTranslated('delete', context)!,
+          look.palette.mutedText,
+          () => showModalBottomSheet(
+            backgroundColor: Colors.transparent,
+            context: context,
+            isScrollControlled: true,
+            builder: (_) => RemoveFromAddressBottomSheet(
+                addressId: address.id!, index: index),
+          ),
         ),
       ]),
     );
   }
-}
 
-class _Deed extends StatelessWidget {
-  const _Deed(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      this.isDanger = false});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-    final color = isDanger ? palette.error : palette.primary;
-
-    return Expanded(
-      child: InkWell(
+  Widget _deed(IconData icon, String label, Color ink, VoidCallback onTap) =>
+      InkWell(
         onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 19, color: color),
-            const SizedBox(width: 8),
-            Flexible(
-                child: Text(label,
-                    style: textBold.copyWith(fontSize: 14, color: color))),
+            Icon(icon, size: 19, color: ink),
+            const SizedBox(width: 7),
+            Text(label, style: textBold.copyWith(fontSize: 14, color: ink)),
           ]),
         ),
-      ),
-    );
-  }
+      );
 }

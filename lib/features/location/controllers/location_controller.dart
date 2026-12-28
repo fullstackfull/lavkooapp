@@ -116,8 +116,10 @@ class LocationController with ChangeNotifier {
           Placemark(name: address, locality: '', postalCode: '', country: '');
     }
     fromAddress ? _address = myPlaceMark : _pickAddress = myPlaceMark;
-    if (fromAddress) {
-      _locationController.text = placeMarkToAddress(_address);
+    final found = placeMarkToAddress(_address);
+    // A place the shop knows no street for leaves what the customer wrote as it is.
+    if (fromAddress && found.trim().isNotEmpty) {
+      _locationController.text = found;
     }
     _loading = false;
     notifyListeners();
