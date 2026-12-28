@@ -23,11 +23,6 @@ import 'app_screen_harness.dart';
 /// `money_formatter_inventory_test.dart` counts the uses of `toStringAsFixed` and `NumberFormat`. What it does not see is an amount a screen
 /// puts into a text as it is, `'${order.orderAmount}'`, which prints 13.9 for 13.90 and 12.5 for a dinar's 12.500; the census below does.
 const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
-  'lib/features/product/screens/brand_and_category_product_screen.dart':
-      <String, String>{
-    "_priceMin ?? '0'": 'the filter as the customer typed it',
-    "_priceMax ?? '∞'": 'the filter as the customer typed it',
-  },
   'lib/features/wallet/widgets/wallet_bonus_widget.dart': <String, String>{
     'amount': 'written by PriceConverter, or a per cent, two lines above',
   },

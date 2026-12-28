@@ -82,6 +82,12 @@ class BrandModel {
     return _imageFullUrl?.path;
   }
 
+  /// The name as a register files it: whichever way an alef is written, and whether a letter is large or small, it is one letter.
+  String get filedUnder => (_name ?? '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp('[\u0622\u0623\u0625\u0671]'), '\u0627');
+
   BrandModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
     _name = json['name'];

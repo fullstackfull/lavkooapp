@@ -399,8 +399,6 @@ void main() {
       final Future<void> told = controller.onStorefrontChanged(_toEmirates);
 
       expect(controller.categoryList, isEmpty);
-      expect(controller.filteredCategoryList, isEmpty);
-      expect(controller.categorySelectedIndex, isNull);
 
       await told;
     });
@@ -566,7 +564,6 @@ void main() {
       expect(controller.justForYouProductModel, isNull);
       expect(controller.homeCategoryProductList, isEmpty);
       expect(controller.recommendedProduct, isNull);
-      expect(controller.brandOrCategoryProductList, isNull);
       expect(controller.relatedProductList, isNull);
       expect(service.asked, isEmpty);
 

@@ -43,7 +43,7 @@ class ShadePan extends StatelessWidget {
             duration: LavkooMotion.of(context).duration * .6,
             curve: Curves.easeOut,
             builder: (context, ring, _) => CustomPaint(
-              painter: PanOfColour(colourOf(shade),
+              painter: PanOfColour(colourOf(shade.code),
                   look: LavkooLook.of(context), ring: ring, isGone: isGone),
             ),
           ),
@@ -51,11 +51,10 @@ class ShadePan extends StatelessWidget {
       );
 
   /// A shade the shop gave without a colour that can be read is grey.
-  static Color colourOf(ColorModel? shade) {
-    final code = shade?.code ?? '';
-    final value = code.length < 7
+  static Color colourOf(String? code) {
+    final value = (code?.length ?? 0) < 7
         ? null
-        : int.tryParse('ff${code.substring(1, 7)}', radix: 16);
+        : int.tryParse('ff${code!.substring(1, 7)}', radix: 16);
     return Color(value ?? 0xFF9AA39E);
   }
 }

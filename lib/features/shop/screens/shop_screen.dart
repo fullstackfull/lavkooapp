@@ -1,31 +1,42 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/narrowing/found_products.dart';
+import 'package:syriapharmacy/common/narrowing/narrowed_products.dart';
+import 'package:syriapharmacy/common/narrowing/narrowing.dart';
+import 'package:syriapharmacy/common/narrowing/what_the_shop_offers.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
+import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
+import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
+import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
+import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
+import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:syriapharmacy/features/shop/domain/models/seller_info_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
+import 'package:syriapharmacy/features/shop/screens/overview_screen.dart';
+import 'package:syriapharmacy/features/shop/widgets/shop_category_rail.dart';
+import 'package:syriapharmacy/features/shop/widgets/shop_info_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
-import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
-import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
-import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/common/basewidget/product_filter_dialog_widget.dart';
-import 'package:syriapharmacy/features/shop/screens/overview_screen.dart';
-import 'package:syriapharmacy/features/shop/widgets/shop_info_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
+/// The page of a shop: its front, what it puts forward, and everything it sells.
 class TopSellerProductScreen extends StatefulWidget {
   final String? slug;
   final int? sellerId;
@@ -64,133 +75,141 @@ class TopSellerProductScreen extends StatefulWidget {
 }
 
 class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
-  final ScrollController _scrollController = ScrollController();
-  TextEditingController searchController = TextEditingController();
-  bool vacationIsOn = false;
+  static const int _overview = 0;
+  static const int _everything = 1;
 
-  void _load() async {
-    await Provider.of<ShopController>(Get.context!, listen: false)
-        .getClearanceShopProductList(
-            'clearance_sale', '1', widget.slug.toString());
-    await Provider.of<SellerProductController>(Get.context!, listen: false)
-        .getSellerProductList(widget.slug.toString(), 1, "");
-    await Provider.of<ShopController>(Get.context!, listen: false)
-        .getSellerInfo(widget.slug.toString());
-    await Provider.of<SellerProductController>(Get.context!, listen: false)
-        .getSellerWiseBestSellingProductList(widget.slug.toString(), 1);
-    await Provider.of<SellerProductController>(Get.context!, listen: false)
-        .getSellerWiseFeaturedProductList(widget.slug.toString(), 1);
-    await Provider.of<SellerProductController>(Get.context!, listen: false)
-        .getSellerWiseRecommendedProductList(widget.slug.toString(), 1);
-    await Provider.of<CouponController>(Get.context!, listen: false)
-        .getSellerWiseCouponList(widget.slug!, 1);
-    await Provider.of<CategoryController>(Get.context!, listen: false)
-        .getSellerWiseCategoryList(widget.slug!);
-    await Provider.of<BrandController>(Get.context!, listen: false)
-        .getSellerWiseBrandList(widget.slug!);
-  }
+  final ScrollController _scrolling = ScrollController();
+  final TextEditingController _written = TextEditingController();
+  final GlobalKey _front = GlobalKey();
+  late final NarrowedProducts _found;
+  late int _part = widget.fromMore ? _everything : _overview;
+
+  String get _slug => '${widget.slug}';
 
   @override
   void initState() {
     super.initState();
-    vacationIsOn = ShopHelper.isVacationActive(
-      context,
-      startDate: widget.vacationStartDate,
-      endDate: widget.vacationEndDate,
-      vacationDurationType: widget.vacationDurationType,
-      vacationStatus: widget.vacationStatus,
-      isInHouseSeller: widget.sellerId == 0,
-    );
+    _found = NarrowedProducts(
+      (words, narrowing, offset) => context
+          .read<SellerProductController>()
+          .productsOf(_slug,
+              words: words, narrowing: narrowing, offset: offset),
+      storefrontChangeNotifier: context.read<StorefrontChangeNotifier?>(),
+    )..addListener(_redraw);
+    context.read<SearchProductController>()
+      ..clearSellerAuthorHouse()
+      ..getAuthorList(_slug)
+      ..getPublishingHouseList(_slug);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.fromMore) _found.askFor();
+    });
+  }
 
-    if (widget.fromMore) {
-      Provider.of<ShopController>(context, listen: false)
-          .setMenuItemIndex(1, notify: false);
-    } else {
-      Provider.of<ShopController>(context, listen: false)
-          .setMenuItemIndex(0, notify: false);
-    }
-
-    searchController.clear();
-    _load();
-    Provider.of<SearchProductController>(context, listen: false)
-        .clearSellerAuthorHouse();
-    Provider.of<SearchProductController>(context, listen: false)
-        .getAuthorList(widget.slug);
-    Provider.of<SearchProductController>(context, listen: false)
-        .getPublishingHouseList(widget.slug);
-    Provider.of<SearchProductController>(context, listen: false)
-        .setProductTypeIndex(0, false);
-    Provider.of<ShopController>(context, listen: false)
-        .setShopName(widget.name, notify: false);
+  /// Another shop may have been opened over this one. What is held then is of that one, and this page asks for its own again.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isSeen = ModalRoute.of(context)?.isCurrent ?? true;
+    if (isSeen && context.read<ShopController>().openShop != _slug) _load();
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
-    searchController.dispose();
+    _found.dispose();
+    _scrolling.dispose();
+    _written.dispose();
     super.dispose();
+  }
+
+  void _redraw() => setState(() {});
+
+  /// What stands first on the page comes first.
+  Future<void> _load() async {
+    final shops = context.read<ShopController>();
+    final goods = context.read<SellerProductController>();
+    final departments = context.read<CategoryController>();
+    final brands = context.read<BrandController>();
+    final coupons = context.read<CouponController>();
+    shops
+      ..openShop = _slug
+      ..setShopName(widget.name, notify: false);
+
+    await Future.wait([
+      shops.getSellerInfo(_slug),
+      coupons.getSellerWiseCouponList(_slug, 1),
+      departments.getSellerWiseCategoryList(_slug),
+    ]);
+    if (!mounted) return;
+    await Future.wait([
+      shops.getClearanceShopProductList('clearance_sale', '1', _slug),
+      goods.getSellerWiseBestSellingProductList(_slug, 1),
+      goods.getSellerWiseFeaturedProductList(_slug, 1),
+    ]);
+    if (!mounted) return;
+    await Future.wait([
+      goods.getSellerWiseRecommendedProductList(_slug, 1),
+      brands.getSellerWiseBrandList(_slug),
+    ]);
   }
 
   /// Leaves nothing of this shop behind for the next one.
   void _forget() {
     context.read<SellerProductController>().clearSellerProducts();
-    context
-        .read<CategoryController>()
-        .onUpdateFilteredCategoryList(isSeller: false);
-    context.read<BrandController>().onUpdateFiltererBrandList(isSeller: false);
     context.read<ShopController>().nullShopInfoModel();
-    context.read<CategoryController>().uncheckSellerCategoryList();
-    context.read<BrandController>().uncheckSellerBrandList();
   }
 
-  void _search(SellerProductController products) {
-    final written = searchController.text.trim();
-    if (written.isEmpty) {
+  void _search(String words) {
+    if (words.trim().isEmpty) {
       showCustomSnackBarWidget(
           getTranslated('enter_somethings', context), context,
           snackBarType: SnackBarType.warning);
       return;
     }
-    products.getSellerProductList(widget.slug!, 1, '', search: written);
+    _found.askFor(words: words.trim());
   }
+
+  /// The list of everything is asked for when it is first looked at.
+  void _show(int part) {
+    setState(() => _part = part);
+    if (part == _everything && !_found.isAsked) _found.askFor();
+    // The other part begins at its beginning, right under the front.
+    final front = _front.currentContext?.size?.height ?? 0;
+    if (_scrolling.hasClients) {
+      _scrolling.jumpTo(math.min(_scrolling.offset, front));
+    }
+  }
+
+  void _walkInto(CategoryModel department) {
+    _found.askFor(
+        narrowing: _isIn(department)
+            ? const Narrowing()
+            : const Narrowing().turning(department));
+    _show(_everything);
+  }
+
+  bool _isIn(CategoryModel department) =>
+      _found.narrowing.categories.any((one) => one.id == department.id);
 
   @override
   Widget build(BuildContext context) {
     final shops = context.watch<ShopController>();
-    final products = context.watch<SellerProductController>();
     final info = shops.sellerInfoModel;
     final shop = info?.seller?.shop;
-    final isOverview = shops.shopMenuIndex == 0;
-    vacationIsOn = ShopHelper.isVacationActive(context,
-        startDate: shop?.vacationStartDate,
-        endDate: shop?.vacationEndDate,
-        vacationDurationType: shop?.vacationDurationType,
-        vacationStatus: shop?.vacationStatus,
-        isInHouseSeller: widget.sellerId == 0);
-    final name = widget.name ??
-        (info?.seller != null
-            ? shop?.name ?? ''
-            : context.read<SplashController>().configModel?.inHouseShop?.name ??
-                '');
-    final sellerId = widget.sellerId ?? shop?.sellerId;
+    final isOwn = widget.sellerId == 0;
+    final name = widget.name ?? (info == null ? '' : _nameOf(info));
+    final sellerId = _sellerOf(info);
     final banner = widget.banner ?? shop?.bannerFullUrl?.path ?? '';
     final picture = widget.image ?? shop?.imageFullUrl?.path ?? '';
     final isClosed = widget.temporaryClose ?? shop?.temporaryClose ?? false;
-    final model = SellerNavigationModel(
-        slug: widget.slug,
-        sellerId: widget.sellerId ?? 0,
-        banner: widget.banner ?? '',
-        temporaryClose: widget.temporaryClose ?? false,
-        totalReview: widget.totalReview,
-        totalProduct: widget.totalProduct,
-        rating: widget.rating,
-        fromMore: widget.fromMore,
-        vacationDurationType: widget.vacationDurationType,
-        vacationEndDate: widget.vacationEndDate,
-        vacationStartDate: widget.vacationStartDate,
-        vacationStatus: widget.vacationStatus,
-        name: widget.name,
-        image: widget.image);
+    final comesBack = shop?.vacationEndDate ?? widget.vacationEndDate;
+    final kindOfHoliday =
+        shop?.vacationDurationType ?? widget.vacationDurationType;
+    final isAway = ShopHelper.isVacationActive(context,
+        startDate: shop?.vacationStartDate ?? widget.vacationStartDate,
+        endDate: comesBack,
+        vacationDurationType: kindOfHoliday,
+        vacationStatus: shop?.vacationStatus ?? widget.vacationStatus,
+        isInHouseSeller: isOwn);
 
     return PopScope(
       canPop: Navigator.canPop(context),
@@ -204,7 +223,8 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
       child: LavkooPage(
         screen: 'shop-vendor',
         title: name,
-        controller: _scrollController,
+        beginsWithItsName: true,
+        controller: _scrolling,
         actions: [
           LavkooRoundButton(
             icon: Icons.chat_bubble_outline_rounded,
@@ -215,13 +235,13 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                 name: name,
                 picture: picture,
                 isClosed: isClosed,
-                isAway: vacationIsOn,
+                isAway: isAway,
                 onLoginSuccess: () => RouterHelper.getTopSellerRoute(
                     action: RouteAction.pushReplacement,
                     slug: widget.slug,
                     sellerId: sellerId ?? 0,
                     temporaryClose: isClosed,
-                    vacationStatus: vacationIsOn,
+                    vacationStatus: isAway,
                     vacationEndDate:
                         widget.vacationEndDate ?? shop?.vacationEndDate,
                     vacationStartDate:
@@ -238,14 +258,20 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
         ],
         slivers: [
           SliverToBoxAdapter(
+            key: _front,
             child: widget.sellerId == null && info == null
-                ? const LavkooSkeleton(count: 1, height: 190)
+                ? const LavkooSkeleton(count: 1, height: 250)
                 : ShopInfoWidget(
-                    vacationIsOn: vacationIsOn,
+                    name: name,
+                    shut: ShopHelper.shutWords(context,
+                        isClosed: isClosed,
+                        isAway: isAway,
+                        until: comesBack,
+                        vacationDurationType: kindOfHoliday,
+                        isInHouseSeller: isOwn),
                     sellerId: sellerId,
                     banner: banner,
                     shopImage: picture,
-                    temporaryClose: isClosed,
                     totalReview: widget.totalReview,
                     totalProduct: widget.totalProduct,
                     rating: widget.rating),
@@ -258,82 +284,99 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                 getTranslated('overview', context)!,
                 getTranslated('all_products', context)!,
               ],
-              index: shops.shopMenuIndex,
-              onSelect: (index) {
-                shops.setMenuItemIndex(index);
-                searchController.clear();
-                if (index == 0) products.setFilterApply(false);
-              },
+              index: _part,
+              onSelect: _show,
             ),
           ),
-          if (isOverview)
+          if (_part == _overview)
             ShopOverviewScreen(
-                slug: widget.slug!,
-                scrollController: _scrollController,
-                onBrowseProducts: () => shops.setMenuItemIndex(1),
-                sellerNavigationModel: model)
-          else
-            ..._products(products, model),
+                slug: _slug,
+                scrollController: _scrolling,
+                aisles: ShopCategoryRail(isIn: _isIn, onWalk: _walkInto),
+                sellerNavigationModel: _thisShop)
+          else ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: LavkooSearchField(
+                    controller: _written,
+                    hint: getTranslated('search_hint', context)!,
+                    onClear: () => _found.askFor(words: ''),
+                    onSearch: _search),
+              ),
+            ),
+            FoundProducts(
+              found: _found,
+              scrolling: _scrolling,
+              offer: whatASellerOffers,
+              nothing: _Nothing(found: _found, onClear: _askForAll),
+              list: (products) =>
+                  LavkooProducts(products: products, card: _card),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  List<Widget> _products(
-      SellerProductController products, SellerNavigationModel model) {
-    final listed = products.sellerProduct;
+  /// The platform's own shop is answered without a seller.
+  String _nameOf(SellerInfoModel info) => info.seller != null
+      ? info.seller!.shop?.name ?? ''
+      : context.read<SplashController>().configModel?.inHouseShop?.name ?? '';
 
-    return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Row(children: [
-            Expanded(
-              child: LavkooSearchField(
-                controller: searchController,
-                hint: getTranslated('search_hint', context)!,
-                onClear: () =>
-                    products.getSellerProductList(widget.slug!, 1, ''),
-                onSearch: (_) => _search(products),
-              ),
-            ),
-            const SizedBox(width: 4),
-            LavkooRoundButton(
-              icon: Icons.tune_rounded,
-              label: getTranslated('filter', context)!,
-              isOn: products.isFilterApply,
-              onTap: () => showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (_) => ProductFilterDialog(slug: widget.slug!)),
-            ),
-          ]),
-        ),
-      ),
-      if (listed == null)
-        const SliverToBoxAdapter(child: ProductShimmer())
-      else if (listed.products?.isEmpty ?? true)
-        const SliverFillRemaining(
-            hasScrollBody: false,
-            child: NoInternetOrDataScreenWidget(isNoInternet: false))
-      else
-        LavkooPager(
-          key: const ValueKey('listed'),
-          controller: _scrollController,
-          totalSize: listed.totalSize,
-          offset: listed.offset,
-          limit: listed.limit,
-          onPaginate: (offset) => products
-              .getSellerProductList(widget.slug!, offset, '', reload: false),
-          sliver: LavkooProducts(
-            products: listed.products!,
-            card: (product) => ProductWidget(
-                productModel: product,
-                productNameLine: 2,
-                sellerNavigationModel: model),
-          ),
-        ),
-    ];
+  void _askForAll() {
+    _written.clear();
+    _found.askFor(words: '', narrowing: const Narrowing());
+  }
+
+  Widget _card(Product product) => ProductWidget(
+      productModel: product,
+      productNameLine: 2,
+      sellerNavigationModel: _thisShop);
+
+  /// The shop knows its seller. What the way here handed over stands in for it until the shop has answered.
+  int? _sellerOf(SellerInfoModel? info) =>
+      info?.seller?.shop?.sellerId ?? widget.sellerId;
+
+  /// Leads back to this page from a sign-in that began on it.
+  SellerNavigationModel get _thisShop => SellerNavigationModel(
+      slug: widget.slug,
+      sellerId: _sellerOf(context.read<ShopController>().sellerInfoModel) ?? 0,
+      banner: widget.banner ?? '',
+      temporaryClose: widget.temporaryClose ?? false,
+      totalReview: widget.totalReview,
+      totalProduct: widget.totalProduct,
+      rating: widget.rating,
+      fromMore: widget.fromMore,
+      vacationDurationType: widget.vacationDurationType,
+      vacationEndDate: widget.vacationEndDate,
+      vacationStartDate: widget.vacationStartDate,
+      vacationStatus: widget.vacationStatus,
+      name: widget.name,
+      image: widget.image);
+}
+
+/// The shop has nothing that was asked for, or nothing at all.
+class _Nothing extends StatelessWidget {
+  const _Nothing({required this.found, required this.onClear});
+
+  final NarrowedProducts found;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final wasLookedFor = found.words.isNotEmpty || !found.narrowing.isNone;
+
+    return LavkooEmpty(
+      scene: wasLookedFor ? LavkooScene.searchNone : LavkooScene.shelf,
+      title: getTranslated(
+          wasLookedFor ? 'no_product_found' : 'this_shop_has_none', context)!,
+      action: wasLookedFor
+          ? CustomButton(
+              isBorder: true,
+              buttonText: getTranslated('view_all_products', context),
+              onTap: onClear)
+          : null,
+    );
   }
 }

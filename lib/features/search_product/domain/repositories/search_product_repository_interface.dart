@@ -13,6 +13,7 @@ abstract class SearchProductRepositoryInterface implements RepositoryInterface {
       int offset,
       String? productType);
   Future<dynamic> getSearchProductName(String name);
+  Future<dynamic> getProductsByIds(List<int> ids);
   Future<dynamic> saveSearchProductName(String searchAddress);
   List<String> getSavedSearchProductName();
   Future<bool> clearSavedSearchProductName();

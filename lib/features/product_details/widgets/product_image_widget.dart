@@ -54,7 +54,7 @@ class ProductImageWidget extends StatelessWidget {
       onTurn: details.setImageSliderSelectedIndex,
       label: product.name,
       onOpen: canOpen ? () => _open(context, photos) : null,
-      glow: choice.colour == null ? null : ShadePan.colourOf(choice.colour),
+      glow: choice.colour == null ? null : ShadePan.colourOf(choice.colour?.code),
       isGone: choice.isGone,
       corner: FavouriteButtonWidget(productId: product.id),
       inTheNiche: [

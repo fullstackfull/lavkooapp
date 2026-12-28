@@ -23,11 +23,11 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
 
   /// The maker with this number, where the shop has listed it by now.
   BrandModel? makerOf(int? id) =>
-      _brandModel?.brands?.where((maker) => maker.id == id).firstOrNull;
+      brandModel?.brands?.where((maker) => maker.id == id).firstOrNull;
 
-  final List<BrandModel> _brandList = [];
-  List<BrandModel> get brandList => _brandList;
+  List<BrandModel> get brandList => _brandModel?.brands ?? const [];
 
+  /// The same in the order the customer chose. Null while they are on their way.
   List<BrandModel>? _brandListSorted;
   List<BrandModel>? get brandListSorted => _brandListSorted;
 
@@ -50,10 +50,7 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
         onResponse: (data, source) {
           _brandModel = Brand.fromJson(data);
 
-          onUpdateFiltererBrandList(isSeller: false);
-          sortBrandList(0);
-
-          notifyListeners();
+          sortBrandList(BrandOrder.mostProducts);
         },
       );
     } else {
@@ -71,10 +68,19 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
         _brandModel?.limit = parsedBrand.limit;
         _brandModel?.brands?.addAll(parsedBrand.brands ?? []);
 
-        onUpdateFiltererBrandList(isSeller: false);
-
-        notifyListeners();
+        sortBrandList(_order);
       }
+    }
+  }
+
+  /// All of them, for a page that puts them in order: a part of a list in the order of its names is in no order.
+  Future<void> getEveryBrand() async {
+    if (_brandModel == null) await getBrandList(offset: 1);
+    for (var known = 0;
+        brandList.length > known &&
+            brandList.length < (_brandModel?.totalSize ?? 0);) {
+      known = brandList.length;
+      await getBrandList(offset: (_brandModel?.offset ?? 1) + 1);
     }
   }
 
@@ -83,9 +89,7 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> onStorefrontChanged(StorefrontChange change) async {
     _brandModel = null;
     _sellerWiseBrandModel = null;
-    _brandList.clear();
     _brandListSorted = null;
-    _selectedBrandIds.clear();
     notifyListeners();
 
     await getBrandList(offset: 1, isUpdate: false);
@@ -97,82 +101,38 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
 
     if (apiResponse.response?.statusCode == 200) {
       _sellerWiseBrandModel = Brand.fromJson(apiResponse.response?.data);
-
-      onUpdateFiltererBrandList(isSeller: true);
     }
 
     notifyListeners();
   }
 
-  final List<int> _selectedBrandIds = [];
-  List<int> get selectedBrandIds => _selectedBrandIds;
+  BrandOrder _order = BrandOrder.mostProducts;
+  BrandOrder get order => _order;
 
-  void onUpdateFiltererBrandList({required bool isSeller}) {
-    _brandList.clear();
-    _brandList.addAll(isSeller
-        ? _sellerWiseBrandModel?.brands ?? []
-        : _brandModel?.brands ?? []);
-
-    _brandListSorted?.clear();
-    _brandListSorted = [];
-    _brandListSorted?.addAll(isSeller
-        ? _sellerWiseBrandModel?.brands ?? []
-        : _brandModel?.brands ?? []);
-  }
-
-  void checkedToggleBrand(int index) {
-    _brandList[index].checked = !_brandList[index].checked!;
-
-    if (_brandList[index].checked ?? false) {
-      if (!_selectedBrandIds.contains(index)) {
-        _selectedBrandIds.add(index);
-      }
-    } else {
-      _selectedBrandIds.remove(index);
-    }
+  void sortBrandList(BrandOrder order) {
+    _order = order;
+    int byName(BrandModel one, BrandModel other) =>
+        one.filedUnder.compareTo(other.filedUnder);
+    _brandListSorted = _brandModel?.brands == null
+        ? null
+        : ([...brandList]..sort(switch (order) {
+            BrandOrder.mostProducts => (one, other) =>
+                (other.brandProductsCount ?? 0)
+                    .compareTo(one.brandProductsCount ?? 0),
+            BrandOrder.fromA => byName,
+            BrandOrder.fromZ => (one, other) => byName(other, one),
+          }));
     notifyListeners();
   }
+}
 
-  bool isTopBrand = true;
-  bool isAZ = false;
-  bool isZA = false;
+/// How the brands stand in order, and the key of what that is called.
+enum BrandOrder {
+  mostProducts('brands_by_products'),
+  fromA('names_from_a'),
+  fromZ('names_from_z');
 
-  void sortBrandList(int value) {
-    final brands = brandModel?.brands;
-    if (brands == null) return;
+  const BrandOrder(this.words);
 
-    _brandListSorted = List<BrandModel>.from(brands);
-
-    if (value == 0) {
-      _brandListSorted!.sort((a, b) =>
-          (b.brandProductsCount ?? 0).compareTo(a.brandProductsCount ?? 0));
-      isTopBrand = true;
-      isAZ = false;
-      isZA = false;
-    } else if (value == 1) {
-      _brandListSorted!.sort(
-        (a, b) => a.name!.toLowerCase().compareTo(b.name!.toLowerCase()),
-      );
-      isTopBrand = false;
-      isAZ = true;
-      isZA = false;
-    } else if (value == 2) {
-      _brandListSorted!.sort(
-        (a, b) => b.name!.toLowerCase().compareTo(a.name!.toLowerCase()),
-      );
-      isTopBrand = false;
-      isAZ = false;
-      isZA = true;
-    }
-
-    notifyListeners();
-  }
-
-  void uncheckSellerBrandList() {
-    if (_brandList.isNotEmpty) {
-      _brandList.map((brand) {
-        brand.checked = false;
-      }).toList();
-    }
-  }
+  final String words;
 }
