@@ -28,6 +28,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The sections a shop speaks loudest with: one campaign that fills the screen, a strip that floats
@@ -338,6 +339,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
   static const double _groundAbove = 16;
 
   ThemeSettings get _settings => widget.section.settings;
+  bool get _hasPicture => _settings.string('image') != null;
   String get _closedUntil => 'strip_closed_until_${widget.section.uuid}';
 
   @override
@@ -398,20 +400,17 @@ class _FloatingStripState extends State<_FloatingStrip> {
           ? const SizedBox.shrink()
           : TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: motion.duration,
-              curve: motion.curve,
-              builder: (context, come, child) => Opacity(
-                opacity: come.clamp(0, 1),
-                child: Transform.translate(
-                    offset: Offset(0, motion.isReduced ? 0 : 24 * (1 - come)),
-                    child: child),
-              ),
-              child: _strip(context),
+              duration: motion.duration * 1.6,
+              builder: (context, come, _) =>
+                  _strip(context, come, isStill: motion.isReduced),
             ),
     );
   }
 
-  Widget _strip(BuildContext context) {
+  /// It rises from beneath the foot of the screen, and once it stands its picture stands up in it.
+  Widget _strip(BuildContext context, double come, {required bool isStill}) {
+    final rises = LavkooSpring.soft.transform((come / .75).clamp(0, 1));
+    final stands = LavkooSpring.tight.transform(((come - .4) / .6).clamp(0, 1));
     final look = ThemeStyle.of(context).look;
     final palette = look.palette;
     final corners = BorderRadius.circular(22);
@@ -420,7 +419,8 @@ class _FloatingStripState extends State<_FloatingStrip> {
     final held = Material(
       type: MaterialType.transparency,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
+        padding: EdgeInsetsDirectional.fromSTEB(
+            _hasPicture ? 14 + _Standing.width + 10 : 16, 8, 4, 8),
         child: _held(context,
             ink: isSolid ? palette.onPrimary : palette.text,
             quiet: isSolid ? palette.onPrimary : palette.mutedText,
@@ -438,24 +438,45 @@ class _FloatingStripState extends State<_FloatingStrip> {
       child: ConstrainedBox(
         constraints:
             BoxConstraints(maxWidth: _isWide(context) ? 520 : double.infinity),
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          child: isSolid || isLight
-              ? DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isSolid ? palette.primary : palette.surface,
-                    borderRadius: corners,
-                    border: isSolid ? null : Border.all(color: palette.border),
-                    boxShadow: look.softShadow(1),
-                  ),
-                  child: held,
-                )
-              : LavkooGlass(
-                  look: look,
-                  place: GlassPlace.hero,
-                  corners: corners,
-                  child: held),
+        child: Dismissible(
+          key: ValueKey(widget.section.uuid),
+          direction: DismissDirection.down,
+          onDismissed: (_) => _close(),
+          child: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: Stack(children: [
+              Padding(
+                padding:
+                    EdgeInsets.only(top: _hasPicture ? _Standing.above : 0),
+                child: isSolid || isLight
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isSolid ? palette.primary : palette.surface,
+                          borderRadius: corners,
+                          border: isSolid
+                              ? null
+                              : Border.all(color: palette.border),
+                          boxShadow: look.softShadow(1),
+                        ),
+                        child: held,
+                      )
+                    : LavkooGlass(
+                        look: look,
+                        place: GlassPlace.hero,
+                        corners: corners,
+                        child: held),
+              ),
+              if (_hasPicture)
+                PositionedDirectional(
+                  start: 14,
+                  top: 0,
+                  bottom: 12,
+                  child: _Standing(
+                      settings: _settings, stands: isStill ? 1 : stands),
+                ),
+            ]),
+          ),
         ),
       ),
     );
@@ -468,12 +489,20 @@ class _FloatingStripState extends State<_FloatingStrip> {
         right: -FloatingStrips.air,
         top: -_groundAbove,
         bottom: -(MediaQuery.paddingOf(context).bottom + FloatingStrips.air),
-        child: const RepaintBoundary(
-          child: LavkooGroundPatch(
-              isAtTheFoot: true, softEdge: _groundAbove * 1.8),
+        child: Opacity(
+          opacity: come,
+          child: const RepaintBoundary(
+            child: LavkooGroundPatch(
+                isAtTheFoot: true, softEdge: _groundAbove * 1.8),
+          ),
         ),
       ),
-      strip,
+      Opacity(
+        opacity: (come * 3).clamp(0, 1),
+        child: FractionalTranslation(
+            translation: Offset(0, isStill ? 0 : 1.4 * (1 - rises)),
+            child: strip),
+      ),
     ]);
   }
 
@@ -505,17 +534,6 @@ class _FloatingStripState extends State<_FloatingStrip> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              if (_settings.string('image') != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox.square(
-                      dimension: 48,
-                      // The words beside it say what it is of.
-                      child: ExcludeSemantics(
-                          child: ThemePicture(settings: _settings))),
-                ),
-                const SizedBox(width: 10),
-              ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -558,6 +576,43 @@ class _FloatingStripState extends State<_FloatingStrip> {
       },
     );
   }
+}
+
+/// The picture of the strip in an arch that looks over its upper edge. The words beside it say what it is of.
+class _Standing extends StatelessWidget {
+  const _Standing({required this.settings, required this.stands});
+
+  final ThemeSettings settings;
+
+  /// How far it has stood up, from 0 to 1.
+  final double stands;
+
+  static const double width = 52;
+  static const double above = 22;
+  static const _arch = BorderRadius.vertical(
+      top: Radius.circular(width / 2), bottom: Radius.circular(12));
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Transform.scale(
+          scale: .5 + .5 * stands,
+          alignment: Alignment.bottomCenter,
+          child: Opacity(
+            opacity: stands.clamp(0, 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: _arch,
+                boxShadow: ThemeStyle.of(context).look.softShadow(1),
+              ),
+              child: ClipRRect(
+                borderRadius: _arch,
+                child: SizedBox(
+                    width: width, child: ThemePicture(settings: settings)),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Short messages, one after another, that run across the page without an end.
