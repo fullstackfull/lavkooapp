@@ -9,6 +9,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -101,14 +102,22 @@ class _Plate extends StatelessWidget {
           border: Border.all(color: look.garden.sand.withValues(alpha: .6)),
           boxShadow: PaneDecoration.paneShade(look),
         ),
-        child: Stack(fit: StackFit.passthrough, children: [
-          PositionedDirectional(top: _screwIn, start: _screwIn, child: screw),
-          PositionedDirectional(top: _screwIn, end: _screwIn, child: screw),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-            child: isWide ? _beside : _under,
+        // White enamel would be the brightest lamp of a dark page.
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            color: look.isDark ? LavkooWindow.nightShade : null,
+            borderRadius: BorderRadius.circular(_corner),
           ),
-        ]),
+          child: Stack(fit: StackFit.passthrough, children: [
+            PositionedDirectional(top: _screwIn, start: _screwIn, child: screw),
+            PositionedDirectional(top: _screwIn, end: _screwIn, child: screw),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+              child: isWide ? _beside : _under,
+            ),
+          ]),
+        ),
       ),
     );
   }

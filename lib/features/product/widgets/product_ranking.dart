@@ -3,6 +3,7 @@ import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product/widgets/rank_number.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
@@ -144,6 +145,7 @@ class _RankedState extends State<_Ranked> {
                 photo: _photo,
                 place: '${widget.place}-ranking',
                 outline: RoundOutline.all(16),
+                hasSigns: false,
                 heart: const SizedBox.shrink()),
           ),
           const SizedBox(width: 14),
@@ -154,6 +156,8 @@ class _RankedState extends State<_Ranked> {
                 ProductWords(product),
                 const SizedBox(height: 4),
                 ProductPrice(product, size: 19),
+                if (ProductSigns.of(context, look, product) case final signs?)
+                  signs,
               ],
             ),
           ),

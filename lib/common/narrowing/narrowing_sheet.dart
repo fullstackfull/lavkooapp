@@ -573,7 +573,7 @@ class _Maker extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             textDirection: directionOf(name),
-            strutStyle: evenLines(_Makers._nameStyle),
+            strutStyle: exactLines(_Makers._nameStyle),
             style: _Makers._nameStyle.copyWith(
                 color: isChosen ? look.garden.sandText : look.garden.secondInk),
           ),

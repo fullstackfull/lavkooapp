@@ -274,8 +274,9 @@ class _PatchPainter extends CustomPainter {
     _paintGround(canvas, screen, garden);
     canvas
       ..restore()
+      // Beyond its edge too: a last row of dots it lies on only half would stay as a thin line.
       ..drawRect(
-          whole,
+          whole.inflate(1),
           Paint()
             ..blendMode = BlendMode.dstIn
             ..shader = LinearGradient(

@@ -42,15 +42,18 @@ class ComparedNames extends StatelessWidget {
   Widget _name(BuildContext context, Product product) {
     final name = withoutMaker(product.name ?? '', product.brand?.name ?? '');
 
+    final style = textBold.copyWith(
+        fontSize: _size,
+        height: _line,
+        color: LavkooLook.of(context).palette.text);
+
     return Text(name,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         textDirection: directionOf(name),
-        style: textBold.copyWith(
-            fontSize: _size,
-            height: _line,
-            color: LavkooLook.of(context).palette.text));
+        strutStyle: exactLines(style),
+        style: style);
   }
 }
 
@@ -89,7 +92,8 @@ class ComparedBy extends StatelessWidget {
             _line(null, (_, product) => _choicesOf(product, attribute.name),
                 null, context,
                 name: attribute.name),
-          _line('brand_of_the_product', (_, product) => product.brand?.name, null, context),
+          _line('brand_of_the_product', (_, product) => product.brand?.name,
+              null, context),
           _line(
               'ratings',
               (_, product) => _averageOf(product),
@@ -201,13 +205,16 @@ class _Words extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
 
+    final style = (isStrong ? textBold : textRegular).copyWith(
+        fontSize: 15,
+        height: 1.5,
+        color: isStrong ? palette.text : palette.mutedText);
+
     return Text(words,
         textAlign: TextAlign.center,
         textDirection: directionOf(words),
-        style: (isStrong ? textBold : textRegular).copyWith(
-            fontSize: 15,
-            height: 1.5,
-            color: isStrong ? palette.text : palette.mutedText));
+        strutStyle: exactLines(style),
+        style: style);
   }
 }
 

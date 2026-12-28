@@ -98,6 +98,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'how large a file to upload may be, in megabytes'),
   'lib/features/product_details/widgets/product_title_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
+  'lib/features/review/widgets/guest_book.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average rating of a product, on the ribbon of its book'),
   'lib/features/review/widgets/overall_rating_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the average rating of reviews'),
   'lib/features/wallet/widgets/wallet_bonus_widget.dart':

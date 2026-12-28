@@ -30,10 +30,6 @@ const Map<String, Map<String, String>> _looked = <String, Map<String, String>>{
   'lib/features/loyaltyPoint/widget/points_diary.dart': <String, String>{
     'entry.amount': 'a count of points',
   },
-  'lib/features/order_details/widgets/order_payment_info_widget.dart':
-      <String, String>{
-    'amount': 'written by PriceConverter where the change is asked for',
-  },
   'lib/features/dynamic_theme/renderers/content_section_renderer.dart':
       <String, String>{
     'price.round()': 'a bound of a price in the address of a page',

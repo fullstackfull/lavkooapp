@@ -196,9 +196,16 @@ class _LavkooPagerState extends State<LavkooPager> {
 
 /// A row that stays under the header while what it steers scrolls past.
 class LavkooPinned extends StatelessWidget {
-  const LavkooPinned({super.key, required this.child, this.height = 60});
+  const LavkooPinned({super.key, required Widget this.child, this.height = 60})
+      : builder = null;
 
-  final Widget child;
+  /// For a part that says something else once the page runs beneath it.
+  const LavkooPinned.telling(
+      {super.key, required this.builder, this.height = 60})
+      : child = null;
+
+  final Widget? child;
+  final Widget Function(BuildContext context, bool isOver)? builder;
   final double height;
 
   @override
@@ -206,6 +213,7 @@ class LavkooPinned extends StatelessWidget {
         pinned: true,
         delegate: _Pinned(
           child: child,
+          builder: builder,
           height: MediaQuery.textScalerOf(context).scale(1) > 1.3
               ? height * 1.25
               : height,
@@ -214,9 +222,11 @@ class LavkooPinned extends StatelessWidget {
 }
 
 class _Pinned extends SliverPersistentHeaderDelegate {
-  const _Pinned({required this.child, required this.height});
+  const _Pinned(
+      {required this.child, required this.builder, required this.height});
 
-  final Widget child;
+  final Widget? child;
+  final Widget Function(BuildContext context, bool isOver)? builder;
   final double height;
 
   @override
@@ -236,12 +246,13 @@ class _Pinned extends SliverPersistentHeaderDelegate {
             bottom: -LavkooGroundPatch.softness,
             child: LavkooGroundPatch(strength: overlaps ? 1 : 0),
           ),
-          child,
+          child ?? builder!(context, overlaps),
         ],
       );
 
   @override
-  bool shouldRebuild(_Pinned old) => old.child != child || old.height != height;
+  bool shouldRebuild(_Pinned old) =>
+      old.child != child || old.builder != builder || old.height != height;
 }
 
 /// Products in one row that slides under the finger. The cards are as high as they need to be, with small words and with large ones.

@@ -155,6 +155,7 @@ class _LavkooHeroState extends State<LavkooHero> {
               index == _slide,
           time: interval,
           covered: lead?.covered ?? 0,
+          header: lead?.behind ?? 0,
         ),
         options: CarouselOptions(
           height: place.hasTightHeight ? place.maxHeight : height,
@@ -460,10 +461,14 @@ class _Photo extends StatelessWidget {
     required this.grows,
     required this.time,
     required this.covered,
+    required this.header,
   });
 
   final ThemeCard card;
   final PictureFraming framing;
+
+  /// How high the header of the page is that lies on it.
+  final double header;
 
   /// How much of its head lies under the header of the page and what follows it.
   final double covered;
@@ -517,7 +522,7 @@ class _Photo extends StatelessWidget {
             )
           : photo,
     );
-    final shaded = !hasVeil || veil <= 0
+    final veiled = !hasVeil || veil <= 0
         ? framed
         : DecoratedBox(
             position: DecorationPosition.foreground,
@@ -525,11 +530,52 @@ class _Photo extends StatelessWidget {
                 color: LavkooEmergingPicture.night.withValues(alpha: veil)),
             child: framed,
           );
+    final shaded = header <= 0 || frames.isEmpty
+        ? veiled
+        : CustomPaint(
+            foregroundPainter: EveningAbove(header: header), child: veiled);
 
     return card.imageAlt == null
         ? shaded
         : Semantics(image: true, label: card.imageAlt, child: shaded);
   }
+}
+
+/// Evening over the head of a photograph. The header of the page lies on it and writes in light, however pale the photograph is.
+class EveningAbove extends CustomPainter {
+  const EveningAbove({required this.header});
+
+  final double header;
+
+  static const double _atTheTop = .86;
+
+  /// Where the header ends, which is where the photograph shines through it most.
+  static const double atItsFoot = .78;
+
+  static const double _goesOut = 84;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const night = LavkooEmergingPicture.night;
+    final place = Rect.fromLTWH(0, 0, size.width, header + _goesOut);
+
+    canvas.drawRect(
+        place,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              night.withValues(alpha: _atTheTop),
+              night.withValues(alpha: atItsFoot),
+              night.withValues(alpha: 0),
+            ],
+            stops: [0, header / place.height, 1],
+          ).createShader(place));
+  }
+
+  @override
+  bool shouldRepaint(EveningAbove old) => old.header != header;
 }
 
 class _Words extends StatelessWidget {

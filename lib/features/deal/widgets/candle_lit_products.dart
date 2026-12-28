@@ -84,6 +84,9 @@ class _LitState extends State<_Lit> {
   static const double _aspect = .84;
   static const double _air = 12;
 
+  /// How far the way into the bag stands up into the photograph.
+  static const double _overTheFoot = 22;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
@@ -92,11 +95,13 @@ class _LitState extends State<_Lit> {
     return Column(children: [
       Stack(alignment: Alignment.bottomCenter, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(_air, 0, _air, 22),
+          padding: const EdgeInsets.fromLTRB(_air, 0, _air, _overTheFoot),
           child: AspectRatio(
             aspectRatio: _aspect,
             child: ProductPhoto(product,
-                photo: _photo, place: '${widget.place}-lit'),
+                photo: _photo,
+                place: '${widget.place}-lit',
+                foot: _overTheFoot),
           ),
         ),
         Positioned(
