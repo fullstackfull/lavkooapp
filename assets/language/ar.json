@@ -3018,5 +3018,6 @@
   "sell_manage_note": "الطلبات والمنتجات والمخزون في تطبيق واحد.",
   "sell_help": "نساعدك في البداية",
   "sell_help_note": "راسلنا من صفحة «تواصل معنا».",
-  "nothing_written_here": "لم يُكتب هذا النص بعد"
+  "nothing_written_here": "لم يُكتب هذا النص بعد",
+  "request_cannot_be_shown": "تعذّر عرض طلب الاسترداد"
 }

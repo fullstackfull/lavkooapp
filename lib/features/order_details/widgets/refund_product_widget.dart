@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/review/controllers/review_controller.dart
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
@@ -84,7 +85,9 @@ class _Way extends StatelessWidget {
     context.read<ReviewController>().removeData();
     refunds.removeRefundDetails();
     final answer = await refunds.getRefundReqInfo(line.id);
-    if (answer.response?.statusCode != 200 || !context.mounted) return;
+    if (!context.mounted) return;
+    if (answer.response == null) ApiChecker.checkApi(answer);
+    if (answer.response?.statusCode != 200) return;
 
     Navigator.push(
       context,

@@ -2962,5 +2962,6 @@
   "sell_manage_note": "Orders, products and stock in one app.",
   "sell_help": "A hand at the start",
   "sell_help_note": "Write to us from “Contact us”.",
-  "nothing_written_here": "This text has not been written yet"
+  "nothing_written_here": "This text has not been written yet",
+  "request_cannot_be_shown": "This refund request cannot be shown"
 }

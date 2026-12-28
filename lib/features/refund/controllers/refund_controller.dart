@@ -131,12 +131,11 @@ class RefundController with ChangeNotifier {
 
     ApiResponseModel apiResponse =
         await refundServiceInterface.getRefundInfo(orderDetailId);
+    _isRefund = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _refundInfoModel = RefundInfoModel.fromJson(apiResponse.response!.data);
-      _isRefund = false;
     } else if (apiResponse.response?.statusCode == 202) {
-      _isRefund = false;
       showCustomSnackBarWidget(
           apiResponse.response!.data['message'], Get.context!,
           snackBarType: SnackBarType.warning);
@@ -150,9 +149,9 @@ class RefundController with ChangeNotifier {
     _isLoading = true;
     ApiResponseModel apiResponse =
         await refundServiceInterface.getRefundResult(orderDetailId);
+    _isLoading = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
       _refundResultModel =
           RefundResultModel.fromJson(apiResponse.response!.data);
     }

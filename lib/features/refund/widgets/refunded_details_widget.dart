@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/image_diaglog_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
 import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
 import 'package:syriapharmacy/features/refund/domain/models/refund_result_model.dart';
@@ -21,8 +24,8 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What became of a request to give a thing back: its paper with the shop's stamp on it, and what was said on both sides.
@@ -36,26 +39,36 @@ class RefundDetailsWidget extends StatefulWidget {
 class RefundDetailsWidgetState extends State<RefundDetailsWidget> {
   @override
   void initState() {
-    Provider.of<RefundController>(context, listen: false)
-        .getRefundResult(context, widget.line.id);
     super.initState();
+    _ask();
   }
+
+  void _ask() => Provider.of<RefundController>(context, listen: false)
+      .getRefundResult(context, widget.line.id);
 
   @override
   Widget build(BuildContext context) {
-    final asked = context
-        .watch<RefundController>()
-        .refundResultModel
-        ?.refundRequest
-        ?.firstOrNull;
+    final refunds = context.watch<RefundController>();
+    final asked = refunds.refundResultModel?.refundRequest?.firstOrNull;
 
     return LavkooPage(
       title: getTranslated('refund_request_details', context)!,
       subtitle:
           '${getTranslated('order_id_refund_details', context)} #${widget.line.orderId}',
       slivers: [
-        if (asked == null)
+        if (asked == null && refunds.isLoading)
           const SliverToBoxAdapter(child: _WhileItIsAsked())
+        else if (asked == null)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LavkooEmpty(
+              scene: LavkooScene.searchNone,
+              title: getTranslated('request_cannot_be_shown', context)!,
+              action: CustomButton(
+                  buttonText: getTranslated('retry', context),
+                  onTap: () => setState(_ask)),
+            ),
+          )
         else
           SliverList.list(children: [
             _Paper(line: widget.line, asked: asked),
@@ -138,7 +151,10 @@ class _Reason extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final pictures = asked.images ?? const [];
+    final pictures = [
+      for (final picture in asked.imagesFullUrl ?? const <ImageFullUrl>[])
+        if (picture.path case final path?) path
+    ];
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LavkooHeading(getTranslated('request_reason_refund_details', context)!),
@@ -151,20 +167,17 @@ class _Reason extends StatelessWidget {
           if (pictures.isNotEmpty) ...[
             const SizedBox(height: 14),
             LavkooPictures(children: [
-              for (final (index, picture) in pictures.indexed)
+              for (final picture in pictures)
                 LavkooPress(
                   outline: const NicheOutline(),
                   label: getTranslated('image', context),
                   onTap: () => showDialog(
                       context: context,
-                      builder: (_) => ImageDialog(
-                          imageUrl:
-                              '${AppConstants.baseUrl}/storage/app/public/refund/'
-                              '$picture')),
+                      builder: (_) => ImageDialog(imageUrl: picture)),
                   child: LavkooWindow(
                     outline: const NicheOutline(),
                     child: CustomImageWidget(
-                        image: '${asked.imagesFullUrl![index].path}',
+                        image: picture,
                         width: LavkooPictures.window.width,
                         height: LavkooPictures.window.height,
                         fit: BoxFit.cover),
