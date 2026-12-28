@@ -1,12 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
+import 'package:syriapharmacy/helper/country_code_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+
+/// The city, the country in the reader's language and the code, each in the direction of its own words and without a gap for what is missing.
+String areaInWords(BuildContext context,
+        {String? city, String? country, String? zip}) =>
+    [
+      city,
+      if (country != null) CountryCodeHelper.nameOf(context, country),
+      zip,
+    ]
+        .where((part) => part != null && part.isNotEmpty && part != 'null')
+        .map((part) => '\u2068$part\u2069')
+        .join('${getTranslated('list_comma', context)} ');
 
 /// What an address is called and drawn as: the customer's home, their work, or another place.
 extension AddressPlace on AddressModel {
@@ -29,10 +42,9 @@ extension AddressPlace on AddressModel {
       addressType ??
       '';
 
-  /// The city, the country and the code under the street, without a gap where the customer wrote none.
-  String area(BuildContext context) => [city, country, zip]
-      .where((part) => part != null && part.isNotEmpty && part != 'null')
-      .join('${getTranslated('list_comma', context)} ');
+  /// What stands under the street.
+  String area(BuildContext context) =>
+      areaInWords(context, city: city, country: country, zip: zip);
 
   /// What the server says about delivering here, not what this app guesses (J-14). Null while it says nothing, which is every store with
   /// the cross-border engine off. The sentence arrives in the customer's language, the same one the checkout refuses the order with.

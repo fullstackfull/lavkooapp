@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -36,49 +37,45 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
         const LavkooStill(LavkooScene.pin, size: 72),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _head(context, motion),
-                AnimatedSize(
-                  duration: motion.duration,
-                  curve: motion.curve,
-                  alignment: Alignment.topCenter,
-                  child: !_isOpen
-                      ? const SizedBox(width: double.infinity)
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (shipping != null)
-                              _Address(
-                                  name: shipping.contactPersonName,
-                                  phone: shipping.phone,
-                                  kind: shipping.addressType,
-                                  address: shipping.address,
-                                  place: [
-                                    shipping.city,
-                                    shipping.zip,
-                                    shipping.country
-                                  ]),
-                            if (isOneAddress)
-                              const _BilledThere()
-                            else if (billing != null)
-                              _Address(
-                                  title: getTranslated(
-                                      'billing_address', context),
-                                  name: billing.contactPersonName,
-                                  phone: billing.phone,
-                                  kind: billing.addressType,
-                                  address: billing.address,
-                                  place: [
-                                    billing.city,
-                                    billing.zip,
-                                    billing.country
-                                  ]),
-                          ],
-                        ),
-                ),
-              ]),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _head(context, motion),
+            AnimatedSize(
+              duration: motion.duration,
+              curve: motion.curve,
+              alignment: Alignment.topCenter,
+              child: !_isOpen
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (shipping != null)
+                          _Address(
+                              name: shipping.contactPersonName,
+                              phone: shipping.phone,
+                              kind: shipping.addressType,
+                              address: shipping.address,
+                              area: areaInWords(context,
+                                  city: shipping.city,
+                                  country: shipping.country,
+                                  zip: shipping.zip)),
+                        if (isOneAddress)
+                          const _BilledThere()
+                        else if (billing != null)
+                          _Address(
+                              title: getTranslated('billing_address', context),
+                              name: billing.contactPersonName,
+                              phone: billing.phone,
+                              kind: billing.addressType,
+                              address: billing.address,
+                              area: areaInWords(context,
+                                  city: billing.city,
+                                  country: billing.country,
+                                  zip: billing.zip)),
+                      ],
+                    ),
+            ),
+          ]),
         ),
       ]),
     );
@@ -128,7 +125,7 @@ class _Address extends StatelessWidget {
       required this.phone,
       required this.kind,
       required this.address,
-      required this.place});
+      required this.area});
 
   /// Above the second address of an order alone: the first stands under the headline.
   final String? title;
@@ -136,7 +133,7 @@ class _Address extends StatelessWidget {
   final String? phone;
   final String? kind;
   final String? address;
-  final List<String?> place;
+  final String area;
 
   @override
   Widget build(BuildContext context) {
@@ -168,11 +165,8 @@ class _Address extends StatelessWidget {
             ]),
         if (address case final address? when address.isNotEmpty)
           Text(address, style: style),
-        Wrap(spacing: 10, children: [
-          for (final part in place)
-            if (part != null && part.isNotEmpty)
-              Text(part, style: style.copyWith(color: palette.mutedText)),
-        ]),
+        if (area.isNotEmpty)
+          Text(area, style: style.copyWith(color: palette.mutedText)),
         if (phone case final phone? when phone.isNotEmpty)
           Text('\u2066$phone\u2069', style: style),
       ]),

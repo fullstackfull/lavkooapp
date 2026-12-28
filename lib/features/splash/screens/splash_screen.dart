@@ -1,22 +1,23 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
+import 'package:syriapharmacy/helper/country_code_helper.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
-import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/update_gate.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:provider/provider.dart';
 
 class SplashScreen extends StatefulWidget {
   final NotificationBody? body;
@@ -48,29 +49,13 @@ class SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // bool firstTime = true;
-    // _onConnectivityChanged = Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
-    //   if(!firstTime) {
-    //     bool isNotConnected = result != ConnectivityResult.wifi && result != ConnectivityResult.mobile;
-    //     isNotConnected ? const SizedBox() : ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    //       backgroundColor: isNotConnected ? Colors.red : Colors.green,
-    //       duration: Duration(seconds: isNotConnected ? 6000 : 3),
-    //       content: Text(isNotConnected ? getTranslated('no_connection', context)! : getTranslated('connected', context)!,
-    //         textAlign: TextAlign.center)));
-    //     if(!isNotConnected) {
-    //       _route();
-    //     }
-    //   }
-    //   firstTime = false;
-    // });
-
     // The launch sequence decides WHEN Home appears; the config work starts
     // now so a fast device is not made to wait out a fixed delay.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showLaunchOverlay();
       _route();
     });
+    CountryCodeHelper.readNames();
   }
 
   @override
@@ -191,28 +176,12 @@ class SplashScreenState extends State<SplashScreen> {
                       action: RouteAction.pushReplacement, fromNotification: true);
                 }
               } else {
-                // Navigator.of(Get.context!).pushReplacement(
-                //   PageRouteBuilder(
-                //     pageBuilder: (context, animation, secondaryAnimation) => const DashBoardScreen(),
-                //     transitionDuration: Duration.zero, // Removes transition duration
-                //     reverseTransitionDuration: Duration.zero, // Removes reverse transition
-                //     transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
-                //   ),
-                // );
-
                 RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
               }
             } else if (Provider.of<SplashController>(Get.context!, listen: false)
                 .showIntro()!) {
               RouterHelper.getOnboardingRoute(
-                action: RouteAction.pushReplacement,
-                indicatorColor:
-                Provider.of<ThemeController>(Get.context!, listen: false)
-                    .darkTheme
-                    ? Theme.of(Get.context!).colorScheme.onTertiary
-                    : Theme.of(Get.context!).hintColor,
-                selectedIndicatorColor: Theme.of(Get.context!).primaryColor,
-              );
+                action: RouteAction.pushReplacement);
             } else {
               if (Provider.of<AuthController>(Get.context!, listen: false)
                   .getGuestToken() !=
@@ -220,29 +189,11 @@ class SplashScreenState extends State<SplashScreen> {
                   Provider.of<AuthController>(Get.context!, listen: false)
                       .getGuestToken() !=
                       '1') {
-                // Navigator.of(Get.context!).pushReplacement(
-                //   PageRouteBuilder(
-                //     pageBuilder: (context, animation, secondaryAnimation) => const DashBoardScreen(),
-                //     transitionDuration: Duration.zero, // Removes transition duration
-                //     reverseTransitionDuration: Duration.zero, // Removes reverse transition
-                //     transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
-                //   ),
-                // );
-
                 RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
               } else {
                 Provider.of<AuthController>(Get.context!, listen: false)
                     .getGuestIdUrl();
                 RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
-
-                // Navigator.of(Get.context!).pushReplacement(
-                //   PageRouteBuilder(
-                //     pageBuilder: (context, animation, secondaryAnimation) => const DashBoardScreen(),
-                //     transitionDuration: Duration.zero, // Removes transition duration
-                //     reverseTransitionDuration: Duration.zero, // Removes reverse transition
-                //     transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
-                //   ),
-                // );
               }
             }
           });
@@ -314,14 +265,7 @@ class SplashScreenState extends State<SplashScreen> {
               .showIntro()! &&
               !configModel!.hasLocaldb!) {
             RouterHelper.getOnboardingRoute(
-              action: RouteAction.pushReplacement,
-              indicatorColor:
-              Provider.of<ThemeController>(Get.context!, listen: false)
-                  .darkTheme
-                  ? Theme.of(Get.context!).colorScheme.onTertiary
-                  : Theme.of(Get.context!).hintColor,
-              selectedIndicatorColor: Theme.of(Get.context!).primaryColor,
-            );
+                action: RouteAction.pushReplacement);
           } else if (!configModel!.hasLocaldb! ||
               (configModel.hasLocaldb! &&
                   configModel.localMaintenanceMode! &&
@@ -375,7 +319,7 @@ class SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _globalKey,
-      backgroundColor: const Color(0xFF063523),
+      backgroundColor: LavkooLaunch.ground,
       body: Provider.of<SplashController>(context).hasConnection
       // The opening is drawn by the overlay above this route; the route
       // itself only holds the brand colour behind it.
@@ -384,8 +328,9 @@ class SplashScreenState extends State<SplashScreen> {
         // Nothing to open into: the sequence steps aside for the message.
         WidgetsBinding.instance
             .addPostFrameCallback((_) => _removeLaunchOverlay());
-        return const NoInternetOrDataScreenWidget(
-            isNoInternet: true, child: SplashScreen());
+        return const LavkooNight(
+            child: NoInternetOrDataScreenWidget(
+                isNoInternet: true, child: SplashScreen()));
       }),
     );
   }

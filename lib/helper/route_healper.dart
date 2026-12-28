@@ -388,23 +388,8 @@ class RouterHelper {
         route: action);
   }
 
-  static String getOnboardingRoute(
-      {RouteAction? action,
-        Color? indicatorColor,
-        Color? selectedIndicatorColor}) {
-    final params = <String, String>{};
-    if (indicatorColor != null) {
-      params['indicatorColor'] = indicatorColor.toARGB32().toRadixString(16);
-    }
-    if (selectedIndicatorColor != null) {
-      params['selectedIndicatorColor'] =
-          selectedIndicatorColor.toARGB32().toRadixString(16);
-    }
-    final query = params.isNotEmpty
-        ? '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}'
-        : '';
-    return _navigateRoute('$onboardingScreen$query', route: action);
-  }
+  static String getOnboardingRoute({RouteAction? action}) =>
+      _navigateRoute(onboardingScreen, route: action);
 
   static String getAuthScreenRoute(
       {RouteAction? action,

@@ -65,7 +65,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     final country = CountryCode.fromCountryCode(
         context.read<SplashController>().configModel!.countryCode!);
 
-    CountryCodeHelper.readShopNames();
+    CountryCodeHelper.readNames();
     context
         .read<AuthController>()
         .setCountryCode(country.dialCode!, notify: false);
@@ -356,7 +356,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       chosen: countries.contains(_countryCodeController.text)
           ? _countryCodeController.text
           : null,
-      nameOf: (country) => country,
+      nameOf: (country) => CountryCodeHelper.nameOf(context, country),
       whenMissing: getTranslated('country_is_required', context),
       onChoose: (country) =>
           setState(() => _countryCodeController.text = country),

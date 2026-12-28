@@ -2,6 +2,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_field_plate.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/helper/country_code_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -39,7 +40,21 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _countries = [for (final country in _countries) country.localize(context)];
+    _callThemInTheReadersLanguage();
+    CountryCodeHelper.readNames().then((_) {
+      if (mounted) setState(_callThemInTheReadersLanguage);
+    });
+  }
+
+  void _callThemInTheReadersLanguage() {
+    CountryCode called(CountryCode country) => CountryCode(
+        name: CountryCodeHelper.nameOf(context, country.name!),
+        code: country.code,
+        dialCode: country.dialCode,
+        flagUri: country.flagUri);
+
+    _countries = [for (final country in _countries) called(country)];
+    _chosen = _chosen.code!.isEmpty ? _find(_chosen.name) : called(_chosen);
   }
 
   @override
@@ -52,7 +67,7 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
 
   CountryCode _find(String? written) {
     if (written == null) return _countries.first;
-    final sought = written.toUpperCase();
+    final sought = (CountryCodeHelper.codeOf(written) ?? written).toUpperCase();
 
     return _countries.firstWhere(
       (country) =>
@@ -100,7 +115,7 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
                       : Padding(
                           padding: const EdgeInsetsDirectional.only(
                               start: 16, end: 10),
-                          child: flag),
+                          child: Center(widthFactor: 1, child: flag)),
                   after: turn),
               child: Text(_chosen.toCountryStringOnly(),
                   overflow: TextOverflow.ellipsis, style: written),
