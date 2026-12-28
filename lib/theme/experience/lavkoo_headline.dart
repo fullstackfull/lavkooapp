@@ -59,7 +59,7 @@ class LavkooHeadline extends StatelessWidget {
       return Text(
         words,
         textDirection: direction,
-        textAlign: textAlign,
+        textAlign: textAlign ?? beginningOf(context),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         // Words of the other direction begin where the page begins, and not at its far side.

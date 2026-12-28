@@ -233,7 +233,7 @@ class _AreaView extends StatelessWidget {
             header: true,
             child: Text(title,
                 textDirection: directionOf(title),
-                textAlign: side.text,
+                textAlign: side.linesIn(context),
                 style: TextStyle(
                     color: ink ?? style.textPrimary,
                     fontSize: 21,
@@ -244,7 +244,7 @@ class _AreaView extends StatelessWidget {
         if (content != null)
           Text(content,
               textDirection: directionOf(content),
-              textAlign: side.text,
+              textAlign: side.linesIn(context),
               style: TextStyle(
                   color: ink ?? style.mutedText,
                   fontSize: 16,
@@ -275,7 +275,7 @@ class _AreaView extends StatelessWidget {
         if (caption != null)
           Text(caption,
               textDirection: directionOf(caption),
-              textAlign: side.text,
+              textAlign: side.linesIn(context),
               style: TextStyle(
                   color: ink ?? style.mutedText, fontSize: 14, height: 1.5)),
       ],

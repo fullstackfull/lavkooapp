@@ -148,7 +148,7 @@ class _OfferCard extends StatelessWidget {
                 if (title != null)
                   Text(title,
                       textDirection: directionOf(title),
-                      textAlign: side.text,
+                      textAlign: side.linesIn(context),
                       style: TextStyle(
                           color: ink ?? style.textPrimary,
                           fontSize: 19,
@@ -159,7 +159,7 @@ class _OfferCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(body,
                         textDirection: directionOf(body),
-                        textAlign: side.text,
+                        textAlign: side.linesIn(context),
                         style: TextStyle(
                             color: ink ?? style.mutedText,
                             fontSize: 16,

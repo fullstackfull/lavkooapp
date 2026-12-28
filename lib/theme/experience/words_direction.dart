@@ -11,3 +11,9 @@ TextAlign beginningOf(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
         ? TextAlign.right
         : TextAlign.left;
+
+/// The side across from it.
+TextAlign endOf(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? TextAlign.left
+        : TextAlign.right;

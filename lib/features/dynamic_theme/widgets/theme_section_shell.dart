@@ -301,8 +301,8 @@ class _Heading extends StatelessWidget {
     final aligned = centred
         ? TextAlign.center
         : atEnd
-            ? TextAlign.end
-            : TextAlign.start;
+            ? endOf(context)
+            : beginningOf(context);
 
     final heading =
         LavkooLook.of(context).typography.headingWeight;

@@ -129,6 +129,7 @@ class SellerCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textDirection: directionOf(address),
+                          textAlign: beginningOf(context),
                           style: textRegular.copyWith(
                               fontSize: 13,
                               height: 1.5,
