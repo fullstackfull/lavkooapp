@@ -240,8 +240,6 @@ class _DayLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         DateConverter.estimatedDate(day),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: textMedium.copyWith(
             fontSize: 13,
             height: 1.35,
