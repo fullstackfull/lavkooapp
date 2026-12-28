@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 /// Draws something by how long there is until a moment, and once more when the moment comes.
 class TimeLeft extends StatefulWidget {
@@ -65,14 +66,14 @@ class _TimeLeftState extends State<TimeLeft> {
   Widget build(BuildContext context) => widget.builder(context, _left);
 }
 
-/// The days, the hours, the minutes and the seconds that are left, each in a cell of its own.
+/// The days, the hours, the minutes and the seconds that are left: thin figures over their words,
+/// with two small dots between them as on any clock.
 class ThemeClock extends StatelessWidget {
   const ThemeClock({
     super.key,
     required this.left,
     required this.ink,
     required this.quiet,
-    required this.cell,
     this.hasSeconds = true,
     this.hasDays = true,
     this.isSmall = false,
@@ -80,10 +81,9 @@ class ThemeClock extends StatelessWidget {
 
   final Duration left;
 
-  /// The colour of the numbers, of the words under them, and of the ground both stand on.
+  /// The colour of the figures, and of the words under them.
   final Color ink;
   final Color quiet;
-  final Color cell;
   final bool hasSeconds;
   final bool hasDays;
 
@@ -92,6 +92,8 @@ class ThemeClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final size = isSmall ? 30.0 : 40.0;
     final units = [
       if (hasDays) ('days', left.inDays),
       ('hours', left.inHours % 24),
@@ -106,28 +108,37 @@ class ThemeClock extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final (unit, count) in units)
-              Container(
-                constraints: BoxConstraints(minWidth: isSmall ? 54 : 62),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                decoration: BoxDecoration(
-                    color: cell, borderRadius: BorderRadius.circular(12)),
+            for (final (place, (unit, count)) in units.indexed) ...[
+              if (place > 0) _dots(size),
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: size * 1.7),
                 child: Column(children: [
                   Text('$count'.padLeft(2, '0'),
-                      style: TextStyle(
-                          color: ink,
-                          fontSize: isSmall ? 15 : 24,
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: const [FontFeature.tabularFigures()])),
+                      style: look.figure(size, color: ink)),
                   Text(getTranslated(unit, context) ?? '',
-                      style: TextStyle(
-                          color: quiet, fontSize: isSmall ? 10.5 : 12)),
+                      style:
+                          TextStyle(color: quiet, fontSize: 13, height: 1.3)),
                 ]),
               ),
+            ],
           ]),
         ),
       ),
     );
   }
+
+  /// Beside the figures, and not beside the words under them.
+  Widget _dots(double size) => Padding(
+        padding: const EdgeInsets.only(bottom: 17),
+        child: Column(children: [
+          for (var dot = 0; dot < 2; dot++)
+            Container(
+              width: 4,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              decoration: BoxDecoration(
+                  color: ink.withValues(alpha: .45), shape: BoxShape.circle),
+            ),
+        ]),
+      );
 }

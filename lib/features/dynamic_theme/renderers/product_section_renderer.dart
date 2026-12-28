@@ -8,8 +8,14 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -31,7 +37,6 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart
 import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// Every product rail, whatever feeds it.
@@ -63,6 +68,12 @@ class ProductSectionRenderer extends SectionRenderer {
         // What this phone's customer opened, asked for by number.
         'recently_viewed',
       ];
+
+  /// Whether [section] shows products that are sold one by one, which the shop is asked for.
+  static bool sells(ThemeSectionSchema section) =>
+      section.source.isApi &&
+      section.type != 'bundle' &&
+      const ProductSectionRenderer().types.contains(section.type);
 
   /// A rail whose source names no endpoint has nothing to fetch and nothing inline to show.
   @override
@@ -196,7 +207,9 @@ class _ProductSectionState extends State<_ProductSection> {
     if (!section.settings.flag('products', true)) {
       if (!showClock) return const SizedBox.shrink();
       return ThemeSectionShell(
-          section: section, hasHeading: false, child: _flash(endsAt));
+          section: section,
+          hasHeading: false,
+          child: _flash(const [], endsAt));
     }
 
     return Consumer<DynamicThemeController>(
@@ -205,6 +218,7 @@ class _ProductSectionState extends State<_ProductSection> {
         if (response == null) _ensureDataRequested();
 
         final isOfAShop = section.type == 'vendor_showcase';
+        final isADeal = isAFlash || section.type == 'deal_of_the_day';
         final usualTitle = widget.usualTitle ??
             section.settings.part('brand').string('name') ??
             (section.type == 'category_showcase' ? section.viewAll.label : null);
@@ -212,12 +226,16 @@ class _ProductSectionState extends State<_ProductSection> {
         if (response == null || controller.isSectionLoading(section)) {
           return ThemeSectionShell(
             section: section,
-            hasHeading: !isOfAShop,
-            trailing: isOfAShop ? null : ThemeViewAll.forSection(section),
+            hasHeading: !isOfAShop && !isADeal,
+            trailing: isOfAShop || isADeal
+                ? null
+                : ThemeViewAll.forSection(section),
             usualTitle: usualTitle,
             child: Column(children: [
               if (isOfAShop) ThemeShopHeader(section: section),
-              const ProductRailShimmer(),
+              if (isADeal) const _DealBones(),
+              ProductRailShimmer(
+                  hasAction: section.settings.flag('add_to_cart', true)),
             ]),
           );
         }
@@ -244,7 +262,7 @@ class _ProductSectionState extends State<_ProductSection> {
             if (section.type == 'category_showcase')
               SectionPart(child: _InnerCategories(section: section)),
             if (isAFlash) ...[
-              _flash(showClock ? endsAt : null),
+              _flash(products, showClock ? endsAt : null),
               const SizedBox(height: 18),
             ],
             if (isOfTheDay)
@@ -287,7 +305,7 @@ class _ProductSectionState extends State<_ProductSection> {
         _ => null,
       };
 
-  Widget _flash(DateTime? endsAt) {
+  Widget _flash(List<Product> products, DateTime? endsAt) {
     final section = widget.section;
 
     return DealPanel(
@@ -301,6 +319,10 @@ class _ProductSectionState extends State<_ProductSection> {
       endsAt: endsAt,
       isCentred: productLayoutFor(section.type, section.variant) !=
           ProductLayout.dealStrip,
+      photos: [
+        for (final product in products.take(3))
+          if (product.thumbnailFullUrl?.path case final String photo) photo,
+      ],
       button: getTranslated('shop_the_deal', context) ?? '',
       onTap: () => section.viewAll.isNone
           ? RouterHelper.getFlashDealScreenViewRoute(action: RouteAction.push)
@@ -331,6 +353,7 @@ class _ProductSectionState extends State<_ProductSection> {
           builder: (context, room) => SizedBox(
             height: LavkooProductCard.heightOf(
                 context, LavkooLook.of(context), room.maxWidth,
+                isLarge: true,
                 hasAction: section.settings.flag('add_to_cart', true)),
             child: ProductWidget(
                 productModel: product,
@@ -422,30 +445,43 @@ ProductLayout productLayoutFor(String type, String? variant) {
   };
 }
 
-/// A placeholder shaped like the rail it replaces.
-///
-/// The app's grid shimmer is the wrong shape here — dropped into a rail's height it overflows,
-/// which turns a loading state into a visible layout error. Matching the real cards' geometry is
-/// also what stops the page jumping when the products arrive.
+/// A row of products on its way, in the measures it will have.
 class ProductRailShimmer extends StatelessWidget {
-  const ProductRailShimmer({super.key});
+  const ProductRailShimmer({super.key, this.hasAction = true});
+
+  final bool hasAction;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: _railHeight(context),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-        itemCount: 4,
-        itemBuilder: (context, index) => Padding(
-          padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-          child: const SizedBox(
-              width: _railCard, child: ProductShimmerItemWidget()),
+  Widget build(BuildContext context) => LavkooBones(
+        child: SizedBox(
+          height: _railHeight(context, hasAction: hasAction),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+            itemCount: 4,
+            separatorBuilder: (_, __) => const SizedBox(width: _railGap),
+            itemBuilder: (_, __) => const SizedBox(
+                width: _railCard, child: ProductShimmerItemWidget()),
+          ),
         ),
-      ),
-    );
-  }
+      );
+}
+
+/// A deal on its way.
+class _DealBones extends StatelessWidget {
+  const _DealBones();
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+              SectionEdge.of(context), 0, SectionEdge.of(context), 18),
+          child: LavkooBone(
+              height: 236,
+              outline: RoundOutline(LavkooLook.of(context).stageCorners)),
+        ),
+      );
 }
 
 /// A card of a row and the air after it: one and the most of a second across a phone, as on the
@@ -460,13 +496,15 @@ double _railHeight(BuildContext context, {bool hasAction = true}) =>
 
 
 
-/// A row is as high as its cards of [width]: what a photo and its words need at the size the reader asked for.
-double productRowHeight(BuildContext context, double width) {
-  final look = LavkooLook.of(context);
-
+/// A row is as high as its cards of [width]: what a photo and its words need at the size the reader
+/// asked for.
+double productRowHeight(BuildContext context, double width,
+    {bool areLarge = false}) {
   const margin = Dimensions.paddingSizeExtraSmall * 2;
+
   return LavkooProductCard.heightOf(
-          context, look, width - margin) +
+          context, LavkooLook.of(context), width - margin,
+          isLarge: areLarge) +
       margin;
 }
 
@@ -475,8 +513,9 @@ double _largeHeight(BuildContext context, double share) {
   final look = LavkooLook.of(context);
 
   final needed = LavkooProductCard.heightOf(
-      context, look, MediaQuery.sizeOf(context).width * share);
-  return needed.clamp(360, 470);
+      context, look, MediaQuery.sizeOf(context).width * share,
+      isLarge: true);
+  return needed.clamp(360, 560);
 }
 
 /// The default: a horizontally scrolling row of cards, which goes on by itself where its merchant
@@ -787,24 +826,18 @@ class _BrandMark extends StatelessWidget {
   final ThemeSettings brand;
 
   @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-
-    return Container(
-      width: 52,
-      height: 52,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: style.look.innerCorners,
-        border: Border.all(color: style.border),
-      ),
-      child: ExcludeSemantics(
-        child: CustomImageWidget(
-            image: brand.string('image')!, fit: BoxFit.contain),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: 56,
+          child: LavkooWindow(
+            outline: RoundOutline.all(18),
+            child: LavkooMarkPlate(
+                name: brand.string('name') ?? '',
+                mark: brand.string('image'),
+                air: 7),
+          ),
+        ),
+      );
 }
 
 /// The categories inside the one a section shows, each a way into it.
@@ -817,7 +850,6 @@ class _InnerCategories extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
     final settings = section.settings;
     final inner = settings.flag('sub_categories', true)
         ? settings
@@ -829,23 +861,18 @@ class _InnerCategories extends StatelessWidget {
     if (inner.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault),
+        padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
         child: Row(children: [
-          for (final category in inner)
+          for (final (index, category) in inner.indexed)
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: ActionChip(
-                label: Text(category.string('name')!),
-                labelStyle: textMedium.copyWith(
-                    color: style.textPrimary, fontSize: 13),
-                backgroundColor: style.look.palette.surfaceAlt,
-                side: BorderSide(color: style.border),
-                shape: const StadiumBorder(),
-                onPressed: () => _actions.go(
+              padding: EdgeInsetsDirectional.only(start: index > 0 ? 8 : 0),
+              child: LavkooChip(
+                category.string('name')!,
+                isOn: false,
+                onTap: () => _actions.go(
                   context,
                   ThemeAction(
                     type: 'category',
@@ -926,7 +953,7 @@ class _CategoryBanner extends StatelessWidget {
       borderRadius: corners,
       child: ColoredBox(
         // Where large letters need more room than the picture has.
-        color: hasWords ? ShadeUnderWords.night : style.surface,
+        color: hasWords ? LavkooEmergingPicture.night : style.surface,
         child: Stack(
           alignment: AlignmentDirectional.bottomStart,
           children: [

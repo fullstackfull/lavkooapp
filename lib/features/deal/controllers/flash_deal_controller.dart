@@ -38,6 +38,10 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
   FlashDealModel? get flashDeal => _flashDeal;
   List<Product> get flashDealList => _flashDealList;
   Duration? get duration => _duration;
+  DateTime? _endsAt;
+
+  /// The moment the deal is over, for a clock that counts by itself.
+  DateTime? get endsAt => _endsAt;
   int? _currentIndex;
   int? get currentIndex => _currentIndex;
 
@@ -62,7 +66,7 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
       if (_flashDeal?.id != null) {
         // The deal runs through the end of its end_date day — the countdown
         // is the true remainder, and it stops at zero instead of inventing time.
-        final DateTime endTime = DateFormat("yyyy-MM-dd")
+        final DateTime endTime = _endsAt = DateFormat("yyyy-MM-dd")
             .parse(_flashDeal!.endDate!)
             .add(const Duration(days: 1));
 
@@ -147,7 +151,7 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
         if (_flashDeal?.id != null) {
           // The deal runs through the end of its end_date day — the countdown
           // is the true remainder, and it stops at zero instead of inventing time.
-          final DateTime endTime = DateFormat("yyyy-MM-dd")
+          final DateTime endTime = _endsAt = DateFormat("yyyy-MM-dd")
               .parse(_flashDeal!.endDate!)
               .add(const Duration(days: 1));
 

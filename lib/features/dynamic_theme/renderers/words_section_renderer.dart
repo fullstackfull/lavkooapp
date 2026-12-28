@@ -793,9 +793,6 @@ class _Countdown extends StatelessWidget {
           left: left,
           ink: ink,
           quiet: quiet,
-          cell: isStrip
-              ? palette.onPrimary.withValues(alpha: .12)
-              : palette.surfaceAlt,
           hasSeconds: settings.flag('show_seconds', true),
         ),
       if (button != null) ...[const SizedBox(height: 16), button],
