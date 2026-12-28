@@ -16,7 +16,8 @@ import 'this_app.dart';
 ///
 /// The same file stands in the shopping app and in the management app. What differs is in `this_app.dart`.
 class DesignRegister {
-  DesignRegister._(this.root, this.screens, this.parts, this.unseen);
+  DesignRegister._(this.root, this.screens, this.unnamed, this.outside,
+      this.shared, this.leftOver);
 
   static const String folder = 'docs/design-register';
 
@@ -30,17 +31,23 @@ class DesignRegister {
   /// What the code holds now, by key, in the order of the keys.
   final Map<String, Screen> screens;
 
-  /// The public widgets in the folders of pages that nothing opens: parts of a page, or left over. They have no row.
-  final List<String> parts;
+  /// The methods that open something this cannot name, as `lib/…/file.dart#method`.
+  final Set<String> unnamed;
 
-  /// Where a page is opened that the code around the call does not name.
-  final List<String> unseen;
+  /// The widgets of the features a person can come to and that no row holds. There should be none.
+  final List<String> outside;
+
+  /// The shared parts that wear the old look themselves, with the marks and the number of screens that show each.
+  final Map<String, ({Map<String, int> marks, int screens})> shared;
+
+  /// The public widgets that nothing shows, neither the app nor a screen that has a row.
+  final List<String> leftOver;
 
   factory DesignRegister.of(Directory root) {
     final reader = _Reader(_Source.of(root));
     final screens = reader.read();
-    return DesignRegister._(
-        root, screens, reader.parts..sort(), reader.unseen.toList()..sort());
+    return DesignRegister._(root, screens, reader.unnamed,
+        reader.outside..sort(), reader.shared, reader.leftOver..sort());
   }
 
   Directory get _folder => Directory('${root.path}/$folder');
@@ -79,6 +86,18 @@ class DesignRegister {
       final other => 'no state is called "$other"',
     };
   }
+
+  /// Which of the things the code says of a screen its row says otherwise.
+  List<String> outOfDate(String key, Map<String, dynamic> row) => [
+        if (screens[key]?.facts case final facts?)
+          for (final word in {
+            ...facts.keys,
+            ...row.keys.toSet().difference(const {
+              'state', composed, 'keeps', 'why', //
+            }),
+          })
+            if (json.encode(row[word]) != json.encode(facts[word])) word,
+      ];
 
   void write(Map<String, Map<String, dynamic>> rows) {
     final Map<String, Map<String, dynamic>> families = {};
@@ -129,7 +148,7 @@ class Screen {
   final Map<String, List<String>> places;
   final Map<String, int> marks;
 
-  /// Where its code goes another way on an iPhone.
+  /// Where its code goes one way on an iPhone and another on Android.
   final List<String> ios;
   final Map<String, Object> holds;
 
@@ -385,14 +404,69 @@ class _Reader {
   final _Source source;
   final Map<String, _Found> found = {};
 
-  /// Where something is opened that the code around it does not name.
-  final Set<String> unseen = {};
+  /// The methods that open something the code around the call does not name.
+  final Set<String> unnamed = {};
 
-  /// The functions of the app that show what they are given, by name; the value is the kind of what they open.
-  final Map<String, _Shows> shows = {
-    for (final MapEntry(:key, :value) in ThisApp.shows.entries)
-      key: _Shows(value),
+  /// What Flutter opens a page, a sheet or a dialog with.
+  static const Map<String, String> _ofFlutter = {
+    'showModalBottomSheet': 'sheet',
+    'showBottomSheet': 'sheet',
+    'showCupertinoModalPopup': 'sheet',
+    'showCupertinoSheet': 'sheet',
+    'ModalBottomSheetRoute': 'sheet',
+    'CupertinoModalPopupRoute': 'sheet',
+    'showDialog': 'dialog',
+    'showAdaptiveDialog': 'dialog',
+    'showCupertinoDialog': 'dialog',
+    'showGeneralDialog': 'dialog',
+    'DialogRoute': 'dialog',
+    'RawDialogRoute': 'dialog',
+    'CupertinoDialogRoute': 'dialog',
+    'MaterialPageRoute': 'page',
+    'CupertinoPageRoute': 'page',
+    'PageRouteBuilder': 'page',
+    ..._ofThePhone,
   };
+
+  /// Drawn by Flutter itself; the row is the call.
+  static const Map<String, String> _ofThePhone = {
+    'showMenu': 'sheet',
+    'showDatePicker': 'dialog',
+    'showDateRangePicker': 'dialog',
+    'showTimePicker': 'dialog',
+    'showAboutDialog': 'dialog',
+    'showLicensePage': 'page',
+    'showSearch': 'page',
+  };
+
+  /// What the app opens something with, by name: what Flutter has for it, a route class made from one of those, and the
+  /// functions of the app that show what they are given.
+  late final Map<String, _Shows> shows = () {
+    final kinds = {..._ofFlutter, ...ThisApp.shows};
+    final Map<String, _Shows> found = {
+      for (final MapEntry(:key, :value) in kinds.entries) key: _Shows(value),
+    };
+    String? kindOf(_Piece piece, [int depth = 0]) {
+      final parent = piece.parent;
+      if (parent == null || depth > 6) return null;
+      return kinds[parent] ??
+          const {'PageRoute': 'page', 'PopupRoute': 'dialog'}[parent] ??
+          source
+              .named(parent, piece.file)
+              .map((one) => kindOf(one, depth + 1))
+              .nonNulls
+              .firstOrNull;
+    }
+
+    for (final piece in source.pieces) {
+      if (kindOf(piece) case final kind?) {
+        found[piece.name.startsWith('_')
+            ? '${piece.file.path} ${piece.name}'
+            : piece.name] ??= _Shows(kind);
+      }
+    }
+    return found;
+  }();
 
   /// What a call builds without a class of its own belongs to its own row and not to the page around it.
   final List<_Part> apart = [];
@@ -406,6 +480,7 @@ class _Reader {
       _readWhatIsItsOwn(row);
     }
     final reached = _reached();
+    _readWhatNoRowHolds(rows, reached);
     return {
       for (final row in rows..sort((a, b) => a.key.compareTo(b.key)))
         row.key: _screenOf(row, reached),
@@ -419,6 +494,7 @@ class _Reader {
       known = shows.length;
       found.clear();
       apart.clear();
+      unnamed.clear();
       for (final piece in source.pieces) {
         piece.node.accept(_Calls(this, piece));
       }
@@ -470,10 +546,6 @@ class _Reader {
             .kind = 'page';
       } else if (inPlace.contains(widget) && !found.containsKey(key)) {
         _row(key, 'page', widget.file.family, [_Part(widget, widget.node)]);
-      } else if (!found.containsKey(key) &&
-          !widget.name.startsWith('_') &&
-          ThisApp.pages.hasMatch(widget.file.path)) {
-        parts.add(key);
       }
     }
   }
@@ -483,8 +555,61 @@ class _Reader {
   static final RegExp _isNamedAPage = RegExp(r'(Screen|Page|View|List)\d?$');
   static final RegExp _isPageAnywhere = RegExp(r'(Screen|Page)\d?$');
 
-  /// The public widgets in the folders of pages that nothing opens: parts of a page, or left over.
-  final List<String> parts = [];
+  final List<String> outside = [];
+  final List<String> leftOver = [];
+  final Map<String, ({Map<String, int> marks, int screens})> shared = {};
+
+  void _readWhatNoRowHolds(List<_Found> rows, Set<Object> reached) {
+    final held = {for (final row in rows) ...row.pieces};
+    for (final widget in source.widgets) {
+      final states = [
+        for (final MapEntry(key: state, value: of)
+            in source.widgetOfState.entries)
+          if (of == widget) state
+      ];
+      if (widget.file.isKit ||
+          held.contains(widget) ||
+          states.any(held.contains)) {
+        continue;
+      }
+      final key = '${widget.file.path}#${widget.name}';
+      if (!reached.contains(widget)) {
+        if (!widget.name.startsWith('_')) leftOver.add(key);
+      } else if (!ThisApp.shared.hasMatch(widget.file.path)) {
+        if (!ThisApp.drawsNothing.hasMatch(widget.file.path)) outside.add(key);
+      } else {
+        final (text, _) = _writtenBy(
+            [widget, ...states].expand((piece) => _tokensOf(piece.node)));
+        final marks = {
+          for (final MapEntry(key: mark, value: what) in ThisApp.marks.entries)
+            if (what.allMatches(text).length case final many when many > 0)
+              mark: many,
+        };
+        if (marks.isNotEmpty) {
+          shared[key] = (
+            marks: marks,
+            screens: rows.where((row) => row.shows(widget, source)).length,
+          );
+        }
+      }
+    }
+  }
+
+  /// The words of some code as one text without spaces that mean nothing, and where in it each of them begins.
+  static (String, List<int>) _writtenBy(Iterable<Token> tokens) {
+    final text = StringBuffer();
+    final List<int> offsets = [];
+    String before = '';
+    for (final token in tokens) {
+      if (RegExp(r'\w$').hasMatch(before) &&
+          RegExp(r'^\w').hasMatch(token.lexeme)) {
+        text.write(' ');
+      }
+      offsets.add(text.length);
+      text.write(before = token.lexeme);
+    }
+    return (text.toString(), offsets);
+  }
 
   void _readTheSections() {
     for (final piece in source.pieces) {
@@ -656,20 +781,7 @@ class _Reader {
   final Set<String> _asked = {};
 
   Screen _screenOf(_Found row, Set<Object> reached) {
-    final text = StringBuffer();
-    final List<int> offsets = [];
-    final List<Token> tokens = [];
-    for (final token in row.tokens) {
-      if (tokens.isNotEmpty &&
-          RegExp(r'\w$').hasMatch(tokens.last.lexeme) &&
-          RegExp(r'^\w').hasMatch(token.lexeme)) {
-        text.write(' ');
-      }
-      offsets.add(text.length);
-      tokens.add(token);
-      text.write(token.lexeme);
-    }
-    final written = text.toString();
+    final (written, offsets) = _writtenBy(row.tokens);
     final Map<Token, _File> fileOf = {};
     final Set<String> lines = {};
     int at = 0;
@@ -688,8 +800,9 @@ class _Reader {
         final middle = (low + high + 1) >> 1;
         offsets[middle] <= offset ? low = middle : high = middle - 1;
       }
-      final file = fileOf[tokens[low]]!;
-      return '${file.path}:${file.lineOf(tokens[low].offset)}';
+      final token = row.tokens[low];
+      final file = fileOf[token]!;
+      return '${file.path}:${file.lineOf(token.offset)}';
     }
 
     // The kit is the new look: what a sheet of its own wears is right by that.
@@ -766,8 +879,10 @@ class _Reader {
             name
   };
 
+  /// A widget in the look of an iPhone alone is no such place: it is drawn alike on both.
   static final RegExp _ios = RegExp(
-      r'\b(?:Platform\.isIOS|TargetPlatform\.iOS|UniversalPlatform\.isIOS|Cupertino[A-Z]\w*|SignInWithApple\w*|\w*[aA]ppleLogin\w*|loginWithApple|AppTrackingTransparency)');
+      r'\b(?:Platform\.is(?:IOS|Android)|TargetPlatform\.(?:iOS|android)|Android\w+Controller|\w+\.adaptive|SignInWithApple|'
+      r'AppTrackingTransparency)\b');
 }
 
 class _Shows {
@@ -918,22 +1033,47 @@ class _Calls extends RecursiveAstVisitor<void> {
     super.visitMethodInvocation(node);
   }
 
+  /// Something that goes to a page by a route neither Flutter nor the app has, or that lies over all pages.
+  bool _isUnknown(String name, String? target, ArgumentList given) =>
+      name == 'OverlayEntry' ||
+      name == 'OverlayPortal' ||
+      target == 'OverlayPortal' ||
+      (const {'push', 'pushReplacement', 'pushAndRemoveUntil'}.contains(name) &&
+          given.arguments.map(_builtBy).any((route) =>
+              RegExp('^_*[A-Z]').hasMatch(route) &&
+              _opener(route, null) == null));
+
+  static String _builtBy(Expression one) => switch (one) {
+        InstanceCreationExpression(:final constructorName) =>
+          constructorName.type.name.lexeme,
+        MethodInvocation(:final methodName) => methodName.name,
+        _ => '',
+      };
+
+  _Shows? _opener(String name, String? target) =>
+      // A method of the class around the call, a function of the file, one of another class, or one for all.
+      (target == null || target == 'this'
+          ? reader.shows['${piece.name}.$name'] ??
+              reader.shows['${piece.file.path} $name']
+          : reader.shows['$target.$name']) ??
+      reader.shows[name];
+
   void _call(AstNode node, String name, String? target, ArgumentList given) {
-    // A method of the class around the call, a function of the file, one of another class, or one for all.
-    final known = (target == null || target == 'this'
-            ? reader.shows['${piece.name}.$name'] ??
-                reader.shows['${piece.file.path} $name']
-            : reader.shows['$target.$name']) ??
-        reader.shows[name];
-    if (known == null) return;
+    final known = _opener(name, target);
+    if (known == null) {
+      if (!piece.file.isKit && _isUnknown(name, target, given)) {
+        reader.unnamed.add('${piece.file.path}#${_around(node).$1}');
+      }
+      return;
+    }
     final (method, names) = _around(node);
     final shown = _Shown(reader.source, piece);
-    if (known.isFrame || ThisApp.ofThePhone.contains(name)) {
+    if (known.isFrame || _Reader._ofThePhone.containsKey(name)) {
       return reader.openedTree(node, method, known.kind, piece);
     }
     final what = _whatIsShown(given);
     if (what == null) {
-      reader.unseen.add('${piece.file.path}:${piece.file.lineOf(node.offset)}');
+      reader.unnamed.add('${piece.file.path}#$method');
       return;
     }
     shown.look(what);
@@ -952,7 +1092,7 @@ class _Calls extends RecursiveAstVisitor<void> {
     }
     if (known.kind == 'page' && !shown.isBuiltHere && shown.classes.isEmpty) {
       // A page out of a list: the class is known as a page by its folder or its name.
-      reader.unseen.add('${piece.file.path}:${piece.file.lineOf(node.offset)}');
+      reader.unnamed.add('${piece.file.path}#$method');
     } else if (!shown.isBuiltHere && shown.classes.isNotEmpty) {
       for (final widget in shown.classes) {
         reader.openedClass(widget, known.kind, piece);

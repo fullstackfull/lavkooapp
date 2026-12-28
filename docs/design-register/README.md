@@ -11,8 +11,8 @@ rows from the source of the app and writes this page and the files beside it. Do
 * `section`: a kind of section a merchant can place on a page of the theme.
 
 The key of a row is the file and the class: `lib/…/file.dart#ClassName`. A row says what the screen holds, which old marks it
-wears (`old look`), where its code takes another way on an iPhone (`ios`), and `"opened": false` if nothing in the app opens
-it. Three states are possible:
+wears (`old look`), where its code goes one way on an iPhone and another on Android (`ios`), and `"opened": false` if nothing
+in the app opens it. Three states are possible:
 
 * `waits`: it is still composed as it was.
 * `composed`: it was composed anew by docs/design-system.md; the row says in a sentence what was done. It wears none of the
@@ -27,19 +27,69 @@ dart run tool/design_register.dart list [family]
 dart run tool/design_register.dart composed "<key>" "<what was composed>" [--keeps="<why an old mark is right>"]
 dart run tool/design_register.dart apart "<key>" "<why there is nothing to compose>"
 dart run tool/design_register.dart waits "<key>"
+dart run tool/design_register.dart shared
 dart run tool/design_register.dart count
 ```
 
-`build` keeps what people wrote. Run it after a screen was added, renamed or taken away.
-`test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row says too much, and when
-more screens wait than before.
+`build` keeps what people wrote. Run it after a screen was added, renamed, changed or taken away, and after two branches
+were brought together. `test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row or
+this page says what is no longer so, when something is opened that cannot be named, and when more screens wait than before.
+Its number `waitingAtMost` is taken down with every screen that was composed.
 
 ## What it does not see
 
 The register reads names in the source. It has no row for what the phone or another company draws: the launch picture of the
 system, the questions of the system for a permission, the pages of a bank or of a sign-in service. A menu, a list that folds
-out of a field and a short message at the edge of the screen belong to the page they stand on. A page that is opened out of a
-variable has its row by its name, but the row does not say who opens it.
+out of a field, a tab whose class is not named a page and a short message at the edge of the screen belong to the page they
+stand on. What a screen leaves to a controller, such as where a file is stored on an iPhone, is not in its row.
+
+These places open something out of a variable or lay something over the page. `ThisApp.unnamed` says what it is, and the test
+asks for a word on every new one:
+
+* `lib/common/basewidget/show_custom_snakbar_widget.dart#showOverlaySnackBar`: a short message over the page; it draws the CustomToast of the design system.
+* `lib/features/health/health_home_screen.dart#build`: the tools of the health page out of a list; each of them has its row by its name.
+* `lib/features/health/health_home_screen.dart#_buildSliverGrid`: the tools of the health page out of a list; each of them has its row by its name.
+* `lib/features/splash/screens/splash_screen.dart#_showLaunchOverlay`: the moving picture the app opens with, LavkooLaunch; it belongs to SplashScreen.
+
+## The shared parts
+
+A part that many screens share belongs to none of them and has no row. The register finds old marks in these, so a screen
+that shows one may look old although its own row is clean. Whether a mark is right there, such as a button that can hold a
+picture, has to be looked at. `shared` tells how often each mark stands there and how many screens show the part.
+
+| Part | Old look |
+|---|---|
+| `lib/common/basewidget/custom_app_bar_widget.dart#CustomAppBar` | plain controls |
+| `lib/common/basewidget/custom_asset_image_widget.dart#CustomAssetImageWidget` | colours of the old theme, picture files |
+| `lib/common/basewidget/custom_button_widget.dart#CustomButton` | picture files |
+| `lib/common/basewidget/custom_image_widget.dart#CustomImageWidget` | picture files |
+| `lib/common/basewidget/custom_textfield_widget.dart#CustomTextFieldWidget` | old sizes, colours of the old theme, picture files |
+| `lib/common/basewidget/lavkoo_shade_picker.dart#LavkooShadePicker` | colours by hand |
+| `lib/common/basewidget/not_loggedin_widget.dart#NotLoggedInWidget` | picture files |
+| `lib/common/basewidget/paginated_list_view_widget.dart#PaginatedListView` | old letters, old sizes, plain waiting |
+| `lib/common/basewidget/success_dialog_widget.dart#SuccessDialog` | old letters, old sizes, colours of the old theme, plain dialogs |
+
+## What nothing shows any more
+
+Neither the app nor a screen of the register uses these widgets. They have no row, for there is nobody who could see them.
+
+* `lib/common/basewidget/bouncy_widget.dart#BouncyWidget`
+* `lib/common/basewidget/filter_check_item_widget.dart#FilterCheckItemWidget`
+* `lib/common/basewidget/guest_dialog_widget.dart#GuestDialog`
+* `lib/features/address/widgets/country_search_dialog_widget.dart#CountrySearchDialogWidget`
+* `lib/features/address/widgets/zip_search_dialog_widget.dart#ZipSearchDialogWidget`
+* `lib/features/checkout/widgets/guest_mode_info_picker_widget.dart#AddressInfoItem`
+* `lib/features/checkout/widgets/guest_mode_info_picker_widget.dart#GuestModeInfoPickerWidget`
+* `lib/features/checkout/widgets/guest_user_contact_information_widget.dart#GuestUserContactInformationWidget`
+* `lib/features/checkout/widgets/offline_payment_widget.dart#OfflinePaymentDialogWidget`
+* `lib/features/dashboard/widgets/dashboard_menu_widget.dart#CustomMenuWidget`
+* `lib/features/dynamic_theme/screens/dynamic_home_view.dart#ThemeEngineDiagnostics`
+* `lib/features/home/shimmers/featured_product_shimmer.dart#FeaturedProductShimmer`
+* `lib/features/home/shimmers/latest_product_shimmer.dart#LatestProductShimmer`
+* `lib/features/order/widgets/reorder_items_bottomsheet.dart#ReorderItemsBottomsheet`
+* `lib/features/order_details/widgets/review_reply_widget.dart#HorizontalLoader`
+* `lib/features/order_details/widgets/review_reply_widget.dart#ReviewReplyWidget`
+* `lib/features/shop/widgets/top_seller_shimmer.dart#TopSellerShimmer`
 
 ## The figures
 

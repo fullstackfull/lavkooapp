@@ -9,7 +9,12 @@
         "_Levels"
       ]
     },
-    "old look": {},
+    "ios": [
+      "Switch.adaptive"
+    ],
+    "old look": {
+      "plain controls": 1
+    },
     "state": "waits"
   },
   "lib/features/setting/widgets/motion_settings_entry.dart#_Levels": {

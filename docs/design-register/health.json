@@ -63,9 +63,6 @@
     "holds": {
       "fields": 1
     },
-    "ios": [
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours by hand": 32,
       "plain controls": 1,
@@ -130,6 +127,7 @@
     },
     "old look": {
       "colours by hand": 8,
+      "plain controls": 1,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -239,10 +237,6 @@
     "kind": "page",
     "opened": false,
     "holds": {},
-    "ios": [
-      "CupertinoActivityIndicator",
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours by hand": 6,
       "none of the new parts": 1
@@ -304,9 +298,6 @@
         "MedicationReminderScreen._showAddDialog.2"
       ]
     },
-    "ios": [
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours by hand": 25,
       "plain waiting": 2,
@@ -325,9 +316,6 @@
         "MedicationReminderScreen._showAddDialog.2"
       ]
     },
-    "ios": [
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours of the old theme": 1,
       "colours by hand": 3,
@@ -373,9 +361,6 @@
         "WaterReminderScreen._showGoalDialog"
       ]
     },
-    "ios": [
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours by hand": 15,
       "plain waiting": 1,
@@ -410,6 +395,7 @@
     "old look": {
       "colours by hand": 14,
       "plain waiting": 1,
+      "plain controls": 1,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -442,6 +428,7 @@
     "old look": {
       "colours by hand": 12,
       "plain waiting": 1,
+      "plain controls": 1,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -468,9 +455,6 @@
     "holds": {
       "charts": 1
     },
-    "ios": [
-      "CupertinoIcons"
-    ],
     "old look": {
       "colours by hand": 13,
       "plain waiting": 1,

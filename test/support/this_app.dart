@@ -31,25 +31,21 @@ abstract final class ThisApp {
   /// What a page is built in that takes the place of another one without being opened by a route.
   static const Set<String> pageShells = {};
 
+  /// What it opens something with beside what Flutter has for that.
   static const Map<String, String> shows = {
-    'showModalBottomSheet': 'sheet',
-    'showMenu': 'sheet',
-    'showDialog': 'dialog',
-    'showGeneralDialog': 'dialog',
-    'showDatePicker': 'dialog',
-    'showTimePicker': 'dialog',
-    'MaterialPageRoute': 'page',
-    'CupertinoPageRoute': 'page',
-    'PageRouteBuilder': 'page',
     'GoRoute': 'page',
-    'FadeGoRoute': 'page',
   };
 
-  /// Drawn by Flutter itself; the row is the call.
-  static const Set<String> ofThePhone = {
-    'showMenu',
-    'showDatePicker',
-    'showTimePicker',
+  /// The methods that open something out of a variable, or lay something over the page, and what that is.
+  static const Map<String, String> unnamed = {
+    'lib/common/basewidget/show_custom_snakbar_widget.dart#showOverlaySnackBar':
+        'a short message over the page; it draws the CustomToast of the design system',
+    'lib/features/health/health_home_screen.dart#build':
+        'the tools of the health page out of a list; each of them has its row by its name',
+    'lib/features/health/health_home_screen.dart#_buildSliverGrid':
+        'the tools of the health page out of a list; each of them has its row by its name',
+    'lib/features/splash/screens/splash_screen.dart#_showLaunchOverlay':
+        'the moving picture the app opens with, LavkooLaunch; it belongs to SplashScreen',
   };
 
   static String? get drawsSections => 'SectionRenderer';
@@ -83,7 +79,7 @@ abstract final class ThisApp {
     'plain dialogs': RegExp(r'\b(?:Alert|Simple)?Dialog\('),
     'plain controls': RegExp(
         r'\b(?:Checkbox|CheckboxListTile|Switch|Radio|RadioListTile|PopupMenuButton|DropdownButton\w*|ElevatedButton|'
-        r'Slider|ListTile|AppBar|SfDateRangePicker|show(?:Date|Time)Picker)(?:<\w+>)?\('),
+        r'Slider|ListTile|AppBar|CustomAppBar|SfDateRangePicker|show(?:Date|Time)Picker)(?:\.(?:adaptive|icon))?(?:<\w+>)?\('),
     'old shadows': RegExp(r'\bThemeShadow\.'),
   };
 }

@@ -10,6 +10,7 @@
       ]
     },
     "ios": [
+      "Platform.isAndroid",
       "TargetPlatform.iOS"
     ],
     "old look": {
@@ -31,6 +32,9 @@
     "family": "chat",
     "kind": "page",
     "holds": {},
+    "ios": [
+      "Platform.isAndroid"
+    ],
     "old look": {
       "old sizes": 3,
       "colours of the old theme": 4,

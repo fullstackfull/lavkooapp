@@ -21,7 +21,8 @@
       "lists": 2
     },
     "old look": {
-      "plain waiting": 1
+      "plain waiting": 1,
+      "plain controls": 1
     },
     "state": "waits"
   },

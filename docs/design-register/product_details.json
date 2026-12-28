@@ -11,6 +11,9 @@
         "ProductImageWidget._showPreview"
       ]
     },
+    "ios": [
+      "AndroidWebViewController"
+    ],
     "old look": {
       "old letters": 2,
       "picture files": 2,

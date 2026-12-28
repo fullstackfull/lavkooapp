@@ -6,6 +6,7 @@
 //   dart run tool/design_register.dart apart "<key>" "<why>"                     says that there is nothing to compose
 //   dart run tool/design_register.dart waits "<key>"                             takes either back
 //   dart run tool/design_register.dart list [family]                             the rows, with the old marks they wear
+//   dart run tool/design_register.dart shared                                    the shared parts that wear the old look
 //   dart run tool/design_register.dart count                                     the figures
 import 'dart:io';
 
@@ -56,11 +57,15 @@ void main(List<String> given) {
           if (marks.isNotEmpty) marks,
         ].join(' '));
       }
+    case ['shared']:
+      for (final MapEntry(:key, value: part) in register.shared.entries) {
+        stdout.writeln('$key ${part.marks} on ${part.screens} screens');
+      }
     case ['count']:
       stdout.writeln(_figures(rows));
     default:
       stderr.writeln(
-          'Say build, composed, apart, waits, list or count. The head of this file shows how.');
+          'Say build, composed, apart, waits, list, shared or count. The head of this file shows how.');
       exitCode = 64;
   }
 }
@@ -117,10 +122,12 @@ String _figures(Map<String, Map<String, dynamic>> rows) => [
 void _write(DesignRegister register, Map<String, Map<String, dynamic>> rows) {
   register.write(rows);
   File('${register.root.path}/${DesignRegister.folder}/README.md')
-      .writeAsStringSync(_readme(rows));
+      .writeAsStringSync(readmeOf(register, rows));
 }
 
-String _readme(Map<String, Map<String, dynamic>> rows) {
+/// The page beside the rows. The test holds it against what the rows say now.
+String readmeOf(
+    DesignRegister register, Map<String, Map<String, dynamic>> rows) {
   String line(String name, Iterable<Map<String, dynamic>> of) => '| $name | '
       '${_states.map((state) => _count(of, 'state', state)).join(' | ')} | ${of.length} |';
   final families =
@@ -142,8 +149,8 @@ rows from the source of the app and writes this page and the files beside it. Do
 * `section`: a kind of section a merchant can place on a page of the theme.
 
 The key of a row is the file and the class: `lib/…/file.dart#ClassName`. A row says what the screen holds, which old marks it
-wears (`old look`), where its code takes another way on an iPhone (`ios`), and `"opened": false` if nothing in the app opens
-it. Three states are possible:
+wears (`old look`), where its code goes one way on an iPhone and another on Android (`ios`), and `"opened": false` if nothing
+in the app opens it. Three states are possible:
 
 * `waits`: it is still composed as it was.
 * `composed`: it was composed anew by docs/design-system.md; the row says in a sentence what was done. It wears none of the
@@ -158,19 +165,42 @@ dart run tool/design_register.dart list [family]
 dart run tool/design_register.dart composed "<key>" "<what was composed>" [--keeps="<why an old mark is right>"]
 dart run tool/design_register.dart apart "<key>" "<why there is nothing to compose>"
 dart run tool/design_register.dart waits "<key>"
+dart run tool/design_register.dart shared
 dart run tool/design_register.dart count
 ```
 
-`build` keeps what people wrote. Run it after a screen was added, renamed or taken away.
-`test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row says too much, and when
-more screens wait than before.
+`build` keeps what people wrote. Run it after a screen was added, renamed, changed or taken away, and after two branches
+were brought together. `test/every_screen_is_in_the_design_register_test.dart` fails when a screen has no row, when a row or
+this page says what is no longer so, when something is opened that cannot be named, and when more screens wait than before.
+Its number `waitingAtMost` is taken down with every screen that was composed.
 
 ## What it does not see
 
 The register reads names in the source. It has no row for what the phone or another company draws: the launch picture of the
 system, the questions of the system for a permission, the pages of a bank or of a sign-in service. A menu, a list that folds
-out of a field and a short message at the edge of the screen belong to the page they stand on. A page that is opened out of a
-variable has its row by its name, but the row does not say who opens it.
+out of a field, a tab whose class is not named a page and a short message at the edge of the screen belong to the page they
+stand on. What a screen leaves to a controller, such as where a file is stored on an iPhone, is not in its row.
+
+These places open something out of a variable or lay something over the page. `ThisApp.unnamed` says what it is, and the test
+asks for a word on every new one:
+
+${ThisApp.unnamed.entries.map((one) => '* `${one.key}`: ${one.value}.').join('\n')}
+
+## The shared parts
+
+A part that many screens share belongs to none of them and has no row. The register finds old marks in these, so a screen
+that shows one may look old although its own row is clean. Whether a mark is right there, such as a button that can hold a
+picture, has to be looked at. `shared` tells how often each mark stands there and how many screens show the part.
+
+| Part | Old look |
+|---|---|
+${register.shared.entries.map((one) => '| `${one.key}` | ${one.value.marks.keys.join(', ')} |').join('\n')}
+
+## What nothing shows any more
+
+Neither the app nor a screen of the register uses these widgets. They have no row, for there is nobody who could see them.
+
+${register.leftOver.map((one) => '* `$one`').join('\n')}
 
 ## The figures
 
