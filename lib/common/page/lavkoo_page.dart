@@ -39,6 +39,7 @@ class LavkooPage extends StatelessWidget {
     this.screen,
     this.subject = const {},
     this.isEmpty = false,
+    this.beginsWithItsName = false,
     this.foot = 0,
   });
 
@@ -69,6 +70,10 @@ class LavkooPage extends StatelessWidget {
 
   /// Whether it has nothing of the customer's to show.
   final bool isEmpty;
+
+  /// Whether what stands first on it writes [title] already. The header then says it only once that
+  /// is gone.
+  final bool beginsWithItsName;
 
   /// What the page keeps free at its very end, under everything on it.
   final double foot;
@@ -116,7 +121,7 @@ class LavkooPage extends StatelessWidget {
                     : null),
             actions: actions,
             heading: parts.heading,
-            isWrittenBelow: parts.begins(title),
+            isWrittenBelow: beginsWithItsName || parts.begins(title),
           ),
         ),
         SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),

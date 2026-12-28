@@ -388,6 +388,12 @@ class ThemeSectionSchema {
   String? get subtitle => settings.string('subtitle');
   String? get eyebrow => settings.string('eyebrow');
 
+  /// What it begins with: its own title, or that of its first card.
+  String? get firstWords => title ?? cards?.firstOrNull?.title;
+
+  bool beginsWith(String words) =>
+      title == words || cards?.firstOrNull?.title == words;
+
   /// Whether it lies over the foot of the page and not in it.
   bool get floats => type == 'floating_strip';
 

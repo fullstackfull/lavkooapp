@@ -91,8 +91,7 @@ class ScreenParts {
   bool begins(String name) {
     final state = _state;
     if (state == null || !state._isAboveShown) return false;
-    final first = state._above.first;
-    return first.title == name || first.cards?.firstOrNull?.title == name;
+    return state._above.first.beginsWith(name);
   }
 
   ScreenHeading get heading =>

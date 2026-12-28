@@ -172,8 +172,8 @@ void main() {
                 settings: {'title': 'Written on the page'}),
           ],
         };
-    Finder inBar(String words) =>
-        find.descendant(of: find.byType(AppBar), matching: find.text(words));
+    Finder inBar(String words) => find.descendant(
+        of: find.byType(SliverPersistentHeader), matching: find.text(words));
 
     testWidgets(
         'is called what its merchant called it, and never by its address',
