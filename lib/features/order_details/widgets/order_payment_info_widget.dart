@@ -7,6 +7,7 @@ import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// When and how the order was given, and the change the courier was asked to bring.
 class OrderPaymentInfoWidget extends StatelessWidget {
@@ -56,11 +57,11 @@ class _ChangeToBring extends StatelessWidget {
         Text.rich(TextSpan(style: style, children: [
           TextSpan(text: getTranslated('please_bring', context)),
           TextSpan(
-              text: '\u2068$amount\u2069 ',
+              text: '${inOnePiece(amount)} ',
               style: textBold.copyWith(fontSize: 14)),
           TextSpan(
-              text: getTranslated(
-                  'in_change_when_making_the_delivery', context)),
+              text:
+                  getTranslated('in_change_when_making_the_delivery', context)),
         ])),
       ]),
     );

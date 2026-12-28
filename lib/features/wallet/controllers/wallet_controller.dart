@@ -12,6 +12,7 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 class WalletController extends ChangeNotifier with StorefrontChangeAware {
   final WalletServiceInterface walletServiceInterface;
@@ -148,8 +149,8 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
       showCustomSnackBarWidget(refusal, Get.context!,
           snackBarType: SnackBarType.error);
     } else if (apiResponse.response?.statusCode == 202) {
-      String limit(String key) => PriceConverter.convertPrice(Get.context!,
-          double.tryParse('${apiResponse.response?.data[key]}'));
+      String limit(String key) => inOnePiece(PriceConverter.convertPrice(
+          Get.context!, double.tryParse('${apiResponse.response?.data[key]}')));
       refusal = getTranslated('min_max_add_fund_amount', Get.context!)
           ?.replaceAll('{min}', limit('minimum_amount'))
           .replaceAll('{max}', limit('maximum_amount'));

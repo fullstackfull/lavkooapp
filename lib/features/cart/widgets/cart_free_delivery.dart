@@ -6,6 +6,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The way to free delivery: what is still missing in words, and the van on its way to the door.
 class CartFreeDelivery extends StatelessWidget {
@@ -60,7 +61,7 @@ class CartFreeDelivery extends StatelessWidget {
       TextSpan(children: [
         TextSpan(text: around.first),
         TextSpan(
-          text: '\u2068${PriceConverter.convertPrice(context, need)}\u2069',
+          text: inOnePiece(PriceConverter.convertPrice(context, need)),
           style: look
               .figure(20, color: look.garden.sandBright)
               .copyWith(fontWeight: FontWeight.w500),

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_entries.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_entries.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/domain/models/loyalty_point_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
@@ -21,7 +20,7 @@ class PointsDiary extends StatelessWidget {
     final days = entriesByDay([
       for (final one in entries)
         LavkooEntry(
-          title: getTranslated(one.transactionType ?? '', context)!,
+          title: sourceOfEntry(context, one.transactionType),
           amount: _number((one.credit ?? 0) > 0 ? one.credit : one.debit),
           when: DateTime.parse(one.createdAt!),
           isIn: (one.credit ?? 0) > 0,

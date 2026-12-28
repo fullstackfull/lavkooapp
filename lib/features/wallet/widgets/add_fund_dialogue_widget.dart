@@ -15,6 +15,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// Money on its way into the wallet: how much is written on the card itself, and under it the ways of paying for it.
 class AddFundDialogueWidget extends StatefulWidget {
@@ -205,7 +206,7 @@ class _Limits extends StatelessWidget {
     final night = LavkooLook.of(context).night;
     String written(double? amount) => amount == null
         ? '—'
-        : '\u2066${PriceConverter.convertPrice(context, amount)}\u2069';
+        : inOnePiece(PriceConverter.convertPrice(context, amount));
 
     return Text(
         fault ??

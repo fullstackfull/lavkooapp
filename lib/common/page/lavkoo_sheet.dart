@@ -89,7 +89,7 @@ class LavkooSheet extends StatelessWidget {
                         fontSize: 20, height: 1.35, color: palette.text)),
               ),
             ),
-            if (trailing != null) trailing!,
+            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
           ]),
         ),
       if (note case final note?)

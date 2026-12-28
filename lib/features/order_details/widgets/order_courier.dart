@@ -54,7 +54,7 @@ class OrderCourier extends StatelessWidget {
                 if (since != null)
                   Text(
                       '${getTranslated('assign', context)!} '
-                      '${DateConverter.localToIsoString(since)}',
+                      '${DateConverter.estimatedDate(since.toLocal())}',
                       style: quiet),
               ],
             ),

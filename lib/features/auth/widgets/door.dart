@@ -57,7 +57,7 @@ class Door extends StatelessWidget {
     return DoorNight(
       child: Stack(children: [
         LavkooStage(
-          outline: RoundOutline.all(0),
+          outline: const ScreenOutline(),
           padding: EdgeInsets.only(top: room.top),
           child: Column(children: [
             DoorSign(onBack: onBack, onClose: onClose),
@@ -69,8 +69,7 @@ class Door extends StatelessWidget {
           child: LavkooPane(
             kind: PaneKind.solid,
             isUnderLamp: true,
-            outline: RoundOutline(
-                BorderRadius.vertical(top: look.stageCorners.topLeft)),
+            outline: SheetOutline(look.stageCorners.topLeft.x),
             padding: EdgeInsets.fromLTRB(22, _above, 22, _below + room.bottom),
             child: ConstrainedBox(
               constraints: BoxConstraints(

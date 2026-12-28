@@ -186,10 +186,11 @@ void main() {
 
       await applyTheCoupon(tester, controller);
 
-      // The entry of the listed coupon on the sheet: what it takes to use it, written through the one formatter.
+      // The entry of the listed coupon on the sheet: what it takes to use it, written through the one formatter, and never torn between its
+      // currency and its figure.
       final String leastToSpend = StorefrontConfig.enabled
-          ? '${words('en', 'available_from')} AED 5.00'
-          : '${words('en', 'available_from')} SR 18.75';
+          ? '${words('en', 'available_from')} \u2068AED\u00A05.00\u2069'
+          : '${words('en', 'available_from')} \u2068SR\u00A018.75\u2069';
 
       expect(find.text(words('en', 'available_promo')), findsOneWidget);
       expect(find.text(leastToSpend), findsOneWidget);

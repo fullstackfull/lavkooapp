@@ -13,6 +13,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The place of a coupon in an order: a ticket that asks for one, or the one that is in, with what
 /// it takes off.
@@ -116,8 +117,10 @@ class _Applied extends StatelessWidget {
                 ],
               ),
               Text(
-                getTranslated('coupon_saves', context)!.replaceFirst('{amount}',
-                    '\u2068${PriceConverter.convertPrice(context, coupon.discount)}\u2069'),
+                getTranslated('coupon_saves', context)!.replaceFirst(
+                    '{amount}',
+                    inOnePiece(
+                        PriceConverter.convertPrice(context, coupon.discount))),
                 style: textMedium.copyWith(
                     fontSize: 14, height: 1.5, color: look.garden.good),
               ),

@@ -14,6 +14,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// Where a coupon counts: with one shop, with all of them, or with the house itself.
 String whereOf(BuildContext context, Coupons coupon) => coupon.seller != null
@@ -26,9 +27,9 @@ String whereOf(BuildContext context, Coupons coupon) => coupon.seller != null
 /// From how much it counts and until when.
 List<String> termsOf(BuildContext context, Coupons coupon) => [
       '${getTranslated('available_from', context)} '
-          '${PriceConverter.convertPrice(context, coupon.minPurchase)}',
+          '${inOnePiece(PriceConverter.convertPrice(context, coupon.minPurchase))}',
       if (DateTime.tryParse(coupon.planExpireDate ?? '') case final end?)
-        '${getTranslated('valid_till', context)} ${DateConverter.dayOf(end)}',
+        '${getTranslated('valid_till', context)} ${DateConverter.estimatedDate(end)}',
     ];
 
 /// A coupon as a ticket: what it takes off on the stub, and its code, its end and its terms on the part that is kept.

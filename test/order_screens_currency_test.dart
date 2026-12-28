@@ -729,8 +729,8 @@ void main() {
               snapshot: _snapshot('KW'),
               more: <String, dynamic>{'bring_change_amount': 20}));
 
-      expect(
-          find.textContaining('KD 20.000', findRichText: true), findsOneWidget);
+      expect(find.textContaining('KD\u00A020.000', findRichText: true),
+          findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -740,7 +740,8 @@ void main() {
           tester, _order(more: <String, dynamic>{'bring_change_amount': 20}),
           customerOn: 'SA');
 
-      expect(find.textContaining('SR 75.00', findRichText: true), findsOneWidget);
+      expect(find.textContaining('SR\u00A075.00', findRichText: true),
+          findsOneWidget);
     });
   });
 

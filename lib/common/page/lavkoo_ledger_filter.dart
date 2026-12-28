@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_calendar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_entries.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
@@ -100,7 +101,7 @@ class LavkooLedgerFilter extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(spacing: 10, runSpacing: 10, children: [
               for (final one in sources)
-                LavkooChip(getTranslated(one, context) ?? one,
+                LavkooChip(sourceOfEntry(context, one),
                     isOn: chosen.contains(one), onTap: () => onSource(one)),
             ]),
           ),

@@ -20,8 +20,8 @@ class CancelOrderDialogWidget extends StatelessWidget {
       scene: LavkooScene.ringsApart,
       title:
           getTranslated('are_you_sure_you_want_to_cancel_your_order', context)!,
-      cancel: getTranslated('NO', context),
-      confirm: getTranslated('YES', context)!,
+      cancel: getTranslated('keep_the_order', context),
+      confirm: getTranslated('cancel_order', context)!,
       isDanger: true,
       isWorking: orderController.isLoading,
       onConfirm: () {

@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 class PaymentMethodBottomSheetWidget extends StatefulWidget {
   final bool onlyDigital;
@@ -58,7 +59,7 @@ class PaymentMethodBottomSheetWidgetState
     return balance == null
         ? null
         : '${getTranslated('your_current_balance', context)}: '
-            '\u2068${PriceConverter.convertPrice(context, balance)}\u2069';
+            '${inOnePiece(PriceConverter.convertPrice(context, balance))}';
   }
 
   /// The places in [ConfigModel.checkoutPaymentMethods] of what this order may be paid with: every gateway, and of the ways of paying later the

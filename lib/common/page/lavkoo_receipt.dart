@@ -123,7 +123,7 @@ class LavkooSumLine extends StatelessWidget {
           TextSpan(text: sum.name, children: [
             if (sum.note case final note?)
               TextSpan(
-                  text: ' $note',
+                  text: ' ${note.replaceAll(' ', '\u00A0')}',
                   style: textRegular.copyWith(
                       fontSize: 13, color: palette.mutedText)),
           ]),

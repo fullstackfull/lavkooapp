@@ -45,6 +45,23 @@ class RoundOutline extends PaneOutline {
   int get hashCode => corners.hashCode;
 }
 
+/// What fills the whole screen: it goes on beyond the glass, so none of its edges is seen.
+class ScreenOutline extends PaneOutline {
+  const ScreenOutline();
+
+  static const double _beyond = 4;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) =>
+      Path()..addRect(box.inflate(_beyond));
+
+  @override
+  bool operator ==(Object other) => other is ScreenOutline;
+
+  @override
+  int get hashCode => (ScreenOutline).hashCode;
+}
+
 /// A sheet that comes up from the foot of the screen: it has an edge on every side but its own foot, where it goes on below the glass.
 class SheetOutline extends PaneOutline {
   const SheetOutline(this.radius);
@@ -321,8 +338,8 @@ class PocketOutline extends PaneOutline {
       ..moveTo(from.dx, from.dy)
       ..cubicTo(from.dx + reach, from.dy, middle - reach, from.dy + depth,
           middle, from.dy + depth)
-      ..cubicTo(middle + reach, from.dy + depth, to.dx - reach, to.dy, to.dx,
-          to.dy);
+      ..cubicTo(
+          middle + reach, from.dy + depth, to.dx - reach, to.dy, to.dx, to.dy);
   }
 
   @override

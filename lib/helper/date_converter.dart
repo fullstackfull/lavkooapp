@@ -57,10 +57,6 @@ class DateConverter {
     return moment == null ? written : '${dayOf(moment)} ${timeOf(moment)}';
   }
 
-  static String localToIsoString(DateTime dateTime) {
-    return _written('d MMMM, yyyy ').format(dateTime.toLocal());
-  }
-
   static String formatDate(DateTime dateTime) {
     return DateFormat('yyyy-MM-dd hh:mm:ss').format(dateTime);
   }

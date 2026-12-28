@@ -31,6 +31,7 @@ import 'package:syriapharmacy/services/meta_tracking_service.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The basket: how far it is from free delivery, what is in it shop by shop, a coupon, what it all
 /// comes to, and the way on in reach of the thumb.
@@ -244,7 +245,7 @@ class CartScreenState extends State<CartScreen> {
     if (bill.groups.where((group) => group.isTooLittle).firstOrNull
         case final group?) {
       _warn('${getTranslated('minimum_order_amount', context)} '
-          '${PriceConverter.convertPrice(context, group.shop.minimumOrderAmountInfo)} '
+          '${inOnePiece(PriceConverter.convertPrice(context, group.shop.minimumOrderAmountInfo))} '
           '${getTranslated('for', context)} ${nameOf(group)}');
       await _pointAt(group);
       return false;

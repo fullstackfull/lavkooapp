@@ -22,6 +22,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The part of the basket that one shop sends, on the page itself: who sends it, how far it is from
 /// free delivery, what was taken, and how it is sent.
@@ -257,7 +258,7 @@ class _LeastAmount extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: LavkooStatus(
             '${getTranslated('minimum_order_amount_is', context)} '
-            '\u2068${PriceConverter.convertPrice(context, group.shop.minimumOrderAmountInfo)}\u2069',
+            '${inOnePiece(PriceConverter.convertPrice(context, group.shop.minimumOrderAmountInfo))}',
             tone: LavkooTone.waiting,
           ),
         ),

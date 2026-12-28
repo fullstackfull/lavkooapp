@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// How the order is paid: the way that was chosen and what follows from it, or that one is still to be chosen.
 class ChoosePaymentWidget extends StatelessWidget {
@@ -84,8 +85,7 @@ class ChoosePaymentWidget extends StatelessWidget {
         title: 'cash_on_delivery',
         note: change > 0
             ? '${getTranslated('change_amount', context)}: '
-                '\u2068${PriceConverter.amountToType(context, change)} '
-                '${PriceConverter.currencySymbolToShow(context) ?? ''}\u2069'
+                '${inOnePiece('${PriceConverter.amountToType(context, change)} ${PriceConverter.currencySymbolToShow(context) ?? ''}')}'
             : null,
       );
     }
@@ -104,7 +104,7 @@ class ChoosePaymentWidget extends StatelessWidget {
         note: balance == null
             ? null
             : '${getTranslated('your_current_balance', context)}: '
-                '\u2068${PriceConverter.convertPrice(context, balance)}\u2069',
+                '${inOnePiece(PriceConverter.convertPrice(context, balance))}',
       );
     }
     return null;

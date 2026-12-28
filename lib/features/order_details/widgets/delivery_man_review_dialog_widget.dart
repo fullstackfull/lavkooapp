@@ -129,7 +129,7 @@ class _DeliveryManReviewDialogWidgetState
               if (DateTime.tryParse(widget.deliverymanAssignedAt ?? '')
                   case final day?)
                 Text(
-                    '${getTranslated('assign', context)!} ${DateConverter.localToIsoString(day)}',
+                    '${getTranslated('assign', context)!} ${DateConverter.estimatedDate(day.toLocal())}',
                     style: textRegular.copyWith(
                         fontSize: 13, height: 1.6, color: palette.mutedText)),
             ],

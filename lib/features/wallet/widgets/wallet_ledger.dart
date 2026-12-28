@@ -55,7 +55,7 @@ class WalletLedger extends StatelessWidget {
         for (final one in transactions) ...[
           LavkooEntry(
             title: [
-              getTranslated(one.transactionType, context),
+              sourceOfEntry(context, one.transactionType),
               if (one.paymentMethod case final method?)
                 '${getTranslated('via', context)} ${method.replaceAll('_', ' ')}',
             ].join(' '),

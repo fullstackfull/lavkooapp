@@ -247,7 +247,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
             constraints:
                 BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
             child: LavkooStage(
-              outline: RoundOutline.all(0),
+              outline: const ScreenOutline(),
               padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               child: Column(children: [
                 DoorSign(onBack: () => Navigator.maybePop(context)),

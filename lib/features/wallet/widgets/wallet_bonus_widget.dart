@@ -11,6 +11,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// What the shop lays on top of money that is added, each offer a ticket of its own.
 class WalletBonusWidget extends StatelessWidget {
@@ -96,14 +97,15 @@ class _BonusTicket extends StatelessWidget {
             Text(
                 getTranslated('wallet_bonus_from', context)!.replaceAll(
                     '{least}',
-                    '\u2066${PriceConverter.convertPrice(context, bonus.minAddMoneyAmount)}\u2069'),
+                    inOnePiece(PriceConverter.convertPrice(
+                        context, bonus.minAddMoneyAmount))),
                 style: quiet),
             if ((bonus.description ?? '').isNotEmpty)
               Text(bonus.description!,
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
             if (DateTime.tryParse(bonus.endDateTime ?? '') case final end?)
               Text(
-                  '${getTranslated('valid_till', context)} ${DateConverter.dayOf(end)}',
+                  '${getTranslated('valid_till', context)} ${DateConverter.estimatedDate(end)}',
                   style: quiet),
           ],
         ),

@@ -21,6 +21,7 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 class OrderDetailsWidget extends StatefulWidget {
   final OrderDetailsModel orderDetailsModel;
@@ -169,9 +170,9 @@ class _BoughtThing extends StatelessWidget {
     final product = line.productDetails;
     final variant = line.variant ?? '';
     final off = line.discount ?? 0;
-    String written(double? amount) => PriceConverter.convertOrderPrice(
-        context, amount,
-        market: line.order?.market);
+    String written(double? amount) =>
+        PriceConverter.convertOrderPrice(context, amount,
+            market: line.order?.market);
 
     return LavkooPress(
       onTap: product == null
@@ -196,12 +197,14 @@ class _BoughtThing extends StatelessWidget {
         ),
         const SizedBox(width: 14),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             LavkooName(line.nameToRead,
                 style: textBold.copyWith(
                     fontSize: 15, height: 1.4, color: palette.text)),
             if (variant.isNotEmpty)
-              Text('${getTranslated('variations', context)}: \u2068$variant\u2069',
+              Text(
+                  '${getTranslated('variations', context)}: \u2068$variant\u2069',
                   style: quiet),
             Text('${getTranslated('qty', context)}: ${line.qty}', style: quiet),
             const SizedBox(height: 4),
@@ -209,11 +212,10 @@ class _BoughtThing extends StatelessWidget {
               spacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                LavkooMoney(written(line.price),
-                    size: 19, color: palette.text),
+                LavkooMoney(written(line.price), size: 19, color: palette.text),
                 if (off > 0)
                   LavkooSaving(
-                      '${getTranslated('discount', context)} \u2068${written(off)}\u2069'),
+                      '${getTranslated('discount', context)} ${inOnePiece(written(off))}'),
               ],
             ),
           ]),

@@ -21,6 +21,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// One line of the basket: the product in its niche with the lamp that takes it along, what was
 /// chosen of it, its price and how many. It slides aside to be taken out.
@@ -161,7 +162,7 @@ class CartLine extends StatelessWidget {
       if (line.variant?.isNotEmpty ?? false) line.variant!,
       if (line.shippingType != 'order_wise')
         '${getTranslated('shipping_cost', context)}: '
-            '\u2068${PriceConverter.convertPrice(context, line.shippingCost)}\u2069',
+            '${inOnePiece(PriceConverter.convertPrice(context, line.shippingCost))}',
     ];
     final troubles = [
       if (_isGone) getTranslated('not_available', context)!,

@@ -17,6 +17,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// Points above, money below, and between them the way from the one to the other: what is written above is worth at once what stands below.
 class LoyaltyPointConverterDialogueWidget extends StatefulWidget {
@@ -131,7 +132,7 @@ class _LoyaltyPointConverterDialogueWidgetState
           for (final note in [
             '${getTranslated('minimum_exchange_point_is', context)} $least',
             '${NumberFormat('0.##', 'en').format(rate ?? 0)} ${getTranslated('note_point_two', context)} '
-                '\u2066${worthOf(rate ?? 0)}\u2069',
+                '${inOnePiece(worthOf(rate ?? 0))}',
             getTranslated('note_point_one', context)!,
             getTranslated('note_point_three', context)!,
           ])

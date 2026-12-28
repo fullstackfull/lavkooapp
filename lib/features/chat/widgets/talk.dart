@@ -137,8 +137,7 @@ class TalkComposer extends StatelessWidget {
       child: DecoratedBox(
         decoration: PaneDecoration.of(look,
             kind: PaneKind.solid,
-            outline: RoundOutline(
-                BorderRadius.vertical(top: look.stageCorners.topLeft))),
+            outline: SheetOutline(look.stageCorners.topLeft.x)),
         child: SafeArea(
           top: false,
           child: Column(mainAxisSize: MainAxisSize.min, children: [

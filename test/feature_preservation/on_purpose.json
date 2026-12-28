@@ -66,6 +66,8 @@
   "order_details says click_one_of_the_option_below": "A hint over the ways to pay, each of which is a row to press.",
   "order_details says shipping_info": "The card of the company that carries the order is named by delivery_service_name and tracking_id, the addresses by their own names.",
   "order_details windows BorderRadius.vertical": "It was only the shape a sheet was given by hand; every sheet is a LavkooSheet now and brings its shape with it.",
+  "order_details says NO": "The buttons under the question name what they do, keep_the_order and cancel_order, instead of yes and no.",
+  "order_details says YES": "The buttons under the question name what they do, keep_the_order and cancel_order, instead of yes and no.",
   "product does initBrandOrCategoryProductList": "The page asks for its products together with its words and everything it is narrowed by, for the first part of them and every further one.",
   "product does searchProduct": "The page asks for its products together with its words and everything it is narrowed by, for the first part of them and every further one.",
   "product does setCategorySearchProductText": "The page asks for its products together with its words and everything it is narrowed by, for the first part of them and every further one.",

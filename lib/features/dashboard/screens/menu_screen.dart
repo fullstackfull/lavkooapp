@@ -36,8 +36,8 @@ class MenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: LavkooStage(
-          outline: RoundOutline.all(0),
-          light: const StageLight(at: .28, floor: .5, spread: .5, strength: .8),
+          outline: const ScreenOutline(),
+          light: const StageLight(at: .14, floor: .17, spread: .34),
           padding: EdgeInsetsDirectional.only(end: covered),
           child: SafeArea(
             child: Builder(

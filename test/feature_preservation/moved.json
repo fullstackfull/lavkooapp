@@ -92,6 +92,7 @@
   "home says recent_store": "shop",
   "home says temporary_closed": "chat shared",
   "home windows ImageDialog": "order order_details refund review shared",
+  "loyaltyPoint says ": "address auth banner brand cart category chat checkout clearance_sale compare coupon dashboard deal deep_link dynamic_theme home location marketing_consent media_guidance more notification offline_payment order order_details product product_details profile refer_and_earn refund restock review search_product setting shared shipping shop storefront support tracking wallet wishlist",
   "loyaltyPoint says clear_filter": "shared",
   "loyaltyPoint says credit": "shared",
   "loyaltyPoint says date_range": "shared",

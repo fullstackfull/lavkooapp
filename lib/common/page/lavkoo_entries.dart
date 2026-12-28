@@ -18,6 +18,16 @@ class LavkooEntry {
   final bool isIn;
 }
 
+/// Where an entry came from, in words. Two of the shop's kinds bear the name of a page or of a button, which says something else there.
+String sourceOfEntry(BuildContext context, String? kind) {
+  final key = switch (kind) {
+    'loyalty_point' => 'from_your_points',
+    'add_fund' => 'money_you_added',
+    _ => kind,
+  };
+  return getTranslated(key, context) ?? kind ?? '';
+}
+
 /// What happened, by the day it happened on where the reader is.
 Map<DateTime, List<LavkooEntry>> entriesByDay(List<LavkooEntry> entries) {
   final days = <DateTime, List<LavkooEntry>>{};
