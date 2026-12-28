@@ -4,11 +4,18 @@ import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/images.dart';
 
-/// What a screen shows in place of what it has not: nothing was found, the shop does not answer, or
-/// there is no connection.
+/// What a screen shows in place of what it has not: a niche in the garden wall, and in it under a lamp the object that stands for what
+/// would be here. While the shop does not answer, or there is no connection, the lamp is out, and a candle that went out stands there.
 class NoInternetOrDataScreenWidget extends StatelessWidget {
   final String? message;
   final String? icon;
@@ -50,6 +57,11 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
     Images.noWishlist: LavkooScene.heart,
   };
 
+  /// What a customer can do about what stands in the way.
+  static const Map<String, String> _wayOutOf = {
+    'no_internet_connection': 'check_your_connection',
+  };
+
   /// How many times larger an object is than the drawing it took the place of.
   static const double _grown = 2.3;
 
@@ -70,9 +82,14 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
             : scene ?? _sceneOf[icon] ?? LavkooScene.searchNone,
         title:
             getTranslated(trouble ?? message ?? 'no_data_found', context) ?? '',
-        note: trouble == null && note != null
-            ? getTranslated(note, context)
-            : null,
+        note: switch (trouble == null ? note : _wayOutOf[trouble]) {
+          final note? => getTranslated(note, context),
+          _ => null,
+        },
+        place: (object) => _Niche(
+            size: (iconSize ?? 75) * _grown,
+            isLit: trouble == null,
+            child: object),
         action: trouble == null ? _action(context) : null,
       ),
     );
@@ -84,4 +101,53 @@ class NoInternetOrDataScreenWidget extends StatelessWidget {
           onTap: () => RouterHelper.getDashboardRoute(action: RouteAction.push),
         )
       : action;
+}
+
+/// The niche the object stands in. Its lamp comes on as the page is opened, and again when the shop answers.
+class _Niche extends StatelessWidget {
+  const _Niche({required this.size, required this.isLit, required this.child});
+
+  /// How large the object is.
+  final double size;
+  final bool isLit;
+  final Widget child;
+
+  static const double _floor = .86;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final motion = LavkooMotion.of(context);
+
+    return DecoratedBox(
+      decoration: PaneDecoration.of(look,
+          kind: PaneKind.stage, outline: const NicheOutline(foot: 22)),
+      child: ClipPath(
+        clipper: OutlineClipper(
+            const NicheOutline(foot: 22), Directionality.of(context)),
+        child: SizedBox(
+          width: size * 1.3,
+          height: size * 1.42,
+          child: Stack(alignment: Alignment.bottomCenter, children: [
+            Positioned.fill(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(
+                    begin: motion.moves(MotionFeature.reveal) ? 0 : null,
+                    end: isLit ? 1 : 0),
+                duration: motion.time(MotionFeature.reveal, 1.6),
+                curve: Curves.easeOut,
+                builder: (context, lit, _) => LavkooStageLight(
+                    light:
+                        StageLight(floor: _floor, spread: .9, strength: lit)),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(bottom: size * 1.42 * (1 - _floor) - 14),
+              child: child,
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }

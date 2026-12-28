@@ -14,6 +14,7 @@ class LavkooEmpty extends StatelessWidget {
     this.note,
     this.action,
     this.size = 176,
+    this.place,
     this.padding = const EdgeInsets.all(24),
   });
 
@@ -23,6 +24,9 @@ class LavkooEmpty extends StatelessWidget {
 
   /// The way on, such as a button that leads to the shop.
   final Widget? action;
+
+  /// Where the object stands, in place of the bare halo around it.
+  final Widget Function(Widget object)? place;
 
   /// How large the object is. It gives way where there is little room.
   final double size;
@@ -35,8 +39,9 @@ class LavkooEmpty extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        LavkooStill(scene, size: size, hasHalo: true),
-        const SizedBox(height: 14),
+        place?.call(LavkooStill(scene, size: size)) ??
+            LavkooStill(scene, size: size, hasHalo: true),
+        SizedBox(height: place == null ? 14 : 24),
         LavkooEvenLines(Text(title,
             textAlign: TextAlign.center,
             style: tajawalBlack.copyWith(
