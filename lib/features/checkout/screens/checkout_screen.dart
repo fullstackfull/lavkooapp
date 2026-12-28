@@ -77,6 +77,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   bool _hasAskedWithoutPayment = false;
   int _timesNotAgreed = 0;
 
+  /// The basket is read once more before it is ordered.
+  bool _isLookingAgain = false;
+
   double _order = 0;
   double _tax = 0;
   late bool _billingAddress;
@@ -195,7 +198,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                       ? () => setState(() => _timesNotAgreed++)
                       : null,
                   child: CustomButton(
-                      isLoading: checkout.isLoading,
+                      isLoading: checkout.isLoading || _isLookingAgain,
                       onTap: !saleGate.permits(
                               otherwiseEnabled:
                                   !checkout.isLoading && checkout.isAcceptTerms)
@@ -247,12 +250,15 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       return false;
     }
     return !mapEquals({
-      for (final line in widget.cartList) line.id: line.quantity
+      for (final line in widget.cartList) line.id: _toldBy(line)
     }, {
       for (final line in cart.cartList)
-        if (line.isChecked ?? false) line.id: line.quantity
+        if (line.isChecked ?? false) line.id: _toldBy(line)
     });
   }
+
+  static (int?, double?, double?) _toldBy(CartModel line) =>
+      (line.quantity, line.price, line.discount);
 
   void _reckon(CartController cart, CheckoutController checkout,
       CouponController coupon) {
@@ -298,13 +304,24 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       checkout.isOfflineChecked ||
       checkout.isWalletChecked;
 
-  void _proceed() {
-    if (!_isAddressed()) return;
+  Future<void> _proceed() async {
+    if (_isLookingAgain || !_isAddressed()) return;
 
     final checkout = Provider.of<CheckoutController>(context, listen: false);
     if (checkout.isCheckCreateAccount &&
         !(passwordFormKey.currentState?.validate() ?? false)) {
       return;
+    }
+
+    if (_hasPayment(checkout)) {
+      final cart = Provider.of<CartController>(context, listen: false);
+      setState(() => _isLookingAgain = true);
+      await cart.getCartData(context,
+          reload: false,
+          couponCode: _coupon.isApplied ? _coupon.couponCode : null);
+      if (!mounted) return;
+      setState(() => _isLookingAgain = false);
+      if (_isAnotherBasket(cart, checkout)) return;
     }
 
     _pay(checkout);

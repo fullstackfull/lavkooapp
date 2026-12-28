@@ -21,7 +21,7 @@ An idea was taken, never a file, a picture, a layout or a line of code. Everythi
 | A marker that slides to the chosen part | Motion, smooth tabs | `LavkooSegments`, `LavkooTabs` |
 | A heart that beats once | React Bits | `LavkooHeart` |
 | Something goes into the bag | LottieFiles, shopping cart | `flyToBasket`, `BasketMark`: the photograph of the product itself flies, after the shop said yes |
-| A clear moment when the order is through | LottieFiles, order success | `LavkooFilm.ringsLink`, `LavkooCelebration`: the two rings of the logo close into each other |
+| A clear moment when the order is through | LottieFiles, order success | `LavkooFilm.ringsLink`: the two rings of the logo close into each other |
 | A delivery told by a small scene | Rive, delivery options | the van, the door and the parcel of `LavkooScene` and `LavkooFilm` |
 
 ## What is shipped with the app and under which terms

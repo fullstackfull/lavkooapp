@@ -482,6 +482,41 @@ void main() {
     expect(find.text(words('en', 'look_at_the_basket')), findsOneWidget);
   });
 
+  for (final changed in <String, Object>{'quantity': 3, 'price': 12.5}.entries) {
+    testWidgets(
+        'a basket whose ${changed.key} was changed on another device is read again before it is ordered, and is not ordered',
+        (WidgetTester tester) async {
+      final List<Map<String, dynamic>> rows = [_cartRow()];
+      final _Checkout service = _Checkout();
+      final CheckoutController checkout =
+          CheckoutController(checkoutServiceInterface: service);
+      await ScreenHarness.open(tester,
+          screen: CheckoutScreen(
+              cartList: [CartModel.fromJson(_cartRow())],
+              discount: 0,
+              tax: 0,
+              totalOrderAmount: 20,
+              shippingFee: 0,
+              quantity: 2,
+              hasPhysical: true),
+          customerOn: 'AE',
+          listed: const <StorefrontCountry>[_sellingEmirates],
+          storefrontsEnabled: true,
+          providers: _checkoutProviders(checkout,
+              cart: CartController(cartServiceInterface: _Cart(rows))));
+      await _customerIsReadyToOrder(tester, checkout);
+      checkout.setOfflineChecked('cod');
+      await tester.pumpAndSettle();
+
+      rows.single[changed.key] = changed.value;
+      await tester.tap(find.widgetWithText(CustomButton, words('en', 'proceed')));
+      await tester.pumpAndSettle();
+
+      expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
+      expect(find.text(words('en', 'basket_has_changed')), findsOneWidget);
+    });
+  }
+
   group('the checkout screen, built, on a storefront that may sell', () {
     testWidgets(
         'shows no notice and its Proceed button can be pressed once the terms are accepted',
