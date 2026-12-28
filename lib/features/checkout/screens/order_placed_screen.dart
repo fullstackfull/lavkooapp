@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_flower.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
@@ -121,12 +122,12 @@ class _Thanks extends StatelessWidget {
                     fontSize: 29, height: 1.3, color: night.palette.text)),
           ),
           const SizedBox(height: 8),
-          Text(
+          LavkooEvenLines(Text(
             said.map((key) => getTranslated(key, context)).join(' '),
             textAlign: TextAlign.center,
             style: textRegular.copyWith(
                 fontSize: 15, height: 1.65, color: night.palette.mutedText),
-          ),
+          )),
           const SizedBox(height: 22),
           if (order.numbers.isNotEmpty) _Paper(order, isGuest: isGuest),
         ]),

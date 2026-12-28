@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -57,15 +58,15 @@ class OrderPlaceDialogWidget extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
               child: Column(children: [
-                Text(title!,
+                LavkooEvenLines(Text(title!,
                     textAlign: TextAlign.center,
                     style: tajawalBlack.copyWith(
-                        fontSize: 21, height: 1.35, color: palette.text)),
+                        fontSize: 21, height: 1.35, color: palette.text))),
                 const SizedBox(height: 8),
-                Text(description!,
+                LavkooEvenLines(Text(description!,
                     textAlign: TextAlign.center,
                     style: textRegular.copyWith(
-                        fontSize: 15, height: 1.7, color: palette.mutedText)),
+                        fontSize: 15, height: 1.7, color: palette.mutedText))),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,

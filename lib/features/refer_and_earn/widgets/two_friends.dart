@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -37,8 +38,7 @@ class TwoFriends extends StatelessWidget {
                     height: _Friend.height,
                     fit: BoxFit.cover)
                 : Center(
-                    child: Text(
-                        name.isEmpty ? '' : name.characters.first,
+                    child: Text(name.isEmpty ? '' : name.characters.first,
                         style: tajawalBlack.copyWith(
                             fontSize: 40, color: night.garden.sandBright)),
                   ),
@@ -59,17 +59,16 @@ class TwoFriends extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 20),
-        Text(getTranslated('invite_friend_and_businesses', context)!,
+        LavkooEvenLines(Text(
+            getTranslated('invite_friend_and_businesses', context)!,
             textAlign: TextAlign.center,
             style: tajawalBlack.copyWith(
-                fontSize: 23, height: 1.35, color: night.palette.text)),
+                fontSize: 23, height: 1.35, color: night.palette.text))),
         const SizedBox(height: 6),
-        Text(getTranslated('copy_your_code', context)!,
+        LavkooEvenLines(Text(getTranslated('copy_your_code', context)!,
             textAlign: TextAlign.center,
             style: textRegular.copyWith(
-                fontSize: 15,
-                height: 1.65,
-                color: night.palette.mutedText)),
+                fontSize: 15, height: 1.65, color: night.palette.mutedText))),
       ]),
     );
   }
