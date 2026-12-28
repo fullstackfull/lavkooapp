@@ -1,12 +1,14 @@
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
@@ -14,6 +16,7 @@ import 'package:syriapharmacy/features/category/widgets/category_hero_widget.dar
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:provider/provider.dart';
 
@@ -41,6 +44,27 @@ class _CategoryScreenState extends State<CategoryScreen> {
     super.initState();
   }
 
+  /// The page of a brand or of a part of a category, opened over this one, leaves its own products in
+  /// the list both read.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isInFront = ModalRoute.isCurrentOf(context) ?? true;
+    if (!isInFront || !_bootstrapped) return;
+    final categories = context.read<CategoryController>();
+    final chosen =
+        categories.categoryList.elementAtOrNull(categories.categorySelectedIndex ?? 0);
+    if (chosen == null ||
+        context
+            .read<ProductController>()
+            .isShelfOf(isBrand: false, id: chosen.id)) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _askForProducts(chosen);
+    });
+  }
+
   void _bootstrap(CategoryController categoryController) {
     if (_bootstrapped || categoryController.categoryList.isEmpty) return;
     _bootstrapped = true;
@@ -48,14 +72,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       categoryController.getCategoryPageHeaderData(firstCategory.id!);
-      Provider.of<ProductController>(context, listen: false)
-          .initBrandOrCategoryProductList(
-        isBrand: false,
-        id: firstCategory.id,
-        offset: 1,
-      );
+      _askForProducts(firstCategory);
     });
   }
+
+  void _askForProducts(CategoryModel category) => context
+      .read<ProductController>()
+      .initBrandOrCategoryProductList(isBrand: false, id: category.id, offset: 1);
 
   void _selectCategory(BuildContext context, int index) {
     final categoryProvider =
@@ -63,12 +86,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final category = categoryProvider.categoryList[index];
     categoryProvider.getCategoryPageHeaderData(category.id!);
     categoryProvider.onChangeSelectedIndex(index);
-    Provider.of<ProductController>(context, listen: false)
-        .initBrandOrCategoryProductList(
-      isBrand: false,
-      id: category.id,
-      offset: 1,
-    );
+    _askForProducts(category);
   }
 
   void _openPlp(CategoryModel parent, {int? id, String? name}) {
@@ -137,12 +155,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
         SliverToBoxAdapter(
           child: LavkooHeading(
             selected.name ?? '',
-            trailing: LavkooAll(
-                note: selected.totalProductCount == null
-                    ? null
-                    : countedWords(
-                        context, selected.totalProductCount!, 'items'),
-                onTap: () => _openPlp(selected)),
+            trailing: selected.totalProductCount == 0
+                ? null
+                : LavkooAll(
+                    note: selected.totalProductCount == null
+                        ? null
+                        : countedWords(
+                            context, selected.totalProductCount!, 'items'),
+                    onTap: () => _openPlp(selected)),
           ),
         ),
         if (parts.isNotEmpty)
@@ -162,8 +182,20 @@ class _CategoryScreenState extends State<CategoryScreen> {
         Consumer<ProductController>(builder: (context, productController, _) {
           final products =
               productController.brandOrCategoryProductList?.products;
-          if (products == null || products.isEmpty) {
-            return const SliverToBoxAdapter(child: SizedBox.shrink());
+          if (products == null) {
+            return const SliverToBoxAdapter(child: ProductShimmer());
+          }
+          if (products.isEmpty) {
+            return SliverToBoxAdapter(
+              child: parts.isEmpty
+                  ? LavkooEmpty(
+                      scene: LavkooScene.shelf,
+                      size: 150,
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+                      title:
+                          getTranslated('no_products_in_this_category', context)!)
+                  : null,
+            );
           }
 
           return SliverMainAxisGroup(slivers: [

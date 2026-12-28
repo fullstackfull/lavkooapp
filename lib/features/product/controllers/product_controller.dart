@@ -256,12 +256,19 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   ProductModel? get brandOrCategoryProductList => _brandOrCategoryProductList;
 
+  ({bool isBrand, int? id})? _shelf;
+
+  /// Whether the list is, or will be, of this brand or category. Every page of one reads the same list.
+  bool isShelfOf({required bool isBrand, required int? id}) =>
+      _shelf == (isBrand: isBrand, id: id);
+
   Future<void> initBrandOrCategoryProductList(
       {required bool isBrand,
       required int? id,
       String searchProduct = '',
       required int offset,
       bool isUpdate = true}) async {
+    _shelf = (isBrand: isBrand, id: id);
     if (offset == 1) {
       _brandOrCategoryProductList = null;
     }
@@ -275,6 +282,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
             id: id!,
             searchProduct: searchProduct,
             offset: offset);
+    if (!isShelfOf(isBrand: isBrand, id: id)) return;
 
     if (apiResponse.response?.statusCode == 200) {
       if (offset == 1) {
