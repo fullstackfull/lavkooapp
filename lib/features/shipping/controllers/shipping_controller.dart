@@ -63,7 +63,7 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     List<int?> sellerIdList = [];
     List<String?> sellerTypeList = [];
     List<String?> groupList = [];
-    _shippingList = [];
+    final asked = _shippingList = [];
     for (List<CartModel> element in cartProdList) {
       sellerIdList.add(element[0].sellerId);
       sellerTypeList.add(element[0].sellerIs);
@@ -72,9 +72,11 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     }
 
     await getChosenShippingMethod(context);
+    if (_isForgotten(asked)) return;
     for (int i = 0; i < sellerIdList.length; i++) {
       ApiResponseModel apiResponse = await shippingServiceInterface
           .getShippingMethod(sellerIdList[i], sellerTypeList[i]);
+      if (_isForgotten(asked)) return;
 
       if (apiResponse.response != null &&
           apiResponse.response!.statusCode == 200) {
@@ -112,13 +114,19 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
+  /// Whether what was [asked] for belongs to a basket the customer has left or that was asked for again since: its answer is nobody's.
+  bool _isForgotten(List<ShippingModel> asked) =>
+      !identical(asked, _shippingList);
+
   Future<void> getAdminShippingMethodList(BuildContext context) async {
     _isLoading = true;
     Provider.of<CartController>(context, listen: false).getCartDataLoaded();
-    _shippingList = [];
+    final asked = _shippingList = [];
     await getChosenShippingMethod(context);
+    if (_isForgotten(asked)) return;
     ApiResponseModel apiResponse =
     await shippingServiceInterface.getShippingMethod(1, 'admin');
+    if (_isForgotten(asked)) return;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _shippingList!.add(ShippingModel(-1, '', []));
