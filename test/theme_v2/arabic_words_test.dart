@@ -114,7 +114,7 @@ void main() {
   }
 
   for (final String language in <String>['ar', 'en']) {
-    testWidgets('no word of the bar touches the edge of its pill in $language',
+    testWidgets('no word of the bar touches its neighbour in $language',
         (WidgetTester tester) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(640, 1400);
@@ -143,14 +143,20 @@ void main() {
           textScale: 1.3));
       await tester.pump(const Duration(seconds: 1));
 
-      final Rect pill = tester.getRect(find.descendant(
-          of: find.byType(AnimatedPositionedDirectional),
-          matching: find.byType(DecoratedBox)));
-      final Rect word = tester.getRect(find.ancestor(
-          of: find.text(words(language, 'home')),
-          matching: find.byType(FittedBox)));
-      expect(word.left - pill.left, greaterThanOrEqualTo(4));
-      expect(pill.right - word.right, greaterThanOrEqualTo(4));
+      for (final String name in <String>[
+        'home',
+        'categories',
+        'tab_search',
+        'wishList',
+        'more'
+      ]) {
+        final Finder written = find.text(words(language, name));
+        final Rect word = tester.getRect(written);
+        final Rect place = tester.getRect(
+            find.ancestor(of: written, matching: find.byType(InkResponse)));
+        expect(word.left - place.left, greaterThanOrEqualTo(4), reason: name);
+        expect(place.right - word.right, greaterThanOrEqualTo(4), reason: name);
+      }
     });
   }
 }
