@@ -14,6 +14,7 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// One bought thing in the sheet that asks what goes back, with the way to its request or to what became of it.
 class RefundProductWidget extends StatelessWidget {
@@ -28,6 +29,8 @@ class RefundProductWidget extends StatelessWidget {
     // Also where the order was opened by a message and not from the list of the orders.
     final hasAsked = (line.refundReq ?? 0) != 0 && orderType != 'POS';
     final product = line.productDetails;
+    final refusal = context.select<RefundController, String?>(
+        (refunds) => refunds.refusalOf(line.id));
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
@@ -39,21 +42,24 @@ class RefundProductWidget extends StatelessWidget {
                 action: RouteAction.push,
                 productId: product!.id!,
                 slug: product.slug),
-        below: Row(children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: LavkooMoney(
-                  PriceConverter.convertOrderPrice(context, line.price,
-                      market: line.order?.market),
-                  size: 18),
+        below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: LavkooMoney(
+                    PriceConverter.convertOrderPrice(context, line.price,
+                        market: line.order?.market),
+                    size: 18),
+              ),
             ),
-          ),
-          if (canAsk || hasAsked) ...[
-            const SizedBox(width: 10),
-            _Way(line, isRequest: canAsk),
-          ],
+            if (canAsk || hasAsked) ...[
+              const SizedBox(width: 10),
+              _Way(line, isRequest: canAsk),
+            ],
+          ]),
+          if (canAsk && refusal != null) _Refusal(refusal),
         ]),
       ),
     );
@@ -73,6 +79,32 @@ class RefundProductWidget extends StatelessWidget {
   }
 }
 
+/// Why the shop takes no request for this one, under the button that asked.
+class _Refusal extends StatelessWidget {
+  const _Refusal(this.sentence);
+
+  final String sentence;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+            color: look.garden.warningFill, borderRadius: look.innerCorners),
+        child: Text(sentence,
+            style: textMedium.copyWith(
+                fontSize: 14, height: 1.45, color: look.palette.warning)),
+      ),
+    );
+  }
+}
+
 class _Way extends StatelessWidget {
   const _Way(this.line, {required this.isRequest});
 
@@ -84,10 +116,12 @@ class _Way extends StatelessWidget {
   Future<void> _go(BuildContext context, RefundController refunds) async {
     context.read<ReviewController>().removeData();
     refunds.removeRefundDetails();
-    final answer = await refunds.getRefundReqInfo(line.id);
-    if (!context.mounted) return;
-    if (answer.response == null) ApiChecker.checkApi(answer);
-    if (answer.response?.statusCode != 200) return;
+    if (isRequest) {
+      final answer = await refunds.getRefundReqInfo(line.id);
+      if (!context.mounted) return;
+      if (answer.response == null) ApiChecker.checkApi(answer);
+      if (answer.response?.statusCode != 200) return;
+    }
 
     Navigator.push(
       context,

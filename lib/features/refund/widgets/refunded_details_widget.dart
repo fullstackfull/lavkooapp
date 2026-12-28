@@ -90,8 +90,6 @@ class _Paper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
-    final amount =
-        context.watch<RefundController>().refundInfoModel?.refund?.refundAmount;
 
     return LavkooPane(
       kind: PaneKind.solid,
@@ -114,8 +112,7 @@ class _Paper extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: LavkooMoney(
-                      PriceConverter.convertOrderPrice(
-                          context, amount ?? asked.amount,
+                      PriceConverter.convertOrderPrice(context, asked.amount,
                           market: line.order?.market),
                       size: 34),
                 ),

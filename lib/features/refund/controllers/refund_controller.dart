@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/refund/domain/services/refund_service_int
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -33,6 +34,11 @@ class RefundController with ChangeNotifier {
 
   int? _selectedOrderDetailsId;
   int? get getSelectedOrderDetailsId => _selectedOrderDetailsId;
+
+  final Map<int, String> _refusals = {};
+
+  /// The shop's own sentence, where it takes no request for this bought thing.
+  String? refusalOf(int? orderDetailsId) => _refusals[orderDetailsId];
 
   bool isRefundRequestedFor(int orderDetailsId) {
     if (_refundInfoModel == null) return false;
@@ -127,6 +133,7 @@ class RefundController with ChangeNotifier {
   Future<ApiResponseModel> getRefundReqInfo(int? orderDetailId) async {
     setSelectedOrderDetailsId(orderDetailId);
     _isRefund = true;
+    _refusals.remove(orderDetailId);
     notifyListeners();
 
     ApiResponseModel apiResponse =
@@ -136,9 +143,11 @@ class RefundController with ChangeNotifier {
         apiResponse.response!.statusCode == 200) {
       _refundInfoModel = RefundInfoModel.fromJson(apiResponse.response!.data);
     } else if (apiResponse.response?.statusCode == 202) {
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: SnackBarType.warning);
+      final Object? refusal = apiResponse.response!.data['message'];
+      if (orderDetailId != null && refusal is String) {
+        _refusals[orderDetailId] = refusal;
+        LavkooTouch.error();
+      }
     }
     notifyListeners();
     return apiResponse;
@@ -163,8 +172,10 @@ class RefundController with ChangeNotifier {
     _selectedOrderDetailsId = orderDetailsId;
   }
 
+  /// Before another bought thing is asked about.
   void removeRefundDetails() {
     _refundResultModel = null;
+    _refundInfoModel = null;
     notifyListeners();
   }
 }

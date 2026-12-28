@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -47,16 +48,12 @@ class RefundStamp extends StatelessWidget {
           dimension: size,
           child: Center(
             child: SizedBox(
-              width: size * .66,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: size * .72),
-                  child: Text(getTranslated(status, context) ?? status,
-                      textAlign: TextAlign.center,
-                      style: tajawalBlack.copyWith(
-                          fontSize: 17, height: 1.25, color: ink)),
-                ),
+              width: size * .7,
+              child: LavkooWholeWords(
+                Text(getTranslated(status, context) ?? status,
+                    textAlign: TextAlign.center,
+                    style: tajawalBlack.copyWith(
+                        fontSize: 17, height: 1.25, color: ink)),
               ),
             ),
           ),
