@@ -285,7 +285,10 @@
     "family": "dynamic_theme",
     "kind": "section",
     "holds": {
-      "lists": 4
+      "lists": 4,
+      "opens": [
+        "NotLoggedInBottomSheetWidget"
+      ]
     },
     "old look": {},
     "state": "composed",
@@ -475,7 +478,7 @@
     },
     "old look": {},
     "state": "composed",
-    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+    "composed": "Stories stand beside each other as medals in a ring of light or as tall windows, each with its whole name under it, and open to the full screen where they are touched."
   },
   "lib/features/dynamic_theme/renderers/words_section_renderer.dart#button_group": {
     "family": "dynamic_theme",
