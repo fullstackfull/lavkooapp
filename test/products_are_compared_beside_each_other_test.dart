@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:syriapharmacy/features/compare/screens/compare_product_screen.dart';
+import 'package:syriapharmacy/features/compare/widgets/compared_product.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 
 import 'app_screen_harness.dart';
