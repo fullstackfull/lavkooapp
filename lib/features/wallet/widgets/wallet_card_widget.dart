@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_balance.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/widgets/add_fund_dialogue_widget.dart';
@@ -53,8 +52,7 @@ class WalletCardWidget extends StatelessWidget {
                 child: IconButton(
                   tooltip: getTranslated('how_it_works', context),
                   onPressed: () => tooltipController.showTooltip(),
-                  icon: Icon(Icons.info_outline_rounded,
-                      color: BrandColors.onPrimary),
+                  icon: const Icon(Icons.info_outline_rounded),
                 ),
               )
             : null,

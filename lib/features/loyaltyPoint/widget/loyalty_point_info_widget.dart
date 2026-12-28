@@ -1,6 +1,5 @@
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/common/page/lavkoo_balance.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -30,7 +29,7 @@ class LoyaltyPointInfoWidget extends StatelessWidget {
             backgroundColor: Colors.transparent,
             context: context,
             builder: (_) => const HowToUseDialogWidget()),
-        icon: Icon(Icons.info_outline_rounded, color: BrandColors.onPrimary),
+        icon: const Icon(Icons.info_outline_rounded),
       ),
       action: onConvert == null
           ? null

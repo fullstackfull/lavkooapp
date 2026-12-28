@@ -34,7 +34,7 @@ class LavkooMoney extends StatelessWidget {
   static const double _smallShare = .6;
   static const double _leastSmall = 11;
 
-  static final RegExp _figure = RegExp(r'[-−]?\d[\d,٬]*');
+  static final RegExp _figure = RegExp(r'[-−+]?\d[\d,٬]*');
   static final RegExp _amount =
       RegExp(r'^[^\d]{0,8}[-−]?\d[\d,٬]*([.٫]\d+)?[^\d]{0,8}$');
   static final RegExp _fraction = RegExp(r'^[.٫]\d+');

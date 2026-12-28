@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// What a customer holds with the shop, money or points, and what they can do with it.
+/// What a customer holds with the shop, money or points, and what they can do with it: the one lamp
+/// card of its page.
 class LavkooBalance extends StatelessWidget {
   const LavkooBalance({
     super.key,
@@ -32,104 +34,69 @@ class LavkooBalance extends StatelessWidget {
   /// What stands beside [label], at the end of its line.
   final Widget? corner;
 
+  static const double _figure = 52;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
-    // A dark page's primary is pale: the plate stays the deep one there.
-    final ground = look.isDark ? palette.surfaceAlt : palette.primary;
-    final ink = look.isDark ? palette.text : palette.onPrimary;
+    final ink = look.garden.lampCardInk;
+    final quiet = textMedium.copyWith(fontSize: 14, height: 1.5, color: ink);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-            borderRadius: look.cardCorners,
-            boxShadow: look.softShadow(look.shape.shadow)),
-        child: ClipRRect(
-          borderRadius: look.cardCorners,
-          child: DecoratedBox(
-            decoration: BoxDecoration(gradient: look.glow(ground)),
-            child: Stack(children: [
-              PositionedDirectional(
-                end: -34,
-                bottom: -20,
-                child: ExcludeSemantics(
-                  child: Opacity(
-                    opacity: .08,
-                    child: SvgPicture.asset(
-                        LavkooBrand.assetFor(onDark: true, isMonogram: true),
-                        width: 190,
-                        matchTextDirection: false),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 32),
-                      child: Row(children: [
-                        Expanded(
-                          child: Text(label,
-                              style: textMedium.copyWith(
-                                  fontSize: 14,
-                                  color: ink.withValues(alpha: .86))),
-                        ),
-                        if (corner != null) corner!,
-                      ]),
-                    ),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(children: [
-                        TextSpan(text: amount),
-                        if (unit case final unit?)
-                          TextSpan(
-                              text: '  $unit',
-                              style: textMedium.copyWith(
-                                  fontSize: 16, color: ink)),
-                      ]),
-                      style: tajawalBlack.copyWith(
-                          fontSize: 38, height: 1.25, color: ink),
-                    ),
-                    if (note case final note?) ...[
-                      const SizedBox(height: 6),
-                      DefaultTextStyle.merge(
-                          style: textRegular.copyWith(
-                              fontSize: 13, color: ink.withValues(alpha: .86)),
-                          child: note),
-                    ],
-                    if (action case final action?) ...[
-                      const SizedBox(height: 18),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FilledButton.icon(
-                          onPressed: onAction,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            backgroundColor: palette.accent,
-                            foregroundColor: palette.onAccent,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    look.shape.radiusButton.clamp(0, 24))),
-                          ),
-                          icon: Icon(actionIcon ?? Icons.add_rounded, size: 20),
-                          label: Text(action,
-                              style: textBold.copyWith(
-                                  fontSize: 14, color: palette.onAccent)),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ]),
+    return LavkooPane(
+      kind: PaneKind.lamp,
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 18),
+      padding: const EdgeInsets.fromLTRB(22, 14, 14, 22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(children: [
+            Expanded(child: Text(label, style: quiet)),
+            if (corner case final corner?)
+              IconTheme.merge(data: IconThemeData(color: ink), child: corner),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                LavkooMoney(amount, size: _figure, color: ink),
+                if (unit case final unit?) ...[
+                  const SizedBox(width: 10),
+                  Text(unit,
+                      style: textBold.copyWith(
+                          fontSize: 17, height: 1.4, color: ink)),
+                ],
+              ],
+            ),
           ),
         ),
-      ),
+        if (note case final note?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 4, end: 8),
+            child: DefaultTextStyle.merge(style: quiet, child: note),
+          ),
+        if (action case final action?)
+          Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LavkooButton(
+                look: look,
+                label: action,
+                icon: Icon(actionIcon ?? Icons.add_rounded, size: 20),
+                color: ink,
+                textColor: look.garden.lampCard.colors.first,
+                air: 22,
+                onTap: onAction,
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -191,20 +158,22 @@ class _Entry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
+    final look = LavkooLook.of(context);
 
     return MergeSemantics(
       child: LavkooRow(
         icon: entry.icon ??
             (entry.isIn ? Icons.south_west_rounded : Icons.north_east_rounded),
         title: entry.title,
+        // The time keeps its own direction beside the word.
         subtitle: '${getTranslated(entry.isIn ? 'credit' : 'debit', context)}'
-            ' · ${DateConverter.timeOf(entry.when)}',
-        trailing: Text(
+            ' \u2068${DateConverter.timeOf(entry.when)}\u2069',
+        trailing: LavkooMoney(
           // The sign stands before the number in both directions of reading.
           '\u2066${entry.isIn ? '+' : '−'}${entry.amount}\u2069',
-          style: tajawalHeavy.copyWith(
-              fontSize: 15, color: entry.isIn ? palette.success : palette.text),
+          size: 17,
+          weight: FontWeight.w600,
+          color: entry.isIn ? look.garden.good : look.palette.text,
         ),
       ),
     );
