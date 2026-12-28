@@ -12,6 +12,7 @@ import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_fitting_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -443,6 +444,86 @@ void main() {
     answer.complete();
     await tester.pumpAndSettle();
     expect(rings, findsNothing);
+  });
+
+  group('words on a picture', () {
+    Widget words(double most, {double width = 300}) => Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: width,
+            child: LavkooFittingWords(most: most, lines: const [
+              FittingLine(
+                  importance: 1, child: Text('New', key: ValueKey('new'))),
+              FittingLine(
+                  importance: 3,
+                  child: SizedBox(
+                      key: ValueKey('name'),
+                      width: 120,
+                      height: 40,
+                      child: Text('Rose'))),
+              FittingLine(
+                  importance: 0,
+                  above: 4,
+                  child: SizedBox(
+                      key: ValueKey('more'),
+                      width: 260,
+                      height: 40,
+                      child: Text('For every day'))),
+              FittingLine(
+                  importance: 2,
+                  above: 10,
+                  isButton: true,
+                  child: SizedBox(
+                      key: ValueKey('button'),
+                      width: 90,
+                      height: 44,
+                      child: Text('Look'))),
+            ]),
+          ),
+        );
+    Finder of(String key) => find.byKey(ValueKey(key));
+    double heightOf(WidgetTester tester) =>
+        tester.getSize(find.byType(LavkooFittingWords)).height;
+
+    testWidgets('lose the least important first, and never the last',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(wearing(lookOf(), words(400)));
+      final all = heightOf(tester);
+      expect(tester.getTopLeft(of('button')).dy,
+          greaterThan(tester.getBottomLeft(of('more')).dy));
+
+      await tester.pumpWidget(wearing(lookOf(), words(all - 1)));
+      expect(of('more').hitTestable(), findsNothing);
+      expect(of('button').hitTestable(), findsOneWidget);
+      expect(
+          tester.getCenter(of('button')).dy,
+          moreOrLessEquals(
+              tester.getSize(find.byType(LavkooFittingWords)).height / 2,
+              epsilon: 1),
+          reason: 'it stands beside the words now');
+      expect(find.bySemanticsLabel(RegExp('For every day')), findsOneWidget);
+
+      await tester.pumpWidget(wearing(lookOf(), words(10)));
+      expect(heightOf(tester), 40);
+      expect(of('name').hitTestable(), findsOneWidget);
+      expect(of('button').hitTestable(), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('begin where the page begins', (tester) async {
+      for (final (language, isRight) in const [('en', false), ('ar', true)]) {
+        await tester
+            .pumpWidget(wearing(lookOf(), words(60), language: language));
+        final room = tester.getRect(find.byType(LavkooFittingWords));
+        final name = tester.getRect(of('name'));
+        expect(
+            isRight ? name.right : name.left, isRight ? room.right : room.left);
+        final button = tester.getRect(of('button'));
+        expect(isRight ? button.left : button.right,
+            isRight ? room.left : room.right);
+      }
+    });
   });
 
   testWidgets('a photograph is seen above its words, however many they are',

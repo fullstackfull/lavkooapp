@@ -23,6 +23,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_fitting_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
@@ -947,6 +948,15 @@ class PictureTile extends StatelessWidget {
       };
   static const double _soonest = .72;
 
+  /// How much of a tile the words under its picture may take.
+  static const double _belowMost = .55;
+
+  /// Under this height a tile has room for its picture and little more than its name.
+  static const double _low = 200;
+
+  /// What the badge in the corner takes of the height.
+  static const double _badge = 42;
+
   /// The same tile with its words on the page under the picture.
   Widget _withWordsBelow(BuildContext context) {
     final tile = LayoutBuilder(
@@ -965,7 +975,7 @@ class PictureTile extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: room.maxHeight * .55),
+            constraints: BoxConstraints(maxHeight: room.maxHeight * _belowMost),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.topStart
@@ -979,7 +989,10 @@ class PictureTile extends StatelessWidget {
                           section.settings.string('display') == 'swipe'
                               ? 14
                               : 2),
-                  child: _CardText(card: card, isBelow: true),
+                  child: _CardText(
+                      card: card,
+                      isBelow: true,
+                      most: room.maxHeight * _belowMost),
                 ),
               ),
             ),
@@ -1007,6 +1020,15 @@ class PictureTile extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, room) {
+        final isLow = room.maxHeight < _low;
+        final air = place != null
+            ? const EdgeInsets.fromLTRB(22, 14, 22, 26)
+            : EdgeInsets.all(isLow ? 14 : 18);
+        final most = math.min(
+            room.maxHeight - (card.badge == null ? 0 : _badge),
+            isPhoto
+                ? room.maxHeight * (isLow ? .7 : .8)
+                : double.infinity);
         final words = ConstrainedBox(
           constraints: BoxConstraints(maxHeight: room.maxHeight),
           child: FittedBox(
@@ -1021,13 +1043,12 @@ class PictureTile extends StatelessWidget {
                   width: place == null
                       ? room.maxWidth
                       : math.min(room.maxWidth, 620),
-                  padding: place == null
-                      ? const EdgeInsets.all(18)
-                      : const EdgeInsets.fromLTRB(22, 14, 22, 26),
+                  padding: air,
                   child: _CardText(
                     card: card,
                     isLarge: place != null,
                     room: room.maxWidth,
+                    most: most - air.vertical,
                     isBesideAnObject:
                         isDrawn && !LavkooDrawnStage.isTall(room.biggest),
                   ),
@@ -1183,6 +1204,7 @@ class _CardText extends StatelessWidget {
     this.isBelow = false,
     this.isBesideAnObject = false,
     this.room = 0,
+    this.most = double.infinity,
   });
 
   final ThemeCard card;
@@ -1197,6 +1219,9 @@ class _CardText extends StatelessWidget {
   /// How wide the banner is: a wide one speaks louder.
   final double room;
 
+  /// How high the words may stand.
+  final double most;
+
   static const double _wide = 300;
 
   @override
@@ -1208,12 +1233,11 @@ class _CardText extends StatelessWidget {
         isBelow ? style.textPrimary : written ?? look.night.palette.text;
     final isWide = isLarge || room >= _wide;
 
-    final lines = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (card.eyebrow case final eyebrow?)
-          Text(
+    final words = LavkooFittingWords(most: most, lines: [
+      if (card.eyebrow case final eyebrow?)
+        FittingLine(
+          importance: 1,
+          child: Text(
             eyebrow,
             textDirection: directionOf(eyebrow),
             maxLines: 1,
@@ -1227,8 +1251,11 @@ class _CardText extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-        if (card.title case final title?)
-          LavkooHeadline(
+        ),
+      if (card.title case final title?)
+        FittingLine(
+          importance: 3,
+          child: LavkooHeadline(
             title,
             color: colour,
             size: isLarge
@@ -1239,9 +1266,12 @@ class _CardText extends StatelessWidget {
             least: isWide ? 21 : 15,
             maxLines: isLarge || isBesideAnObject ? 3 : 2,
           ),
-        if (card.subtitle case final subtitle?) ...[
-          SizedBox(height: isLarge && card.title != null ? 10 : 3),
-          Text(
+        ),
+      if (card.subtitle case final subtitle?)
+        FittingLine(
+          importance: 0,
+          above: isLarge ? 10 : 3,
+          child: Text(
             subtitle,
             textDirection: directionOf(subtitle),
             maxLines: isLarge ? 3 : 2,
@@ -1251,36 +1281,32 @@ class _CardText extends StatelessWidget {
                   ? look.garden.secondInk
                   : written?.withValues(alpha: .9) ??
                       look.night.garden.secondInk,
-              fontSize: isLarge ? 16 : 13.5,
+              fontSize: isLarge ? 16 : 14,
               height: 1.4,
             ),
           ),
-        ],
-        if (card.buttonText case final said? when isBelow)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(said,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    color: style.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline)),
-          ),
-      ],
-    );
-    // Beside the words where there is room for both, so that more of the picture is seen.
-    final words = switch (card.buttonText) {
-      final said? when !isBelow => OverflowBar(
-          alignment: MainAxisAlignment.spaceBetween,
-          overflowAlignment: OverflowBarAlignment.start,
-          spacing: 12,
-          overflowSpacing: isWide ? 14 : 9,
-          children: [lines, _Said(said, isWide: isWide)],
         ),
-      _ => lines,
-    };
+      if (card.buttonText case final said?)
+        FittingLine(
+          importance: 2,
+          above: isBelow
+              ? 6
+              : isWide
+                  ? 14
+                  : 9,
+          isButton: !isBelow,
+          child: isBelow
+              ? Text(said,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: style.primary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline))
+              : _Said(said, isWide: isWide),
+        ),
+    ]);
 
     return isBesideAnObject
         ? FractionallySizedBox(
