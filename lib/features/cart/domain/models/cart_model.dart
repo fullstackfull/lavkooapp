@@ -235,13 +235,16 @@ class CartModel {
 }
 
 class ProductInfo {
+  /// In the language of the reader; the line itself keeps the one it was put in with.
+  String? name;
   int? minimumOrderQty;
   int? totalCurrentStock;
   ImageFullUrl? thumbnailFullUrl;
 
-  ProductInfo({this.minimumOrderQty, this.totalCurrentStock});
+  ProductInfo({this.name, this.minimumOrderQty, this.totalCurrentStock});
 
   ProductInfo.fromJson(Map<String, dynamic> json) {
+    name = json['name'];
     if (json['minimum_order_qty'] != null) {
       try {
         minimumOrderQty = json['minimum_order_qty'];
@@ -257,6 +260,7 @@ class ProductInfo {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
+    data['name'] = name;
     data['minimum_order_qty'] = minimumOrderQty;
     data['total_current_stock'] = totalCurrentStock;
     if (thumbnailFullUrl != null)

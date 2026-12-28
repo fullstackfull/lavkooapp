@@ -73,6 +73,27 @@ class _LavkooSafeGroundState extends State<LavkooSafeGround> {
       ..ensureVisualUpdate();
   }
 
+  /// What lies over the ground in the strip, the lowest first: from the page that is seen upwards
+  /// its own colour, the dimming under what was laid over it, and the colour of that.
+  Iterable<(Color, Animation<double>)> _layers() sync* {
+    final open = LavkooOpenPages._open.value;
+    final page = open.lastIndexWhere(LavkooOpenPages._hidesWhatIsBeneath);
+    for (final cover in _worn.value) {
+      if (!open.contains(cover.route)) yield cover.layer;
+    }
+    for (final route in open.skip(math.max(page, 0))) {
+      if (route case PopupRoute(:final barrierColor?, :final animation?)) {
+        yield (
+          barrierColor,
+          animation.drive(CurveTween(curve: route.barrierCurve))
+        );
+      }
+      for (final cover in _worn.value) {
+        if (cover.route == route) yield cover.layer;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final foot = MediaQuery.paddingOf(context).bottom;
@@ -90,14 +111,12 @@ class _LavkooSafeGroundState extends State<LavkooSafeGround> {
             child: RepaintBoundary(
               child: Stack(fit: StackFit.expand, children: [
                 const LavkooGroundPatch(isAtTheFoot: true, softEdge: 0),
-                ValueListenableBuilder(
-                  valueListenable: _worn,
-                  builder: (_, covers, __) =>
-                      Stack(fit: StackFit.expand, children: [
-                    for (final cover in covers)
+                ListenableBuilder(
+                  listenable: Listenable.merge([_worn, LavkooOpenPages._open]),
+                  builder: (_, __) => Stack(fit: StackFit.expand, children: [
+                    for (final (color, shown) in _layers())
                       FadeTransition(
-                          opacity: cover.shown,
-                          child: ColoredBox(color: cover.color)),
+                          opacity: shown, child: ColoredBox(color: color)),
                   ]),
                 ),
               ]),
@@ -152,8 +171,9 @@ class _LavkooToTheEdgeState extends State<LavkooToTheEdge> {
   void _wear() {
     final route = ModalRoute.of(context);
     final before = _cover;
-    _cover = route?.isCurrent ?? true
-        ? _Cover(widget.color, route?.animation ?? kAlwaysCompleteAnimation)
+    final isKnown = LavkooOpenPages._open.value.contains(route);
+    _cover = isKnown || (route?.isCurrent ?? true)
+        ? _Cover(widget.color, route)
         : null;
     _strip?._swap(before, _cover);
   }
@@ -163,10 +183,57 @@ class _LavkooToTheEdgeState extends State<LavkooToTheEdge> {
 }
 
 class _Cover {
-  const _Cover(this.color, this.shown);
+  const _Cover(this.color, this.route);
 
   final Color color;
-  final Animation<double> shown;
+  final ModalRoute<Object?>? route;
+
+  (Color, Animation<double>) get layer =>
+      (color, route?.animation ?? kAlwaysCompleteAnimation);
+}
+
+/// Tells the strip under the phone's own bar, which lies outside the pages, what is open over it:
+/// the dimming behind a sheet or a question goes down to the edge of the glass that way. It watches
+/// the navigator of the app.
+class LavkooOpenPages extends NavigatorObserver {
+  static final _open = ValueNotifier<List<Route<Object?>>>(const []);
+
+  static bool _hidesWhatIsBeneath(Route<Object?> route) =>
+      route is PageRoute && route.opaque;
+
+  /// Once the frame is drawn: a page may be opened while others are being built.
+  static void _change(void Function(List<Route<Object?>> open) change) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        final open = [..._open.value];
+        change(open);
+        _open.value = open;
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  void didPush(Route<Object?> route, Route<Object?>? previousRoute) =>
+      _change((open) => open.add(route));
+
+  /// A sheet is there until it has gone down, a page only until another one is asked for.
+  @override
+  void didPop(Route<Object?> route, Route<Object?>? previousRoute) {
+    void close() => _change((open) => open.remove(route));
+    route is PopupRoute ? route.completed.whenComplete(close) : close();
+  }
+
+  @override
+  void didRemove(Route<Object?> route, Route<Object?>? previousRoute) =>
+      _change((open) => open.remove(route));
+
+  @override
+  void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) =>
+      _change((open) {
+        final at = oldRoute == null ? -1 : open.indexOf(oldRoute);
+        if (at >= 0) open.removeAt(at);
+        if (newRoute != null) open.insert(at < 0 ? open.length : at, newRoute);
+      });
 }
 
 class _Foot extends InheritedWidget {

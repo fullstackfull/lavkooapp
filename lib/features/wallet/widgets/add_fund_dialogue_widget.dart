@@ -1,174 +1,224 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
+import 'package:syriapharmacy/features/wallet/widgets/wallet_pocket.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
-class AddFundDialogueWidget extends StatelessWidget {
-  const AddFundDialogueWidget(
-      {super.key,
-      required this.focusNode,
-      required this.inputAmountController});
-  final FocusNode focusNode;
-  final TextEditingController inputAmountController;
+/// Money on its way into the wallet: how much is written on the card itself, and under it the ways of paying for it.
+class AddFundDialogueWidget extends StatefulWidget {
+  const AddFundDialogueWidget({super.key});
+
+  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => const AddFundDialogueWidget(),
+      );
+
+  @override
+  State<AddFundDialogueWidget> createState() => _AddFundDialogueWidgetState();
+}
+
+class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
+  final TextEditingController inputAmountController = TextEditingController();
+  String? _fault;
+  int _refusals = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _chooseTheFirstWay());
+  }
+
+  @override
+  void dispose() {
+    inputAmountController.dispose();
+    super.dispose();
+  }
+
+  void _chooseTheFirstWay() {
+    if (!mounted) return;
+    final checkout = context.read<CheckoutController>();
+    final ways =
+        context.read<SplashController>().configModel?.offeredPaymentMethods;
+    if (checkout.selectedDigitalPaymentMethodName.isEmpty &&
+        ways != null &&
+        ways.isNotEmpty) {
+      checkout.setDigitalPaymentMethodName(0, ways.first.keyName!);
+    }
+  }
+
+  void _refuse(String key) => setState(() {
+        _fault = getTranslated(key, context);
+        _refusals++;
+      });
+
+  Future<void> _addFund() async {
+    final amount = inputAmountController.text.trim();
+    final checkout = context.read<CheckoutController>();
+    if ((double.tryParse(amount) ?? 0) <= 0) {
+      return _refuse('please_input_amount');
+    }
+    if (checkout.paymentMethodIndex == -1) {
+      return _refuse('please_select_any_payment_type');
+    }
+
+    setState(() => _fault = null);
+    final navigator = Navigator.of(context);
+    final refusal = await context
+        .read<WalletController>()
+        .addFundToWallet(amount, checkout.selectedDigitalPaymentMethodName);
+    if (!mounted) return;
+    if (refusal == null) return navigator.pop();
+    setState(() {
+      _fault = refusal;
+      _refusals++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final config = context.watch<SplashController>().configModel;
+    final checkout = context.watch<CheckoutController>();
+
+    return LavkooSheet(
+      title: getTranslated('add_fund_to_wallet', context),
+      trailing: LavkooRoundButton(
+          icon: Icons.close_rounded,
+          label: MaterialLocalizations.of(context).closeButtonTooltip,
+          onTap: () => Navigator.of(context).pop()),
+      action: CustomButton(
+          isLoading: context.watch<WalletController>().isConvert,
+          buttonText: getTranslated('add_fund', context)!,
+          onTap: _addFund),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: LavkooShake(
+            refusals: _refusals,
+            child: WalletPocket(
+              card: _AmountCard(
+                  amount: inputAmountController,
+                  onChanged: () {
+                    if (_fault != null) setState(() => _fault = null);
+                  }),
+              front: _Limits(
+                  fault: _fault,
+                  least: config?.minimumAddFundAmount,
+                  most: config?.maximumAddFundAmount),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+          child: Text(getTranslated('add_money_via_online', context)!,
+              style: tajawalHeavy.copyWith(fontSize: 16, color: palette.text)),
+        ),
+        PaymentChoices(
+            online: [...?config?.offeredPaymentMethods?.indexed],
+            imagePath: config?.paymentMethodImagePath,
+            chosenOnline: checkout.paymentMethodIndex,
+            onOnline: checkout.setDigitalPaymentMethodName),
+      ]),
+    );
+  }
+}
+
+/// The card with the amount as it is being written.
+class _AmountCard extends StatelessWidget {
+  const _AmountCard({required this.amount, required this.onChanged});
+
+  final TextEditingController amount;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
+    final ink = look.garden.lampCardInk;
 
-    return Consumer2<CheckoutController, SplashController>(
-        builder: (context, digitalPaymentProvider, configProvider, _) {
-      final config = configProvider.configModel;
-
-      return Dialog(
-        backgroundColor: palette.surface,
-        insetPadding: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: look.cardCorners),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(getTranslated('add_fund_to_wallet', context)!,
-                        style: tajawalBlack.copyWith(
-                            fontSize: 20, color: palette.text)),
-                  ),
-                  IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
-                      onPressed: () => Navigator.pop(context),
-                      icon:
-                          Icon(Icons.close_rounded, color: palette.mutedText)),
-                ]),
-                Text(
-                    getTranslated(
-                        'add_fund_form_secured_digital_payment_gateways',
-                        context)!,
-                    style: textRegular.copyWith(
-                        fontSize: 13.5, height: 1.6, color: palette.mutedText)),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: inputAmountController,
-                  focusNode: focusNode,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
-                  ],
-                  textAlign: TextAlign.center,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  style: tajawalBlack.copyWith(
-                      fontSize: 28, color: palette.primary),
-                  decoration: InputDecoration(
-                    hintText: getTranslated('amount_hint_example', context) ??
-                        'Ex 150',
-                    hintStyle: textRegular.copyWith(
-                        fontSize: 20, color: palette.mutedText),
-                    prefixIcon: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                          PriceConverter.currencySymbolToShow(context) ?? '',
-                          style: textBold.copyWith(
-                              fontSize: 15, color: palette.mutedText)),
-                    ),
-                    prefixIconConstraints: const BoxConstraints(),
-                    border: OutlineInputBorder(
-                        borderRadius: look.innerCorners,
-                        borderSide: BorderSide.none),
-                    filled: true,
-                    fillColor: palette.surfaceAlt,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 18),
-                  ),
+    return LavkooPane(
+      kind: PaneKind.lamp,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(getTranslated('amount', context)!,
+            style: textBold.copyWith(fontSize: 15, height: 1.4, color: ink)),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(children: [
+            Text(PriceConverter.currencySymbolToShow(context) ?? '',
+                style: textBold.copyWith(fontSize: 19, color: ink)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                controller: amount,
+                onChanged: (_) => onChanged(),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+                ],
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                cursorColor: ink,
+                style: look.figure(44, color: ink),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  hintText: '0',
+                  hintStyle: look.figure(44, color: ink.withValues(alpha: .45)),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                    getTranslated('min_max_add_fund_amount', context)!
-                        .replaceAll(
-                            '{min}',
-                            PriceConverter.convertPrice(
-                                context, config?.minimumAddFundAmount))
-                        .replaceAll(
-                            '{max}',
-                            PriceConverter.convertPrice(
-                                context,
-                                config?.maximumAddFundAmount ??
-                                    double.infinity)),
-                    textAlign: TextAlign.center,
-                    style: textRegular.copyWith(
-                        fontSize: 12.5, color: palette.mutedText)),
-                const SizedBox(height: 18),
-                Text(getTranslated('add_money_via_online', context)!,
-                    style: tajawalHeavy.copyWith(
-                        fontSize: 15, color: palette.text)),
-                Text(getTranslated('fast_and_secure', context)!,
-                    style: textRegular.copyWith(
-                        fontSize: 12.5, color: palette.mutedText)),
-                const SizedBox(height: 10),
-                PaymentChoices(
-                    online: [...?config?.offeredPaymentMethods?.indexed],
-                    imagePath: config?.paymentMethodImagePath,
-                    chosenOnline: digitalPaymentProvider.paymentMethodIndex,
-                    onOnline:
-                        digitalPaymentProvider.setDigitalPaymentMethodName),
-                const SizedBox(height: 8),
-                CustomButton(
-                    buttonText: getTranslated('add_fund', context)!,
-                    onTap: () {
-                      if (digitalPaymentProvider
-                          .selectedDigitalPaymentMethodName.isEmpty) {
-                        digitalPaymentProvider.setDigitalPaymentMethodName(
-                            0,
-                            configProvider.configModel!
-                                .offeredPaymentMethods![0].keyName!);
-                      }
-                      if (inputAmountController.text.trim().isEmpty) {
-                        showCustomSnackBarWidget(
-                            getTranslated('please_input_amount', context),
-                            context,
-                            snackBarType: SnackBarType.warning);
-                      } else if (double.parse(
-                              inputAmountController.text.trim()) <=
-                          0) {
-                        showCustomSnackBarWidget(
-                            getTranslated('please_input_amount', context),
-                            context,
-                            snackBarType: SnackBarType.warning);
-                      } else if (digitalPaymentProvider.paymentMethodIndex ==
-                          -1) {
-                        showCustomSnackBarWidget(
-                            getTranslated(
-                                'please_select_any_payment_type', context),
-                            context,
-                            snackBarType: SnackBarType.warning);
-                      } else {
-                        Provider.of<WalletController>(context, listen: false)
-                            .addFundToWallet(
-                          inputAmountController.text.trim(),
-                          digitalPaymentProvider
-                              .selectedDigitalPaymentMethodName,
-                        )
-                            .then((response) {
-                          inputAmountController.clear();
-                          Navigator.pop(Get.context!);
-                        });
-                      }
-                    }),
-              ]),
+              ),
+            ),
+          ]),
         ),
-      );
-    });
+      ]),
+    );
+  }
+}
+
+/// Between which amounts the shop takes money, or what is wrong with what was written.
+class _Limits extends StatelessWidget {
+  const _Limits({required this.fault, required this.least, required this.most});
+
+  final String? fault;
+  final double? least;
+  final double? most;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = LavkooLook.of(context).night;
+    String written(double? amount) => amount == null
+        ? '—'
+        : inOnePiece(PriceConverter.convertPrice(context, amount));
+
+    return Text(
+        fault ??
+            getTranslated('min_max_add_fund_amount', context)!
+                .replaceAll('{min}', written(least))
+                .replaceAll('{max}', written(most)),
+        textAlign: TextAlign.center,
+        style: (fault == null ? textMedium : textBold).copyWith(
+            fontSize: 14,
+            height: 1.6,
+            color: fault == null
+                ? night.garden.secondInk
+                : night.garden.sandBright));
   }
 }

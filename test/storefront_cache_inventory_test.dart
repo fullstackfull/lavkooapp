@@ -214,12 +214,11 @@ void main() {
             'lib/features/health/trackers/period_tracker_screen.dart',
             'lib/features/health/data/health_database_helper.dart',
             // Files written to be opened at once, not read before a network answer: a downloaded order PDF, a downloaded digital product, a
-            // chat attachment, a notification's picture.
+            // chat attachment, from the talk and from the page of its pictures alike, a notification's picture.
             'lib/data/datasource/remote/dio/dio_client.dart',
             'lib/features/order_details/controllers/order_details_controller.dart',
             'lib/features/product_details/controllers/product_details_controller.dart',
-            'lib/features/chat/screens/media_viewer_screen.dart',
-            'lib/features/chat/widgets/message_bubble_widget.dart',
+            'lib/features/chat/widgets/download_from_talk.dart',
             'lib/push_notification/notification_helper.dart',
           },
           reason: 'a new store has to be looked at');
@@ -231,6 +230,7 @@ void main() {
     /// does not, with the reason.
     final Map<String, String?> controllers = <String, String?>{
       // told when the storefront changes
+      'lib/common/narrowing/narrowed_products.dart': null,
       'lib/features/banner/controllers/banner_controller.dart': null,
       'lib/features/brand/controllers/brand_controller.dart': null,
       'lib/features/cart/controllers/cart_controller.dart': null,
@@ -303,6 +303,13 @@ void main() {
           'the look of the last theme seen and the customer\'s own choice of movement',
       'lib/theme/experience/glass_budget.dart':
           'which panes of glass on screen may blur',
+      'lib/features/dynamic_theme/widgets/page_chapters.dart':
+          'which part of a page its reader has come to',
+    };
+
+    /// What a page builds for itself, and lets go of when it is left, where the container builds the others.
+    const Set<String> ofAPage = <String>{
+      'lib/common/narrowing/narrowed_products.dart',
     };
 
     test('are every ChangeNotifier of the app, and each was looked at', () {
@@ -348,7 +355,9 @@ void main() {
       final String container = lines('lib/di_container.dart')!;
 
       for (final MapEntry<String, String?> controller in controllers.entries) {
-        if (controller.value != null) continue;
+        if (controller.value != null || ofAPage.contains(controller.key)) {
+          continue;
+        }
 
         final String className = RegExp(r'class (\w+Controller)')
             .firstMatch(lines(controller.key)!)!
@@ -363,6 +372,30 @@ void main() {
             contains(
                 'storefrontChangeNotifier: sl<StorefrontChangeNotifier>()'),
             reason: className);
+      }
+    });
+
+    test('that a page builds are built with the notifier by every page', () {
+      for (final String file in ofAPage) {
+        final String className = RegExp(r'class (\w+) with ChangeNotifier')
+            .firstMatch(lines(file)!)!
+            .group(1)!;
+        final Map<String, String> built = <String, String>{
+          for (final MapEntry<String, String> source in sources.entries)
+            if (source.key != file)
+              for (final RegExpMatch found
+                  in RegExp('$className\\([^;]*;').allMatches(source.value))
+                '${source.key}:${found.start}': found.group(0)!,
+        };
+
+        expect(built, isNotEmpty, reason: className);
+        for (final MapEntry<String, String> page in built.entries) {
+          expect(
+              page.value,
+              contains(
+                  'storefrontChangeNotifier: context.read<StorefrontChangeNotifier?>()'),
+              reason: page.key);
+        }
       }
     });
   });

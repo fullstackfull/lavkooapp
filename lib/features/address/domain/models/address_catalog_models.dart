@@ -51,7 +51,9 @@ class AddressRegionModel {
       code: _text(row['code']),
       nameAr: nameAr,
       nameEn: nameEn,
-      name: _text(row['name']).isEmpty ? (nameEn.isEmpty ? nameAr : nameEn) : _text(row['name']),
+      name: _text(row['name']).isEmpty
+          ? (nameEn.isEmpty ? nameAr : nameEn)
+          : _text(row['name']),
     );
   }
 
@@ -69,7 +71,10 @@ class AddressRegionModel {
       return const <AddressRegionModel>[];
     }
 
-    return rows.map(AddressRegionModel.fromJson).whereType<AddressRegionModel>().toList();
+    return rows
+        .map(AddressRegionModel.fromJson)
+        .whereType<AddressRegionModel>()
+        .toList();
   }
 }
 
@@ -108,7 +113,9 @@ class AddressCityModel {
       regionId: _id(row['region_id']) ?? 0,
       nameAr: nameAr,
       nameEn: nameEn,
-      name: _text(row['name']).isEmpty ? (nameEn.isEmpty ? nameAr : nameEn) : _text(row['name']),
+      name: _text(row['name']).isEmpty
+          ? (nameEn.isEmpty ? nameAr : nameEn)
+          : _text(row['name']),
     );
   }
 
@@ -119,7 +126,10 @@ class AddressCityModel {
       return const <AddressCityModel>[];
     }
 
-    return rows.map(AddressCityModel.fromJson).whereType<AddressCityModel>().toList();
+    return rows
+        .map(AddressCityModel.fromJson)
+        .whereType<AddressCityModel>()
+        .toList();
   }
 }
 

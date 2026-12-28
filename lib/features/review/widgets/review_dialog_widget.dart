@@ -199,7 +199,7 @@ class OrderDetails extends StatelessWidget {
 
     return LavkooAbout(
       picture: '${orderDetailsModel.productDetails?.thumbnailFullUrl?.path}',
-      name: orderDetailsModel.productDetails?.name ?? '',
+      name: orderDetailsModel.nameToRead,
       facts: [
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text('${getTranslated('price', context)}: ', style: quiet),

@@ -66,7 +66,7 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
       _balance = _userInfoModel?.walletBalance ?? 0;
       loyaltyPoint = _userInfoModel?.loyaltyPoint ?? 0;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
     return userID;

@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
@@ -25,6 +26,7 @@ import 'package:syriapharmacy/features/checkout/domain/repositories/checkout_rep
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service.dart';
 import 'package:syriapharmacy/features/checkout/screens/digital_payment_order_place_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/create_account_widget.dart';
+import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/marketing/widgets/marketing_consent_boxes_widget.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
@@ -225,22 +227,22 @@ void main() {
       ChangeNotifierProvider<OrderDetailsController>.value(
           value: OrderDetailsController(
               orderDetailsServiceInterface: _NoOrderAskedAbout())),
+      ChangeNotifierProvider<CouponController>.value(
+          value: CouponController(couponRepo: null)),
     ];
   }
 
   Finder boxOf(String channel) =>
       find.text(words('en', 'marketing_consent_$channel'));
 
-  /// Which boxes are ticked, read from what is drawn: the tick of a box that is not ticked is transparent.
+  /// Which boxes are ticked, read from what is drawn: a box that is not ticked has no mark in it.
   List<String> tickedBoxes(WidgetTester tester) => <String>[
         for (final String channel in _channels)
-          if (tester
-                  .widget<Icon>(find.descendant(
-                      of: find.ancestor(
-                          of: boxOf(channel), matching: find.byType(InkWell)),
-                      matching: find.byIcon(Icons.done_rounded)))
-                  .color !=
-              Colors.transparent)
+          if (tester.any(find.descendant(
+              of: find.byWidgetPredicate((Widget widget) =>
+                  widget is LavkooTick &&
+                  widget.label == words('en', 'marketing_consent_$channel')),
+              matching: find.byIcon(Icons.check_rounded))))
             channel,
       ];
 
@@ -467,7 +469,7 @@ void main() {
       await listenToTheTopics();
       di.sl.registerSingleton<DioClient>(client);
       if (asksForAnAccount) {
-        await tapOn(tester, find.byType(Checkbox));
+        await tapOn(tester, find.byType(LavkooTick).first);
       }
     }
 
@@ -504,7 +506,7 @@ void main() {
       await openTheCheckout(tester, asksForAnAccount: false);
       expect(find.byType(MarketingConsentBoxes), findsNothing);
 
-      await tapOn(tester, find.byType(Checkbox));
+      await tapOn(tester, find.byType(LavkooTick).first);
       expect(tickedBoxes(tester), isEmpty);
 
       await tapOn(tester, boxOf('push'));
@@ -554,7 +556,7 @@ void main() {
         (WidgetTester tester) async {
       await openTheCheckout(tester);
       await tapOn(tester, boxOf('push'));
-      await tapOn(tester, find.byType(Checkbox));
+      await tapOn(tester, find.byType(LavkooTick).first);
       server.answer = placed;
       await place(tester);
 

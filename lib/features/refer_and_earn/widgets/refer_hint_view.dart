@@ -1,43 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// How it goes, one step under the other, each behind its large number.
 class ReferHintView extends StatelessWidget {
-  final List<String> hintList;
   const ReferHintView({super.key, required this.hintList});
+
+  final List<String> hintList;
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
+    final look = LavkooLook.of(context);
 
-    return LavkooPanel(
-      title: getTranslated('how_it_works', context),
-      icon: Icons.info_outline_rounded,
-      child: Column(children: [
-        for (final (index, hint) in hintList.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(children: [
-              LavkooMark(
-                size: 36,
-                picture: Center(
-                  child: Text('${index + 1}',
-                      textScaler: TextScaler.noScaling,
-                      style: textBold.copyWith(
-                          fontSize: 15, height: 1, color: palette.primary)),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(hint,
-                    style: textRegular.copyWith(
-                        fontSize: 15, height: 1.6, color: palette.text)),
-              ),
-            ]),
-          ),
-      ]),
-    );
+    return Column(children: [
+      LavkooHeading(getTranslated('how_it_works', context)!,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4)),
+      for (final (index, hint) in hintList.indexed)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            SizedBox(
+              width: 58,
+              child: Text('${index + 1}',
+                  style: look.figure(54, color: look.garden.sandText)),
+            ),
+            Expanded(
+              child: Text(hint,
+                  style: textMedium.copyWith(
+                      fontSize: 16, height: 1.5, color: look.palette.text)),
+            ),
+          ]),
+        ),
+    ]);
   }
 }

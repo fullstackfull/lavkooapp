@@ -217,11 +217,11 @@ void main() {
     testWidgets('offers another country only when the shop lists more than one', (tester) async {
       final two = await _controllerOn('KW', stored: [_entry('SA'), _entry('KW', mode: 'maintenance')]);
       await pump(tester, two.controller);
-      expect(find.text(_words('en', 'choose_your_country')), findsOneWidget);
+      expect(find.text(_words('en', 'another_country')), findsOneWidget);
 
       final one = await _controllerOn('KW', stored: [_entry('KW', mode: 'maintenance')]);
       await pump(tester, one.controller);
-      expect(find.text(_words('en', 'choose_your_country')), findsNothing);
+      expect(find.text(_words('en', 'another_country')), findsNothing);
     });
 
     testWidgets('asks the server again, and what the answer says is what the controller says', (tester) async {
@@ -229,6 +229,7 @@ void main() {
       r.server.answer = [_entry('SA'), _entry('KW')];
       await pump(tester, r.controller);
 
+      await tester.ensureVisible(find.text(_words('en', 'try_again')));
       await tester.tap(find.text(_words('en', 'try_again')));
       await tester.pump();
       await tester.pump();

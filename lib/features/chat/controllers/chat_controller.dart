@@ -16,8 +16,10 @@ import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
+import 'package:syriapharmacy/helper/newest_list.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:get_thumbnail_video/index.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
@@ -82,69 +84,62 @@ class ChatController extends ChangeNotifier {
   bool _isSending = false;
   bool get isSending => _isSending;
 
-  Future<void> getChatList(int offset,
+  static const int _couriers = 0;
+
+  /// The kinds of talks, with couriers or with shops, that the shop did not give when they were asked for last.
+  final Set<int> _missingTalks = <int>{};
+  bool areTalksMissing(int kind) => _missingTalks.contains(kind);
+
+  ChatModel? talksOf(int kind) =>
+      kind == _couriers ? deliverymanChatModel : chatModel;
+
+  void _showTalks(int kind, ChatModel? talks) => kind == _couriers
+      ? deliverymanChatModel = talks
+      : chatModel = talks;
+
+  /// Reads a page of the talks of one kind. False where it did not come.
+  Future<bool> getChatList(int offset,
       {bool reload = true, int? userType}) async {
+    final int kind = userType ?? _userTypeIndex;
     if (reload) {
       notifyListeners();
     }
 
     if (offset == 1) {
-      if (offset == 1 && userType == 0) {
-        deliverymanChatModel = null;
-      } else if (offset == 1 && userType == 1) {
-        chatModel = null;
-      }
+      _missingTalks.remove(kind);
+      _showTalks(kind, null);
       if (userType == null) {
         notifyListeners();
       }
     }
 
-    ApiResponseModel apiResponse = await chatServiceInterface!.getChatList(
-        userType != null
-            ? userType == 0
-                ? 'delivery-man'
-                : 'seller'
-            : _userTypeIndex == 0
-                ? 'delivery-man'
-                : 'seller',
-        offset);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+    ApiResponseModel apiResponse = await chatServiceInterface!
+        .getChatList(kind == _couriers ? 'delivery-man' : 'seller', offset);
+
+    final bool hasCome = apiResponse.response?.statusCode == 200;
+    if (hasCome) {
+      final ChatModel page = ChatModel.fromJson(apiResponse.response!.data);
       if (offset == 1) {
-        if (userType == 0) {
-          deliverymanChatModel = null;
-          deliverymanChatModel = ChatModel.fromJson(apiResponse.response!.data);
-        } else {
-          chatModel = null;
-          chatModel = ChatModel.fromJson(apiResponse.response!.data);
-        }
+        _showTalks(kind, page);
       } else {
-        if (userType == 0) {
-          deliverymanChatModel?.chat
-              ?.addAll(ChatModel.fromJson(apiResponse.response!.data).chat!);
-          deliverymanChatModel?.offset =
-              (ChatModel.fromJson(apiResponse.response!.data).offset!);
-          deliverymanChatModel?.totalSize =
-              (ChatModel.fromJson(apiResponse.response!.data).totalSize!);
-        } else {
-          chatModel?.chat
-              ?.addAll(ChatModel.fromJson(apiResponse.response!.data).chat!);
-          chatModel?.offset =
-              (ChatModel.fromJson(apiResponse.response!.data).offset!);
-          chatModel?.totalSize =
-              (ChatModel.fromJson(apiResponse.response!.data).totalSize!);
-        }
+        talksOf(kind)
+          ?..chat?.addAll(page.chat!)
+          ..offset = page.offset
+          ..totalSize = page.totalSize;
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      if (offset == 1) _missingTalks.add(kind);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
-    // if(userType == null){
     notifyListeners();
-    // }
+    return hasCome;
   }
+
+  String? _searchedFor;
 
   Future<void> searchChat(
       BuildContext context, String search, int userIndex) async {
+    _searchedFor = search;
     _isLoading = true;
     searchChatModel = null;
     searchDeliverymanChatModel = null;
@@ -152,6 +147,8 @@ class ChatController extends ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse = await chatServiceInterface!
         .searchChat(userIndex == 0 ? 'seller' : 'delivery-man', search);
+    if (search != _searchedFor) return;
+
     if (apiResponse.response != null &&
         apiResponse.response?.statusCode == 200 &&
         apiResponse.response is! List) {
@@ -185,10 +182,19 @@ class ChatController extends ChangeNotifier {
 
   MessageModel? messageModel;
 
-  Future<void> getMessageList(BuildContext context, int? id, int offset,
+  final NewestList _talk = NewestList();
+
+  /// Whether the shop did not give the talk that was opened last.
+  bool _isTalkMissing = false;
+  bool get isTalkMissing => _isTalkMissing;
+
+  /// Reads a page of a talk. False where it did not come.
+  Future<bool> getMessageList(BuildContext context, int? id, int offset,
       {bool reload = true, int? userType}) async {
+    final int talk = _talk.askedFor(page: offset);
     if (reload) {
       messageModel = null;
+      _isTalkMissing = false;
     }
     _isLoading = true;
     ApiResponseModel apiResponse = await chatServiceInterface!.getMessageList(
@@ -201,8 +207,10 @@ class ChatController extends ChangeNotifier {
                 : 'seller',
         id,
         offset);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+    if (!_talk.isStill(talk)) return true;
+
+    final bool hasCome = apiResponse.response?.statusCode == 200;
+    if (hasCome) {
       final model = MessageModel.fromJson(apiResponse.response?.data);
 
       if (offset == 1) {
@@ -214,46 +222,45 @@ class ChatController extends ChangeNotifier {
         messageModel?.message?.addAll(model.message ?? []);
       }
     } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
+      _isTalkMissing = messageModel == null;
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     _isLoading = false;
     notifyListeners();
+    return hasCome;
   }
 
-  Future<http.StreamedResponse> sendMessage(MessageBody messageBody,
-      {int? userType}) async {
+  /// Whether the shop has it. What could not be sent stays picked, so that it can be sent again.
+  Future<bool> sendMessage(MessageBody messageBody, {int? userType}) async {
     _isSending = true;
     notifyListeners();
 
-    http.StreamedResponse response = await chatServiceInterface!.sendMessage(
-        messageBody,
-        userType != null
-            ? userType == 0
-                ? 'delivery-man'
-                : 'seller'
-            : _userTypeIndex == 0
-                ? 'delivery-man'
-                : 'seller',
-        getXFileFromMediaFileModel(pickedMediaStored ?? []) ?? [],
-        pickedFiles ?? []);
+    final isToCourier = (userType ?? _userTypeIndex) == 0;
+    bool isSent = false;
+    try {
+      final http.StreamedResponse response =
+          await chatServiceInterface!.sendMessage(
+              messageBody,
+              isToCourier ? 'delivery-man' : 'seller',
+              getXFileFromMediaFileModel(pickedMediaStored ?? []) ?? [],
+              pickedFiles ?? []);
+      isSent = response.statusCode == 200;
+    } on Exception {
+      // Without a connection there is no answer at all.
+    }
 
-    if (response.statusCode == 200) {
+    if (isSent) {
       getMessageList(Get.context!, messageBody.id, 1,
           reload: false, userType: userType);
       getChatList(1, userType: userType);
       _pickedImageFiles = [];
       pickedMediaStored = [];
+      pickedFiles = [];
     }
 
-    _pickedImageFiles = [];
-    pickedMediaStored = [];
-    pickedFiles = [];
-
     _isSending = false;
-
     notifyListeners();
-    return response;
+    return isSent;
   }
 
   Future<ApiResponseModel> seenMessage(
@@ -347,33 +354,29 @@ class ChatController extends ChangeNotifier {
 
       for (PlatformFile file in validatedFiles) {
         if (isVideoExtension(file.path ?? '')) {
-          double size =
+          final num largest = configModel?.systemGeneralFileUploadMaxSize ??
+              AppConstants.maxSizeOfASingleFile;
+          final double size =
               await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
 
-          final thumbnailPath = await generateThumbnail(file.path ?? '');
-          if (thumbnailPath != null &&
-              size <=
-                  (configModel?.systemGeneralFileUploadMaxSize ??
-                      AppConstants.maxSizeOfASingleFile)) {
-            pickedMediaStored?.add(MediaFileModel(
-                file: file.xFile, thumbnailPath: thumbnailPath, isVideo: true));
+          if (size > largest) {
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_file_size', Get.context!), largest);
           } else {
-            showCustomSnackBarWidget(
-                '${getTranslated('maximum_file_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB',
-                Get.context!,
-                snackBarType: SnackBarType.warning);
+            pickedMediaStored?.add(MediaFileModel(
+                file: file.xFile,
+                thumbnailPath: await generateThumbnail(file.path ?? ''),
+                isVideo: true));
           }
         } else {
-          double value =
+          final num largest = configModel?.systemImageFileUploadMaxSize ??
+              AppConstants.fileImageMaxLimit;
+          final double size =
               await ImageValidationHelper.getImageSizeFromXFile(file.xFile);
 
-          if (value >
-              (configModel?.systemImageFileUploadMaxSize ??
-                  AppConstants.fileImageMaxLimit)) {
-            showCustomSnackBarWidget(
-                '${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB',
-                Get.context!,
-                snackBarType: SnackBarType.warning);
+          if (size > largest) {
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_image_size', Get.context!), largest);
           } else {
             pickedMediaStored?.add(MediaFileModel(
               file: file.xFile,
@@ -427,19 +430,29 @@ class ChatController extends ChangeNotifier {
     return videoExtensions.contains(fileExtension);
   }
 
+  void _sayHowLargeItMayBe(String? what, num megabytes) =>
+      showCustomSnackBarWidget(
+          '$what: ${keptApart('${megabytes.round()}\u00A0MB')}',
+          Get.context!,
+          snackBarType: SnackBarType.warning);
+
+  /// A still of a film, or null where the telephone cannot make one: a film that cannot be read is sent and shown without it.
   Future<String?> generateThumbnail(String filePath) async {
-    final directory = await getTemporaryDirectory();
+    try {
+      final directory = await getTemporaryDirectory();
+      final still = await VideoThumbnail.thumbnailFile(
+        video: filePath,
+        thumbnailPath: directory.path,
+        imageFormat: ImageFormat.PNG,
+        maxHeight: 100,
+        maxWidth: 200,
+        quality: 1,
+      );
 
-    final thumbnailPath = await VideoThumbnail.thumbnailFile(
-      video: filePath, // Replace with your video URL
-      thumbnailPath: directory.path,
-      imageFormat: ImageFormat.PNG,
-      maxHeight: 100,
-      maxWidth: 200,
-      quality: 1,
-    );
-
-    return thumbnailPath.path;
+      return still.path;
+    } catch (_) {
+      return null;
+    }
   }
 
   void showSuffixIcon(BuildContext context, String text) {
@@ -565,20 +578,19 @@ class ChatController extends ChangeNotifier {
       bool hasInvalidFile = false;
 
       if (platformFile != null) {
+        final num largest =
+            Provider.of<SplashController>(Get.context!, listen: false)
+                    .configModel
+                    ?.systemGeneralFileUploadMaxSize ??
+                AppConstants.maxSizeOfASingleFile;
+
         for (var file in platformFile) {
-          double fileSize =
+          final double fileSize =
               ImageValidationHelper.getFileSizeFromPlatformFileToDouble(file);
 
-          if (!hasInvalidFile &&
-              fileSize >
-                  (Provider.of<SplashController>(Get.context!, listen: false)
-                          .configModel
-                          ?.systemGeneralFileUploadMaxSize ??
-                      AppConstants.maxSizeOfASingleFile)) {
-            showCustomSnackBarWidget(
-                '${getTranslated('maximum_file_size', Get.context!)} ${(Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.maxSizeOfASingleFile)}MB',
-                Get.context!,
-                snackBarType: SnackBarType.warning);
+          if (!hasInvalidFile && fileSize > largest) {
+            _sayHowLargeItMayBe(
+                getTranslated('maximum_file_size', Get.context!), largest);
           } else if (allowedFileExtensions
               .contains(file.extension?.toLowerCase())) {
             validatedFiles.add(file);
@@ -615,13 +627,6 @@ class ChatController extends ChangeNotifier {
 
   void downloadFile(
       String url, String dir, String openFileUrl, String fileName) async {
-    var snackBar = SnackBar(
-      content: Text(getTranslated('downloading', Get.context!) ?? 'Downloading...'),
-      backgroundColor: Colors.black54,
-      duration: const Duration(seconds: 1),
-    );
-    ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
-
     final task = await FlutterDownloader.enqueue(
       url: url,
       savedDir: dir,
@@ -631,23 +636,23 @@ class ChatController extends ChangeNotifier {
       openFileFromNotification: true,
     );
 
-    if (kDebugMode) {
-      print('-----task-----${task != null} || $openFileUrl');
+    if (task == null) {
+      _sayThatNothingWasKept();
+      return;
     }
 
-    if (task != null) {
-      await OpenFile.open(openFileUrl);
-    }
+    showCustomSnackBarWidget(
+        getTranslated('downloading', Get.context!), Get.context!);
+    await OpenFile.open(openFileUrl);
   }
 
+  void _sayThatNothingWasKept() => showCustomSnackBarWidget(
+      getTranslated('failed_to_download_files', Get.context!), Get.context!,
+      snackBarType: SnackBarType.error);
+
   Future<void> multiDownload(List<String> urls, String zipFileName) async {
-    var snackBar = SnackBar(
-      content: Text(getTranslated('preparing_download', Get.context!) ??
-          'Preparing download...'),
-      backgroundColor: Colors.black54,
-      duration: const Duration(seconds: 1),
-    );
-    ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+    showCustomSnackBarWidget(
+        getTranslated('preparing_download', Get.context!), Get.context!);
 
     try {
       // Temporary directory for storing files and zip
@@ -678,13 +683,8 @@ class ChatController extends ChangeNotifier {
       encoder.close();
 
       // Notify user about downloading ZIP
-      snackBar = SnackBar(
-        content: Text(getTranslated('downloading_zip_file', Get.context!) ??
-            'Downloading ZIP file...'),
-        backgroundColor: Colors.black54,
-        duration: const Duration(seconds: 2),
-      );
-      ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+      showCustomSnackBarWidget(
+          getTranslated('downloading_zip_file', Get.context!), Get.context!);
 
       // Save ZIP file to specified location
       final dir = await getExternalStorageDirectory(); // Adjust as needed
@@ -695,13 +695,7 @@ class ChatController extends ChangeNotifier {
       await OpenFile.open(savedZipFile.path);
     } catch (e) {
       debugPrint('Error: $e');
-      snackBar = SnackBar(
-        content: Text(getTranslated('failed_to_download_files', Get.context!) ??
-            'Failed to download files'),
-        backgroundColor: Colors.red,
-        duration: const Duration(seconds: 2),
-      );
-      ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
+      _sayThatNothingWasKept();
     }
   }
 

@@ -26,12 +26,22 @@ class DateConverter {
         .format(day);
   }
 
+  static String monthOf(DateTime moment) {
+    final day = moment.toLocal();
+    return _written(day.year == DateTime.now().year ? 'MMM' : 'MMM yyyy')
+        .format(day);
+  }
+
   static String monthAndYearOf(DateTime moment) =>
       _written('MMMM yyyy').format(moment.toLocal());
 
   /// The hour, which no line ever parts from its half of the day.
   static String timeOf(DateTime moment) =>
       _written('h:mm a').format(moment.toLocal()).replaceAll(' ', '\u00A0');
+
+  /// The day and the hour as short as they can be told, where the year goes without saying.
+  static String shortMomentOf(DateTime moment) =>
+      _written('d MMM h:mm a').format(moment.toLocal());
 
   /// Until when something lasts that is over at [end]: the day alone where that is midnight, which nobody counts to the day that begins
   /// then, and else the day and the time.
@@ -48,16 +58,12 @@ class DateConverter {
     return moment == null ? written : '${dayOf(moment)} ${timeOf(moment)}';
   }
 
-  static String localToIsoString(DateTime dateTime) {
-    return _written('d MMMM, yyyy ').format(dateTime.toLocal());
-  }
-
   static String formatDate(DateTime dateTime) {
     return DateFormat('yyyy-MM-dd hh:mm:ss').format(dateTime);
   }
 
   static String estimatedDate(DateTime dateTime) {
-    return _written('dd MMM yyyy').format(dateTime);
+    return _written('d MMM yyyy').format(dateTime);
   }
 
   static DateTime convertStringToDatetime(String dateTime) {
@@ -250,7 +256,7 @@ class DateConverter {
 
   static String getRelativeDateStatus(String inputDate, BuildContext context) {
     try {
-      final parsedDate = DateTime.parse(inputDate);
+      final parsedDate = DateTime.parse(inputDate).toLocal();
       final currentDate = DateTime.now();
       final normalizedParsedDate =
           DateTime(parsedDate.year, parsedDate.month, parsedDate.day);

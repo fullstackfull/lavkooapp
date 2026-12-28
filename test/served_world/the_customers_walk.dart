@@ -40,8 +40,11 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
 
   await putInTheCart(customer);
   await checkOut(customer, by: 'PayTabs');
+  // The thanks name the order that was placed just now and no other.
   await customer.see(find.textContaining('#100002'));
-  // The thanks for the order name it before the list under them has been told of it.
+  await customer.see(find.text('275.00 AED'));
+
+  RouterHelper.getOrderScreenRoute(action: RouteAction.push);
   await customer.see(find.text(customer.words('confirmed')));
   expect(find.text('275.00 AED'), findsNWidgets(2));
   expect(find.text(customer.words('confirmed')), findsOneWidget,
@@ -49,6 +52,7 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
   expect(find.text(customer.words('pending')), findsOneWidget,
       reason: 'the courier is still to be paid');
   isReadFromTheRight(tester);
+  await customer.goBack();
 
   await customer.tap(find.text(customer.words('explore_more_items')));
   await customer.see(homePageOf('AE'));

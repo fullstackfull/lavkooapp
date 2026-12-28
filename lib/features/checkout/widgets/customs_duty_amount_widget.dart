@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/shipping/customs_duty.dart';
-import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// What the shop quotes for customs duty, shown before the customer pays (H1-09).
 ///
@@ -33,34 +33,32 @@ class CustomsDutyAmountWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(getTranslated('customs_duty', context) ?? '', style: textRegular),
-              Text(
-                duty.isPayable ? PriceConverter.convertPrice(context, duty.amount) : '—',
-                style: textRegular,
-              ),
-            ],
-          ),
-          if (duty.notice != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                duty.notice!,
-                style: textRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
+    final palette = LavkooLook.of(context).palette;
+    final name = getTranslated('customs_duty', context) ?? '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (duty.isPayable)
+          LavkooSumLine(LavkooSum(name, duty.amount ?? 0))
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(name,
+                    style: textRegular.copyWith(
+                        fontSize: 14.5, color: palette.text)),
+                Text('—', style: textRegular.copyWith(color: palette.text)),
+              ],
             ),
-        ],
-      ),
+          ),
+        if (duty.notice case final notice?)
+          Text(notice,
+              style: textMedium.copyWith(
+                  fontSize: 13, height: 1.5, color: palette.warning)),
+      ],
     );
   }
 }

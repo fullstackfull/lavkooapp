@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -202,11 +203,15 @@ class LavkooAbout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final photo = CustomImageWidget(image: picture, fit: BoxFit.cover);
     final about = Row(children: [
       isRound
-          ? LavkooMedal(size: 68, child: photo)
-          : LavkooNiche(width: 68, height: 84, child: photo),
+          ? LavkooMedal(
+              size: 68,
+              child: LavkooPictureOrLetter(name: name, picture: picture))
+          : LavkooNiche(
+              width: 68,
+              height: 84,
+              child: CustomImageWidget(image: picture, fit: BoxFit.cover)),
       const SizedBox(width: 14),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

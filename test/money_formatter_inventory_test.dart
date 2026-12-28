@@ -72,24 +72,26 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the water drunk and its goal, in litres'),
   'lib/features/health/trackers/sleep_tracker_screen.dart':
       _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
-  'lib/features/loyaltyPoint/screens/loyalty_point_screen.dart': _Looked(
-      count: 1,
-      use: _Use.points,
-      reason: 'the points of one movement of the customer, a count of points'),
+  'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
+      _Looked(
+          count: 2,
+          use: _Use.points,
+          reason:
+              'all the points of the customer, as they are typed and as the chip that types them says'),
   'lib/features/loyaltyPoint/widget/loyalty_point_info_widget.dart': _Looked(
       count: 2,
       use: _Use.points,
       reason:
           'the loyalty points of the customer, and the earn rate the shop sends as a percentage -- a count of points and a percentage, neither of them an amount of money'),
-  'lib/features/more/widgets/square_item_widget.dart': _Looked(
+  'lib/features/loyaltyPoint/widget/points_diary.dart': _Looked(
+      count: 1,
+      use: _Use.points,
+      reason: 'the points of one movement of the customer, a count of points'),
+  'lib/features/more/widgets/account_purse.dart': _Looked(
       count: 1,
       use: _Use.points,
       reason:
           'the loyalty points; the wallet balance in the same widget goes through PriceConverter.convertPrice'),
-  'lib/features/order_details/widgets/review_button_widget.dart': _Looked(
-      count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
-      count: 1, use: _Use.rating, reason: 'the rating given to an order'),
   'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
       count: 1,
       use: _Use.fileSize,
@@ -130,9 +132,10 @@ const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
           'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
   'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
       _Looked(
-          count: 1,
+          count: 2,
           use: _Use.points,
-          reason: 'how many points one unit of money is worth'),
+          reason:
+              'how many points one unit of money is worth; the import is counted with its use'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,

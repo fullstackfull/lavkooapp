@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
+import 'package:syriapharmacy/features/chat/domain/models/chat_model.dart';
+import 'package:syriapharmacy/features/chat/widgets/chat_item_widget.dart';
+import 'package:syriapharmacy/features/chat/widgets/whom_to_talk_to.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/not_loggedin_widget.dart';
-import 'package:syriapharmacy/features/chat/widgets/chat_item_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 class InboxScreen extends StatefulWidget {
   final bool isBackButtonExist;
@@ -34,6 +36,7 @@ class InboxScreen extends StatefulWidget {
 
 class _InboxScreenState extends State<InboxScreen> {
   TextEditingController searchController = TextEditingController();
+  final ScrollController _scroll = ScrollController();
 
   /// Whom the customer talks to: 0 whoever brings the orders, 1 the shops.
   late int _whom = widget.initIndex;
@@ -44,17 +47,18 @@ class _InboxScreenState extends State<InboxScreen> {
     final ChatController chatController =
         Provider.of<ChatController>(context, listen: false);
 
-    chatController.setUserTypeIndex(context, 0, isUpdate: false);
+    chatController.setUserTypeIndex(context, _whom, isUpdate: false);
     chatController.resetIsSearchComplete(isUpdate: false);
 
     isGuestMode =
         !Provider.of<AuthController>(context, listen: false).isLoggedIn();
 
-    if (widget.fromNotification) {
-      chatController.setUserTypeIndex(context, widget.initIndex,
-          isUpdate: false);
-      chatController.getChatList(1, reload: false, userType: 0);
-      chatController.getChatList(1, reload: false, userType: 1);
+    if (!isGuestMode) {
+      for (final int kind in const [0, 1]) {
+        if (widget.fromNotification || chatController.talksOf(kind) == null) {
+          chatController.getChatList(1, reload: false, userType: kind);
+        }
+      }
     }
 
     if (!isGuestMode && !widget.fromDashboard) {
@@ -71,6 +75,7 @@ class _InboxScreenState extends State<InboxScreen> {
   @override
   void dispose() {
     searchController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -105,6 +110,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
     return LavkooPage(
       title: getTranslated('inbox', context) ?? '',
+      controller: _scroll,
       hasBack: !widget.fromDashboard,
       onBack: () {
         if (Navigator.of(context).canPop()) {
@@ -118,6 +124,7 @@ class _InboxScreenState extends State<InboxScreen> {
           ? null
           : () async {
               searchController.clear();
+              chat.showSuffixIcon(context, '');
               await chat.getChatList(1, userType: _whom);
             },
       slivers: [
@@ -147,41 +154,81 @@ class _InboxScreenState extends State<InboxScreen> {
             ),
           ),
           SliverToBoxAdapter(
-            child: LavkooSegments(labels: [
-              getTranslated('delivery-man', context)!,
-              getTranslated('vendor', context)!,
-            ], index: _whom, onSelect: _choose),
-          ),
-          if (talks == null)
-            const SliverToBoxAdapter(
-                child: LavkooSkeleton(count: 6, height: 76))
-          else if (talks.chat?.isEmpty ?? true)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: NoInternetOrDataScreenWidget(
-                  isNoInternet: false,
-                  message:
-                      _whom == 0 ? 'no_deliveryman_found' : 'no_vendor_found',
-                  icon: _whom == 0
-                      ? Images.deliverymanPlaceholder
-                      : Images.sellerPlaceholder),
-            )
-          else
-            SliverList.separated(
-              itemCount: talks.chat!.length,
-              separatorBuilder: (context, _) => Divider(
-                  height: 1,
-                  indent: 88,
-                  endIndent: 16,
-                  color: LavkooLook.of(context).palette.border),
-              itemBuilder: (context, index) => ChatItemWidget(
-                chat: talks.chat![index],
-                chatProvider: chat,
-                callBack: () => talks.chat![index].unseenMessageCount = 0,
-              ).animateListEntrance(index),
-            ),
+              child: WhomToTalkTo(index: _whom, onChoose: _choose)),
+          _talks(chat, talks),
         ],
       ],
     );
   }
+
+  Widget _talks(ChatController chat, ChatModel? talks) {
+    final all = talks?.chat;
+    if (all?.isNotEmpty ?? false) {
+      return LavkooPager(
+        controller: _scroll,
+        onPaginate: (offset) =>
+            chat.getChatList(offset, reload: false, userType: _whom),
+        totalSize: talks!.totalSize,
+        offset: int.tryParse(talks.offset ?? '') ?? 1,
+        sliver: SliverList.builder(
+          itemCount: all!.length,
+          itemBuilder: (context, index) => ChatItemWidget(
+            chat: all[index],
+            isShop: _whom != 0,
+            onRead: () => all[index].unseenMessageCount = 0,
+          ),
+        ),
+      );
+    }
+    if (talks == null && !chat.areTalksMissing(_whom)) {
+      return const SliverToBoxAdapter(child: _TalkBones());
+    }
+
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: talks == null
+          ? LavkooAskAgain(onAsk: () => chat.getChatList(1, userType: _whom))
+          : LavkooEmpty(
+              scene: chat.isSearchComplete
+                  ? LavkooScene.searchNone
+                  : LavkooScene.chat,
+              title: getTranslated(
+                  chat.isSearchComplete ? 'no_talk_found' : 'no_talk_yet',
+                  context)!,
+              note: getTranslated(
+                  chat.isSearchComplete
+                      ? 'no_talk_found_note'
+                      : _whom == 0
+                          ? 'no_deliveryman_found'
+                          : 'no_vendor_found',
+                  context)),
+    );
+  }
+}
+
+/// The talks before the shop has answered.
+class _TalkBones extends StatelessWidget {
+  const _TalkBones();
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Column(children: [
+          for (var row = 0; row < 5; row++)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(children: [
+                const LavkooBone(
+                    width: 58, height: 58, outline: NicheOutline(foot: 29)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(children: [
+                    LavkooBone.line(16, share: .5),
+                    const SizedBox(height: 8),
+                    LavkooBone.line(13, share: .85),
+                  ]),
+                ),
+              ]),
+            ),
+        ]),
+      );
 }

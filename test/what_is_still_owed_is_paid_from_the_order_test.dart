@@ -67,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Sami');
     await tester.enterText(find.byType(TextField).at(1), 'T-778899');
-    await tester.tap(find.text(words('en', 'proceed')));
+    await tester.tap(find.text(words('en', 'send_transfer')));
     await tester.pump();
 
     expect(shop.written, [

@@ -59,6 +59,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   CurrencyList? _defaultCurrency;
   int? _currencyIndex;
   bool _hasConnection = true;
+  bool _isOutOfReach = false;
   bool _fromSetting = false;
   bool _firstTimeConnectionCheck = true;
   bool _onOff = true;
@@ -72,7 +73,12 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       _usdCurrency ?? _myCurrency ?? _defaultCurrency;
   CurrencyList? get defaultCurrency => _defaultCurrency;
   int? get currencyIndex => _currencyIndex;
+
+  /// Whether the shop was reached when its config was asked for last, be it that it could not answer.
   bool get hasConnection => _hasConnection;
+
+  /// Whether there is no shop to open: its config did not come, and none is kept from an earlier visit.
+  bool get isOutOfReach => _isOutOfReach;
   bool get fromSetting => _fromSetting;
   bool get firstTimeConnectionCheck => _firstTimeConnectionCheck;
   BuildContext? _buildContext;
@@ -130,6 +136,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
     }
 
     _hasConnection = true;
+    _isOutOfReach = false;
     ApiResponseModel apiResponse = await splashServiceInterface!.getConfig();
     if (!StorefrontScope.isCurrent(storefront)) return false;
 
@@ -220,11 +227,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       isSuccess = true;
     } else {
       isSuccess = false;
-      if (apiResponse.response == null) {
-        _hasConnection = false;
-      } else {
-        ApiChecker.checkApi(apiResponse);
-      }
+      _hasConnection = !apiResponse.unanswered;
+      _isOutOfReach = configLocalData == null;
     }
     notifyListeners();
 

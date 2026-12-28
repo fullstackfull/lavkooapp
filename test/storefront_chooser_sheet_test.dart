@@ -21,6 +21,7 @@ import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_she
 import 'package:syriapharmacy/features/storefront/widgets/storefront_settings_entry.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 import 'the_apps_theme.dart';
@@ -296,7 +297,7 @@ void main() {
           ),
         );
 
-    final Finder entry = find.text('Choose your country');
+    final Finder entry = find.text(_words('en', 'choose_your_country'));
 
     testWidgets(
         'is not there while storefronts are off, whatever the server listed',
@@ -503,10 +504,13 @@ void main() {
         controller: await controllerWith(answered: served, chosen: 'AE'),
       );
 
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.byIcon(Icons.circle_outlined), findsNWidgets(2));
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(
+          find.byWidgetPredicate(
+              (Widget widget) => widget is LavkooChoice && !widget.isChosen),
+          findsNWidgets(2));
       final double checkY =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dy;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dy;
       expect(
         (checkY - tester.getCenter(find.text('United Arab Emirates')).dy).abs(),
         lessThan(40),
@@ -520,7 +524,7 @@ void main() {
           controller: await controllerWith(answered: served));
 
       final double checkY =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dy;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dy;
       expect((checkY - tester.getCenter(find.text('Saudi Arabia')).dy).abs(),
           lessThan(40));
     });
@@ -545,7 +549,7 @@ void main() {
       await tester.pump();
 
       final double checkY =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dy;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dy;
       expect((checkY - tester.getCenter(find.text('Kuwait')).dy).abs(),
           lessThan(40));
     });
@@ -637,7 +641,7 @@ void main() {
       await tester.tap(find.byType(CustomButton));
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LavkooRings), findsOneWidget);
       expect(find.bySemanticsLabel(_words('en', 'loading')), findsOneWidget,
           reason: 'what a screen reader hears');
 
@@ -646,7 +650,7 @@ void main() {
       await tester.pump();
       expect(log, <String>['switch to KW']);
       final double checkY =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dy;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dy;
       expect((checkY - tester.getCenter(find.text('Kuwait')).dy).abs(),
           lessThan(40),
           reason: 'the mark stays on the storefront being switched to');
@@ -749,7 +753,7 @@ void main() {
 
       await pumpSheet(tester, controller: controller);
       final double markInEnglish =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dx;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dx;
       final double nameInEnglish =
           tester.getCenter(find.text('Saudi Arabia')).dx;
       expect(markInEnglish, greaterThan(nameInEnglish));
@@ -758,7 +762,7 @@ void main() {
       await pumpSheet(tester,
           controller: controller, locale: const Locale('ar'));
       final double markInArabic =
-          tester.getCenter(find.byIcon(Icons.check_circle)).dx;
+          tester.getCenter(find.byIcon(Icons.check_rounded)).dx;
       final double nameInArabic =
           tester.getCenter(find.text(_words('ar', 'storefront_name_sa'))).dx;
       expect(markInArabic, lessThan(nameInArabic));

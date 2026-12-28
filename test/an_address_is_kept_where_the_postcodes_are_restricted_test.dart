@@ -29,7 +29,7 @@ void main() {
 
     expect(form.currentState!.validate(), isFalse);
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(DeliveryPostcodeWidget));
     await tester.pumpAndSettle();
     await tester.tap(find.text('31952').last);
     await tester.pumpAndSettle();

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
 class RemoveFromAddressBottomSheet extends StatelessWidget {
@@ -20,10 +20,10 @@ class RemoveFromAddressBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LavkooConfirm(
-      picture: Image.asset(Images.removeAddress),
+      scene: LavkooScene.pin,
       title: getTranslated('remove_this_address', context)!,
       note: getTranslated('address_will_remove', context),
-      confirm: getTranslated('remove', context)!,
+      confirm: getTranslated('delete', context)!,
       isDanger: true,
       onConfirm: () => _confirm(context),
     );

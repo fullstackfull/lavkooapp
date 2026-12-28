@@ -99,6 +99,10 @@ class OrderDetailsModel {
     _latestEditHistory = latestEditHistory;
   }
 
+  /// The product's name in the reader's language: the line itself keeps the one it was sold under, in the shop's.
+  String? _nameOfToday;
+  String get nameToRead => _nameOfToday ?? _productDetails?.name ?? '';
+
   int? get id => _id;
   int? get orderId => _orderId;
   int? get productId => _productId;
@@ -133,6 +137,9 @@ class OrderDetailsModel {
     }
     if (json['product_details'] != null) {
       _productDetails = Product.fromJson(json['product_details']);
+    }
+    if (json['product_all_status'] case final Map product) {
+      _nameOfToday = product['name']?.toString();
     }
     _qty = json['qty'];
     _price = double.parse('${json['price']}');

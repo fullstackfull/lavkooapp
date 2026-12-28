@@ -149,7 +149,8 @@ class HomePage extends StatefulWidget {
             .getShopAgainFromRecentStore();
         final orderController =
             Provider.of<OrderController>(Get.context!, listen: false);
-        if ((orderController.orderModel?.orders?.isEmpty ?? true) || reload) {
+        if ((orderController.deliveredOrderModel?.orders?.isEmpty ?? true) ||
+            reload) {
           orderController.getOrderList(1, 'delivered', type: 'reorder');
         }
       }

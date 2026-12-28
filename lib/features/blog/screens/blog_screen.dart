@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_app_bar_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_loader_widget.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/features/blog/widgets/magazine_page.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class BlogScreen extends StatefulWidget {
@@ -22,138 +18,86 @@ class BlogScreen extends StatefulWidget {
 
 class _BlogScreenState extends State<BlogScreen> {
   late final WebViewController _controller;
-  bool isWebLoadingFinished = false;
-  late String currentUrl;
 
-  void _instantiateWebController() {
-    final SplashController splashController =
-        Provider.of<SplashController>(context, listen: false);
+  /// How much of the page that was asked for last has come.
+  double _come = 0;
+  bool _isMissing = false;
 
-    final WebViewController controller = WebViewController();
-    controller
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onProgress: (int progress) {
-            debugPrint('WebView is loading (progress : $progress%)');
-          },
-          onPageStarted: (String url) {
-            debugPrint('Page started loading: $url');
-          },
-          onPageFinished: (String url) {
-            if (!isWebLoadingFinished) {
-              setState(() {
-                isWebLoadingFinished = true;
-              });
-            }
-            if (_isBlogNotActive(redirectUrl: url)) {
-              splashController.initConfig(context, null, null);
+      ..setNavigationDelegate(NavigationDelegate(
+        onProgress: (progress) => _showComing(progress / 100),
+        onPageStarted: (_) => _showComing(0),
+        onPageFinished: _readPage,
+        onWebResourceError: (error) {
+          if (error.isForMainFrame ?? false) {
+            setState(() => _isMissing = true);
+          }
+        },
+      ))
+      ..loadRequest(_address);
+  }
 
-              RouterHelper.getDashboardRoute(
-                  action: RouteAction.pushReplacement);
-            }
-            debugPrint('Page finished loading: $url');
-          },
-          onWebResourceError: (WebResourceError error) {
-            debugPrint('''
-            Page resource error:
-              code: ${error.errorCode}
-              description: ${error.description}
-              errorType: ${error.errorType}
-              isForMainFrame: ${error.isForMainFrame}
-            ''');
-          },
-        ),
-      )
-      ..loadRequest(Uri.parse(currentUrl));
+  /// The magazine in the language and the light the customer reads the shop in.
+  Uri get _address {
+    final locale = context.read<LocalizationController>().locale.languageCode;
+    final theme = context.read<ThemeController>().darkTheme ? 'dark' : 'light';
 
-    _controller = controller;
+    return Uri.parse('${widget.url}?theme=$theme&locale=$locale');
+  }
+
+  void _showComing(double share) {
+    if (mounted) setState(() => _come = share);
+  }
+
+  void _readPage(String url) {
+    _showComing(1);
+    if (!_isBlogNotActive(redirectUrl: url) || !mounted) return;
+
+    context.read<SplashController>().initConfig(context, null, null);
+    RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
   }
 
   bool _isBlogNotActive({required String redirectUrl}) =>
       !redirectUrl.contains('app/');
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
+  /// One page of the magazine back, and out of it from the first.
+  Future<void> _goBack() async {
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
+    } else if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
 
-    final String locale =
-        Provider.of<LocalizationController>(context, listen: false)
-            .locale
-            .languageCode;
-    final String theme =
-        Provider.of<ThemeController>(context, listen: false).darkTheme
-            ? 'dark'
-            : 'light';
-
-    currentUrl = '${widget.url}?theme=$theme&locale=$locale';
-
-    _instantiateWebController();
+  void _askAgain() {
+    setState(() {
+      _isMissing = false;
+      _come = 0;
+    });
+    _controller.reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    /// WebView background color
-    _controller.setBackgroundColor(Theme.of(context).highlightColor);
+    _controller.setBackgroundColor(LavkooLook.of(context).palette.background);
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (canPop, _) async {
-        if (await _controller.canGoBack()) {
-          _controller.goBack();
-          return;
-        }
-
-        if (canPop) return;
-
-        if (context.mounted) {
-          Navigator.of(context).pop();
-        }
+      onPopInvokedWithResult: (hasPopped, _) {
+        if (!hasPopped) _goBack();
       },
-      child: Scaffold(
-          appBar: CustomAppBar(
-            title: getTranslated('blog', context)!,
-            centerTitle: true,
-            onBackPressed: () async {
-              if (await _controller.canGoBack()) {
-                _controller.goBack();
-              } else {
-                if (context.mounted) {
-                  Navigator.of(context).pop();
-                }
-              }
-            },
-            reset: InkWell(
-              splashColor: Theme.of(context).splashColor,
-              highlightColor: Theme.of(context).splashColor,
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: const _CrossIconButtonAppBar(),
-            ),
-            showResetIcon: true,
-          ),
-          body: Stack(children: [
-            WebViewWidget(controller: _controller),
-            isWebLoadingFinished
-                ? const SizedBox.shrink()
-                : const Center(child: CustomLoaderWidget())
-          ])),
-    );
-  }
-}
-
-class _CrossIconButtonAppBar extends StatelessWidget {
-  const _CrossIconButtonAppBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-          vertical: Dimensions.paddingSizeExtraSmall),
-      child: CustomAssetImageWidget(Images.crossIcon),
+      child: MagazinePage(
+        come: _come,
+        isMissing: _isMissing,
+        onBack: _goBack,
+        onClose: () => Navigator.of(context).pop(),
+        onAgain: _askAgain,
+        child: WebViewWidget(controller: _controller),
+      ),
     );
   }
 }

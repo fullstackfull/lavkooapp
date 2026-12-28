@@ -1,80 +1,158 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/coupon/widgets/coupon_item_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// Where a coupon is put in: its code by hand, or one of the tickets the shop offers with one touch.
+/// It stays open until the shop has answered, and says beside the field why one is not taken.
 class CouponBottomSheetWidget extends StatefulWidget {
   final double orderAmount;
-  const CouponBottomSheetWidget({super.key, required this.orderAmount});
+
+  /// What was typed the last time, so that it is still there.
+  final TextEditingController? typed;
+  const CouponBottomSheetWidget(
+      {super.key, required this.orderAmount, this.typed});
   @override
   State<CouponBottomSheetWidget> createState() =>
       _CouponBottomSheetWidgetState();
 }
 
 class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
-  TextEditingController couponController = TextEditingController();
+  late final TextEditingController _code =
+      widget.typed ?? TextEditingController();
+  final GlobalKey<FormState> _form = GlobalKey();
+  final GlobalKey _field = GlobalKey();
+  String? _refusal;
+  int _refusals = 0;
 
-  void _apply(CouponController coupon) {
-    if (couponController.text.isEmpty) return;
-    coupon.applyCoupon(context, couponController.text, widget.orderAmount);
-    Navigator.of(context).pop();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final coupon = context.read<CouponController>();
+      if (coupon.availableCouponList == null) coupon.getAvailableCouponList();
+    });
+  }
+
+  Future<void> _put(CouponController coupon) async {
+    final code = _code.text.trim();
+    if (code.isEmpty || coupon.isLoading) return;
+    _say(null);
+    final refusal = await coupon.applyCoupon(context, code, widget.orderAmount);
+    if (!mounted) return;
+    if (refusal == null) {
+      LavkooTouch.success();
+      Navigator.of(context).pop();
+      return;
+    }
+    LavkooTouch.error();
+    _refusals++;
+    _say(refusal);
+    if (_field.currentContext case final field? when field.mounted) {
+      Scrollable.ensureVisible(field,
+          duration: LavkooMotion.of(context).duration);
+    }
+  }
+
+  void _say(String? refusal) {
+    setState(() => _refusal = refusal);
+    _form.currentState?.validate();
   }
 
   @override
   void dispose() {
-    couponController.dispose();
+    if (widget.typed == null) _code.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<CouponController>(builder: (context, coupon, _) {
-      final offers = coupon.availableCouponList;
-
       return LavkooSheet(
-        title: getTranslated('available_promo', context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: CustomTextFieldWidget(
-                  controller: couponController,
-                  hintText: getTranslated('enter_coupon', context),
-                  labelText: getTranslated('enter_coupon', context),
-                  inputAction: TextInputAction.done,
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 104,
-                child: CustomButton(
-                    buttonText: getTranslated('apply', context),
-                    onTap: () => _apply(coupon)),
-              ),
-            ]),
-            const SizedBox(height: 18),
-            if (offers == null)
-              const LavkooSkeleton(
-                  count: 2, height: 96, padding: EdgeInsets.zero)
-            else if (offers.isEmpty)
-              const NoInternetOrDataScreenWidget(isNoInternet: false)
-            else
-              for (final offer in offers)
-                CouponItemWidget(
-                    coupons: offer,
-                    fromCheckout: true,
-                    onCopy: (code) => couponController.text = code ?? ''),
-          ]),
-        ),
+        title: getTranslated('have_a_coupon', context),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            key: _field,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: LavkooShake(refusals: _refusals, child: _byHand(coupon)),
+          ),
+          LavkooHeading(getTranslated('available_promo', context)!,
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 12)),
+          _offers(context, coupon),
+        ]),
       );
     });
+  }
+
+  Widget _byHand(CouponController coupon) => Form(
+        key: _form,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: CustomTextFieldWidget(
+              controller: _code,
+              hintText: getTranslated('enter_coupon', context),
+              labelText: getTranslated('enter_coupon', context),
+              inputAction: TextInputAction.done,
+              validator: (_) => _refusal,
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 104,
+            child: LavkooButton(
+              look: LavkooLook.of(context),
+              label: getTranslated('apply', context)!,
+              stage: coupon.isLoading ? ButtonStage.working : ButtonStage.ready,
+              height: 52,
+              onTap: () => _put(coupon),
+            ),
+          ),
+        ]),
+      );
+
+  Widget _offers(BuildContext context, CouponController coupon) {
+    final offers = coupon.availableCouponList;
+    if (offers == null) {
+      return const LavkooSkeleton(
+          count: 2, height: 96, padding: EdgeInsets.symmetric(horizontal: 20));
+    }
+    if (offers.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Text(getTranslated('no_coupon_for_you_now', context)!,
+            style: textRegular.copyWith(
+                fontSize: 14.5,
+                height: 1.6,
+                color: LavkooLook.of(context).palette.mutedText)),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(children: [
+        for (final offer in offers)
+          CouponItemWidget(
+            coupons: offer,
+            fromCheckout: true,
+            onTake: () {
+              _code.text = offer.code ?? '';
+              _put(coupon);
+            },
+          ),
+      ]),
+    );
   }
 }

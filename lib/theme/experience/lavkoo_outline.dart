@@ -45,6 +45,23 @@ class RoundOutline extends PaneOutline {
   int get hashCode => corners.hashCode;
 }
 
+/// What fills the whole screen: it goes on beyond the glass, so none of its edges is seen.
+class ScreenOutline extends PaneOutline {
+  const ScreenOutline();
+
+  static const double _beyond = 4;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) =>
+      Path()..addRect(box.inflate(_beyond));
+
+  @override
+  bool operator ==(Object other) => other is ScreenOutline;
+
+  @override
+  int get hashCode => (ScreenOutline).hashCode;
+}
+
 /// A sheet that comes up from the foot of the screen: it has an edge on every side but its own foot, where it goes on below the glass.
 class SheetOutline extends PaneOutline {
   const SheetOutline(this.radius);
@@ -241,6 +258,96 @@ class TicketOutline extends PaneOutline {
 
   @override
   int get hashCode => Object.hash(radius, bite, tearAt, foot);
+}
+
+/// A receipt: paper whose foot was torn off the roll, bite beside bite.
+class ReceiptOutline extends PaneOutline {
+  const ReceiptOutline({this.radius = 20, this.bite = 5});
+
+  final double radius;
+  final double bite;
+
+  /// Of the paper that is left between two bites.
+  static const double _tooth = 3;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) {
+    final corner = Radius.circular(math.min(radius, box.width / 2));
+    final count = (box.width / (bite * 2 + _tooth)).floor();
+    final step = box.width / count;
+    final path = Path()
+      ..moveTo(box.left, box.bottom)
+      ..lineTo(box.left, box.top + corner.y)
+      ..arcToPoint(Offset(box.left + corner.x, box.top), radius: corner)
+      ..lineTo(box.right - corner.x, box.top)
+      ..arcToPoint(Offset(box.right, box.top + corner.y), radius: corner)
+      ..lineTo(box.right, box.bottom);
+    for (var at = count - 1; at >= 0; at--) {
+      final middle = box.left + step * (at + .5);
+      path
+        ..lineTo(middle + bite, box.bottom)
+        ..arcToPoint(Offset(middle - bite, box.bottom),
+            radius: Radius.circular(bite), clockwise: false);
+    }
+    return path..close();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReceiptOutline && other.radius == radius && other.bite == bite;
+
+  @override
+  int get hashCode => Object.hash(radius, bite);
+}
+
+/// The front of a pocket: round corners, and an upper edge that gives way in the middle, where the hand goes in.
+class PocketOutline extends PaneOutline {
+  const PocketOutline({this.depth = 20, this.corner = 28});
+
+  /// How far the edge gives way.
+  final double depth;
+  final double corner;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) {
+    final round = Radius.circular(corner);
+    const shoulder = 18.0;
+
+    return edgeOf(box)
+      ..arcToPoint(Offset(box.right, box.top + shoulder),
+          radius: const Radius.circular(shoulder))
+      ..lineTo(box.right, box.bottom - corner)
+      ..arcToPoint(Offset(box.right - corner, box.bottom), radius: round)
+      ..lineTo(box.left + corner, box.bottom)
+      ..arcToPoint(Offset(box.left, box.bottom - corner), radius: round)
+      ..lineTo(box.left, box.top + shoulder)
+      ..arcToPoint(Offset(box.left + shoulder, box.top),
+          radius: const Radius.circular(shoulder))
+      ..close();
+  }
+
+  /// The upper edge alone, for a seam that follows it.
+  Path edgeOf(Rect box, {double inset = 0}) {
+    const shoulder = 18.0;
+    final from = Offset(box.left + shoulder, box.top + inset);
+    final to = Offset(box.right - shoulder, box.top + inset);
+    final middle = box.center.dx;
+    final reach = box.width * .2;
+
+    return Path()
+      ..moveTo(from.dx, from.dy)
+      ..cubicTo(from.dx + reach, from.dy, middle - reach, from.dy + depth,
+          middle, from.dy + depth)
+      ..cubicTo(
+          middle + reach, from.dy + depth, to.dx - reach, to.dy, to.dx, to.dy);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PocketOutline && other.depth == depth && other.corner == corner;
+
+  @override
+  int get hashCode => Object.hash(depth, corner);
 }
 
 /// A swing tag: two corners are cut off on the side it is tied at, and between them is the hole for its cord.

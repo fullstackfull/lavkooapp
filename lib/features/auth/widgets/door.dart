@@ -1,150 +1,186 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/core/animations/app_animations.dart';
+import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
+import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// Every page a customer passes on the way to their account: the shop's name on its own colour, and the form on a sheet that lies over it.
+/// A page a customer passes on the way to their account: the night before the garden with its gate, and the form on a sheet the light
+/// of the gate falls on.
 class Door extends StatelessWidget {
   const Door({
     super.key,
     required this.title,
     required this.child,
     this.note,
-    this.picture,
+    this.opening = 0,
+    this.object,
     this.onBack,
     this.onClose,
   });
 
   final String title;
   final String? note;
-
-  /// Stands in the place of the shop's name, on a page that is about something else.
-  final Widget? picture;
   final Widget child;
+
+  /// How much of what the page asks for is there; the gate stands open as far.
+  final double opening;
+
+  /// What stands before the gate, on a page that is about something else than coming in.
+  final LavkooScene? object;
   final VoidCallback? onBack;
 
   /// For a door that opened over the page the customer was on, and gives it back.
   final VoidCallback? onClose;
 
-  static const double _overlap = 32;
+  static const double _overlap = 26;
+  static const double _above = 26;
+  static const double _below = 20;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final head = look.isDark ? palette.surfaceAlt : palette.primary;
-    final isDarkHead =
-        ThemeData.estimateBrightnessForColor(head) == Brightness.dark;
-    final corner = Radius.circular(look.shape.radiusCard.clamp(12, 36) + 8);
+    final room = MediaQuery.paddingOf(context);
+    final head = room.top + DoorSign.height + GardenGate.height - _overlap;
+
+    return DoorNight(
+      child: Stack(children: [
+        LavkooStage(
+          outline: const ScreenOutline(),
+          padding: EdgeInsets.only(top: room.top),
+          child: Column(children: [
+            DoorSign(onBack: onBack, onClose: onClose),
+            GardenGate(opening: opening, object: object),
+          ]),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: head),
+          child: LavkooPane(
+            kind: PaneKind.solid,
+            isUnderLamp: true,
+            outline: SheetOutline(look.stageCorners.topLeft.x),
+            padding: EdgeInsets.fromLTRB(22, _above, 22, _below + room.bottom),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: math.max(
+                      0,
+                      MediaQuery.sizeOf(context).height -
+                          head -
+                          _above -
+                          _below -
+                          room.bottom)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title,
+                        style: tajawalBlack.copyWith(
+                            fontSize: 28, height: 1.3, color: palette.text)),
+                  ),
+                  if (note case final note? when note.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(note,
+                        style: textRegular.copyWith(
+                            fontSize: 15,
+                            height: 1.6,
+                            color: palette.mutedText)),
+                  ],
+                  const SizedBox(height: 22),
+                  child,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The ground of every page before the gate: night at its head in both lights, and one length to scroll.
+class DoorNight extends StatelessWidget {
+  const DoorNight({super.key, required this.child, this.isNightBelow = false});
+
+  final Widget child;
+
+  /// Whether it is night down to the foot of the page as well, where otherwise the sheet with the form ends.
+  final bool isNightBelow;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isDarkHead ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDarkHead ? Brightness.dark : Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: palette.background,
-        body: LayoutBuilder(builder: (context, room) {
-          return SingleChildScrollView(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: LavkooToTheEdge(
+        color: isNightBelow
+            ? PaneDecoration.stageOf(look).colors.last
+            : look.palette.surface,
+        child: Scaffold(
+          backgroundColor: look.palette.background,
+          body: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: room.maxHeight),
-              child: Column(children: [
-                ColoredBox(
-                  color: head,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.fromLTRB(16, 12, 16, _overlap + 26),
-                      child: Stack(alignment: Alignment.topCenter, children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 34),
-                          child: Center(
-                            heightFactor: 1,
-                            child: picture ??
-                                LavkooBrand(height: 62, onDark: isDarkHead),
-                          ).animateSectionEntrance(index: 0),
-                        ),
-                        if (onBack != null)
-                          Align(
-                            alignment: AlignmentDirectional.topStart,
-                            child: LavkooRoundButton(
-                                icon: Icons.arrow_back_ios_new_rounded,
-                                label: MaterialLocalizations.of(context)
-                                    .backButtonTooltip,
-                                onTap: onBack!),
-                          ),
-                        if (onClose != null)
-                          Align(
-                            alignment: AlignmentDirectional.topEnd,
-                            child: LavkooRoundButton(
-                                icon: Icons.close_rounded,
-                                label: MaterialLocalizations.of(context)
-                                    .closeButtonTooltip,
-                                onTap: onClose!),
-                          ),
-                      ]),
-                    ),
-                  ),
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -_overlap),
-                  child: Center(
-                    heightFactor: 1,
-                    child: Container(
-                      width: double.infinity,
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      decoration: BoxDecoration(
-                        color: palette.background,
-                        borderRadius: BorderRadius.only(
-                            topLeft: corner, topRight: corner),
-                      ),
-                      padding: EdgeInsets.fromLTRB(22, 28, 22,
-                          12 + MediaQuery.paddingOf(context).bottom),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(title,
-                                style: tajawalBlack.copyWith(
-                                    fontSize: 27,
-                                    height: 1.3,
-                                    color: palette.text)),
-                          ),
-                          if (note case final note? when note.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Text(note,
-                                style: textRegular.copyWith(
-                                    fontSize: 15,
-                                    height: 1.6,
-                                    color: palette.mutedText)),
-                          ],
-                          const SizedBox(height: 24),
-                          child,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          );
-        }),
+            child: child,
+          ),
+        ),
       ),
     );
   }
 }
 
-/// A box to tick, with the words that say what for. The words tick it as well.
+/// The shop's name over the gate, between the ways out.
+class DoorSign extends StatelessWidget {
+  const DoorSign({super.key, this.onBack, this.onClose});
+
+  final VoidCallback? onBack;
+  final VoidCallback? onClose;
+
+  static const double height = 60;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = MaterialLocalizations.of(context);
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Stack(alignment: Alignment.center, children: [
+        const LavkooBrand(height: 36, onDark: true),
+        if (onBack case final onBack?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LavkooRoundButton(
+                icon: Icons.arrow_back_ios_new_rounded,
+                label: words.backButtonTooltip,
+                onTap: onBack),
+          ),
+        if (onClose case final onClose?)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: LavkooRoundButton(
+                icon: Icons.close_rounded,
+                label: words.closeButtonTooltip,
+                onTap: onClose),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Something agreed to, with the words that say what.
 class DoorTick extends StatelessWidget {
   const DoorTick(
       {super.key,
@@ -157,48 +193,14 @@ class DoorTick extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-
-    return MergeSemantics(
-      child: Semantics(
-        checked: isOn,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              AnimatedContainer(
-                duration: LavkooMotion.of(context).duration,
-                curve: LavkooMotion.of(context).curve,
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: isOn ? palette.primary : palette.surface,
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                      color: isOn ? palette.primary : palette.mutedText,
-                      width: 1.5),
-                ),
-                child: isOn
-                    ? Icon(Icons.check_rounded,
-                        size: 16, color: palette.onPrimary)
-                    : null,
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(label,
-                    style: textRegular.copyWith(
-                        fontSize: 14, color: palette.text)),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooTick(
+        label: label,
+        isChosen: isOn,
+        onTap: onTap,
+        words: Text(label,
+            style: textRegular.copyWith(
+                fontSize: 15, color: LavkooLook.of(context).palette.text)),
+      );
 }
 
 /// The word between two ways of doing the same thing.
@@ -353,8 +355,7 @@ class DoorTrouble extends StatelessWidget {
       liveRegion: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-            color: look.palette.error.withValues(alpha: .1),
-            borderRadius: look.innerCorners),
+            color: look.garden.backFill, borderRadius: look.innerCorners),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

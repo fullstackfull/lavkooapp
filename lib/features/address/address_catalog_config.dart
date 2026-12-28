@@ -15,5 +15,6 @@
 /// app follows the server rather than deciding: this switch says "this build
 /// knows how to", and the server's mode says whether it should.
 class AddressCatalogConfig {
-  static const bool enabled = bool.fromEnvironment('GCC_UNIFIED_ADDRESS', defaultValue: false);
+  static const bool enabled =
+      bool.fromEnvironment('GCC_UNIFIED_ADDRESS', defaultValue: false);
 }

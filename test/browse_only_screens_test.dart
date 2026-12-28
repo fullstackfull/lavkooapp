@@ -218,14 +218,14 @@ List<SingleChildWidget> _cartProviders(CartController cart) =>
           value: ShippingController(shippingServiceInterface: _Shipping())),
       ChangeNotifierProvider<AuthController>.value(
           value: AuthController(authServiceInterface: _SignedIn())),
+      ChangeNotifierProvider<CouponController>.value(
+          value: CouponController(couponRepo: _Coupons())),
     ];
 
 List<SingleChildWidget> _checkoutProviders(CheckoutController checkout) =>
     <SingleChildWidget>[
       ..._cartProviders(_cartWithOneRow()),
       ChangeNotifierProvider<CheckoutController>.value(value: checkout),
-      ChangeNotifierProvider<CouponController>.value(
-          value: CouponController(couponRepo: _Coupons())),
       ChangeNotifierProvider<AddressController>.value(
           value: AddressController(addressServiceInterface: _Addresses())),
       ChangeNotifierProvider<ProfileController>.value(

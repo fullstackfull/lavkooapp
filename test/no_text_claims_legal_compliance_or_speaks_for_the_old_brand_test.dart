@@ -58,6 +58,12 @@ bool _speaksForTheOldBrand(String text) =>
     _oldBrand.hasMatch(text) ||
     (_outsideCountry.hasMatch(text) && text.trim().contains(RegExp(r'\s')));
 
+/// The name of a money, two words under the key of its code, is a choice in a list as well: the shop sells in markets of these countries.
+bool _namesAMoney(String key, String text) =>
+    RegExp(r'^currency_[a-z]{3}$').hasMatch(key) &&
+    text.trim().split(RegExp(r'\s+')).length <= 2 &&
+    !_oldBrand.hasMatch(text);
+
 /// What the app says about itself: the platform approves nothing in law, and the texts of a market (terms, privacy, who
 /// sells) come from the server, one approved version for one country, never from the build.
 void main() {
@@ -117,6 +123,14 @@ void main() {
     }
   });
 
+  test('the name of a money is told from a sentence, wherever that stands', () {
+    expect(_namesAMoney('currency_syp', 'Syrian Pound'), isTrue);
+    expect(_namesAMoney('currency_egp', 'جنيه مصري'), isTrue);
+    expect(_namesAMoney('currency_syp', 'Paid in Syrian Pounds'), isFalse);
+    expect(_namesAMoney('currency_syp', 'eFood Pound'), isFalse);
+    expect(_namesAMoney('about_us', 'Syrian Pound'), isFalse);
+  });
+
   test('no text of a language file claims compliance', () {
     expect(texts, hasLength(greaterThan(5000)));
 
@@ -132,7 +146,8 @@ void main() {
   test('no text of a language file speaks for the old brand', () {
     final List<String> found = [
       for (final MapEntry(key: file, value: text) in texts)
-        if (_speaksForTheOldBrand('${text.value}') ||
+        if ((_speaksForTheOldBrand('${text.value}') &&
+                !_namesAMoney(text.key, '${text.value}')) ||
             RegExp('^syria', caseSensitive: false).hasMatch(text.key))
           '$file ${text.key}: ${text.value}',
     ];

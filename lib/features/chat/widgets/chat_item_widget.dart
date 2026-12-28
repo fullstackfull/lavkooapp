@@ -1,231 +1,216 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/chat/domain/models/chat_model.dart';
+import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:provider/provider.dart';
 
-class ChatItemWidget extends StatefulWidget {
-  final Chat? chat;
-  final ChatController chatProvider;
-  final Function callBack;
-  const ChatItemWidget(
-      {super.key,
-      this.chat,
-      required this.chatProvider,
-      required this.callBack});
+/// One talk: who with, what was said last and when. What has not been read yet is told by a light and its count.
+class ChatItemWidget extends StatelessWidget {
+  const ChatItemWidget({
+    super.key,
+    required this.chat,
+    required this.isShop,
+    required this.onRead,
+  });
 
-  @override
-  State<ChatItemWidget> createState() => _ChatItemWidgetState();
-}
+  final Chat chat;
 
-class _ChatItemWidgetState extends State<ChatItemWidget> {
-  String? baseUrl = '', image = '', call = '', name = '';
-  int? id;
-  bool vacationIsOn = false;
+  /// Whether it is with a shop, and not with who brings the orders.
+  final bool isShop;
+  final VoidCallback onRead;
 
-  @override
-  void initState() {
-    super.initState();
+  bool get _isOwnShop => isShop && chat.adminId == 0;
+
+  /// Null once the account was deleted.
+  String? _name(BuildContext context) {
+    final name = !isShop
+        ? '${chat.deliveryMan?.fName ?? ''} ${chat.deliveryMan?.lName ?? ''}'
+        : chat.sellerInfo != null && chat.adminId == null
+            ? chat.sellerInfo?.shops?.first.name
+            : _isOwnShop
+                ? context
+                    .read<SplashController>()
+                    .configModel
+                    ?.inHouseShop
+                    ?.name
+                : null;
+    return (name ?? '').trim().isEmpty ? null : name!.trim();
+  }
+
+  String _picture(BuildContext context) =>
+      (!isShop
+          ? chat.deliveryMan?.imageFullUrl?.path
+          : _isOwnShop
+              ? context
+                  .read<SplashController>()
+                  .configModel
+                  ?.inHouseShop
+                  ?.imageFullUrl
+                  ?.path
+              : chat.sellerInfo?.shops?.first.imageFullUrl?.path) ??
+      '';
+
+  bool _isClosedForNow(BuildContext context) => !isShop
+      ? false
+      : _isOwnShop
+          ? context
+                  .read<SplashController>()
+                  .configModel
+                  ?.inhouseTemporaryClose
+                  ?.status ??
+              false
+          : chat.sellerInfo?.shops?.first.temporaryClose ?? false;
+
+  bool _isOnHoliday(BuildContext context) {
+    if (!isShop) return false;
+    if (_isOwnShop) {
+      final holiday =
+          context.read<SplashController>().configModel?.inhouseVacationAdd;
+      return (holiday?.status ?? false) &&
+          ShopHelper.isVacationActive(context,
+              startDate: holiday?.vacationStartDate,
+              endDate: holiday?.vacationEndDate,
+              vacationDurationType: holiday?.vacationDurationType,
+              vacationStatus: holiday?.status,
+              isInHouseSeller: true);
+    }
+    final shop = chat.sellerInfo?.shops?.first;
+    return shop?.vacationEndDate != null &&
+        ShopHelper.isVacationActive(context,
+            startDate: DateTime.parse(shop!.vacationStartDate!),
+            endDate: DateTime.parse(shop.vacationEndDate!),
+            vacationDurationType: shop.vacationDurationType,
+            vacationStatus: shop.vacationStatus,
+            isInHouseSeller: false);
+  }
+
+  void _open(BuildContext context) {
+    final int? id = isShop ? chat.sellerId ?? chat.adminId : chat.deliveryManId;
+    final name = _name(context);
+    context.read<ChatController>().seenMessage(context, id, id);
+    if (name == null && chat.adminId == null) {
+      showCustomSnackBarWidget(
+          getTranslated('user_account_was_deleted', context), context,
+          snackBarType: SnackBarType.error);
+      return;
+    }
+    onRead();
+    RouterHelper.getChatScreenRoute(
+      action: RouteAction.push,
+      id: id,
+      name: name ?? '',
+      image: _picture(context),
+      isDelivery: !isShop,
+      phone:
+          isShop ? '' : '${chat.deliveryMan?.code}${chat.deliveryMan?.phone}',
+      isShopOnVacation: _isOnHoliday(context),
+      isShopTemporaryClosed: _isClosedForNow(context),
+      userType: isShop ? 1 : 0,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final SplashController splashController =
-        Provider.of<SplashController>(context, listen: false);
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    final name = _name(context) ?? getTranslated('shop_not_found', context)!;
+    final unseen = chat.unseenMessageCount ?? 0;
+    final isShut = _isClosedForNow(context);
+    final isAway = isShut || _isOnHoliday(context);
+    final said = chat.message ?? getTranslated('sent_attachment', context)!;
 
-    image = widget.chatProvider.userTypeIndex != 0
-        ? widget.chat!.sellerInfo != null
-            ? widget.chat?.sellerInfo?.shops![0].imageFullUrl?.path
-            : ''
-        : widget.chat?.deliveryMan?.imageFullUrl?.path ?? '';
-
-    call = widget.chatProvider.userTypeIndex != 0
-        ? ''
-        : '${widget.chat!.deliveryMan?.code}${widget.chat!.deliveryMan?.phone}';
-
-    id = widget.chatProvider.userTypeIndex != 0
-        ? widget.chat?.sellerId ?? widget.chat?.adminId
-        : widget.chat!.deliveryManId;
-    if (widget.chatProvider.userTypeIndex != 0) {
-      if (widget.chat!.sellerInfo != null && widget.chat?.adminId == null) {
-        name = widget.chat!.sellerInfo!.shops![0].name ?? '';
-      } else if (widget.chat?.adminId == 0) {
-        name = splashController.configModel?.inHouseShop?.name;
-      } else {
-        name = getTranslated('shop_not_found', context) ?? 'Shop not found';
-      }
-    } else {
-      name =
-          "${widget.chat!.deliveryMan?.fName ?? ''} ${widget.chat!.deliveryMan?.lName ?? ''}";
-    }
-
-    if (widget.chatProvider.userTypeIndex != 0) {
-      if (widget.chat?.sellerInfo?.shops![0].vacationEndDate != null) {
-        vacationIsOn = ShopHelper.isVacationActive(
-          context,
-          startDate: DateTime.parse(
-              widget.chat!.sellerInfo!.shops![0].vacationStartDate!),
-          endDate: DateTime.parse(
-              widget.chat!.sellerInfo!.shops![0].vacationEndDate!),
-          vacationDurationType:
-              widget.chat!.sellerInfo!.shops![0].vacationDurationType,
-          vacationStatus: widget.chat!.sellerInfo!.shops![0].vacationStatus,
-          isInHouseSeller: false,
-        );
-      }
-
-      if (widget.chat?.adminId == 0 &&
-          (splashController.configModel?.inhouseVacationAdd?.status ?? false)) {
-        final inHouseVacationAdd =
-            Provider.of<SplashController>(Get.context!, listen: false)
-                .configModel
-                ?.inhouseVacationAdd;
-        vacationIsOn = ShopHelper.isVacationActive(
-          context,
-          startDate: inHouseVacationAdd?.vacationStartDate,
-          endDate: inHouseVacationAdd?.vacationEndDate,
-          vacationDurationType: inHouseVacationAdd?.vacationDurationType,
-          vacationStatus: inHouseVacationAdd?.status,
-          isInHouseSeller: true,
-        );
-      }
-    }
-
-    final chatController = context.watch<ChatController>();
-    final palette = LavkooLook.of(context).palette;
-    final isOwn = widget.chat?.adminId == 0;
-    final own = splashController.configModel?.inHouseShop;
-    final unseen = widget.chat!.unseenMessageCount ?? 0;
-    final isShut = isShopTemporaryClose(splashController);
-    final picture = isOwn ? '${own?.imageFullUrl?.path}' : '$image';
-
-    return Material(
-      color: unseen > 0 ? palette.surfaceAlt : Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          chatController.seenMessage(
-            context,
-            id,
-            id,
-          );
-          if ((name!.trim().isEmpty ||
-                  name == (getTranslated('shop_not_found', context) ?? 'Shop not found') ||
-                  name!.trim() == '') &&
-              widget.chat?.adminId == null) {
-            showCustomSnackBarWidget(
-                getTranslated('user_account_was_deleted', context),
-                Get.context!,
-                snackBarType: SnackBarType.error);
-          } else {
-            widget.callBack();
-            RouterHelper.getChatScreenRoute(
-              action: RouteAction.push,
-              id: id,
-              name: name ?? '',
-              image: (widget.chat?.adminId == 0)
-                  ? "${splashController.configModel?.inHouseShop?.imageFullUrl?.path}"
-                  : '$image',
-              isDelivery: widget.chatProvider.userTypeIndex == 0,
-              phone: call,
-              isShopOnVacation:
-                  widget.chatProvider.userTypeIndex == 0 ? false : vacationIsOn,
-              isShopTemporaryClosed: widget.chatProvider.userTypeIndex == 0
-                  ? false
-                  : widget.chat?.adminId == 0
-                      ? splashController
-                              .configModel?.inhouseTemporaryClose?.status ??
-                          false
-                      : widget.chat?.sellerInfo?.shops?[0].temporaryClose ??
-                          false,
-              userType: widget.chatProvider.userTypeIndex,
-            );
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            widget.chatProvider.userTypeIndex == 0
-                ? ClipOval(
-                    child: CustomImageWidget(
-                        image: picture, width: 56, height: 56))
-                : ShopFace(
-                    size: 56, picture: picture, isShut: isShut || vacationIsOn),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text((isOwn ? own?.name : name) ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textBold.copyWith(
-                                fontSize: 15.5, color: palette.text)),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                          DateConverter.compareDates(
-                              widget.chat?.createdAt ?? ''),
-                          style: textRegular.copyWith(
-                              fontSize: 12.5,
-                              color: unseen > 0
-                                  ? palette.primary
-                                  : palette.mutedText)),
-                    ]),
-                    if (isShut || vacationIsOn)
-                      Text(
-                          getTranslated(
-                              isShut ? 'temporary_closed' : 'close_for_now',
-                              context)!,
-                          style: textMedium.copyWith(
-                              fontSize: 12.5,
-                              height: 1.6,
-                              color: palette.error)),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      Expanded(
-                        child: Text(
-                            widget.chat!.message ??
-                                getTranslated('sent_attachment', context)!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: (unseen > 0 ? textMedium : textRegular)
-                                .copyWith(
-                                    fontSize: 14,
-                                    height: 1.5,
-                                    color: unseen > 0
-                                        ? palette.text
-                                        : palette.mutedText)),
-                      ),
-                      if (unseen > 0) ...[
-                        const SizedBox(width: 10),
-                        LavkooTally(unseen),
-                      ],
-                    ]),
-                  ]),
+    return LavkooPress(
+      onTap: () => _open(context),
+      outline: RoundOutline(look.innerCorners),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        child: Row(children: [
+          if (isShop)
+            ShopFace(
+                size: 62,
+                name: name,
+                picture: _picture(context),
+                isShut: isAway)
+          else
+            LavkooMedal(
+                size: 58,
+                isChosen: unseen > 0,
+                child: _picture(context).isEmpty
+                    ? Center(
+                        child: Text(name.characters.first,
+                            style: tajawalBlack.copyWith(
+                                fontSize: 23, color: look.garden.sandText)))
+                    : CustomImageWidget(
+                        image: _picture(context), width: 58, height: 58)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: directionOf(name),
+                        textAlign: beginningOf(context),
+                        style: tajawalHeavy.copyWith(
+                            fontSize: 16, height: 1.4, color: palette.text)),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(DateConverter.compareDates(chat.createdAt ?? ''),
+                      style: (unseen > 0 ? textBold : textRegular).copyWith(
+                          fontSize: 13,
+                          color: unseen > 0
+                              ? look.garden.sandText
+                              : palette.mutedText)),
+                ]),
+                if (isAway)
+                  Text(
+                      getTranslated(
+                          isShut ? 'temporary_closed' : 'close_for_now',
+                          context)!,
+                      style: textBold.copyWith(
+                          fontSize: 13.5,
+                          height: 1.5,
+                          color: look.garden.secondInk)),
+                Row(children: [
+                  Expanded(
+                    child: Text(said,
+                        maxLines: unseen > 0 ? 2 : 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: directionOf(said),
+                        textAlign: beginningOf(context),
+                        style: (unseen > 0 ? textMedium : textRegular).copyWith(
+                            fontSize: 14.5,
+                            height: 1.5,
+                            color:
+                                unseen > 0 ? palette.text : palette.mutedText)),
+                  ),
+                  if (unseen > 0) ...[
+                    const SizedBox(width: 10),
+                    LavkooCountMark(unseen),
+                  ],
+                ]),
+              ],
             ),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }
-
-  bool isShopTemporaryClose(SplashController splashController) =>
-      widget.chat?.sellerInfo?.shops?[0].temporaryClose ??
-      false ||
-          ((widget.chat?.adminId == 0) &&
-              (splashController.configModel?.inhouseTemporaryClose?.status ??
-                  false));
 }

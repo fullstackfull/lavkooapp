@@ -72,7 +72,10 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `NicheOutline` | the arch: whatever is counted or sold | `const NicheOutline()` |
 | `NotchOutline` | a corner cut out for a round button | made by `LavkooPane(notch: …)` |
 | `TicketOutline` | a coupon, a receipt with a tear | made by `LavkooTicket` |
+| `ReceiptOutline` | paper torn off a roll: a foot of small bites | made by `LavkooReceipt` |
+| `PocketOutline` | the front of a purse, with a dip for the thumb | made by the wallet |
 | `RibbonOutline` | words that run past | `const RibbonOutline()` |
+| `ScreenOutline` | a night that fills the whole screen and shows no edge | `LavkooStage(outline: const ScreenOutline(), …)` |
 | `SheetOutline` | a sheet from the foot of the screen, with no edge at its own foot | made by `LavkooSheet` |
 | `TagOutline` | a paper tag with its hole, for a price that was marked down | made by `LavkooPriceTag` |
 
@@ -85,6 +88,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooGround` | the ground of a page; `LavkooPage` has it already | `LavkooGround(child: …)` |
 | `LavkooGroundPatch` | the ground behind something pinned, with a soft edge | `LavkooGroundPatch(strength: 1)` |
 | `LavkooSafeGround` | stands once around the whole app: pages end above the phone's own bar and the ground goes on beneath it | `LavkooSafeGround(child: …)` |
+| `LavkooOpenPages` | watches the navigator of the app, so that the dimming behind a sheet or a question reaches the edge of the glass as well | `GoRouter(observers: [LavkooOpenPages()])` |
 | `LavkooToTheEdge` | what stands on the foot of the screen in a colour of its own, a sheet or a dark page: the strip under the phone's own bar wears that colour too, as long as it is on top. `LavkooSheet` has it already | `LavkooToTheEdge(color: surface, child: …)` |
 | `LavkooPane` | a surface. `kind:` `pane` glass, `solid` over others, `inset` pressed in, `stage` dark by day too, `lamp` the lit card | `LavkooPane(isUnderLamp: true, notch: LavkooRoundGlass(…), child: …)` |
 | `LavkooStage` | a dark stage with a cone of light, for the one picture that leads | `LavkooStage(light: const StageLight(at: .7), child: …)` |
@@ -116,7 +120,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 
 ## 6. Parts of a page
 
-**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it such as the total (it floats where the app's own bar floats, and the page goes out before it), `LavkooPinned` for a row that stays (`LavkooPinned.telling` where it says more once the page runs beneath it, such as the name that has scrolled away), `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`. `LavkooPage(field: …)` keeps one field in the header, where the page is about what is written in it; `LavkooPage.headerOf(context)` is how high the header is, for a picture that begins behind it. A page writes its name once: `beginsWithItsName` where the page itself begins with it, `isNamedByItsHead` where the heading its merchant stood over it is its name. `LavkooNightPage` stands around a page on which it is evening by day as well.
+**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it (it floats where the app's own bar floats, and the page goes out before it), `LavkooPayLine` inside it where something is paid: the total beside its button, and above it where the amount is long, `LavkooPinned` for a row that stays (`LavkooPinned.telling` where it says more once the page runs beneath it, such as the name that has scrolled away), `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`. `LavkooPage(field: …)` keeps one field in the header, where the page is about what is written in it; `LavkooPage.headerOf(context)` is how high the header is, for a picture that begins behind it. A page writes its name once: `beginsWithItsName` where the page itself begins with it, `isNamedByItsHead` where the heading its merchant stood over it is its name. `LavkooNightPage` stands around a page on which it is evening by day as well.
 
 **Rows and panels**
 
@@ -130,6 +134,8 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooTally` | how many of something | `LavkooTally(3)` |
 | `LavkooAbout` | what a form is about: photograph, name, facts | `LavkooAbout(picture: url, name: …, facts: […])` |
 | `LavkooRated` | what others gave a product or a shop, in one line: the star, the average, and how many they were | `LavkooRated(average: 4.2, reviews: 127)` |
+| `LavkooNeed` | what an order cannot go on without: its rim is the lamp's while it is still to be chosen, and quiet once it is | `LavkooNeed(icon: …, title: …, isGiven: false, onTap: …)` |
+| `LavkooCallOrWrite` | the ways to a person of the shop, two cards of one height | `LavkooCallOrWrite(telephone: …, email: …)` |
 | `LavkooStars`, `LavkooPictures` | a rating given with lamps; pictures added in niches | `LavkooStars(taken: 4, onTake: …)` |
 
 **What is chosen**
@@ -143,6 +149,9 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooStepper` | a quantity; with `onWrite` a touch on the number lets it be typed | `LavkooStepper(look: look, quantity: 2, …)` |
 | `LavkooSearchField` | a field that finds; `drawnOn(look)` for a field of another kind | `LavkooSearchField(controller: …, hint: …, onSearch: …)` |
 | `SearchExamples` | what may be asked, one after the other, in the field's hint | `SearchExamples(usual: hint, builder: …)` |
+| `LavkooTick` | whether something is chosen or agreed to; with `words` the whole line is one thing to touch and is read once | `LavkooTick(label: …, isChosen: true, onTap: …, words: Text(…))` |
+
+**A form** stands in groups that say what they ask for: `LavkooFieldGroup('who you are', children: [CustomTextFieldWidget(…), …])`. A field carries its name inside it, lifts it as it is written in, and says beside itself what is wrong with it; `fieldPlate(look, …)` is that plate for a field of another kind. What is one of a closed list is a `LavkooChosenField`, which looks like a field and opens a sheet.
 
 **Buttons.** `CustomButton` is the usual one, `LavkooButton` the same with everything open. A button that asks the server shows its own work: `ButtonStage.ready`, `working`, `done`, `failed`, and keeps its size. `LavkooPress` makes anything pressable: light comes in 160 ms, goes in 420. The words name what happens; no arrow stands on a button. `note` is a second line in the button, such as the price of what is chosen. A card that puts its product into the bag mixes in `OrdersFromACard` and shows `OrderRoundButton`: the photograph flies only once the shop has said yes, and a refusal shakes the card once and says why.
 
@@ -152,7 +161,9 @@ Words never lie on a photograph without the night under them. Photographs decode
 |---|---|---|
 | `LavkooSheet` | everything that comes from below; `photo` is the thing it is about, in a niche beside its name | `LavkooSheet(title: …, action: …, child: …)` |
 | `LavkooConfirm` | a question before something happens, with the `photo` of what it is about | `LavkooConfirm(title: …, confirm: …, onConfirm: …)` |
-| `LavkooNotice` | a whole page that says one thing: success, an update | `LavkooNotice(picture: …, title: …, note: …)` |
+| `LavkooNotice` | a whole page that says one thing before the garden's gate: an update, the shop at rest | `LavkooNotice(object: LavkooScene.gift, title: …, note: …, foot: CustomButton(…))` |
+| `ShopOutOfReach` | that page where the shop cannot be opened: no connection, or no answer | `ShopOutOfReach(hasConnection: false)` |
+| `GardenGate` | the gate itself: it opens as far as what is asked for is done | `GardenGate(opening: .5, object: …)` |
 | `CustomToast` | a word that goes by itself, through `showCustomSnackBarWidget` | |
 
 **A state** is told by a fill **and** a word: `LavkooStatus(label, tone: LavkooTone.good)`, and the texture alone as `LavkooFilled`. Dots are new, hatch confirmed, gloss being prepared, solid on the road, emerald with a check arrived, a rose outline went back. `LavkooSteps` with `LavkooStep` is a road from station to station, `LavkooWay` the piece between two.
@@ -190,10 +201,10 @@ Words never lie on a photograph without the night under them. Photographs decode
 | Part | For | Example |
 |---|---|---|
 | `LavkooTicket` | a coupon: what it is worth, a tear, the rest. `.standing` is a receipt | `LavkooTicket(worth: …, child: …)` |
+| `LavkooReceipt`, `LavkooSum`, `LavkooSumLine`, `LavkooDots` | what a total is made of, on paper off the roll; one of its lines alone; the dotted line between two parts of a paper | `LavkooReceipt(sums: [LavkooSum(name, amount)], total: …)` |
 | `LavkooCode` | a code, copied by a tap that answers in place | `LavkooCode('SUMMER')` |
 | `LavkooGoalBar`, `LavkooGoalRing` | towards free delivery, as a road; round the bag of the bar | `LavkooGoalBar(reached: .8, label: …)` |
-| `LavkooBalance` | the lamp card of a wallet | `LavkooBalance(label: …, amount: written)` |
-| `LavkooLedger`, `LavkooEntry`, `LavkooLedgerFilter` | what came and went, and which of it | `LavkooLedger(entries: […])` |
+| `LavkooEntry`, `LavkooLedgerFilter` | what came or went; `entriesByDay` lays them under the reader's own days, `dayInWords` names a day; which of them are shown | `entriesByDay(entries)` |
 
 ## 7. Money, figures and direction
 
@@ -225,7 +236,7 @@ if (motion.moves(MotionFeature.addToCart)) …
 | From a card to its page | the photograph travels, the page's light comes up after it | `SharedPhoto` |
 | From page to page | the old one goes out, the new one lights up | `LavkooPageTransitionsBuilder` |
 | A part that comes with a page | with the page's light | `LavkooComesUp` |
-| An order is through | rings close, once | `LavkooFilmStrip(LavkooFilm.ringsLink)`, `LavkooCelebration` |
+| An order is through | rings close, once | `LavkooFilmStrip(LavkooFilm.ringsLink)` |
 | A bar that makes room | while the page goes on | `LavkooStepsAside` |
 | Day to night | from the button that was touched | `ThemeToggle`, `ThemeReveal` |
 
@@ -255,8 +266,10 @@ Nothing moves for ever, nothing follows a finger with a light, nothing that was 
 ## 10. Waiting, nothing, no answer
 
 - **Waiting** is drawn as the thing that is coming: `LavkooBones` with `LavkooBone` in the outline of what will stand there, or a ready one: `LavkooSkeleton`, `ProductShimmer`, `LavkooArchRow.bones()`, `LavkooSmallProductBones`. No spinner in a window. `LavkooRings` is for a short wait inside something, such as the next page of a list.
+- **Gone**: `LavkooLeaving(members: lines, idOf: …, builder: …)` folds away the line that is no longer in a list, and what stood under it comes up.
 - **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow.
-- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come. Around the bones of a page, and around the words that there is nothing, stands `LavkooIfReached(child: …)`: neither is true while the shop cannot be reached, and its candle has gone out there. `LavkooBones` stop shining by themselves.
+- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come, and its button tells while it asks. The page says it, so the controller says nothing more: `ApiChecker.checkApi(answer, isQuiet: true)`. Around the bones of a page, and around the words that there is nothing, stands `LavkooIfReached(child: …)`: neither is true while the shop cannot be reached, and its candle has gone out there. `LavkooBones` stop shining by themselves.
+- **A list one can leave** while its answer is on the way (another heading, another talk) counts what it asked for with `NewestList`, and gives up what comes too late.
 
 Scenes (`LavkooScene`) are our own pictures: bag, bag full, bell, bottle empty, low and full, candle out (no answer), card, chat, door (delivered), gift, heart, hourglass, lipstick chart (no figures yet), lock, megaphone, parcel, parcel open, pin, receipt, rings, rings apart, search none, shelf (no products), star, ticket, van. `LavkooStill` draws one, `LavkooHalo` is the light behind it. `LavkooFilmStrip` plays one of six short films once, or shows a level (`LavkooFilm.bottleLevel`).
 

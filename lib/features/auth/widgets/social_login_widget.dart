@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/widgets/door.dart';
@@ -122,8 +121,7 @@ Future<void> route(
       showModalBottomSheet(
           context: Get.context!,
           isScrollControlled: true,
-          backgroundColor:
-          Theme.of(Get.context!).primaryColor.withValues(alpha: 0),
+          backgroundColor: Colors.transparent,
           builder: (con) => ExistingAccountBottomSheet(
             profileModel: profileModel,
             socialLoginMedium: loginMedium!,
@@ -146,7 +144,6 @@ Future<void> googleLogin(BuildContext context, String? fromPage,
   try {
     await Provider.of<GoogleSignInController>(context, listen: false).login();
     String? id, token, email, medium, name;
-    if (context.mounted) {}
     if (Provider.of<GoogleSignInController>(Get.context!, listen: false)
         .googleAccount !=
         null) {
@@ -162,8 +159,6 @@ Future<void> googleLogin(BuildContext context, String? fromPage,
           .googleAccount!
           .displayName;
       medium = 'google';
-      log('eemail =>$email token =>$token');
-
       socialLogin.email = email;
       socialLogin.medium = medium;
       socialLogin.token = token;
@@ -235,19 +230,6 @@ Future<void> appleLogin(BuildContext context, String? fromPage,
     socialLogin.name = credential.givenName ?? '';
     await Provider.of<AuthController>(Get.context!, listen: false)
         .socialLogin(socialLogin, route, fromPage, onLoginSuccess);
-
-    log('''
-================ APPLE SIGN IN CREDENTIALS (JSON) ================
-{
-  "userIdentifier": "${credential.userIdentifier}",
-  "email": "${credential.email}",
-  "givenName": "${credential.givenName}",
-  "familyName": "${credential.familyName}",
-  "identityToken": "${credential.identityToken}",
-  "authorizationCode": "${credential.authorizationCode}"
-}
-==================================================================
-''');
   } catch (er) {
     if (kDebugMode) debugPrint('access token error is : $er');
   }

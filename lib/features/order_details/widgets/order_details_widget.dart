@@ -1,14 +1,17 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/custom_directionality_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/review_button_widget.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
-import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
-import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -18,6 +21,7 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 class OrderDetailsWidget extends StatefulWidget {
   final OrderDetailsModel orderDetailsModel;
@@ -63,8 +67,6 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
       }
     }
 
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
     final line = widget.orderDetailsModel;
     final product = line.productDetails;
     final isDigitalAndPaid =
@@ -73,95 +75,9 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
         line.order?.status == 'delivered' && widget.orderType != "POS";
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        InkWell(
-          onTap: product == null
-              ? null
-              : () => RouterHelper.getProductDetailsRoute(
-                  action: RouteAction.push,
-                  productId: product.id!,
-                  slug: product.slug),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Stack(children: [
-              ClipRRect(
-                borderRadius: look.innerCorners,
-                child: ColoredBox(
-                  color: palette.surfaceAlt,
-                  child: CustomImageWidget(
-                      image: '${product?.thumbnailFullUrl?.path}',
-                      width: 84,
-                      height: 84,
-                      fit: BoxFit.contain),
-                ),
-              ),
-              if (line.discount! > 0 &&
-                  (product?.discount != null || product?.clearanceSale != null))
-                PositionedDirectional(
-                  top: 0,
-                  start: 0,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                        color: palette.accent,
-                        borderRadius: BorderRadiusDirectional.only(
-                            topStart: look.innerCorners.topLeft,
-                            bottomEnd: look.innerCorners.topLeft / 2)),
-                    child: CustomDirectionalityWidget(
-                      child: Text(
-                          product?.clearanceSale != null
-                              ? PriceConverter.percentageCalculation(
-                                  context,
-                                  line.price! * line.qty!,
-                                  product?.clearanceSale?.discountAmount,
-                                  product?.clearanceSale?.discountType)
-                              : PriceConverter.percentageCalculation(
-                                  context,
-                                  line.price! * line.qty!,
-                                  product?.discount,
-                                  product?.discountType),
-                          style: textBold.copyWith(
-                              fontSize: 11, color: palette.onAccent)),
-                    ),
-                  ),
-                ),
-            ]),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(product?.name ?? '',
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: textBold.copyWith(
-                          fontSize: 14, height: 1.45, color: palette.text)),
-                  if (line.variant case final variant?
-                      when variant.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text('${getTranslated('variations', context)}: $variant',
-                        style: textRegular.copyWith(
-                            fontSize: 13, color: palette.mutedText)),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                          PriceConverter.convertOrderPrice(context, line.price,
-                              market: widget.orderDetailsModel.order?.market),
-                          style: tajawalHeavy.copyWith(
-                              fontSize: 15, color: palette.text)),
-                    ),
-                    Text('${getTranslated('qty', context)}: ${line.qty}',
-                        style: textMedium.copyWith(
-                            fontSize: 13, color: palette.mutedText)),
-                  ]),
-                ],
-              ),
-            ),
-          ]),
-        ),
+        _BoughtThing(line, tag: _photoTag),
         if (isDigitalAndPaid) ...[
           const SizedBox(height: 12),
           Consumer<OrderDetailsController>(
@@ -175,7 +91,7 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                   showCustomSnackBarWidget(
                       getTranslated('product_not_uploaded_yet', context),
                       context,
-                      snackBarType: SnackBarType.success);
+                      snackBarType: SnackBarType.warning);
                 } else if (context.read<AuthController>().isLoggedIn() &&
                     widget.isGuest == 0) {
                   _downloadProduct();
@@ -186,36 +102,18 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
             ),
           ),
         ],
-        if (isReviewed) ...[
-          const SizedBox(height: 12),
+        if (isReviewed)
           ReviewButtonWidget(
               orderDetailsModel: line,
               orderId: widget.orderId,
               orderType: widget.orderType,
               callback: widget.callback,
               index: widget.index),
-        ],
       ]),
     );
   }
 
-  bool isRefundDetailButtonPressed(RefundController refundController) {
-    return refundController.isRefund &&
-        (widget.orderDetailsModel.id ==
-            refundController.getSelectedOrderDetailsId);
-  }
-
-  bool _canRefundRequest(ConfigModel? configModel) =>
-      widget.orderDetailsModel.order?.status == 'delivered' &&
-      widget.orderDetailsModel.refundReq == 0 &&
-      widget.orderType != "POS" &&
-      widget.orderDetailsModel.refundStartedAt != null &&
-      DateTime.parse(widget.orderDetailsModel.refundStartedAt!)
-              .difference(DateTime.now())
-              .inDays
-              .abs() <=
-          (configModel?.refundDayLimit ?? 0) &&
-      (configModel?.refundDayLimit != 0);
+  String get _photoTag => 'order-line-${widget.orderDetailsModel.id}';
 
   /// Who is not signed in proves with a code that the order is theirs, and the file follows it.
   Future<void> _askForTheCode(OrderDetailsController orders) async {
@@ -251,5 +149,78 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
 
     Provider.of<OrderDetailsController>(context, listen: false)
         .productDownload(url: url, fileName: filename, index: widget.index);
+  }
+}
+
+/// What was bought, as it stands on the shelf of the order: it leads to its page, and its photograph goes along.
+class _BoughtThing extends StatelessWidget {
+  const _BoughtThing(this.line, {required this.tag});
+
+  final OrderDetailsModel line;
+  final String tag;
+
+  static const double _width = 78;
+  static const double _height = 94;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final quiet = textRegular.copyWith(
+        fontSize: 14, height: 1.5, color: palette.mutedText);
+    final product = line.productDetails;
+    final variant = line.variant ?? '';
+    final off = line.discount ?? 0;
+    String written(double? amount) =>
+        PriceConverter.convertOrderPrice(context, amount,
+            market: line.order?.market);
+
+    return LavkooPress(
+      onTap: product == null
+          ? null
+          : () => RouterHelper.getProductDetailsRoute(
+              action: RouteAction.push,
+              productId: product.id!,
+              slug: product.slug,
+              heroTag: tag,
+              image: product.thumbnailFullUrl?.path),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SharedPhoto(
+          tag: tag,
+          child: LavkooNiche(
+            width: _width,
+            height: _height,
+            child: CustomImageWidget(
+                image: '${product?.thumbnailFullUrl?.path}',
+                width: _height,
+                height: _height),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            LavkooName(line.nameToRead,
+                style: textBold.copyWith(
+                    fontSize: 15, height: 1.4, color: palette.text)),
+            if (variant.isNotEmpty)
+              Text(
+                  '${getTranslated('variations', context)}: \u2068$variant\u2069',
+                  style: quiet),
+            Text('${getTranslated('qty', context)}: ${line.qty}', style: quiet),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                LavkooMoney(written(line.price), size: 19, color: palette.text),
+                if (off > 0)
+                  LavkooSaving(
+                      '${getTranslated('discount', context)} ${inOnePiece(written(off))}'),
+              ],
+            ),
+          ]),
+        ),
+      ]),
+    );
   }
 }

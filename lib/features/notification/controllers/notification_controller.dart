@@ -11,28 +11,41 @@ class NotificationController extends ChangeNotifier {
 
   NotificationItemModel? notificationModel;
 
-  Future<void> getNotificationList(int offset) async {
+  /// Whether the shop did not give them when they were asked for last.
+  bool _areMissing = false;
+  bool get areMissing => _areMissing;
+
+  /// Reads a page of what the shop wrote. False where it did not come.
+  Future<bool> getNotificationList(int offset) async {
+    if (offset == 1 && _areMissing) {
+      _areMissing = false;
+      notifyListeners();
+    }
+
     ApiResponseModel apiResponse =
         await notificationServiceInterface.getList(offset: offset);
-    if (apiResponse.response != null &&
-        apiResponse.response?.statusCode == 200) {
-      if (offset == 1) {
-        notificationModel =
-            NotificationItemModel.fromJson(apiResponse.response?.data);
-      } else {
-        notificationModel?.notification?.addAll(
-            NotificationItemModel.fromJson(apiResponse.response?.data)
-                .notification!);
-        notificationModel?.offset =
-            NotificationItemModel.fromJson(apiResponse.response?.data).offset!;
-        notificationModel?.totalSize =
-            NotificationItemModel.fromJson(apiResponse.response?.data)
-                .totalSize!;
-      }
+
+    final bool hasCome = apiResponse.response?.statusCode == 200;
+    if (hasCome) {
+      _showPage(
+          offset, NotificationItemModel.fromJson(apiResponse.response?.data));
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _areMissing = notificationModel == null;
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
+    return hasCome;
+  }
+
+  void _showPage(int offset, NotificationItemModel page) {
+    if (offset == 1) {
+      notificationModel = page;
+    } else {
+      notificationModel
+        ?..notification?.addAll(page.notification!)
+        ..offset = page.offset
+        ..totalSize = page.totalSize;
+    }
   }
 
   Future<void> seenNotification(int id) async {

@@ -29,6 +29,12 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
   final GlobalKey<FormState> offlineFormKey = GlobalKey<FormState>();
 
   @override
+  void dispose() {
+    paymentController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final checkoutProvider = context.watch<CheckoutController>();
     final orderDetailsController = context.watch<OrderDetailsController>();
@@ -59,7 +65,7 @@ class _OrderOfflinePaymentScreenState extends State<OrderOfflinePaymentScreen> {
                 });
               }
             },
-            buttonText: getTranslated('proceed', context)),
+            buttonText: getTranslated('send_transfer', context)),
       ),
       slivers: [
         SliverToBoxAdapter(

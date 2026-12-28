@@ -8,7 +8,7 @@ import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.d
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 
@@ -47,7 +47,7 @@ class LogoutCustomBottomSheetWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LavkooConfirm(
-      picture: Image.asset(Images.exitIcon),
+      scene: LavkooScene.door,
       title: getTranslated('sign_out', context)!,
       note: getTranslated('want_to_sign_out', context),
       confirm: getTranslated('sign_out', context)!,

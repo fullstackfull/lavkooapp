@@ -806,6 +806,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(await foot(), ground);
   });
+
+  testWidgets(
+      'the dimming behind a question goes on under the phone\'s own bar',
+      (tester) async {
+    const night = Color(0xFF102030);
+    tester.view
+      ..physicalSize = const Size(390, 700)
+      ..devicePixelRatio = 1
+      ..padding = FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.reset);
+    Route<void> page(Widget child) =>
+        PageRouteBuilder<void>(pageBuilder: (_, __, ___) => child);
+    await tester.pumpWidget(RepaintBoundary(
+      child: wearing(
+        lookOf(),
+        LavkooSafeGround(
+          child: Navigator(
+            observers: [LavkooOpenPages()],
+            onGenerateRoute: (_) => page(
+                const LavkooToTheEdge(color: night, child: SizedBox.expand())),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    Future<Color> foot() async {
+      final at = ((700 - 10) * 390 + 195) * 4;
+      final pixels = await _pixels(tester);
+      return Color.fromARGB(pixels.getUint8(at + 3), pixels.getUint8(at),
+          pixels.getUint8(at + 1), pixels.getUint8(at + 2));
+    }
+
+    expect(await foot(), night);
+
+    navigator.push(RawDialogRoute<void>(
+        barrierColor: const Color(0x80000000),
+        pageBuilder: (_, __, ___) => const SizedBox.shrink()));
+    await tester.pumpAndSettle();
+    final dimmed = await foot();
+    expect(dimmed.computeLuminance(), lessThan(night.computeLuminance()));
+
+    navigator.push(page(const LavkooGround(child: SizedBox.expand())));
+    await tester.pumpAndSettle();
+    expect(await foot(), isNot(anyOf(night, dimmed)),
+        reason: 'another page hides the question with its dimming');
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(await foot(), dimmed);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(await foot(), night);
+  });
 }
 
 /// What the outermost [RepaintBoundary] shows, one pixel to each point.

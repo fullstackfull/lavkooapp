@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
+import 'package:syriapharmacy/features/storefront/widgets/market_window.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
@@ -16,10 +19,9 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 /// It renders [child] unchanged and draws nothing of its own, so it can be put where the customer will actually be when they are told --
 /// the dashboard -- rather than where the move is made, which is the splash screen, a route that is replaced a moment later.
 ///
-/// Why a dialog and not a snackbar: this is not a transient confirmation of something the customer did. They did not ask to be moved, and
-/// what changed is what they will buy and what they will pay with. The app's one-time consequential notices are dialogs
-/// (`deep_link_other_market_*`), and only a dialog can be acknowledged -- which is what [StorefrontController.acknowledgeTheDroppedStorefront]
-/// expects and why the drop is cleared when the dialog closes, however it closes.
+/// Why a sheet and not a snackbar: this is not a transient confirmation of something the customer did. They did not ask to be moved, and
+/// what changed is what they will buy and what they will pay with. Only what stands until it is put away can be acknowledged -- which is
+/// what [StorefrontController.acknowledgeTheDroppedStorefront] expects and why the drop is cleared when the sheet closes, however it closes.
 ///
 /// It is inert while storefronts ship dark, and inert in the stronger sense that it does not even LOOK: [enabled] is read before the
 /// controller, so a build with storefronts off does not subscribe to `StorefrontController` and therefore cannot fail for want of one
@@ -61,12 +63,12 @@ class _DroppedStorefrontNoticeState extends State<DroppedStorefrontNotice> {
 
     if (dropped != null && !_telling) {
       _telling = true;
-      // Read before the dialog, because acknowledging the drop is what clears it: `storefrontTheyMovedTo` answers null from then on. The
+      // Read before the sheet, because acknowledging the drop is what clears it: `storefrontTheyMovedTo` answers null from then on. The
       // fallback is what `StorefrontConfig.resolve()` itself answers with no list, so the sentence always names a market.
       final StorefrontCountry movedTo =
           controller.storefrontTheyMovedTo ?? StorefrontCountry.defaultCountry;
 
-      // After this frame, not during it: a dialog cannot be opened while the tree that would hold it is still being built.
+      // After this frame, not during it: a sheet cannot be opened while the tree that would hold it is still being built.
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _tellThem(dropped, movedTo));
     }
@@ -80,26 +82,11 @@ class _DroppedStorefrontNoticeState extends State<DroppedStorefrontNotice> {
       return;
     }
 
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-            getTranslated('storefront_dropped_title', dialogContext) ?? ''),
-        content: Text(
-            (getTranslated('storefront_dropped_body', dialogContext) ?? '')
-                .replaceAll('{closed}',
-                    StorefrontChooserSheet.nameOf(dialogContext, dropped.code))
-                .replaceAll(
-                    '{open}',
-                    StorefrontChooserSheet.nameOf(
-                        dialogContext, movedTo.code))),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(getTranslated('ok', dialogContext) ?? ''),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => FromOneToTheOther(closed: dropped, open: movedTo),
     );
 
     if (!mounted) {
@@ -111,4 +98,27 @@ class _DroppedStorefrontNoticeState extends State<DroppedStorefrontNotice> {
     context.read<StorefrontController>().acknowledgeTheDroppedStorefront();
     _telling = false;
   }
+}
+
+/// Two windows beside each other: the light has gone out in the market that closed and is on in the one the customer is in now.
+class FromOneToTheOther extends StatelessWidget {
+  const FromOneToTheOther({required this.closed, required this.open});
+
+  final StorefrontCountry closed;
+  final StorefrontCountry open;
+
+  @override
+  Widget build(BuildContext context) => LavkooSheet(
+        title: getTranslated('storefront_dropped_title', context) ?? '',
+        note: (getTranslated('storefront_dropped_body', context) ?? '')
+            .replaceAll(
+                '{closed}', StorefrontChooserSheet.nameOf(context, closed.code))
+            .replaceAll(
+                '{open}', StorefrontChooserSheet.nameOf(context, open.code)),
+        action: CustomButton(
+            buttonText: getTranslated('ok', context),
+            onTap: () => Navigator.of(context).pop()),
+        child: TwoMarkets(MarketWindow(closed, isShut: true),
+            MarketWindow(open, isHere: true)),
+      );
 }

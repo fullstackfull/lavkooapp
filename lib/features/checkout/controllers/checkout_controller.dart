@@ -4,6 +4,7 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
@@ -146,6 +147,17 @@ class CheckoutController with ChangeNotifier {
       TextEditingController();
 
   List<String> inputValueList = [];
+
+  PlacedOrder _placedOrder = const PlacedOrder();
+
+  /// What was ordered here last. It has numbers once the shop has taken it.
+  PlacedOrder get placedOrder => _placedOrder;
+
+  void keepWhatIsOrdered(PlacedOrder order) => _placedOrder = order;
+
+  void orderIsTaken(List<int> numbers, {bool hasOpenedAccount = false}) =>
+      _placedOrder =
+          _placedOrder.takenAs(numbers, hasOpenedAccount: hasOpenedAccount);
 
   // ============================================================
   // PLACE ORDER
@@ -709,7 +721,7 @@ class CheckoutController with ChangeNotifier {
         apiResponse.response?.data,
       );
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
 
     notifyListeners();

@@ -73,7 +73,7 @@ void main() {
       ),
     ));
 
-    // The notice opens the dialog after the frame it saw the drop in, and the dialog has its own transition.
+    // The notice opens its sheet after the frame it saw the drop in, and the sheet has its own transition.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
   }
@@ -155,7 +155,7 @@ void main() {
 
     await pump(tester, controller);
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(words('en', 'storefront_dropped_title')), findsNothing);
     expect(find.text('the home screen'), findsOneWidget);
   });
 
@@ -170,7 +170,7 @@ void main() {
 
     await pump(tester, controller);
 
-    expect(find.byType(AlertDialog), findsNothing,
+    expect(find.text(words('en', 'storefront_dropped_title')), findsNothing,
         reason:
             'nothing is read, cleared or reported with the flag off, so there is nothing to tell');
   });

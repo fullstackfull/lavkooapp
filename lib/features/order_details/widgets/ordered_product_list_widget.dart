@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_details_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -23,14 +22,7 @@ class OrderProductListWidget extends StatelessWidget {
     final orders = context.watch<OrderDetailsController>();
 
     return Column(children: [
-      for (final (index, line) in (orders.orderDetails ?? []).indexed) ...[
-        if (index > 0)
-          Divider(
-              height: 1,
-              thickness: .8,
-              indent: 16,
-              endIndent: 16,
-              color: LavkooLook.of(context).palette.border),
+      for (final (index, line) in (orders.orderDetails ?? []).indexed)
         OrderDetailsWidget(
             orderDetailsModel: line,
             isGuest: isGuest,
@@ -43,7 +35,6 @@ class OrderProductListWidget extends StatelessWidget {
             paymentStatus: orders.orders!.paymentStatus!,
             orderId: orderId!,
             index: index),
-      ],
     ]);
   }
 }
