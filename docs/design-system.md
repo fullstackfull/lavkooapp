@@ -88,6 +88,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooGround` | the ground of a page; `LavkooPage` has it already | `LavkooGround(child: …)` |
 | `LavkooGroundPatch` | the ground behind something pinned, with a soft edge | `LavkooGroundPatch(strength: 1)` |
 | `LavkooSafeGround` | stands once around the whole app: pages end above the phone's own bar and the ground goes on beneath it | `LavkooSafeGround(child: …)` |
+| `LavkooOpenPages` | watches the navigator of the app, so that the dimming behind a sheet or a question reaches the edge of the glass as well | `GoRouter(observers: [LavkooOpenPages()])` |
 | `LavkooToTheEdge` | what stands on the foot of the screen in a colour of its own, a sheet or a dark page: the strip under the phone's own bar wears that colour too, as long as it is on top. `LavkooSheet` has it already | `LavkooToTheEdge(color: surface, child: …)` |
 | `LavkooPane` | a surface. `kind:` `pane` glass, `solid` over others, `inset` pressed in, `stage` dark by day too, `lamp` the lit card | `LavkooPane(isUnderLamp: true, notch: LavkooRoundGlass(…), child: …)` |
 | `LavkooStage` | a dark stage with a cone of light, for the one picture that leads | `LavkooStage(light: const StageLight(at: .7), child: …)` |

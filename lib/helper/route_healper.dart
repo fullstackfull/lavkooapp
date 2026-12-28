@@ -87,6 +87,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 
@@ -1046,6 +1047,7 @@ class RouterHelper {
   }
 
   static final goRoutes = GoRouter(
+      observers: [LavkooOpenPages()],
       redirect: (BuildContext context, GoRouterState state) {
         final isLoggedIn = _isUserLoggedIn(context);
         final String? referralCode = state.uri.queryParameters['referral_code'];
