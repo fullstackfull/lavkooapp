@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_heart.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
@@ -12,6 +13,7 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
@@ -230,6 +232,26 @@ void main() {
       });
     }
 
+    testWidgets('leaves the heart its room and says as well what is gone',
+        (tester) async {
+      final theme = await aShopThatSays([
+        {'text': 'A gift with every order', 'product_ids': '1'},
+      ]);
+      for (final language in ['ar', 'en']) {
+        await page(tester, const {}, card({...product, 'current_stock': 0}),
+            language: language, theme: theme);
+        final heart = tester.getRect(find.byType(LavkooHeart));
+        final gone = getTranslated(
+            'out_of_stock', tester.element(find.byType(LavkooHeart)))!;
+        for (final words in ['A gift with every order', gone]) {
+          expect(find.text(words), findsOneWidget, reason: '$language $words');
+          expect(tester.getRect(find.text(words)).overlaps(heart), isFalse,
+              reason: '$language $words');
+        }
+        await leave(tester);
+      }
+    });
+
     testWidgets('is nothing where nothing was written', (tester) async {
       await page(tester, const {}, card(product));
       expect(find.byType(ProductSigns), findsNothing);
@@ -399,6 +421,31 @@ void main() {
         return const SizedBox();
       }));
       expect(picked - plain, LavkooShadePicker.height);
+      await leave(tester);
+    });
+
+    testWidgets('take no room in a row where none of the products has any',
+        (tester) async {
+      final look = lookOf({
+        'components': {'shades': 'pick'}
+      });
+      late double withShades, without;
+      Widget measured(bool hasShades, void Function(double) keep) =>
+          LavkooLevelCards(
+            hasShades: hasShades,
+            child: Builder(builder: (context) {
+              keep(LavkooProductCard.heightOf(context, look, 180));
+              return const SizedBox();
+            }),
+          );
+      await page(
+          tester,
+          const {},
+          Column(children: [
+            measured(true, (height) => withShades = height),
+            measured(false, (height) => without = height),
+          ]));
+      expect(withShades - without, LavkooShadePicker.height);
       await leave(tester);
     });
 

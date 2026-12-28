@@ -279,7 +279,7 @@ class LavkooProductCard extends StatelessWidget {
               : heightOf(context, look, box.maxWidth, isLarge: true),
           child: LavkooPhotoTile(
             onTap: onTap,
-            photo: _photo(context, hasCorners: false, fit: BoxFit.cover),
+            photo: _photo(context, hasCorners: false),
             atStart: _marks(context),
             atEnd: Padding(
                 padding: const EdgeInsets.all(_corner + 4), child: heart),
@@ -321,7 +321,7 @@ class LavkooProductCard extends StatelessWidget {
           LavkooNiche(
             width: 92,
             height: 114,
-            child: _photo(context, hasCorners: false, fit: BoxFit.cover),
+            child: _photo(context, hasCorners: false),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -478,9 +478,7 @@ class LavkooProductCard extends StatelessWidget {
   ///
   /// Where it [goesOverInto] the pane it stands on there is no line between the two.
   Widget _photo(BuildContext context,
-      {bool hasCorners = true,
-      Color? goesOverInto,
-      BoxFit fit = BoxFit.contain}) {
+      {bool hasCorners = true, Color? goesOverInto}) {
     final width = isRow ? null : _drawnWidth(context);
 
     final photograph = ColoredBox(
@@ -494,7 +492,7 @@ class LavkooProductCard extends StatelessWidget {
             tag: heroTag,
             child: CustomImageWidget(
               image: photo,
-              fit: fit,
+              fit: BoxFit.cover,
               drawnWidth: width ?? 120,
             ),
           ),
