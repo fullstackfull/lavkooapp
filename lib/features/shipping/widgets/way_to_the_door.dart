@@ -160,8 +160,11 @@ class _Road extends CustomPainter {
     final open = ((driven - .82) / .18).clamp(0.0, 1.0);
 
     canvas
-      ..drawRRect(arch,
-          Paint()..color = Color.lerp(garden.fill, garden.sandBright, open)!)
+      ..drawRRect(
+          arch,
+          Paint()
+            ..color =
+                Color.lerp(garden.fill, garden.lampCard.colors.first, open)!)
       ..drawRRect(
           arch,
           Paint()
