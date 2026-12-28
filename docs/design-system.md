@@ -180,6 +180,8 @@ Words never lie on a photograph without the night under them. Photographs decode
 
 **Narrowing a list** (`lib/common/narrowing/`). A `Narrowing` is everything a list is narrowed by and the order it stands in. `askForNarrowing(context, offer: …, now: …)` opens the one sheet that asks for it and gives back what was chosen. `NarrowingButton` opens it from the header, `NarrowedBy` keeps every choice in sight and takes one back at a touch, and `NarrowedProducts` asks the shop for the first part of a list and for all that follow with one and the same question. What can be asked depends on what the server answers to: `whatTheShopOffers`, `whatASellerOffers`.
 
+**A page begins in light.** Where a merchant's first section over one of the app's own screens is a single picture with a heading at its side and nothing else (no way on, no look or room of its own), `LavkooPage` draws it as a `ScreenHead` (`lib/features/dynamic_theme/widgets/screen_head.dart`) and not as a card: the picture lies behind the header up to the edge of the glass and goes out above the name of the page. The screen keeps its own name; what the merchant calls it stands small over that, or is the name itself where the screen says `isNamedByItsHead`. The header writes the name only once the one in the picture has gone under it. Any other section stays the banner it was made as. No screen puts a picture there of its own accord.
+
 **A page its merchant composed** opens with `PageCover`, its first picture up to the edge of the glass, or, where no picture stands first, with `NamedPlace`. From three named parts on `PageChapters` lays their names under the header and lights the one that is read (`lib/features/dynamic_theme/widgets/`).
 
 **What a customer holds**

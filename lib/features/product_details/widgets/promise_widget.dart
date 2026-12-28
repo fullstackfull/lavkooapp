@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -73,7 +74,7 @@ class _Promise extends StatelessWidget {
     final written = promise.title ?? '';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(children: [
         sign.isEmpty
             ? blank
@@ -87,12 +88,12 @@ class _Promise extends StatelessWidget {
                 placeholder: (_, __) =>
                     const SizedBox.square(dimension: _sign)),
         const SizedBox(height: 10),
-        Text(
+        LavkooWholeWords(Text(
             // The panel hands out its own unwritten ones as the name of a setting.
             getTranslated(written, context) ?? written.replaceAll('_', ' '),
             textAlign: TextAlign.center,
             style: textMedium.copyWith(
-                fontSize: 13, height: 1.45, color: look.palette.text)),
+                fontSize: 13, height: 1.45, color: look.palette.text))),
       ]),
     );
   }

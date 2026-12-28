@@ -12,6 +12,7 @@ import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/screen_head.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
@@ -115,6 +116,10 @@ class LavkooPage extends StatelessWidget {
       slug: screen, subject: subject, isEmpty: isEmpty, builder: _drawn);
 
   Widget _drawn(BuildContext context, ScreenParts parts) {
+    final look = LavkooLook.of(context);
+    final head = parts.headOf(context);
+    final noAnswer =
+        SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh));
     final page = CustomScrollView(
       controller: controller,
       physics:
@@ -123,7 +128,7 @@ class LavkooPage extends StatelessWidget {
         SliverPersistentHeader(
           pinned: true,
           delegate: _Header(
-            look: LavkooLook.of(context),
+            look: look,
             title: title,
             subtitle: subtitle,
             top: MediaQuery.paddingOf(context).top,
@@ -140,13 +145,29 @@ class LavkooPage extends StatelessWidget {
             actions: actions,
             field: field,
             heading: parts.heading,
-            isWrittenBelow: beginsWithItsName ||
+            wayOfTheName: switch (head) {
+              null => null,
+              // It stands under the head, and not in it.
+              final head when beginsWithItsName => head + _Header._row,
+              final head => ScreenHead.wayOfTheName(head),
+            },
+            isWrittenBelow: head != null ||
+                beginsWithItsName ||
                 parts.begins(title) ||
                 isNamedByItsHead && parts.hasHeading,
           ),
         ),
-        SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),
-        parts.above(),
+        if (head == null) noAnswer,
+        parts.above(
+            asTheHead: head == null
+                ? null
+                : (first) => HeadOfThePage(
+                    name: isNamedByItsHead || beginsWithItsName ? null : title,
+                    height: head,
+                    note: subtitle,
+                    behind: headerOf(context),
+                    child: first)),
+        if (head != null) noAnswer,
         ...slivers.map(parts.fitted),
         parts.below(),
         parts.foot,
@@ -160,7 +181,7 @@ class LavkooPage extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: LavkooLook.of(context).palette.background,
+      backgroundColor: look.palette.background,
       resizeToAvoidBottomInset: !keepsKeyboardOver,
       floatingActionButton: floating,
       bottomNavigationBar: bottom,
@@ -266,6 +287,7 @@ class _Header extends SliverPersistentHeaderDelegate {
     required this.field,
     required this.heading,
     required this.isWrittenBelow,
+    required this.wayOfTheName,
   });
 
   final LavkooLook look;
@@ -274,6 +296,9 @@ class _Header extends SliverPersistentHeaderDelegate {
 
   /// Whether the page itself begins with its name. The header then says it only once that is gone.
   final bool isWrittenBelow;
+
+  /// How far the page goes until that is, where it is known.
+  final double? wayOfTheName;
   final double top;
   final TextScaler text;
   final Widget? leading;
@@ -282,6 +307,11 @@ class _Header extends SliverPersistentHeaderDelegate {
   final ScreenHeading heading;
 
   static const double _row = 60;
+
+  /// Over how much of the way what a page begins with goes out under the header, and over how much the name comes up there.
+  static const double _throughAPicture = 60;
+  static const double _comesUp = 30;
+
   static const double _large = 28;
   static const double _small = 17;
 
@@ -310,6 +340,22 @@ class _Header extends SliverPersistentHeaderDelegate {
   @override
   double get maxExtent => math.max(minExtent, top + _above + _name);
 
+  /// Lets [name] come up once the page has gone so far that what it begins with has taken its own name out of sight.
+  Widget _comingUp(BuildContext context, double shrink, Widget name) {
+    if (!isWrittenBelow) return name;
+
+    Widget after(double gone, double way) => Opacity(
+        opacity: ((gone - way + _comesUp) / _comesUp).clamp(0, 1), child: name);
+    final position = Scrollable.maybeOf(context)?.position;
+
+    // The header is told how far the page has gone only up to its own height.
+    return wayOfTheName == null || position == null
+        ? after(shrink, minExtent)
+        : ListenableBuilder(
+            listenable: position,
+            builder: (context, _) => after(position.pixels, wayOfTheName!));
+  }
+
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
     final most = maxExtent - minExtent;
@@ -317,7 +363,7 @@ class _Header extends SliverPersistentHeaderDelegate {
         _isGathered ? 1.0 : (shrink / math.max(1, most)).clamp(0.0, 1.0);
     final isUnder = overlaps || shrink > most;
     final strength = _isGathered
-        ? (shrink / 24).clamp(0.0, 1.0)
+        ? (shrink / (isWrittenBelow ? _throughAPicture : 24)).clamp(0.0, 1.0)
         : isUnder
             ? 1.0
             : gathered;
@@ -395,9 +441,10 @@ class _Header extends SliverPersistentHeaderDelegate {
             alignment: _isCentred
                 ? Alignment.center
                 : AlignmentDirectional.centerStart,
-            child: Opacity(
-              opacity: isWrittenBelow ? (shrink / _row).clamp(0, 1) : 1,
-              child: Semantics(
+            child: _comingUp(
+              context,
+              shrink,
+              Semantics(
                 header: true,
                 child: LavkooWholeWords(Text(
                   title,
@@ -444,7 +491,8 @@ class _Header extends SliverPersistentHeaderDelegate {
       old.actions != actions ||
       old.field != field ||
       old.heading != heading ||
-      old.isWrittenBelow != isWrittenBelow;
+      old.isWrittenBelow != isWrittenBelow ||
+      old.wayOfTheName != wayOfTheName;
 }
 
 /// A round button of a header: 48 for the finger, 40 for the eye.

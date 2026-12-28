@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/screen_head.dart';
 
 import '../a_shop_of_fakes.dart';
 import '../the_apps_letters.dart';
@@ -75,6 +78,35 @@ class _Shop extends FakeThemeService {
 Map<String, dynamic> _words(String title) => {
       ...aSection('section_heading', settings: {'title': title}),
       'uuid': title,
+    };
+
+/// The one picture with a heading on it that the starter theme puts over most screens, as the shop sends it.
+Map<String, dynamic> _aPicture(
+        {Map<String, dynamic> settings = const {},
+        Map<String, dynamic> card = const {}}) =>
+    {
+      'uuid': 'the-picture',
+      'type': 'banner_strip',
+      'settings': {
+        'place': 'start',
+        'height': 260,
+        'height_mobile': 260,
+        'overlay': 0,
+        'mirror': 'in_left_to_right',
+        'padding_top': 40,
+        ...settings,
+      },
+      'cards': [
+        {
+          'type': 'banner',
+          'image': 'https://shop.test/wide.webp',
+          'image_mobile': 'https://shop.test/high.webp',
+          'title': 'All that we have',
+          'subtitle': 'A sentence under it.',
+          'text_color': '#ffffff',
+          ...card,
+        },
+      ],
     };
 
 Map<String, dynamic> _itself([Map<String, dynamic> settings = const {}]) =>
@@ -495,11 +527,9 @@ void main() {
 
   /// How strongly the header writes the name of the screen.
   double lightOfTheName(WidgetTester tester) => tester
-      .widget<Opacity>(find
-          .ancestor(
-              of: find.text('The screen').first, matching: find.byType(Opacity))
-          .first)
-      .opacity;
+      .widgetList<Opacity>(find.ancestor(
+          of: find.text('The screen').first, matching: find.byType(Opacity)))
+      .fold(1, (light, one) => light * one.opacity);
 
   testWidgets('its name is written once where its sections begin with it',
       (tester) async {
@@ -539,6 +569,99 @@ void main() {
             isNamedByItsHead: true),
         1,
         reason: 'that is not a heading');
+  });
+
+  for (final (language, brightness, textScale, width) in const [
+    ('en', Brightness.light, 1.0, 390.0),
+    ('ar', Brightness.dark, 1.0, 390.0),
+    ('en', Brightness.dark, 2.0, 320.0),
+  ]) {
+    testWidgets(
+        'a page begins in the picture its merchant put over it, in $language, ${brightness.name}, $textScale, $width',
+        (tester) async {
+      final shop = _Shop('shop-products', [_aPicture(), _itself()]);
+      await open(tester, shop, const _Screen(slug: 'shop-products', rows: 12),
+          language: language,
+          textScale: textScale,
+          brightness: brightness,
+          size: Size(width, 844));
+      await answer(tester, shop);
+
+      final head = find.byType(ScreenHead);
+      expect(head, findsOneWidget);
+      expect(
+          tester
+              .getRect(
+                  find.descendant(of: head, matching: find.byType(PictureTile)))
+              .topLeft,
+          Offset.zero,
+          reason: 'up to the edge of the glass');
+
+      // The page keeps its own name, and what its merchant calls it stands small over that.
+      final name = find.descendant(of: head, matching: find.text('The screen'));
+      expect(tester.getBottomLeft(find.text('All that we have')).dy,
+          lessThanOrEqualTo(tester.getTopLeft(name).dy));
+      expect(tester.getBottomLeft(find.text('A sentence under it.')).dy,
+          lessThan(tester.getTopLeft(find.byType(TextField)).dy));
+      expect(tester.getTopLeft(find.text('All that we have')).dy,
+          greaterThanOrEqualTo(60),
+          reason: 'clear of the buttons over it');
+      expect(lightOfTheName(tester), 0);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(lightOfTheName(tester), 1);
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+    });
+  }
+
+  testWidgets('a page named by its merchant is called what the picture says',
+      (tester) async {
+    final shop = _Shop('shop-brands', [_aPicture(), _itself()]);
+    await open(tester, shop,
+        const _Screen(slug: 'shop-brands', isNamedByItsHead: true));
+    await answer(tester, shop);
+
+    expect(find.text('All that we have'), findsOneWidget);
+    expect(find.text('The screen'), findsOneWidget, reason: 'in the header');
+    expect(lightOfTheName(tester), 0);
+    await leave(tester);
+  });
+
+  testWidgets('a picture that does more than say what the page is stays in it',
+      (tester) async {
+    for (final (settings, card) in const [
+      ({'section_scheme': 'dark'}, <String, dynamic>{}),
+      ({'background': '#112233'}, <String, dynamic>{}),
+      ({'padding_top': 0}, <String, dynamic>{}),
+      ({'frame': 'box'}, <String, dynamic>{}),
+      ({'place': 'center'}, <String, dynamic>{}),
+      (<String, dynamic>{}, {'button_text': 'Have a look'}),
+      (<String, dynamic>{}, {'badge': 'New'}),
+      (<String, dynamic>{}, {'text_color': '#101010'}),
+      (
+        <String, dynamic>{},
+        {
+          'action': {'type': 'category', 'id': 5}
+        }
+      ),
+    ]) {
+      final shop = _Shop('shop-products',
+          [_aPicture(settings: settings, card: card), _itself()]);
+      await open(tester, shop, const _Screen(slug: 'shop-products'));
+      await answer(tester, shop);
+
+      final what = '$settings $card';
+      expect(find.byType(ScreenHead), findsNothing, reason: what);
+      expect(find.text('All that we have'), findsOneWidget, reason: what);
+      expect(tester.getTopLeft(find.byType(CustomImageWidget).first).dy,
+          greaterThan(60),
+          reason: what);
+      expect(lightOfTheName(tester), 1, reason: what);
+      expect(tester.takeException(), isNull, reason: what);
+      await leave(tester);
+    }
   });
 
   testWidgets(

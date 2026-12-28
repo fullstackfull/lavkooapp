@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/banner_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/screen_head.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
@@ -82,6 +83,21 @@ class BannerSectionRenderer extends SectionRenderer {
   Widget? build(BuildContext context, ThemeSectionSchema section) {
     final cards = section.cards!;
 
+    if (HeadOfThePage.of(context) case final page?) {
+      return ScreenHead(
+        page: page,
+        card: cards.single,
+        isAtTheEnd: _placeOf(section) == AlignmentDirectional.bottomEnd,
+        height: page.height,
+        picture: PictureTile(
+            section: section,
+            card: cards.single,
+            radius: 0,
+            overlayText: false,
+            isBare: true),
+      );
+    }
+
     // From the context, where a section with a look of its own puts it.
     final look = LavkooLook.of(context);
     if (section.type == 'hero_banner' || LavkooLead.of(context) != null) {
@@ -133,6 +149,42 @@ class BannerSectionRenderer extends SectionRenderer {
               goesOnByItself: true, isUnder: !isOneByOne, builder: (_) => body)
           : body,
     );
+  }
+
+  /// The colour the builder starts the letters on a photo in.
+  static const String _untouchedInk = '#ffffff';
+
+  /// How high [section] stands as the head of a screen of the app, or null where it is a banner in the page.
+  ///
+  /// It is the head where it says what the page is and does nothing else: one still picture with a heading at its side. One that leads
+  /// somewhere, or that its merchant gave a look or a room of its own, stays a banner.
+  static double? headOfAPage(BuildContext context, ThemeSectionSchema section) {
+    if (!_isAHead(LavkooLook.of(context), section)) return null;
+    final settings = section.settings;
+
+    return ScreenHead.heightOf(settings.forScreen(context, 'height') ??
+        settings.integer('height', 260));
+  }
+
+  static bool _isAHead(LavkooLook page, ThemeSectionSchema section) {
+    final settings = section.settings;
+    final card = section.cards?.singleOrNull;
+
+    return card != null &&
+        card.title != null &&
+        card.frames.length == 1 &&
+        card.badge == null &&
+        card.buttonText == null &&
+        (card.textColor ?? _untouchedInk).toLowerCase() == _untouchedInk &&
+        !_tappable(card) &&
+        _placeOf(section) != null &&
+        page.components.hero != LookHero.editorial &&
+        ThemeSectionShell.isBare(settings) &&
+        page ==
+            page.forSection(
+                scheme: settings.string('section_scheme'),
+                glass: settings.string('section_glass'),
+                imageRatio: settings.string('image_ratio'));
   }
 
   /// What the header of a page stands over where [section] is the first part of the page and its

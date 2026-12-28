@@ -20,6 +20,7 @@ class LavkooEmergingPicture extends StatelessWidget {
     this.free = 64,
     this.under = 34,
     this.fades = 132,
+    this.underTheHeader = (.16, .42),
   });
 
   /// What a photograph goes out into where nothing else is asked for, by day as by night.
@@ -47,6 +48,10 @@ class LavkooEmergingPicture extends StatelessWidget {
 
   /// Over how much of its foot it goes out.
   final double fades;
+
+  /// How much of it is seen at the edge of the glass and in the middle of the header: a guess of itself, so that the letters of the header
+  /// stay readable. More where only buttons with a ground of their own lie there.
+  final (double, double) underTheHeader;
 
   @override
   Widget build(BuildContext context) => switch (ground) {
@@ -78,10 +83,9 @@ class LavkooEmergingPicture extends StatelessWidget {
     final full = math.max(at(behind), at(size.height - fades));
 
     return _downwards([
-      // Under the header it is a guess of itself, so that the letters of the header stay readable.
       if (behind > 0) ...[
-        (0, Colors.white.withValues(alpha: .16)),
-        (at(behind * .56), Colors.white.withValues(alpha: .42)),
+        (0, Colors.white.withValues(alpha: underTheHeader.$1)),
+        (at(behind * .56), Colors.white.withValues(alpha: underTheHeader.$2)),
       ],
       (at(behind), Colors.white),
       (full, Colors.white),

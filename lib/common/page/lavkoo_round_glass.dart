@@ -104,7 +104,7 @@ class LavkooRoundPlate extends StatelessWidget {
               ? const Color(0x66FFEECE)
               : look.isDark
                   ? const Color(0x33DCEEE2)
-                  : const Color(0xF2FFFFFF),
+                  : garden.line,
         ),
         boxShadow: isLit
             ? [

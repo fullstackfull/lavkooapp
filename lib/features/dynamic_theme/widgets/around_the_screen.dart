@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
 
@@ -42,14 +43,21 @@ class ScreenParts {
   /// Whether anything stands over what the screen itself does.
   bool get hasAbove => _state?._isAboveShown ?? false;
 
-  /// The sections over what the screen itself does, [clear] of whatever lies over its head.
-  Widget above({double clear = 0}) => SliverToBoxAdapter(
+  /// The sections over what the screen itself does, [clear] of whatever lies over its head, the first of them [asTheHead] where it is that.
+  Widget above({double clear = 0, Widget Function(Widget first)? asTheHead}) =>
+      SliverToBoxAdapter(
         child: switch (_state) {
-          final state? when state._isAboveShown =>
-            _Sections(sections: state._above, clear: clear),
+          final state? when state._isAboveShown => _Sections(
+              sections: state._above, clear: clear, asTheHead: asTheHead),
           _ => null,
         },
       );
+
+  /// How high the picture is that the page begins with, see [ScreenHead], or null where it begins with none.
+  double? headOf(BuildContext context) => switch (_first) {
+        final first? => BannerSectionRenderer.headOfAPage(context, first),
+        _ => null,
+      };
 
   /// The sections under it. A list that goes on as it is read comes to its end before them, unless
   /// the screen [goesOn] beneath them.
@@ -373,14 +381,18 @@ class _Screen extends InheritedWidget {
 }
 
 class _Sections extends StatelessWidget {
-  const _Sections({required this.sections, this.clear = 0});
+  const _Sections({required this.sections, this.clear = 0, this.asTheHead});
 
   final List<ThemeSectionSchema> sections;
   final double clear;
+  final Widget Function(Widget first)? asTheHead;
 
   @override
   Widget build(BuildContext context) {
     final registry = context.read<SectionRendererRegistry>();
+    Widget part(ThemeSectionSchema section) => SectionBoundary(
+        key: ValueKey(section.uuid), section: section, registry: registry);
+    final follow = asTheHead == null ? sections : sections.skip(1);
 
     return Padding(
       padding: EdgeInsets.only(top: clear),
@@ -389,11 +401,9 @@ class _Sections extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final section in sections)
-              SectionBoundary(
-                  key: ValueKey(section.uuid),
-                  section: section,
-                  registry: registry),
+            if (asTheHead case final asTheHead?)
+              asTheHead(part(sections.first)),
+            for (final section in follow) part(section),
           ],
         ),
       ),
