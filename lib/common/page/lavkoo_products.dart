@@ -181,9 +181,12 @@ class _LavkooPagerState extends State<LavkooPager> {
                 ]),
               )
             : _isLoading
-                ? const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Center(child: LavkooRings(width: 34)),
+                ? Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                        child: LavkooRings(
+                            width: 34,
+                            label: getTranslated('loading', context))),
                   )
                 : const SizedBox.shrink(),
       ),
