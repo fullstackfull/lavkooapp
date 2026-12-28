@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_hanging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -86,7 +87,7 @@ class BrandSign extends StatelessWidget {
             hasMark ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
         children: [
           Builder(
-            builder: (context) => Text(
+            builder: (context) => LavkooWholeWords(Text(
               name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -96,7 +97,7 @@ class BrandSign extends StatelessWidget {
                   fontSize: hasMark ? 28 : 34,
                   height: 1.25,
                   color: look.night.palette.text),
-            ),
+            )),
           ),
           if (way case final way?)
             Text(way,

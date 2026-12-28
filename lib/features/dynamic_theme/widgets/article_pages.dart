@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
@@ -153,17 +154,17 @@ class _Headline extends StatelessWidget {
   final int lines;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => LavkooWholeWords(Text(
         article.title,
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
+        maxLines: hasLargeLetters(context) ? null : lines,
+        overflow: hasLargeLetters(context) ? null : TextOverflow.ellipsis,
         textDirection: directionOf(article.title),
         textAlign: beginningOf(context),
         style: tajawalBlack.copyWith(
             fontSize: size,
             height: 1.32,
             color: LavkooLook.of(context).palette.text),
-      );
+      ));
 }
 
 class _Page extends StatelessWidget {
