@@ -1,21 +1,19 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/contact_us/controllers/contact_us_controller.dart';
-import 'package:syriapharmacy/features/contact_us/domain/models/contact_us_body.dart';
-import 'package:syriapharmacy/helper/velidate_check.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/main.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_call_or_write.dart';
+import 'package:syriapharmacy/common/page/lavkoo_field_group.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/contact_us/controllers/contact_us_controller.dart';
+import 'package:syriapharmacy/features/contact_us/domain/models/contact_us_body.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/velidate_check.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 
+/// Two ways to reach the shop at once, and a letter to it.
 class ContactUsScreen extends StatefulWidget {
   const ContactUsScreen({super.key});
 
@@ -38,9 +36,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     final country = Provider.of<SplashController>(context, listen: false)
         .configModel
         ?.countryCode;
-    final dialCode = country == null
-        ? null
-        : CountryCode.fromCountryCode(country).dialCode;
+    final dialCode =
+        country == null ? null : CountryCode.fromCountryCode(country).dialCode;
     if (dialCode != null) {
       Provider.of<AuthController>(context, listen: false)
           .setCountryCode(dialCode, notify: false);
@@ -48,136 +45,127 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   }
 
   @override
+  void dispose() {
+    for (final field in [
+      fullNameController,
+      emailController,
+      phoneController,
+      subjectController,
+      messageController
+    ]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _send(ContactUsController letters) async {
+    if (!(contactFormKey.currentState?.validate() ?? false)) return;
+    final isSent = await letters.contactUs(ContactUsBody(
+        name: fullNameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        subject: subjectController.text.trim(),
+        message: messageController.text.trim()));
+    if (isSent && mounted) Navigator.of(context).pop();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
+    final letters = context.watch<ContactUsController>();
+    final shop = context.read<SplashController>().configModel;
 
     return LavkooPage(
       screen: 'shop-contact',
       title: getTranslated('contact_us', context)!,
-      bottom: Consumer<ContactUsController>(
-        builder: (context, profileProvider, _) => LavkooActionBar(
-          child: CustomButton(
-              isLoading: profileProvider.isLoading,
-              buttonText: getTranslated('send_request', context),
-              onTap: () {
-                if (contactFormKey.currentState?.validate() ?? false) {
-                  String name = fullNameController.text.trim();
-                  String email = emailController.text.trim();
-                  String phone = phoneController.text.trim();
-                  String subject = subjectController.text.trim();
-                  String message = messageController.text.trim();
-
-                  ContactUsBody contactUsBody = ContactUsBody(
-                      name: name,
-                      email: email,
-                      phone: phone,
-                      subject: subject,
-                      message: message);
-
-                  profileProvider.contactUs(contactUsBody).then((isSuccess) {
-                    if (isSuccess) {
-                      Navigator.of(Get.context!).pop();
-                    }
-                  });
-                }
-              }),
-        ),
+      bottom: LavkooActionBar(
+        child: CustomButton(
+            isLoading: letters.isLoading,
+            buttonText: getTranslated('send_request', context),
+            onTap: () => _send(letters)),
       ),
       slivers: [
         SliverList.list(children: [
-          LavkooPanel(
-            color: palette.surfaceAlt,
-            child: Row(children: [
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          getTranslated('get_in_touch', context) ??
-                              "Get in Touch",
-                          style: tajawalBlack.copyWith(
-                              fontSize: 19, height: 1.4, color: palette.text)),
-                      const SizedBox(height: 4),
-                      Text(
-                          getTranslated('contact_us_subtitle', context) ??
-                              "We would love to hear from you. Send us a message and we will respond as soon as possible.",
-                          style: textRegular.copyWith(
-                              fontSize: 14,
-                              height: 1.6,
-                              color: palette.mutedText)),
-                    ]),
-              ),
-              const SizedBox(width: 12),
-              ExcludeSemantics(
-                child: Image.asset(Images.contactUsBg,
-                    width: 92, height: 92, fit: BoxFit.contain),
-              ),
-            ]),
-          ),
-          LavkooPanel(
-            child: Consumer<AuthController>(
-              builder: (context, authProvider, _) => Form(
-                key: contactFormKey,
-                autovalidateMode: AutovalidateMode.disabled,
-                child: Column(children: [
-                  CustomTextFieldWidget(
-                    controller: fullNameController,
-                    required: true,
-                    labelText: getTranslated('full_name', context),
-                    hintText: getTranslated('enter_full_name', context),
-                    validator: (value) => ValidateCheck.validateEmptyText(
-                        value, 'name_is_required'),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextFieldWidget(
-                    hintText: getTranslated('email', context),
-                    required: true,
-                    labelText: getTranslated('email', context),
-                    controller: emailController,
-                    validator: (value) => ValidateCheck.validateEmail(value),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextFieldWidget(
-                    hintText: getTranslated('enter_mobile_number', context),
-                    labelText: getTranslated('enter_mobile_number', context),
-                    controller: phoneController,
-                    required: true,
-                    showCodePicker: true,
-                    countryDialCode: authProvider.countryDialCode,
-                    onCountryChanged: (CountryCode countryCode) {
-                      authProvider.countryDialCode = countryCode.dialCode!;
-                      authProvider.setCountryCode(countryCode.dialCode!);
-                    },
-                    isAmount: true,
-                    inputAction: TextInputAction.next,
-                    inputType: TextInputType.phone,
-                    validator: (value) => ValidateCheck.validateEmptyText(
-                        value, 'phone_is_required'),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextFieldWidget(
-                    required: true,
-                    labelText: getTranslated('subject', context),
-                    hintText: getTranslated('subject', context),
-                    controller: subjectController,
-                    validator: (value) => ValidateCheck.validateEmptyText(
-                        value, 'subject_is_required'),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomTextFieldWidget(
-                      maxLines: 5,
-                      required: true,
-                      controller: messageController,
-                      labelText: getTranslated('message', context),
-                      hintText: getTranslated('message', context),
-                      validator: (value) => ValidateCheck.validateEmptyText(
-                          value, 'message_is_required')),
-                ]),
-              ),
+          if (LavkooCallOrWrite.isPossible(
+              telephone: shop?.companyPhone, email: shop?.companyEmail))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+              child: LavkooCallOrWrite(
+                  telephone: shop?.companyPhone, email: shop?.companyEmail),
+            ),
+          Form(
+            key: contactFormKey,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(children: [_whoWrites(), _whatIsWritten()]),
             ),
           ),
         ]),
       ],
     );
   }
+
+  Widget _whatIsWritten() => LavkooFieldGroup(
+        getTranslated('your_message', context)!,
+        children: [
+          CustomTextFieldWidget(
+            required: true,
+            labelText: getTranslated('subject', context),
+            hintText: getTranslated('write_your_subject', context),
+            controller: subjectController,
+            capitalization: TextCapitalization.sentences,
+            validator: (value) =>
+                ValidateCheck.validateEmptyText(value, 'subject_is_required'),
+          ),
+          CustomTextFieldWidget(
+              maxLines: 5,
+              required: true,
+              controller: messageController,
+              inputType: TextInputType.multiline,
+              inputAction: TextInputAction.newline,
+              capitalization: TextCapitalization.sentences,
+              labelText: getTranslated('message', context),
+              validator: (value) => ValidateCheck.validateEmptyText(
+                  value, 'message_is_required')),
+        ],
+      );
+
+  Widget _whoWrites() => LavkooFieldGroup(
+        getTranslated('about_you', context)!,
+        children: [
+          CustomTextFieldWidget(
+            controller: fullNameController,
+            required: true,
+            capitalization: TextCapitalization.words,
+            inputType: TextInputType.name,
+            labelText: getTranslated('full_name', context),
+            validator: (value) =>
+                ValidateCheck.validateEmptyText(value, 'name_is_required'),
+          ),
+          CustomTextFieldWidget(
+            required: true,
+            inputType: TextInputType.emailAddress,
+            labelText: getTranslated('email', context),
+            controller: emailController,
+            validator: ValidateCheck.validateEmail,
+          ),
+          Consumer<AuthController>(
+            builder: (context, account, _) => CustomTextFieldWidget(
+              labelText: getTranslated('enter_mobile_number', context),
+              controller: phoneController,
+              required: true,
+              showCodePicker: true,
+              countryDialCode: account.countryDialCode,
+              onCountryChanged: (CountryCode country) {
+                account.countryDialCode = country.dialCode!;
+                account.setCountryCode(country.dialCode!);
+              },
+              isAmount: true,
+              inputAction: TextInputAction.next,
+              inputType: TextInputType.phone,
+              validator: (value) =>
+                  ValidateCheck.validateEmptyText(value, 'phone_is_required'),
+            ),
+          ),
+        ],
+      );
 }

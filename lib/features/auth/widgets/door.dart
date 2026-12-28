@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_tick.dart';
-import 'package:syriapharmacy/features/auth/widgets/garden_gate.dart';
+import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -43,16 +43,18 @@ class Door extends StatelessWidget {
   final VoidCallback? onClose;
 
   static const double _overlap = 26;
+  static const double _above = 26;
+  static const double _below = 20;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final room = MediaQuery.paddingOf(context);
-    final head = room.top + DoorSign.height + GardenGate.height;
+    final head = room.top + DoorSign.height + GardenGate.height - _overlap;
 
     return DoorNight(
-      child: Column(children: [
+      child: Stack(children: [
         LavkooStage(
           outline: RoundOutline.all(0),
           padding: EdgeInsets.only(top: room.top),
@@ -61,18 +63,23 @@ class Door extends StatelessWidget {
             GardenGate(opening: opening, object: object),
           ]),
         ),
-        Transform.translate(
-          offset: const Offset(0, -_overlap),
+        Padding(
+          padding: EdgeInsets.only(top: head),
           child: LavkooPane(
             kind: PaneKind.solid,
             isUnderLamp: true,
             outline: RoundOutline(
                 BorderRadius.vertical(top: look.stageCorners.topLeft)),
-            padding: EdgeInsets.fromLTRB(22, 26, 22, 20 + room.bottom),
+            padding: EdgeInsets.fromLTRB(22, _above, 22, _below + room.bottom),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                  minHeight: math.max(0,
-                      MediaQuery.sizeOf(context).height - head - _overlap)),
+                  minHeight: math.max(
+                      0,
+                      MediaQuery.sizeOf(context).height -
+                          head -
+                          _above -
+                          _below -
+                          room.bottom)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

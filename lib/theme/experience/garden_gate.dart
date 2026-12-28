@@ -55,6 +55,9 @@ class _GatePainter extends CustomPainter {
   static const double _half = 60;
   static const double _high = 172;
 
+  /// How much lies before the gate.
+  static const double _ground = 36;
+
   /// Of a leaf that stands wide open.
   static const double _widest = 1.18;
 
@@ -70,7 +73,7 @@ class _GatePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final foot = Offset(size.width / 2, size.height - 36);
+    final foot = Offset(size.width / 2, size.height - _ground);
     _hills(canvas, size, foot.dy);
     paintGardenGlow(canvas, foot.translate(0, -_high * .45), 188, _light * .8,
         garden.sandBright);
@@ -80,6 +83,15 @@ class _GatePainter extends CustomPainter {
     _leaf(canvas, foot, isOnTheLeft: true);
     _leaf(canvas, foot, isOnTheLeft: false);
   }
+
+  /// Of what lies on the ground, which goes out softly toward the foot of the picture.
+  Paint _onTheGround(Size size, Color color) => Paint()
+    ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color, color.withValues(alpha: 0)])
+        .createShader(
+            Rect.fromLTRB(0, size.height - _ground, size.width, size.height));
 
   void _hills(Canvas canvas, Size size, double ground) {
     void hill(double alpha, double from, double top, double to) =>
@@ -91,7 +103,7 @@ class _GatePainter extends CustomPainter {
               ..lineTo(size.width, size.height)
               ..lineTo(0, size.height)
               ..close(),
-            Paint()..color = _dark.withValues(alpha: alpha));
+            _onTheGround(size, _dark.withValues(alpha: alpha)));
 
     hill(.24, ground - 88, ground - 142, ground - 104);
     hill(.3, ground - 34, ground - 66, ground - 48);
@@ -116,13 +128,12 @@ class _GatePainter extends CustomPainter {
       }
     }
     canvas.drawRect(Rect.fromLTRB(0, ground, size.width, size.height),
-        Paint()..color = _dark.withValues(alpha: .5));
+        _onTheGround(size, _dark.withValues(alpha: .5)));
   }
 
   Path _arch(Offset foot, double half, double high) => Path()
     ..addRRect(RRect.fromRectAndCorners(
-        Rect.fromLTRB(
-            foot.dx - half, foot.dy - high, foot.dx + half, foot.dy),
+        Rect.fromLTRB(foot.dx - half, foot.dy - high, foot.dx + half, foot.dy),
         topLeft: Radius.circular(half),
         topRight: Radius.circular(half)));
 
@@ -153,7 +164,8 @@ class _GatePainter extends CustomPainter {
           ..lineTo(foot.dx + _half + reach, size.height)
           ..lineTo(foot.dx - _half - reach, size.height)
           ..close(),
-        Paint()..color = garden.sandBright.withValues(alpha: .1 + .3 * _light));
+        _onTheGround(
+            size, garden.sandBright.withValues(alpha: .1 + .3 * _light)));
   }
 
   void _leaf(Canvas canvas, Offset foot, {required bool isOnTheLeft}) {

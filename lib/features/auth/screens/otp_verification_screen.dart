@@ -10,7 +10,7 @@ import 'package:syriapharmacy/features/auth/domain/models/user_log_data.dart';
 import 'package:syriapharmacy/features/auth/enums/from_page.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_niches.dart';
 import 'package:syriapharmacy/features/auth/widgets/door.dart';
-import 'package:syriapharmacy/features/auth/widgets/garden_gate.dart';
+import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';

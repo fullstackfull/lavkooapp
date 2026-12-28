@@ -1,5 +1,7 @@
+import '../the_apps_letters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'worn.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_notice.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -8,10 +10,7 @@ import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
-import 'package:syriapharmacy/utill/images.dart';
-
-import '../the_apps_letters.dart';
-import 'worn.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 const String _long =
     'مجموعة العناية الكاملة بالبشرة الجافة والحساسة لكل الفصول من لافكو Complete hydrating collection';
@@ -155,7 +154,7 @@ void main() {
     await tester.pumpWidget(wearing(
         lookOf(),
         const LavkooNotice(
-            picture: Images.maintenance,
+            object: LavkooScene.hourglass,
             title: _long,
             note: '$_long $_long $_long'),
         textScale: 2));

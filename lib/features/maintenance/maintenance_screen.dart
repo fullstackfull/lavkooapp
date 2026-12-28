@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_call_or_write.dart';
 import 'package:syriapharmacy/common/page/lavkoo_notice.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
-import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 class MaintenanceScreen extends StatefulWidget {
   const MaintenanceScreen({super.key});
@@ -53,6 +54,10 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
         Provider.of<SplashController>(context).configModel;
     final messages = configModel?.maintenanceModeData?.maintenanceMessages;
     bool isSaid(String? words) => words?.trim().isNotEmpty ?? false;
+    final telephone =
+        messages?.businessNumber == 1 ? configModel?.companyPhone : null;
+    final email =
+        messages?.businessEmail == 1 ? configModel?.companyEmail : null;
 
     Provider.of<SplashController>(context, listen: false)
         .setMaintenanceContext(context);
@@ -65,7 +70,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
         return;
       },
       child: LavkooNotice(
-        picture: LavkooScene.hourglass.asset,
+        object: LavkooScene.hourglass,
         title: isSaid(messages?.maintenanceMessage)
             ? messages!.maintenanceMessage!
             : getTranslated('maintenance_title', context)!,
@@ -73,26 +78,15 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
             ? messages!.messageBody!
             : getTranslated('maintenance_body', context)!,
         children: [
-          if (messages?.businessEmail == 1 || messages?.businessNumber == 1)
-            LavkooRows(
-                title: getTranslated('any_query_feel_free_to_call', context)!,
-                margin: EdgeInsets.zero,
-                children: [
-                  if (messages?.businessNumber == 1)
-                    LavkooRow(
-                        icon: Icons.phone_outlined,
-                        title: '\u2066${configModel?.companyPhone ?? ''}\u2069',
-                        onTap: () => launchUrl(
-                            Uri.parse('tel:${configModel!.companyPhone}'),
-                            mode: LaunchMode.externalApplication)),
-                  if (messages?.businessEmail == 1)
-                    LavkooRow(
-                        icon: Icons.mail_outline_rounded,
-                        title: configModel?.companyEmail ?? '',
-                        onTap: () => launchUrl(
-                            Uri.parse('mailto:${configModel!.companyEmail}'),
-                            mode: LaunchMode.externalApplication)),
-                ]),
+          if (LavkooCallOrWrite.isPossible(
+              telephone: telephone, email: email)) ...[
+            Text(getTranslated('any_query_feel_free_to_call', context)!,
+                style: tajawalHeavy.copyWith(
+                    fontSize: 16,
+                    color: LavkooLook.of(context).night.garden.sandBright)),
+            const SizedBox(height: 14),
+            LavkooCallOrWrite(telephone: telephone, email: email),
+          ],
         ],
       ),
     );

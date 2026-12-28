@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/auth/screens/login_screen.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:lottie/lottie.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
+/// Asked where a touch needs an account: the way in, over the page the customer stays on.
 class NotLoggedInBottomSheetWidget extends StatelessWidget {
   final String? fromPage;
   final bool? fromFavoriteButton;
@@ -18,52 +18,38 @@ class NotLoggedInBottomSheetWidget extends StatelessWidget {
       this.fromFavoriteButton = false});
 
   void _signIn(BuildContext context) {
-    if (fromFavoriteButton!) {
-      Navigator.of(context).pop();
-
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) {
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.8,
-            decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(Dimensions.radiusLarge),
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(Dimensions.radiusLarge),
-              ),
-              child: LoginScreen(
-                  showBackButton: false,
-                  fromPage: fromPage,
-                  onLoginSuccess: onLoginSuccess),
-            ),
-          );
-        },
-      );
-    } else {
-      Navigator.of(context).pop();
+    Navigator.of(context).pop();
+    if (!fromFavoriteButton!) {
       RouterHelper.getLoginRoute(
           action: RouteAction.push,
           fromPage: fromPage,
           onLoginSuccess: onLoginSuccess);
+      return;
     }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * .8,
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(
+              top: LavkooLook.of(context).stageCorners.topLeft),
+          child: LoginScreen(
+              showBackButton: false,
+              fromPage: fromPage,
+              onLoginSuccess: onLoginSuccess),
+        ),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return LavkooConfirm(
-      picture: Lottie.asset('assets/lottie/login_required.json',
-          controller: LavkooMotion.stillFrame(context)),
-      title: getTranslated('please_login', context)!,
-      note: getTranslated('need_to_login', context),
-      confirm: getTranslated('login', context)!,
-      onConfirm: () => _signIn(context),
-    );
-  }
+  Widget build(BuildContext context) => LavkooConfirm(
+        scene: LavkooScene.lock,
+        title: getTranslated('please_login', context)!,
+        note: getTranslated('need_to_login', context),
+        confirm: getTranslated('login', context)!,
+        onConfirm: () => _signIn(context),
+      );
 }
