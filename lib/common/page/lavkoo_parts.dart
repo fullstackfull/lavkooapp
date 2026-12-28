@@ -559,16 +559,7 @@ class LavkooSteps extends StatelessWidget {
               child: Column(children: [
                 _StepLamp(step, isNow: index == now, isPast: index < now),
                 if (index < steps.length - 1)
-                  Expanded(
-                    child: CustomPaint(
-                      size: const Size(4, 0),
-                      painter: _WayPainter(
-                        isTravelled: index < now,
-                        colour:
-                            index < now ? look.garden.sand : look.garden.rest,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: LavkooWay(isTravelled: index < now)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -661,7 +652,26 @@ class _StepLamp extends StatelessWidget {
   }
 }
 
-/// The way between two steps: a line where it was travelled, dots where it was not.
+/// The way down from one stop to the next, as high as it is given: a line where it was travelled,
+/// dots where it was not.
+class LavkooWay extends StatelessWidget {
+  const LavkooWay({super.key, this.isTravelled = false});
+
+  final bool isTravelled;
+
+  @override
+  Widget build(BuildContext context) {
+    final garden = LavkooLook.of(context).garden;
+    return CustomPaint(
+      size: const Size(4, 0),
+      painter: _WayPainter(
+        isTravelled: isTravelled,
+        colour: isTravelled ? garden.sand : garden.rest,
+      ),
+    );
+  }
+}
+
 class _WayPainter extends CustomPainter {
   const _WayPainter({required this.isTravelled, required this.colour});
 

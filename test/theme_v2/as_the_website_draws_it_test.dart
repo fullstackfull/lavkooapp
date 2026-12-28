@@ -20,6 +20,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_re
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/experience_page_screen.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
     hide Brand;
 
@@ -427,7 +428,7 @@ void main() {
 
     final panel = tester.getRect(find
         .ancestor(
-            of: find.text('الأسئلة الشائعة'), matching: find.byType(Container))
+            of: find.text('الأسئلة الشائعة'), matching: find.byType(SceneStage))
         .first);
     expect(panel.contains(placeOf(tester, 'مركز المساعدة').center), isTrue);
     expect(panel.contains(placeOf(tester, 'Ask us').center), isTrue);

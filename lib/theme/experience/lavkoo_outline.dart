@@ -145,36 +145,66 @@ class NotchOutline extends PaneOutline {
   int get hashCode => Object.hash(radius, at, button, gap, shoulder);
 }
 
+/// A ribbon that lies across a page: a swallow's tail is cut into both of its ends.
+class RibbonOutline extends PaneOutline {
+  const RibbonOutline({this.cut = 12});
+
+  final double cut;
+
+  @override
+  Path pathOf(Rect box, TextDirection direction) => Path()
+    ..addPolygon([
+      box.topLeft,
+      box.topRight,
+      box.centerRight.translate(-cut, 0),
+      box.bottomRight,
+      box.bottomLeft,
+      box.centerLeft.translate(cut, 0),
+    ], true);
+
+  @override
+  bool operator ==(Object other) => other is RibbonOutline && other.cut == cut;
+
+  @override
+  int get hashCode => cut.hashCode;
+}
+
 /// A ticket: a bite out of both ends of the line it is torn along.
 class TicketOutline extends PaneOutline {
-  const TicketOutline({this.radius = 18, this.bite = 9, this.tearAt});
+  const TicketOutline(
+      {this.radius = 18, this.bite = 9, this.tearAt, this.foot});
 
   final double radius;
   final double bite;
 
   /// How far from its start a ticket is torn from top to foot, as a part of its width; null is one
-  /// that is torn along its middle, from side to side.
+  /// that is torn from side to side.
   final double? tearAt;
+
+  /// How high the part under a tear from side to side is; null is one in its middle.
+  final double? foot;
+
+  /// The two ends of the line it is torn along.
+  (Offset, Offset) tearIn(Rect box, TextDirection direction) {
+    if (tearAt case final share?) {
+      final x = direction == TextDirection.ltr
+          ? box.left + box.width * share
+          : box.right - box.width * share;
+      return (Offset(x, box.top), Offset(x, box.bottom));
+    }
+    final y = foot == null ? box.center.dy : box.bottom - foot!;
+    return (Offset(box.left, y), Offset(box.right, y));
+  }
 
   @override
   Path pathOf(Rect box, TextDirection direction) {
-    final bites = switch (tearAt) {
-      null => [box.centerLeft, box.centerRight],
-      final share => [
-          for (final edge in [box.top, box.bottom])
-            Offset(
-                direction == TextDirection.ltr
-                    ? box.left + box.width * share
-                    : box.right - box.width * share,
-                edge),
-        ],
-    };
+    final (one, other) = tearIn(box, direction);
     return Path.combine(
       PathOperation.difference,
       Path()..addRRect(RRect.fromRectAndRadius(box, Radius.circular(radius))),
       Path()
-        ..addOval(Rect.fromCircle(center: bites.first, radius: bite))
-        ..addOval(Rect.fromCircle(center: bites.last, radius: bite)),
+        ..addOval(Rect.fromCircle(center: one, radius: bite))
+        ..addOval(Rect.fromCircle(center: other, radius: bite)),
     );
   }
 
@@ -183,8 +213,9 @@ class TicketOutline extends PaneOutline {
       other is TicketOutline &&
       other.radius == radius &&
       other.bite == bite &&
-      other.tearAt == tearAt;
+      other.tearAt == tearAt &&
+      other.foot == foot;
 
   @override
-  int get hashCode => Object.hash(radius, bite, tearAt);
+  int get hashCode => Object.hash(radius, bite, tearAt, foot);
 }
