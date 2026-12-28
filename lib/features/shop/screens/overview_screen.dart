@@ -71,8 +71,7 @@ class ShopOverviewScreen extends StatelessWidget {
         const SliverToBoxAdapter(child: SizedBox(height: 10)),
       ],
       if (featured == null)
-        const SliverToBoxAdapter(
-            child: ProductShimmer(isEnabled: true, isHomePage: false))
+        const SliverToBoxAdapter(child: ProductShimmer())
       else if (featured.products?.isNotEmpty ?? false) ...[
         SliverToBoxAdapter(
             child: LavkooHeading(getTranslated('featured_products', context)!)),
@@ -87,8 +86,7 @@ class ShopOverviewScreen extends StatelessWidget {
           sliver: LavkooProducts(products: featured.products!, card: _card),
         ),
       ] else if (recommended == null)
-        const SliverToBoxAdapter(
-            child: ProductShimmer(isEnabled: true, isHomePage: false))
+        const SliverToBoxAdapter(child: ProductShimmer())
       else if (recommended.products?.isNotEmpty ?? false) ...[
         SliverToBoxAdapter(
             child:

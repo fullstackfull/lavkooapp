@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
@@ -116,7 +115,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: ProductShimmer(isHomePage: false, isEnabled: true),
+                child: ProductShimmer(),
               ),
             )
           else if (isAsked &&
@@ -189,34 +188,24 @@ class _Ideas extends StatelessWidget {
       ],
       if (categories.isNotEmpty) ...[
         LavkooHeading(getTranslated('CATEGORY', context)!),
-        SizedBox(
-          height: 96 + MediaQuery.textScalerOf(context).scale(40),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: categories.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final category = categories[index];
+        LavkooArchRow(
+          count: categories.length,
+          arch: (index, width) {
+            final category = categories[index];
 
-              return SizedBox(
-                width: 92,
-                child: LavkooTile(
-                  name: category.name ?? '',
-                  picture: CustomImageWidget(
-                      image: category.displayImageUrl ?? '',
-                      fit: BoxFit.contain),
-                  onTap: () => RouterHelper.getBrandCategoryRoute(
-                      action: RouteAction.push,
-                      isBrand: false,
-                      id: category.id,
-                      name: category.name,
-                      categoryModel: category,
-                      isAllProduct: true),
-                ),
-              );
-            },
-          ),
+            return LavkooArch(
+              name: category.name ?? '',
+              width: width,
+              picture: category.displayImageUrl,
+              onTap: () => RouterHelper.getBrandCategoryRoute(
+                  action: RouteAction.push,
+                  isBrand: false,
+                  id: category.id,
+                  name: category.name,
+                  categoryModel: category,
+                  isAllProduct: true),
+            );
+          },
         ),
       ],
     ]);

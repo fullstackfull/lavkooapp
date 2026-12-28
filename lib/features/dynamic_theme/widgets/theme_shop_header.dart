@@ -218,7 +218,7 @@ class ThemeShopHeader extends StatelessWidget {
               if (rating > 0)
                 Text.rich(
                   TextSpan(children: [
-                    const WidgetSpan(
+                    WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: Icon(Icons.star_rate_rounded,
                           size: 17, color: BrandColors.star),

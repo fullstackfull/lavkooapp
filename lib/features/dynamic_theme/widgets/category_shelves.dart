@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_photo_tile.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -234,7 +235,8 @@ class MedalRail extends StatelessWidget {
             LavkooMedal(
               size: size,
               child: areMarks
-                  ? MarkPlate(entry: entry, air: size * .17)
+                  ? LavkooMarkPlate(
+                      name: entry.name, mark: entry.image, air: size * .17)
                   : LavkooPictureOrLetter(
                       name: entry.name, picture: entry.image),
             ),
@@ -252,30 +254,6 @@ class MedalRail extends StatelessWidget {
       },
     );
   }
-}
-
-/// A mark whole on a plate of ivory, where any mark can be read, or the name's first letter.
-class MarkPlate extends StatelessWidget {
-  const MarkPlate({super.key, required this.entry, this.air = 10});
-
-  final TaxonomyEntry entry;
-
-  /// Between the mark and the edge of its plate.
-  final double air;
-
-  static const Color ivory = Color(0xFFFFFDF7);
-
-  @override
-  Widget build(BuildContext context) => entry.image == null
-      ? LavkooLetter(entry.name)
-      : ColoredBox(
-          color: ivory,
-          child: Padding(
-            padding: EdgeInsets.all(air),
-            child: LavkooPictureOrLetter(
-                name: entry.name, picture: entry.image, fit: BoxFit.contain),
-          ),
-        );
 }
 
 /// The categories as pills that are swiped away under the finger or wrap, each with a small round

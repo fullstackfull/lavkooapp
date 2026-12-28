@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
@@ -206,7 +207,8 @@ class StorefrontRail extends StatelessWidget {
                 LavkooNiche(
                   width: _logo,
                   height: _logo * 1.18,
-                  child: MarkPlate(entry: entry, air: 6),
+                  child: LavkooMarkPlate.filled(
+                      name: entry.name, mark: entry.image),
                 ),
                 const SizedBox(height: 10),
                 Row(children: [
@@ -301,7 +303,8 @@ class ShopList extends StatelessWidget {
             LavkooNiche(
               width: 48,
               height: 58,
-              child: MarkPlate(entry: entry, air: 5),
+              child:
+                  LavkooMarkPlate.filled(name: entry.name, mark: entry.image),
             ),
             const SizedBox(width: 12),
             Expanded(

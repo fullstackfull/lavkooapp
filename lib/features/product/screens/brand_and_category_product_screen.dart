@@ -577,7 +577,7 @@ class _BrandAndCategoryProductScreenState
     if (model == null) {
       return const [
         SliverToBoxAdapter(
-            child: ProductShimmer(isHomePage: false, isEnabled: true)),
+            child: ProductShimmer()),
       ];
     }
     final products = model.products ?? const <Product>[];

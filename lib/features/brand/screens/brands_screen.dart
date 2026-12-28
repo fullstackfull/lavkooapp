@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -19,6 +21,12 @@ class BrandsView extends StatefulWidget {
 }
 
 class _BrandsViewState extends State<BrandsView> {
+  static const double _edge = 16;
+  static const double _gap = 10;
+
+  /// The narrowest a brand's pane is before there is one fewer beside it.
+  static const double _least = 150;
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -32,6 +40,9 @@ class _BrandsViewState extends State<BrandsView> {
     final brands = context.watch<BrandController>();
     final list = brands.brandListSorted ?? const [];
     final total = brands.brandModel?.totalSize;
+    final room = MediaQuery.sizeOf(context).width - _edge * 2;
+    final columns = math.max(2, (room + _gap) ~/ (_least + _gap));
+    final width = (room - _gap * (columns - 1)) / columns;
 
     return LavkooPage(
       screen: 'shop-brands',
@@ -69,20 +80,18 @@ class _BrandsViewState extends State<BrandsView> {
             offset: brands.brandModel?.offset,
             onPaginate: (offset) => brands.getBrandList(offset: offset),
             sliver: SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(_edge, 6, _edge, 0),
               sliver: SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 140,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent:
-                        128 + MediaQuery.textScalerOf(context).scale(38)),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: _gap,
+                    crossAxisSpacing: _gap,
+                    mainAxisExtent: LavkooBrand.heightOf(context, width,
+                        names: list.map((brand) => brand.name ?? ''))),
                 itemCount: list.length,
-                itemBuilder: (context, index) => LavkooTile(
+                itemBuilder: (context, index) => LavkooBrand(
                   name: list[index].name ?? '',
-                  picture: CustomImageWidget(
-                      image: list[index].displayImageUrl ?? '',
-                      fit: BoxFit.contain),
+                  mark: list[index].displayImageUrl,
                   onTap: () => RouterHelper.getBrandCategoryRoute(
                       action: RouteAction.push,
                       isBrand: true,

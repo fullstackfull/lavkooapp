@@ -1,10 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/category/controllers/category_controller.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
@@ -68,26 +67,17 @@ class ShopCategoryRail extends StatelessWidget {
           // Every aisle is built up front rather than as it comes into view. A shop has a handful of categories, and a lazy horizontal list
           // nested in this page's sliver laid out only its first tile once the tabs had been round-tripped — the rest of the shop simply
           // disappeared.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          LavkooArchRow(
+            count: categories.length,
+            width: 88,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final category in categories)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 12),
-                  child: SizedBox(
-                    width: 88,
-                    child: LavkooTile(
-                      name: category.name ?? '',
-                      isOn: category.isSelected ?? false,
-                      picture: CustomImageWidget(
-                          image: category.displayImageUrl ?? '',
-                          fit: BoxFit.contain),
-                      onTap: () => _apply(context, category),
-                    ),
-                  ),
-                ),
-            ]),
+            arch: (index, width) => LavkooArch(
+              name: categories[index].name ?? '',
+              width: width,
+              isChosen: categories[index].isSelected ?? false,
+              picture: categories[index].displayImageUrl,
+              onTap: () => _apply(context, categories[index]),
+            ),
           ),
         ]);
       },

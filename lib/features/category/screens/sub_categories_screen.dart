@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
@@ -70,18 +71,14 @@ class _SubCategoriesScreenState extends State<SubCategoriesScreen> {
             ),
           )
         else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 200,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 14,
-                  mainAxisExtent:
-                      186 + MediaQuery.textScalerOf(context).scale(56)),
-              itemCount: parts.length,
-              itemBuilder: (context, index) => SubCategoryTile(
+          SliverToBoxAdapter(
+            child: LavkooArches(
+              count: parts.length,
+              least: 140,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              arch: (index, width) => SubCategoryArch(
                 sub: parts[index],
+                width: width,
                 onTap: () => RouterHelper.getBrandCategoryRoute(
                     action: RouteAction.push,
                     isBrand: false,

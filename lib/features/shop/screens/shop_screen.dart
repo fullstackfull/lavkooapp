@@ -312,8 +312,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
         ),
       ),
       if (listed == null)
-        const SliverToBoxAdapter(
-            child: ProductShimmer(isEnabled: true, isHomePage: false))
+        const SliverToBoxAdapter(child: ProductShimmer())
       else if (listed.products?.isEmpty ?? true)
         const SliverFillRemaining(
             hasScrollBody: false,

@@ -1,6 +1,12 @@
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/features/shop/domain/models/seller_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -26,6 +32,11 @@ class SellerCard extends StatelessWidget {
       required this.index,
       required this.length});
 
+  static const double _mark = 68;
+
+  /// How far the mark stands over the foot of the cover.
+  static const double _overTheCover = 40;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
@@ -42,177 +53,158 @@ class SellerCard extends StatelessWidget {
         isInHouseSeller: isOwn);
     final reviews = sellerModel?.ratingCount ?? 0;
     final average = sellerModel?.averageRating ?? 0;
-    final cover = isHomePage ? 72.0 : 104.0;
-    const mark = 64.0;
+    final name = (isOwn ? own?.name : shop?.name) ?? '';
+    final picture =
+        isOwn ? own?.bannerFullUrl?.path : shop?.bannerFullUrl?.path;
+    final address = shop?.address?.trim() ?? '';
+    final cover = isHomePage ? 96.0 : 128.0;
 
     return Padding(
       padding: isHomePage
           ? EdgeInsetsDirectional.only(
-              start: index == 0 ? 16 : 12,
-              end: index + 1 == length ? 16 : 0,
-              bottom: 6)
+              start: index == 0 ? 16 : 12, end: index + 1 == length ? 16 : 0)
           : const EdgeInsets.fromLTRB(16, 0, 16, 14),
-      child: DecoratedBox(
-        decoration: look.card,
-        child: Material(
-          type: MaterialType.transparency,
+      child: LavkooPane(
+        padding: EdgeInsets.zero,
+        onTap: () => RouterHelper.getTopSellerRoute(
+            action: RouteAction.push,
+            slug: shop?.slug,
+            sellerId: sellerModel?.id,
+            temporaryClose: shop?.temporaryClose,
+            vacationStatus: shop?.vacationStatus ?? false,
+            vacationEndDate: shop?.vacationEndDate,
+            vacationStartDate: shop?.vacationStartDate,
+            vacationDurationType: shop?.vacationDurationType,
+            name: shop?.name,
+            banner: shop?.bannerFullUrl?.path,
+            image: shop?.imageFullUrl?.path,
+            totalProduct: sellerModel?.productCount,
+            totalReview: sellerModel?.ratingCount,
+            rating: sellerModel?.averageRating?.toString()),
+        child: ClipRRect(
           borderRadius: look.cardCorners,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => RouterHelper.getTopSellerRoute(
-                action: RouteAction.push,
-                slug: shop?.slug,
-                sellerId: sellerModel?.id,
-                temporaryClose: shop?.temporaryClose,
-                vacationStatus: shop?.vacationStatus ?? false,
-                vacationEndDate: shop?.vacationEndDate,
-                vacationStartDate: shop?.vacationStartDate,
-                vacationDurationType: shop?.vacationDurationType,
-                name: shop?.name,
-                banner: shop?.bannerFullUrl?.path,
-                image: shop?.imageFullUrl?.path,
-                totalProduct: sellerModel?.productCount,
-                totalReview: sellerModel?.ratingCount,
-                rating: sellerModel?.averageRating?.toString()),
-            child: Stack(children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(
-                  height: cover,
-                  child: CustomImageWidget(
-                      image: (isOwn
-                              ? own?.bannerFullUrl?.path
-                              : shop?.bannerFullUrl?.path) ??
-                          ''),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                              start: mark + 12),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 40),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(children: [
-                                    Flexible(
-                                      child: Text(
-                                          (isOwn ? own?.name : shop?.name) ??
-                                              '',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: tajawalHeavy.copyWith(
-                                              fontSize: 16,
-                                              height: 1.3,
-                                              color: palette.text)),
-                                    ),
-                                    // The platform vouches for its own store and no other: being approved to trade is not the same as
-                                    // being verified.
-                                    if (isOwn) ...[
-                                      const SizedBox(width: 5),
-                                      Icon(Icons.verified_rounded,
-                                          size: 16, color: palette.accent),
-                                    ],
-                                  ]),
-                                  if (shop?.address?.trim().isNotEmpty ?? false)
-                                    Text(shop!.address!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textRegular.copyWith(
-                                            fontSize: 12.5,
-                                            height: 1.5,
-                                            color: palette.mutedText)),
-                                ]),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                            spacing: 14,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (isClosed || isAway)
-                                LavkooStatus(
-                                    getTranslated(
-                                        isClosed
-                                            ? 'temporary_closed'
-                                            : 'close_for_now',
-                                        context)!,
-                                    tone: LavkooTone.bad),
-                              if (reviews > 0)
-                                ShopFact(
-                                    icon: Icons.star_rounded,
-                                    isStar: true,
-                                    label: average > 0
-                                        ? '${average.toStringAsFixed(1)} ($reviews)'
-                                        : countedWords(
-                                            context, reviews, 'ratings')),
-                              ShopFact(
-                                  icon: Icons.inventory_2_outlined,
-                                  label: countedWords(context,
-                                      sellerModel?.productCount ?? 0, 'items',
-                                      written: NumberFormat.compact().format(
-                                          sellerModel?.productCount ?? 0))),
-                            ]),
-                      ]),
-                ),
-              ]),
-              PositionedDirectional(
-                top: cover - 26,
-                start: 14,
-                child: ShopFace(
-                    size: mark,
-                    isShut: isClosed || isAway,
-                    picture: (isOwn
-                            ? own?.imageFullUrl?.path
-                            : shop?.imageFullUrl?.path) ??
-                        ''),
-              ),
-            ]),
-          ),
+          child: Stack(children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: cover,
+              child: picture?.trim().isEmpty ?? true
+                  ? LavkooDrawnStage(seed: seedOf(name))
+                  : CustomImageWidget(image: picture!),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14, cover - _overTheCover, 14, 16),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ShopFace(
+                        size: _mark,
+                        name: name,
+                        isShut: isClosed || isAway,
+                        picture: (isOwn
+                                ? own?.imageFullUrl?.path
+                                : shop?.imageFullUrl?.path) ??
+                            ''),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Flexible(
+                        child: LavkooName(name,
+                            maxLines: 1,
+                            style: tajawalHeavy.copyWith(
+                                fontSize: 17,
+                                height: 1.35,
+                                color: palette.text)),
+                      ),
+                      // The platform vouches for its own store and no other: being approved to trade is not the same as
+                      // being verified.
+                      if (isOwn) ...[
+                        const SizedBox(width: 5),
+                        Icon(Icons.verified_rounded,
+                            size: 17, color: look.garden.good),
+                      ],
+                    ]),
+                    if (address.isNotEmpty)
+                      Text(address,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: directionOf(address),
+                          style: textRegular.copyWith(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: palette.mutedText)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                        spacing: 14,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (isClosed || isAway)
+                            LavkooStatus(
+                                getTranslated(
+                                    isClosed
+                                        ? 'temporary_closed'
+                                        : 'close_for_now',
+                                    context)!,
+                                tone: LavkooTone.bad),
+                          if (reviews > 0)
+                            ShopFact(
+                                icon: Icons.star_rounded,
+                                isStar: true,
+                                label: average > 0
+                                    ? '${average.toStringAsFixed(1)} ($reviews)'
+                                    : countedWords(
+                                        context, reviews, 'ratings')),
+                          ShopFact(
+                              icon: Icons.inventory_2_outlined,
+                              label: countedWords(context,
+                                  sellerModel?.productCount ?? 0, 'items',
+                                  written: NumberFormat.compact()
+                                      .format(sellerModel?.productCount ?? 0))),
+                        ]),
+                  ]),
+            ),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// The mark of a shop on its cover, dimmed while the shop is shut.
+/// The mark of a shop in a niche, dimmed while the shop is shut.
 class ShopFace extends StatelessWidget {
   const ShopFace(
       {super.key,
       required this.picture,
       required this.size,
+      this.name = '',
       this.isShut = false});
 
   final String picture;
+
+  /// How high the niche is; it is a little narrower.
   final double size;
+
+  /// Its first letter stands for a mark the shop did not give.
+  final String name;
   final bool isShut;
 
-  @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final corner = look.shape.radiusCard.clamp(0, size * .32).toDouble();
+  static const double _narrower = .84;
 
-    return Container(
-      width: size,
-      height: size,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-          color: look.palette.surface,
-          borderRadius: BorderRadius.circular(corner),
-          boxShadow: look.softShadow(1)),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular((corner - 3).clamp(0, corner)),
-        child: Opacity(
-            opacity: isShut ? .45 : 1,
-            child:
-                CustomImageWidget(image: picture, width: size, height: size)),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: size,
+        child: Center(
+          child: Opacity(
+            opacity: isShut ? .5 : 1,
+            child: LavkooNiche(
+              width: size * _narrower,
+              height: size,
+              child: LavkooMarkPlate.filled(name: name, mark: picture),
+            ),
+          ),
+        ),
+      );
 }
 
 /// One thing that is known of a shop.
