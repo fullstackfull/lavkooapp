@@ -79,7 +79,8 @@ class _BonusTicket extends StatelessWidget {
                   fontSize: 14, height: 1.4, color: look.garden.sandText)),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: LavkooMoney('+${worthOfBonus(context, bonus)}', size: 30),
+            child: LavkooMoney('\u2066+${worthOfBonus(context, bonus)}\u2069',
+                size: 30),
           ),
         ]),
       ),

@@ -28,7 +28,8 @@ class CheckoutConditionCheckBox extends StatelessWidget {
       if (LegalDocumentsShown.of(pages).contains('refund-policy'))
         ('refund_policy', 'refund-policy'),
     ];
-    final comma = Directionality.of(context) == TextDirection.rtl ? '، ' : ', ';
+    final isArabic = Directionality.of(context) == TextDirection.rtl;
+    final comma = isArabic ? '، ' : ', ';
 
     return Row(children: [
       LavkooTick(
@@ -46,12 +47,21 @@ class CheckoutConditionCheckBox extends StatelessWidget {
             children: [
               TextSpan(text: '$agreed '),
               for (final (at, (name, slug)) in documents.indexed) ...[
-                if (at > 0) TextSpan(text: comma),
+                if (at > 0)
+                  TextSpan(
+                      text: at < documents.length - 1
+                          ? comma
+                          : isArabic
+                              ? ' '
+                              : ' and '),
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: _Document(
-                      getTranslated(name, context)!, _pageOf(slug, pages)),
+                      getTranslated(name, context)!, _pageOf(slug, pages),
+                      // The Arabic "and" is written on to the word it stands before.
+                      joinedBy:
+                          isArabic && at == documents.length - 1 ? 'و' : null),
                 ),
               ],
             ],
@@ -68,28 +78,36 @@ class CheckoutConditionCheckBox extends StatelessWidget {
 
 /// The name of a document, which opens it where the shop has written it.
 class _Document extends StatelessWidget {
-  const _Document(this.name, this.page);
+  const _Document(this.name, this.page, {this.joinedBy});
 
   final String name;
   final BusinessPageModel? page;
+  final String? joinedBy;
 
   @override
   Widget build(BuildContext context) {
-    final colour = LavkooLook.of(context).palette.primary;
+    final palette = LavkooLook.of(context).palette;
     final page = this.page;
 
     return InkWell(
       onTap:
           page == null ? null : () => RouterHelper.getHtmlViewRoute(page: page),
-      child: Text(name,
+      child: Text.rich(
+          TextSpan(children: [
+            if (joinedBy case final joinedBy?) TextSpan(text: joinedBy),
+            TextSpan(
+                text: name,
+                style: textBold.copyWith(
+                    fontSize: 13,
+                    height: 1.6,
+                    color: palette.primary,
+                    decoration: page == null ? null : TextDecoration.underline,
+                    decorationColor: palette.primary)),
+          ]),
           // The words around it are scaled already.
           textScaler: TextScaler.noScaling,
-          style: textBold.copyWith(
-              fontSize: 13,
-              height: 1.6,
-              color: colour,
-              decoration: page == null ? null : TextDecoration.underline,
-              decorationColor: colour)),
+          style: textRegular.copyWith(
+              fontSize: 13, height: 1.6, color: palette.mutedText)),
     );
   }
 }

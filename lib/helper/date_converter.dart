@@ -62,7 +62,7 @@ class DateConverter {
   }
 
   static String estimatedDate(DateTime dateTime) {
-    return _written('dd MMM yyyy').format(dateTime);
+    return _written('d MMM yyyy').format(dateTime);
   }
 
   static DateTime convertStringToDatetime(String dateTime) {

@@ -405,7 +405,8 @@ void main() {
       expect(launcher.opened, <String>['https://lavkoo.com/ios']);
     });
 
-    testWidgets('says every address it could not open when the device opens nothing',
+    testWidgets(
+        'tells what to do by hand when the device opens nothing, and shows no raw address',
         (WidgetTester tester) async {
       final _Launcher launcher = await tapUpdate(
         tester,
@@ -417,10 +418,13 @@ void main() {
 
       expect(launcher.opened, isEmpty);
       expect(
-        find.text('${_words('en', 'can_not_launch')}  '
-            '${<String>['lavkoo://update', ..._androidStore].join(', ')}'),
-        findsOneWidget,
-      );
+          find.text(_words('en', 'open_the_store_yourself')), findsOneWidget);
+      for (final String address in <String>[
+        'lavkoo://update',
+        ..._androidStore
+      ]) {
+        expect(find.textContaining(address), findsNothing);
+      }
     });
   });
 }
