@@ -11,6 +11,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
@@ -105,7 +106,17 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
   Widget _slab(double t,
       {required double side, required bool isOpen, required LavkooLook worn}) {
-    return Stack(fit: StackFit.expand, children: [
+    // The slab's shadow falls on the page below the header.
+    return Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+      // The page's own ground behind the clock, where what is scrolled would run through beside the slab.
+      if (!_isBar)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: inset + field * .6,
+          child: LavkooGroundPatch(strength: t, softEdge: field * .6),
+        ),
       Positioned(
         left: side,
         right: side,

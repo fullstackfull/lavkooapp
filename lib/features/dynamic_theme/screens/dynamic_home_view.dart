@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_reg
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/first_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
 import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
@@ -65,6 +66,9 @@ class DynamicHomeSections extends StatefulWidget {
 class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   /// How high an announcement of one line is.
   static const double _announcement = 54;
+
+  /// How far the first products stand on the foot of the picture that leads the page.
+  static const double _counter = 50;
 
   /// The experiment tag each anchored section carries, so its impression reports the variant.
   final Map<String, String> _experimentTags = {};
@@ -187,6 +191,7 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         final registry = context.read<SectionRendererRegistry>();
         final shown = HomeLead._shownBy(controller);
         final lead = HomeLead.of(LavkooLook.of(context), controller);
+        final first = lead?._place ?? 0;
         Widget part(ThemeSectionSchema section) => _comingIn(
               section,
               child: SectionBoundary(
@@ -204,8 +209,24 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
           if (controller.isShowingADraft)
             const ThemeDraftNotice(
                 margin: EdgeInsets.all(Dimensions.paddingSizeSmall)),
-          if (lead != null) ...shown.take(lead._place).map(part),
+          ...shown.take(first).map(part),
         ];
+        Widget led(double foot) => LavkooLead(
+              behind: LavkooHomeHeader.heightOf(context),
+              covered: LavkooHomeHeader.heightOf(context) +
+                  _announcement * before.length,
+              look: lead!.look,
+              foot: foot,
+              before: before.isEmpty
+                  ? null
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: before,
+                    ),
+              child: part(shown[first]),
+            );
+        final follow = shown.skip(lead == null ? 0 : first + 1).toList();
+        final sold = lead == null ? null : FirstProducts.of(follow);
 
         return ThemeStyle(
           fallback: Theme.of(context),
@@ -214,21 +235,11 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
             children: [
               if (lead == null)
                 ...before
+              else if (sold == null)
+                led(0)
               else
-                LavkooLead(
-                  behind: LavkooHomeHeader.heightOf(context),
-                  covered: LavkooHomeHeader.heightOf(context) +
-                      _announcement * before.length,
-                  look: lead.look,
-                  before: before.isEmpty
-                      ? null
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: before,
-                        ),
-                  child: part(shown[lead._place]),
-                ),
-              ...shown.skip(lead == null ? 0 : lead._place + 1).map(part),
+                FirstProducts(section: sold, overlap: _counter, lead: led),
+              ...follow.map(part),
             ],
           ),
         );

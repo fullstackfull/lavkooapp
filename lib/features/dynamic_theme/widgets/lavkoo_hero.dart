@@ -8,7 +8,6 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/picture_framing.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
@@ -18,6 +17,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -259,7 +259,7 @@ class _LavkooHeroState extends State<LavkooHero> {
 
     if (kind == HeroStyle.stage) {
       final padding = EdgeInsets.fromLTRB(lead == null ? 20 : 18, 0,
-          lead == null ? 20 : 18, lead == null ? 22 : 6);
+          lead == null ? 20 : 18, lead == null ? 22 : 6 + lead.foot);
       Widget emerging(BuildContext context) => LavkooEmergingPicture(
             height: height,
             behind: lead?.behind ?? 0,
@@ -311,24 +311,32 @@ class _LavkooHeroState extends State<LavkooHero> {
         builder: (context) => placed(words(
           context,
           size: isFullscreen ? 46 : 40,
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 26),
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 26 + (lead?.foot ?? 0)),
         )),
       ),
     );
+    if (isOnThePhoto && !isDrawn) {
+      return _onThePhoto(
+        lead: lead,
+        height: height,
+        corners: corners,
+        shade: look.cardShadow,
+        photo: _tappable(card, photos),
+        words: onThePhoto,
+      );
+    }
+
     final said = isOnThePhoto
-        ? isDrawn
-            ? Align(
-                alignment: AlignmentDirectional.bottomStart,
-                heightFactor: 1,
-                child: FractionallySizedBox(
-                  widthFactor:
-                      LavkooDrawnStage.isTall(Size(screen.width, height))
-                          ? 1
-                          : LavkooDrawnStage.wordsBeside,
-                  child: onThePhoto,
-                ),
-              )
-            : ShadeUnderWords(takesRoom: false, child: onThePhoto)
+        ? Align(
+            alignment: AlignmentDirectional.bottomStart,
+            heightFactor: 1,
+            child: FractionallySizedBox(
+              widthFactor: LavkooDrawnStage.isTall(Size(screen.width, height))
+                  ? 1
+                  : LavkooDrawnStage.wordsBeside,
+              child: onThePhoto,
+            ),
+          )
         : Padding(
             padding: const EdgeInsets.all(12),
             child: placed(LavkooGlass(
@@ -368,25 +376,46 @@ class _LavkooHeroState extends State<LavkooHero> {
               lead != null || isOnThePhoto ? 0 : SectionEdge.of(context, 12)),
       child: lead == null
           ? whole
-          : LavkooLeadingPicture(
-              lead: lead,
-              picture: Stack(fit: StackFit.expand, children: [
-                stage,
-                // The letters of the header stand on the photo itself.
-                if (card.frames.isNotEmpty)
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: IgnorePointer(
-                      child: ShadeUnderWords(
-                          isAtTheTop: true,
-                          takesRoom: false,
-                          child: SizedBox(height: lead.behind * .6)),
-                    ),
-                  ),
-              ]),
-              child: whole,
-            ),
+          : LavkooLeadingPicture(lead: lead, picture: stage, child: whole),
     );
+  }
+
+  /// A photo from edge to edge that goes out into the night above its words. Where it leads the page
+  /// it begins behind the header, and what the page shows before it lies on it.
+  Widget _onThePhoto({
+    required LavkooLead? lead,
+    required double height,
+    required BorderRadius corners,
+    required List<BoxShadow> shade,
+    required Widget photo,
+    required Widget words,
+  }) {
+    final before = lead?.before;
+    final whole = Stack(clipBehavior: Clip.none, children: [
+      LavkooEmergingPicture(
+        height: height +
+            (before == null ? 0 : math.max(0, lead!.covered - lead.behind)),
+        behind: lead?.behind ?? 0,
+        ground: LavkooEmergingPicture.night,
+        picture: photo,
+        words: words,
+      ),
+      if (before != null) Positioned(top: 0, left: 0, right: 0, child: before),
+    ]);
+
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned.fill(
+        top: -(lead?.behind ?? 0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+              color: LavkooEmergingPicture.night,
+              borderRadius: corners,
+              boxShadow: shade),
+        ),
+      ),
+      ClipRRect(
+          borderRadius: corners, clipper: _OpenAbove(corners), child: whole),
+    ]);
   }
 
   Widget _tappable(ThemeCard card, Widget child) => !widget.isTappable(card)
@@ -480,7 +509,7 @@ class _Photo extends StatelessWidget {
         : DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
-                color: ShadeUnderWords.night.withValues(alpha: veil)),
+                color: LavkooEmergingPicture.night.withValues(alpha: veil)),
             child: framed,
           );
 

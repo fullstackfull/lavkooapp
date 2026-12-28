@@ -13,7 +13,6 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
@@ -22,6 +21,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
@@ -709,77 +709,114 @@ class _Split extends StatelessWidget {
     final height = (settings.forScreen(context, 'height') ??
             (isWide
                 ? math.min(settings.integer('height', 460), 460)
-                : math.min(settings.integer('height', 460), (page * 1.18).round())))
+                : math.min(settings.integer('height', 460), page.round())))
         .clamp(120, 900)
         .toDouble();
-    final picture = SizedBox(
-      height: height,
-      child: PictureTile(
-        section: section,
-        card: card,
-        radius: 0,
-        overlayText: false,
-        isBare: true,
-        rotateMs: settings.integer('rotate_ms', 4000),
-      ),
+    final picture = PictureTile(
+      section: section,
+      card: card,
+      radius: 0,
+      overlayText: false,
+      isBare: true,
+      rotateMs: settings.integer('rotate_ms', 4000),
     );
-    if (!hasWords) return ClipRRect(borderRadius: corners, child: picture);
+    if (!hasWords) {
+      return ClipRRect(
+          borderRadius: corners, child: SizedBox(height: height, child: picture));
+    }
 
     final asked = style.color(card.background);
-    final ground = asked ?? look.palette.surfaceAlt;
+    final isGlass = settings.string('section_glass') == 'glass';
     final isTappable = BannerSectionRenderer._tappable(card);
-    final words = Padding(
-      padding: const EdgeInsets.all(26),
-      child: _SplitWords(
-        card: card,
-        ink: style.inkOn(ground),
-        quiet: asked == null ? style.mutedText : null,
-        onTap: isTappable
-            ? () => BannerSectionRenderer._tap(context, card)
-            : null,
-      ),
-    );
-    final body = settings.string('section_glass') == 'glass'
-        ? LavkooGlass(
-            look: look,
-            place: GlassPlace.hero,
-            corners: BorderRadius.zero,
-            child: words)
-        : ColoredBox(color: ground, child: words);
+    final onTap =
+        isTappable ? () => BannerSectionRenderer._tap(context, card) : null;
+    Widget words(Color ground) => Builder(
+          builder: (context) => Padding(
+            padding: const EdgeInsets.all(26),
+            child: _SplitWords(
+              card: card,
+              ink: ThemeStyle.of(context).inkOn(ground),
+              quiet: asked == null ? ThemeStyle.of(context).mutedText : null,
+              onTap: onTap,
+            ),
+          ),
+        );
 
     final whole = ClipRRect(
       borderRadius: corners,
-      child: isWide
-          ? ColoredBox(
-              color: ground,
-              child: Row(
-                textDirection: card.settings.string('media_side') == 'end'
-                    ? _turned(Directionality.of(context))
-                    : null,
-                children: [
-                  Expanded(child: picture),
-                  Expanded(
-                    child: Directionality(
-                      textDirection: Directionality.of(context),
-                      child: body,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [picture, body],
-            ),
+      child: isWide || isGlass
+          ? _besideOrUnder(context, picture,
+              height: height,
+              ground: asked ?? look.palette.surfaceAlt,
+              isWide: isWide,
+              isGlass: isGlass,
+              words: words)
+          : _emerging(picture, height: height, asked: asked, words: words),
     );
     if (!isTappable) return whole;
 
     return Semantics(
       container: true,
-      child: InkWell(
-        borderRadius: corners,
-        onTap: () => BannerSectionRenderer._tap(context, card),
-        child: whole,
+      child: InkWell(borderRadius: corners, onTap: onTap, child: whole),
+    );
+  }
+
+  /// The picture and its words on one ground, where the one goes over into the other: the colour the
+  /// merchant chose for the card, or the night.
+  Widget _emerging(Widget picture,
+      {required double height,
+      required Color? asked,
+      required Widget Function(Color ground) words}) {
+    const under = 34.0;
+    Widget on(Color ground) => LavkooEmergingPicture(
+          free: height - under,
+          under: under,
+          ground: ground,
+          picture: picture,
+          words: words(ground),
+        );
+
+    return asked == null
+        ? SectionNight(child: on(LavkooEmergingPicture.night))
+        : on(asked);
+  }
+
+  Widget _besideOrUnder(BuildContext context, Widget picture,
+      {required double height,
+      required Color ground,
+      required bool isWide,
+      required bool isGlass,
+      required Widget Function(Color ground) words}) {
+    final shown = SizedBox(height: height, child: picture);
+    final body = isGlass
+        ? LavkooGlass(
+            look: ThemeStyle.of(context).look,
+            place: GlassPlace.hero,
+            corners: BorderRadius.zero,
+            child: words(ground))
+        : ColoredBox(color: ground, child: words(ground));
+    if (!isWide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [shown, body],
+      );
+    }
+
+    return ColoredBox(
+      color: ground,
+      child: Row(
+        textDirection: card.settings.string('media_side') == 'end'
+            ? _turned(Directionality.of(context))
+            : null,
+        children: [
+          Expanded(child: shown),
+          Expanded(
+            child: Directionality(
+              textDirection: Directionality.of(context),
+              child: body,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -958,20 +995,60 @@ class PictureTile extends StatelessWidget {
   }
 
   /// White words stay legible on a photograph the merchant chose without knowing what would stand on
-  /// it: the shade lies under them and goes out above them, and the rest of the photo is seen as it
-  /// was taken. Dark words of the merchant's choosing want a pale mist, and a drawn stage is night
-  /// enough by itself.
-  Widget _shaded(ThemeStyle style,
-      {required bool isDrawn, required Widget child}) {
+  /// it: it goes out into the night under them, and what it is of is seen above them as it was taken.
+  /// Dark words of the merchant's choosing want a pale mist. A drawn stage and a plain colour are
+  /// what they are, and carry them as they stand.
+  Widget _withWords(ThemeStyle style, Widget picture) {
+    final place = _placeOf(section);
+    final isPhoto = card.frames.isNotEmpty;
     final isDark = _isWrittenDark(style, card);
-    return isDrawn && !isDark
-        ? child
-        : ShadeUnderWords(
-            takesRoom: false,
-            reach: _middle,
-            color: isDark ? Colors.white : ShadeUnderWords.night,
-            child: child,
-          );
+    final isDrawn = !isPhoto && style.color(card.background) == null;
+
+    return LayoutBuilder(
+      builder: (context, room) {
+        final words = ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: room.maxHeight),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.bottomStart
+                .resolve(Directionality.of(context)),
+            child: SizedBox(
+              width: room.maxWidth,
+              child: Align(
+                alignment: place ?? Alignment.center,
+                child: Container(
+                  width: place == null
+                      ? room.maxWidth
+                      : math.min(room.maxWidth, 620),
+                  padding: place == null
+                      ? const EdgeInsets.all(18)
+                      : const EdgeInsets.fromLTRB(22, 14, 22, 26),
+                  child: _CardText(
+                    card: card,
+                    isLarge: place != null,
+                    room: room.maxWidth,
+                    isBesideAnObject:
+                        isDrawn && !LavkooDrawnStage.isTall(room.biggest),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        return isPhoto
+            ? LavkooEmergingPicture(
+                ground: isDark ? Colors.white : LavkooEmergingPicture.night,
+                fades: LavkooEmergingPicture.onATile * _middle,
+                picture: picture,
+                words: words,
+              )
+            : Stack(fit: StackFit.expand, children: [
+                picture,
+                Align(alignment: Alignment.bottomCenter, child: words),
+              ]);
+      },
+    );
   }
 
   @override
@@ -987,8 +1064,34 @@ class PictureTile extends StatelessWidget {
     final frames = card.frames;
     final framing = PictureFraming.of(section, card);
     final hasText = card.title != null || card.subtitle != null;
-    final place = _placeOf(section);
-    final isDrawn = frames.isEmpty && style.color(card.background) == null;
+    final picture = Stack(fit: StackFit.expand, children: [
+      if (framing.fit == BoxFit.contain && image != null)
+        ColoredBox(
+            color:
+                style.color(card.background) ?? style.look.palette.surfaceAlt),
+      if (frames.length > 1)
+        // The web crossfades a card's extra frames; the same campaign card cycles here.
+        PictureFrames(
+          images: frames,
+          time: Duration(milliseconds: rotateMs.clamp(1500, 20000)),
+          framing: framing,
+        )
+      else if (image != null)
+        framing.turn(
+          context,
+          CustomImageWidget(
+            image: image,
+            fit: framing.fit,
+            alignment: framing.alignment,
+          ),
+        )
+      else if (style.color(card.background) case final colour?)
+        ColoredBox(color: colour)
+      else
+        LavkooDrawnStage(seed: seedOf('${section.uuid}${card.title}')),
+      if (overlayText && _wash > 0)
+        ColoredBox(color: LavkooEmergingPicture.night.withValues(alpha: _wash)),
+    ]);
 
     final content = Container(
       // A soft ambient shadow separates the banner from the page the way the storefront's card
@@ -1002,75 +1105,10 @@ class PictureTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (framing.fit == BoxFit.contain && image != null)
-              ColoredBox(
-                  color: style.color(card.background) ??
-                      style.look.palette.surfaceAlt),
-            if (frames.length > 1)
-            // The web crossfades a card's extra frames; the same campaign card cycles here.
-              PictureFrames(
-                images: frames,
-                time: Duration(milliseconds: rotateMs.clamp(1500, 20000)),
-                framing: framing,
-              )
-            else if (image != null)
-              framing.turn(
-                context,
-                CustomImageWidget(
-                  image: image,
-                  fit: framing.fit,
-                  alignment: framing.alignment,
-                ),
-              )
-            else if (style.color(card.background) case final colour?)
-              ColoredBox(color: colour)
-            else
-              LavkooDrawnStage(seed: seedOf('${section.uuid}${card.title}')),
-
-            if (overlayText && _wash > 0)
-              ColoredBox(color: ShadeUnderWords.night.withValues(alpha: _wash)),
             if (overlayText && hasText)
-              Positioned.fill(
-                child: LayoutBuilder(
-                  builder: (context, room) => Align(
-                    alignment: Alignment.bottomCenter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: room.maxHeight),
-                      child: _shaded(
-                        style,
-                        isDrawn: isDrawn,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.bottomStart
-                              .resolve(Directionality.of(context)),
-                          child: SizedBox(
-                            width: room.maxWidth,
-                            child: Align(
-                              alignment: place ?? Alignment.center,
-                              child: Container(
-                                width: place == null
-                                    ? room.maxWidth
-                                    : math.min(room.maxWidth, 620),
-                                padding: place == null
-                                    ? const EdgeInsets.all(18)
-                                    : const EdgeInsets.fromLTRB(
-                                        22, 14, 22, 26),
-                                child: _CardText(
-                                  card: card,
-                                  isLarge: place != null,
-                                  room: room.maxWidth,
-                                  isBesideAnObject: isDrawn &&
-                                      !LavkooDrawnStage.isTall(room.biggest),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              _withWords(style, picture)
+            else
+              picture,
             if (card.badge case final badge?)
               PositionedDirectional(
                 top: 12,
@@ -1167,7 +1205,7 @@ class _CardText extends StatelessWidget {
         isBelow ? style.textPrimary : written ?? look.night.palette.text;
     final isWide = isLarge || room >= _wide;
 
-    final words = Column(
+    final lines = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1191,7 +1229,7 @@ class _CardText extends StatelessWidget {
             title,
             color: colour,
             size: isLarge
-                ? 36
+                ? 40
                 : isWide
                     ? 28
                     : 19,
@@ -1226,14 +1264,20 @@ class _CardText extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     decoration: TextDecoration.underline)),
-          )
-        else if (card.buttonText case final said?)
-          Padding(
-            padding: EdgeInsets.only(top: isWide ? 14 : 9),
-            child: _Said(said, isWide: isWide),
           ),
       ],
     );
+    // Beside the words where there is room for both, so that more of the picture is seen.
+    final words = switch (card.buttonText) {
+      final said? when !isBelow => OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowAlignment: OverflowBarAlignment.start,
+          spacing: 12,
+          overflowSpacing: isWide ? 14 : 9,
+          children: [lines, _Said(said, isWide: isWide)],
+        ),
+      _ => lines,
+    };
 
     return isBesideAnObject
         ? FractionallySizedBox(

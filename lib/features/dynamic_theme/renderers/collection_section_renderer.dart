@@ -21,6 +21,8 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
@@ -59,8 +61,6 @@ class _EditorialCollection extends StatelessWidget {
   const _EditorialCollection({required this.section});
 
   final ThemeSectionSchema section;
-
-  static const Color _ivory = Color(0xFFFFFDF7);
 
   /// How far the products come up over the picture in the arrangement that lays them on it.
   static const double _overlap = 120;
@@ -168,8 +168,8 @@ class _EditorialCollection extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: corners.copyWith(
                         bottomLeft: Radius.zero, bottomRight: Radius.zero),
-                    child: ShadeUnderWords(
-                        isAtTheTop: true, child: _words(context, isOver: true)),
+                    child:
+                        ShadeUnderWords(isAtTheTop: true, child: _nightWords()),
                   ),
                 ),
               ),
@@ -187,9 +187,7 @@ class _EditorialCollection extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: edge),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionPart(
-            child:
-                _cover(context, corners, height: _isWide(context) ? 460 : 400)),
+        SectionPart(child: _cover(context, corners, height: 460)),
         if (products.isNotEmpty) ...[
           const SizedBox(height: 16),
           _grid(context, products, across, room, gap),
@@ -202,29 +200,26 @@ class _EditorialCollection extends StatelessWidget {
   Widget _cover(BuildContext context, BorderRadius corners,
           {required double height}) =>
       !_hasPicture
-          ? _words(context, isOver: false)
+          ? _words(context, padding: 4)
           : ClipRRect(
               borderRadius: corners,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Stack(
-                  alignment: AlignmentDirectional.bottomStart,
-                  children: [
-                    Positioned.fill(
-                        child: ThemePicture(settings: section.settings)),
-                    ShadeUnderWords(child: _words(context, isOver: true)),
-                  ],
-                ),
+              child: LavkooEmergingPicture(
+                height: height,
+                ground: LavkooEmergingPicture.night,
+                picture: ThemePicture(settings: section.settings),
+                words: _nightWords(),
               ),
             );
 
-  Widget _words(BuildContext context, {required bool isOver}) {
+  /// The words where they stand on the picture or on what it goes out into.
+  Widget _nightWords() => SectionNight(
+      child: Builder(builder: (context) => _words(context, padding: 22)));
+
+  Widget _words(BuildContext context, {required double padding}) {
     final style = ThemeStyle.of(context);
     final type = style.look.typography;
-    final ink = isOver ? _ivory : style.textPrimary;
-    final quiet = isOver ? _ivory : style.mutedText;
     final button = ThemeButton.of(context, section.settings,
-        usual: 'view_all', action: section.viewAll, isOnPicture: isOver);
+        usual: 'view_all', action: section.viewAll);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>
@@ -237,21 +232,20 @@ class _EditorialCollection extends StatelessWidget {
                 fontWeight: weight));
 
     return Padding(
-      padding: EdgeInsets.all(isOver ? 22 : 4),
+      padding: EdgeInsets.all(padding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (section.eyebrow case final eyebrow?)
-            line(eyebrow, 14, quiet.withValues(alpha: isOver ? .85 : 1),
-                FontWeight.w500, 1.35),
+            line(eyebrow, 14, style.mutedText, FontWeight.w500, 1.35),
           if (section.title case final title?)
-            line(title, 24, ink, type.headingWeight, 1.3),
+            LavkooHeadline(title, size: 28, maxLines: 3),
           if (section.subtitle case final subtitle?)
             Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: line(
-                    subtitle, 14, quiet, FontWeight.w400, type.lineHeight)),
+                child: line(subtitle, 14, style.mutedText, FontWeight.w400,
+                    type.lineHeight)),
           if (button != null)
             Padding(padding: const EdgeInsets.only(top: 16), child: button),
         ],

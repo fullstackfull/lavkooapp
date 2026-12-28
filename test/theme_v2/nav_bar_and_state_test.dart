@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_goal.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/services/cart_service_interface.dart';
 import 'package:syriapharmacy/features/dashboard/models/navigation_model.dart';
@@ -13,6 +14,9 @@ import 'worn.dart';
 
 class _Cart implements CartServiceInterface {
   int asked = 0;
+
+  /// How far each line has come towards free delivery, as its shop says; null where it has none.
+  List<int?> ways = const [null, null, null];
 
   @override
   Future<dynamic> getCartList({String? couponCode}) async {
@@ -32,6 +36,13 @@ class _Cart implements CartServiceInterface {
           'cart_group_id': 'admin-1',
           'is_checked': 1,
           'shipping_cost': 0,
+          'free_delivery_order_amount': {
+            'status': ways[id - 1] == null ? 0 : 1,
+            'amount': 200,
+            'percentage': ways[id - 1] ?? 0,
+            'amount_need': 0,
+            'shipping_cost_saved': 0,
+          },
         }
     ]);
   }
@@ -144,6 +155,54 @@ void main() {
         isSemantics(isSelected: true, isButton: true, hasTapAction: true));
     expect(find.bySemanticsLabel('${words('en', 'cart')}, 3'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('the bag tells how near free delivery is, where a shop has it',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, app(lookOf()));
+    expect(find.byType(LavkooGoalRing), findsNothing);
+
+    Future<void> comes(List<int?> ways) async {
+      server.ways = ways;
+      await cart.getCartData(tester.element(find.byType(Scaffold)),
+          reload: false);
+      await tester.pumpAndSettle();
+    }
+
+    // As far as the shop that has come least.
+    await comes(const [80, 35, null]);
+    expect(tester.widget<LavkooGoalRing>(find.byType(LavkooGoalRing)).reached,
+        .35);
+    final bag = words('en', 'cart');
+    expect(
+        find.bySemanticsLabel(
+            '$bag, 3, ${words('en', 'towards_free_delivery')} 35%'),
+        findsOneWidget);
+
+    await comes(const [100, 100, 100]);
+    expect(
+        find.bySemanticsLabel(
+            '$bag, 3, ${words('en', 'you_got_free_delivery')}'),
+        findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('its lamp ends on the tab that was chosen last', (tester) async {
+    await open(tester, app(lookOf()));
+    Rect chosen(String key) => tester.getRect(find
+        .ancestor(
+            of: find.text(words('en', key)), matching: find.byType(InkResponse))
+        .first);
+    final lamp = find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == '_Lamp');
+
+    await tester.tap(find.text(words('en', 'cart')));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text(words('en', 'categories')));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(lamp).dx,
+        moreOrLessEquals(chosen('categories').center.dx, epsilon: .5));
   });
 
   for (final language in ['en', 'ar']) {

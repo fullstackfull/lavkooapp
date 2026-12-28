@@ -11,7 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dar
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
@@ -20,6 +20,9 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
@@ -58,8 +61,6 @@ class CampaignSectionRenderer extends SectionRenderer {
         _ => _Takeover(section: section),
       };
 }
-
-const Color _ivory = Color(0xFFFFFDF7);
 
 /// Whether there is room for a picture and its words side by side.
 bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
@@ -100,13 +101,10 @@ class _Takeover extends StatelessWidget {
         400.0,
         MediaQuery.sizeOf(context).height *
             (isWide ? share : math.min(share, _mostOfAPhone)));
-    final isOpen = section.variant == 'open';
-    final isPanel = section.variant == 'panel';
-    final words = _Words.areIn(section)
-        ? _Words(section: section, isOpen: isOpen, isOver: isOver)
-        : null;
+    final words =
+        _Words.areIn(section) ? _Words(section: section, isOver: isOver) : null;
 
-    final depth = isOpen
+    final depth = section.variant == 'open'
         ? .12
         : settings.integer('overlay', 20).clamp(0, 90).toDouble() / 100;
     final picture = DecoratedBox(
@@ -116,63 +114,81 @@ class _Takeover extends StatelessWidget {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            ShadeUnderWords.night.withValues(alpha: depth),
-            ShadeUnderWords.night.withValues(alpha: depth * .25),
+            LavkooEmergingPicture.night.withValues(alpha: depth),
+            LavkooEmergingPicture.night.withValues(alpha: depth * .25),
           ],
         ),
       ),
       child: ThemePicture(settings: settings),
     );
-    final place = switch (settings.string('place')) {
-      'center' => Alignment.bottomCenter,
-      'end' => AlignmentDirectional.bottomEnd,
-      _ => AlignmentDirectional.bottomStart,
-    };
-    Widget placed(Widget words) => Align(
-          alignment: place,
-          heightFactor: 1,
-          child: Padding(
-            padding: EdgeInsets.all(isWide ? 32 : 12),
-            child: ConstrainedBox(
-                constraints:
-                    BoxConstraints(maxWidth: isWide ? 560 : double.infinity),
-                child: words),
-          ),
-        );
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: edge),
       child: ClipRRect(
         borderRadius:
             BorderRadius.circular(edge == 0 ? 0 : look.glass.radius * 1.15),
-        child: isPanel && words != null
-            ? _panel(context, picture, words, height)
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Positioned.fill(child: picture),
-                    if (words != null)
-                      isOpen
-                          ? ShadeUnderWords(
-                              child: placed(Padding(
-                                  padding: EdgeInsets.all(isWide ? 0 : 8),
-                                  child: words)),
-                            )
-                          : placed(LavkooGlass(
-                              look: look,
-                              place: GlassPlace.hero,
-                              corners: look.innerCorners,
-                              child: Padding(
-                                  padding: const EdgeInsets.all(22),
-                                  child: words),
-                            )),
-                  ],
-                ),
-              ),
+        child: words == null
+            ? SizedBox(height: height, width: double.infinity, child: picture)
+            : switch (section.variant) {
+                'panel' => _panel(context, picture, words, height),
+                'open' => _emerging(
+                    context, picture, height, SectionNight(child: words),
+                    overlap: 34),
+                _ => _emerging(context, picture, height, _onGlass(words),
+                    overlap: 150),
+              },
       ),
     );
+  }
+
+  /// The picture goes out into the night under the words, which stand [overlap] high on it, so that
+  /// what it is of is seen above them.
+  Widget _emerging(
+      BuildContext context, Widget picture, double height, Widget words,
+      {required double overlap}) {
+    final isWide = _isWide(context);
+
+    return LavkooEmergingPicture(
+      height: height,
+      ground: LavkooEmergingPicture.night,
+      under: overlap,
+      fades: math.max(132, overlap),
+      picture: picture,
+      words: Align(
+        alignment: switch (section.settings.string('place')) {
+          'center' => Alignment.bottomCenter,
+          'end' => AlignmentDirectional.bottomEnd,
+          _ => AlignmentDirectional.bottomStart,
+        },
+        heightFactor: 1,
+        child: Padding(
+          padding: EdgeInsets.all(isWide ? 32 : 12),
+          child: ConstrainedBox(
+              constraints:
+                  BoxConstraints(maxWidth: isWide ? 560 : double.infinity),
+              child: words),
+        ),
+      ),
+    );
+  }
+
+  /// The pane is of the night its picture goes out into, unless the merchant chose a light for the
+  /// section.
+  Widget _onGlass(Widget words) {
+    final pane = Builder(builder: (context) {
+      final look = LavkooLook.of(context);
+      return LavkooGlass(
+        look: look,
+        place: GlassPlace.hero,
+        corners: look.innerCorners,
+        child: Padding(padding: const EdgeInsets.all(22), child: words),
+      );
+    });
+
+    return switch (section.settings.string('section_scheme')) {
+      'light' || 'brand' => pane,
+      _ => SectionNight(child: pane),
+    };
   }
 
   /// The words on a ground of their own, under the picture or beside it.
@@ -214,13 +230,9 @@ class _Takeover extends StatelessWidget {
 
 /// What a campaign says, the time it still has, and where it leads.
 class _Words extends StatelessWidget {
-  const _Words(
-      {required this.section, required this.isOpen, required this.isOver});
+  const _Words({required this.section, required this.isOver});
 
   final ThemeSectionSchema section;
-
-  /// Whether they stand on the picture itself.
-  final bool isOpen;
   final bool isOver;
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
@@ -236,11 +248,8 @@ class _Words extends StatelessWidget {
     final palette = look.palette;
     final settings = section.settings;
     final isCentred = settings.string('place') == 'center';
-    final ink = isOpen ? _ivory : palette.text;
-    final quiet = isOpen ? _ivory : palette.mutedText;
-    final button = ThemeButton.of(context, settings,
-        usual: 'shop_now', isOnPicture: isOpen);
-    final second = ThemeButton.second(context, settings, color: ink);
+    final button = ThemeButton.of(context, settings, usual: 'shop_now');
+    final second = ThemeButton.second(context, settings, color: palette.text);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>
@@ -263,13 +272,17 @@ class _Words extends StatelessWidget {
         if (section.eyebrow case final eyebrow?)
           Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: line(eyebrow, 14, quiet, FontWeight.w500, 1.35)),
+              child:
+                  line(eyebrow, 14, palette.mutedText, FontWeight.w500, 1.35)),
         if (section.title case final title?)
-          line(title, 29, ink, look.typography.headingWeight, 1.25),
+          LavkooHeadline(title,
+              size: 32,
+              maxLines: 3,
+              textAlign: isCentred ? TextAlign.center : null),
         if (section.subtitle case final subtitle?)
           Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: line(subtitle, 17, quiet, FontWeight.w400,
+              child: line(subtitle, 16, palette.mutedText, FontWeight.w400,
                   look.typography.lineHeight)),
         if (section.endsAt != null && !isOver)
           Padding(
@@ -280,13 +293,7 @@ class _Words extends StatelessWidget {
               builder: (context, left) => left! <= Duration.zero
                   ? const SizedBox.shrink()
                   : ThemeClock(
-                      left: left,
-                      ink: ink,
-                      quiet: quiet,
-                      cell: isOpen
-                          ? _ivory.withValues(alpha: .16)
-                          : palette.primary.withValues(alpha: .1),
-                    ),
+                      left: left, ink: palette.text, quiet: palette.mutedText),
             ),
           ),
         if (button != null || second != null)

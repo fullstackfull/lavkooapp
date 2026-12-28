@@ -3,13 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_goal.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/dashboard/models/navigation_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
@@ -46,7 +49,7 @@ class LavkooNavBar extends StatelessWidget {
     final floats = look.components.navFloats;
     final foot = floats ? 0.0 : inset;
 
-    return Padding(
+    final bar = Padding(
       padding: floats
           ? EdgeInsets.fromLTRB(14, 0, 14, math.max(inset, _gap))
           : EdgeInsets.zero,
@@ -69,6 +72,18 @@ class LavkooNavBar extends StatelessWidget {
         ]),
       ),
     );
+
+    // What runs on beneath a floating bar goes out in the ground, and is not read through the glass.
+    return !floats
+        ? bar
+        : Stack(children: [
+            const Positioned.fill(
+              child: RepaintBoundary(
+                child: LavkooGroundPatch(isAtTheFoot: true, softEdge: height),
+              ),
+            ),
+            bar,
+          ]);
   }
 
   Widget _places(BuildContext context) {
@@ -82,14 +97,18 @@ class LavkooNavBar extends StatelessWidget {
       final pool = (width - 8).clamp(48.0, 84.0);
 
       return Stack(clipBehavior: Clip.none, children: [
-        AnimatedPositionedDirectional(
-          duration: motion.time(MotionFeature.mobileNav, .9),
-          curve: LavkooSpring.tight,
-          start: width * selected + (width - pool) / 2,
-          top: 0,
-          bottom: 0,
-          width: pool,
-          child: _Lamp(look: look, place: selected),
+        LavkooFollow(
+          to: selected.toDouble(),
+          time: motion.moves(MotionFeature.mobileNav)
+              ? motion.time(MotionFeature.mobileNav)
+              : Duration.zero,
+          builder: (context, place, speed) => PositionedDirectional(
+            start: width * place + (width - pool) / 2,
+            top: 0,
+            bottom: 0,
+            width: pool,
+            child: _Lamp(look: look, speed: speed),
+          ),
         ),
         Row(children: [
           for (int place = 0; place < places; place++)
@@ -130,6 +149,10 @@ class LavkooNavBar extends StatelessWidget {
           ? context.select<CartController, int>((cart) => cart.cartList.length)
           : 0,
       isBasket: isBasket,
+      way: isBasket
+          ? context
+              .select<CartController, double?>((cart) => cart.wayToFreeDelivery)
+          : null,
       onTap: () {
         if (!isSelected) LavkooTouch.selection();
         onTap(index);
@@ -138,46 +161,27 @@ class LavkooNavBar extends StatelessWidget {
   }
 }
 
-/// The lamp of the chosen tab and the pool of light under it, in which the tab's word stands. It is
-/// drawn out a little while it travels.
-class _Lamp extends StatefulWidget {
-  const _Lamp({required this.look, required this.place});
+/// The lamp of the chosen tab and the pool of light under it, in which the tab's word stands. The
+/// faster it travels, the more it is drawn out.
+class _Lamp extends StatelessWidget {
+  const _Lamp({required this.look, required this.speed});
 
   final LavkooLook look;
-  final int place;
+
+  /// In places a second.
+  final double speed;
 
   static const double size = 46;
 
   /// Where its middle is, from the top of the bar.
   static const double middle = 24;
 
-  @override
-  State<_Lamp> createState() => _LampState();
-}
-
-class _LampState extends State<_Lamp> with SingleTickerProviderStateMixin {
-  late final AnimationController _way = AnimationController(vsync: this);
-
-  @override
-  void didUpdateWidget(_Lamp old) {
-    super.didUpdateWidget(old);
-    final motion = LavkooMotion.of(context);
-    if (old.place != widget.place && motion.moves(MotionFeature.mobileNav)) {
-      _way
-        ..duration = motion.time(MotionFeature.mobileNav, .76)
-        ..forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _way.dispose();
-    super.dispose();
-  }
+  /// The speed at which it is drawn out as far as it goes.
+  static const double _full = 14;
 
   @override
   Widget build(BuildContext context) {
-    final light = widget.look.garden.lampGlow;
+    final light = look.garden.lampGlow;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -190,20 +194,21 @@ class _LampState extends State<_Lamp> with SingleTickerProviderStateMixin {
           ],
         ),
       ),
-      child: CustomPaint(painter: _LampPainter(_way, widget.look)),
+      child: CustomPaint(
+          painter: _LampPainter(look,
+              drawnOut: (speed.abs() / _full).clamp(0.0, 1.0))),
     );
   }
 }
 
 class _LampPainter extends CustomPainter {
-  _LampPainter(this.way, this.look) : super(repaint: way);
+  const _LampPainter(this.look, {required this.drawnOut});
 
-  final Animation<double> way;
   final LavkooLook look;
+  final double drawnOut;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final drawnOut = way.isAnimating ? math.sin(way.value * math.pi) : 0.0;
     final lamp = Rect.fromCenter(
       center: Offset(size.width / 2, _Lamp.middle),
       width: _Lamp.size * (1 + .16 * drawnOut),
@@ -230,7 +235,8 @@ class _LampPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LampPainter old) => old.look != look;
+  bool shouldRepaint(_LampPainter old) =>
+      old.look != look || old.drawnOut != drawnOut;
 }
 
 class _Place extends StatelessWidget {
@@ -242,6 +248,7 @@ class _Place extends StatelessWidget {
     required this.onTap,
     this.count = 0,
     this.isBasket = false,
+    this.way,
   });
 
   final LavkooLook look;
@@ -254,8 +261,15 @@ class _Place extends StatelessWidget {
   /// Where a product thrown into the basket lands.
   final bool isBasket;
 
+  /// How far what is in the basket has come towards free delivery, where the shop has it.
+  final double? way;
+
   /// How far under the lamp's middle the mark of a tab lies that is not chosen.
   static const double _lower = 9;
+
+  /// The same with a ring round it, which needs room over the word.
+  static const double _lowerInARing = 6;
+  static const double _ring = 36;
   static const double _wordRoom = 26;
 
   @override
@@ -267,7 +281,15 @@ class _Place extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: count == 0 ? label : '$label, $count',
+      label: [
+        label,
+        if (count > 0) '$count',
+        if (way case final way?)
+          way < 1
+              ? '${getTranslated('towards_free_delivery', context)} '
+                  '${(way * 100).round()}%'
+              : getTranslated('you_got_free_delivery', context),
+      ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: InkResponse(
@@ -280,10 +302,30 @@ class _Place extends StatelessWidget {
               duration:
                   motion.moves(MotionFeature.mobileNav) ? time : Duration.zero,
               curve: LavkooSpring.tight,
-              top: _Lamp.middle - _Lamp.size / 2 + (isSelected ? 0 : _lower),
+              top: _Lamp.middle -
+                  _Lamp.size / 2 +
+                  (isSelected
+                      ? 0
+                      : way == null
+                          ? _lower
+                          : _lowerInARing),
               width: _Lamp.size,
               height: _Lamp.size,
-              child: Center(child: isBasket ? BasketMark(child: mark) : mark),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  // On the lamp it runs round the lamp itself.
+                  if (way case final way?)
+                    AnimatedScale(
+                      duration: time,
+                      curve: LavkooSpring.tight,
+                      scale: isSelected ? (_Lamp.size + 5) / _ring : 1,
+                      child: LavkooGoalRing(reached: way, size: _ring),
+                    ),
+                  isBasket ? BasketMark(child: mark) : mark,
+                ],
+              ),
             ),
             Positioned(
               left: 0,
