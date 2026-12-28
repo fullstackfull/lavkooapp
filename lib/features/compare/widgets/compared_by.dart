@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/compare/domain/models/attribute_model.dart';
 import 'package:syriapharmacy/features/compare/widgets/side_by_side.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -47,13 +48,13 @@ class ComparedNames extends StatelessWidget {
         height: _line,
         color: LavkooLook.of(context).palette.text);
 
-    return Text(name,
+    return LavkooWholeWords(Text(name,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         textDirection: directionOf(name),
         strutStyle: exactLines(style),
-        style: style);
+        style: style));
   }
 }
 
@@ -210,11 +211,11 @@ class _Words extends StatelessWidget {
         height: 1.5,
         color: isStrong ? palette.text : palette.mutedText);
 
-    return Text(words,
+    return LavkooWholeWords(Text(words,
         textAlign: TextAlign.center,
         textDirection: directionOf(words),
         strutStyle: exactLines(style),
-        style: style);
+        style: style));
   }
 }
 

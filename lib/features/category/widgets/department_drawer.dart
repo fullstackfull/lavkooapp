@@ -106,7 +106,7 @@ class _Front extends StatelessWidget {
                   if (parts.isNotEmpty)
                     Text(
                       parts,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textRegular.copyWith(
                           fontSize: 14,

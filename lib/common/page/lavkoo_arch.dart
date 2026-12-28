@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -69,8 +70,10 @@ class LavkooArch extends StatelessWidget {
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
         maxLines: maxLines,
-      )..layout(maxWidth: width);
-      highest = math.max(highest, words.height);
+      )..layout();
+      final share = LavkooWholeWords.shareOf(words.minIntrinsicWidth, width);
+      words.layout(maxWidth: width / share);
+      highest = math.max(highest, words.height * share);
       words.dispose();
     }
 
@@ -97,7 +100,7 @@ class LavkooArch extends StatelessWidget {
                 LavkooPictureOrLetter(name: name, picture: picture, fit: fit),
           ),
           const SizedBox(height: 8),
-          Text(
+          LavkooWholeWords(Text(
             name,
             maxLines: _nameLines,
             overflow: TextOverflow.ellipsis,
@@ -105,7 +108,7 @@ class LavkooArch extends StatelessWidget {
             strutStyle: exactLines(_nameStyle),
             style: _nameStyle.copyWith(
                 color: isChosen ? look.garden.sandText : look.garden.secondInk),
-          ),
+          )),
           if (note case final note?)
             Text(
               note,

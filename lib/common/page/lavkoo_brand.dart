@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -57,11 +58,11 @@ class LavkooBrand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: _aboveName),
-        Text(name,
+        LavkooWholeWords(Text(name,
             textAlign: TextAlign.center,
             textDirection: directionOf(name),
             strutStyle: exactLines(_nameStyle),
-            style: _nameStyle.copyWith(color: look.palette.text)),
+            style: _nameStyle.copyWith(color: look.palette.text))),
       ]),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/product_shimmer_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_night_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -56,7 +55,7 @@ class FlashDealScreenView extends StatelessWidget {
               ] else if (hasAnswered || isOver)
                 const _NoDeal()
               else
-                const SliverToBoxAdapter(child: ProductShimmer()),
+                SliverToBoxAdapter(child: CandleLitProducts.bones()),
             ],
           );
         },

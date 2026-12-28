@@ -29,8 +29,9 @@ class DateConverter {
   static String monthAndYearOf(DateTime moment) =>
       _written('MMMM yyyy').format(moment.toLocal());
 
+  /// The hour, which no line ever parts from its half of the day.
   static String timeOf(DateTime moment) =>
-      _written('h:mm a').format(moment.toLocal());
+      _written('h:mm a').format(moment.toLocal()).replaceAll(' ', '\u00A0');
 
   /// Until when something lasts that is over at [end]: the day alone where that is midnight, which nobody counts to the day that begins
   /// then, and else the day and the time.

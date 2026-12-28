@@ -85,6 +85,7 @@ class _ClearanceSaleShopProductScreenState
           scrolling: _scrolling,
           offer: whatASellerOffers,
           nothing: NothingCleared(found: _found, written: _written),
+          bones: ClearedProducts.bones(),
           list: (products) =>
               ClearedProducts(products: products, place: 'clearance-of-a-shop'),
         ),

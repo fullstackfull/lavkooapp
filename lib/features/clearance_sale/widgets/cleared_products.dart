@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -20,6 +21,9 @@ class ClearedProducts extends StatelessWidget {
 
   /// Names the page, see [ProductPhoto.place].
   final String place;
+
+  /// The same while they are on their way.
+  static Widget bones() => const _Bones();
 
   /// The least room a thing with its tag needs before two of them stand beside each other.
   static const double _least = 340;
@@ -173,6 +177,40 @@ class _PaperTag extends StatelessWidget {
               OrderRoundButton(product: product, photo: photo),
           ]),
         ],
+      ),
+    );
+  }
+}
+
+class _Bones extends StatelessWidget {
+  const _Bones();
+
+  static const int _things = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    const things = [
+      LavkooBone(
+          width: _ClearedState._photoWide,
+          height: _ClearedState._photoHigh,
+          outline: NicheOutline()),
+      SizedBox(width: _ClearedState._tuck),
+      Expanded(child: LavkooBone(height: 136, outline: TagOutline())),
+    ];
+
+    return LavkooBones(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LavkooPage.gutter),
+        child: Column(spacing: ClearedProducts._gap, children: [
+          for (var at = 0; at < _things; at++)
+            Row(
+                textDirection: at.isEven
+                    ? Directionality.of(context)
+                    : Directionality.of(context) == TextDirection.ltr
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                children: things),
+        ]),
       ),
     );
   }

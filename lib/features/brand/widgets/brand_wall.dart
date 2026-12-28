@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -172,11 +173,11 @@ class _Words extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(name,
+        LavkooWholeWords(Text(name,
             textAlign: align,
             textDirection: directionOf(name),
             style: textBold.copyWith(
-                fontSize: isBeside ? 17 : 15, height: 1.3, color: ink.text)),
+                fontSize: isBeside ? 17 : 15, height: 1.3, color: ink.text))),
         if (count > 0)
           Text(countedWords(context, count, 'items'),
               textAlign: align,

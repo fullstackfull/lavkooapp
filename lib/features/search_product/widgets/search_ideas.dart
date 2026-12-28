@@ -161,6 +161,7 @@ class DepartmentsToLookIn extends StatelessWidget {
           );
         },
       ),
+      const SizedBox(height: 22),
     ]);
   }
 }

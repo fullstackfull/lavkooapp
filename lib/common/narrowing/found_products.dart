@@ -23,6 +23,7 @@ class FoundProducts extends StatelessWidget {
     this.name,
     this.before,
     this.list,
+    this.bones,
   });
 
   final NarrowedProducts found;
@@ -42,6 +43,9 @@ class FoundProducts extends StatelessWidget {
 
   /// Draws the products as slivers, for a page that shows them in a shape of its own.
   final Widget Function(List<Product> products)? list;
+
+  /// What [list] looks like while they are on their way.
+  final Widget? bones;
 
   /// A list without anything in it has nothing to be counted and nothing that could be narrowed.
   bool get _hasNoneAtAll =>
@@ -72,7 +76,7 @@ class FoundProducts extends StatelessWidget {
         ),
         if (before case final before?) SliverToBoxAdapter(child: before),
         if (found.isAsking)
-          const SliverToBoxAdapter(child: ProductShimmer())
+          SliverToBoxAdapter(child: bones ?? const ProductShimmer())
         else if (found.isUnanswered)
           SliverToBoxAdapter(child: LavkooAskAgain(onAsk: found.askFor))
         else if (found.products.isEmpty)

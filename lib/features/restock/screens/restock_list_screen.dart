@@ -14,8 +14,10 @@ import 'package:syriapharmacy/features/restock/widgets/delete_restock_confirm_bo
 import 'package:syriapharmacy/features/restock/widgets/restock_list_item_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What the customer waits for: each product under a glass bell on a board of its own, and out of it once the shop has it again.
 class RestockListScreen extends StatefulWidget {
@@ -73,8 +75,6 @@ class _RestockListScreenState extends State<RestockListScreen> {
       },
       child: LavkooPage(
         title: getTranslated('restock_requests', context)!,
-        subtitle:
-            awaited.isEmpty ? null : getTranslated('awaited_how', context),
         controller: _scrolling,
         onRefresh: isLoggedIn ? () => restock.getRestockProductList(1) : null,
         actions: [
@@ -99,7 +99,17 @@ class _RestockListScreenState extends State<RestockListScreen> {
           else if (awaited.isEmpty)
             const SliverFillRemaining(
                 hasScrollBody: false, child: Center(child: _Nothing()))
-          else
+          else ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(getTranslated('awaited_how', context)!,
+                    style: textRegular.copyWith(
+                        fontSize: 14.5,
+                        height: 1.5,
+                        color: LavkooLook.of(context).palette.mutedText)),
+              ),
+            ),
             LavkooPager(
               controller: _scrolling,
               onPaginate: restock.getRestockProductList,
@@ -114,6 +124,7 @@ class _RestockListScreenState extends State<RestockListScreen> {
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
