@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -9,14 +10,13 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// How long the flash deal still runs. Without a deal that runs there is nothing to say, unless the strip was given [words] of its own.
+/// How long the flash deal still runs, in a strip on a page that is about something else. Without a
+/// deal that runs there is nothing to say, unless the strip was given [words] of its own.
 class FlashStrip extends StatelessWidget {
   const FlashStrip({super.key, this.words, this.onTap});
 
   final String? words;
   final VoidCallback? onTap;
-
-  static String _two(int part) => part.toString().padLeft(2, '0');
 
   @override
   Widget build(BuildContext context) {
@@ -46,20 +46,20 @@ class FlashStrip extends StatelessWidget {
           Expanded(
             child: Text(said,
                 textDirection: directionOf(said),
-                maxLines: words == null ? 1 : null,
-                overflow: words == null ? TextOverflow.ellipsis : null,
-                style: textBold.copyWith(
-                    fontSize: words == null ? 15 : 14,
-                    height: 1.45,
-                    color: ink)),
+                style:
+                    textBold.copyWith(fontSize: 14, height: 1.45, color: ink)),
           ),
           if (runs) ...[
             const SizedBox(width: 12),
-            Text(
-                '${_two(left.inHours)}:${_two(left.inMinutes % 60)}:${_two(left.inSeconds % 60)}',
-                textDirection: TextDirection.ltr,
-                semanticsLabel: getTranslated('ends_in', context),
-                style: look.figure(20, color: ink)),
+            ThemeClock(
+              left: left,
+              label: getTranslated('ends_in', context),
+              ink: ink,
+              quiet: ink.withValues(alpha: .86),
+              hasDays: left.inDays > 0,
+              hasSeconds: left.inDays == 0,
+              size: ThemeClock.smallest,
+            ),
           ],
           if (onTap != null) ...[
             const SizedBox(width: 8),

@@ -183,10 +183,7 @@ class HomeFlashDeal extends StatelessWidget {
           subtitle: getTranslated(
               'hurry_up_the_offer_is_limited_grab_while_it_lasts', context),
           endsAt: endsAt,
-          photos: [
-            for (final product in products.take(3))
-              if (product.thumbnailFullUrl?.path case final String photo) photo,
-          ],
+          photos: DealPanel.photosOf(products),
           button: getTranslated('shop_the_deal', context) ?? '',
           onTap: () => RouterHelper.getFlashDealScreenViewRoute(),
         ),

@@ -44,6 +44,10 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
   DateTime? get endsAt => _endsAt;
   int? _currentIndex;
   int? get currentIndex => _currentIndex;
+  bool _hasAnswered = false;
+
+  /// Whether the shop has said which deal runs now, or that none does.
+  bool get hasAnswered => _hasAnswered;
 
   Future<void> getFlashDealList(bool reload, bool notify) async {
     // The deal is read and kept for the storefront the customer is on now; if they choose another while an answer is on its way, that
@@ -193,6 +197,7 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
               _flashDealList.add(Product.fromJson(flashDeal));
             }
             _currentIndex = 0;
+            _hasAnswered = true;
 
             if (localData2 != null) {
               await _database.updateCacheResponse(
@@ -219,6 +224,8 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
             ApiChecker.checkApi(megaDealResponse);
           }
         } else {
+          _forgetTheDeal();
+          _hasAnswered = true;
           notifyListeners();
         }
       } else {
@@ -227,15 +234,21 @@ class FlashDealController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
-  /// The customer is on another storefront: the deal, its products and the countdown to its end belong to the one they left.
-  @override
-  Future<void> onStorefrontChanged(StorefrontChange change) async {
+  void _forgetTheDeal() {
     _timer?.cancel();
     _timer = null;
     _flashDeal = null;
     _flashDealList.clear();
     _duration = null;
+    _endsAt = null;
     _currentIndex = null;
+  }
+
+  /// The customer is on another storefront: the deal, its products and the countdown to its end belong to the one they left.
+  @override
+  Future<void> onStorefrontChanged(StorefrontChange change) async {
+    _forgetTheDeal();
+    _hasAnswered = false;
     notifyListeners();
 
     await getFlashDealList(true, true);

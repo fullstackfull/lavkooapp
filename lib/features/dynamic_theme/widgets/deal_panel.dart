@@ -8,6 +8,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -21,8 +22,8 @@ class DealPanel extends StatelessWidget {
   const DealPanel({
     super.key,
     required this.title,
-    required this.button,
-    required this.onTap,
+    this.button,
+    this.onTap,
     this.eyebrow,
     this.subtitle,
     this.endsAt,
@@ -47,14 +48,21 @@ class DealPanel extends StatelessWidget {
   /// always under them.
   final bool isBeside;
   final bool isCentred;
-  final String button;
-  final VoidCallback onTap;
+
+  /// The way into the deal. On its own page it has none.
+  final String? button;
+  final VoidCallback? onTap;
 
   /// Of the first products of the deal.
   final List<String> photos;
 
   /// What stands in it with the words.
   final Widget? child;
+
+  static List<String> photosOf(List<Product> products) => [
+        for (final product in products.take(3))
+          if (product.thumbnailFullUrl?.path case final String photo) photo,
+      ];
 
   static const double _roomForBoth = 600;
   static const double _air = 20;
@@ -166,29 +174,26 @@ class DealPanel extends StatelessWidget {
               isCounting: true,
               builder: (context, left) => left! <= Duration.zero
                   ? const SizedBox.shrink()
-                  : MergeSemantics(
-                      child: Semantics(
-                        label: getTranslated('ends_in', context),
-                        child: ThemeClock(
-                          left: left,
-                          ink: ink,
-                          quiet: ink.withValues(alpha: .86),
-                          hasDays: hasDays,
-                          isSmall: true,
-                        ),
-                      ),
+                  : ThemeClock(
+                      left: left,
+                      label: getTranslated('ends_in', context),
+                      ink: ink,
+                      quiet: ink.withValues(alpha: .86),
+                      hasDays: hasDays,
+                      size: ThemeClock.small,
                     ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(top: 20),
-          child: _button(look, ink),
-        ),
+        if (button case final button?)
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: _button(button, look, ink),
+          ),
       ],
     );
   }
 
-  Widget _button(LavkooLook look, Color ink) => IntrinsicWidth(
+  Widget _button(String button, LavkooLook look, Color ink) => IntrinsicWidth(
         child: LavkooButton(
           look: look,
           label: button,

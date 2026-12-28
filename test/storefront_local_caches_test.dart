@@ -611,6 +611,33 @@ void main() {
       return fresh.flashDeal?.id;
     }
 
+    test('a deal that is over takes its products and its clock along',
+        () async {
+      service.products = [
+        {'id': 7, 'name': 'Of the deal'}
+      ];
+      await loadFor(null, 1);
+      expect(controller.hasAnswered, isTrue);
+      expect(controller.flashDealList, hasLength(1));
+      expect(controller.endsAt, isNotNull);
+
+      service.deal = () async => ApiResponseModel.withSuccess(_ok(null));
+      await controller.getFlashDealList(true, true);
+      expect(controller.hasAnswered, isTrue);
+      expect(controller.flashDeal, isNull);
+      expect(controller.flashDealList, isEmpty);
+      expect(controller.endsAt, isNull);
+      expect(controller.duration, isNull);
+    });
+
+    test('nobody knows whether a deal runs before the shop has said it',
+        () async {
+      service.deal = () => Completer<dynamic>().future;
+      unawaited(controller.getFlashDealList(true, true));
+      await pumpEventQueue();
+      expect(controller.hasAnswered, isFalse);
+    });
+
     group('while storefronts are off', () {
       test('the deal and its products are filed under the keys they always had',
           () async {

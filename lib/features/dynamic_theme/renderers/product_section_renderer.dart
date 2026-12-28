@@ -319,10 +319,7 @@ class _ProductSectionState extends State<_ProductSection> {
       endsAt: endsAt,
       isCentred: productLayoutFor(section.type, section.variant) !=
           ProductLayout.dealStrip,
-      photos: [
-        for (final product in products.take(3))
-          if (product.thumbnailFullUrl?.path case final String photo) photo,
-      ],
+      photos: DealPanel.photosOf(products),
       button: getTranslated('shop_the_deal', context) ?? '',
       onTap: () => section.viewAll.isNone
           ? RouterHelper.getFlashDealScreenViewRoute(action: RouteAction.push)
