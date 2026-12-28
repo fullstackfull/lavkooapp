@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
@@ -13,9 +15,11 @@ import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
@@ -42,9 +46,13 @@ class ProductPhoto extends StatelessWidget {
     this.heart,
     this.foot = 0,
     this.hasSigns = true,
+    this.picture,
   });
 
   final Product product;
+
+  /// The address of another photograph of it than the first, such as that of a picked shade.
+  final String? picture;
 
   /// Marks what flies to the basket.
   final GlobalKey photo;
@@ -87,7 +95,7 @@ class ProductPhoto extends StatelessWidget {
               key: photo,
               tag: tag,
               child: CustomImageWidget(
-                  image: product.thumbnailFullUrl?.path ?? ''),
+                  image: picture ?? product.thumbnailFullUrl?.path ?? ''),
             ),
           ),
         ),
@@ -235,10 +243,14 @@ class ProductPrice extends StatelessWidget {
     this.isCentred = false,
     this.color,
     this.photo,
+    this.shade,
   });
 
   final Product product;
   final double size;
+
+  /// The code of the shade that was picked beside it, which goes along into the bag.
+  final String? shade;
 
   /// Marks the photograph that flies into the bag. With it the round button that puts the product there stands beside the price, unless it
   /// is sold out.
@@ -266,9 +278,53 @@ class ProductPrice extends StatelessWidget {
       saving: hasSaving ? saving : null,
       button: switch (photo) {
         final photo? when !ProductWidget.isSoldOut(product) =>
-          OrderRoundButton(product: product, photo: photo),
+          OrderRoundButton(product: product, photo: photo, shade: shade),
         _ => null,
       },
     );
+  }
+}
+
+/// The shades of a product, told or offered the way the look of the shop has it on its cards. There is nothing where there is no choice.
+class ProductShades extends StatelessWidget {
+  const ProductShades(this.product,
+      {super.key,
+      required this.picked,
+      required this.onPick,
+      required this.onMore});
+
+  final Product product;
+  final String? picked;
+  final ValueChanged<String?> onPick;
+
+  /// Opens all of them.
+  final VoidCallback onMore;
+
+  /// The photograph of the [picked] one, where the shop has it.
+  static String? photoOf(Product product, String? picked) => product.colors
+      ?.where((color) => color.code == picked)
+      .firstOrNull
+      ?.picture;
+
+  @override
+  Widget build(BuildContext context) {
+    final shades = LavkooLook.of(context).components.shades;
+    if (!ProductWidget.offersShades(product) || shades == LookShades.none) {
+      return const SizedBox.shrink();
+    }
+
+    return shades == LookShades.pick
+        ? LavkooShadePicker(
+            shades: product.colors!,
+            picked: picked,
+            onPick: onPick,
+            onMore: onMore)
+        : Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: LavkooShades(isBare: true, [
+              for (final color in product.colors!)
+                ColorHelper.hexCodeToColor(color.code),
+            ]),
+          );
   }
 }

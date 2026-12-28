@@ -553,7 +553,7 @@ class LavkooProductCard extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
-              child: _Shades(look: look, shades: shades),
+              child: LavkooShades(shades),
             ),
           ),
         PositionedDirectional(
@@ -641,16 +641,20 @@ class LavkooLevelCards extends InheritedWidget {
   bool updateShouldNotify(LavkooLevelCards old) => old.hasShades != hasShades;
 }
 
-class _Shades extends StatelessWidget {
-  const _Shades({required this.look, required this.shades});
+/// The shades of a product as its look tells them: how many there are, or the first of them as dots.
+class LavkooShades extends StatelessWidget {
+  const LavkooShades(this.shades, {super.key, this.isBare = false});
 
   static const int _mostDots = 4;
 
-  final LavkooLook look;
   final List<Color?> shades;
+
+  /// Among words rather than on a photograph, where they need no plate to be seen on.
+  final bool isBare;
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
     final palette = look.palette;
     final told = '${getTranslated('shades', context) ?? ''}: ${shades.length}';
     final letters =
@@ -659,10 +663,14 @@ class _Shades extends StatelessWidget {
     final more = shades.length - drawn.length;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-          color: palette.surface.withValues(alpha: .92),
-          borderRadius: BorderRadius.circular(99)),
+      padding: isBare
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: isBare
+          ? null
+          : BoxDecoration(
+              color: palette.surface.withValues(alpha: .92),
+              borderRadius: BorderRadius.circular(99)),
       child: look.components.shades == LookShades.count
           ? Text(told,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: letters)

@@ -1,26 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
-import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
-import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/taxonomy_entry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/shop/widgets/shop_front.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/light_on_the_floor.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 TextStyle get _nameStyle => textBold.copyWith(fontSize: 14, height: 1.35);
-TextStyle get _storeStyle => textBold.copyWith(fontSize: 17, height: 1.35);
 TextStyle get _statsStyle => textRegular.copyWith(fontSize: 13, height: 1.35);
 
 double _lineOf(BuildContext context, TextStyle style) =>
@@ -68,24 +65,111 @@ class ShopStats extends StatelessWidget {
   }
 }
 
-/// Shops, or brands, as photographs in a row with the name on the pane under each.
-class ShopRail extends StatelessWidget {
-  const ShopRail({
+/// Shops as the fronts of one street: the name of each on its board, an awning in the colour of its own cloth, what it shows in its window
+/// and its mark hung out at the side. What it says of itself stands on the pavement before it.
+///
+/// Everything on it is what the shop publishes itself: the seal of an official shop is the platform's own `author_type`, a rating
+/// appears only where reviews stand behind it, and what is absent takes its line with it.
+class ShopStreet extends StatelessWidget {
+  const ShopStreet({
     super.key,
     required this.entries,
     required this.onOpen,
     required this.width,
-    required this.photoHeight,
-    this.showStats = false,
+    this.showStats = true,
+    this.isLarge = false,
   });
 
   final List<TaxonomyEntry> entries;
   final OpenEntry onOpen;
   final double width;
-  final double photoHeight;
   final bool showStats;
 
-  static const double _air = 12;
+  /// Whether each has a larger window and its own way in.
+  final bool isLarge;
+
+  static const double _between = 20;
+
+  /// The narrowest a front can be with a name that is still read.
+  static const double narrowest = 136;
+
+  static double _windowOf(bool isLarge) => isLarge ? 128 : 96;
+
+  @override
+  Widget build(BuildContext context) => ShelfRail(
+        count: entries.length,
+        width: width,
+        gap: _between,
+        item: (index) => _front(context, entries[index]),
+      );
+
+  Widget _front(BuildContext context, TaxonomyEntry entry) {
+    final look = LavkooLook.of(context);
+
+    return LavkooPress(
+      onTap: () => onOpen(entry),
+      outline: RoundOutline.all(20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ShopFront(
+          name: entry.name,
+          cover: entry.cover ?? '',
+          mark: entry.image ?? '',
+          isOfficial: entry.official,
+          shut: entry.closed
+              ? getTranslated('temporarily_closed', context)
+              : null,
+          window: _windowOf(isLarge),
+          nameSize: isLarge ? 18 : 15,
+          isSmall: !isLarge,
+        ),
+        LightOnTheFloor(height: 16, strength: entry.closed ? 0 : 1),
+        if (isLarge && entry.official)
+          Text(getTranslated('official_store', context) ?? '',
+              textAlign: TextAlign.center,
+              style: _statsStyle.copyWith(
+                  fontWeight: FontWeight.w600, color: look.palette.success)),
+        if (showStats)
+          Align(
+            child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ShopStats(entry: entry, withReviews: isLarge)),
+          ),
+        if (isLarge) ...[
+          const SizedBox(height: 10),
+          const Spacer(),
+          LavkooButton(
+            look: look,
+            label: getTranslated('visit_store', context) ?? '',
+            isQuiet: true,
+            height: 44,
+            fontSize: 14,
+            onTap: () => onOpen(entry),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  /// The shape of one front while the shops are on their way.
+  static double heightOf(bool isLarge) =>
+      _windowOf(isLarge) + (isLarge ? 160 : 90);
+}
+
+/// Shops as the stalls of a market: the mark of each on its counter under an awning, its name below.
+class ShopStalls extends StatelessWidget {
+  const ShopStalls({
+    super.key,
+    required this.entries,
+    required this.onOpen,
+    this.showStats = false,
+  });
+
+  final List<TaxonomyEntry> entries;
+  final OpenEntry onOpen;
+  final bool showStats;
+
+  static const double width = 112;
+  static const double height = 104;
 
   @override
   Widget build(BuildContext context) {
@@ -94,165 +178,84 @@ class ShopRail extends StatelessWidget {
     return ShelfRail(
       count: entries.length,
       width: width,
+      gap: 18,
       item: (index) {
         final entry = entries[index];
 
-        return LavkooPane(
+        return LavkooPress(
           onTap: () => onOpen(entry),
-          padding: EdgeInsets.zero,
-          child: ClipRRect(
-            borderRadius: look.cardCorners,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: photoHeight,
-                  child: LavkooPictureOrLetter(
-                      name: entry.name, picture: entry.image),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(_air),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LavkooName(entry.name,
-                          maxLines: 1,
-                          style: _nameStyle.copyWith(color: look.palette.text)),
-                      if (showStats) ...[
-                        const SizedBox(height: 2),
-                        SizedBox(
-                          height: ShopStats.heightOf(context),
-                          child: ShopStats(entry: entry),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          outline: RoundOutline(look.innerCorners),
+          child: Column(children: [
+            _Stall(entry, width: width, height: height, awning: 30),
+            const SizedBox(height: 8),
+            LavkooName(entry.name,
+                isCentred: true,
+                style: _nameStyle.copyWith(color: look.palette.text)),
+            if (showStats) ...[
+              const SizedBox(height: 2),
+              FittedBox(fit: BoxFit.scaleDown, child: ShopStats(entry: entry)),
+            ],
+          ]),
         );
       },
     );
   }
 }
 
-/// A shop as a store rather than a logo.
-///
-/// Everything on it is data the shop already publishes — the merchant's own banner, their logo, how
-/// many products they carry, what shoppers rated them, whether they are open. Nothing is inferred:
-/// the badge of an official shop is the platform's own `author_type`, and a rating appears only
-/// when reviews exist. Each absent field simply removes its own line.
-class StorefrontRail extends StatelessWidget {
-  const StorefrontRail({
-    super.key,
-    required this.entries,
-    required this.onOpen,
-    this.showStats = true,
-  });
+/// The mark of a shop between two posts, an awning over it and a counter under it.
+class _Stall extends StatelessWidget {
+  const _Stall(this.entry,
+      {required this.width, required this.height, required this.awning});
 
-  final List<TaxonomyEntry> entries;
-  final OpenEntry onOpen;
-  final bool showStats;
-
-  static const double _width = 262;
-  static const double _cover = 112;
-  static const double _logo = 58;
-  static const double _over = 30;
-  static const double _air = 14;
-  static const double _button = 44;
+  final TaxonomyEntry entry;
+  final double width;
+  final double height;
+  final double awning;
 
   @override
-  Widget build(BuildContext context) => ShelfRail(
-        count: entries.length,
-        width: _width,
-        item: (index) => _storefront(context, entries[index]),
-      );
+  Widget build(BuildContext context) {
+    final garden = LavkooLook.of(context).garden;
+    final post = width * .05;
+    final counter = height * .07;
 
-  Widget _storefront(BuildContext context, TaxonomyEntry entry) {
-    final look = LavkooLook.of(context);
-
-    return LavkooPane(
-      onTap: () => onOpen(entry),
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: look.cardCorners,
-        child: Stack(children: [
-          Positioned(
-            top: 0,
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(children: [
+        Positioned.fill(
+          left: post,
+          right: post,
+          top: awning * .4,
+          bottom: counter,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+                border: Border.symmetric(
+                    vertical: BorderSide(color: garden.sand, width: 1.4))),
+            child: LavkooMarkPlate.filled(name: entry.name, mark: entry.image),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: counter,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+                gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [garden.sandBright, garden.sand]),
+                borderRadius: BorderRadius.circular(3)),
+          ),
+        ),
+        Positioned(
             left: 0,
             right: 0,
-            height: _cover,
-            child: switch (entry.cover) {
-              null => LavkooDrawnStage(seed: seedOf(entry.name)),
-              final cover =>
-                LavkooPictureOrLetter(name: entry.name, picture: cover),
-            },
-          ),
-          if (entry.closed)
-            PositionedDirectional(
-              top: 10,
-              end: 10,
-              child: LavkooTag(
-                  getTranslated('temporarily_closed', context) ?? '',
-                  color: const Color(0xE603110B),
-                  ink: look.night.palette.text),
-            ),
-          Padding(
-            padding:
-                const EdgeInsets.fromLTRB(_air, _cover - _over, _air, _air),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LavkooNiche(
-                  width: _logo,
-                  height: _logo * 1.18,
-                  child: LavkooMarkPlate.filled(
-                      name: entry.name, mark: entry.image),
-                ),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Flexible(
-                    child: LavkooName(entry.name,
-                        maxLines: 1,
-                        style: _storeStyle.copyWith(color: look.palette.text)),
-                  ),
-                  if (entry.official) ...[
-                    const SizedBox(width: 5),
-                    Icon(Icons.verified_rounded,
-                        size: 17, color: look.garden.good),
-                  ],
-                ]),
-                if (entry.official)
-                  Text(getTranslated('official_store', context) ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _statsStyle.copyWith(color: look.palette.success)),
-                if (showStats) ...[
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: ShopStats.heightOf(context),
-                    child: ShopStats(entry: entry, withReviews: true),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  child: LavkooButton(
-                    look: look,
-                    label: getTranslated('visit_store', context) ?? '',
-                    isQuiet: true,
-                    height: _button,
-                    fontSize: 14,
-                    onTap: () => onOpen(entry),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ]),
-      ),
+            top: 0,
+            height: awning,
+            child: ShopAwning(name: entry.name)),
+      ]),
     );
   }
 }
@@ -283,7 +286,7 @@ class ShopList extends StatelessWidget {
             if (index > 0)
               Container(
                 height: 1,
-                margin: const EdgeInsetsDirectional.only(start: 74, end: 16),
+                margin: const EdgeInsetsDirectional.only(start: 84, end: 16),
                 color: look.garden.line,
               ),
             SectionPart(index: index, child: _row(context, look, entry)),
@@ -300,12 +303,7 @@ class ShopList extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 9, 12, 9),
           child: Row(children: [
-            LavkooNiche(
-              width: 48,
-              height: 58,
-              child:
-                  LavkooMarkPlate.filled(name: entry.name, mark: entry.image),
-            ),
+            _Stall(entry, width: 58, height: 56, awning: 17),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

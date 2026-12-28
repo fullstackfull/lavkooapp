@@ -30,6 +30,7 @@ class ShopFront extends StatelessWidget {
     this.window = 132,
     this.nameSize = 18,
     this.opens = false,
+    this.isSmall = false,
   });
 
   final String name;
@@ -51,15 +52,19 @@ class ShopFront extends StatelessWidget {
   /// Whether the awning is let down in front of the reader, on the page of the shop itself.
   final bool opens;
 
+  /// Whether it is one of a whole street, with a smaller sign and a lower awning.
+  final bool isSmall;
+
   static const double _pillar = 9;
   static const double _sill = 9;
   static const double _over = 5;
-  static const double _awning = 34;
-  static const double _sign = 58;
   static const double _toTheSign = 12;
 
+  double get _awning => isSmall ? 26 : 34;
+  double get _sign => isSmall ? 44 : 58;
+
   /// What the sign takes of the window, with some air.
-  static const double _besideTheSign = _toTheSign + _sign + 10;
+  double get _besideTheSign => _toTheSign + _sign + 10;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +80,11 @@ class ShopFront extends StatelessWidget {
       child: LavkooNight(
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _Board(name: name, size: nameSize, isOfficial: isOfficial),
+          _Board(
+              name: name,
+              size: nameSize,
+              isOfficial: isOfficial,
+              air: isSmall ? 12 : 18),
           SizedBox(
             height: window + _sill,
             child: Stack(clipBehavior: Clip.none, children: [
@@ -83,7 +92,12 @@ class ShopFront extends StatelessWidget {
                 left: _pillar,
                 right: _pillar,
                 bottom: _sill,
-                child: _Window(name: name, cover: cover, shut: shut),
+                child: _Window(
+                    name: name,
+                    cover: cover,
+                    shut: shut,
+                    shade: _awning + 26,
+                    beside: isSmall ? null : _besideTheSign),
               ),
               Positioned(
                 left: -_over,
@@ -103,7 +117,7 @@ class ShopFront extends StatelessWidget {
               PositionedDirectional(
                 end: _pillar + _toTheSign,
                 top: _awning - 8,
-                child: _HangingSign(name: name, mark: mark),
+                child: _HangingSign(name: name, mark: mark, size: _sign),
               ),
             ]),
           ),
@@ -156,11 +170,17 @@ class ShopAwning extends StatelessWidget {
 
 class _Board extends StatelessWidget {
   const _Board(
-      {required this.name, required this.size, required this.isOfficial});
+      {required this.name,
+      required this.size,
+      required this.isOfficial,
+      required this.air});
 
   final String name;
   final double size;
   final bool isOfficial;
+
+  /// Beside the name.
+  final double air;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +190,7 @@ class _Board extends StatelessWidget {
       constraints: BoxConstraints(
           minHeight:
               MediaQuery.textScalerOf(context).scale(size) * 1.2 * 2 + 14),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+      padding: EdgeInsets.symmetric(horizontal: air, vertical: 7),
       alignment: Alignment.center,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(
@@ -198,11 +218,22 @@ class _Board extends StatelessWidget {
 
 /// What is seen through the glass, in the shade of the awning.
 class _Window extends StatelessWidget {
-  const _Window({required this.name, required this.cover, required this.shut});
+  const _Window(
+      {required this.name,
+      required this.cover,
+      required this.shut,
+      required this.shade,
+      required this.beside});
 
   final String name;
   final String cover;
   final String? shut;
+
+  /// How far down the shade of the awning reaches.
+  final double shade;
+
+  /// What the sign takes of it, where a card has room to hang beside the sign.
+  final double? beside;
 
   static const double _lightIsOut = .56;
 
@@ -216,12 +247,12 @@ class _Window extends StatelessWidget {
               : CustomImageWidget(image: cover),
           if (shut != null)
             ColoredBox(color: Colors.black.withValues(alpha: _lightIsOut)),
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
             top: 0,
-            height: ShopFront._awning + 26,
-            child: DecoratedBox(
+            height: shade,
+            child: const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -233,13 +264,17 @@ class _Window extends StatelessWidget {
             ),
           ),
           if (shut case final words?)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                  start: 14, end: ShopFront._besideTheSign),
-              child: Align(
-                  alignment: const Alignment(0, .5),
-                  child: _CardBehindGlass(words)),
-            ),
+            switch (beside) {
+              final beside? => Padding(
+                  padding: EdgeInsetsDirectional.only(start: 14, end: beside),
+                  child: Align(
+                      alignment: const Alignment(0, .5),
+                      child: _CardBehindGlass(words)),
+                ),
+              null => Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _CardOnTheSill(words)),
+            },
         ]),
       );
 }
@@ -272,12 +307,38 @@ class _CardBehindGlass extends StatelessWidget {
   }
 }
 
+/// The same card where the window is too narrow to hang it in.
+class _CardOnTheSill extends StatelessWidget {
+  const _CardOnTheSill(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = LavkooLook.of(context).experience.light;
+
+    return Container(
+      width: double.infinity,
+      color: light.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      child: Text(words,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style:
+              textBold.copyWith(fontSize: 13, height: 1.35, color: light.text)),
+    );
+  }
+}
+
 /// The mark of the shop on two cords from its awning.
 class _HangingSign extends StatelessWidget {
-  const _HangingSign({required this.name, required this.mark});
+  const _HangingSign(
+      {required this.name, required this.mark, required this.size});
 
   final String name;
   final String mark;
+  final double size;
 
   static const double _cords = 13;
 
@@ -288,7 +349,7 @@ class _HangingSign extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: _cords),
           child: LavkooMedal(
-            size: ShopFront._sign,
+            size: size,
             isChosen: true,
             child: LavkooMarkPlate.filled(name: name, mark: mark),
           ),

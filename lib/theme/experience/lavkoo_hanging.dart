@@ -60,7 +60,10 @@ class _LavkooHangingState extends State<LavkooHanging>
 /// The two cords a thing hangs from, straight down from its upper edge.
 class CordsPainter extends CustomPainter {
   const CordsPainter(this.color,
-      {required this.drop, this.from = .36, this.hasEyes = false});
+      {required this.drop,
+      this.from = .36,
+      this.hasEyes = false,
+      this.hasNails = false});
 
   final Color color;
   final double drop;
@@ -71,7 +74,11 @@ class CordsPainter extends CustomPainter {
   /// Whether each of them ends in an eye that is seen.
   final bool hasEyes;
 
+  /// Whether each of them begins at a nail, where nothing above holds them.
+  final bool hasNails;
+
   static const double _eye = 4;
+  static const double _nail = 3.5;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -81,6 +88,9 @@ class CordsPainter extends CustomPainter {
     for (final at in [size.width * from, size.width * (1 - from)]) {
       canvas.drawLine(Offset(at, 0), Offset(at, drop), cord);
       if (hasEyes) canvas.drawCircle(Offset(at, drop), _eye, cord);
+      if (hasNails) {
+        canvas.drawCircle(Offset(at, _nail), _nail, Paint()..color = color);
+      }
     }
   }
 
@@ -89,5 +99,6 @@ class CordsPainter extends CustomPainter {
       old.color != color ||
       old.drop != drop ||
       old.from != from ||
-      old.hasEyes != hasEyes;
+      old.hasEyes != hasEyes ||
+      old.hasNails != hasNails;
 }

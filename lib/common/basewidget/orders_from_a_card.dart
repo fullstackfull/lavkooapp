@@ -85,12 +85,15 @@ mixin OrdersFromACard<T extends StatefulWidget> on State<T> {
 /// The round button of such a place: it adds the product, or tells that it is in the basket.
 class OrderRoundButton extends StatefulWidget {
   const OrderRoundButton(
-      {super.key, required this.product, required this.photo});
+      {super.key, required this.product, required this.photo, this.shade});
 
   final Product product;
 
   /// Marks the photograph that flies to the basket.
   final GlobalKey photo;
+
+  /// The code of the colour that was picked beside it.
+  final String? shade;
 
   @override
   State<OrderRoundButton> createState() => _OrderRoundButtonState();
@@ -109,7 +112,8 @@ class _OrderRoundButtonState extends State<OrderRoundButton>
       child: LavkooRoundGlass(
         label: getTranslated(isInBasket ? 'in_cart' : 'add_to_cart', context) ??
             '',
-        onTap: () => order(widget.product, photo: widget.photo),
+        onTap: () =>
+            order(widget.product, photo: widget.photo, shade: widget.shade),
         child: isAsking
             ? const LavkooRings(width: 24)
             : Icon(isInBasket ? Icons.check_rounded : Icons.add_rounded,

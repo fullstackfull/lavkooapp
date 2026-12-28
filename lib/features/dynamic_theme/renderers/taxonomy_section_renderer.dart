@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -207,26 +209,19 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
             BrandStrip(entries: entries, onOpen: _open),
           TaxonomyLayout.logoGrid =>
             BrandGrid(section: section, entries: entries, onOpen: _open),
-          TaxonomyLayout.shopCards => ShopRail(
+          TaxonomyLayout.shopCards => ShopStreet(
               entries: entries,
               onOpen: _open,
-              // As many beside each other as were asked for on a phone, with the edge of the next
-              // in sight; else the width a shop's card has always had.
-              width: switch (section.settings.forScreen(context, 'columns')) {
-                final columns? => MediaQuery.sizeOf(context).width /
-                    (columns.clamp(1, 4) + .3),
-                _ => 200,
-              },
-              photoHeight: 124,
+              width: _frontOf(context),
               showStats: showStats),
-          TaxonomyLayout.cardRail => ShopRail(
-              entries: entries,
-              onOpen: _open,
-              width: 148,
-              photoHeight: 84,
-              showStats: showStats),
-          TaxonomyLayout.vendorStorefront => StorefrontRail(
+          TaxonomyLayout.cardRail => ShopStalls(
               entries: entries, onOpen: _open, showStats: showStats),
+          TaxonomyLayout.vendorStorefront => ShopStreet(
+              entries: entries,
+              onOpen: _open,
+              width: _largeFront,
+              showStats: showStats,
+              isLarge: true),
           TaxonomyLayout.compactList =>
             ShopList(entries: entries, onOpen: _open, showStats: showStats),
         };
@@ -240,6 +235,20 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
       },
     );
   }
+
+  static const double _largeFront = 268;
+
+  /// As many fronts beside each other as were asked for on a phone, with the edge of the next in sight, as far as a name on them can
+  /// still be read.
+  double _frontOf(BuildContext context) =>
+      switch (widget.section.settings.forScreen(context, 'columns')) {
+        final columns? => max(
+            ShopStreet.narrowest,
+            MediaQuery.sizeOf(context).width / (columns.clamp(1, 4) + .3) -
+                _airOfAFront),
+        _ => 196,
+      };
+  static const double _airOfAFront = 12;
 
   /// The rows the merchant picked, in the order they were picked, or all of them.
   Iterable<TaxonomyEntry> _picked(List<TaxonomyEntry> entries) {
@@ -312,11 +321,30 @@ class _Bones extends StatelessWidget {
           card,
           false,
         ),
-      TaxonomyLayout.shopCards ||
-      TaxonomyLayout.cardRail ||
-      TaxonomyLayout.compactList =>
-        (200, 164, card, false),
-      TaxonomyLayout.vendorStorefront => (262, 280, card, false),
+      TaxonomyLayout.shopCards => (
+          196,
+          ShopStreet.heightOf(false),
+          RoundOutline.all(20),
+          false,
+        ),
+      TaxonomyLayout.cardRail => (
+          ShopStalls.width,
+          ShopStalls.height,
+          card,
+          true,
+        ),
+      TaxonomyLayout.compactList => (
+          MediaQuery.sizeOf(context).width - SectionEdge.of(context) * 2,
+          164,
+          card,
+          false,
+        ),
+      TaxonomyLayout.vendorStorefront => (
+          _TaxonomySectionState._largeFront,
+          ShopStreet.heightOf(true),
+          RoundOutline.all(20),
+          false,
+        ),
       TaxonomyLayout.rows || TaxonomyLayout.mosaic => (
           MediaQuery.sizeOf(context).width - SectionEdge.of(context) * 2,
           172,

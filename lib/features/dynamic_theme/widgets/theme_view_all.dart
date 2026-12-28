@@ -39,6 +39,18 @@ class ThemeViewAll extends StatelessWidget {
         words: section.type == 'brand_slider' ? 'all_brands' : 'view_all');
   }
 
+  /// The same way for a section that has a sign or a front of its own to press, with what it says.
+  static ({String words, VoidCallback go})? wayOf(
+      BuildContext context, ThemeSectionSchema section) {
+    final link = forSection(section);
+    if (link is! ThemeViewAll) return null;
+
+    return (
+      words: getTranslated(link.words, context) ?? '',
+      go: () => _actions.go(context, link.action),
+    );
+  }
+
   /// Where each section's heading leads.
   ///
   /// The server decides this now, from what the section actually shows — which is the only place
@@ -53,8 +65,8 @@ class ThemeViewAll extends StatelessWidget {
     return switch (section.type) {
       'product_slider' =>
         const ThemeAction(type: 'collection', collection: 'all'),
-      'category_showcase' =>
-        _showcase('category', settings.integer('category_id', 0), section.title),
+      'category_showcase' => _showcase(
+          'category', settings.integer('category_id', 0), section.title),
       'brand_showcase' =>
         _showcase('brand', settings.integer('brand_id', 0), section.title),
       'brand_slider' =>

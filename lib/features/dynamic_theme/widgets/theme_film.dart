@@ -20,6 +20,7 @@ class ThemeFilm extends StatefulWidget {
     this.autoplay = true,
     this.loop = true,
     this.veil = const BoxDecoration(),
+    this.under = 0,
   });
 
   final String video;
@@ -31,6 +32,9 @@ class ThemeFilm extends StatefulWidget {
 
   /// What lies over the film and its still, under the button.
   final Decoration veil;
+
+  /// How much of its head lies under something else, which its button keeps clear of.
+  final double under;
 
   /// The film at [address], or null where it is not one the phone can fetch.
   static Uri? addressOf(String? address) {
@@ -180,7 +184,7 @@ class _ThemeFilmState extends State<ThemeFilm> {
         IgnorePointer(child: DecoratedBox(decoration: widget.veil)),
         if (isPlayable)
           PositionedDirectional(
-            top: 10,
+            top: widget.under + 10,
             end: 10,
             child: LavkooRoundGlass(
               label: label,

@@ -1,18 +1,25 @@
-import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:intl/intl.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
-import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
+import 'package:syriapharmacy/features/shop/widgets/shop_front.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/light_on_the_floor.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// The shop a showcase is about, above the products it is selling.
+/// The shop a showcase is about, as its front in the street, above the products it is selling.
 ///
 /// The shop travels inside the section's settings as the same customer-safe
 /// summary every other vendor payload carries — the app is never asked to
@@ -21,12 +28,14 @@ class ThemeShopHeader extends StatelessWidget {
   final ThemeSectionSchema section;
   const ThemeShopHeader({super.key, required this.section});
 
-  static const double _logo = 60;
-
-  /// How far the shop's mark comes up over its cover.
-  static const double _overlap = 34;
+  /// How high the window of the shop is, with its cover in it and without.
+  static const double _window = 158;
+  static const double _bareWindow = 84;
+  static const double _widest = 720;
 
   ThemeSettings get _shop => section.settings.part('shop');
+
+  bool get _isOfficial => _shop.string('author_type') == 'admin';
 
   /// A picture of the shop, which the server sends with whether it is there at all.
   String? _picture(String key) {
@@ -43,16 +52,22 @@ class ThemeShopHeader extends StatelessWidget {
       .where((kind) => kind.value == _shop.string('vacation_duration_type'))
       .firstOrNull;
 
-  bool _isClosed(BuildContext context) =>
-      _shop.flag('temporary_close', false) ||
-      ShopHelper.isVacationActive(
-        context,
-        startDate: _day('vacation_start_date'),
-        endDate: _day('vacation_end_date'),
-        vacationDurationType: _duration,
-        vacationStatus: _shop.flag('vacation_status', false),
-        isInHouseSeller: _shop.string('author_type') == 'admin',
-      );
+  /// What stands on its door while nobody can order there.
+  String? _shut(BuildContext context) => _shop.flag('temporary_close', false)
+      ? getTranslated('closed_now', context)
+      : ShopHelper.shutWords(context,
+          isClosed: false,
+          isAway: ShopHelper.isVacationActive(
+            context,
+            startDate: _day('vacation_start_date'),
+            endDate: _day('vacation_end_date'),
+            vacationDurationType: _duration,
+            vacationStatus: _shop.flag('vacation_status', false),
+            isInHouseSeller: _isOfficial,
+          ),
+          until: _day('vacation_end_date'),
+          vacationDurationType: _duration,
+          isInHouseSeller: _isOfficial);
 
   void _open() => RouterHelper.getTopSellerRoute(
         action: RouteAction.push,
@@ -72,186 +87,119 @@ class ThemeShopHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     if (_shop.raw.isEmpty) return const SizedBox.shrink();
 
-    final style = ThemeStyle.of(context);
+    final look = LavkooLook.of(context);
     final settings = section.settings;
     final hasCover = settings.flag('cover', true);
-    final isWide = MediaQuery.sizeOf(context).width >= 600;
-    final visit = !settings.flag('view_all', true)
-        ? null
-        : LavkooButton(
-            look: style.look,
-            label: getTranslated('visit_store', context) ?? '',
-            height: 48,
-            onTap: _open,
-          );
+    final shut = _shut(context);
+    final name = section.title ?? _shop.string('name') ?? '';
+    final edge = SectionEdge.of(context, 12);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          SectionEdge.of(context, 12), 0, SectionEdge.of(context, 12), 14),
-      child: Material(
-        color: style.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: style.border),
-        ),
-        child: InkWell(
-          onTap: _open,
-          child: Stack(children: [
-            if (hasCover)
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: AspectRatio(
-                  aspectRatio: 24 / 7,
-                  child: CustomImageWidget(
-                      image: _picture('banner_full_url') ?? ''),
-                ),
-              ),
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (hasCover) const AspectRatio(aspectRatio: 24 / 7),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _widest),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(edge, 0, edge, 20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (section.eyebrow case final eyebrow?)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Text(eyebrow,
+                    textDirection: directionOf(eyebrow),
+                    textAlign: TextAlign.center,
+                    style: textMedium.copyWith(
+                        fontSize: 14,
+                        height: 1.4,
+                        color: look.garden.sandText)),
+              ),
+            LavkooPress(
+              onTap: _open,
+              outline: RoundOutline.all(24),
+              gives: .985,
+              child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: hasCover
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: [
-                        _mark(hasCover: hasCover),
-                        const SizedBox(width: 12),
-                        Expanded(child: _words(context, style)),
-                        if (visit != null && isWide) ...[
-                          const SizedBox(width: 12),
-                          IntrinsicWidth(child: visit),
-                        ],
-                      ],
+                    ShopFront(
+                      name: name,
+                      cover:
+                          (hasCover ? _picture('banner_full_url') : null) ?? '',
+                      mark: _picture('image_full_url') ?? '',
+                      isOfficial: _isOfficial,
+                      shut: shut,
+                      window: hasCover ? _window : _bareWindow,
+                      nameSize: 23,
                     ),
-                    if (visit != null && !isWide) ...[
-                      const SizedBox(height: 12),
-                      visit,
-                    ],
-                  ],
-                ),
-              ),
-            ]),
+                    LightOnTheFloor(height: 22, strength: shut == null ? 1 : 0),
+                  ]),
+            ),
+            _BeforeTheDoor(
+              shop: _shop,
+              hasStats: settings.flag('stats', true),
+              onVisit: settings.flag('view_all', true) ? _open : null,
+            ),
           ]),
         ),
       ),
     );
   }
+}
 
-  Widget _mark({required bool hasCover}) {
-    final mark = Container(
-      width: _logo,
-      height: _logo,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white, width: 3),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x2E0B2E22), blurRadius: 24, offset: Offset(0, 10)),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: CustomImageWidget(image: _picture('image_full_url') ?? ''),
-    );
+/// What others gave the shop and how much it sells, and the way in, on the pavement before it.
+class _BeforeTheDoor extends StatelessWidget {
+  const _BeforeTheDoor(
+      {required this.shop, required this.hasStats, required this.onVisit});
 
-    return !hasCover
-        ? mark
-        : SizedBox(
-            width: _logo,
-            height: _logo - _overlap,
-            child: OverflowBox(
-              alignment: Alignment.bottomCenter,
-              minHeight: _logo,
-              maxHeight: _logo,
-              child: mark,
-            ),
+  final ThemeSettings shop;
+  final bool hasStats;
+  final VoidCallback? onVisit;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = shop.decimal('average_rating', 0);
+    final reviews = shop.integer('review_count', 0);
+    final products = shop.integer('products_count', 0);
+    final facts = [
+      // A rating needs reviews behind it: 0.0 is a verdict no shop earned.
+      if (hasStats && rating > 0)
+        LavkooRated(average: rating.toDouble(), reviews: reviews),
+      if (hasStats && products > 0)
+        ShopFact(
+            icon: Icons.inventory_2_outlined,
+            label: countedWords(context, products, 'items',
+                written: NumberFormat.compact().format(products))),
+    ];
+    if (facts.isEmpty && onVisit == null) return const SizedBox.shrink();
+
+    final told = Wrap(
+        spacing: 16,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: facts);
+    final wayIn = onVisit == null
+        ? null
+        : LavkooButton(
+            look: LavkooLook.of(context),
+            label: getTranslated('visit_store', context) ?? '',
+            height: 46,
+            air: 22,
+            onTap: onVisit!,
           );
-  }
 
-  Widget _words(BuildContext context, ThemeStyle style) {
-    final name = section.title ?? _shop.string('name') ?? '';
-    final quiet = TextStyle(color: style.mutedText, fontSize: 13, height: 1.4);
-    final rating = _shop.decimal('average_rating', 0);
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (section.eyebrow case final eyebrow?)
-        Text(eyebrow,
-            style: TextStyle(
-                color: style.primary,
-                fontSize: 13,
-                height: 1.35,
-                fontWeight: FontWeight.w700)),
-      Row(children: [
-        Flexible(
-          child: Text(name,
-              textDirection: directionOf(name),
-              style: TextStyle(
-                  color: style.textPrimary,
-                  fontSize: 18,
-                  height: 1.35,
-                  fontWeight: style.look.typography.headingWeight)),
-        ),
-        // The platform vouches for its own store and no other.
-        if (_shop.string('author_type') == 'admin') ...[
-          const SizedBox(width: 4),
-          Icon(Icons.verified_rounded,
-              size: 17, color: style.look.palette.success),
-        ],
-      ]),
-      if (section.settings.flag('stats', true))
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // A rating needs reviews behind it and a value of its own; 0.0 is a verdict no shop
-              // earned.
-              if (rating > 0)
-                Text.rich(
-                  TextSpan(children: [
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Icon(Icons.star_rate_rounded,
-                          size: 17, color: BrandColors.star),
-                    ),
-                    TextSpan(
-                      text: ' ${rating.toStringAsFixed(1)} ',
-                      style: TextStyle(
-                          color: style.textPrimary,
-                          fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(text: '(${_shop.integer('review_count', 0)})'),
-                  ]),
-                  style: quiet,
-                ),
-              Text(
-                  countedWords(
-                      context, _shop.integer('products_count', 0), 'items'),
-                  style: quiet),
-              if (_isClosed(context))
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                      color: style.look.palette.surfaceAlt,
-                      borderRadius: BorderRadius.circular(99)),
-                  child: Text(getTranslated('closed_now', context) ?? '',
-                      style: quiet.copyWith(
-                          color: style.textPrimary,
-                          fontWeight: FontWeight.w700)),
-                ),
-            ],
-          ),
-        ),
-    ]);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: hasLargeLetters(context)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              told,
+              if (wayIn != null)
+                Padding(padding: const EdgeInsets.only(top: 12), child: wayIn),
+            ])
+          : Row(children: [
+              Expanded(child: told),
+              if (wayIn != null) ...[
+                const SizedBox(width: 12),
+                IntrinsicWidth(child: wayIn),
+              ],
+            ]),
+    );
   }
 }

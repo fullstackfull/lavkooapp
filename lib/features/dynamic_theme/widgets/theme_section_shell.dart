@@ -38,7 +38,7 @@ class ThemeSectionShell extends StatelessWidget {
   /// What stands above the heading, such as the banner of the category it is about.
   final Widget? lead;
 
-  /// A small picture before the heading, such as the mark of the brand it is about.
+  /// A picture before the heading, such as the door of the department it is about. The link to all of it then stands under the words.
   final Widget? mark;
 
   /// The title of a section its merchant gave none.
@@ -384,11 +384,21 @@ class _Heading extends StatelessWidget {
         ? words
         : Row(mainAxisSize: MainAxisSize.min, children: [
             mark!,
-            const SizedBox(width: 12),
-            Flexible(child: words),
+            const SizedBox(width: 18),
+            Flexible(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    words,
+                    if (trailing case final trailing?) ...[
+                      const SizedBox(height: 8),
+                      trailing,
+                    ],
+                  ]),
+            ),
           ]);
 
-    if (trailing == null) {
+    if (trailing == null || mark != null) {
       return centred ? Center(child: text) : text;
     }
 

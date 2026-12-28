@@ -72,13 +72,15 @@ class _DepartmentDoorsState extends State<DepartmentDoors> {
     final isCounted = parts.any((part) => part.count != null);
     final lines = LavkooArch.highestOf(
         context, [for (final (_, name) in doors) name],
-        style: _Door.nameStyle, width: _Door.narrow, maxLines: 2);
+        style: DepartmentDoor.nameStyle,
+        width: DepartmentDoor.narrow,
+        maxLines: 2);
 
     return Stack(children: [
       Positioned(
         left: 0,
         right: 0,
-        top: _Door.high,
+        top: DepartmentDoor.high,
         child: ColoredBox(
           color: LavkooLook.of(context).garden.strongLine,
           child: const SizedBox(height: 1),
@@ -92,7 +94,7 @@ class _DepartmentDoorsState extends State<DepartmentDoors> {
             Padding(
               key: _doors.putIfAbsent(one.id, GlobalKey.new),
               padding: EdgeInsetsDirectional.only(start: at > 0 ? 14 : 0),
-              child: _Door(
+              child: DepartmentDoor(
                 name: name,
                 picture: one.picture,
                 note: isCounted && one.count != null
@@ -109,13 +111,16 @@ class _DepartmentDoorsState extends State<DepartmentDoors> {
   }
 }
 
-class _Door extends StatelessWidget {
-  const _Door({
+/// One door: the picture of what lies behind it, the light it throws on the floor while it is open, and its name under it.
+class DepartmentDoor extends StatelessWidget {
+  const DepartmentDoor({
+    super.key,
     required this.name,
     required this.picture,
-    required this.note,
+    this.note,
     required this.nameHeight,
-    required this.isOpen,
+    this.isOpen = false,
+    this.isAjar = false,
     required this.onTap,
   });
 
@@ -124,8 +129,12 @@ class _Door extends StatelessWidget {
   final String? note;
   final double nameHeight;
   final bool isOpen;
+
+  /// Whether a little light falls out of it while nobody has gone through it.
+  final bool isAjar;
   final VoidCallback onTap;
 
+  static const double _ajar = .55;
   static const double narrow = 84;
   static const double wide = 124;
   static const double low = 108;
@@ -142,7 +151,7 @@ class _Door extends StatelessWidget {
 
     return LavkooPress(
       onTap: onTap,
-      isSelected: isOpen,
+      isSelected: isAjar ? null : isOpen,
       outline: RoundOutline.all(22),
       gives: .97,
       label: note == null ? name : '$name, $note',
@@ -156,14 +165,14 @@ class _Door extends StatelessWidget {
             width: width,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(
-                height: high,
+                height: isAjar ? low : high,
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: SizedBox(
                     width: width,
                     height: lerpDouble(low, high, at),
                     child: LavkooWindow(
-                      outline: const _DoorOutline(),
+                      outline: const DoorOutline(),
                       child: FittedBox(
                         fit: BoxFit.cover,
                         child: SizedBox(
@@ -177,7 +186,7 @@ class _Door extends StatelessWidget {
                   ),
                 ),
               ),
-              LightOnTheFloor(strength: at),
+              LightOnTheFloor(strength: isAjar ? _ajar : at),
               SizedBox(
                 height: nameHeight,
                 child: OverflowBox(
@@ -209,6 +218,6 @@ class _Door extends StatelessWidget {
 }
 
 /// A niche that stands on the floor, without a foot of its own.
-class _DoorOutline extends NicheOutline {
-  const _DoorOutline() : super(foot: 0);
+class DoorOutline extends NicheOutline {
+  const DoorOutline() : super(foot: 0);
 }

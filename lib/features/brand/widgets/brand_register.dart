@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/helper/filed_name.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -20,22 +21,11 @@ class BrandRegister extends StatelessWidget {
 
   static const double _margin = 64;
 
-  /// All forms of alef are filed under one letter. Bare, that would look like a stroke in the margin.
-  static const _bareAlef = 'ا';
-  static const _alef = 'أ';
-
-  static String _letterOf(BrandModel brand) {
-    final filed = brand.filedUnder;
-    final letter = filed.isEmpty ? '' : filed.characters.first.toUpperCase();
-
-    return letter == _bareAlef ? _alef : letter;
-  }
-
   @override
   Widget build(BuildContext context) {
     final letters = <(String, List<BrandModel>)>[];
     for (final brand in brands) {
-      final letter = _letterOf(brand);
+      final letter = letterOf(brand.name ?? '');
       if (letters.isEmpty || letters.last.$1 != letter) {
         letters.add((letter, []));
       }
