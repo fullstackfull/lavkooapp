@@ -10,6 +10,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,8 +119,12 @@ class _Driver {
     await Firebase.initializeApp();
 
     final FlutterExceptionHandler? before = FlutterError.onError;
-    FlutterError.onError = (FlutterErrorDetails details) => _thrown.add(
-        '${details.exceptionAsString().split('\n').take(3).join(' ')} @ ${_placeOf(details)}');
+    FlutterError.onError = (FlutterErrorDetails details) {
+      // The answer tells it shortly, the log of the program whole.
+      if (_thrown.isEmpty) debugPrint('$details');
+      _thrown.add(
+          '${details.exceptionAsString().split('\n').take(3).join(' ')} @ ${_placeOf(details)}');
+    };
 
     final HttpServer server = await HttpServer.bind(
         '127.0.0.1', int.parse(Platform.environment['DRIVER_PORT'] ?? '8509'));
@@ -472,6 +477,10 @@ class _Driver {
         await _photograph(
             order['to'] as String, (order['ratio'] as num? ?? 1).toDouble());
         return {'kept': order['to']};
+      case 'film': // {"to": folder, "tap": {…} or "go": "/…" or "back": true, "frames", "every": ms of the app, "slow": how many times slower}
+        _forget();
+        await _film(order);
+        return {'kept': order['to']};
       case 'forget':
         _forget();
       case 'end':
@@ -764,6 +773,34 @@ class _Driver {
     } catch (_) {
       return '';
     }
+  }
+
+  /// One picture after the other of what an act sets in motion. The app's own clock goes slower meanwhile, as a picture takes longer
+  /// than a frame.
+  Future<void> _film(Map<String, dynamic> order) async {
+    final int every = order['every'] as int? ?? 40;
+    final int slow = order['slow'] as int? ?? 10;
+    final int frames = order['frames'] as int? ?? 30;
+    final Finder? pressed = order['tap'] == null
+        ? null
+        : _wanted(order['tap'] as Map<String, dynamic>);
+
+    timeDilation = slow.toDouble();
+    final Stopwatch watch = Stopwatch()..start();
+    if (pressed != null) await tester.tapAt(tester.getCenter(pressed));
+    if (order['go'] case final String place) {
+      unawaited(RouterHelper.goRoutes.push(place));
+    }
+    if (order['back'] == true) await binding.handlePopRoute();
+
+    for (int frame = 0; frame < frames; frame++) {
+      final int early = frame * every * slow - watch.elapsedMilliseconds;
+      await _pump(early > 0 ? early : 1);
+      await _photograph('${order['to']}/${'$frame'.padLeft(3, '0')}.png',
+          (order['ratio'] as num? ?? 1).toDouble());
+    }
+    timeDilation = 1;
+    await _settle();
   }
 
   Future<void> _photograph(String file, double ratio) async {

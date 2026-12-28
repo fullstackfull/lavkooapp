@@ -42,6 +42,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
     return LavkooPage(
       screen: 'shop-categories',
+      isNamedByItsHead: true,
       title: getTranslated('CATEGORY', context)!,
       hasBack: widget.showBackButton,
       onRefresh: () => cabinet.getCategoryList(true),

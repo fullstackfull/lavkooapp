@@ -43,6 +43,7 @@ class LavkooPage extends StatelessWidget {
     this.subject = const {},
     this.isEmpty = false,
     this.beginsWithItsName = false,
+    this.isNamedByItsHead = false,
     this.foot = 0,
   });
 
@@ -81,6 +82,9 @@ class LavkooPage extends StatelessWidget {
   /// Whether what stands first on it writes [title] already. The header then says it only once that
   /// is gone.
   final bool beginsWithItsName;
+
+  /// Whether a heading its merchant stood over it is its name, in whatever words, as on a page that is alone in being called [screen].
+  final bool isNamedByItsHead;
 
   /// What the page keeps free at its very end, under everything on it.
   final double foot;
@@ -136,7 +140,9 @@ class LavkooPage extends StatelessWidget {
             actions: actions,
             field: field,
             heading: parts.heading,
-            isWrittenBelow: beginsWithItsName || parts.begins(title),
+            isWrittenBelow: beginsWithItsName ||
+                parts.begins(title) ||
+                isNamedByItsHead && parts.hasHeading,
           ),
         ),
         SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),

@@ -89,9 +89,10 @@ class ProductPhoto extends StatelessWidget {
           child: Opacity(
             opacity: isGone ? .5 : 1,
             child: SharedPhoto(
+              key: photo,
               tag: tag,
               child: CustomImageWidget(
-                  key: photo, image: product.thumbnailFullUrl?.path ?? ''),
+                  image: product.thumbnailFullUrl?.path ?? ''),
             ),
           ),
         ),

@@ -602,6 +602,32 @@ void main() {
       expect(travelling(), findsNothing);
     });
 
+    testWidgets('a photograph that others look for goes and comes back whole',
+        (tester) async {
+      final place = GlobalKey();
+      Widget kept(Widget inside) => Center(
+            child: SizedBox.square(
+                dimension: 80,
+                child: SharedPhoto(key: place, tag: 'cream', child: inside)),
+          );
+      const cream = ColoredBox(color: Color(0xFFE8B4B8));
+
+      await tester.pumpWidget(wearing(lookOf(), kept(cream)));
+      final pages = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(pages.push(MaterialPageRoute<void>(
+          builder: (_) => photo(onThePage, const Size(400, 400)))));
+      await tester.pumpAndSettle();
+      pages.pop();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byKey(place)), const Size.square(80));
+
+      await tester.pumpWidget(wearing(
+          lookOf(), kept(KeyedSubtree(key: GlobalKey(), child: cream))));
+      expect(tester.takeException(), isAssertionError,
+          reason: 'on its way it would stand in two places');
+    });
+
     testWidgets('the light goes out on the one before it comes up on the next',
         (tester) async {
       Finder ground() => find.byType(LavkooGround);

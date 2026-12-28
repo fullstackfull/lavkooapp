@@ -15,10 +15,13 @@ import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 const double _nicheShape = .86;
 
@@ -28,8 +31,11 @@ class WishListShelf extends StatefulWidget {
   const WishListShelf(
       {super.key,
       required this.wishes,
+      required this.onPutBack,
       this.first = 0,
-      this.before = const {}});
+      this.before = const {},
+      this.takenAway,
+      this.isPuttingBack = false});
 
   /// How many stand side by side.
   static const int places = 2;
@@ -41,6 +47,11 @@ class WishListShelf extends StatefulWidget {
 
   /// Where each product stood before. One that stands elsewhere now goes there from its old place.
   final Map<int?, int> before;
+
+  /// The product that was just taken from the shelf. Its niche is empty and offers it again.
+  final int? takenAway;
+  final bool isPuttingBack;
+  final ValueChanged<int?> onPutBack;
 
   @override
   State<WishListShelf> createState() => _WishListShelfState();
@@ -64,8 +75,20 @@ class _WishListShelfState extends State<WishListShelf> {
           before: widget.before[product.id] ?? place,
           child: child);
 
-      standing.add(comingFrom(_Standing(product: product, photo: photo)));
-      told.add(comingFrom(_Told(product: product, photo: photo)));
+      final isTaken = product.id == widget.takenAway;
+      standing.add(comingFrom(_Place(
+        isEmpty: isTaken,
+        wayBack: _WayBack(
+            name: product.name,
+            isAsking: widget.isPuttingBack,
+            onTap: () => widget.onPutBack(product.id)),
+        child: _Standing(product: product, photo: photo),
+      )));
+      told.add(comingFrom(isTaken
+          ? Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ProductWords(product, hasRating: false))
+          : _Told(product: product, photo: photo)));
     }
 
     return LavkooShelf(standing: standing, told: told);
@@ -135,6 +158,69 @@ class _FromItsOldPlaceState extends State<_FromItsOldPlace>
   }
 }
 
+/// A place on the shelf: what stands there, or, once that was taken away, the way back.
+class _Place extends StatelessWidget {
+  const _Place(
+      {required this.isEmpty, required this.wayBack, required this.child});
+
+  final bool isEmpty;
+  final Widget wayBack;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        if (isEmpty) wayBack,
+        IgnorePointer(
+          ignoring: isEmpty,
+          child: AnimatedOpacity(
+            opacity: isEmpty ? 0 : 1,
+            duration: LavkooMotion.of(context).time(MotionFeature.wishlist),
+            child: child,
+          ),
+        ),
+      ]);
+}
+
+class _WayBack extends StatelessWidget {
+  const _WayBack(
+      {required this.name, required this.isAsking, required this.onTap});
+
+  final String? name;
+  final bool isAsking;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final undo = getTranslated('undo', context)!;
+
+    return LavkooPress(
+      onTap: isAsking ? null : onTap,
+      outline: const NicheOutline(),
+      label: '$undo, ${name ?? ''}',
+      child: AspectRatio(
+        aspectRatio: _nicheShape,
+        child: DecoratedBox(
+          decoration: PaneDecoration.of(look,
+              kind: PaneKind.inset, outline: const NicheOutline()),
+          child: Center(
+            child: isAsking
+                ? const LavkooRings(width: 34)
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.undo_rounded,
+                        size: 26, color: look.palette.primary),
+                    const SizedBox(height: 8),
+                    Text(undo,
+                        style: textBold.copyWith(
+                            fontSize: 15, color: look.palette.primary)),
+                  ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A product in its niche, with the heart that takes it off the shelf.
 class _Standing extends StatelessWidget {
   const _Standing({required this.product, required this.photo});
@@ -166,9 +252,10 @@ class _Standing extends StatelessWidget {
             child: Opacity(
               opacity: isGone ? .5 : 1,
               child: SharedPhoto(
+                key: photo,
                 tag: tag,
                 child: CustomImageWidget(
-                    key: photo, image: product.thumbnailFullUrl?.path ?? ''),
+                    image: product.thumbnailFullUrl?.path ?? ''),
               ),
             ),
           ),

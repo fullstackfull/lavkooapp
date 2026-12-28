@@ -83,7 +83,12 @@ Map<String, dynamic> _itself([Map<String, dynamic> settings = const {}]) =>
 /// A screen of the app: it has something typed into it, a list that goes on, and a bar below.
 class _Screen extends StatefulWidget {
   const _Screen(
-      {required this.slug, this.rows = 3, this.total, this.next, this.isEmpty});
+      {required this.slug,
+      this.rows = 3,
+      this.total,
+      this.next,
+      this.isEmpty,
+      this.isNamedByItsHead = false});
 
   final ValueNotifier<bool>? isEmpty;
 
@@ -91,6 +96,7 @@ class _Screen extends StatefulWidget {
   final int rows;
   final int? total;
   final void Function()? next;
+  final bool isNamedByItsHead;
 
   @override
   State<_Screen> createState() => _ScreenState();
@@ -108,6 +114,7 @@ class _ScreenState extends State<_Screen> {
   Widget _page(BuildContext context) => LavkooPage(
         title: 'The screen',
         screen: widget.slug,
+        isNamedByItsHead: widget.isNamedByItsHead,
         isEmpty: widget.isEmpty?.value ?? false,
         controller: _scroll,
         bottom: const SizedBox(height: 70, child: Text('Buy')),
@@ -486,27 +493,52 @@ void main() {
     await leave(tester);
   });
 
+  /// How strongly the header writes the name of the screen.
+  double lightOfTheName(WidgetTester tester) => tester
+      .widget<Opacity>(find
+          .ancestor(
+              of: find.text('The screen').first, matching: find.byType(Opacity))
+          .first)
+      .opacity;
+
   testWidgets('its name is written once where its sections begin with it',
       (tester) async {
     final shop = _Shop('shop-products', [_words('The screen'), _itself()]);
     await open(tester, shop, const _Screen(slug: 'shop-products', rows: 12));
-    double light() => tester
-        .widget<Opacity>(find
-            .ancestor(
-                of: find.text('The screen').first,
-                matching: find.byType(Opacity))
-            .first)
-        .opacity;
-    expect(light(), 1);
+    expect(lightOfTheName(tester), 1);
 
     await answer(tester, shop);
     expect(find.text('The screen'), findsNWidgets(2));
-    expect(light(), 0);
+    expect(lightOfTheName(tester), 0);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
     await tester.pumpAndSettle();
-    expect(light(), 1, reason: 'what it began with is gone');
+    expect(lightOfTheName(tester), 1, reason: 'what it began with is gone');
     await leave(tester);
+  });
+
+  testWidgets(
+      'a heading in other words names it only where no other page wears it',
+      (tester) async {
+    Future<double> under(Map<String, dynamic> first,
+        {required bool isNamedByItsHead}) async {
+      final shop = _Shop('shop-brands', [first, _itself()]);
+      await open(tester, shop,
+          _Screen(slug: 'shop-brands', isNamedByItsHead: isNamedByItsHead));
+      await answer(tester, shop);
+      final light = lightOfTheName(tester);
+      await leave(tester);
+      return light;
+    }
+
+    final heading = _words('In the words of its merchant');
+    expect(await under(heading, isNamedByItsHead: true), 0);
+    expect(await under(heading, isNamedByItsHead: false), 1);
+    expect(
+        await under(aSection('usp_strip', settings: {'title': 'A promise'}),
+            isNamedByItsHead: true),
+        1,
+        reason: 'that is not a heading');
   });
 
   testWidgets(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -85,10 +86,11 @@ class UpdateScreen extends StatelessWidget {
                           fontSize: 27, height: 1.35, color: palette.text)),
                 ),
                 const SizedBox(height: 8),
-                Text(getTranslated('your_app_is_deprecated', context)!,
+                LavkooEvenLines(Text(
+                    getTranslated('your_app_is_deprecated', context)!,
                     textAlign: TextAlign.center,
                     style: textRegular.copyWith(
-                        fontSize: 16, height: 1.65, color: palette.mutedText)),
+                        fontSize: 16, height: 1.65, color: palette.mutedText))),
               ]),
             ),
           ),

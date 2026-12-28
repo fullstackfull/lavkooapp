@@ -168,11 +168,14 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                   children: [
                     for (final (place, tab) in _screens.indexed)
                       TickerMode(
-                        // A tab that is not on screen does not move, and holds no pane of glass.
+                        // A tab that is not on screen does not move, holds no pane of glass and sends no photo to another page.
                         enabled: place == _pageIndex,
-                        child: LavkooComesUp(
-                          isShown: place == _pageIndex,
-                          child: PageStorage(bucket: bucket, child: tab.screen),
+                        child: HeroMode(
+                          enabled: place == _pageIndex,
+                          child: LavkooComesUp(
+                            isShown: place == _pageIndex,
+                            child: PageStorage(bucket: bucket, child: tab.screen),
+                          ),
                         ),
                       ),
                   ],

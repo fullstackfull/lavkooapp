@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -51,6 +53,16 @@ class LavkooSheet extends StatelessWidget {
   /// False for a child that scrolls by itself.
   final bool isScrolled;
 
+  Widget _note(String words, ExperiencePalette palette,
+      {required bool isCentred}) {
+    final style = textRegular.copyWith(
+        fontSize: 14, height: 1.6, color: palette.mutedText);
+    return isCentred
+        ? LavkooEvenLines(
+            Text(words, textAlign: TextAlign.center, style: style))
+        : Text(words, style: style);
+  }
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
@@ -95,10 +107,7 @@ class LavkooSheet extends StatelessWidget {
       if (note case final note?)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-          child: Text(note,
-              textAlign: isCentred ? TextAlign.center : TextAlign.start,
-              style: textRegular.copyWith(
-                  fontSize: 14, height: 1.6, color: palette.mutedText)),
+          child: _note(note, palette, isCentred: isCentred),
         ),
       if (title != null || note != null) const SizedBox(height: 14),
     ];
