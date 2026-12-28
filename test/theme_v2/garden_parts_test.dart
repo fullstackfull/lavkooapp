@@ -131,6 +131,22 @@ void main() {
     });
   }
 
+  test('a name is written without its maker where that is told beside it', () {
+    for (final (name, maker, written) in [
+      ('Cedarline Aloe cream 1', 'Cedarline', 'Aloe cream 1'),
+      ('cedarline moisturising cream', 'Cedarline', 'Moisturising cream'),
+      ('كريم مرطب الصبار من سيدرلاين 1', 'سيدرلاين', 'كريم مرطب الصبار 1'),
+      ('لوشن بعد الشمس من سحلب', 'سحلب', 'لوشن بعد الشمس'),
+      // The maker is all there is, or is only a part of another word.
+      ('Cedarline 1', 'Cedarline', 'Cedarline 1'),
+      ('Cedarlines cream', 'Cedarline', 'Cedarlines cream'),
+      ('كريم من سحلبية', 'سحلب', 'كريم من سحلبية'),
+      ('Serum', '', 'Serum'),
+    ]) {
+      expect(withoutMaker(name, maker), written);
+    }
+  });
+
   testWidgets('a price tells what it is, what it was and what is taken off',
       (tester) async {
     await tester.pumpWidget(wearing(

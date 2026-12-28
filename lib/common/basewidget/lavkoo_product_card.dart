@@ -401,7 +401,7 @@ class LavkooProductCard extends StatelessWidget {
   }
 
   Widget _nameOf(BuildContext context, double size) => LavkooName(
-        name,
+        isCompact ? name : withoutMaker(name, meta),
         style: textBold.copyWith(
             fontSize: size,
             height: _line,

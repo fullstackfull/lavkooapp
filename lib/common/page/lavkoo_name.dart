@@ -5,6 +5,21 @@ import 'package:flutter/rendering.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// A [name] without who makes the thing, for a place that tells the [maker] on a line of its own:
+/// what it is has that much more room, and is not cut.
+String withoutMaker(String name, String maker) {
+  if (maker.isEmpty) return name;
+
+  final who = RegExp.escape(maker);
+  final rest = name
+      .replaceFirst(RegExp('^$who\\s+', caseSensitive: false), '')
+      .replaceFirst(RegExp('\\s+من\\s+$who(?=\\s|\$)'), '');
+  if (rest == name || !_word.hasMatch(rest)) return name;
+  return rest[0].toUpperCase() + rest.substring(1);
+}
+
+final RegExp _word = RegExp(r'\p{L}{2,}', unicode: true);
+
 /// The name of something that is sold, or of a way into the shop. It is read in its own direction
 /// and begins where the page's words begin, and its lines are about of one length: the number at
 /// the end of a name is never left alone on a line of its own.

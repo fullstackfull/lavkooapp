@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
@@ -32,7 +34,9 @@ class LavkooCounter extends StatelessWidget {
   final double overlap;
   final double edge;
 
-  static const double _width = 244;
+  /// How wide one is, of the screen and at most: the next one is seen to follow.
+  static const double _share = .72;
+  static const double _widest = 280;
   static const double _gap = 10;
   static const int _most = 6;
 
@@ -61,6 +65,7 @@ class LavkooCounter extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, List<Product>? products) {
+    final width = math.min(MediaQuery.sizeOf(context).width * _share, _widest);
     final row = ListView.separated(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
@@ -68,7 +73,7 @@ class LavkooCounter extends StatelessWidget {
       itemCount: products?.length ?? 2,
       separatorBuilder: (_, __) => const SizedBox(width: _gap),
       itemBuilder: (context, index) => SizedBox(
-        width: _width,
+        width: width,
         child: products == null
             ? const LavkooSmallProductBones()
             : _product(context, products[index]),
