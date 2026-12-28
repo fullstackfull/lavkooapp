@@ -201,7 +201,7 @@ class _HangingState extends State<_Hanging> {
                   photo: _photo, place: place, outline: RoundOutline.all(20)),
             ),
             const SizedBox(height: 10),
-            ProductWords(product),
+            ProductWords(product, maxLines: 4),
             const SizedBox(height: 6),
             ProductPrice(product, size: 19, hasSaving: false, photo: _photo),
           ])),

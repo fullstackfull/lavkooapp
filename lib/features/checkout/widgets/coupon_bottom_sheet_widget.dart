@@ -6,6 +6,7 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
+import 'package:syriapharmacy/features/coupon/domain/models/coupon_item_model.dart';
 import 'package:syriapharmacy/features/coupon/widgets/coupon_item_widget.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -140,18 +141,29 @@ class _CouponBottomSheetWidgetState extends State<CouponBottomSheetWidget> {
       );
     }
 
+    bool isTooLarge(Coupons offer) =>
+        (offer.minPurchase ?? 0) > widget.orderAmount;
+    Widget ticket(Coupons offer) => CouponItemWidget(
+          coupons: offer,
+          fromCheckout: true,
+          isQuiet: isTooLarge(offer),
+          onTake: () {
+            _code.text = offer.code ?? '';
+            _put(coupon);
+          },
+        );
+    final now = offers.where((offer) => !isTooLarge(offer));
+    final later = offers.where(isTooLarge).toList()
+      ..sort((one, other) => one.minPurchase!.compareTo(other.minPurchase!));
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(children: [
-        for (final offer in offers)
-          CouponItemWidget(
-            coupons: offer,
-            fromCheckout: true,
-            onTake: () {
-              _code.text = offer.code ?? '';
-              _put(coupon);
-            },
-          ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final offer in now) ticket(offer),
+        if (later.any((offer) => CouponItemWidget.isFor(context, offer)))
+          LavkooHeading(getTranslated('for_a_larger_basket', context)!,
+              padding: const EdgeInsets.fromLTRB(0, 10, 0, 12)),
+        for (final offer in later) ticket(offer),
       ]),
     );
   }

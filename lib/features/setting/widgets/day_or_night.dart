@@ -49,7 +49,9 @@ class _Shop extends StatelessWidget {
   /// A key of the language files.
   final String name;
   final bool isOn;
-  final VoidCallback? onTap;
+
+  /// Given the place the new light spreads from.
+  final ValueChanged<BuildContext>? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,7 @@ class _Shop extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: onTap == null ? null : () => onTap!(context),
         child: Column(children: [
           AnimatedContainer(
             duration: LavkooMotion.of(context).duration,
@@ -151,7 +153,8 @@ class _ShopPainter extends CustomPainter {
     final top = stage.bottom + gap;
     for (var place = 0; place < 3; place++) {
       final at = Offset(gap + place * (niche.width + gap), top);
-      canvas.drawPath(const NicheOutline().pathOf(at & niche, TextDirection.ltr),
+      canvas.drawPath(
+          const NicheOutline().pathOf(at & niche, TextDirection.ltr),
           Paint()..color = look.garden.strongFill);
       words(at.dx, at.dy + niche.height + 6, niche.width * .74,
           look.palette.text, 4);

@@ -39,6 +39,7 @@ class CouponItemWidget extends StatelessWidget {
       required this.coupons,
       this.fromCheckout = false,
       this.isInTheLight = false,
+      this.isQuiet = false,
       this.onTake});
 
   final Coupons coupons;
@@ -46,6 +47,9 @@ class CouponItemWidget extends StatelessWidget {
 
   /// The one ticket of its page that lies under the lamp.
   final bool isInTheLight;
+
+  /// One the basket is not large enough for yet.
+  final bool isQuiet;
 
   /// Puts it in at once, where there is an order to put it in.
   final VoidCallback? onTake;
@@ -61,7 +65,11 @@ class CouponItemWidget extends StatelessWidget {
 
     return CouponTicket(
       coupon: coupons,
-      kind: isInTheLight ? PaneKind.lamp : PaneKind.solid,
+      kind: isInTheLight
+          ? PaneKind.lamp
+          : isQuiet
+              ? PaneKind.inset
+              : PaneKind.solid,
       onTake: onTake,
       margin: fromCheckout
           ? const EdgeInsets.only(bottom: 12)

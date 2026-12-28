@@ -46,9 +46,7 @@ class Door extends StatelessWidget {
 
   static const double _above = 26;
   static const double _below = 20;
-
-  /// Keeps a gate that has room to grow clear of the name over it.
-  static double _airOver(double room) => math.min(16, room - GardenGate.height);
+  static const double _airOverGate = 16;
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +66,11 @@ class Door extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, room) => Padding(
-                  padding: EdgeInsets.only(top: _airOver(room.maxHeight)),
+                  padding: const EdgeInsets.only(top: _airOverGate),
                   child: GardenGate(
                       opening: opening,
                       object: object,
-                      high: room.maxHeight - _airOver(room.maxHeight)),
+                      high: room.maxHeight - _airOverGate),
                 ),
               ),
             ),
@@ -141,6 +139,7 @@ class _RenderGateOverSheet extends RenderBox
   _RenderGateOverSheet(this._gateBeginsAt, this._viewport);
 
   static const double _overlap = 26;
+  static const double _least = GardenGate.height + Door._airOverGate;
   static const double _highest = 350;
 
   double _gateBeginsAt;
@@ -167,7 +166,7 @@ class _RenderGateOverSheet extends RenderBox
 
     sheet.layout(wide, parentUsesSize: true);
     final left = _viewport - _gateBeginsAt - sheet.size.height + _overlap;
-    final high = left.clamp(GardenGate.height, _highest);
+    final high = left.clamp(_least, _highest);
     final head = _gateBeginsAt + high - _overlap;
     sheet.layout(wide.copyWith(minHeight: math.max(0, _viewport - head)),
         parentUsesSize: true);
