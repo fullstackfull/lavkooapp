@@ -5,22 +5,19 @@
     "holds": {
       "opens": [
         "AppExitCard",
-        "DroppedStorefrontNotice._tellThem"
+        "FromOneToTheOther"
       ]
     },
-    "old look": {
-      "colours of the old theme": 4
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dashboard/screens/menu_screen.dart#MenuScreen": {
     "family": "dashboard",
     "kind": "page",
-    "holds": {},
-    "old look": {
-      "colours of the old theme": 2,
-      "colours by hand": 6
+    "holds": {
+      "lists": 1
     },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dashboard/widgets/app_exit_card_widget.dart#AppExitCard": {

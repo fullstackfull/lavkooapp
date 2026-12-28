@@ -31,22 +31,17 @@
       "lists": 1,
       "opens": [
         "DeleteAccountBottomSheet",
-        "LogoutCustomBottomSheetWidget",
-        "NotLoggedInBottomSheetWidget"
+        "LogoutCustomBottomSheetWidget"
       ]
     },
-    "old look": {
-      "picture files": 2
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/more/widgets/logout_confirm_bottom_sheet_widget.dart#LogoutCustomBottomSheetWidget": {
     "family": "more",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

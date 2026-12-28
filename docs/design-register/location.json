@@ -8,23 +8,19 @@
         "LocationSearchDialogWidget"
       ]
     },
-    "old look": {
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "apart",
     "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
   "lib/features/location/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
     "family": "location",
-    "kind": "dialog",
+    "kind": "sheet",
     "opened": false,
     "holds": {
-      "fields": 2
+      "fields": 1,
+      "lists": 1
     },
-    "old look": {
-      "plain controls": 1,
-      "none of the new parts": 1
-    },
+    "old look": {},
     "state": "apart",
     "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   }

@@ -10,45 +10,21 @@
         "ProductSigns.open"
       ]
     },
-    "old look": {
-      "old sizes": 3,
-      "colours of the old theme": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/home/screens/view_all_product_screen.dart#ViewAllProductScreen": {
     "family": "home",
     "kind": "page",
     "holds": {
-      "lists": 1
+      "lists": 4,
+      "opens": [
+        "NotLoggedInBottomSheetWidget",
+        "ProductSigns.open"
+      ]
     },
     "old look": {},
     "state": "composed",
     "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
-  },
-  "lib/features/home/widgets/home_sections.dart#HomeMoreShops.build": {
-    "family": "home",
-    "kind": "page",
-    "holds": {
-      "lists": 1
-    },
-    "old look": {},
-    "state": "waits"
-  },
-  "lib/features/home/widgets/home_sections.dart#HomeShopAgain.build": {
-    "family": "home",
-    "kind": "page",
-    "holds": {},
-    "old look": {},
-    "state": "waits"
-  },
-  "lib/features/home/widgets/home_sections.dart#_MostSearchedScreen": {
-    "family": "home",
-    "kind": "page",
-    "holds": {
-      "lists": 2
-    },
-    "old look": {},
-    "state": "waits"
   }
 }

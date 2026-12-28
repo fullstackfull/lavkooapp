@@ -3,18 +3,12 @@
     "family": "tracking",
     "kind": "page",
     "holds": {
-      "lists": 1,
       "opens": [
+        "DeliveryManReviewDialogWidget",
         "ReviewDialog"
       ]
     },
-    "old look": {
-      "old letters": 1,
-      "old sizes": 4,
-      "colours of the old theme": 6,
-      "colours by hand": 1,
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

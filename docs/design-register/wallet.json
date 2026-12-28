@@ -8,12 +8,7 @@
         "OrderPlaceDialogWidget"
       ]
     },
-    "old look": {
-      "colours of the old theme": 2,
-      "plain waiting": 1,
-      "plain controls": 1,
-      "none of the new parts": 1
-    },
+    "old look": {},
     "state": "apart",
     "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
@@ -23,25 +18,19 @@
     "holds": {
       "lists": 2,
       "opens": [
-        "AddFundDialogueWidget",
         "WalletFilterBottomSheetWidget"
       ]
     },
-    "old look": {
-      "colours of the old theme": 5,
-      "colours by hand": 2
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/wallet/widgets/add_fund_dialogue_widget.dart#AddFundDialogueWidget": {
     "family": "wallet",
-    "kind": "dialog",
+    "kind": "sheet",
     "holds": {
       "fields": 1
     },
-    "old look": {
-      "plain dialogs": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/wallet/widgets/wallet_filter_bottom_sheet_widget.dart#WalletFilterBottomSheetWidget": {

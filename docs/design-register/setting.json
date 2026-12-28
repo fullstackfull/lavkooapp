@@ -3,17 +3,15 @@
     "family": "setting",
     "kind": "page",
     "holds": {
+      "lists": 1,
       "opens": [
         "SelectCurrencyBottomSheetWidget",
         "SelectLanguageBottomSheetWidget",
         "_Levels"
       ]
     },
-    "ios": [
-      "Switch.adaptive"
-    ],
     "old look": {
-      "plain controls": 1
+      "picture files": 1
     },
     "state": "waits"
   },
@@ -35,9 +33,7 @@
     "family": "setting",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

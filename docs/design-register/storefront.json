@@ -1,11 +1,10 @@
 {
-  "lib/features/storefront/widgets/dropped_storefront_notice.dart#DroppedStorefrontNotice._tellThem": {
+  "lib/features/storefront/widgets/dropped_storefront_notice.dart#FromOneToTheOther": {
     "family": "storefront",
-    "kind": "dialog",
+    "kind": "sheet",
     "holds": {},
     "old look": {
-      "plain dialogs": 1,
-      "none of the new parts": 1
+      "picture files": 1
     },
     "state": "waits"
   },
@@ -13,17 +12,16 @@
     "family": "storefront",
     "kind": "sheet",
     "holds": {},
-    "old look": {},
+    "old look": {
+      "picture files": 1
+    },
     "state": "waits"
   },
   "lib/features/storefront/widgets/storefront_maintenance_screen.dart#StorefrontMaintenanceScreen": {
     "family": "storefront",
     "kind": "page",
     "holds": {},
-    "old look": {
-      "picture files": 1,
-      "none of the new parts": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

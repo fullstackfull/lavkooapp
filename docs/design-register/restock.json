@@ -5,30 +5,28 @@
     "holds": {
       "lists": 2,
       "opens": [
-        "CustomLoaderWidget",
-        "DeleteRestockCustomBottomSheetWidget"
+        "DeleteRestockCustomBottomSheetWidget",
+        "_StopWaiting"
       ]
     },
-    "old look": {
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart#DeleteRestockCustomBottomSheetWidget": {
     "family": "restock",
     "kind": "sheet",
-    "holds": {
-      "opens": [
-        "CustomLoaderWidget"
-      ]
-    },
-    "old look": {
-      "picture files": 1,
-      "plain waiting": 1
-    },
+    "holds": {},
+    "old look": {},
     "state": "waits"
   },
   "lib/features/restock/widgets/restock_bottom_sheet.dart#RestockSheetWidget": {
+    "family": "restock",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/restock/widgets/restock_list_item_widget.dart#_StopWaiting": {
     "family": "restock",
     "kind": "sheet",
     "holds": {},

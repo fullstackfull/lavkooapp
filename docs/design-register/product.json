@@ -3,27 +3,18 @@
     "family": "product",
     "kind": "page",
     "holds": {
-      "fields": 1,
-      "lists": 3,
-      "opens": [
-        "_FilterSheet"
-      ]
+      "fields": 1
     },
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   },
-  "lib/features/product/screens/brand_and_category_product_screen.dart#_FilterSheet": {
+  "lib/features/product/screens/most_searched_screen.dart#MostSearchedScreen": {
     "family": "product",
-    "kind": "sheet",
+    "kind": "page",
     "holds": {
-      "fields": 2,
-      "lists": 3
+      "lists": 2
     },
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

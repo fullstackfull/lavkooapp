@@ -3,19 +3,10 @@
     "family": "category",
     "kind": "page",
     "holds": {
-      "lists": 1
+      "lists": 3
     },
     "old look": {},
     "state": "composed",
     "composed": "Chips with a small arch stand over the products of the category, and an empty shelf shows a way on."
-  },
-  "lib/features/category/screens/sub_categories_screen.dart#SubCategoriesScreen": {
-    "family": "category",
-    "kind": "page",
-    "opened": false,
-    "holds": {},
-    "old look": {},
-    "state": "composed",
-    "composed": "The page is a wall of arches, one for each category inside the chosen one."
   }
 }

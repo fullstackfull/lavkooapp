@@ -3,14 +3,9 @@
     "family": "support",
     "kind": "page",
     "holds": {
-      "fields": 2,
-      "opens": [
-        "PriorityBottomSheetWidget"
-      ]
+      "fields": 2
     },
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/support/screens/support_conversation_screen.dart#SupportConversationScreen": {
@@ -20,30 +15,19 @@
       "fields": 1,
       "lists": 2
     },
-    "old look": {
-      "plain waiting": 1,
-      "plain controls": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/support/screens/support_ticket_screen.dart#SupportTicketScreen": {
     "family": "support",
     "kind": "page",
     "holds": {
-      "lists": 1,
+      "lists": 2,
       "opens": [
+        "LavkooConfirm",
         "SupportTicketTypeWidget"
       ]
     },
-    "old look": {
-      "picture files": 1
-    },
-    "state": "waits"
-  },
-  "lib/features/support/widgets/priority_bottom_sheet_widget.dart#PriorityBottomSheetWidget": {
-    "family": "support",
-    "kind": "sheet",
-    "holds": {},
     "old look": {},
     "state": "waits"
   },
@@ -51,9 +35,7 @@
     "family": "support",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

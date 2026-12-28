@@ -4,10 +4,7 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1,
-      "opens": [
-        "ClearanceProductFilterDialog"
-      ]
+      "lists": 1
     },
     "old look": {},
     "state": "composed",
@@ -18,26 +15,10 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1,
-      "opens": [
-        "ClearanceProductFilterDialog"
-      ]
+      "lists": 1
     },
     "old look": {},
     "state": "composed",
     "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
-  },
-  "lib/features/clearance_sale/widgets/clearance_sale_filter_dialog_widget.dart#ClearanceProductFilterDialog": {
-    "family": "clearance_sale",
-    "kind": "sheet",
-    "holds": {
-      "opens": [
-        "CustomLoaderWidget"
-      ]
-    },
-    "old look": {
-      "plain waiting": 1
-    },
-    "state": "waits"
   }
 }

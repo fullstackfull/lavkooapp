@@ -5,16 +5,11 @@
     "holds": {
       "fields": 7,
       "opens": [
-        "CodePickerWidget.showCodePickerWidgetDialog"
+        "_CountrySheet"
       ]
     },
     "old look": {
-      "old sizes": 1,
-      "colours of the old theme": 2,
-      "colours by hand": 1,
-      "picture files": 2,
-      "plain dialogs": 2,
-      "plain controls": 4
+      "picture files": 1
     },
     "state": "waits"
   },
@@ -52,9 +47,7 @@
     "family": "address",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "picture files": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

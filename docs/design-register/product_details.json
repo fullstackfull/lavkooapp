@@ -5,18 +5,14 @@
     "holds": {
       "lists": 6,
       "opens": [
-        "CartBottomSheetWidget",
-        "ImageDialog",
-        "NotLoggedInBottomSheetWidget",
-        "ProductImageWidget._showPreview"
+        "ChooseShippingMethodDialog",
+        "NotLoggedInBottomSheetWidget"
       ]
     },
     "ios": [
       "AndroidWebViewController"
     ],
     "old look": {
-      "old letters": 2,
-      "picture files": 2,
       "plain waiting": 1
     },
     "state": "waits"
@@ -27,9 +23,7 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/product_details/screens/specification_screen.dart#SpecificationScreen": {
@@ -43,42 +37,37 @@
     "family": "product_details",
     "kind": "sheet",
     "holds": {
-      "fields": 1,
       "opens": [
         "ChooseShippingMethodDialog",
         "NotLoggedInBottomSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 2
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/product_details/widgets/every_shade_sheet.dart#EveryShadeSheet": {
     "family": "product_details",
     "kind": "sheet",
-    "holds": {
-      "lists": 1
-    },
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/product_details/widgets/preview_of_a_video.dart#_OverTheScreen": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {},
     "old look": {
-      "old letters": 1
+      "colours by hand": 2
     },
     "state": "waits"
   },
-  "lib/features/product_details/widgets/product_image_widget.dart#ProductImageWidget._showPreview": {
+  "lib/features/product_details/widgets/preview_sheet.dart#PreviewSheet": {
     "family": "product_details",
-    "kind": "dialog",
+    "kind": "sheet",
     "holds": {},
     "old look": {
-      "old letters": 6,
-      "old sizes": 13,
-      "colours of the old theme": 16,
-      "colours by hand": 1,
-      "picture files": 1,
-      "plain waiting": 2,
-      "plain dialogs": 1,
-      "plain controls": 1,
-      "none of the new parts": 1
+      "colours by hand": 2,
+      "plain controls": 1
     },
     "state": "waits"
   },
@@ -87,16 +76,6 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
-  },
-  "lib/features/product_details/widgets/video_preview.dart#FullScreenVideoPlayer": {
-    "family": "product_details",
-    "kind": "page",
-    "holds": {},
-    "old look": {
-      "colours of the old theme": 2,
-      "none of the new parts": 1
-    },
     "state": "waits"
   }
 }

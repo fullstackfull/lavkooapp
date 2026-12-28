@@ -13,9 +13,7 @@
       "Platform.isAndroid",
       "TargetPlatform.iOS"
     ],
-    "old look": {
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/chat/screens/inbox_screen.dart#InboxScreen": {
@@ -23,7 +21,7 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1
+      "lists": 2
     },
     "old look": {},
     "state": "waits"
@@ -31,16 +29,13 @@
   "lib/features/chat/screens/media_viewer_screen.dart#MediaViewerScreen": {
     "family": "chat",
     "kind": "page",
-    "holds": {},
+    "holds": {
+      "lists": 1
+    },
     "ios": [
       "Platform.isAndroid"
     ],
-    "old look": {
-      "old sizes": 3,
-      "colours of the old theme": 4,
-      "plain waiting": 2,
-      "none of the new parts": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/chat/widgets/custom_image_pick_bottom_sheet.dart#CustomImagePickBottomSheet": {

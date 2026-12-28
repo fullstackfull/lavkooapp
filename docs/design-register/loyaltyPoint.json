@@ -10,10 +10,7 @@
         "LoyaltyPointConverterDialogueWidget"
       ]
     },
-    "old look": {
-      "colours of the old theme": 5,
-      "colours by hand": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/loyaltyPoint/widget/how_to_use_dialog_widget.dart#HowToUseDialogWidget": {

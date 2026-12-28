@@ -219,9 +219,7 @@
     "family": "dynamic_theme",
     "kind": "section",
     "holds": {},
-    "old look": {
-      "colours of the old theme": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#brand_story": {
@@ -278,9 +276,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#bundle": {
@@ -289,9 +285,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#category_showcase": {
@@ -300,9 +294,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#clearance_sale": {
@@ -311,9 +303,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#deal_of_the_day": {
@@ -322,9 +312,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#featured_deal": {
@@ -333,9 +321,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#flash_deal": {
@@ -344,9 +330,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#product_slider": {
@@ -355,9 +339,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#recently_viewed": {
@@ -366,9 +348,7 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/product_section_renderer.dart#vendor_showcase": {
@@ -377,18 +357,14 @@
     "holds": {
       "lists": 4
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#blog_posts": {
     "family": "dynamic_theme",
     "kind": "section",
     "holds": {},
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#trending_searches": {
@@ -405,9 +381,7 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart#category_grid": {
@@ -416,9 +390,7 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart#vendor_slider": {
@@ -427,9 +399,7 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old sizes": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#_StoryView": {
@@ -604,6 +574,15 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
+    "state": "waits"
+  },
+  "lib/features/dynamic_theme/widgets/screen_head.dart#HeadOfThePage": {
+    "family": "dynamic_theme",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "none of the new parts": 1
+    },
     "state": "waits"
   }
 }

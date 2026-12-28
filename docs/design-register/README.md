@@ -60,73 +60,53 @@ picture, has to be looked at. `shared` tells how often each mark stands there an
 
 | Part | Old look |
 |---|---|
-| `lib/common/basewidget/custom_app_bar_widget.dart#CustomAppBar` | plain controls |
-| `lib/common/basewidget/custom_asset_image_widget.dart#CustomAssetImageWidget` | colours of the old theme, picture files |
 | `lib/common/basewidget/custom_button_widget.dart#CustomButton` | picture files |
 | `lib/common/basewidget/custom_image_widget.dart#CustomImageWidget` | picture files |
-| `lib/common/basewidget/custom_textfield_widget.dart#CustomTextFieldWidget` | old sizes, colours of the old theme, picture files |
 | `lib/common/basewidget/lavkoo_shade_picker.dart#LavkooShadePicker` | colours by hand |
-| `lib/common/basewidget/not_loggedin_widget.dart#NotLoggedInWidget` | picture files |
-| `lib/common/basewidget/paginated_list_view_widget.dart#PaginatedListView` | old letters, old sizes, plain waiting |
-| `lib/common/basewidget/success_dialog_widget.dart#SuccessDialog` | old letters, old sizes, colours of the old theme, plain dialogs |
 
 ## What nothing shows any more
 
 Neither the app nor a screen of the register uses these widgets. They have no row, for there is nobody who could see them.
 
-* `lib/common/basewidget/bouncy_widget.dart#BouncyWidget`
-* `lib/common/basewidget/filter_check_item_widget.dart#FilterCheckItemWidget`
-* `lib/common/basewidget/guest_dialog_widget.dart#GuestDialog`
-* `lib/features/address/widgets/country_search_dialog_widget.dart#CountrySearchDialogWidget`
-* `lib/features/address/widgets/zip_search_dialog_widget.dart#ZipSearchDialogWidget`
-* `lib/features/checkout/widgets/guest_mode_info_picker_widget.dart#AddressInfoItem`
-* `lib/features/checkout/widgets/guest_mode_info_picker_widget.dart#GuestModeInfoPickerWidget`
-* `lib/features/checkout/widgets/guest_user_contact_information_widget.dart#GuestUserContactInformationWidget`
-* `lib/features/checkout/widgets/offline_payment_widget.dart#OfflinePaymentDialogWidget`
 * `lib/features/dashboard/widgets/dashboard_menu_widget.dart#CustomMenuWidget`
 * `lib/features/dynamic_theme/screens/dynamic_home_view.dart#ThemeEngineDiagnostics`
-* `lib/features/home/shimmers/featured_product_shimmer.dart#FeaturedProductShimmer`
-* `lib/features/home/shimmers/latest_product_shimmer.dart#LatestProductShimmer`
 * `lib/features/order/widgets/reorder_items_bottomsheet.dart#ReorderItemsBottomsheet`
-* `lib/features/order_details/widgets/review_reply_widget.dart#HorizontalLoader`
-* `lib/features/order_details/widgets/review_reply_widget.dart#ReviewReplyWidget`
-* `lib/features/shop/widgets/top_seller_shimmer.dart#TopSellerShimmer`
 
 ## The figures
 
 | Kind | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| dialog | 23 | 0 | 0 | 23 |
+| dialog | 4 | 0 | 9 | 13 |
 | frame | 6 | 3 | 0 | 9 |
-| page | 89 | 11 | 0 | 100 |
+| page | 62 | 10 | 30 | 102 |
 | section | 15 | 46 | 0 | 61 |
-| sheet | 45 | 0 | 0 | 45 |
-| **all** | 178 | 60 | 0 | 238 |
+| sheet | 47 | 0 | 6 | 53 |
+| **all** | 134 | 59 | 45 | 238 |
 
-46 of them are opened by nothing in the app.
+44 of them are opened by nothing in the app.
 
 | Family | Waits | Composed | Apart | All |
 |---|---|---|---|---|
 | [address](address.json) | 5 | 0 | 0 | 5 |
-| [auth](auth.json) | 10 | 0 | 0 | 10 |
+| [auth](auth.json) | 9 | 0 | 1 | 10 |
 | [banner](banner.json) | 0 | 1 | 0 | 1 |
-| [blog](blog.json) | 1 | 0 | 0 | 1 |
+| [blog](blog.json) | 2 | 0 | 0 | 2 |
 | [brand](brand.json) | 0 | 1 | 0 | 1 |
 | [cart](cart.json) | 1 | 0 | 0 | 1 |
-| [category](category.json) | 0 | 2 | 0 | 2 |
+| [category](category.json) | 0 | 1 | 0 | 1 |
 | [chat](chat.json) | 4 | 0 | 0 | 4 |
 | [checkout](checkout.json) | 7 | 0 | 0 | 7 |
-| [clearance_sale](clearance_sale.json) | 1 | 2 | 0 | 3 |
+| [clearance_sale](clearance_sale.json) | 0 | 2 | 0 | 2 |
 | [compare](compare.json) | 3 | 0 | 0 | 3 |
 | [contact_us](contact_us.json) | 1 | 0 | 0 | 1 |
 | [coupon](coupon.json) | 1 | 0 | 0 | 1 |
 | [dashboard](dashboard.json) | 3 | 1 | 0 | 4 |
 | [deal](deal.json) | 0 | 2 | 0 | 2 |
 | [deep_link](deep_link.json) | 2 | 0 | 0 | 2 |
-| [dynamic_theme](dynamic_theme.json) | 19 | 47 | 0 | 66 |
-| [health](health.json) | 40 | 0 | 0 | 40 |
-| [home](home.json) | 4 | 1 | 0 | 5 |
-| [location](location.json) | 2 | 0 | 0 | 2 |
+| [dynamic_theme](dynamic_theme.json) | 20 | 47 | 0 | 67 |
+| [health](health.json) | 0 | 0 | 40 | 40 |
+| [home](home.json) | 1 | 1 | 0 | 2 |
+| [location](location.json) | 0 | 0 | 2 | 2 |
 | [loyaltyPoint](loyaltyPoint.json) | 4 | 0 | 0 | 4 |
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |
 | [marketing_consent](marketing_consent.json) | 1 | 0 | 0 | 1 |
@@ -135,23 +115,23 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [offline_payment](offline_payment.json) | 1 | 0 | 0 | 1 |
 | [onboarding](onboarding.json) | 1 | 0 | 0 | 1 |
 | [order](order.json) | 1 | 0 | 0 | 1 |
-| [order_details](order_details.json) | 7 | 0 | 0 | 7 |
+| [order_details](order_details.json) | 8 | 0 | 0 | 8 |
 | [product](product.json) | 2 | 0 | 0 | 2 |
 | [product_details](product_details.json) | 8 | 0 | 0 | 8 |
 | [profile](profile.json) | 2 | 0 | 0 | 2 |
 | [refer_and_earn](refer_and_earn.json) | 1 | 0 | 0 | 1 |
 | [refund](refund.json) | 2 | 0 | 0 | 2 |
-| [restock](restock.json) | 3 | 0 | 0 | 3 |
-| [review](review.json) | 2 | 0 | 0 | 2 |
-| [search_product](search_product.json) | 2 | 0 | 0 | 2 |
+| [restock](restock.json) | 4 | 0 | 0 | 4 |
+| [review](review.json) | 1 | 0 | 1 | 2 |
+| [search_product](search_product.json) | 1 | 0 | 0 | 1 |
 | [setting](setting.json) | 4 | 0 | 0 | 4 |
-| [shared](shared.json) | 7 | 0 | 0 | 7 |
+| [shared](shared.json) | 8 | 0 | 0 | 8 |
 | [shipping](shipping.json) | 1 | 0 | 0 | 1 |
-| [shop](shop.json) | 2 | 1 | 0 | 3 |
+| [shop](shop.json) | 4 | 1 | 0 | 5 |
 | [splash](splash.json) | 1 | 0 | 0 | 1 |
 | [storefront](storefront.json) | 3 | 0 | 0 | 3 |
-| [support](support.json) | 5 | 0 | 0 | 5 |
+| [support](support.json) | 4 | 0 | 0 | 4 |
 | [tracking](tracking.json) | 1 | 0 | 0 | 1 |
 | [update](update.json) | 0 | 1 | 0 | 1 |
-| [wallet](wallet.json) | 4 | 0 | 0 | 4 |
+| [wallet](wallet.json) | 3 | 0 | 1 | 4 |
 | [wishlist](wishlist.json) | 2 | 0 | 0 | 2 |

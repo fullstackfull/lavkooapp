@@ -4,16 +4,13 @@
     "kind": "page",
     "holds": {
       "opens": [
-        "CustomLoaderWidget",
+        "CouponBottomSheetWidget",
         "NotLoggedInBottomSheetWidget",
         "ShippingMethodBottomSheetWidget"
       ]
     },
     "old look": {
-      "old sizes": 3,
-      "colours of the old theme": 3,
-      "plain waiting": 4,
-      "plain controls": 2
+      "colours of the old theme": 2
     },
     "state": "waits"
   }
