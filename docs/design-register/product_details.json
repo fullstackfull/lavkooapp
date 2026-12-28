@@ -15,7 +15,9 @@
     "old look": {
       "plain waiting": 1
     },
-    "state": "waits"
+    "state": "composed",
+    "composed": "The product stands under an arch on a lit stage, its shades change the photograph, and the way to buy it floats at the foot.",
+    "keeps": "The ring turns only while a shared link is made, inside the button that asked for it."
   },
   "lib/features/product_details/screens/product_image_screen.dart#ProductImageScreen": {
     "family": "product_details",
@@ -31,7 +33,8 @@
     "kind": "page",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The leaflet of the product is folded paper with its creases, under the photograph it came with."
   },
   "lib/features/product_details/widgets/cart_bottom_sheet_widget.dart#CartBottomSheetWidget": {
     "family": "product_details",
@@ -43,7 +46,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The product in its niche, its choices, the number and the two ways on in one sheet."
   },
   "lib/features/product_details/widgets/every_shade_sheet.dart#EveryShadeSheet": {
     "family": "product_details",

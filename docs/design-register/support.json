@@ -6,7 +6,8 @@
       "fields": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "What the request is about is chosen from a shelf of drawn things, and what happened is told under it."
   },
   "lib/features/support/screens/support_conversation_screen.dart#SupportConversationScreen": {
     "family": "support",
@@ -16,7 +17,8 @@
       "lists": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "How far the request has come stands on a night head with the thing it is about, and the talk runs under it."
   },
   "lib/features/support/screens/support_ticket_screen.dart#SupportTicketScreen": {
     "family": "support",
@@ -29,13 +31,15 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The requests stand under how far they have come, and the way to a new one is held at the foot."
   },
   "lib/features/support/widgets/support_ticket_type_widget.dart#SupportTicketTypeWidget": {
     "family": "support",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "Four drawn things, one for each thing a request can be about."
   }
 }

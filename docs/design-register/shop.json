@@ -14,7 +14,8 @@
     "kind": "page",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A street of shop fronts, each with its own awning."
   },
   "lib/features/shop/screens/overview_screen.dart#ShopOverviewScreen": {
     "family": "shop",
@@ -23,7 +24,8 @@
       "lists": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "What a shop says of itself: its coupons as tickets, its departments as arches, its best sellers with their number."
   },
   "lib/features/shop/screens/shop_screen.dart#TopSellerProductScreen": {
     "family": "shop",
@@ -36,7 +38,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The front of the shop with its awning and its hung-out sign, and the counter under it."
   },
   "lib/features/shop/screens/shops_again_screen.dart#ShopsAgainScreen": {
     "family": "shop",

@@ -9,7 +9,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A floating bar of glass carries the five places, and one lamp travels to the chosen one."
   },
   "lib/features/dashboard/screens/menu_screen.dart#MenuScreen": {
     "family": "dashboard",
@@ -18,14 +19,16 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A night panel with the customer in an arch and the places under it, the present one on a lamp."
   },
   "lib/features/dashboard/widgets/app_exit_card_widget.dart#AppExitCard": {
     "family": "dashboard",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The packed bag over one question, and that it is kept until the customer is back."
   },
   "lib/features/dashboard/widgets/lavkoo_nav_bar.dart#LavkooNavBar": {
     "family": "dashboard",

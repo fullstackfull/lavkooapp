@@ -10,7 +10,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "What is loved stands in arches on lit boards, two on each."
   },
   "lib/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart#RemoveFromWishlistBottomSheet": {
     "family": "wishlist",

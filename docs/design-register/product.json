@@ -6,7 +6,8 @@
       "fields": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A brand has its sign hung out and a department its row of arches, over one shelf that is searched and sorted."
   },
   "lib/features/product/screens/most_searched_screen.dart#MostSearchedScreen": {
     "family": "product",

@@ -10,7 +10,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "What is awaited stands under a glass dome on a shelf until it is back."
   },
   "lib/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart#DeleteRestockCustomBottomSheetWidget": {
     "family": "restock",
@@ -24,7 +25,8 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The product that is back stands on its board without the glass that was over it, with the one way to it."
   },
   "lib/features/restock/widgets/restock_list_item_widget.dart#_StopWaiting": {
     "family": "restock",

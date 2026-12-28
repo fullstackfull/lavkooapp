@@ -6,14 +6,17 @@
     "old look": {
       "plain controls": 1
     },
-    "state": "waits"
+    "state": "composed",
+    "composed": "The month is drawn on the sheet, the chosen span as one lit band between its two ends.",
+    "keeps": "The plain controls are the days themselves, drawn in the colours and shapes of the look."
   },
   "lib/common/basewidget/demo_reset_dialog_widget.dart#DemoResetDialogWidget": {
     "family": "shared",
     "kind": "dialog",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "An hourglass on a stage says that the trial shop begins anew and when it is back."
   },
   "lib/common/basewidget/image_diaglog_widget.dart#ImageDialog": {
     "family": "shared",
@@ -36,7 +39,8 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The drawn lock, one sentence on what an account keeps, and the two ways on."
   },
   "lib/common/narrowing/narrowing_sheet.dart#NarrowingSheet": {
     "family": "shared",
@@ -46,7 +50,8 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "Order, price, kind, departments and brands under each other, chosen by picture, and the result held at the foot."
   },
   "lib/common/page/lavkoo_chosen_field.dart#_Choices": {
     "family": "shared",
@@ -65,6 +70,7 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "One drawn object, one question and two answers, the same for everything that is asked back."
   }
 }
