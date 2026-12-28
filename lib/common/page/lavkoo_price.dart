@@ -251,8 +251,7 @@ class _RenderAmountAndButton extends RenderBox
       [void Function(RenderBox part, double from, double top, Size size)?
           place]) {
     final button = measure(_button, const BoxConstraints());
-    final besideIt =
-        width - button.width - (button.width > 0 ? _beforeTheButton : 0);
+    final besideIt = width - button.width - _beforeTheButton;
     final hasRoom = _amount.getMinIntrinsicWidth(double.infinity) <= besideIt;
     final first = hasRoom ? besideIt : width;
     final amount = measure(_amount, BoxConstraints(maxWidth: first));

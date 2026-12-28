@@ -294,7 +294,8 @@ class ProductPrice extends StatelessWidget {
         final photo? when !ProductWidget.isSoldOut(product) =>
           OrderRoundButton(product: product, photo: photo, shade: shade),
         // The room of the button that its neighbours have.
-        _ when isLevel => SizedBox(height: photo == null ? 0 : _button),
+        _ when isLevel && photo != null =>
+          const SizedBox.square(dimension: _button),
         _ => null,
       },
     );
