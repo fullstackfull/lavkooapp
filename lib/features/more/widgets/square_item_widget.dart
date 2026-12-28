@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A door of the account page with what is behind it: a balance, a number of points or orders, or a count of what waits.
@@ -45,7 +46,7 @@ class SquareButtonWidget extends StatelessWidget {
     return Semantics(
       button: true,
       child: DecoratedBox(
-        decoration: look.card,
+        decoration: PaneDecoration.of(look),
         child: Material(
           type: MaterialType.transparency,
           borderRadius: look.cardCorners,

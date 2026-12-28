@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The offers a merchant wrote down with their dates. Which of them is on is read from the clock of
@@ -131,7 +132,7 @@ class _OfferCard extends StatelessWidget {
 
     return Container(
       decoration: ground == null
-          ? look.card
+          ? PaneDecoration.of(look)
           : BoxDecoration(color: ground, borderRadius: look.cardCorners),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

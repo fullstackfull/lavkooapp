@@ -636,7 +636,7 @@ class _TextColumn extends StatelessWidget {
       'card' => Container(
           width: double.infinity,
           decoration: ground == null
-              ? look.card
+              ? PaneDecoration.of(look)
               : BoxDecoration(color: ground, borderRadius: look.cardCorners),
           clipBehavior: Clip.antiAlias,
           child:

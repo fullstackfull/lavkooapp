@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/compare/controllers/compare_controller.da
 import 'package:syriapharmacy/features/search_product/widgets/partial_matched_widget.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/compare/widgets/remove_compare_list_bottom_sheet_widget.dart';
@@ -287,7 +288,7 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: DecoratedBox(
-        decoration: look.card,
+        decoration: PaneDecoration.of(look),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
           child: Column(
