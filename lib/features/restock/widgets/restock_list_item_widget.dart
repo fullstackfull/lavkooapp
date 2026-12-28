@@ -10,6 +10,7 @@ import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/domain/models/restock_product_model.dart';
+import 'package:syriapharmacy/features/restock/widgets/bells_on_a_stage.dart';
 import 'package:syriapharmacy/features/restock/widgets/glass_bell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -174,20 +175,24 @@ class _Awaited extends StatelessWidget {
   }
 }
 
-/// Says plainly what comes of it, and closes with the answer.
+/// Shows what is waited for, still under its glass, says plainly what comes of it, and closes with the answer.
 class _StopWaiting extends StatelessWidget {
   const _StopWaiting(this.awaited);
 
   final AwaitedProduct awaited;
 
   @override
-  Widget build(BuildContext context) => LavkooConfirm(
-        photo: awaited.product?.thumbnailFullUrl?.path,
+  Widget build(BuildContext context) => LavkooSheet(
         title: getTranslated('stop_waiting_asked', context)!,
-        note: getTranslated('stop_waiting_note', context)!
-            .replaceFirst('{name}', awaited.product?.name ?? ''),
-        cancel: getTranslated('go_on_waiting', context),
-        confirm: getTranslated('stop_waiting', context)!,
-        onConfirm: () => Navigator.of(context).pop(true),
+        note: getTranslated('stop_waiting_note', context)!.replaceFirst(
+            '{name}',
+            keptApart(oneAfterAnother(context, [
+              awaited.product?.name ?? '',
+              ...awaited.kind.map(inOnePiece),
+            ]))),
+        action: WaitOrNot(
+            end: getTranslated('stop_waiting', context)!,
+            onEnd: () => Navigator.of(context).pop(true)),
+        child: BellsOnAStage([awaited], count: 1),
       );
 }
