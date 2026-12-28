@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// Says, on the home page itself, that what is on it is an unpublished draft (J-V1).
 ///
@@ -19,37 +21,24 @@ class ThemeDraftNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accentColor = Theme.of(context).colorScheme.error;
+    final look = LavkooLook.of(context);
 
-    return Container(
-      width: double.infinity,
+    return LavkooPane(
+      kind: PaneKind.solid,
+      outline: const RibbonOutline(),
       margin: margin,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: accentColor.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.visibility_outlined,
-            size: Dimensions.iconSizeSmall,
-            color: accentColor,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+      child: Row(children: [
+        Icon(Icons.visibility_outlined, size: 22, color: look.palette.warning),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            getTranslated('theme_draft_preview_notice', context) ?? '',
+            style: textMedium.copyWith(
+                fontSize: 14, height: 1.5, color: look.palette.text),
           ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          Expanded(
-            child: Text(
-              getTranslated('theme_draft_preview_notice', context) ?? '',
-              style: textRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

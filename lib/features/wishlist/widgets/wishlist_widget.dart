@@ -7,15 +7,14 @@ import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/features/wishlist/domain/models/wishlist_model.dart';
 import 'package:syriapharmacy/features/wishlist/widgets/remove_from_wishlist_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -246,14 +245,8 @@ class _Told extends StatelessWidget {
       if (rating > 0)
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: ShopFact(
-              icon: Icons.star_rounded,
-              isStar: true,
-              label: [
-                rating.toStringAsFixed(1),
-                if ((product.reviewCount ?? 0) > 0)
-                  countedWords(context, product.reviewCount!, 'ratings'),
-              ].join(' · ')),
+          child:
+              LavkooRated(average: rating, reviews: product.reviewCount ?? 0),
         ),
       const Spacer(),
       const SizedBox(height: 6),

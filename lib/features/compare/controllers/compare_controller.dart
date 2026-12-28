@@ -35,8 +35,13 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
 
   List<int> compIds = [];
   CompareModel? compareModel;
+
+  /// Whether the shop said what is compared, or that it cannot.
+  bool hasAnswered = false;
+
   void getCompareList() async {
     ApiResponseModel apiResponse = await compareServiceInterface.getList();
+    hasAnswered = true;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       compIds = [];
@@ -92,6 +97,7 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
 
     compIds = [];
     compareModel = null;
+    hasAnswered = false;
     notifyListeners();
 
     if (change.signedIn && hadList) {

@@ -59,13 +59,19 @@ class ThemeSectionShell extends StatelessWidget {
   /// Whether [child] wraps each thing it holds in a [SectionPart].
   final bool hasParts;
 
+  /// The words that stand above it, or null where none do.
+  String? get written => hasHeading ? section.title ?? usualTitle : null;
+
   /// What a side measures until a merchant moves it. The look then says how far apart the sections
   /// of a phone's page stand.
   static const int _untouched = 40;
 
-  /// Whether a merchant gave the head of [settings]'s section air of its own.
-  static bool hasAirAbove(ThemeSettings settings) =>
-      settings.integer('padding_top', _untouched) != _untouched;
+  /// Whether a section with [settings] stands on the page itself, as wide as it and without air of its own above it.
+  static bool isBare(ThemeSettings settings) =>
+      settings.string('frame') != 'box' &&
+      settings.string('width') != 'narrow' &&
+      settings.string('background') == null &&
+      settings.integer('padding_top', _untouched) == _untouched;
 
   /// The air around a box, and the air inside it above and below what it holds.
   static const double _aroundBox = 12;
@@ -106,7 +112,7 @@ class ThemeSectionShell extends StatelessWidget {
     final asked = style.color(settings.string('background'));
     final band = (isBoxed ? null : asked) ??
         (hasOwnColours ? look.palette.background : null);
-    final title = hasHeading ? section.title ?? usualTitle : null;
+    final title = written;
     final eyebrow = hasHeading ? section.eyebrow ?? usualEyebrow : null;
     final subtitle = hasHeading ? section.subtitle : null;
 

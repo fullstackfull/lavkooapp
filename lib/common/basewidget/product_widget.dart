@@ -85,9 +85,15 @@ class ProductWidget extends StatefulWidget {
   static bool offersShades(Product product) =>
       (product.colors?.length ?? 0) > 1 && !isSoldOut(product);
 
-  /// How much is taken off [product], as [LavkooSaving] draws it: an amount is told as its share of
-  /// the price, and a share that makes no sense, nothing or all of it, is not told.
-  static String? savingOf(Product product) {
+  /// How much is taken off [product], as [LavkooSaving] draws it.
+  static String? savingOf(Product product) => switch (shareOff(product)) {
+        final share? => LavkooSaving.written(share),
+        _ => null,
+      };
+
+  /// How many hundredths of its price are taken off [product]: an amount is told as its share of the price, and a share that makes no
+  /// sense, nothing or all of it, is not told.
+  static int? shareOff(Product product) {
     final clearance = product.clearanceSale;
     final isCleared = (clearance?.discountAmount ?? 0) > 0;
     final off =
@@ -99,7 +105,7 @@ class ProductWidget extends StatefulWidget {
 
     final isAShare = kind == 'percent' || kind == 'percentage';
     final share = (isAShare ? off : off / price * 100).round();
-    return share > 0 && share < 100 ? LavkooSaving.written(share) : null;
+    return share > 0 && share < 100 ? share : null;
   }
 
   @override

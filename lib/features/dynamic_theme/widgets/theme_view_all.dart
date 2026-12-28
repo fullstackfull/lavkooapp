@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -93,8 +92,7 @@ class ThemeViewAll extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 3),
-          Icon(forwardChevron(context),
-              size: Dimensions.fontSizeDefault, color: color),
+          Icon(forwardChevron(context), size: 17, color: color),
         ]),
       ),
     );

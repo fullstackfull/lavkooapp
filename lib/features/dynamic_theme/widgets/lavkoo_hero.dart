@@ -148,7 +148,8 @@ class _LavkooHeroState extends State<LavkooHero> {
           // The words stand on their own ground where nothing else lies over the photo; only the
           // wide arrangements shade it, as they do on the website.
           hasVeil: isImmersive || isFullscreen || kind == HeroStyle.centered,
-          grows: settings.flag('ken_burns', true) &&
+          grows: settings.flag(
+                  'ken_burns', widget.section.type == 'hero_banner') &&
               !HeldByHand.of(context) &&
               motion.allowsAutoplay &&
               index == _slide,

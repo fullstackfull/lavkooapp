@@ -256,6 +256,10 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (context) => di.sl<StorefrontController>(),
         ),
+        // For what a page holds itself of the storefront the customer is on.
+        Provider<StorefrontChangeNotifier>(
+          create: (context) => di.sl<StorefrontChangeNotifier>(),
+        ),
         // What the storefront chooser does with a choice: it uses the controller above, so the screens that listen to it hear the choice.
         Provider<StorefrontSwitcher>(
           create: (context) {

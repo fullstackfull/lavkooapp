@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -96,6 +97,45 @@ class LavkooStars extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// What others gave something, in one line: a star, the average, and quietly after it how many they were.
+class LavkooRated extends StatelessWidget {
+  const LavkooRated({super.key, required this.average, required this.reviews});
+
+  /// 0 where it is not known.
+  final double average;
+  final int reviews;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final average = this.average > 0 ? this.average.toStringAsFixed(1) : null;
+    final given =
+        reviews > 0 ? countedWords(context, reviews, 'ratings') : null;
+    final words =
+        average == null ? [given] : [average, if (given != null) '($reviews)'];
+
+    return Semantics(
+      label: [average, given].nonNulls.join(', '),
+      child: ExcludeSemantics(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.star_rounded, size: 17, color: look.garden.sand),
+          for (final (at, word) in words.nonNulls.indexed)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 5),
+              child: Text(word,
+                  style: textMedium.copyWith(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: at == 0
+                          ? look.palette.text
+                          : look.palette.mutedText)),
+            ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// The pictures of a review or of a request beside each other in their niches, and an empty niche

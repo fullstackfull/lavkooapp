@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/enums/data_source_enum.dart';
+import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -33,20 +34,12 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
 
   AppDatabase get _database => localDatabase ?? database;
 
-  String? _searchText;
-  String? get searchText => _searchText;
+  /// The address of the shop whose lists are held now, here and by the controllers of its products, departments, brands and coupons.
+  String? openShop;
 
   String? shopName;
   void setShopName(String? name, {bool notify = true}) {
     shopName = name;
-    if (notify) {
-      notifyListeners();
-    }
-  }
-
-  int shopMenuIndex = 0;
-  void setMenuItemIndex(int index, {bool notify = true}) {
-    shopMenuIndex = index;
     if (notify) {
       notifyListeners();
     }
@@ -353,7 +346,6 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
     allSellerModel = null;
     filteredSellerModel = null;
     clearanceProductModel = null;
-    clearanceSearchProductModel = null;
     sellerInfoModel = null;
     sellerInfoModelProductDetails = null;
     notifyListeners();
@@ -367,90 +359,31 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
     ]);
   }
 
-  ProductModel? clearanceSearchProductModel;
-  bool isSearchLoading = false;
-  bool isSearchActive = false;
-  bool isFilterActive = false;
-  Future<ApiResponseModel> getClearanceSearchProduct(
-      String sellerId, int offset, String productId,
-      {bool reload = true,
-      String search = '',
-      String? categoryIds = '[]',
-      String? brandIds = '[]',
-      String? authorIds = '[]',
-      String? publishingIds = '[]',
-      String? productType = 'all',
-      String? offerType = 'clearance_sale',
-      bool fromPaginantion = false}) async {
-    !fromPaginantion ? isSearchLoading = true : null;
-    notifyListeners();
-
-    // if(reload) {
-    //   sellerProduct = null;
-    // }
-
-    ApiResponseModel apiResponse = await shopServiceInterface!
-        .getClearanceSearchProduct(sellerId, offset.toString(), productId,
-            categoryIds: categoryIds,
-            brandIds: brandIds,
-            search: search,
-            authorIds: authorIds,
-            publishingIds: publishingIds,
-            productType: productType,
-            offerType: offerType);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      if (offset == 1) {
-        clearanceSearchProductModel = null;
-        clearanceSearchProductModel =
-            ProductModel.fromJson(apiResponse.response!.data);
-      } else {
-        clearanceSearchProductModel?.products?.addAll(
-            ProductModel.fromJson(apiResponse.response!.data).products!);
-        clearanceSearchProductModel?.offset =
-            (ProductModel.fromJson(apiResponse.response!.data).offset!);
-        clearanceSearchProductModel?.totalSize =
-            ProductModel.fromJson(apiResponse.response!.data).totalSize;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
+  /// The products one shop clears that answer to [words] and to [narrowing], one part of the list at a time. Null where it does not answer.
+  Future<ProductModel?> clearedProductsOf(String slug,
+      {required String words,
+      required Narrowing narrowing,
+      required int offset}) async {
+    final ApiResponseModel answer = await shopServiceInterface!
+        .getClearanceSearchProduct(slug, '$offset', '',
+            search: words,
+            categoryIds: narrowing.askedCategories,
+            brandIds: narrowing.askedBrands,
+            authorIds: narrowing.askedAuthors,
+            publishingIds: narrowing.askedHouses,
+            productType: narrowing.kind.asked,
+            offerType: 'clearance_sale');
+    if (answer.response?.statusCode != 200) {
+      ApiChecker.checkApi(answer);
+      return null;
     }
 
-    isSearchLoading = false;
-
-    notifyListeners();
-    return apiResponse;
-  }
-
-  int? _clearanceSaleProductSelectedIndex;
-  int? get clearanceSaleProductSelectedIndex =>
-      _clearanceSaleProductSelectedIndex;
-
-  void changeSelectedIndex(int selectedIndex) {
-    _clearanceSaleProductSelectedIndex = selectedIndex;
-    notifyListeners();
-  }
-
-  void setSearchText(String? value, {bool isUpdate = true}) {
-    _searchText = value;
-  }
-
-  void toggleSearchActive() {
-    isSearchActive = !isSearchActive;
-    notifyListeners();
-  }
-
-  void disableSearch({bool isUpdate = true}) {
-    isSearchActive = false;
-    isSearchLoading = false;
-    isFilterActive = false;
-    if (isUpdate) {
-      notifyListeners();
-    }
+    return ProductModel.fromJson(answer.response!.data);
   }
 
   void nullShopInfoModel({bool isUpdate = true}) {
     sellerInfoModel = null;
+    openShop = null;
     if (isUpdate) {
       notifyListeners();
     }

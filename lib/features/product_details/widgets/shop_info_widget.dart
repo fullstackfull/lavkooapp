@@ -6,6 +6,7 @@ import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widge
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart'
@@ -232,17 +233,10 @@ class _Who extends StatelessWidget {
           const SizedBox(height: 6),
           if (isShut)
             LavkooStatus(getTranslated('close_for_now', context) ?? '',
-                tone: LavkooTone.bad)
+                tone: LavkooTone.waiting)
           else
             Wrap(spacing: 14, runSpacing: 4, children: [
-              if (reviews > 0)
-                ShopFact(
-                    icon: Icons.star_rounded,
-                    isStar: true,
-                    label: [
-                      if (average > 0) average.toStringAsFixed(1),
-                      countedWords(context, reviews, 'ratings'),
-                    ].join(' · ')),
+              if (reviews > 0) LavkooRated(average: average, reviews: reviews),
               if (info.totalProduct case final products? when products > 0)
                 ShopFact(
                     icon: Icons.inventory_2_outlined,

@@ -7,23 +7,16 @@ import 'package:syriapharmacy/features/product_details/controllers/product_detai
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/review/widgets/overall_rating_widget.dart';
 import 'package:syriapharmacy/features/review/widgets/review_widget.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// What customers say of a product. The newest stand on its page, the others come when they are
-/// asked for.
-class ReviewSection extends StatefulWidget {
+/// What customers say of a product. The newest stand on its page, and the page of all of them is one touch away.
+class ReviewSection extends StatelessWidget {
   const ReviewSection({super.key});
 
-  @override
-  State<ReviewSection> createState() => _ReviewSectionState();
-}
-
-class _ReviewSectionState extends State<ReviewSection> {
   static const int _first = 3;
-
-  bool _isOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +51,13 @@ class _ReviewSectionState extends State<ReviewSection> {
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _average(answer),
             const SizedBox(height: 10),
-            ReviewList(
-                reviews: _isOpen ? reviews : reviews.take(_first).toList()),
-            if (_hasMore(answer))
+            ReviewList(reviews: reviews.take(_first).toList()),
+            if (count > _first)
               CustomButton(
                   isBorder: true,
-                  isLoading: answer.isLoading,
                   buttonText: getTranslated('see_more_reviews', context),
-                  onTap: () => _showMore(answer)),
+                  onTap: () =>
+                      RouterHelper.getReviewRoute(action: RouteAction.push)),
           ]),
         ),
     ]);
@@ -80,17 +72,4 @@ class _ReviewSectionState extends State<ReviewSection> {
         twoStar: answer.getStarCount(2),
         oneStar: answer.getStarCount(1),
       );
-
-  bool _hidesSome(ReviewController answer) =>
-      !_isOpen && (answer.reviewList?.length ?? 0) > _first;
-
-  bool _hasMore(ReviewController answer) =>
-      _hidesSome(answer) ||
-      (answer.reviewList?.length ?? 0) < answer.totalReviews;
-
-  void _showMore(ReviewController answer) {
-    final wasShort = _hidesSome(answer);
-    setState(() => _isOpen = true);
-    if (!wasShort) answer.getReviewList(answer.currentPage + 1);
-  }
 }

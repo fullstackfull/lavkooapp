@@ -57,12 +57,12 @@ class _SignedIn extends LooseAuthService {
   bool isLoggedIn() => true;
 }
 
-class _Brands extends ChangeNotifier implements BrandController {
-  @override
-  Brand? brandModel = Brand(brands: [BrandModel(id: 5, name: 'Lavkoo Care')]);
+class _Brands extends BrandController {
+  _Brands() : super(brandRepo: null);
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => null;
+  Brand get brandModel =>
+      Brand(brands: [BrandModel(id: 5, name: 'Lavkoo Care')]);
 }
 
 class _Letters extends ChangeNotifier implements ContactUsController {

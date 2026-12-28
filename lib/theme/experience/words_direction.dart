@@ -17,3 +17,10 @@ TextAlign endOf(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
         ? TextAlign.left
         : TextAlign.right;
+
+/// Several names in one line, with the comma of the language the page is read in.
+String oneAfterAnother(BuildContext context, Iterable<String> names) =>
+    names.join(Directionality.of(context) == TextDirection.rtl ? '، ' : ', ');
+
+/// [words] as they are read by themselves, inside a line that may be read the other way: «50 ml» in an Arabic one, a name in brackets.
+String keptApart(String words) => '\u2068$words\u2069';

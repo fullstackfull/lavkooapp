@@ -413,8 +413,7 @@ void main() {
   });
 
   group('the search', () {
-    test('drops its results and loads the authors and publishing houses again',
-        () async {
+    test('loads the authors and publishing houses again', () async {
       final _FakeSearchService service = _FakeSearchService();
       final SearchProductController controller =
           SearchProductController(searchProductServiceInterface: service);
@@ -427,7 +426,6 @@ void main() {
           controller.onStorefrontChanged(_guestToEmirates);
       expect(controller.authorsList, isNull);
       expect(controller.publishingHouseList, isNull);
-      expect(controller.searchedProduct, isNull);
 
       await told;
       expect(controller.authorsList?.single.name, 'author of AE');

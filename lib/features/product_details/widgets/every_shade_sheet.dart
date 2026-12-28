@@ -111,7 +111,7 @@ class _Swatch extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget pan(double size) => CustomPaint(
         size: Size.square(size),
-        painter: PanOfColour(ShadePan.colourOf(shade),
+        painter: PanOfColour(ShadePan.colourOf(shade.code),
             look: LavkooLook.of(context)));
 
     return SizedBox.square(

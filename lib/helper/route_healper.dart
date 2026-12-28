@@ -15,7 +15,6 @@ import 'package:syriapharmacy/features/auth/screens/otp_verification_screen.dart
 import 'package:syriapharmacy/features/banner/screens/offers_product_list_screen.dart';
 import 'package:syriapharmacy/features/brand/screens/brands_screen.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
-import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/category/screens/category_screen.dart';
 import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/screens/media_viewer_screen.dart';
@@ -279,29 +278,12 @@ class RouterHelper {
         int? id,
         String? name,
         String? image,
-        SubCategory? subCategory,
-        bool? isInsideSubSubCategory,
-        CategoryModel? categoryModel,
-        bool? isAllProduct,
         String? bannerImageUrl}) {
-    String? subCategory0 = subCategory != null
-        ? base64Url.encode(utf8.encode(jsonEncode(subCategory.toJson())))
-        : null;
-    String? category = categoryModel != null
-        ? base64Url.encode(utf8.encode(jsonEncode(categoryModel.toJson())))
-        : null;
-
     final params = <String, String>{};
     if (isBrand != null) params['is_brand'] = isBrand.toString();
     if (id != null) params['id'] = id.toString();
     if (name != null) params['name'] = Uri.encodeComponent(name);
     if (image != null) params['image'] = Uri.encodeComponent(image);
-    if (subCategory != null) params['subCategory'] = subCategory0!;
-    if (isInsideSubSubCategory != null) {
-      params['isInsideSubSubCategory'] = isInsideSubSubCategory.toString();
-    }
-    if (categoryModel != null) params['categoryModel'] = category!;
-    if (isAllProduct != null) params['isAllProduct'] = isAllProduct.toString();
     if (bannerImageUrl != null) {
       params['banner_image_url'] = Uri.encodeComponent(bannerImageUrl);
     }
@@ -1227,37 +1209,14 @@ class RouterHelper {
         ),
         FadeGoRoute(
           path: brandCategoryScreen,
-          builder: (context, state) {
-            CategoryModel? category;
-            SubCategory? subCategory;
-
-            if (state.uri.queryParameters['categoryModel'] != null) {
-              String decoded = utf8.decode(base64Url.decode(
-                  '${state.uri.queryParameters['categoryModel']?.replaceAll(' ', '+')}'));
-              category = CategoryModel.fromJson(jsonDecode(decoded));
-            }
-
-            if (state.uri.queryParameters['subCategory'] != null) {
-              String decoded = utf8.decode(base64Url.decode(
-                  '${state.uri.queryParameters['subCategory']?.replaceAll(' ', '+')}'));
-              subCategory = SubCategory.fromJson(jsonDecode(decoded));
-            }
-            return BrandAndCategoryProductScreen(
-              isBrand: state.uri.queryParameters['is_brand'] == 'true',
-              id: state.uri.queryParameters['id'] != null
-                  ? int.tryParse(state.uri.queryParameters['id']!)
-                  : null,
-              name: state.uri.queryParameters['name'],
-              image: state.uri.queryParameters['image'],
-              subCategory: subCategory,
-              isInsideSubSubCategory:
-              state.uri.queryParameters['isInsideSubSubCategory'] == 'true',
-              categoryModel: category,
-              isAllProduct: state.uri.queryParameters['isAllProduct'] == 'true',
-              bannerImageUrl: _safeDecode(state.uri.queryParameters['banner_image_url']),
-
-            );
-          },
+          builder: (context, state) => BrandAndCategoryProductScreen(
+            isBrand: state.uri.queryParameters['is_brand'] == 'true',
+            id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+            name: state.uri.queryParameters['name'],
+            image: state.uri.queryParameters['image'],
+            bannerImageUrl:
+                _safeDecode(state.uri.queryParameters['banner_image_url']),
+          ),
         ),
         FadeGoRoute(
             path: productDetailsScreen,

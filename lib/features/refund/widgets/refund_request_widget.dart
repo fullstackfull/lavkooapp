@@ -25,19 +25,22 @@ class RefundRequestWidget extends StatefulWidget {
 }
 
 class _RefundRequestWidgetState extends State<RefundRequestWidget> {
-  final _reason = TextEditingController();
+  final _refundReasonController = TextEditingController();
   final _form = GlobalKey<FormState>();
 
   @override
   void dispose() {
-    _reason.dispose();
+    _refundReasonController.dispose();
     super.dispose();
   }
 
   void _send(RefundController refunds) {
     if (!(_form.currentState?.validate() ?? false)) return;
-    refunds.refundRequest('${widget.line.orderId}', widget.line.id!,
-        refunds.refundInfoModel?.refund?.refundAmount, _reason.text.trim());
+    refunds.refundRequest(
+        '${widget.line.orderId}',
+        widget.line.id!,
+        refunds.refundInfoModel?.refund?.refundAmount,
+        _refundReasonController.text.trim());
   }
 
   @override
@@ -69,7 +72,7 @@ class _RefundRequestWidgetState extends State<RefundRequestWidget> {
               key: _form,
               child: CustomTextFieldWidget(
                   maxLines: 4,
-                  controller: _reason,
+                  controller: _refundReasonController,
                   inputType: TextInputType.multiline,
                   inputAction: TextInputAction.newline,
                   hintText: getTranslated('write_why_it_goes_back', context),

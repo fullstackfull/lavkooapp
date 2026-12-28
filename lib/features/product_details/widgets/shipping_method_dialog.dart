@@ -14,6 +14,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// Asks by which way a product that is bought past the basket shall come, before its checkout is
 /// opened.
@@ -62,7 +63,7 @@ class _ChooseShippingMethodDialogState
                 title: way.title ?? '',
                 // As the shop wrote it, in whatever language that was.
                 subtitle: switch (way.duration) {
-                  final duration? => '\u2068$duration\u2069',
+                  final duration? => keptApart(duration),
                   null => null,
                 },
                 leading: const LavkooMark(icon: Icons.local_shipping_outlined),

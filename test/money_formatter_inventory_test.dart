@@ -38,7 +38,12 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of a product card'),
-  'lib/features/compare/screens/compare_product_screen.dart':
+  'lib/common/page/lavkoo_review.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason:
+          'what customers gave a product or a shop, wherever a page tells it'),
+  'lib/features/compare/widgets/compared_by.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/dynamic_theme/renderers/collection_section_renderer.dart':
       _Looked(
@@ -87,10 +92,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       use: _Use.points,
       reason:
           'the loyalty points; the wallet balance in the same widget goes through PriceConverter.convertPrice'),
-  'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason: 'the average rating of the shop of a product'),
   'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
       count: 1,
       use: _Use.fileSize,
@@ -99,14 +100,8 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/review/widgets/overall_rating_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the average rating of reviews'),
-  'lib/features/shop/widgets/seller_card.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
-  'lib/features/shop/widgets/shop_info_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/wallet/widgets/wallet_bonus_widget.dart':
       _Looked(count: 1, use: _Use.percent, reason: 'a bonus in per cent'),
-  'lib/features/wishlist/widgets/wishlist_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/helper/image_size_checker.dart': _Looked(
       count: 4,
       use: _Use.fileSize,

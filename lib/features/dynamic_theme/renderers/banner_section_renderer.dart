@@ -87,6 +87,7 @@ class BannerSectionRenderer extends SectionRenderer {
     if (section.type == 'hero_banner' || LavkooLead.of(context) != null) {
       return ThemeSectionShell(
         section: section,
+        hasHeading: _placeOf(section) == null,
         child: LavkooHero(
           look: look,
           section: section,
@@ -136,22 +137,26 @@ class BannerSectionRenderer extends SectionRenderer {
 
   /// What the header of a page stands over where [section] is the first part of the page and its
   /// picture reaches up behind it; null for one that begins under the header.
-  static LavkooLook? leadingLook(LavkooLook page, ThemeSectionSchema section) {
+  ///
+  /// [isACover] is a page its merchant composed, which one strip with a single picture opens as well.
+  static LavkooLook? leadingLook(LavkooLook page, ThemeSectionSchema section,
+      {bool isACover = false}) {
     final settings = section.settings;
     final cards = section.cards ?? const [];
-    final isBare = settings.string('frame') != 'box' &&
-        settings.string('width') != 'narrow' &&
-        settings.string('background') == null &&
-        !ThemeSectionShell.hasAirAbove(settings) &&
-        (section.title ?? section.eyebrow ?? section.subtitle) == null;
-    if (cards.isEmpty || !isBare) return null;
+    final hasHeading = _placeOf(section) == null &&
+        (section.title ?? section.eyebrow ?? section.subtitle) != null;
+    if (cards.isEmpty || hasHeading || !ThemeSectionShell.isBare(settings)) {
+      return null;
+    }
 
     final look = page.forSection(
       scheme: settings.string('section_scheme'),
       glass: settings.string('section_glass'),
       imageRatio: settings.string('image_ratio'),
     );
-    if (section.type == 'hero_banner') {
+    final isAHero = section.type == 'hero_banner' ||
+        isACover && section.type == 'banner_strip' && cards.length == 1;
+    if (isAHero) {
       return switch (HeroStyle.of(section, look)) {
         HeroStyle.editorial || HeroStyle.split => null,
         HeroStyle.stage => look,

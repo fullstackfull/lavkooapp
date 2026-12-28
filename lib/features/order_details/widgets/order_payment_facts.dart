@@ -26,18 +26,15 @@ class OrderPaymentFacts extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Padding(
           padding: EdgeInsets.symmetric(vertical: 10), child: LavkooDots()),
+      _heading(context, 'payment_info'),
       ..._status(context, 'payment_status_title', order.paymentStatus),
       LavkooFact(getTranslated('payment_method', context) ?? '',
           paymentMethodWords(context, order.paymentMethod!)),
       if (first?.order?.offlinePayments != null)
         OfflinePaymentSection(orderProvider: orderProvider),
       if (hasEdit) ...[
-        Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 4),
-          child: Text(getTranslated('another_payment_info', context) ?? '',
-              style: textBold.copyWith(
-                  fontSize: 15, color: LavkooLook.of(context).palette.text)),
-        ),
+        const SizedBox(height: 14),
+        _heading(context, 'another_payment_info'),
         if ((edit.orderDueAmount ?? 0) > 0)
           ..._status(context, 'payment_status', edit.orderDuePaymentStatus),
         if ((edit.orderReturnAmount ?? 0) > 0)
@@ -54,6 +51,13 @@ class OrderPaymentFacts extends StatelessWidget {
       ],
     ]);
   }
+
+  Widget _heading(BuildContext context, String key) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(getTranslated(key, context) ?? '',
+            style: textBold.copyWith(
+                fontSize: 15, color: LavkooLook.of(context).palette.text)),
+      );
 
   List<Widget> _status(BuildContext context, String name, String? status) {
     if (status == null || status.isEmpty) return const [];

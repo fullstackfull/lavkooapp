@@ -11,7 +11,7 @@ class CategoryListWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<CategoryController>();
-    final categories = controller.categoryList;
+    final categories = controller.departments;
 
     return Padding(
       padding: const EdgeInsets.only(top: 24),
@@ -28,8 +28,6 @@ class CategoryListWidget extends StatelessWidget {
                   isBrand: false,
                   id: categories[index].id,
                   name: categories[index].name,
-                  categoryModel: categories[index],
-                  isAllProduct: true,
                   bannerImageUrl:
                       controller.getBannerForCategory(categories[index].id) ??
                           categories[index].bannerFullUrl?.path,

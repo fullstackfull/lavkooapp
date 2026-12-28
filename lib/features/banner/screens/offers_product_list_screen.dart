@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
+import 'package:syriapharmacy/features/product/widgets/hanging_offers.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
+/// Everything the shop sells for less now, hung from rails: the more is taken off a thing, the lower it hangs.
 class OfferProductListScreen extends StatefulWidget {
   final bool showBackButton;
   const OfferProductListScreen({super.key, this.showBackButton = true});
@@ -50,6 +52,9 @@ class _OfferProductListScreenState extends State<OfferProductListScreen> {
               controller.getDiscountedProductList(offset, false),
           totalSize: found?.totalSize,
           offset: found?.offset,
+          list: (products) =>
+              HangingOffers(products: products, place: 'offers'),
+          bones: HangingOffers.bones(),
         ),
       ],
     );

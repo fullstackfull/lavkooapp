@@ -5,7 +5,8 @@ import 'package:syriapharmacy/features/restock/controllers/restock_controller.da
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
-/// Asked before the customer waits for none of the products any more.
+/// Asks once more before the customer is told of none of the products any longer. It stays, with its button at work, until the shop has
+/// answered.
 class DeleteRestockCustomBottomSheetWidget extends StatefulWidget {
   const DeleteRestockCustomBottomSheetWidget({super.key});
 
@@ -16,24 +17,22 @@ class DeleteRestockCustomBottomSheetWidget extends StatefulWidget {
 
 class _DeleteRestockCustomBottomSheetWidgetState
     extends State<DeleteRestockCustomBottomSheetWidget> {
-  bool _isGoing = false;
+  bool _isWorking = false;
 
-  Future<void> _waitForNone() async {
-    setState(() => _isGoing = true);
-    await context
-        .read<RestockController>()
-        .deleteRestockProduct(null, 'all', null);
+  Future<void> _forgetAll() async {
+    setState(() => _isWorking = true);
+    await context.read<RestockController>().forgetAll();
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) => LavkooConfirm(
         scene: LavkooScene.bell,
-        title: getTranslated('are_you_sure', context)!,
-        note: getTranslated('want_to_remove_all_restock', context),
-        confirm: getTranslated('clear_all', context)!,
-        isDanger: true,
-        isWorking: _isGoing,
-        onConfirm: _waitForNone,
+        title: getTranslated('stop_waiting_for_all_asked', context)!,
+        note: getTranslated('stop_waiting_for_all_note', context),
+        cancel: getTranslated('go_on_waiting', context),
+        confirm: getTranslated('stop_waiting_for_all', context)!,
+        isWorking: _isWorking,
+        onConfirm: _forgetAll,
       );
 }

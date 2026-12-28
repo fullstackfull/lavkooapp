@@ -74,6 +74,8 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `TicketOutline` | a coupon, a receipt with a tear | made by `LavkooTicket` |
 | `ReceiptOutline` | paper torn off a roll: a foot of small bites | made by `LavkooReceipt` |
 | `RibbonOutline` | words that run past | `const RibbonOutline()` |
+| `SheetOutline` | a sheet from the foot of the screen, with no edge at its own foot | made by `LavkooSheet` |
+| `TagOutline` | a paper tag with its hole, for a price that was marked down | made by `LavkooPriceTag` |
 
 `PaneDecoration.of(look, kind:, outline:)` is the same surface for a `Container` or an `AnimatedContainer`. `OutlineClipper` cuts a child to an outline.
 
@@ -89,6 +91,8 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooStage` | a dark stage with a cone of light, for the one picture that leads | `LavkooStage(light: const StageLight(at: .7), child: …)` |
 | `StageLight`, `LavkooStageLight` | where the lamp hangs and how wide it falls | `StageLight(at: .5, floor: .82)` |
 | `LavkooDrawnStage` | a stage where nobody gave a photograph | `LavkooDrawnStage(seed: seedOf(id))` |
+| `LightOnTheFloor` | the light that falls out of an open window or a niche onto the ground in front of it; none where it is dark inside | `LightOnTheFloor(strength: isOpen ? 1 : 0)` |
+| `LavkooHanging`, `CordsPainter` | what hangs from above on two cords: it swings a little as the reader comes in, once, and hangs still | `LavkooHanging(child: CustomPaint(painter: CordsPainter(sand, drop: 24), child: …))` |
 | `LavkooNight` | everything inside wears the night | `LavkooNight(child: …)` |
 | `LavkooGlass`, `GlassPainter`, `GlassBudget` | glass that blurs, only at the places the theme names; a page has a few of them and no more | `LavkooGlass(look: look, place: GlassPlace.header, child: …)` |
 | `GroundPainter` | paints the ground | used by `LavkooGround` |
@@ -113,7 +117,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 
 ## 6. Parts of a page
 
-**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it such as the total (it floats where the app's own bar floats, and the page goes out before it), `LavkooPinned` for a row that stays, `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`.
+**The page.** `LavkooPage` (large name that gathers into the header, refresh, bottom bar, safe areas), `LavkooHeading` for a group, `LavkooActionBar` for the button under the thumb, with a `summary` above it such as the total (it floats where the app's own bar floats, and the page goes out before it), `LavkooPinned` for a row that stays, `LavkooRoundButton` in the header, `LavkooRefresh` where a page is not a `LavkooPage`. `LavkooPage(field: …)` keeps one field in the header, where the page is about what is written in it; `LavkooPage.headerOf(context)` is how high the header is, for a picture that begins behind it. `LavkooNightPage` stands around a page on which it is evening by day as well.
 
 **Rows and panels**
 
@@ -126,6 +130,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooFold` | questions and answers, details | `LavkooFold(title: …, child: …)` |
 | `LavkooTally` | how many of something | `LavkooTally(3)` |
 | `LavkooAbout` | what a form is about: photograph, name, facts | `LavkooAbout(picture: url, name: …, facts: […])` |
+| `LavkooRated` | what others gave a product or a shop, in one line: the star, the average, and how many they were | `LavkooRated(average: 4.2, reviews: 127)` |
 | `LavkooStars`, `LavkooPictures` | a rating given with lamps; pictures added in niches | `LavkooStars(taken: 4, onTake: …)` |
 
 **What is chosen**
@@ -163,12 +168,18 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooProductList` | a page's whole list: bones, products, pages, nothing | `LavkooProductList(products: null)` |
 | `LavkooPager` | asks for the next page near the end of any sliver | `LavkooPager(controller: …, sliver: …, …)` |
 | `LavkooSmallProduct`, `LavkooSmallProductBones`, `LavkooCounter` | a small one; a row of them on the edge of a stage | `LavkooCounter(products: …, …)` |
-| `LavkooName` | the name of a product, never cut to its last word; `withoutMaker` where the maker stands above | `LavkooName(name, style: …)` |
+| `ProductPhoto`, `ProductWords`, `ProductPrice` | the photograph of a product in any outline, with its heart and its signs; who makes it, what it is called, what others gave it; what it costs. For a page that shows its products in a shape of its own and not on the card | `ProductPhoto(product, photo: key, place: 'offers')` |
+| `LavkooName` | the name of a product, never cut to its last word; `withoutMaker` where the maker stands above; `found` lights the letters that were looked for | `LavkooName(name, style: …)` |
 | `LavkooPrice`, `LavkooFormerPrice`, `LavkooSaving`, `LavkooTag` | price, price before, what is saved, a sign | `LavkooPrice(written, former: before, saving: saving)` |
+| `LavkooPriceTag` | what is saved, on a paper tag that hangs from the thing on a cord | `LavkooPriceTag(saving)` |
 | `LavkooArch`, `LavkooArches`, `LavkooArchRow` | a category; a page of them; a row of them | `LavkooArchRow(count: …, arch: …)` |
 | `LavkooBrand`, `LavkooMarkPlate` | the mark of a maker on ivory | `LavkooBrand(name: …, mark: url, onTap: …)` |
 | `LavkooAll` | the way to everything, at the end of a row | `LavkooAll(onTap: …)` |
 | `LavkooPageLogo`, `LavkooFlower` | the shop's own mark; its flower | `const LavkooPageLogo()` |
+
+**Narrowing a list** (`lib/common/narrowing/`). A `Narrowing` is everything a list is narrowed by and the order it stands in. `askForNarrowing(context, offer: …, now: …)` opens the one sheet that asks for it and gives back what was chosen. `NarrowingButton` opens it from the header, `NarrowedBy` keeps every choice in sight and takes one back at a touch, and `NarrowedProducts` asks the shop for the first part of a list and for all that follow with one and the same question. What can be asked depends on what the server answers to: `whatTheShopOffers`, `whatASellerOffers`.
+
+**A page its merchant composed** opens with `PageCover`, its first picture up to the edge of the glass, or, where no picture stands first, with `NamedPlace`. From three named parts on `PageChapters` lays their names under the header and lights the one that is read (`lib/features/dynamic_theme/widgets/`).
 
 **What a customer holds**
 
@@ -186,7 +197,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 - An amount is written by the shop's money writer (`PriceConverter`) and by nobody else. `LavkooMoney(written, size: 30)` draws exactly these words, the currency and the decimals smaller, on one line that gets smaller before it breaks. Try nine digits (SYP) and three decimals (KWD).
 - `LavkooCount(value:, text:, write:)` moves to a new figure in 600 ms, can be caught on the way, and ends on exactly `text`. A screen reader hears `text` at once. `LavkooRoll` is for a small whole number, `LavkooCountMark` for the number on the bag.
 - Amounts of different currencies are never added.
-- Words of the other language are drawn in their own direction and still begin on the page's side: `textDirection: directionOf(words), textAlign: beginningOf(context)` (`words_direction.dart`).
+- Words of the other language are drawn in their own direction and still begin on the page's side: `textDirection: directionOf(words), textAlign: beginningOf(context)` (`words_direction.dart`). Inside a sentence they are written with `keptApart(words)`, or "50 ml" turns into "ml 50" in an Arabic one; `oneAfterAnother(context, names)` puts several beside each other.
 - Where words and a figure share a line, the words get the room they need and the figure steps down a size.
 
 ## 8. Movement
@@ -243,7 +254,7 @@ Nothing moves for ever, nothing follows a finger with a light, nothing that was 
 - **Waiting** is drawn as the thing that is coming: `LavkooBones` with `LavkooBone` in the outline of what will stand there, or a ready one: `LavkooSkeleton`, `ProductShimmer`, `LavkooArchRow.bones()`, `LavkooSmallProductBones`. No spinner in a window. `LavkooRings` is for a short wait inside something, such as the next page of a list.
 - **Gone**: `LavkooLeaving(members: lines, idOf: …, builder: …)` folds away the line that is no longer in a list, and what stood under it comes up.
 - **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow.
-- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer.
+- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come.
 
 Scenes (`LavkooScene`) are our own pictures: bag, bag full, bell, bottle empty, low and full, candle out (no answer), card, chat, door (delivered), gift, heart, hourglass, lipstick chart (no figures yet), lock, megaphone, parcel, parcel open, pin, receipt, rings, rings apart, search none, shelf (no products), star, ticket, van. `LavkooStill` draws one, `LavkooHalo` is the light behind it. `LavkooFilmStrip` plays one of six short films once, or shows a level (`LavkooFilm.bottleLevel`).
 

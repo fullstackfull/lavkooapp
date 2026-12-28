@@ -194,7 +194,7 @@ class _OfferCard extends StatelessWidget {
                   color: color, fontSize: 14, fontWeight: FontWeight.w700)),
         );
 
-    final primary = Theme.of(context).colorScheme;
+    final palette = style.look.palette;
     return switch (offer.when) {
       _When.now => Wrap(
           spacing: 10,
@@ -202,8 +202,8 @@ class _OfferCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             mark(getTranslated('on_now', context) ?? '',
-                color: ground ?? primary.onPrimary,
-                fill: ink ?? primary.primary),
+                color: ground ?? palette.onPrimary,
+                fill: ink ?? palette.primary),
             if (offer.ends != null)
               Text(said('until', 'ends_said'),
                   style:

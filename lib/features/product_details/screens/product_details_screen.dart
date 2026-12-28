@@ -42,6 +42,7 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
@@ -391,9 +392,11 @@ class _Makers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String all(List<String?>? names) => (names ?? const [])
-        .where((name) => name?.trim().isNotEmpty ?? false)
-        .join('، ');
+    String all(List<String?>? names) => oneAfterAnother(context, [
+          for (final name in names ?? const <String?>[])
+            if (name?.trim() case final written? when written.isNotEmpty)
+              written
+        ]);
     final makers = [
       for (final (key, names) in [
         ('publishing_housec', all(product.publishingHouse)),

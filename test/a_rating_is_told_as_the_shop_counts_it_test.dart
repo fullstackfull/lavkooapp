@@ -37,10 +37,7 @@ mixin _Empty {
 
 class _Goods extends ChangeNotifier
     with _Empty
-    implements SellerProductController {
-  @override
-  bool get isFilterApply => false;
-}
+    implements SellerProductController {}
 
 class _Search extends ChangeNotifier
     with _Empty
@@ -58,9 +55,6 @@ class _Departments extends ChangeNotifier
 class _Marks extends ChangeNotifier with _Empty implements BrandController {}
 
 class _Shops extends ChangeNotifier implements ShopController {
-  @override
-  int get shopMenuIndex => 0;
-
   @override
   SellerInfoModel? get sellerInfoModel => sellerInfoModelProductDetails;
 
@@ -126,7 +120,8 @@ void main() {
       ],
       child: wearing(lookOf(), const ShopInfoWidget(sellerId: '1')),
     ));
-    expect(find.textContaining('3.1 · 21'), findsOneWidget);
+    expect(find.text('3.1'), findsOneWidget);
+    expect(find.text('(21)'), findsOneWidget);
     expect(find.textContaining('3.09'), findsNothing);
   });
 
@@ -164,7 +159,9 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.text('3.1 · 21 ratings'), findsOneWidget);
+    expect(find.text('3.1'), findsOneWidget);
+    expect(find.text('(21)'), findsOneWidget);
+    expect(find.bySemanticsLabel('3.1, 21 ratings'), findsOneWidget);
     expect(find.textContaining('21.0'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

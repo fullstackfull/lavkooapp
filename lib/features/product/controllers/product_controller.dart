@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/enums/data_source_enum.dart';
+import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/category/domain/models/find_what_you_need.dart';
 import 'package:syriapharmacy/features/product/domain/models/home_category_product_model.dart';
@@ -58,24 +59,6 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   ProductModel? _clearanceProductModel;
   ProductModel? get clearanceProductModel => _clearanceProductModel;
-
-  bool filterApply = false;
-
-  String? _searchText;
-  String? get searchText => _searchText;
-
-  int? _selectedCategoryId;
-  int? get selectedCategoryId => _selectedCategoryId;
-
-  String? _categorySearchProductText;
-  String? get categorySearchProductText => _categorySearchProductText;
-
-  void isFilterApply(bool apply, {bool reload = false}) {
-    filterApply = apply;
-    if (reload) {
-      notifyListeners();
-    }
-  }
 
   Future<void> getSelectedProductModel(int offset,
       {bool isUpdate = true}) async {
@@ -246,61 +229,21 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
   }
 
-  TextEditingController sellerProductSearch = TextEditingController();
-  void clearSearchField(String id) {
-    sellerProductSearch.clear();
-    notifyListeners();
-  }
-
-  ProductModel? _brandOrCategoryProductList;
-
-  ProductModel? get brandOrCategoryProductList => _brandOrCategoryProductList;
-
-  ({bool isBrand, int? id})? _shelf;
-
-  /// Whether the list is, or will be, of this brand or category. Every page of one reads the same list.
-  bool isShelfOf({required bool isBrand, required int? id}) =>
-      _shelf == (isBrand: isBrand, id: id);
-
-  Future<void> initBrandOrCategoryProductList(
+  /// The products of a brand or of a category, one part of the list at a time. Null where the shop does not answer.
+  Future<ProductModel?> productsOf(
       {required bool isBrand,
-      required int? id,
-      String searchProduct = '',
-      required int offset,
-      bool isUpdate = true}) async {
-    _shelf = (isBrand: isBrand, id: id);
-    if (offset == 1) {
-      _brandOrCategoryProductList = null;
-    }
-    if (isUpdate) {
-      notifyListeners();
-    }
-
-    ApiResponseModel apiResponse = await productServiceInterface!
+      required int id,
+      String words = '',
+      required int offset}) async {
+    final ApiResponseModel answer = await productServiceInterface!
         .getBrandOrCategoryProductList(
-            isBrand: isBrand,
-            id: id!,
-            searchProduct: searchProduct,
-            offset: offset);
-    if (!isShelfOf(isBrand: isBrand, id: id)) return;
-
-    if (apiResponse.response?.statusCode == 200) {
-      if (offset == 1) {
-        _brandOrCategoryProductList =
-            ProductModel.fromJson(apiResponse.response?.data);
-      } else {
-        _brandOrCategoryProductList?.products?.addAll(
-            ProductModel.fromJson(apiResponse.response?.data).products ?? []);
-        _brandOrCategoryProductList?.offset =
-            ProductModel.fromJson(apiResponse.response?.data).offset;
-        _brandOrCategoryProductList?.totalSize =
-            ProductModel.fromJson(apiResponse.response?.data).totalSize;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
+            isBrand: isBrand, id: id, searchProduct: words, offset: offset);
+    if (answer.response?.statusCode != 200) {
+      ApiChecker.checkApi(answer);
+      return null;
     }
 
-    notifyListeners();
+    return ProductModel.fromJson(answer.response?.data);
   }
 
   List<Product>? _relatedProductList;
@@ -669,68 +612,30 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
-  ProductModel? clearanceSearchProductModel;
-  bool isSearchLoading = false;
-  bool isSearchActive = false;
-  bool isFilterActive = false;
-  Future<ApiResponseModel> getClearanceSearchProduct(
-      {required String query,
-      String? categoryIds,
-      String? brandIds,
-      String? authorIds,
-      String? publishingIds,
-      String? sort,
-      String? priceMin,
-      String? priceMax,
-      required int offset,
-      String? productType,
-      String offerType = 'clearance_sale',
-      bool fromPaginantion = false,
-      isNotify = true}) async {
-    if (!fromPaginantion && isNotify) {
-      isSearchLoading = true;
-      notifyListeners();
-    }
-
-    // if(reload) {
-    //   sellerProduct = null;
-    // }
-
-    ApiResponseModel apiResponse = await productServiceInterface!
+  /// The products the shop clears that answer to [words] and to [narrowing], one part of the list at a time. Null where it does not answer.
+  Future<ProductModel?> clearedProducts(
+      {required String words,
+      required Narrowing narrowing,
+      required int offset}) async {
+    final ApiResponseModel answer = await productServiceInterface!
         .getClearanceSearchProducts(
-            query,
-            categoryIds,
-            brandIds,
-            authorIds,
-            publishingIds,
-            sort,
-            priceMin,
-            priceMax,
+            words,
+            narrowing.askedCategories,
+            narrowing.askedBrands,
+            narrowing.askedAuthors,
+            narrowing.askedHouses,
+            narrowing.order.asked,
+            narrowing.askedLeast,
+            narrowing.askedMost,
             offset,
-            productType,
-            offerType);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      if (offset == 1) {
-        // clearanceSearchProductModel = null;
-        clearanceSearchProductModel =
-            ProductModel.fromJson(apiResponse.response!.data);
-      } else {
-        clearanceSearchProductModel?.products?.addAll(
-            ProductModel.fromJson(apiResponse.response!.data).products!);
-        clearanceSearchProductModel?.offset =
-            (ProductModel.fromJson(apiResponse.response!.data).offset!);
-        clearanceSearchProductModel?.totalSize =
-            ProductModel.fromJson(apiResponse.response!.data).totalSize;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
+            narrowing.kind.asked,
+            'clearance_sale');
+    if (answer.response?.statusCode != 200) {
+      ApiChecker.checkApi(answer);
+      return null;
     }
 
-    isSearchLoading = false;
-
-    notifyListeners();
-    return apiResponse;
+    return ProductModel.fromJson(answer.response!.data);
   }
 
   /// The customer is on another storefront: every list of products belongs to the one they left. The lists a screen was showing are loaded
@@ -759,8 +664,6 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     _mostDemandedProductModel = null;
     _findWhatYouNeedModel = null;
     _clearanceProductModel = null;
-    clearanceSearchProductModel = null;
-    _brandOrCategoryProductList = null;
     _relatedProductList = null;
     _justForYouProductModel = null;
     _mostSearchingProduct = null;
@@ -778,42 +681,6 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
       if (hadJustForYou) getJustForYouProduct(1, isUpdate: false),
       if (hadMostSearching) getMostSearchingProduct(1, isUpdate: false),
     ]);
-  }
-
-  void setSearchText(String? value, {bool isUpdate = true}) {
-    _searchText = value;
-    if (isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void toggleSearchActive() {
-    isSearchActive = !isSearchActive;
-    notifyListeners();
-  }
-
-  void disableSearch({bool isUpdate = true}) {
-    clearanceSearchProductModel = null;
-    isSearchActive = false;
-    isSearchLoading = false;
-    isFilterActive = false;
-    if (isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void updateSelectedCategoryId({required int id, bool isUpdate = true}) {
-    _selectedCategoryId = id;
-    if (isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void setCategorySearchProductText(String? value, {bool isUpdate = true}) {
-    _categorySearchProductText = value;
-    if (isUpdate) {
-      notifyListeners();
-    }
   }
 }
 

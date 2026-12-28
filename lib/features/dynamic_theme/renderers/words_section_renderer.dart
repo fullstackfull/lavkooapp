@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolve
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/folded_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/merchant_words.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/page_cover.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
@@ -17,6 +18,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -67,9 +69,31 @@ class WordsSectionRenderer extends SectionRenderer {
     };
   }
 
+  /// What the header of a page stands over where [section] is the heading that opens it; null for one its merchant dressed otherwise.
+  static LavkooLook? leadingLook(LavkooLook page, ThemeSectionSchema section) =>
+      _opensAPage(section) ? page.night : null;
+
+  static bool _opensAPage(ThemeSectionSchema section) {
+    final settings = section.settings;
+    return section.type == 'section_heading' &&
+        section.title != null &&
+        ThemeSectionShell.isBare(settings) &&
+        SectionSide.of(settings) == SectionSide.start &&
+        const {null, 'none'}.contains(settings.string('ornament')) &&
+        const {null, 'theme'}.contains(settings.string('section_scheme'));
+  }
+
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) =>
       switch (section.type) {
+        'section_heading'
+            when LavkooLead.of(context) != null && _opensAPage(section) =>
+          NamedPlace(
+            name: section.title!,
+            eyebrow: section.eyebrow,
+            note: section.subtitle,
+            way: _wayOf(context, section),
+          ),
         // It is a whole section or none at all, which only its own clock knows.
         'countdown' => _Countdown(section: section),
         _ => ThemeSectionShell(
@@ -94,6 +118,11 @@ class WordsSectionRenderer extends SectionRenderer {
 
 const EdgeInsets _besideWords =
     EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault);
+
+/// Where a heading leads, where its merchant let it lead anywhere.
+Widget? _wayOf(BuildContext context, ThemeSectionSchema section) =>
+    ThemeButton.of(context, section.settings,
+        usual: 'view_all', kind: ThemeButtonKind.quiet, fontSize: 14);
 
 class _RichText extends StatelessWidget {
   const _RichText({required this.section});
@@ -289,8 +318,7 @@ class _SectionHeading extends StatelessWidget {
       'display' => 35.0,
       _ => 27.0,
     };
-    final link = ThemeButton.of(context, settings,
-        usual: 'view_all', kind: ThemeButtonKind.quiet, fontSize: 14);
+    final link = _wayOf(context, section);
 
     return Padding(
       padding: _besideWords,
@@ -725,7 +753,7 @@ class _TabsState extends State<_Tabs> {
             labels: names,
             index: open,
             onSelect: _show,
-            edge: SectionEdge.of(context)),
+            edge: Dimensions.paddingSizeDefault),
       panel,
     ]);
   }

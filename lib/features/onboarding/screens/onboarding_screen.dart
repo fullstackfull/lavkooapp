@@ -34,6 +34,13 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
     LavkooScene.van,
   ];
 
+  /// What is said of each of them, as keys of the language files.
+  static const List<({String title, String note})> _sayings = [
+    (title: 'onboarding_title_1', note: 'onboarding_subtitle_1'),
+    (title: 'onboarding_title_2', note: 'onboarding_subtitle_2'),
+    (title: 'onboarding_title_3', note: 'onboarding_subtitle_3'),
+  ];
+
   final PageController _wall =
       PageController(viewportFraction: ThreeWindows.share);
   int _page = 0;
@@ -156,7 +163,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                   ),
                 );
               },
-              child: _said(night, index + 1),
+              child: _said(night, _sayings[index]),
             ),
         ]),
       );
@@ -188,19 +195,20 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
           ? _wall.page ?? 0
           : _wall.initialPage.toDouble();
 
-  Widget _said(LavkooLook night, int number) => SingleChildScrollView(
+  Widget _said(LavkooLook night, ({String title, String note}) saying) =>
+      SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Semantics(
             header: true,
-            child: Text(getTranslated('onboarding_title_$number', context)!,
+            child: Text(getTranslated(saying.title, context)!,
                 textAlign: TextAlign.center,
                 style: tajawalBlack.copyWith(
                     fontSize: 29, height: 1.3, color: night.palette.text)),
           ),
           const SizedBox(height: 10),
-          Text(getTranslated('onboarding_subtitle_$number', context)!,
+          Text(getTranslated(saying.note, context)!,
               textAlign: TextAlign.center,
               style: textRegular.copyWith(
                   fontSize: 16.5, height: 1.65, color: night.garden.secondInk)),

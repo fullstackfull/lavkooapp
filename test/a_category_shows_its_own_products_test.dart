@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/narrowing/narrowed_products.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/domain/services/product_service_interface.dart';
 
@@ -18,10 +19,10 @@ class _AnswersLater extends Fake implements ProductServiceInterface {
       (asked[id] = Completer<dynamic>()).future;
 }
 
-/// The page of the categories and the page of one of them, or of a brand, read the one list. Whoever steps quickly from one to the next
-/// is answered out of order.
+/// The page of a department has one list for the department and every part of it. Whoever steps quickly from one door to the next is answered
+/// out of order.
 void main() {
-  test('a list holds the products of the category that was asked for last',
+  test('a list holds the products of the department that was asked for last',
       () async {
     final server = _AnswersLater();
     final controller = ProductController(productServiceInterface: server);
@@ -33,20 +34,21 @@ void main() {
             {'id': 1, 'name': name}
           ],
         });
+    var department = 1;
+    final found = NarrowedProducts((words, _, offset) => controller.productsOf(
+        isBrand: false, id: department, words: words, offset: offset));
 
-    unawaited(controller.initBrandOrCategoryProductList(
-        isBrand: false, id: 1, offset: 1));
-    unawaited(controller.initBrandOrCategoryProductList(
-        isBrand: false, id: 2, offset: 1));
-    expect(controller.isShelfOf(isBrand: false, id: 1), isFalse);
-    expect(controller.isShelfOf(isBrand: true, id: 2), isFalse);
-    expect(controller.isShelfOf(isBrand: false, id: 2), isTrue);
+    unawaited(found.askFor());
+    department = 2;
+    unawaited(found.askFor());
+    expect(found.isAsking, isTrue);
+    expect(found.hasCome, isFalse);
 
     server.asked[2]!.complete(shelfOf('Serum'));
     await pumpEventQueue();
+    expect(found.isAsking, isFalse);
     server.asked[1]!.complete(shelfOf('Brush'));
     await pumpEventQueue();
-    expect(
-        controller.brandOrCategoryProductList?.products?.single.name, 'Serum');
+    expect(found.products.single.name, 'Serum');
   });
 }

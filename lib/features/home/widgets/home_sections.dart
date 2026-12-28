@@ -19,7 +19,6 @@ import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -39,12 +38,16 @@ import 'package:syriapharmacy/features/product/controllers/product_controller.da
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
+import 'package:syriapharmacy/features/product/screens/most_searched_screen.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
+import 'package:syriapharmacy/features/shop/screens/other_shops_screen.dart';
+import 'package:syriapharmacy/features/shop/screens/shops_again_screen.dart';
+import 'package:syriapharmacy/features/shop/widgets/bought_there.dart';
+import 'package:syriapharmacy/features/shop/widgets/other_shop.dart';
 import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/features/shop/domain/models/more_store_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
-import 'package:syriapharmacy/helper/shop_helper.dart';
 
 /// One part of the home page: what it holds and, where there is more of it, the way there. Without anything to hold it takes no room.
 class HomePart extends StatelessWidget {
@@ -457,24 +460,8 @@ class HomeMoreShops extends StatelessWidget {
 
     return HomePart(
       title: 'more_store',
-      onAll: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => LavkooPage(
-                title: getTranslated('other_store', context) ?? '',
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverGrid.builder(
-                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 130,
-                          mainAxisExtent: _ShopMark.heightOf(context),
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 14),
-                      itemCount: shops.length,
-                      itemBuilder: (_, index) => _ShopMark(shops[index]),
-                    ),
-                  ),
-                ],
-              ))),
+      onAll: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const OtherShopsScreen())),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -496,41 +483,20 @@ class _ShopMark extends StatelessWidget {
   static const double width = 104;
   static const double _face = 78;
 
-  /// The mark, and room under it for a name of two lines and for whether the shop is shut.
-  static double heightOf(BuildContext context) =>
-      _face + 12 + MediaQuery.textScalerOf(context).scale(13) * 1.35 * 3;
-
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
-    final isShut = shop.temporaryClose ?? false;
-    final isAway = ShopHelper.isVacationActive(context,
-        startDate: shop.vacationStartDate,
-        endDate: shop.vacationEndDate,
-        vacationDurationType: shop.vacationDurationType,
-        vacationStatus: shop.vacationStatus,
-        isInHouseSeller: false);
+    final shut = shutWordsOf(context, shop);
 
     return LavkooPress(
       outline: RoundOutline.all(_face * .3),
-      onTap: () => RouterHelper.getTopSellerRoute(
-          action: RouteAction.push,
-          slug: shop.slug,
-          sellerId: shop.id,
-          temporaryClose: isShut,
-          vacationStatus: shop.vacationStatus ?? false,
-          vacationEndDate: shop.vacationEndDate,
-          vacationStartDate: shop.vacationStartDate,
-          vacationDurationType: shop.vacationDurationType,
-          name: shop.name,
-          banner: shop.bannerFullUrl?.path,
-          image: shop.imageFullUrl?.path),
+      onTap: () => visitShop(shop),
       child: Column(children: [
         ShopFace(
             size: _face,
             name: shop.name ?? '',
             picture: shop.imageFullUrl?.path ?? '',
-            isShut: isShut || isAway),
+            isShut: shut != null),
         const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -542,13 +508,12 @@ class _ShopMark extends StatelessWidget {
               style: textMedium.copyWith(
                   fontSize: 13, height: 1.35, color: palette.text)),
         ),
-        if (isShut || isAway)
-          Text(
-              getTranslated(
-                  isShut ? 'temporary_closed' : 'close_for_now', context)!,
+        if (shut != null)
+          Text(shut,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textRegular.copyWith(fontSize: 13, color: palette.error)),
+              style:
+                  textRegular.copyWith(fontSize: 13, color: palette.mutedText)),
       ]),
     );
   }
@@ -567,61 +532,22 @@ class HomeShopAgain extends StatelessWidget {
     final config = context.read<SplashController>().configModel;
 
     final cards = [
-      for (final one in bought)
+      for (final one in bought.take(3))
         LavkooRow(
-          title: ((one.isAddedByAdmin ?? false)
-                  ? config?.inHouseShop?.name
-                  : one.seller?.shop?.name) ??
-              '',
+          title: one.shopName(config),
           subtitle: PriceConverter.convertPrice(context, one.unitPrice),
           photo: one.thumbnailFullUrl?.path,
           trailing: Text(getTranslated('visit_again', context)!,
-              style: textBold.copyWith(fontSize: 13.5, color: palette.primary)),
-          onTap: () {
-            if (one.isAddedByAdmin ?? false) {
-              RouterHelper.getTopSellerRoute(
-                  action: RouteAction.push,
-                  sellerId: 0,
-                  fromMore: true,
-                  slug: config?.inHouseShop?.slug,
-                  temporaryClose:
-                      config?.inhouseTemporaryClose?.status ?? false,
-                  vacationStatus: config?.inhouseVacationAdd?.status,
-                  vacationEndDate: config?.inhouseVacationAdd?.vacationEndDate,
-                  vacationStartDate:
-                      config?.inhouseVacationAdd?.vacationStartDate,
-                  vacationDurationType:
-                      config?.inhouseVacationAdd?.vacationDurationType,
-                  name: config?.inHouseShop?.name,
-                  banner: config?.inHouseShop?.bannerFullUrl?.path,
-                  image: config?.inHouseShop?.imageFullUrl?.path);
-              return;
-            }
-            final shop = one.seller?.shop;
-            RouterHelper.getTopSellerRoute(
-                action: RouteAction.push,
-                slug: shop?.slug,
-                sellerId: one.seller?.id,
-                temporaryClose: shop?.temporaryClose ?? false,
-                vacationStatus: shop?.vacationStatus,
-                vacationDurationType: shop?.vacationDurationType,
-                name: shop?.name,
-                banner: shop?.bannerFullUrl?.path,
-                image: shop?.imageFullUrl?.path);
-          },
+              style: textBold.copyWith(fontSize: 14, color: palette.primary)),
+          onTap: () => one.visitAgain(config),
         ),
     ];
 
     return HomePart(
       title: 'shop_again_from_recent_store',
-      onAll: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => LavkooPage(
-                title: getTranslated('recent_store', context) ?? '',
-                slivers: [
-                  SliverToBoxAdapter(child: LavkooRows(children: cards))
-                ],
-              ))),
-      child: LavkooRows(children: cards.take(3).toList()),
+      onAll: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ShopsAgainScreen())),
+      child: LavkooRows(children: cards),
     );
   }
 }
@@ -637,45 +563,8 @@ class HomeMostSearched extends StatelessWidget {
             context.watch<ProductController>().mostSearchingProduct?.products ??
                 const [],
         onAll: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const _MostSearchedScreen())),
+            MaterialPageRoute(builder: (_) => const MostSearchedScreen())),
       );
-}
-
-class _MostSearchedScreen extends StatefulWidget {
-  const _MostSearchedScreen();
-
-  @override
-  State<_MostSearchedScreen> createState() => _MostSearchedScreenState();
-}
-
-class _MostSearchedScreenState extends State<_MostSearchedScreen> {
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<ProductController>();
-    final found = controller.mostSearchingProduct;
-
-    return LavkooPage(
-      title: getTranslated('your_most_searching', context) ?? '',
-      controller: _scroll,
-      slivers: [
-        LavkooPager(
-          controller: _scroll,
-          onPaginate: (offset) => controller.getMostSearchingProduct(offset),
-          totalSize: found?.totalSize,
-          offset: found?.offset,
-          sliver: LavkooProducts(products: found?.products ?? const []),
-        ),
-      ],
-    );
-  }
 }
 
 /// The makers, by their marks.

@@ -29,30 +29,60 @@ class LavkooName extends StatelessWidget {
     super.key,
     required this.style,
     this.maxLines = 2,
+    this.isCentred = false,
+    this.found = '',
+    this.foundStyle,
   });
 
   final String name;
   final TextStyle style;
   final int maxLines;
+  final bool isCentred;
+
+  /// What was looked for: wherever it is in the name it stands out in [foundStyle].
+  final String found;
+  final TextStyle? foundStyle;
+
+  List<TextSpan> get _parts {
+    if (found.isEmpty) return [TextSpan(text: name)];
+
+    return [
+      for (final (part, isFound) in _split(name, found))
+        TextSpan(text: part, style: isFound ? foundStyle : null),
+    ];
+  }
+
+  static Iterable<(String, bool)> _split(String name, String found) sync* {
+    var end = 0;
+    for (final match
+        in RegExp(RegExp.escape(found), caseSensitive: false, unicode: true)
+            .allMatches(name)) {
+      if (match.start > end) yield (name.substring(end, match.start), false);
+      yield (match[0]!, true);
+      end = match.end;
+    }
+    if (end < name.length) yield (name.substring(end), false);
+  }
 
   @override
   Widget build(BuildContext context) {
     final direction = directionOf(name);
     final written = DefaultTextStyle.of(context).style.merge(style);
 
+    final words = TextSpan(style: written, children: _parts);
+
     return _EvenLines(
-      measure: TextSpan(text: name, style: written),
+      measure: words,
       direction: direction,
       scaler: MediaQuery.textScalerOf(context),
       maxLines: maxLines,
-      child: Text(
-        name,
-        style: style,
+      child: Text.rich(
+        words,
         strutStyle: exactLines(written),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         textDirection: direction,
-        textAlign: beginningOf(context),
+        textAlign: isCentred ? TextAlign.center : beginningOf(context),
       ),
     );
   }

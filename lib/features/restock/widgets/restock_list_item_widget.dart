@@ -1,124 +1,196 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_name.dart';
-import 'package:syriapharmacy/common/page/lavkoo_price.dart';
-import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/common/basewidget/orders_from_a_card.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_shelf.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
+import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/domain/models/restock_product_model.dart';
-import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/features/restock/widgets/glass_bell.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// A product that is waited for: its picture in a niche with the bell that will ring, and the way to wait no longer.
+/// One product the customer waits for, on a board of its own: under a glass bell for as long as the shop has none, and in the light, with
+/// the way into the basket, once it is there again. What is no longer waited for goes, and the boards below move up.
 class RestockListItemWidget extends StatefulWidget {
-  final Data awaited;
-  const RestockListItemWidget({super.key, required this.awaited});
+  const RestockListItemWidget(this.awaited, {super.key});
+
+  final AwaitedProduct awaited;
 
   @override
   State<RestockListItemWidget> createState() => _RestockListItemWidgetState();
 }
 
 class _RestockListItemWidgetState extends State<RestockListItemWidget> {
-  bool _isGoing = false;
+  final GlobalKey _photo = GlobalKey();
+  bool _isLeaving = false;
 
-  Future<void> _waitNoLonger() async {
+  static const Size _bell = Size(116, 158);
+
+  Product get _product => widget.awaited.product!;
+
+  Future<void> _stopWaiting() async {
+    final isSure = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _StopWaiting(widget.awaited),
+    );
+    if (!mounted || isSure != true) return;
+
     final restock = context.read<RestockController>();
-    final index =
-        restock.restockProductModel?.data?.indexOf(widget.awaited) ?? -1;
-    if (_isGoing || index < 0) return;
-    setState(() => _isGoing = true);
-    await restock.deleteRestockProduct('${widget.awaited.id}', '', index);
-    if (mounted) setState(() => _isGoing = false);
+    final time = LavkooMotion.of(context).time(MotionFeature.wishlist, 1);
+    if (!await restock.forget(widget.awaited)) return;
+    if (mounted) setState(() => _isLeaving = true);
+    await Future<void>.delayed(time);
+    restock.takeAway(widget.awaited);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final product = widget.awaited.product;
-    final variant = widget.awaited.variant ?? '';
-    final hasDiscount = (product?.discount ?? 0) > 0;
+  Widget build(BuildContext context) => AnimatedAlign(
+        duration: LavkooMotion.of(context).time(MotionFeature.wishlist, 1),
+        curve: LavkooMotion.of(context).curve,
+        alignment: Alignment.topCenter,
+        heightFactor: _isLeaving ? 0 : 1,
+        child: AnimatedOpacity(
+          duration: LavkooMotion.of(context).time(MotionFeature.wishlist, .6),
+          opacity: _isLeaving ? 0 : 1,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 30),
+            child: Column(children: [_standing(context), _under(context)]),
+          ),
+        ),
+      );
+
+  Widget _standing(BuildContext context) =>
+      Stack(alignment: Alignment.bottomCenter, children: [
+        const LavkooBoard(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+              LavkooPage.gutter, 0, LavkooPage.gutter, LavkooBoard.top),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            const SizedBox(width: 6),
+            SizedBox.fromSize(size: _bell, child: _underGlass()),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ProductWords(_product,
+                          size: 16, maxLines: 3, hasRating: false),
+                      const SizedBox(height: 10),
+                      _Awaited(widget.awaited),
+                    ]),
+              ),
+            ),
+          ]),
+        ),
+      ]);
+
+  Widget _underGlass() {
+    final tag = 'awaited-${widget.awaited.id}';
+    final picture = _product.thumbnailFullUrl?.path;
 
     return LavkooPress(
-      outline: RoundOutline(look.cardCorners),
       onTap: () => RouterHelper.getProductDetailsRoute(
           action: RouteAction.push,
-          productId: product?.id,
-          slug: product?.slug),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 12),
-        child: Row(children: [
-          _picture(product?.thumbnailFullUrl?.path ?? ''),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LavkooName(product?.name ?? '',
-                      style: tajawalHeavy.copyWith(
-                          fontSize: 16,
-                          height: 1.45,
-                          color: look.palette.text)),
-                  if (variant.isNotEmpty)
-                    Text(variant,
-                        textDirection: directionOf(variant),
-                        textAlign: beginningOf(context),
-                        style: textRegular.copyWith(
-                            fontSize: 14,
-                            height: 1.6,
-                            color: look.palette.mutedText)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                      spacing: 10,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        LavkooPrice(
-                            PriceConverter.convertPrice(
-                                context, product?.unitPrice,
-                                discountType: product?.discountType,
-                                discount: product?.discount),
-                            size: 19),
-                        if (hasDiscount)
-                          LavkooFormerPrice(PriceConverter.convertPrice(
-                              context, product?.unitPrice)),
-                      ]),
-                ]),
-          ),
-          SizedBox.square(
-            dimension: 48,
-            child: _isGoing
-                ? const Center(child: LavkooRings(width: 30))
-                : LavkooRoundGlass(
-                    icon: Icons.notifications_off_outlined,
-                    label: getTranslated('remove', context)!,
-                    onTap: _waitNoLonger),
-          ),
-        ]),
+          productId: _product.id,
+          slug: _product.slug,
+          heroTag: tag,
+          image: picture),
+      outline: const NicheOutline(foot: 4),
+      label: _product.name,
+      child: GlassBell(
+        lifted: widget.awaited.isBack ? 1 : 0,
+        photo: SharedPhoto(
+          tag: tag,
+          child: CustomImageWidget(key: _photo, image: picture ?? ''),
+        ),
       ),
     );
   }
 
-  Widget _picture(String path) => SizedBox(
-        width: 92,
-        height: 108,
-        child: Stack(clipBehavior: Clip.none, children: [
-          LavkooNiche(
-              width: 92,
-              height: 108,
-              child: CustomImageWidget(image: path, width: 92, height: 108)),
-          const PositionedDirectional(
-            end: -10,
-            bottom: -4,
-            child: LavkooStill(LavkooScene.bell, size: 44, hasHalo: false),
+  Widget _under(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(
+            start: LavkooPage.gutter + 6, end: LavkooPage.gutter - 6),
+        child: Row(children: [
+          Expanded(child: ProductPrice(_product, size: 20)),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: _stopWaiting,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: LavkooLook.of(context).palette.mutedText,
+              textStyle: textMedium.copyWith(fontSize: 14),
+            ),
+            child: Text(getTranslated('stop_waiting', context)!),
           ),
+          if (widget.awaited.isBack)
+            OrderRoundButton(product: _product, photo: _photo),
         ]),
+      );
+}
+
+/// Which kind of the product is awaited; or that it is there again.
+class _Awaited extends StatelessWidget {
+  const _Awaited(this.awaited);
+
+  final AwaitedProduct awaited;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final kind = oneAfterAnother(context, awaited.kind.map(keptApart));
+    final words = textMedium.copyWith(
+        fontSize: 14, height: 1.45, color: look.palette.mutedText);
+
+    if (awaited.isBack) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (kind.isNotEmpty) ...[
+          Text(kind, style: words),
+          const SizedBox(height: 6),
+        ],
+        LavkooStatus(getTranslated('here_again', context)!,
+            tone: LavkooTone.good),
+      ]);
+    }
+    return Text(
+        kind.isEmpty
+            ? getTranslated('is_awaited', context)!
+            : getTranslated('is_awaited_kind', context)!
+                .replaceFirst('{kind}', kind),
+        style: words);
+  }
+}
+
+/// Says plainly what comes of it, and closes with the answer.
+class _StopWaiting extends StatelessWidget {
+  const _StopWaiting(this.awaited);
+
+  final AwaitedProduct awaited;
+
+  @override
+  Widget build(BuildContext context) => LavkooConfirm(
+        photo: awaited.product?.thumbnailFullUrl?.path,
+        title: getTranslated('stop_waiting_asked', context)!,
+        note: getTranslated('stop_waiting_note', context)!
+            .replaceFirst('{name}', awaited.product?.name ?? ''),
+        cancel: getTranslated('go_on_waiting', context),
+        confirm: getTranslated('stop_waiting', context)!,
+        onConfirm: () => Navigator.of(context).pop(true),
       );
 }

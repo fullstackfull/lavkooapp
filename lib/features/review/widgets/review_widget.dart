@@ -5,6 +5,7 @@ import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product_details/screens/product_image_screen.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_model.dart';
+import 'package:syriapharmacy/features/review/widgets/guest_book.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/custom_theme_colors.dart';
@@ -34,9 +35,13 @@ class ReviewList extends StatelessWidget {
 /// What one customer says: who, how many stars, the words, the photographs, and what the shop
 /// answered.
 class ReviewWidget extends StatelessWidget {
-  const ReviewWidget({super.key, required this.reviewModel});
+  const ReviewWidget(
+      {super.key, required this.reviewModel, this.isInABook = false});
 
   final ReviewModel reviewModel;
+
+  /// Whether it stands in a [GuestBook], into which its photographs are put as prints.
+  final bool isInABook;
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +57,8 @@ class ReviewWidget extends StatelessWidget {
           _Words(words),
         ],
         if (photos.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _Photos(photos),
+          SizedBox(height: isInABook ? 16 : 12),
+          isInABook ? _Prints(photos) : _Photos(photos),
         ],
         if (reviewModel.reply case final reply?) ...[
           const SizedBox(height: 14),
@@ -138,11 +143,7 @@ class _Photos extends StatelessWidget {
         itemBuilder: (context, index) => LavkooPress(
           outline: outline,
           label: '${index + 1} / ${photos.length}',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => ProductImageScreen(
-                  title: getTranslated('reviews', context),
-                  imageList: photos,
-                  initial: index))),
+          onTap: () => _open(context, photos, index),
           child: SizedBox.square(
             dimension: _size,
             child: LavkooWindow(
@@ -155,6 +156,36 @@ class _Photos extends StatelessWidget {
     );
   }
 }
+
+/// The same photographs as they lie in a [GuestBook], beside and under each other.
+class _Prints extends StatelessWidget {
+  const _Prints(this.photos);
+
+  final List<ImageFullUrl> photos;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 10,
+        runSpacing: 14,
+        children: [
+          for (final (at, photo) in photos.indexed)
+            LavkooPress(
+              outline: RoundOutline.all(3),
+              label: '${at + 1} / ${photos.length}',
+              onTap: () => _open(context, photos, at),
+              child: PrintInABook(
+                  at: at, child: CustomImageWidget(image: photo.path ?? '')),
+            ),
+        ],
+      );
+}
+
+void _open(BuildContext context, List<ImageFullUrl> photos, int first) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ProductImageScreen(
+            title: getTranslated('reviews', context),
+            imageList: photos,
+            initial: first)));
 
 /// What the shop answered, set in from the side it begins at.
 class _Answer extends StatelessWidget {
@@ -178,7 +209,7 @@ class _Answer extends StatelessWidget {
           Text(getTranslated('reply_by_seller', context) ?? '',
               style: textBold.copyWith(fontSize: 14, color: look.palette.text)),
           if (reply.createdAt case final day?)
-            Text(DateConverter.dateTimeStringToMonthDateAndTime(day),
+            Text(DateConverter.compareDates(day),
                 style: textRegular.copyWith(
                     fontSize: 13, height: 1.7, color: look.palette.mutedText)),
         ]),

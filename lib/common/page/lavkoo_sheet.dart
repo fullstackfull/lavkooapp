@@ -114,10 +114,8 @@ class LavkooSheet extends StatelessWidget {
           decoration: PaneDecoration.of(look,
               kind: PaneKind.solid,
               isUnderLamp: true,
-              outline: RoundOutline(BorderRadius.vertical(
-                  top: Radius.circular(look.shape.radiusCard == 0
-                      ? 0
-                      : look.shape.radiusCard + 6)))),
+              outline: SheetOutline(
+                  look.shape.radiusCard == 0 ? 0 : look.shape.radiusCard + 6)),
           child: Material(
             type: MaterialType.transparency,
             child: SafeArea(
