@@ -148,7 +148,7 @@ Words never lie on a photograph without the night under them. Photographs decode
 | `LavkooStepper` | a quantity; with `onWrite` a touch on the number lets it be typed | `LavkooStepper(look: look, quantity: 2, …)` |
 | `LavkooSearchField` | a field that finds; `drawnOn(look)` for a field of another kind | `LavkooSearchField(controller: …, hint: …, onSearch: …)` |
 | `SearchExamples` | what may be asked, one after the other, in the field's hint | `SearchExamples(usual: hint, builder: …)` |
-| `LavkooTick` | a sentence one agrees to | `LavkooTick(label: …, isChosen: true, onTap: …)` |
+| `LavkooTick` | whether something is chosen or agreed to; with `words` the whole line is one thing to touch and is read once | `LavkooTick(label: …, isChosen: true, onTap: …, words: Text(…))` |
 
 **A form** stands in groups that say what they ask for: `LavkooFieldGroup('who you are', children: [CustomTextFieldWidget(…), …])`. A field carries its name inside it, lifts it as it is written in, and says beside itself what is wrong with it; `fieldPlate(look, …)` is that plate for a field of another kind. What is one of a closed list is a `LavkooChosenField`, which looks like a field and opens a sheet.
 
@@ -261,7 +261,8 @@ Nothing moves for ever, nothing follows a finger with a light, nothing that was 
 - **Waiting** is drawn as the thing that is coming: `LavkooBones` with `LavkooBone` in the outline of what will stand there, or a ready one: `LavkooSkeleton`, `ProductShimmer`, `LavkooArchRow.bones()`, `LavkooSmallProductBones`. No spinner in a window. `LavkooRings` is for a short wait inside something, such as the next page of a list.
 - **Gone**: `LavkooLeaving(members: lines, idOf: …, builder: …)` folds away the line that is no longer in a list, and what stood under it comes up.
 - **Nothing** is a scene, one line that says what is missing, and a way on: `LavkooEmpty(scene: LavkooScene.bagEmpty, title: …, note: …, action: CustomButton(…))`. Where it helps, products or categories follow.
-- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come.
+- **No answer** is `LavkooNoAnswer`, which `LavkooPage` shows by itself while the shop does not answer. Where the shop answered and refused, `LavkooAskAgain(onAsk: …)` stands in the place of what did not come, and its button tells while it asks. The page says it, so the controller says nothing more: `ApiChecker.checkApi(answer, isQuiet: true)`.
+- **A list one can leave** while its answer is on the way (another heading, another talk) counts what it asked for with `NewestList`, and gives up what comes too late.
 
 Scenes (`LavkooScene`) are our own pictures: bag, bag full, bell, bottle empty, low and full, candle out (no answer), card, chat, door (delivered), gift, heart, hourglass, lipstick chart (no figures yet), lock, megaphone, parcel, parcel open, pin, receipt, rings, rings apart, search none, shelf (no products), star, ticket, van. `LavkooStill` draws one, `LavkooHalo` is the light behind it. `LavkooFilmStrip` plays one of six short films once, or shows a level (`LavkooFilm.bottleLevel`).
 

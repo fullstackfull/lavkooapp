@@ -180,7 +180,7 @@ class DoorSign extends StatelessWidget {
   }
 }
 
-/// Something agreed to, with the words that say what. The words tick it as well.
+/// Something agreed to, with the words that say what.
 class DoorTick extends StatelessWidget {
   const DoorTick(
       {super.key,
@@ -193,25 +193,14 @@ class DoorTick extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: look.innerCorners,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        LavkooTick(label: label, isChosen: isOn, onTap: onTap),
-        Flexible(
-          child: ExcludeSemantics(
-            child: Text(label,
-                style: textRegular.copyWith(
-                    fontSize: 15, color: look.palette.text)),
-          ),
-        ),
-        const SizedBox(width: 8),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => LavkooTick(
+        label: label,
+        isChosen: isOn,
+        onTap: onTap,
+        words: Text(label,
+            style: textRegular.copyWith(
+                fontSize: 15, color: LavkooLook.of(context).palette.text)),
+      );
 }
 
 /// The word between two ways of doing the same thing.

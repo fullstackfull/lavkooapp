@@ -70,14 +70,24 @@ class MarketingConsentBoxes extends StatelessWidget {
                 height: 1.5,
                 color: LavkooLook.of(context).palette.text),
           ),
-          for (final String channel in asked.channels)
-            _ChannelBox(
-              channel: channel,
-              isTicked: ticked.contains(channel),
-              onTap: () => onChanged(_withToggled(channel)),
-            ),
+          for (final String channel in asked.channels) _rowOf(channel, context),
         ],
       ),
+    );
+  }
+
+  Widget _rowOf(String channel, BuildContext context) {
+    final String name = labelFor(channel, context);
+
+    return LavkooTick(
+      label: name,
+      isChosen: ticked.contains(channel),
+      onTap: () => onChanged(_withToggled(channel)),
+      words: Text(name,
+          style: textRegular.copyWith(
+              fontSize: 14.5,
+              height: 1.45,
+              color: LavkooLook.of(context).palette.text)),
     );
   }
 
@@ -89,39 +99,5 @@ class MarketingConsentBoxes extends StatelessWidget {
     }
 
     return next;
-  }
-}
-
-/// One channel: its name, and the lamp that says whether the shop may write there.
-class _ChannelBox extends StatelessWidget {
-  const _ChannelBox({
-    required this.channel,
-    required this.isTicked,
-    required this.onTap,
-  });
-
-  final String channel;
-  final bool isTicked;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = MarketingConsentBoxes.labelFor(channel, context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: LavkooLook.of(context).innerCorners,
-      child: Row(children: <Widget>[
-        LavkooTick(label: name, isChosen: isTicked, onTap: onTap),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(name,
-              style: textRegular.copyWith(
-                  fontSize: 14.5,
-                  height: 1.45,
-                  color: LavkooLook.of(context).palette.text)),
-        ),
-      ]),
-    );
   }
 }
