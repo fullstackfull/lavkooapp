@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_goal.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
@@ -579,6 +582,44 @@ void main() {
     await show(true, isReduced: true);
     await tester.pump(const Duration(milliseconds: 120));
     expect(light(), 1);
+  });
+
+  testWidgets('what scrolls away is gone under the header and a pinned row',
+      (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(RepaintBoundary(
+      child: wearing(
+        lookOf(const {}, Brightness.dark),
+        const LavkooPage(title: 'Categories', hasBack: false, slivers: [
+          LavkooPinned(child: SizedBox.expand()),
+          SliverToBoxAdapter(
+              child: ColoredBox(
+                  color: Color(0xFFFF0000),
+                  child: SizedBox(height: 2000, width: double.infinity))),
+        ]),
+      ),
+    ));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    final (red, width) = (await tester.runAsync(() async {
+      final drawn = await tester
+          .renderObject<RenderRepaintBoundary>(
+              find.byType(RepaintBoundary).first)
+          .toImage();
+      final bytes = (await drawn.toByteData())!;
+      final width = drawn.width;
+      drawn.dispose();
+      return (bytes, width);
+    }))!;
+    int redAt(double y) => red.getUint8((y.toInt() * width + 8) * 4);
+    for (var y = 0.0; y < 119; y++) {
+      expect(redAt(y), lessThan(80), reason: 'at $y');
+    }
+    expect(redAt(200), 255);
   });
 
   testWidgets('the ground lies under a page and takes no touch from it',

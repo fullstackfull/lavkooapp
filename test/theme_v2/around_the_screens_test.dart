@@ -486,6 +486,29 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('its name is written once where its sections begin with it',
+      (tester) async {
+    final shop = _Shop('shop-products', [_words('The screen'), _itself()]);
+    await open(tester, shop, const _Screen(slug: 'shop-products', rows: 12));
+    double light() => tester
+        .widget<Opacity>(find
+            .ancestor(
+                of: find.text('The screen').first,
+                matching: find.byType(Opacity))
+            .first)
+        .opacity;
+    expect(light(), 1);
+
+    await answer(tester, shop);
+    expect(find.text('The screen'), findsNWidgets(2));
+    expect(light(), 0);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(light(), 1, reason: 'what it began with is gone');
+    await leave(tester);
+  });
+
   testWidgets(
       'a strip stands above the bar of the screen, which it leaves free',
       (tester) async {

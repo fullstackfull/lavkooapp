@@ -87,6 +87,14 @@ class ScreenParts {
                     SizedBox(height: height == 0 ? 0 : height + 12)),
       );
 
+  /// Whether what stands first over the screen writes this [name] of it already.
+  bool begins(String name) {
+    final state = _state;
+    if (state == null || !state._isAboveShown) return false;
+    final first = state._above.first;
+    return first.title == name || first.cards?.firstOrNull?.title == name;
+  }
+
   ScreenHeading get heading =>
       ScreenHeading.values
           .where((kind) =>

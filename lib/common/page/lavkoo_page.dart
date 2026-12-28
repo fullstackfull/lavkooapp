@@ -116,6 +116,7 @@ class LavkooPage extends StatelessWidget {
                     : null),
             actions: actions,
             heading: parts.heading,
+            isWrittenBelow: parts.begins(title),
           ),
         ),
         SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),
@@ -211,11 +212,15 @@ class _Header extends SliverPersistentHeaderDelegate {
     required this.leading,
     required this.actions,
     required this.heading,
+    required this.isWrittenBelow,
   });
 
   final LavkooLook look;
   final String title;
   final String? subtitle;
+
+  /// Whether the page itself begins with its name. The header then says it only once that is gone.
+  final bool isWrittenBelow;
   final double top;
   final TextScaler text;
   final Widget? leading;
@@ -231,10 +236,12 @@ class _Header extends SliverPersistentHeaderDelegate {
       heading == ScreenHeading.center ||
       look.components.header == LookHeader.centered;
 
-  double get _name => _isCentred
-      ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
-      : text.scale(_large) * 1.35 +
-          (subtitle == null ? 8 : text.scale(13) * 1.5 + 10);
+  double get _name => isWrittenBelow
+      ? 0
+      : _isCentred
+          ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
+          : text.scale(_large) * 1.35 +
+              (subtitle == null ? 8 : text.scale(13) * 1.5 + 10);
 
   /// Where the name stands under the edge of the screen: below the buttons, or higher where there
   /// are none.
@@ -250,9 +257,14 @@ class _Header extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
     final most = maxExtent - minExtent;
-    final gathered = (shrink / math.max(1, most)).clamp(0.0, 1.0);
+    final gathered =
+        isWrittenBelow ? 1.0 : (shrink / math.max(1, most)).clamp(0.0, 1.0);
     final isUnder = overlaps || shrink > most;
-    final strength = isUnder ? 1.0 : gathered;
+    final strength = isWrittenBelow
+        ? (shrink / 24).clamp(0.0, 1.0)
+        : isUnder
+            ? 1.0
+            : gathered;
     final isPlain = heading == ScreenHeading.plain;
     final isCapsule = !isPlain && look.components.header == LookHeader.capsule;
     final inset = isCapsule ? 8.0 * strength : 0.0;
@@ -261,13 +273,13 @@ class _Header extends SliverPersistentHeaderDelegate {
     final size = _isCentred ? _small : lerpDouble(_large, _small, gathered)!;
 
     return Stack(clipBehavior: Clip.none, children: [
-      // The page's own ground behind the clock, where a floating header leaves a gap that the page would run through.
+      // The page's own ground behind the clock and around a floating header, where the page would run through.
       if (isCapsule || isPlain)
         Positioned(
           left: 0,
           right: 0,
           top: 0,
-          height: isPlain ? top + _row + 14 : top + _row * .6,
+          height: top + _row + 5,
           child: LavkooGroundPatch(strength: strength),
         ),
       Positioned(
@@ -312,19 +324,22 @@ class _Header extends SliverPersistentHeaderDelegate {
         child: Align(
           alignment:
               _isCentred ? Alignment.center : AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tajawalBlack.copyWith(
-                  fontSize: size, height: 1.25, color: look.palette.text),
+          child: Opacity(
+            opacity: isWrittenBelow ? (shrink / _row).clamp(0, 1) : 1,
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tajawalBlack.copyWith(
+                    fontSize: size, height: 1.25, color: look.palette.text),
+              ),
             ),
           ),
         ),
       ),
-      if (subtitle case final subtitle? when gathered < 1)
+      if (subtitle case final subtitle? when gathered < 1 && !isWrittenBelow)
         PositionedDirectional(
           start: 20,
           end: 20,
@@ -356,7 +371,8 @@ class _Header extends SliverPersistentHeaderDelegate {
       old.text != text ||
       old.leading != leading ||
       old.actions != actions ||
-      old.heading != heading;
+      old.heading != heading ||
+      old.isWrittenBelow != isWrittenBelow;
 }
 
 /// A round button of a header: 48 for the finger, 40 for the eye.

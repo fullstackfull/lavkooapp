@@ -225,9 +225,11 @@ class _Pinned extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) => Stack(
         fit: StackFit.expand,
+        clipBehavior: Clip.none,
         children: [
           // What scrolls beneath it goes out in the ground of the page.
           Positioned.fill(
+            top: -LavkooGroundPatch.softness,
             bottom: -LavkooGroundPatch.softness,
             child: LavkooGroundPatch(strength: overlaps ? 1 : 0),
           ),

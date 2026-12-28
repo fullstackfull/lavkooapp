@@ -54,17 +54,23 @@ class LavkooGroundPatch extends StatelessWidget {
       : IgnorePointer(
           child: Opacity(
             opacity: strength,
-            child: CustomPaint(
-              painter: _PatchPainter(
-                LavkooLook.of(context).garden,
-                screen: MediaQuery.sizeOf(context),
-                softEdge: softEdge,
-                isAtTheFoot: isAtTheFoot,
+            child: Builder(
+              builder: (place) => CustomPaint(
+                painter: _PatchPainter(
+                  LavkooLook.of(context).garden,
+                  screen: MediaQuery.sizeOf(context),
+                  softEdge: softEdge,
+                  isAtTheFoot: isAtTheFoot,
+                  top: () => _topOf(place),
+                ),
+                child: const SizedBox.expand(),
               ),
-              child: const SizedBox.expand(),
             ),
           ),
         );
+
+  static double _topOf(BuildContext place) =>
+      (place.findRenderObject()! as RenderBox).localToGlobal(Offset.zero).dy;
 }
 
 @visibleForTesting
@@ -86,12 +92,16 @@ class _PatchPainter extends CustomPainter {
     required this.screen,
     required this.softEdge,
     required this.isAtTheFoot,
+    required this.top,
   });
 
   final GardenColors garden;
   final Size screen;
   final double softEdge;
   final bool isAtTheFoot;
+
+  /// How far down the screen the patch begins, known once it is laid out.
+  final ValueGetter<double> top;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,7 +110,7 @@ class _PatchPainter extends CustomPainter {
       ..saveLayer(whole, Paint())
       ..save()
       ..clipRect(whole)
-      ..translate(0, isAtTheFoot ? size.height - screen.height : 0);
+      ..translate(0, -top());
     _paintGround(canvas, screen, garden);
     canvas
       ..restore()
