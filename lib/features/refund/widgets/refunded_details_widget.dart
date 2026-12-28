@@ -170,9 +170,7 @@ class _Reason extends StatelessWidget {
                   label: getTranslated('picture_of_pictures', context)!
                       .replaceAll('{number}', '${index + 1}')
                       .replaceAll('{count}', '${pictures.length}'),
-                  onTap: () => showDialog(
-                      context: context,
-                      builder: (_) => ImageDialog(imageUrl: picture)),
+                  onTap: () => ImageDialog.open(context, picture),
                   child: LavkooWindow(
                     outline: const NicheOutline(),
                     child: CustomImageWidget(

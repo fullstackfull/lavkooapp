@@ -47,10 +47,11 @@ class OrderAgainCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: InkWell(
-                onTap: () => showDialog(
-                    context: context,
-                    builder: (_) => ImageDialog(
-                        imageUrl: thing.product?.thumbnailFullUrl?.path ?? '')),
+                onTap: switch (thing.product?.thumbnailFullUrl?.path) {
+                  final picture? when picture.isNotEmpty => () =>
+                      ImageDialog.open(context, picture),
+                  _ => null,
+                },
                 child: LavkooNiche(
                   width: 56,
                   height: 68,

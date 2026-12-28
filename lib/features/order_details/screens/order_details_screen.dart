@@ -348,9 +348,7 @@ class _DeliveryPictures extends StatelessWidget {
               final picture = '${pictures[index].imageFullUrl?.path}';
               return LavkooPress(
                 outline: outline,
-                onTap: () => showDialog(
-                    context: context,
-                    builder: (_) => ImageDialog(imageUrl: picture)),
+                onTap: () => ImageDialog.open(context, picture),
                 child: LavkooWindow(
                   outline: outline,
                   child: CustomImageWidget(
