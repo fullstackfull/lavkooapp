@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/features/dashboard/models/navigation_model.dart';
 import 'package:syriapharmacy/features/dashboard/widgets/lavkoo_nav_bar.dart';
-import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/helper/payment_method_words.dart';
 
 import '../app_screen_harness.dart';

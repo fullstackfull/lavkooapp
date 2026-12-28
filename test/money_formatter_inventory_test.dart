@@ -45,11 +45,8 @@ const Map<String, _Looked> _looked = <String, _Looked>{
           count: 1,
           use: _Use.rating,
           reason: 'what customers gave a product that is compared'),
-  'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
-      _Looked(
-          count: 2,
-          use: _Use.rating,
-          reason: 'the rating of an entry of a taxonomy section'),
+  'lib/features/dynamic_theme/widgets/shop_shelves.dart':
+      _Looked(count: 2, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/dynamic_theme/widgets/theme_shop_header.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/health/calculators/bmi_calculator_screen.dart': _Looked(

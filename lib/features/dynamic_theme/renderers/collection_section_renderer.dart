@@ -10,7 +10,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
-import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
@@ -756,7 +756,7 @@ class _Comparison extends StatelessWidget {
                         children: [
                           Text(name,
                               style: TextStyle(
-                                  color: style.mutedText, fontSize: 12)),
+                                  color: style.mutedText, fontSize: 13)),
                           const SizedBox(height: 2),
                           Text(fact,
                               textDirection: directionOf(fact),
