@@ -100,7 +100,7 @@ class ProductSigns extends StatelessWidget {
 }
 
 class _Sign extends StatelessWidget {
-  const _Sign({required this.look, required this.sign, this.size = 11.5});
+  const _Sign({required this.look, required this.sign, this.size = 13});
 
   final LavkooLook look;
   final ThemeSettings sign;
@@ -126,8 +126,8 @@ class _Sign extends StatelessWidget {
             : null,
       ),
       child: Text(sign.string('text')!,
-          maxLines: size > 12 ? null : 2,
-          overflow: size > 12 ? null : TextOverflow.ellipsis,
+          maxLines: size > 13 ? null : 2,
+          overflow: size > 13 ? null : TextOverflow.ellipsis,
           style: textBold.copyWith(fontSize: size, height: 1.5, color: ink)),
     );
   }

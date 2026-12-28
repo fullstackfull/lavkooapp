@@ -320,8 +320,8 @@ void main() {
       await page(tester, look, card(aProduct(stock: stock)));
       expect(
           find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
-      expect(
-          find.text('Add to cart'), stock > 0 ? findsOneWidget : findsNothing);
+      expect(find.byTooltip('Add to cart'),
+          stock > 0 ? findsOneWidget : findsNothing);
       expect(
           find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
           reason: 'the sign on the photo stays');

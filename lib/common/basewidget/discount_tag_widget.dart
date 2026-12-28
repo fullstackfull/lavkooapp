@@ -50,8 +50,8 @@ class DiscountTagWidget extends StatelessWidget {
                       productModel.unitPrice,
                       productModel.discount,
                       productModel.discountType),
-              style: textBold.copyWith(
-                  color: look.palette.onAccent, fontSize: 12.5),
+              style:
+                  textBold.copyWith(color: look.palette.onAccent, fontSize: 13),
               textAlign: TextAlign.center,
             ),
           )),

@@ -1,0 +1,247 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_stepper.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
+
+import '../the_apps_letters.dart';
+import 'worn.dart';
+
+/// The parts that things are sold with keep what they promise: a name is read whole and in its own direction, prices are the words that
+/// were given, a count is changed only where it may be, and what is on its way rests where nothing may move.
+void main() {
+  setUpAll(readTheAppsLetters);
+
+  const style = TextStyle(fontSize: 16, height: 1.3);
+
+  Future<RenderParagraph> named(WidgetTester tester, String name, double width,
+      {String language = 'ar'}) async {
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+                width: width,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [LavkooName(name, style: style)]))),
+        language: language));
+    return tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(name), matching: find.byType(RichText)));
+  }
+
+  List<double> widthsOf(RenderParagraph name) {
+    final text = TextPainter(
+        text: name.text,
+        textDirection: name.textDirection,
+        maxLines: name.maxLines)
+      ..layout(maxWidth: name.size.width);
+    return [for (final line in text.computeLineMetrics()) line.width];
+  }
+
+  group('a name', () {
+    testWidgets('leaves no number alone on its last line', (tester) async {
+      const name = 'كريم مرطب للوجه من الورد الطائفي 2';
+      final text = TextPainter(
+          text: TextSpan(
+              text: name, style: style.copyWith(fontFamily: 'Tajawal')),
+          textDirection: TextDirection.rtl)
+        ..layout();
+      // Wide enough for all of it but the number.
+      final lines = widthsOf(await named(tester, name, text.width - 6));
+
+      expect(lines, hasLength(2));
+      expect(lines.last, greaterThan(lines.first * .5));
+      expect(find.text(name), findsOneWidget);
+    });
+
+    testWidgets('is read in its own direction and begins where the page does',
+        (tester) async {
+      final latin = await named(tester, 'Rose Oud Eau de Parfum', 300);
+      expect(latin.textDirection, TextDirection.ltr);
+      expect(tester.getTopRight(find.byType(LavkooName)).dx, 800);
+
+      final arabic =
+          await named(tester, 'عطر الورد والعود', 300, language: 'en');
+      expect(arabic.textDirection, TextDirection.rtl);
+      expect(tester.getTopLeft(find.byType(LavkooName)).dx, 0);
+    });
+
+    testWidgets('has all of its room where it is longer than its lines',
+        (tester) async {
+      const name = 'كريم مرطب للوجه من الورد الطائفي وماء الورد والعسل الجبلي';
+      final long = await named(tester, name, 120);
+      expect(long.didExceedMaxLines, isTrue);
+      expect(tester.getSize(find.byType(LavkooName)).width, 120);
+    });
+  });
+
+  testWidgets('a price tells what it is, what it was and what is taken off',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        LavkooPrice('SAR 72.00',
+            former: 'SAR 96.00', saving: LavkooSaving.written(25))));
+
+    for (final words in ['SAR 72.00', 'SAR 96.00', '−25%']) {
+      expect(find.text(words), findsOneWidget, reason: words);
+    }
+  });
+
+  testWidgets('a count waits for the shop\'s answer', (tester) async {
+    final steps = <String>[];
+    Widget stepper({required int quantity, required bool isBusy}) => wearing(
+        lookOf(),
+        Center(
+            child: SizedBox(
+                width: 160,
+                child: LavkooStepper(
+                    look: lookOf(),
+                    quantity: quantity,
+                    isRemoving: quantity == 1,
+                    isBusy: isBusy,
+                    onLess: () => steps.add('less'),
+                    onMore: () => steps.add('more')))));
+
+    await tester.pumpWidget(stepper(quantity: 1, isBusy: false));
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpWidget(stepper(quantity: 1, isBusy: true));
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    expect(steps, ['more']);
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.pumpWidget(stepper(quantity: 2, isBusy: false));
+    await tester.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.remove_rounded));
+    expect(steps, ['more', 'less']);
+  });
+
+  testWidgets('an arch is as high as it says under any of its names',
+      (tester) async {
+    const names = ['عطور', 'العناية بالبشرة والجسم'];
+    for (final scale in [1.0, 1.6]) {
+      late double height;
+      await tester.pumpWidget(wearing(lookOf(), Builder(builder: (context) {
+        height = LavkooArch.heightOf(context, 96, names: names);
+        return Align(
+            alignment: Alignment.topCenter,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final name in names)
+                LavkooArch(name: name, picture: null, onTap: () {}),
+            ]));
+      }), language: 'ar', textScale: scale));
+      final highest = names
+          .map((name) => tester
+              .getSize(find.ancestor(
+                  of: find.text(name), matching: find.byType(LavkooArch)))
+              .height)
+          .reduce((one, other) => one > other ? one : other);
+      expect(highest, closeTo(height, .5), reason: '$scale');
+    }
+  });
+
+  group('what is on its way', () {
+    testWidgets('is heard of once and not read bone by bone', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(wearing(
+          lookOf(),
+          const LavkooBones(
+              child: Column(children: [
+            LavkooBones(child: LavkooBone(width: 90, height: 90)),
+            LavkooBone(width: 90, height: 12),
+          ]))));
+      final said = MaterialLocalizations.of(
+              tester.element(find.byType(LavkooBones).first))
+          .refreshIndicatorSemanticLabel;
+      expect(find.bySemanticsLabel(said), findsOneWidget);
+      semantics.dispose();
+    });
+
+    for (final (reason, groups, isReduced) in [
+      ('the phone', <String, dynamic>{}, true),
+      (
+        'the theme',
+        <String, dynamic>{
+          'components': {'loading': 'none'}
+        },
+        false
+      ),
+    ]) {
+      testWidgets('rests where $reason asks for it', (tester) async {
+        await tester.pumpWidget(wearing(lookOf(groups),
+            const LavkooBones(child: LavkooBone(width: 90, height: 90)),
+            isReduced: isReduced));
+        await tester.pump();
+        expect(tester.hasRunningAnimations, isFalse);
+      });
+    }
+  });
+
+  testWidgets(
+      'a finger that swipes a row finds things there and not on their way',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+        lookOf(),
+        SizedBox(
+            height: 200,
+            child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemExtent: 300,
+                itemCount: 12,
+                itemBuilder: (_, index) =>
+                    LavkooReveal(child: Text('part $index'))))));
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(const Offset(700, 100));
+    await finger.moveBy(const Offset(-30, 0));
+    await tester.pump();
+    await finger.moveBy(const Offset(-560, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    for (final part in find.textContaining('part').evaluate()) {
+      final fades = <Animation<double>>[];
+      part.visitAncestorElements((element) {
+        if (element.widget case final FadeTransition fade) {
+          fades.add(fade.opacity);
+        }
+        return element.widget is! LavkooReveal;
+      });
+      expect(fades.every((fade) => fade.value == 1), isTrue,
+          reason: (part.widget as Text).data);
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
+  test('no letters are smaller than an eye reads without effort', () {
+    // Fourteen is for what is read, thirteen for labels, twelve for the count on an icon and the axis of a chart.
+    const least = 13.0;
+    const countedOnAnIcon = {'lib/common/page/lavkoo_figures.dart'};
+    final written = RegExp(r'fontSize:\s*(\d+(?:\.\d+)?)\b(?!\s*[*/])');
+    final small = <String>[
+      for (final folder in [
+        'lib/theme',
+        'lib/common/page',
+        'lib/features/dashboard',
+        'lib/features/home',
+        'lib/features/dynamic_theme',
+      ])
+        for (final file in Directory(folder).listSync(recursive: true))
+          if (file is File && file.path.endsWith('.dart'))
+            for (final match in written.allMatches(file.readAsStringSync()))
+              if (double.parse(match.group(1)!) <
+                  (countedOnAnIcon.contains(file.path) ? 12 : least))
+                '${file.path}: ${match.group(0)}',
+    ];
+    expect(small, isEmpty);
+  });
+}

@@ -506,7 +506,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
                           overflow: TextOverflow.ellipsis,
                           textDirection: directionOf(detail),
                           style: TextStyle(
-                              color: quiet, fontSize: 12.5, height: 1.4)),
+                              color: quiet, fontSize: 13, height: 1.4)),
                   ],
                 ),
               ),

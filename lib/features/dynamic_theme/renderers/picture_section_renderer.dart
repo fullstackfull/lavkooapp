@@ -290,7 +290,7 @@ class _BrandStory extends StatelessWidget {
                 textDirection: directionOf(eyebrow),
                 style: TextStyle(
                     color: style.mutedText,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700)),
           if (title != null)
             Text(title,

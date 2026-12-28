@@ -166,3 +166,71 @@ class LavkooNiche extends StatelessWidget {
     );
   }
 }
+
+/// A round photograph, and a ring of light a little way off it.
+class LavkooMedal extends StatelessWidget {
+  const LavkooMedal({
+    super.key,
+    required this.child,
+    this.size = 76,
+    this.isChosen = false,
+  });
+
+  final Widget child;
+  final double size;
+  final bool isChosen;
+
+  static const double _away = 4.5;
+
+  @override
+  Widget build(BuildContext context) {
+    final garden = LavkooLook.of(context).garden;
+
+    return CustomPaint(
+      painter: _RingPainter(
+        from: garden.sand.withValues(alpha: isChosen ? 1 : .85),
+        to: garden.sand.withValues(alpha: isChosen ? 1 : .16),
+        width: isChosen ? 2 : 1.4,
+      ),
+      child: SizedBox.square(
+        dimension: size,
+        child: Padding(
+          padding: const EdgeInsets.all(_away),
+          child: LavkooWindow(
+            outline: RoundOutline.all(size / 2),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(
+      {required this.from, required this.to, required this.width});
+
+  final Color from;
+  final Color to;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.drawOval(
+      box.deflate(width / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [from, to],
+        ).createShader(box),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.from != from || old.to != to || old.width != width;
+}

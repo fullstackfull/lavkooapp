@@ -326,7 +326,7 @@ class _Place extends StatelessWidget {
               style: TextStyle(
                 color:
                     isSelected ? look.palette.primary : look.garden.secondInk,
-                fontSize: 12.5,
+                fontSize: 13,
                 height: 1.25,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
               ),

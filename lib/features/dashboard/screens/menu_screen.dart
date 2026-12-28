@@ -101,7 +101,7 @@ class MenuScreen extends StatelessWidget {
                                   email ?? '',
                                   style: TextStyle(
                                     color: _ink.withValues(alpha: .7),
-                                    fontSize: 11,
+                                    fontSize: 13,
                                     fontFamily: WornLook.family,
                                   ),
                                   maxLines: 2,

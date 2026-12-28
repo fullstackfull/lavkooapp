@@ -130,7 +130,7 @@ class _PostWords extends StatelessWidget {
           child: Text(DateConverter.estimatedDate(day.toLocal()),
               style: TextStyle(
                   color: style.primary,
-                  fontSize: 12,
+                  fontSize: 13,
                   height: 1.35,
                   fontWeight: FontWeight.w600)),
         ),

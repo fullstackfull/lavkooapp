@@ -253,7 +253,7 @@ class _SectionHeading extends StatelessWidget {
                   textAlign: side.text,
                   style: TextStyle(
                       color: style.mutedText,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700)),
             ),
           if (section.title case final title?)

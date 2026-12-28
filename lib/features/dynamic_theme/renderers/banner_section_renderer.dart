@@ -1091,7 +1091,7 @@ class PictureTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: style.look.palette.onPrimary,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

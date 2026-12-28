@@ -63,7 +63,6 @@ void main() {
             photo: '',
             name: 'لوشن يومي للجسم',
             meta: meta,
-            isRated: false,
             price: 'SAR 66',
             badge: ('−15%', BadgeRole.saving),
             heart: const SizedBox(),

@@ -185,7 +185,7 @@ class ThemeShopHeader extends StatelessWidget {
         Text(eyebrow,
             style: TextStyle(
                 color: style.primary,
-                fontSize: 12.5,
+                fontSize: 13,
                 height: 1.35,
                 fontWeight: FontWeight.w700)),
       Row(children: [

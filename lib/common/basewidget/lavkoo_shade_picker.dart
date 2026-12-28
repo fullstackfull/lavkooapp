@@ -3,6 +3,7 @@ import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
 import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A few of a product's shades to choose from on its card, and how many more there are. The chosen
@@ -10,7 +11,6 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 class LavkooShadePicker extends StatelessWidget {
   const LavkooShadePicker({
     super.key,
-    required this.look,
     required this.shades,
     required this.picked,
     required this.onPick,
@@ -21,7 +21,6 @@ class LavkooShadePicker extends StatelessWidget {
   static const int most = 3;
   static const double height = 44;
 
-  final LavkooLook look;
   final List<ProductColors> shades;
   final String? picked;
   final ValueChanged<String?> onPick;
@@ -64,7 +63,8 @@ class LavkooShadePicker extends StatelessWidget {
                       child: Text('+$more',
                           textDirection: TextDirection.ltr,
                           style: textBold.copyWith(
-                              fontSize: 13, color: look.palette.text)),
+                              fontSize: 13,
+                              color: LavkooLook.of(context).palette.text)),
                     ),
                   ),
                 ),
@@ -78,7 +78,7 @@ class LavkooShadePicker extends StatelessWidget {
   Widget _dot(BuildContext context, ProductColors shade, Color color,
       {required bool isPicked}) {
     void pick() => onPick(isPicked ? null : shade.code);
-    final palette = look.palette;
+    final palette = LavkooLook.of(context).palette;
 
     return Semantics(
       button: true,
@@ -94,9 +94,7 @@ class LavkooShadePicker extends StatelessWidget {
           height: height,
           child: Center(
             child: AnimatedContainer(
-              duration: Duration(
-                  milliseconds:
-                      MediaQuery.disableAnimationsOf(context) ? 0 : 160),
+              duration: LavkooMotion.of(context).duration * .4,
               width: isPicked ? 30 : 23,
               height: isPicked ? 30 : 23,
               padding: EdgeInsets.all(isPicked ? 3 : 0),

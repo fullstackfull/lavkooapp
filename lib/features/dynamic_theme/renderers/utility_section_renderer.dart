@@ -993,7 +993,7 @@ class _Ticket extends StatelessWidget {
     final palette = style.look.palette;
     final words = Theme.of(context).textTheme;
     final small = words.bodySmall
-        ?.copyWith(color: palette.mutedText, fontSize: 12, height: 1.55);
+        ?.copyWith(color: palette.mutedText, fontSize: 13, height: 1.55);
     final until = coupon.until;
 
     return CustomPaint(

@@ -208,7 +208,7 @@ class LavkooChoice extends StatelessWidget {
                     if (subtitle case final subtitle? when subtitle.isNotEmpty)
                       Text(subtitle,
                           style: textRegular.copyWith(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               height: 1.5,
                               color: palette.mutedText)),
                   ],
@@ -366,7 +366,7 @@ class LavkooChip extends StatelessWidget {
                 if (note case final note?)
                   DefaultTextStyle.merge(
                       style: textRegular.copyWith(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           height: 1.4,
                           color: isOn ? palette.background : palette.mutedText),
                       child: note),

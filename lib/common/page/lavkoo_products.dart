@@ -303,7 +303,7 @@ class LavkooTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: textRegular.copyWith(
-                    fontSize: 11.5, height: 1.5, color: palette.mutedText)),
+                    fontSize: 13, height: 1.5, color: palette.mutedText)),
         ]),
       ),
     );

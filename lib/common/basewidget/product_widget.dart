@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/common/page/lavkoo_stepper.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
@@ -14,6 +17,11 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/basket_flight.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_shake.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
@@ -119,15 +127,14 @@ class _ProductWidgetState extends State<ProductWidget> {
         photoKey: productImageKey,
         photo: _photoOfShade ?? '${widget.productModel.thumbnailFullUrl?.path}',
         name: widget.productModel.name ?? '',
-        meta: _metaLine(context),
-        isRated:
-            _average != null,
+        meta: (widget.showBrand ? _brandName(context) : null) ?? '',
+        rating: _rating,
         price: ProductWidget.sellingPrice(context, widget.productModel),
         oldPrice: hasDiscount()
             ? PriceConverter.convertPrice(
             context, widget.productModel.unitPrice)
             : null,
-        saving: percentOff == null ? null : '−$percentOff%',
+        saving: percentOff == null ? null : LavkooSaving.written(percentOff),
         badge: _wornBadge(context, percentOff),
         shades: [
           for (final color in widget.productModel.colors ?? const [])
@@ -148,27 +155,7 @@ class _ProductWidgetState extends State<ProductWidget> {
           backgroundColor: look.palette.surface,
           productId: widget.productModel.id,
         ),
-        action: !widget.showCartButton ||
-                outOfStock && !look.components.tellsWhenBack
-            ? null
-            : isRow
-            ? IconButton(
-          tooltip: getTranslated(
-              outOfStock ? 'request_restock' : 'add_to_cart', context),
-          color: look.palette.primary,
-          onPressed: () => _openCartSheet(context),
-          icon: Icon(
-              outOfStock
-                  ? Icons.notifications_none_rounded
-                  : Icons.add_shopping_cart_rounded,
-              size: 20),
-        )
-            : outOfStock
-            // The sheet asks for it, with the choice that is waited for and the sign-in it needs.
-            ? _wornAction(look, getTranslated('request_restock', context) ?? '',
-                icon: const Icon(Icons.notifications_none_rounded),
-                isQuiet: true)
-            : _addStates(context, look: look),
+        action: _action(context, look, isSoldOut: outOfStock),
         onTap: () => RouterHelper.getProductDetailsRoute(
           action: RouteAction.push,
           productId: widget.productModel.id,
@@ -202,16 +189,17 @@ class _ProductWidgetState extends State<ProductWidget> {
     }
 
     return LavkooShadePicker(
-      look: look,
       shades: shades,
       picked: _shade,
       onPick: (shade) => setState(() => _shade = shade),
-      onMore: () => _openCartSheet(context),
+      onMore: _openCartSheet,
     );
   }
 
   (String, BadgeRole)? _wornBadge(BuildContext context, int? percentOff) {
-    if (percentOff != null) return ('−$percentOff%', BadgeRole.saving);
+    if (percentOff != null) {
+      return (LavkooSaving.written(percentOff), BadgeRole.saving);
+    }
     // A section of the theme wears no more than the website's own card does.
     if (!SectionBoundary.isAround(context) && _isNewArrival()) {
       return (getTranslated('new_badge', context) ?? '', BadgeRole.fresh);
@@ -221,28 +209,19 @@ class _ProductWidgetState extends State<ProductWidget> {
 
 
 
-  /// What customers gave it, where the card tells it and the shop knows it.
-  double? get _average => widget.showRating &&
-          (widget.productModel.reviewCount ?? 0) > 0
-      ? widget.productModel.averageRating
-      : null;
-
-  /// «★ 4.8 (214) · BRAND», «BRAND» alone when unreviewed, or nothing.
-  String _metaLine(BuildContext context) {
+  /// What customers gave it and how many they were, where the card tells it and the shop knows it.
+  (String, String)? get _rating {
     final int reviews = widget.productModel.reviewCount ?? 0;
-    final average = _average;
-    final String? brandName =
-        widget.showBrand ? _brandName(context) : null;
-    final bool hasBrand = brandName?.isNotEmpty ?? false;
-    if (average != null) {
-      final String rating =
-          '${average.toStringAsFixed(1)} (${PriceConverter.longToShortPrice(reviews.toDouble(), withDecimalPoint: false)})';
-      return hasBrand ? '$rating · $brandName' : rating;
-    }
-    return hasBrand ? brandName! : '';
+    final average = widget.productModel.averageRating;
+
+    return !widget.showRating || reviews == 0 || average == null
+        ? null
+        : (
+            average.toStringAsFixed(1),
+            PriceConverter.longToShortPrice(reviews.toDouble(),
+                withDecimalPoint: false),
+          );
   }
-
-
 
   /// The brand the product came with, or the one the shop's list of brands holds under its number.
   String? _brandName(BuildContext context) {
@@ -265,17 +244,42 @@ class _ProductWidgetState extends State<ProductWidget> {
     return DateTime.now().difference(created).inDays <= 30;
   }
 
-  /// The approved add states: gradient «أضف» when the product is not in the
-  /// cart, the quantity stepper for a simple product already there, and an
-  /// outlined «✔ في السلة» chip for a variation product whose line is edited
-  /// through the cart sheet. Same guards as the cart screen's own buttons.
-  Widget _addStates(BuildContext context, {required LavkooLook look}) {
+  /// What is done with the product on this card: put into the basket, counted once it is there, or
+  /// waited for where it is sold out.
+  Widget? _action(BuildContext context, LavkooLook look,
+      {required bool isSoldOut}) {
+    if (!widget.showCartButton ||
+        isSoldOut && !look.components.tellsWhenBack) {
+      return null;
+    }
+    final isRow = widget.style == ProductCardStyle.horizontal;
+    final isWritten = !isRow &&
+        LavkooProductCard.writesItsAction(look,
+            isLarge: widget.style == ProductCardStyle.large);
+
+    if (isSoldOut) {
+      final label = getTranslated('request_restock', context) ?? '';
+      return isRow
+          ? _roundButton(Icons.notifications_none_rounded, label)
+          // The sheet asks for it, with the choice that is waited for and the sign-in it needs.
+          : _writtenButton(label, Icons.notifications_none_rounded,
+              isQuiet: true, isOverPhoto: !isWritten);
+    }
+    return _addStates(isWritten: isWritten, isRow: isRow);
+  }
+
+  /// The product is not in the basket yet; it is, and counted here; or it is with a choice of its own,
+  /// whose line is changed in the sheet. Same guards as the cart screen's own buttons.
+  Widget _addStates({required bool isWritten, required bool isRow}) {
     return Consumer<CartController>(builder: (context, cart, _) {
       final int index = cart.cartList
           .indexWhere((item) => item.productId == widget.productModel.id);
       if (index == -1) {
-        return _wornAction(look, getTranslated('add_to_cart', context) ?? '',
-            icon: const Icon(Icons.shopping_bag_outlined), isQuiet: true);
+        final label = getTranslated('add_to_cart', context) ?? '';
+        return _answering(isWritten
+            ? _writtenButton(label, Icons.shopping_bag_outlined,
+                isQuiet: widget.style != ProductCardStyle.large)
+            : _roundButton(Icons.add_rounded, label));
       }
 
       final CartModel item = cart.cartList[index];
@@ -287,9 +291,11 @@ class _ProductWidgetState extends State<ProductWidget> {
               (widget.productModel.variation?.isNotEmpty ?? false) ||
               widget.productModel.productType == 'digital';
 
-      if (hasVariations) {
-        return _wornAction(look, getTranslated('in_cart', context) ?? '',
-              icon: const Icon(Icons.check_rounded), isQuiet: true);
+      if (hasVariations || isRow) {
+        final label = getTranslated('in_cart', context) ?? '';
+        return _answering(isWritten
+            ? _writtenButton(label, Icons.check_rounded, isQuiet: true)
+            : _roundButton(Icons.check_rounded, label, isDone: true));
       }
 
       final int quantity = item.quantity ?? 1;
@@ -333,36 +339,94 @@ class _ProductWidgetState extends State<ProductWidget> {
         }
       }
 
-      return LavkooStepper(
-          look: look,
-          quantity: quantity,
-          isRemoving: quantity <= minQty,
-          isBusy: busy,
-          onLess: less,
-          onMore: more,
-        );
+      return _answering(LavkooStepper(
+        look: LavkooLook.of(context),
+        quantity: quantity,
+        isRemoving: quantity <= minQty,
+        isBusy: busy,
+        isOverPhoto: !isWritten,
+        onLess: less,
+        onMore: more,
+      ));
     });
   }
 
-  /// A button 42 high in a row where a finger has 48.
-  Widget _wornAction(LavkooLook look, String label,
-      {Widget? icon, bool isQuiet = false}) =>
-      GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: () => _openCartSheet(context),
-        child: Center(
-          child: LavkooButton(
-            look: look,
-            label: label,
-            icon: icon,
-            isQuiet: isQuiet,
-            height: 42,
-            fontSize: 13.5,
-            onTap: () => _openCartSheet(context),
+  /// One state of the action turns into the next where it stands: the round button opens into the
+  /// count, and closes again.
+  Widget _answering(Widget state) => Builder(builder: (context) {
+        final motion = LavkooMotion.of(context);
+        return AnimatedSwitcher(
+          duration: motion.time(MotionFeature.addToCart, .8),
+          switchInCurve: LavkooSpring.tight,
+          switchOutCurve: Curves.easeIn,
+          transitionBuilder: (child, way) => FadeTransition(
+            opacity: way.drive(CurveTween(curve: const Interval(0, .6))),
+            child: motion.moves(MotionFeature.addToCart)
+                ? ScaleTransition(
+                    scale: Tween<double>(begin: .7, end: 1).animate(way),
+                    alignment: AlignmentDirectional.centerEnd
+                        .resolve(Directionality.of(context)),
+                    child: child)
+                : child,
           ),
-        ),
-      );
+          layoutBuilder: (current, before) => Stack(
+            alignment: AlignmentDirectional.centerEnd,
+            children: [...before, if (current != null) current],
+          ),
+          child: KeyedSubtree(
+              key: ValueKey('${state.runtimeType}'
+                  '${state is LavkooRoundGlass ? state.icon : ''}'),
+              child: state),
+        );
+      });
+
+  Widget _roundButton(IconData icon, String label, {bool isDone = false}) =>
+      Builder(builder: (context) {
+        final look = LavkooLook.of(context);
+        return LavkooShake(
+          refusals: _refusals,
+          child: LavkooRoundGlass(
+            label: label,
+            onTap: _openCartSheet,
+            child: _isAsking
+                ? const LavkooRings(width: 24)
+                : Icon(icon,
+                    size: 23,
+                    color: isDone ? look.garden.good : look.palette.text),
+          ),
+        );
+      });
+
+  /// A button 42 high in a row where a finger has 48.
+  Widget _writtenButton(String label, IconData icon,
+          {bool isQuiet = false, bool isOverPhoto = false}) =>
+      Builder(builder: (context) {
+        final look = LavkooLook.of(context);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _openCartSheet,
+          child: Center(
+            heightFactor: 1,
+            child: LavkooShake(
+              refusals: _refusals,
+              child: LavkooButton(
+                look: look,
+                label: label,
+                stage: _isAsking ? ButtonStage.working : ButtonStage.ready,
+                icon: Icon(icon),
+                isQuiet: isQuiet,
+                color: isOverPhoto
+                    ? look.palette.surface.withValues(alpha: .86)
+                    : null,
+                height: 42,
+                fontSize: 13.5,
+                onTap: _openCartSheet,
+              ),
+            ),
+          ),
+        );
+      });
 
   /// The saving as the reference apps speak it: "-42%" beside the price. A flat discount is
   /// expressed against the unit price; a nonsensical result (0% or 100%+) shows nothing.
@@ -384,26 +448,17 @@ class _ProductWidgetState extends State<ProductWidget> {
     return (rounded > 0 && rounded <= 99) ? rounded : null;
   }
 
-  /// يمنع فتح أكثر من نافذة عند الضغط المتكرر على زر "أضف"
-  bool _openingCartSheet = false;
+  /// The shop is being asked for the product, and the button of the card says so.
+  bool _isAsking = false;
 
-  Future<void> _openCartSheet(BuildContext context) async {
-    if (_openingCartSheet) return;
-    _openingCartSheet = true;
+  /// How often it answered that it has none to put into the basket.
+  int _refusals = 0;
 
-    // نحفظ الـ Navigator قبل أي انتظار: إذا اختفى هذا المنتج من القائمة أثناء التحميل
-    // يبقى بإمكاننا إغلاق مؤشر التحميل، فلا تعلق الشاشة عليه.
-    final NavigatorState navigator = Navigator.of(context);
+  Future<void> _openCartSheet() async {
+    if (_isAsking) return;
+    setState(() => _isAsking = true);
+
     final detailsController = Provider.of<ProductDetailsController>(context, listen: false);
-    bool loaderOpen = true;
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      // Back during the fetch must dismiss the loader, not the listing.
-      builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())),
-    ).whenComplete(() => loaderOpen = false);
-
     ProductDetailsModel? product;
     try {
       // جلب مستقل لا يغيّر صفحة التفاصيل المفتوحة (كان سبب تعليق التحميل)
@@ -411,23 +466,24 @@ class _ProductWidgetState extends State<ProductWidget> {
     } catch (e) {
       debugPrint('Quick add fetch failed: $e');
     } finally {
-      if (loaderOpen && navigator.mounted) navigator.pop();
-      _openingCartSheet = false;
+      if (mounted) setState(() => _isAsking = false);
     }
 
-    final BuildContext sheetContext = context.mounted ? context : navigator.context;
-    if (!sheetContext.mounted) return;
+    // Whoever has gone on to another page meanwhile is not followed there by a sheet.
+    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
 
     // نتأكد أن المنتج الذي وصل هو نفسه الذي ضغط عليه المستخدم
     if (product == null || product.id != widget.productModel.id) {
-      showCustomSnackBarWidget(getTranslated('product_not_found', sheetContext) ?? '', sheetContext,
+      LavkooTouch.error();
+      setState(() => _refusals++);
+      showCustomSnackBarWidget(getTranslated('product_not_found', context) ?? '', context,
           snackBarType: SnackBarType.error);
       return;
     }
 
     final ProductDetailsModel sheetProduct = product;
     showModalBottomSheet(
-      context: sheetContext,
+      context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (con) => CartBottomSheetWidget(

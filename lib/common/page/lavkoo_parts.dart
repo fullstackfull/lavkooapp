@@ -229,7 +229,7 @@ class LavkooRow extends StatelessWidget {
                     if (subtitle case final subtitle? when subtitle.isNotEmpty)
                       Text(subtitle,
                           style: textRegular.copyWith(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               height: 1.5,
                               color: palette.mutedText)),
                   ],
@@ -342,8 +342,7 @@ class LavkooStatus extends StatelessWidget {
         const SizedBox(width: 7),
         Flexible(
           child: Text(label,
-              style:
-                  textBold.copyWith(fontSize: 12.5, height: 1.3, color: ink)),
+              style: textBold.copyWith(fontSize: 13, height: 1.3, color: ink)),
         ),
       ]),
     );
@@ -567,7 +566,7 @@ class LavkooSteps extends StatelessWidget {
                     if (step.note case final note? when note.isNotEmpty)
                       Text(note,
                           style: textRegular.copyWith(
-                              fontSize: 12.5, color: palette.mutedText)),
+                              fontSize: 13, color: palette.mutedText)),
                     if (step.child case final child?) ...[
                       const SizedBox(height: 10),
                       child,

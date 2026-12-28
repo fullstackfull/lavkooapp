@@ -307,7 +307,7 @@ class _LavkooCountMarkState extends State<LavkooCountMark>
                   ? '${LavkooCountMark._most}+'
                   : '$count',
               style: textBold.copyWith(
-                  fontSize: 11, height: 1.2, color: garden.lampCardInk),
+                  fontSize: 12, height: 1.2, color: garden.lampCardInk),
             ),
           ),
         ),

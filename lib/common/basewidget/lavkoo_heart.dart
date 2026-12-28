@@ -7,7 +7,7 @@ import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 
-/// The wishlist heart of a look. It fills when the server has the product on the list: like a glass,
+/// The wishlist heart of a look. It fills when the server has the product on the list: with perfume,
 /// from its foot, for a product the shopper has just put there.
 class LavkooHeart extends StatefulWidget {
   const LavkooHeart({
@@ -60,23 +60,23 @@ class _LavkooHeartState extends State<LavkooHeart>
   Widget build(BuildContext context) {
     final look = widget.look;
     final size = look.shape.iconSize;
-    final rose = look.garden.back;
+    final perfume = look.garden.sand;
     final heart = AnimatedBuilder(
       animation: _beat,
       builder: (context, _) => CustomPaint(
-        painter: _Ring(_beat.value, rose),
+        painter: _Ring(_beat.value, perfume),
         child: SizedBox.square(
           dimension: 40,
           child: Transform.scale(
             scale: _size.evaluate(_beat),
             child: _beat.isAnimating && _beat.value < _risen
-                ? _rising(size, rose, look.palette.text)
+                ? _rising(size, perfume, look.palette.text)
                 : Icon(
                     widget.isAdded
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
                     size: size,
-                    color: widget.isAdded ? rose : look.palette.text,
+                    color: widget.isAdded ? perfume : look.palette.text,
                   ),
           ),
         ),
@@ -97,12 +97,12 @@ class _LavkooHeartState extends State<LavkooHeart>
     );
   }
 
-  Widget _rising(double size, Color rose, Color ink) =>
+  Widget _rising(double size, Color perfume, Color ink) =>
       Stack(alignment: Alignment.center, children: [
         Icon(Icons.favorite_border_rounded, size: size, color: ink),
         ClipPath(
           clipper: _Liquid(_beat.value / _risen),
-          child: Icon(Icons.favorite_rounded, size: size, color: rose),
+          child: Icon(Icons.favorite_rounded, size: size, color: perfume),
         ),
       ]);
 

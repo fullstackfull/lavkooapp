@@ -111,6 +111,9 @@ class _LavkooRevealState extends State<LavkooReveal>
   /// Every scroll it is carried by. A grid that is laid out whole inside the page never moves
   /// itself; the page around it does.
   final List<ScrollPosition> _pages = [];
+
+  /// The row it stands in that is swiped, where it stands in one.
+  ScrollPosition? _rail;
   bool _isSeen = false;
 
   Arrival? get _arrival => widget.arrival;
@@ -132,6 +135,7 @@ class _LavkooRevealState extends State<LavkooReveal>
       return;
     }
     if (_isSeen && !_isAgain) return;
+    _rail = Scrollable.maybeOf(context, axis: Axis.horizontal)?.position;
     _leavePages();
     var page = Scrollable.maybeOf(context, axis: Axis.vertical);
     while (page != null) {
@@ -176,10 +180,12 @@ class _LavkooRevealState extends State<LavkooReveal>
     }
 
     if (top < screen) {
-      // What comes back from above has been seen before.
-      final isComingBack = _pages
-          .any((page) => page.userScrollDirection == ScrollDirection.forward);
-      _show(isComingBack ? Duration.zero : _timeOf(LavkooMotion.of(context)));
+      // What comes back from above has been seen before, and what a finger draws in from the side
+      // is simply there.
+      final isThere = _pages.any(
+              (page) => page.userScrollDirection == ScrollDirection.forward) ||
+          (_rail?.isScrollingNotifier.value ?? false);
+      _show(isThere ? Duration.zero : _timeOf(LavkooMotion.of(context)));
     }
   }
 

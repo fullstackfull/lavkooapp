@@ -16,6 +16,7 @@ abstract final class GardenPalette {
     'text': '#06291B',
     'muted_text': '#415C50',
     'border': '#D0DCD0',
+    'highlight': '#E3C294',
     'success': '#0B6348',
     'warning': '#764506',
     'error': '#8B2844',
@@ -31,6 +32,7 @@ abstract final class GardenPalette {
     'surface_alt': '#183F2F',
     'muted_text': '#9DB4A5',
     'border': '#213D31',
+    'highlight': '#E3C294',
     'success': '#63DCAF',
     'warning': '#ECD0A6',
     'error': '#F4AEBB',
@@ -175,7 +177,7 @@ class GardenColors {
   final Color goodBright;
   final Color goodFill;
 
-  /// What went back, was refused or is taken off: a rose and never an alarm.
+  /// What went back, failed or was called off, and nothing else: a rose and never an alarm.
   final Color back;
   final Color backFill;
   final Color warningFill;

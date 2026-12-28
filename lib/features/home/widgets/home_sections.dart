@@ -258,7 +258,7 @@ class HomeFindWhatYouNeed extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: textMedium.copyWith(
-                                        fontSize: 12, color: palette.text)),
+                                        fontSize: 13, color: palette.text)),
                               ]),
                             ),
                           ),
@@ -446,7 +446,7 @@ class HomeMostDemanded extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textRegular.copyWith(
-                            fontSize: 12.5, color: palette.mutedText)),
+                            fontSize: 13, color: palette.mutedText)),
                   ]),
                 ),
             ]),
@@ -575,7 +575,7 @@ class _ShopMark extends StatelessWidget {
                   isShut ? 'temporary_closed' : 'close_for_now', context)!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textRegular.copyWith(fontSize: 12, color: palette.error)),
+              style: textRegular.copyWith(fontSize: 13, color: palette.error)),
       ]),
     );
   }

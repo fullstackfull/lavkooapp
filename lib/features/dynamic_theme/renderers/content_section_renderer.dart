@@ -692,7 +692,7 @@ class _Quote extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: small?.copyWith(
-                              fontSize: 12, color: style.mutedText),
+                              fontSize: 13, color: style.mutedText),
                         ),
                     ],
                   ),
@@ -1244,7 +1244,7 @@ class _StatTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: palette.mutedText,
-                      fontSize: 12.5,
+                      fontSize: 13,
                     ),
                   ),
                 ],
