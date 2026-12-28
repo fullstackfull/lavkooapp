@@ -128,6 +128,17 @@ void main() {
       }
     });
 
+    testWidgets('is written a little smaller before it is cut', (tester) async {
+      const name = 'Rose water gentle cleansing foam 58';
+      final whole = await named(tester, name, 2000);
+      final room = whole.size.width * .5;
+      final words = await named(tester, name, room);
+
+      expect(words.didExceedMaxLines, isFalse);
+      expect(tester.getRect(find.byType(LavkooName)).width, room);
+      expect(tester.getRect(find.text(name)).width, lessThanOrEqualTo(room));
+    });
+
     testWidgets('has all of its room where it is longer than its lines',
         (tester) async {
       const name = 'كريم مرطب للوجه من الورد الطائفي وماء الورد والعسل الجبلي';
@@ -217,12 +228,13 @@ void main() {
         lookOf(),
         Center(
             child: SizedBox(
-                width: 780,
+                width: 600,
                 height: 120,
                 child: Row(children: [
                   price('SAR 72.00', former: 'SAR 96.00'),
                   price('SAR 48.25'),
-                  price('SAR 33.10', button: const SizedBox(height: 48)),
+                  price('SAR 33.10',
+                      button: const SizedBox.square(dimension: 48)),
                 ])))));
 
     double lineOf(String words) => tester.getCenter(find.text(words)).dy;
