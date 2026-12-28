@@ -806,6 +806,8 @@ class _FaqList extends StatelessWidget {
                         child: Text(
                           answer,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontSize: 14,
+                            height: 1.5,
                             color: style.mutedText,
                           ),
                         ),
