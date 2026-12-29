@@ -35,7 +35,7 @@ class StorefrontChooserSheet extends StatefulWidget {
     );
   }
 
-  /// The language-file key of the name of each country the shop is known to serve. A country opened later is shown by the name the shop gives it.
+  /// The language-file key of the name of each country this app can name on its own. A country opened later is shown by the name the shop gives it.
   static const Map<String, String> nameKeys = <String, String>{
     'SA': 'storefront_name_sa',
     'AE': 'storefront_name_ae',
@@ -43,6 +43,8 @@ class StorefrontChooserSheet extends StatefulWidget {
     'QA': 'storefront_name_qa',
     'BH': 'storefront_name_bh',
     'OM': 'storefront_name_om',
+    'IQ': 'storefront_name_iq',
+    'SY': 'storefront_name_sy',
   };
 
   /// The name of the country with [code] in the language of the app: the one the shop gives it, then the one this app has, and the code itself
