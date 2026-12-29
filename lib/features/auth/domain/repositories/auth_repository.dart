@@ -9,6 +9,7 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
+import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -132,11 +133,12 @@ class AuthRepository implements AuthRepoInterface {
   @override
   Future<void> saveUserToken(String token) async {
     dioClient!.updateHeader(token, null);
-    try {
-      await sharedPreferences!.setString(AppConstants.userLoginToken, token);
-    } catch (e) {
-      rethrow;
-    }
+    await sharedPreferences!.setString(AppConstants.userLoginToken, token);
+    // What is new to this customer is not what was new to the visitor before.
+    final page = Get.context;
+    if (page == null) return;
+    unawaited(Provider.of<NotificationController?>(page, listen: false)
+        ?.getNotificationList(1));
   }
 
   @override
@@ -207,6 +209,7 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   Future<bool> clearSharedData() async {
+    dioClient?.clearToken();
     sharedPreferences?.remove(AppConstants.userLoginToken);
     sharedPreferences?.remove(AppConstants.guestId);
     _forgetTheSecretOfAForgottenGuest();

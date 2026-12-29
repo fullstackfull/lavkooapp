@@ -61,6 +61,13 @@ class DioClient {
     StorefrontScope.publish(_cacheStorefront);
   }
 
+  /// Nobody is signed in any more. [updateHeader] keeps the token where it is given none, and every request went on in the name of
+  /// whoever had left.
+  void clearToken() {
+    token = null;
+    dio!.options.headers = _headers();
+  }
+
   /// Every request's headers, built in one place.
   ///
   /// Built once rather than written twice because the second copy — the one [updateHeader] wrote
