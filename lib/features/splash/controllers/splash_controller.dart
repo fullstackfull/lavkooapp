@@ -145,8 +145,16 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       isSuccess = true;
+      final bool nothingIsShownYet = _configModel == null;
       _configModel = ConfigModel.fromJson(apiResponse.response!.data);
       isConfigCall = true;
+
+      final bool? inSeveralCountries = _configModel!.sellsInSeveralCountries;
+      if (inSeveralCountries != null) {
+        splashServiceInterface!.hearWhereTheShopSells(
+            inSeveralCountries: inSeveralCountries,
+            nothingIsShownYet: nothingIsShownYet);
+      }
 
       _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
 

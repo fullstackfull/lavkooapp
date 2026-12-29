@@ -7,14 +7,16 @@ import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 class StorefrontService implements StorefrontServiceInterface {
   StorefrontService({
     required this.storefrontRepositoryInterface,
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   final StorefrontRepositoryInterface storefrontRepositoryInterface;
 
-  /// While storefronts are off nothing is asked, so a build with them off sends no new request. It defaults to the build flag and is a
-  /// parameter so both settings can be tested in one run.
-  final bool enabled;
+  final bool? _enabled;
+
+  /// While storefronts are off nothing is asked. It is the shop's own answer unless a test names one, so both settings can be tested in one
+  /// run.
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   @override
   Future<bool> refreshStorefronts() async {

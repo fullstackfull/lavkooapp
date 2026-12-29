@@ -27,26 +27,26 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 /// `storefront_browse_only_notice_says_what_the_server_says_test.dart` asserts that guarantee rather than assuming it, so a parser that
 /// stopped trimming turns a test red instead of emptying this card.
 ///
-/// [enabled] is read before the controller, so a build with storefronts off does not subscribe to `StorefrontController` and therefore
-/// cannot fail for want of one above it. The flag is a parameter defaulting to the build's, as `DroppedStorefrontNotice`,
-/// `StaleStorefrontChoice` and `StorefrontChoice` are written, because that is what lets one run measure both builds.
+/// [enabled] is read before the controller, so an app with storefronts off does not subscribe to `StorefrontController` and therefore
+/// cannot fail for want of one above it. It is a parameter, and the shop's own answer where none is given, as `DroppedStorefrontNotice`,
+/// `StaleStorefrontChoice` and `StorefrontChoice` are written, because that is what lets one run measure both.
 class StorefrontBrowseOnlyNotice extends StatelessWidget {
   const StorefrontBrowseOnlyNotice({
     super.key,
     this.margin = EdgeInsets.zero,
-    this.enabled = StorefrontConfig.enabled,
+    this.enabled,
   });
 
   final EdgeInsetsGeometry margin;
 
-  final bool enabled;
+  final bool? enabled;
 
   /// The server's own refusal for the market the customer is on, when it sent one, and the app's own sentence otherwise.
   String _whatToTellThem(BuildContext context) {
     final String ours =
         getTranslated('storefront_browse_only_notice', context) ?? '';
 
-    if (!enabled) {
+    if (!(enabled ?? StorefrontConfig.enabled)) {
       return ours;
     }
 

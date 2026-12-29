@@ -42,4 +42,11 @@ class SplashService implements SplashServiceInterface {
     return splashRepositoryInterface.showIntro();
   }
 
+  @override
+  void hearWhereTheShopSells(
+      {required bool inSeveralCountries, required bool nothingIsShownYet}) {
+    splashRepositoryInterface.hearWhereTheShopSells(
+        inSeveralCountries: inSeveralCountries,
+        nothingIsShownYet: nothingIsShownYet);
+  }
 }

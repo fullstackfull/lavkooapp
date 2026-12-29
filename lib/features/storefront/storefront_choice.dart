@@ -4,16 +4,18 @@ import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
-/// Reads and saves the storefront a customer picked. While storefronts ship dark, nothing is written and every
-/// read answers Saudi Arabia, the storefront the app serves today.
+/// Reads and saves the storefront a customer picked. While storefronts are off, nothing is written and every
+/// read answers the shop's own country, the one storefront there is.
 class StorefrontChoice {
   const StorefrontChoice(
     this._preferences, {
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   final SharedPreferences _preferences;
-  final bool enabled;
+  final bool? _enabled;
+
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   StorefrontCountry current() {
     if (!enabled) {
@@ -33,10 +35,10 @@ class StorefrontChoice {
     return StoredStorefronts(_preferences).read();
   }
 
-  /// While storefronts are off every storefront is the Saudi one, which may sell as before. While they are on, the server's last stored
+  /// While storefronts are off there is the shop's own country alone, which may sell as before. While they are on, the server's last stored
   /// answer decides: a storefront it marks sellable may sell and every other one it lists is browse-only. A storefront the answer does not
-  /// list, or no answer yet, keeps the storefront's own default, so only Saudi Arabia may sell. A browse-only storefront can still be
-  /// chosen and browsed.
+  /// list, or no answer yet, keeps the storefront's own default, so only the shop's own country may sell. A browse-only storefront can still
+  /// be chosen and browsed.
   bool canSell(StorefrontCountry storefront) {
     if (!enabled) {
       return true;

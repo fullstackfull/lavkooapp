@@ -19,15 +19,17 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 ///  * **the server has never answered** (a first launch, or an install that has never been online) — nothing happens, deliberately: an
 ///    empty list is not a statement that a market has closed, and clearing on it would throw away a choice because of a failed request.
 ///
-/// It is inert while storefronts ship dark: with the flag off nothing is read, nothing is cleared and nothing is reported.
+/// It is inert while storefronts are off: nothing is read, nothing is cleared and nothing is reported.
 class StaleStorefrontChoice {
   const StaleStorefrontChoice(
     this._preferences, {
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   final SharedPreferences _preferences;
-  final bool enabled;
+  final bool? _enabled;
+
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   /// The market that was dropped, cleared from the device, or null when there was nothing to do.
   ///

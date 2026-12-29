@@ -52,6 +52,10 @@ class _FakeSplashService implements SplashServiceInterface {
 
   @override
   bool? showIntro() => false;
+
+  @override
+  void hearWhereTheShopSells(
+      {required bool inSeveralCountries, required bool nothingIsShownYet}) {}
 }
 
 /// J-15: the legal texts a customer reads are the ones of the market they are on.

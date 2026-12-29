@@ -3,11 +3,43 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
-/// GCC storefronts ship dark: nothing reads the stored choice or sends `X-Storefront` unless the
-/// build is made with `--dart-define=GCC_STOREFRONTS_ENABLED=true`.
+/// Whether the app has countries at all: a customer chooses one, and every request names it in `X-Storefront`.
+///
+/// The shop decides, with one switch in its panel, and says so in its configuration (`sells_in_several_countries`). What it said last is
+/// what the app opens with. A shop that has never said goes by the build: off, unless it was made with
+/// `--dart-define=GCC_STOREFRONTS_ENABLED=true`.
+///
+/// It never changes while the app is in use, because what was asked for under no country would then be dropped as another country's. A new
+/// answer waits for the next opening, except on the first, where nothing has been shown or kept yet.
 class StorefrontConfig {
-  static const bool enabled =
-      bool.fromEnvironment('GCC_STOREFRONTS_ENABLED', defaultValue: false);
+  const StorefrontConfig._();
+
+  static const bool isBuiltIn = bool.fromEnvironment('GCC_STOREFRONTS_ENABLED');
+
+  static bool? _saidByTheShop;
+
+  static bool get enabled => _saidByTheShop ?? isBuiltIn;
+
+  /// Takes what the shop said last, before anything reads [enabled].
+  static void openWith(SharedPreferences sharedPreferences) => _saidByTheShop =
+      sharedPreferences.getBool(AppConstants.sellsInSeveralCountries);
+
+  /// Keeps what the shop says now for the next opening. True when the app goes by it at once, which is where [nothingIsShownYet] and it is
+  /// not what the app opened with.
+  static bool hear(
+    SharedPreferences sharedPreferences, {
+    required bool sellsInSeveralCountries,
+    required bool nothingIsShownYet,
+  }) {
+    sharedPreferences.setBool(
+        AppConstants.sellsInSeveralCountries, sellsInSeveralCountries);
+    if (!nothingIsShownYet || sellsInSeveralCountries == enabled) {
+      return false;
+    }
+    _saidByTheShop = sellsInSeveralCountries;
+
+    return true;
+  }
 
   static StorefrontCountry resolve(SharedPreferences sharedPreferences) {
     final Object? storedCode =
@@ -37,7 +69,7 @@ class StorefrontConfig {
   }
 
   /// The storefront a customer is on while they have chosen none this app can honour: the one the server's last answer named its
-  /// `default_country`, so that moving the default moves them with it, and Saudi Arabia while the server has named none.
+  /// `default_country`, so that moving the default moves them with it, and the shop's own country while the server has named none.
   static StorefrontCountry _fallbackFor(SharedPreferences sharedPreferences) =>
       StorefrontCountry.fallbackAmong(
           StoredStorefronts(sharedPreferences).read());
