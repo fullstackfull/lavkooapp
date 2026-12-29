@@ -205,8 +205,7 @@ class ApiErrorHandler {
 
                   ErrorResponse errorResponse =
                       ErrorResponse.fromJson(error.response!.data);
-                  if (errorResponse.errors != null &&
-                      errorResponse.errors!.isNotEmpty) {
+                  if ('$errorResponse'.isNotEmpty) {
                     errorDescription = errorResponse;
                   } else {
                     errorDescription = _notLoaded(error.response!.statusCode);
@@ -226,8 +225,13 @@ class ApiErrorHandler {
           errorDescription =
               _said('internal_server_error', 'Unexpected error occured');
         }
-      } on FormatException catch (e) {
-        errorDescription = e.toString();
+      } catch (e) {
+        // Whatever could not be read here, the caller gets its answer: without one its button would turn for ever.
+        if (kDebugMode) {
+          print("The refusal could not be read: $e");
+        }
+        errorDescription =
+            _said('internal_server_error', 'Unexpected error occured');
       }
     } else {
       errorDescription = "is not a subtype of exception";

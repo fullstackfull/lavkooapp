@@ -14,13 +14,11 @@ class ApiChecker {
   /// Where [isQuiet] the page says by itself what did not come, or can do without it: a passing word would only lie over it.
   static void checkApi(ApiResponseModel apiResponse,
       {bool firebaseResponse = false, bool isQuiet = false}) {
-    final String errorStr = apiResponse.error?.toString() ?? '';
-    if (errorStr.isEmpty) return;
+    // It comes as words, or as what the shop wrote, which says its first reason.
+    final String reason = apiResponse.error?.toString() ?? '';
+    if (reason.isEmpty) return;
 
-    dynamic errorResponse = apiResponse.error is String
-        ? apiResponse.error
-        : ErrorResponse.fromJson(apiResponse.error);
-    if (apiResponse.error == "Failed to load data - status code: 401") {
+    if (reason == "Failed to load data - status code: 401") {
       Provider.of<AuthController>(Get.context!, listen: false)
           .clearSharedData();
     } else if (isQuiet) {
@@ -34,34 +32,29 @@ class ApiChecker {
           apiResponse.response?.data['message'], Get.context!,
           snackBarType: SnackBarType.error);
     } else {
-      log("API_RESPONSE.ERROR${apiResponse.error}");
-      String? errorMessage = apiResponse.error.toString();
-      if (apiResponse.error is String) {
-        errorMessage = apiResponse.error.toString();
-      } else {
-        log(errorResponse.toString());
-        //errorMessage = errorResponse.errors?[0].message;
-      }
+      log("API_RESPONSE.ERROR$reason");
       showCustomSnackBarWidget(
-          firebaseResponse ? errorResponse?.replaceAll('_', ' ') : errorMessage,
-          Get.context!,
+          firebaseResponse ? reason.replaceAll('_', ' ') : reason, Get.context!,
           snackBarType: SnackBarType.error);
     }
   }
 
+  /// What the shop refused, with a reason in it whatever it sent: whoever asks shows the first.
   static ErrorResponse getError(ApiResponseModel apiResponse) {
-    ErrorResponse error;
+    final Object? body = apiResponse.response?.data;
+    final Object? refusal = body is Map
+        ? ErrorResponse.fromJson(Map<String, dynamic>.from(body))
+        : apiResponse.error;
+    if (refusal is ErrorResponse && '$refusal'.isNotEmpty) return refusal;
 
-    try {
-      error = ErrorResponse.fromJson(apiResponse.response?.data);
-    } catch (e) {
-      if (apiResponse.error is String) {
-        error = ErrorResponse(
-            errors: [Errors(code: '', message: apiResponse.error.toString())]);
-      } else {
-        error = ErrorResponse.fromJson(apiResponse.error);
-      }
-    }
-    return error;
+    final reason =
+        '${apiResponse.error ?? (body is Map ? body['message'] : null) ?? ''}';
+    return ErrorResponse(errors: [
+      Errors(
+          code: '',
+          message: reason.isNotEmpty
+              ? reason
+              : getTranslated('internal_server_error', Get.context!))
+    ]);
   }
 }
