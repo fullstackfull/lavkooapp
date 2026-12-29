@@ -82,10 +82,13 @@ Future<void> moveToTheEmirates(ACustomer customer) async {
 
 Future<void> signIn(ACustomer customer) async {
   RouterHelper.getLoginRoute(action: RouteAction.push);
-  await customer.see(find.text(customer.words('login')));
+  // The page before this one names the sign-in too, and a slow phone still shows it for a while.
+  final Finder fields = find.descendant(
+      of: find.byType(LoginScreen), matching: find.byType(TextField));
+  await customer.see(fields);
   await customer.wait(1000);
-  await customer.write(find.byType(TextField).at(0), _email);
-  await customer.write(find.byType(TextField).at(1), _password);
+  await customer.write(fields.at(0), _email);
+  await customer.write(fields.at(1), _password);
   await customer.tap(find.text(customer.words('login')));
   // The address stands in the field it was typed into as well, so the sign-in is over when its page is.
   await customer.seeTheEndOf(find.byType(LoginScreen));
