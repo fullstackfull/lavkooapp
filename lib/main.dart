@@ -55,6 +55,7 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
@@ -120,14 +121,8 @@ Future<void> main() async {
   });
 
   if (Firebase.apps.isEmpty) {
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    } on FirebaseException catch (trouble) {
-      // The telephone may have opened it already from its own settings; only another trouble stops the app.
-      if (trouble.code != 'duplicate-app') rethrow;
-    }
+    await startFirebase(() => Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform));
   }
 
   if (!FlutterDownloader.initialized) {
