@@ -24,5 +24,12 @@ class PhoneVerificationHelper {
     return phone;
   }
 
+  /// The number as it can be called from anywhere: the code of the country, then the number without the zero that is dialled before it at home
+  /// and that the customer writes with it. What is no number of that country stays as it was written.
+  static String numberToCall(String? dialCode, String number) {
+    final written = '${dialCode ?? ''}${number.trim()}';
+    final known = getValidPhoneNumber(written, withCountryCode: true);
 
+    return known.isEmpty ? written : known;
+  }
 }
