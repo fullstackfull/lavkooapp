@@ -58,6 +58,7 @@ import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.
 import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
+import 'package:syriapharmacy/localization/names_of_the_months.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -474,7 +475,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   locale: localizationController.locale,
                   localizationsDelegates: [
                     AppLocalization.delegate,
-                    GlobalMaterialLocalizations.delegate,
+                    NamesOfTheMonths.delegate,
                     GlobalWidgetsLocalizations.delegate,
                     GlobalCupertinoLocalizations.delegate,
                     FallbackLocalizationDelegate(),
