@@ -32,7 +32,7 @@ mixin OrdersFromACard<T extends StatefulWidget> on State<T> {
       {required GlobalKey photo, String? shade}) async {
     if (_isAsking) return;
     setState(() => _isAsking = true);
-    final whole = await _whole(product);
+    final (whole, trouble) = await _whole(product);
     if (!mounted) return;
     setState(() => _isAsking = false);
 
@@ -42,7 +42,7 @@ mixin OrdersFromACard<T extends StatefulWidget> on State<T> {
       LavkooTouch.error();
       setState(() => _refusals++);
       showCustomSnackBarWidget(
-          getTranslated('product_not_found', context) ?? '', context,
+          trouble ?? getTranslated('product_not_found', context), context,
           snackBarType: SnackBarType.error);
       return;
     }
@@ -59,17 +59,18 @@ mixin OrdersFromACard<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// All the shop knows of [product], or nothing where it has no such product any more. The page of
-  /// a product that is open under this one is left as it is.
-  Future<ProductDetailsModel?> _whole(Product product) async {
+  /// All the shop knows of [product], or why it did not say it; neither where it has no such product
+  /// any more. The page of a product that is open under this one is left as it is.
+  Future<(ProductDetailsModel?, String?)> _whole(Product product) async {
     try {
       final answer = await context
           .read<ProductDetailsController>()
           .fetchProductForCartSheet('${product.slug}');
-      return answer?.id == product.id ? answer : null;
+      final isIt = answer.product?.id == product.id;
+      return (isIt ? answer.product : null, answer.trouble);
     } catch (error) {
       debugPrint('The sheet of a card was not answered: $error');
-      return null;
+      return (null, null);
     }
   }
 
