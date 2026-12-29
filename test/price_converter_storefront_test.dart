@@ -36,6 +36,10 @@ class _SplashWithConfig extends SplashController {
 
   @override
   CurrencyList? get myCurrency => _chosenCurrency;
+
+  @override
+  CurrencyList? get usdCurrency =>
+      _chosenCurrency?.exchangeRate == 1 ? _chosenCurrency : super.usdCurrency;
 }
 
 /// The currency the customer chose in the settings (the platform's own choice, which a storefront with its own currency does not use).
@@ -97,8 +101,10 @@ Future<void> _pump(StorefrontController storefronts, ConfigModel? config,
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('with storefronts off (the default build), whatever the stored choice', () {
-    testWidgets('a price is written with two decimals before its currency is known',
+  group('with storefronts off (the default build), whatever the stored choice',
+      () {
+    testWidgets(
+        'a price is written with two decimals before its currency is known',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
@@ -118,7 +124,8 @@ void main() {
       expect(PriceConverter.getUnitCurrency(context, 12.5), '12.50');
     }, skip: StorefrontConfig.enabled);
 
-    testWidgets('the currency to send and to show is the one the customer chose in the settings',
+    testWidgets(
+        'the currency to send and to show is the one the customer chose in the settings',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -141,10 +148,33 @@ void main() {
       expect(PriceConverter.currencyCodeToSend(context), isNull);
       expect(PriceConverter.currencySymbolToShow(context), isNull);
     }, skip: StorefrontConfig.enabled);
+
+    testWidgets(
+        'a price with its discount taken off is the one the basket charges, half a coin counted as the server counts it',
+        (WidgetTester tester) async {
+      _tester = tester;
+      final BuildContext context = await _contextOn(
+          storefrontCode: 'SA',
+          config: _configWith(),
+          chosenCurrency:
+              CurrencyList(id: 1, code: 'SAR', symbol: 'SR', exchangeRate: 1));
+
+      expect(
+          PriceConverter.convertPrice(context, 75.75,
+              discount: 30, discountType: 'percent'),
+          'SR 53.02');
+      expect(
+          PriceConverter.convertWithDiscount(context, 75.75, 30, 'percent',
+              quantity: 2),
+          closeTo(106.05, .000001));
+    }, skip: StorefrontConfig.enabled);
   });
 
-  group('with storefronts on (a build made with --dart-define=GCC_STOREFRONTS_ENABLED=true)', () {
-    testWidgets('a Kuwaiti price has three decimals, its own symbol and no conversion',
+  group(
+      'with storefronts on (a build made with --dart-define=GCC_STOREFRONTS_ENABLED=true)',
+      () {
+    testWidgets(
+        'a Kuwaiti price has three decimals, its own symbol and no conversion',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
@@ -160,11 +190,16 @@ void main() {
           PriceConverter.convertPrice(context, 200,
               discount: 10, discountType: 'percent'),
           'KD 180.000');
+      expect(
+          PriceConverter.convertPrice(context, 4.915,
+              discount: 10, discountType: 'percent'),
+          'KD 4.423');
       expect(PriceConverter.convertPriceWithoutSymbol(context, 12.5), '12.500');
       expect(PriceConverter.getUnitCurrency(context, 12.5), 'KD 12.500');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('an Emirati price has two decimals, and the mark can be on the right',
+    testWidgets(
+        'an Emirati price has two decimals, and the mark can be on the right',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -177,13 +212,14 @@ void main() {
     testWidgets('the code stands in for a symbol the server did not send',
         (WidgetTester tester) async {
       _tester = tester;
-      final BuildContext context = await _contextOn(
-          storefrontCode: 'BH', config: _configWith());
+      final BuildContext context =
+          await _contextOn(storefrontCode: 'BH', config: _configWith());
 
       expect(PriceConverter.convertPrice(context, 12.5), 'BHD 12.500');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('a config that has not arrived yet still gives the currency code',
+    testWidgets(
+        'a config that has not arrived yet still gives the currency code',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
@@ -192,7 +228,8 @@ void main() {
       expect(PriceConverter.convertPrice(context, 12.5), 'OMR 12.500');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('the default storefront keeps the way the app writes its prices',
+    testWidgets(
+        'the default storefront keeps the way the app writes its prices',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
@@ -203,7 +240,8 @@ void main() {
       expect(PriceConverter.getUnitCurrency(context, 12.5), '12.50');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('a Kuwaiti storefront sends and shows its own currency, not the one chosen in the settings',
+    testWidgets(
+        'a Kuwaiti storefront sends and shows its own currency, not the one chosen in the settings',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -217,7 +255,8 @@ void main() {
       expect(PriceConverter.currencySymbolToShow(context), 'KD');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('the code stands in for a symbol the server did not send, and before the config arrived',
+    testWidgets(
+        'the code stands in for a symbol the server did not send, and before the config arrived',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext bahrain = await _contextOn(
@@ -274,8 +313,8 @@ void main() {
           config: _configWith(),
           chosenCurrency: _saudiRiyal);
 
-      expect(PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 100),
-          3.75);
+      expect(
+          PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 100), 3.75);
     });
 
     testWidgets('nothing while the shop has not said',
@@ -286,17 +325,19 @@ void main() {
           config: _configWith(),
           chosenCurrency: _saudiRiyal);
 
-      expect(
-          <double>[
-            PriceConverter.worthOfPoints(context, 100, pointsPerUnit: null),
-            PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 0),
-          ],
-          <double>[0, 0]);
+      expect(<double>[
+        PriceConverter.worthOfPoints(context, 100, pointsPerUnit: null),
+        PriceConverter.worthOfPoints(context, 100, pointsPerUnit: 0),
+      ], <double>[
+        0,
+        0
+      ]);
     });
   });
 
   group('the money the shop names for the market', () {
-    testWidgets('writes the decimals the shop writes, not the ones in the app table',
+    testWidgets(
+        'writes the decimals the shop writes, not the ones in the app table',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -313,7 +354,8 @@ void main() {
       expect(PriceConverter.getUnitCurrency(context, 12.5), 'KD 12.50');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('and its mark on the side the shop names, over the currency list and the global setting',
+    testWidgets(
+        'and its mark on the side the shop names, over the currency list and the global setting',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -332,7 +374,8 @@ void main() {
       expect(PriceConverter.currencySymbolToShow(context), 'د.إ');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('a block for another currency is not used, because it is not this money',
+    testWidgets(
+        'a block for another currency is not used, because it is not this money',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(
@@ -347,7 +390,8 @@ void main() {
       expect(PriceConverter.ownCurrencySymbol(context), 'KD');
     }, skip: !StorefrontConfig.enabled);
 
-    testWidgets('and an order keeps the decimals of the currency it was sold in',
+    testWidgets(
+        'and an order keeps the decimals of the currency it was sold in',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context = await _contextOn(

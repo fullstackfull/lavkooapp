@@ -116,6 +116,13 @@ class GardenColors {
               ? palette.accent.withValues(alpha: .14)
               : Color.lerp(palette.accent, Colors.white, .55)!
                   .withValues(alpha: .7),
+      lightBelow: isUsual('primary')
+          ? null
+          : isDark
+              ? Color.lerp(palette.primary, Colors.black, .45)!
+                  .withValues(alpha: .24)
+              : Color.lerp(palette.primary, Colors.white, .65)!
+                  .withValues(alpha: .6),
       pane: isUsual('surface')
           ? null
           : [
@@ -316,6 +323,7 @@ class GardenColors {
   GardenColors _with({
     List<Color>? ground,
     Color? lightAbove,
+    Color? lightBelow,
     List<Color>? pane,
     Color? paneOver,
     Color? sand,
@@ -330,7 +338,7 @@ class GardenColors {
       GardenColors._(
         ground: ground ?? this.ground,
         lightAbove: lightAbove ?? this.lightAbove,
-        lightBelow: lightBelow,
+        lightBelow: lightBelow ?? this.lightBelow,
         pane: pane ?? this.pane,
         paneOver: paneOver ?? this.paneOver,
         edgeLit: edgeLit,

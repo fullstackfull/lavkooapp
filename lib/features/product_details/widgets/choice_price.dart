@@ -14,10 +14,9 @@ String writtenPriceOf(BuildContext context, ProductChoice choice) =>
 String writtenTotalOf(BuildContext context, ProductChoice choice) =>
     PriceConverter.convertPrice(
         context,
-        (PriceConverter.convertWithDiscount(context, choice.price,
-                    choice.discount, choice.discountType) ??
-                0) *
-            choice.quantity);
+        PriceConverter.convertWithDiscount(
+            context, choice.price, choice.discount, choice.discountType,
+            quantity: choice.quantity));
 
 /// The price of the kind that is chosen, going over to the next one's, with what it cost before and
 /// how much is taken off beside it.
