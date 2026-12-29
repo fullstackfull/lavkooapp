@@ -1,8 +1,9 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -669,6 +670,23 @@ void main() {
   // The app can hold an answer older than the server's, so an order can still be sent to a market that has just stopped. Here it is sent
   // for real, through the button, the controller and the client, and the server itself refuses it.
   group('an order the server refuses because the storefront may not sell', () {
+    // These wait in real time, so a picture of the basket gets as far as asking the phone for its folder. A slow computer reached the
+    // question before the test was over and a quick one did not, which made the same code pass and fail in turn.
+    late Directory files;
+    setUp(() async {
+      files = await Directory.systemTemp.createTemp('an-order-refused-');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'),
+              (MethodCall _) async => files.path);
+    });
+    tearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'), null);
+      await files.delete(recursive: true);
+    });
+
     const Map<String, String> refusals = <String, String>{
       'en': 'This storefront is not open for checkout yet.',
       'ar': 'هذا المتجر غير متاح للشراء حتى الآن.',
