@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/auth/screens/login_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriapharmacy/features/order/screens/order_screen.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart' as app;
@@ -46,7 +47,11 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
 
   RouterHelper.getOrderScreenRoute(action: RouteAction.push);
   await customer.see(find.text(customer.words('confirmed')));
-  expect(find.text('275.00 AED'), findsNWidgets(2));
+  // On a slow phone the thanks still stand beneath the page that comes in, with the sum of their own order.
+  expect(
+      find.descendant(
+          of: find.byType(OrderScreen), matching: find.text('275.00 AED')),
+      findsNWidgets(2));
   expect(find.text(customer.words('confirmed')), findsOneWidget,
       reason: 'the card is paid');
   expect(find.text(customer.words('pending')), findsOneWidget,
