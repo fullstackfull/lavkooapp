@@ -24,6 +24,7 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+
 class NotificationHelper {
   // {is_read: 0, image: , body: new-messages.demo_data_is_being_reset_to_default., type: demo_reset, title: Demo reset alert, order_id: }
 
@@ -107,14 +108,14 @@ class NotificationHelper {
             "-----------onMessage: ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
         print(
             "---------onMessage type: ${message.data['type']}/${message.data}");
-        if (message.data['type'] == "block") {
-          Provider.of<AuthController>(Get.context!, listen: false)
-              .clearSharedData();
-          Provider.of<AddressController>(Get.context!, listen: false)
-              .getAddressList();
-          RouterHelper.getLoginRoute(
-              action: RouteAction.pushNamedAndRemoveUntil);
-        }
+      }
+
+      if (message.data['type'] == "block") {
+        Provider.of<AuthController>(Get.context!, listen: false)
+            .clearSharedData();
+        Provider.of<AddressController>(Get.context!, listen: false)
+            .getAddressList();
+        RouterHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
       }
 
       if (message.data['type'] == 'referral_code_used') {
