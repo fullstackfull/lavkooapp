@@ -168,17 +168,22 @@ class LoyaltyPointController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
-  /// The customer is on another storefront, which has a points ledger of its own: what is held for the one they left is dropped, with the filters
-  /// that belonged to it, and a signed-in customer's points are loaded again when they had been asked for. A guest has none to ask for, and asking would sign them out.
-  @override
-  Future<void> onStorefrontChanged(StorefrontChange change) async {
-    final bool reloadLedger = _ledgerWasAsked;
+  /// The points of a customer who left, or of the country they left, and what they were narrowed to.
+  void forget() {
     _loyaltyPointModel = null;
     _selectedFilterBy = null;
     _selectedEarnByList = null;
     _startDate = null;
     _endDate = null;
     notifyListeners();
+  }
+
+  /// The customer is on another storefront, which has a points ledger of its own: what is held for the one they left is dropped, with the filters
+  /// that belonged to it, and a signed-in customer's points are loaded again when they had been asked for. A guest has none to ask for, and asking would sign them out.
+  @override
+  Future<void> onStorefrontChanged(StorefrontChange change) async {
+    final bool reloadLedger = _ledgerWasAsked;
+    forget();
 
     if (change.signedIn && reloadLedger) {
       await _loadLedger(1, isUpdate: false);

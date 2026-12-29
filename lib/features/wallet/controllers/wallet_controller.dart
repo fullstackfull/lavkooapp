@@ -59,13 +59,13 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
 
   /// Reads a page of the ledger. False where it did not come.
   Future<bool> getTransactionList(
-      int offset, {
-        bool isUpdate = true,
-        String? filterBy,
-        DateTime? startDate,
-        DateTime? endDate,
-        List<String>? transactionTypes,
-      }) async {
+    int offset, {
+    bool isUpdate = true,
+    String? filterBy,
+    DateTime? startDate,
+    DateTime? endDate,
+    List<String>? transactionTypes,
+  }) async {
     _ledgerWasAsked = true;
     final int ledger = _ledger.askedFor(page: offset);
     if (offset == 1) {
@@ -95,8 +95,8 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     final bool hasCome = apiResponse.response?.data != null &&
         apiResponse.response?.statusCode == 200;
     if (hasCome) {
-      _showPage(offset,
-          WalletTransactionModel.fromJson(apiResponse.response?.data));
+      _showPage(
+          offset, WalletTransactionModel.fromJson(apiResponse.response?.data));
     } else {
       _isLedgerMissing = offset == 1;
       ApiChecker.checkApi(apiResponse, isQuiet: true);
@@ -142,7 +142,7 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     _isConvert = true;
     notifyListeners();
     ApiResponseModel apiResponse =
-    await walletServiceInterface.addFundToWallet(amount, paymentMethod);
+        await walletServiceInterface.addFundToWallet(amount, paymentMethod);
     final dynamic redirectLink = apiResponse.response?.data is Map
         ? apiResponse.response?.data['redirect_link']
         : null;
@@ -178,7 +178,7 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     _bonusesWereAsked = true;
     final String? storefront = StorefrontScope.current;
     ApiResponseModel apiResponse =
-    await walletServiceInterface.getWalletBonusBannerList();
+        await walletServiceInterface.getWalletBonusBannerList();
     if (!StorefrontScope.isCurrent(storefront)) return;
 
     if (apiResponse.response != null &&
@@ -219,12 +219,8 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
-  /// The customer is on another storefront, which has a wallet ledger and bonuses of its own: what is held for the one they left is dropped, with the filters that
-  /// belonged to it, and a signed-in customer's ledger and bonuses are loaded again when they had been asked for. A guest has none to ask for, and asking would sign them out.
-  @override
-  Future<void> onStorefrontChanged(StorefrontChange change) async {
-    final bool reloadLedger = _ledgerWasAsked;
-    final bool reloadBonuses = _bonusesWereAsked;
+  /// The ledger of a customer who left, or of the country they left, and what it was narrowed to.
+  void forget() {
     _walletTransactionModel = null;
     walletBonusModel = null;
     _selectedFilterBy = null;
@@ -232,6 +228,15 @@ class WalletController extends ChangeNotifier with StorefrontChangeAware {
     _startDate = null;
     _endDate = null;
     notifyListeners();
+  }
+
+  /// The customer is on another storefront, which has a wallet ledger and bonuses of its own: what is held for the one they left is dropped, with the filters that
+  /// belonged to it, and a signed-in customer's ledger and bonuses are loaded again when they had been asked for. A guest has none to ask for, and asking would sign them out.
+  @override
+  Future<void> onStorefrontChanged(StorefrontChange change) async {
+    final bool reloadLedger = _ledgerWasAsked;
+    final bool reloadBonuses = _bonusesWereAsked;
+    forget();
 
     if (change.signedIn) {
       await Future.wait(<Future<void>>[

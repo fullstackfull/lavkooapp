@@ -37,6 +37,13 @@ class NotificationController extends ChangeNotifier {
     return hasCome;
   }
 
+  /// The notices of a customer who left are nobody else's to read.
+  void forget() {
+    notificationModel = null;
+    _areMissing = false;
+    notifyListeners();
+  }
+
   void _showPage(int offset, NotificationItemModel page) {
     if (offset == 1) {
       notificationModel = page;

@@ -155,7 +155,10 @@ class CouponController extends ChangeNotifier with StorefrontChangeAware {
   /// The customer is on another storefront, whose cart is another cart: the coupon applied to the one they left, and the discount it gave,
   /// are not the new cart's. The lists load when their screen is opened.
   @override
-  Future<void> onStorefrontChanged(StorefrontChange change) async {
+  Future<void> onStorefrontChanged(StorefrontChange change) async => forget();
+
+  /// The coupons of a customer who left, and the code they typed.
+  void forget() {
     _coupon = null;
     _discount = null;
     _couponCode = '';
