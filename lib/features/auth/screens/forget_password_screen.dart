@@ -53,13 +53,9 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
 
   bool _isAMail(String written) => _mayBeAMail && written.contains('@');
 
-  /// Whether the shop can send a code to anywhere at all.
-  bool get _sendsCodes {
-    final ways = config.customerVerification;
-    return config.forgotPasswordVerification != null &&
-        config.forgotPasswordVerification != 'off' &&
-        !(ways?.phone == 0 && ways?.firebase == 0 && ways?.email == 0);
-  }
+  /// Whether the shop answers a forgotten password at all. How it checks a new account is another setting, and says nothing of this one.
+  bool get _sendsCodes =>
+      !const [null, '', 'off'].contains(config.forgotPasswordVerification);
 
   void _tellNumberFromMail(String written, AuthController account) {
     final isNumber = _aNumber.hasMatch(written);
