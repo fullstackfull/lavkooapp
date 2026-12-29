@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/auth/screens/login_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/order/screens/order_screen.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -92,8 +93,8 @@ Future<void> signIn(ACustomer customer) async {
       of: find.byType(LoginScreen), matching: find.byType(TextField));
   await customer.see(fields);
   await customer.wait(1000);
-  await customer.write(fields.at(0), _email);
-  await customer.write(fields.at(1), _password);
+  await customer.write(fields, _email);
+  await customer.write(fields, _password, at: 1);
   await customer.tap(find.text(customer.words('login')));
   // The address stands in the field it was typed into as well, so the sign-in is over when its page is.
   await customer.seeTheEndOf(find.byType(LoginScreen));
@@ -108,11 +109,15 @@ Future<void> _unseen(String _) async {}
 const String _email = 'customer-one@example.test';
 const String _password = 'password-of-the-test';
 
-/// The home page the server keeps for each market differs by one height, so the page on screen says whose it is.
-Finder homePageOf(String market) => find.byWidgetPredicate((Widget widget) =>
-    widget is Container &&
-    widget.constraints?.maxHeight ==
-        const <String, double>{'SA': 41, 'AE': 42}[market]);
+/// The home page the server keeps for each market is one empty section, and its height says whose it is. A round button is as high as one of
+/// them, so only the sections of the home page are asked.
+Finder homePageOf(String market) => find.descendant(
+    of: find.byType(DynamicHomeSections),
+    matching: find.byWidgetPredicate((Widget widget) =>
+        widget is Container &&
+        widget.child == null &&
+        widget.constraints?.maxHeight ==
+            const <String, double>{'SA': 41, 'AE': 42}[market]));
 
 void isReadFromTheRight(WidgetTester tester) => expect(
     Directionality.of(tester.element(find.byType(Scaffold).last)),
@@ -141,11 +146,11 @@ Future<void> checkOut(ACustomer customer,
   await customer.see(find.text('275.00 AED'));
   await customer.tap(find.text(customer.words('checkout')));
 
-  await customer.tap(_touchable(ShippingDetailsWidget));
+  await customer.tap(_touchable(ShippingDetailsWidget), at: 0);
   await customer.tap(find.descendant(
       of: find.byType(SavedAddressListScreen),
       matching: find.textContaining('Sheikh Zayed')));
-  await customer.tap(_touchable(CheckoutConditionCheckBox));
+  await customer.tap(_touchable(CheckoutConditionCheckBox), at: 0);
   await seen('checkout');
 
   // Without a way of paying the app asks for one, with payment on delivery already chosen.
@@ -160,6 +165,5 @@ Future<void> checkOut(ACustomer customer,
   await customer.tap(find.text(customer.words('proceed')));
 }
 
-Finder _touchable(Type part) => find
-    .descendant(of: find.byType(part), matching: find.byType(InkWell))
-    .first;
+Finder _touchable(Type part) =>
+    find.descendant(of: find.byType(part), matching: find.byType(InkWell));
