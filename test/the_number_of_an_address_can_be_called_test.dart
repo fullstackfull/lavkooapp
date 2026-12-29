@@ -12,11 +12,19 @@ void main() {
     ('+964', '07701234567', '+9647701234567'),
     ('+963', '0933123456', '+963933123456'),
     ('+965', ' 51234567 ', '+96551234567'),
+    ('+39', '333 123 4567', '+393331234567'),
+    ('+33', '0612345678', '+33612345678'),
+    ('+33', '756789012', '+33756789012'),
   ]) {
     test('$code and "$written" is $kept', () {
       expect(PhoneVerificationHelper.numberToCall(code, written), kept);
     });
   }
+
+  test('the zero of an Italian number at home is a part of it', () {
+    expect(PhoneVerificationHelper.numberToCall('+39', '0612345678'),
+        '+390612345678');
+  });
 
   test('what is no number of the country stays as it was written', () {
     expect(PhoneVerificationHelper.numberToCall('+964', '51'), '+96451');

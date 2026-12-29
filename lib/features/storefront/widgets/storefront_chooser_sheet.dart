@@ -45,6 +45,8 @@ class StorefrontChooserSheet extends StatefulWidget {
     'OM': 'storefront_name_om',
     'IQ': 'storefront_name_iq',
     'SY': 'storefront_name_sy',
+    'IT': 'storefront_name_it',
+    'FR': 'storefront_name_fr',
   };
 
   /// The name of the country with [code] in the language of the app: the one the shop gives it, then the one this app has, and the code itself
