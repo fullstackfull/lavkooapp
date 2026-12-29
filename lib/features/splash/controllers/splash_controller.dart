@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+import 'package:syriapharmacy/utill/home_country.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -288,10 +289,10 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       _myCurrency = null;
       _currencyIndex = null;
 
-      // 1. Priority: Find Syrian Pound (SYP) or System Default Currency
+      // 1. Priority: the currency the panel names as the shop's own. A Syrian shop shows the pound where its server lists it first.
       for (int i = 0; i < _configModel!.currencyList!.length; i++) {
         var currency = _configModel!.currencyList![i];
-        if (currency.code == 'SYP' ||
+        if ((currency.code == 'SYP' && HomeCountry.current.currency == 'SYP') ||
             (currency.id != null &&
                 currency.id.toString() ==
                     _configModel!.systemDefaultCurrency.toString())) {
@@ -335,7 +336,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
       // Always save resolved currency to SharedPreferences to purge old USD preference
       if (_myCurrency != null) {
-        splashServiceInterface?.setCurrency(_myCurrency!.code ?? 'SYP');
+        splashServiceInterface
+            ?.setCurrency(_myCurrency!.code ?? HomeCountry.current.currency);
       }
     }
   }
