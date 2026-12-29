@@ -136,7 +136,7 @@ class AuthRepository implements AuthRepoInterface {
     await sharedPreferences!.setString(AppConstants.userLoginToken, token);
     // What is new to this customer is not what was new to the visitor before.
     final page = Get.context;
-    if (page == null) return;
+    if (page == null || !page.mounted) return;
     unawaited(Provider.of<NotificationController?>(page, listen: false)
         ?.getNotificationList(1));
   }

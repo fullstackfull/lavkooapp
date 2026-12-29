@@ -895,5 +895,3 @@ class _MerchantHtml extends StatelessWidget {
     );
   }
 }
-
-
