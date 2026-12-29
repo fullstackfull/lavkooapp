@@ -63,6 +63,24 @@ class ApiErrorHandler {
   static String _notLoaded(int? status) => _said(
       'internal_server_error', 'Failed to load data - status code: $status');
 
+  /// The reason a refusal states, whatever shape it was sent in, and the plain sentence for its status where it states none.
+  static String _refusalOf(Response<dynamic> answer) {
+    final body = answer.data;
+    if (body is! Map) {
+      return _textOfANonObjectBody(body) ?? _notLoaded(answer.statusCode);
+    }
+
+    final said = ErrorResponse.fromJson(Map<String, dynamic>.from(body))
+            .errors
+            ?.firstOrNull
+            ?.message ??
+        body['message'];
+
+    return said is String && said.trim().isNotEmpty
+        ? said
+        : _notLoaded(answer.statusCode);
+  }
+
   static dynamic getMessage(dynamic error) {
     dynamic errorDescription = "";
     if (error is Exception) {
@@ -132,16 +150,11 @@ class ApiErrorHandler {
 
                   break;
                 case 401:
-                  if (error.response!.data['errors'] != null) {
-                    ErrorResponse errorResponse =
-                        ErrorResponse.fromJson(error.response?.data);
-                    errorDescription =
-                        errorResponse.errors?.firstOrNull?.message;
-                  } else {
-                    errorDescription = error.response!.data['message'];
-                  }
-                  Provider.of<AuthController>(Get.context!, listen: false)
-                      .clearSharedData();
+                  // As 403 above, and nobody is signed out who was not signed in: a visitor's basket and storefront live beside the token.
+                  errorDescription = _refusalOf(error.response!);
+                  final account =
+                      Provider.of<AuthController>(Get.context!, listen: false);
+                  if (account.isLoggedIn()) account.clearSharedData();
                   break;
                 case 404:
                   break;
@@ -169,9 +182,9 @@ class ApiErrorHandler {
                   errorDescription =
                       _said('internal_server_error', 'Internal server error');
                 case 503:
-                  if (error.response!.data['message'] != null) {
-                    errorDescription = error.response!.data['message'];
-                  }
+                  // A server that is being worked on answers with a page as often as with an object.
+                  errorDescription = _refusalOf(error.response!);
+                  break;
                 case 429:
                   errorDescription = _said(
                       'too_many_requests', '${error.response!.statusMessage}');
