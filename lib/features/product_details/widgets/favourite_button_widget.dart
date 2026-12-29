@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -33,13 +32,9 @@ class FavouriteButtonWidget extends StatelessWidget {
         return GestureDetector(
           onTap: () {
             String? currentRouteName = ModalRoute.of(context)?.settings.name;
-            final searchProvider =
-                Provider.of<SearchProductController>(context, listen: false);
 
             if (isGuestMode) {
-              if (searchProvider.searchFocusNode.hasFocus) {
-                searchProvider.searchFocusNode.unfocus();
-              }
+              FocusManager.instance.primaryFocus?.unfocus();
               showModalBottomSheet(
                   backgroundColor: Colors.transparent,
                   context: context,

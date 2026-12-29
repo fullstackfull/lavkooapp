@@ -58,8 +58,7 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
         showModalBottomSheet(
             context: context,
             isScrollControlled: true,
-            backgroundColor:
-                Theme.of(context).primaryColor.withValues(alpha: 0),
+            backgroundColor: Colors.transparent,
             builder: (con) => ExistingAccountBottomSheet(
                   profileModel: profileModel,
                   socialLoginMedium: loginMedium!,

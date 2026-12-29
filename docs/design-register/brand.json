@@ -1,0 +1,12 @@
+{
+  "lib/features/brand/screens/brands_screen.dart#BrandsView": {
+    "family": "brand",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The marks stand on plates of ivory in a directory beside the arch of each letter."
+  }
+}

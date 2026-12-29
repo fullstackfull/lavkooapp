@@ -1,0 +1,22 @@
+{
+  "lib/features/product/screens/brand_and_category_product_screen.dart#BrandAndCategoryProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A brand has its sign hung out and a department its row of arches, over one shelf that is searched and sorted."
+  },
+  "lib/features/product/screens/most_searched_screen.dart#MostSearchedScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is looked for most lies under a large reading glass, and the others lie in round glasses below it."
+  }
+}

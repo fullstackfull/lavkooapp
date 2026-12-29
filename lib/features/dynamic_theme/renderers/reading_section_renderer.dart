@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/article_pages.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
@@ -23,49 +22,24 @@ class ReadingSectionRenderer extends SectionRenderer {
 
   @override
   bool canRender(ThemeSectionSchema section) => switch (section.type) {
-        'blog_posts' => _Post.of(section).isNotEmpty,
+        'blog_posts' => Article.of(section).isNotEmpty,
         _ => _Term.of(section).isNotEmpty,
       };
 
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) =>
       switch (section.type) {
-        'blog_posts' => _BlogPosts(section: section, posts: _Post.of(section)),
+        'blog_posts' =>
+          _BlogPosts(section: section, posts: Article.of(section)),
         _ => _TrendingSearches(section: section, terms: _Term.of(section)),
       };
-}
-
-class _Post {
-  const _Post(
-      {required this.title,
-      required this.image,
-      required this.day,
-      required this.action});
-
-  final String title;
-  final String image;
-  final DateTime? day;
-  final ThemeAction action;
-
-  static List<_Post> of(ThemeSectionSchema section) => [
-        for (final post in section.settings.parts('posts'))
-          if (post.string('title') case final title?)
-            _Post(
-              title: title,
-              image: post.string('image') ?? '',
-              day: DateTime.tryParse(post.string('published_at') ?? ''),
-              action: post.action,
-            ),
-      ];
 }
 
 class _BlogPosts extends StatelessWidget {
   const _BlogPosts({required this.section, required this.posts});
 
   final ThemeSectionSchema section;
-  final List<_Post> posts;
-
-  static const double _gap = 14;
+  final List<Article> posts;
 
   @override
   Widget build(BuildContext context) => ThemeSectionShell(
@@ -77,151 +51,22 @@ class _BlogPosts extends StatelessWidget {
           builder: (context) => Padding(
             padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
             child: switch (section.variant) {
-              'list' => SectionColumns(columns: 1, gap: 10, children: [
-                  for (final post in posts) _PostInALine(post: post),
-                ]),
-              'featured' => _featured(context),
-              _ => _cards(context, posts, _across(context)),
+              'list' => Contents(posts),
+              'featured' => LeadingArticle(posts),
+              _ => ArticlePages(posts, columns: _across(context)),
             },
           ),
         ),
       );
 
-  int _across(BuildContext context) =>
-      section.settings.forScreen(context, 'columns')?.clamp(1, 8) ??
-      (MediaQuery.sizeOf(context).width < 600
-          ? 2
-          : section.settings.integer('columns', 3).clamp(1, 8));
-
-  Widget _cards(BuildContext context, List<_Post> posts, int across) {
+  int _across(BuildContext context) {
+    final isAPhone = MediaQuery.sizeOf(context).width < 600;
     // Large letters are given the whole row before a word of them is cut.
-    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    return SectionColumns(
-      columns: isLarge && MediaQuery.sizeOf(context).width < 600 ? 1 : across,
-      gap: _gap,
-      children: [for (final post in posts) _PostCard(post: post)],
-    );
+    if (isAPhone && MediaQuery.textScalerOf(context).scale(1) > 1.3) return 1;
+
+    return section.settings.forScreen(context, 'columns')?.clamp(1, 8) ??
+        (isAPhone ? 2 : section.settings.integer('columns', 3).clamp(1, 8));
   }
-
-  Widget _featured(BuildContext context) => Column(children: [
-        SectionPart(child: _PostCard(post: posts.first, shape: 21 / 9)),
-        if (posts.length > 1) ...[
-          const SizedBox(height: _gap),
-          _cards(context, posts.sublist(1),
-              MediaQuery.sizeOf(context).width < 600 ? 1 : 2),
-        ],
-      ]);
-}
-
-/// The day a post came out and what it is called.
-class _PostWords extends StatelessWidget {
-  const _PostWords({required this.post});
-
-  final _Post post;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (post.day case final day?)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(DateConverter.estimatedDate(day.toLocal()),
-              style: TextStyle(
-                  color: style.primary,
-                  fontSize: 12,
-                  height: 1.35,
-                  fontWeight: FontWeight.w600)),
-        ),
-      Text(post.title,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          textDirection: directionOf(post.title),
-          style: TextStyle(
-              color: style.textPrimary,
-              fontSize: 14.5,
-              height: 1.45,
-              fontWeight: FontWeight.w700)),
-    ]);
-  }
-}
-
-class _PostTouch extends StatelessWidget {
-  const _PostTouch({required this.post, required this.child});
-
-  final _Post post;
-  final Widget child;
-
-  static const ThemeActionResolver _actions = ThemeActionResolver();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-
-    return MergeSemantics(
-      child: Semantics(
-        link: _actions.isNavigable(post.action),
-        child: Material(
-          color: style.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-              borderRadius: style.look.cardCorners,
-              side: BorderSide(color: style.border)),
-          child: InkWell(
-            onTap: _actions.isNavigable(post.action)
-                ? () => _actions.go(context, post.action)
-                : null,
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PostCard extends StatelessWidget {
-  const _PostCard({required this.post, this.shape = 16 / 10});
-
-  final _Post post;
-  final double shape;
-
-  @override
-  Widget build(BuildContext context) => _PostTouch(
-        post: post,
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(
-              aspectRatio: shape, child: CustomImageWidget(image: post.image)),
-          Padding(
-              padding: const EdgeInsets.all(14), child: _PostWords(post: post)),
-        ]),
-      );
-}
-
-class _PostInALine extends StatelessWidget {
-  const _PostInALine({required this.post});
-
-  final _Post post;
-
-  @override
-  Widget build(BuildContext context) => _PostTouch(
-        post: post,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            ClipRRect(
-              borderRadius: ThemeStyle.of(context).look.innerCorners,
-              child: SizedBox(
-                  width: 96,
-                  height: 70,
-                  child: CustomImageWidget(image: post.image)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: _PostWords(post: post)),
-          ]),
-        ),
-      );
 }
 
 class _Term {

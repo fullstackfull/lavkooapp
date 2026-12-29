@@ -82,6 +82,12 @@ TextStyle get tajawalBlack => TextStyle(
       fontWeight: WornLook.look.typography.headingWeight,
     );
 
+/// Lines exactly as high as [style] says. Without it a line that mixes the Arabic letters with the
+/// Latin ones of another font is higher than its neighbours, and what counted on its height is not
+/// high enough.
+StrutStyle exactLines(TextStyle style) =>
+    StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+
 class ThemeShadow {
   static List<BoxShadow> getShadow(BuildContext context) {
     List<BoxShadow> boxShadow = [

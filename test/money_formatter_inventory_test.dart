@@ -38,20 +38,20 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       count: 1,
       use: _Use.rating,
       reason: 'the average rating of a product card'),
-  'lib/features/compare/screens/compare_product_screen.dart':
+  'lib/common/page/lavkoo_review.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason:
+          'what customers gave a product or a shop, wherever a page tells it'),
+  'lib/features/compare/widgets/compared_by.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/features/dynamic_theme/renderers/collection_section_renderer.dart':
       _Looked(
           count: 1,
           use: _Use.rating,
           reason: 'what customers gave a product that is compared'),
-  'lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart':
-      _Looked(
-          count: 2,
-          use: _Use.rating,
-          reason: 'the rating of an entry of a taxonomy section'),
-  'lib/features/dynamic_theme/widgets/theme_shop_header.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
+  'lib/features/dynamic_theme/widgets/shop_shelves.dart':
+      _Looked(count: 2, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/health/calculators/bmi_calculator_screen.dart': _Looked(
       count: 3,
       use: _Use.health,
@@ -70,56 +70,40 @@ const Map<String, _Looked> _looked = <String, _Looked>{
       reason: 'the water drunk and its goal, in litres'),
   'lib/features/health/trackers/sleep_tracker_screen.dart':
       _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
-  'lib/features/loyaltyPoint/screens/loyalty_point_screen.dart': _Looked(
-      count: 1,
-      use: _Use.points,
-      reason: 'the points of one movement of the customer, a count of points'),
+  'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
+      _Looked(
+          count: 2,
+          use: _Use.points,
+          reason:
+              'all the points of the customer, as they are typed and as the chip that types them says'),
   'lib/features/loyaltyPoint/widget/loyalty_point_info_widget.dart': _Looked(
       count: 2,
       use: _Use.points,
       reason:
           'the loyalty points of the customer, and the earn rate the shop sends as a percentage -- a count of points and a percentage, neither of them an amount of money'),
-  'lib/features/more/widgets/square_item_widget.dart': _Looked(
+  'lib/features/loyaltyPoint/widget/points_diary.dart': _Looked(
+      count: 1,
+      use: _Use.points,
+      reason: 'the points of one movement of the customer, a count of points'),
+  'lib/features/more/widgets/account_purse.dart': _Looked(
       count: 1,
       use: _Use.points,
       reason:
           'the loyalty points; the wallet balance in the same widget goes through PriceConverter.convertPrice'),
-  'lib/features/order_details/widgets/review_button_widget.dart': _Looked(
-      count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/order_details/widgets/review_reply_widget.dart': _Looked(
-      count: 1, use: _Use.rating, reason: 'the rating given to an order'),
-  'lib/features/product_details/widgets/cart_bottom_sheet_widget.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason:
-          'the rating of the product in the sheet that adds it to the cart; its prices go through PriceConverter.convertPrice'),
-  'lib/features/product_details/widgets/shop_info_widget.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason: 'the average rating of the shop of a product'),
-  'lib/features/home/widgets/home_sections.dart': _Looked(
-      count: 1,
-      use: _Use.rating,
-      reason:
-          'the average rating of a product; its prices go through PriceConverter'),
   'lib/features/media_guidance/media_guidance_widget.dart': _Looked(
       count: 1,
       use: _Use.fileSize,
       reason: 'how large a file to upload may be, in megabytes'),
   'lib/features/product_details/widgets/product_title_widget.dart':
       _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
-  'lib/features/restock/widgets/restock_list_item_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
+  'lib/features/review/widgets/guest_book.dart': _Looked(
+      count: 1,
+      use: _Use.rating,
+      reason: 'the average on the ribbon of the book of all reviews'),
   'lib/features/review/widgets/overall_rating_widget.dart': _Looked(
       count: 1, use: _Use.rating, reason: 'the average rating of reviews'),
-  'lib/features/shop/widgets/seller_card.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
-  'lib/features/shop/widgets/shop_info_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a shop'),
   'lib/features/wallet/widgets/wallet_bonus_widget.dart':
       _Looked(count: 1, use: _Use.percent, reason: 'a bonus in per cent'),
-  'lib/features/wishlist/widgets/wishlist_widget.dart':
-      _Looked(count: 1, use: _Use.rating, reason: 'the rating of a product'),
   'lib/helper/image_size_checker.dart': _Looked(
       count: 4,
       use: _Use.fileSize,
@@ -144,11 +128,16 @@ const Map<String, _Looked> _lookedAtOtherWays = <String, _Looked>{
       use: _Use.count,
       reason:
           'the figures a shop tells of itself, such as how many customers, written whole; a band of prices goes through PriceConverter'),
+  'lib/features/dynamic_theme/widgets/theme_shop_header.dart': _Looked(
+      count: 1,
+      use: _Use.count,
+      reason: 'how many products a shop has, in short form'),
   'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
       _Looked(
-          count: 1,
+          count: 2,
           use: _Use.points,
-          reason: 'how many points one unit of money is worth'),
+          reason:
+              'how many points one unit of money is worth; the import is counted with its use'),
   'lib/features/shop/widgets/seller_card.dart': _Looked(
       count: 1,
       use: _Use.count,

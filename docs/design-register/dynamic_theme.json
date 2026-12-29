@@ -1,0 +1,611 @@
+{
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#banner_mosaic": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#banner_strip": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#hero_banner": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#promotional_banner": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#split_banner": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/banner_section_renderer.dart#store_banner": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A banner is a lit stage: its photograph goes out above the words, and without a picture it shows an arch or a drawn object."
+  },
+  "lib/features/dynamic_theme/renderers/campaign_section_renderer.dart#campaign_takeover": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The campaign is drawn as a stage, a floating strip or a running ribbon of the new look, with its words on a readable ground."
+  },
+  "lib/features/dynamic_theme/renderers/campaign_section_renderer.dart#floating_strip": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The campaign is drawn as a stage, a floating strip or a running ribbon of the new look, with its words on a readable ground."
+  },
+  "lib/features/dynamic_theme/renderers/campaign_section_renderer.dart#ticker": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The campaign is drawn as a stage, a floating strip or a running ribbon of the new look, with its words on a readable ground."
+  },
+  "lib/features/dynamic_theme/renderers/chrome_section_renderer.dart#announcement_bar": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The announcement and the room between sections are drawn with the light and the measures of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/chrome_section_renderer.dart#spacer": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The announcement and the room between sections are drawn with the light and the measures of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/collection_section_renderer.dart#brand_directory": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Brands stand beside the arch of their letter, and products stand in panes under one photograph with its words below it."
+  },
+  "lib/features/dynamic_theme/renderers/collection_section_renderer.dart#compare_products": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Brands stand beside the arch of their letter, and products stand in panes under one photograph with its words below it."
+  },
+  "lib/features/dynamic_theme/renderers/collection_section_renderer.dart#editorial_collection": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Brands stand beside the arch of their letter, and products stand in panes under one photograph with its words below it."
+  },
+  "lib/features/dynamic_theme/renderers/container_section_renderer.dart#container": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A pane of the new look holds what the merchant puts into it, with its ground, its corners and its buttons."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#app_download": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "ios": [
+      "TargetPlatform.iOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#faq": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#interest_tiles": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1,
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#price_tiles": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#stats_bar": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#testimonials": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/content_section_renderer.dart#usp_strip": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself stands in panes of the new look: tiles, questions, figures, promises and one lit quote of a customer."
+  },
+  "lib/features/dynamic_theme/renderers/newsletter_section_renderer.dart#newsletter": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The letter of the shop is asked for on one pane with a drawn scene, a field and a button of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/offer_calendar_section_renderer.dart#offer_calendar": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The offers of the days are cards that say from when until when they count, the present one marked."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#brand_story": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#featured_product": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#image_gallery": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#routine": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#shop_the_look": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/picture_section_renderer.dart#video_banner": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the window of its pane and goes over into the ground, and the words stand under it and not on it."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#brand_showcase": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The name of the brand hangs on two cords as a lit plate with its mark, and what it makes stands below on a wooden shelf in arches that come up one after the other."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#bundle": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4,
+      "opens": [
+        "NotLoggedInBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The pieces look out of a box tied with a bow, the saving of the whole set hangs from it as a tag, and a line of each piece ticks when it goes into the bag."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#category_showcase": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The department is a gate with its picture in it, its smaller departments are doors beside each other on a floor of light, and its products follow."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#clearance_sale": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The last pieces hang from a rail as tags on loops with the saving written large above each, and swing when they are pushed."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#deal_of_the_day": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One product stands on a lit stage in an arch, a line around it tells what is left of the day, and its price and the two ways on stand at its foot."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#featured_deal": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each chosen product stands under a bell of glass on a plate of sand that carries its saving, all of them in one dark window."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#flash_deal": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The clock of the offer is a lit pane with its products fanned out over the edge, and their cards follow."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#product_slider": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The cards of the shop go on beside each other, their photographs over into the pane they stand on."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#recently_viewed": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What was seen before stands in the same row of cards, and the section is not there while there is nothing."
+  },
+  "lib/features/dynamic_theme/renderers/product_section_renderer.dart#vendor_showcase": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The shop is its own front with its name over a striped awning, its cover in the window and its sign hanging in it; a shut shop has its lights out and says so on the door."
+  },
+  "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#blog_posts": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The newest article is the opening page of a magazine with its picture and its day in large figures, and the others follow as its contents."
+  },
+  "lib/features/dynamic_theme/renderers/reading_section_renderer.dart#trending_searches": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Articles and searched words stand in panes and chips of the new look, with a way on to all of them."
+  },
+  "lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart#brand_slider": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The marks of the makers stand in niches of ivory in one row that goes on beside the edge."
+  },
+  "lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart#category_grid": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The departments are arches with their photograph, the name under each."
+  },
+  "lib/features/dynamic_theme/renderers/taxonomy_section_renderer.dart#vendor_slider": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Shops stand beside each other as a street of fronts under awnings, each with its window, its sign and what customers gave it."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#before_after": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#branches": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#coupon_strip": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#custom_html": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#product_tabs": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#shipping_cutoff": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets, branches are stops on a road, before and after are one photograph, and shelves are named beside each other."
+  },
+  "lib/features/dynamic_theme/renderers/utility_section_renderer.dart#stories": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Stories stand beside each other as medals in a ring of light or as tall windows, each with its whole name under it, and open to the full screen where they are touched."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#button_group": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#content_columns": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#content_tabs": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#countdown": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#divider": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#quote": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#rich_text": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#section_heading": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/renderers/words_section_renderer.dart#social_links": {
+    "family": "dynamic_theme",
+    "kind": "section",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Headings, words, tabs, quotes, clocks and buttons are written in the letters and panes of the new look."
+  },
+  "lib/features/dynamic_theme/screens/experience_page_screen.dart#ExperiencePageScreen": {
+    "family": "dynamic_theme",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A page the merchant composed has the header, the waiting state and the empty states of every other page."
+  },
+  "lib/features/dynamic_theme/widgets/around_the_screen.dart#AroundTheScreen": {
+    "family": "dynamic_theme",
+    "kind": "frame",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "It draws nothing of its own: it stands the sections of the merchant around a screen that has its own row."
+  },
+  "lib/features/dynamic_theme/widgets/around_the_screen.dart#StripsOverTheScreen": {
+    "family": "dynamic_theme",
+    "kind": "frame",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a merchant lets float rises from beneath the foot on a spring, its picture stands in an arch and looks over the edge, and it is pulled down or closed to be put away."
+  },
+  "lib/features/dynamic_theme/widgets/product_signs.dart#ProductSigns.open": {
+    "family": "dynamic_theme",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The product stands in its niche with its signs hung over the edge, and a line leads from each to what it means."
+  },
+  "lib/features/dynamic_theme/widgets/screen_head.dart#HeadOfThePage": {
+    "family": "dynamic_theme",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "It draws nothing: it tells the first section of a page that it is the head of it."
+  },
+  "lib/features/dynamic_theme/widgets/story_view.dart#StoryView": {
+    "family": "dynamic_theme",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A story opens as a circle out of the medal that was touched, fills the whole screen with beads that tell how far it is, and goes with the hand that pulls it down."
+  }
+}

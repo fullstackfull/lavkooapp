@@ -69,8 +69,17 @@ class OrderDetailsController with ChangeNotifier {
   //   return _orderDetails!.any((orderDetail) => orderDetail.orderId == orderId && orderDetail.refundReq != null && orderDetail.refundReq != 0);
   // }
 
+  /// Whether the shop has answered, and shows no such order to whoever asks.
+  bool _isUnreadable = false;
+  bool get isUnreadable => _isUnreadable;
+
+  /// Whether the order [id] and what is in it are here. The order that was looked at before stays until the next one has come.
+  bool holds(int? id) =>
+      _orderDetails != null && orders != null && orders!.id == id;
+
   Future<ApiResponseModel> getOrderDetails(String orderID) async {
     _orderDetails = null;
+    _isUnreadable = false;
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.getOrderDetails(orderID);
     if (apiResponse.response != null &&
@@ -82,11 +91,7 @@ class OrderDetailsController with ChangeNotifier {
         _orderDetails!.add(orderDetailsModel);
       });
     }
-    if (_orderDetails != null) {
-      for (var order in _orderDetails!) {
-        print("ID: ${order.orderId}, Price: ${order.price}");
-      }
-    }
+    _isUnreadable = _orderDetails == null;
     notifyListeners();
     return apiResponse;
   }
@@ -94,6 +99,7 @@ class OrderDetailsController with ChangeNotifier {
   void emptyOrderDetails() {
     _orderDetails = null;
     orders = null;
+    _isUnreadable = false;
     notifyListeners();
   }
 
@@ -102,38 +108,38 @@ class OrderDetailsController with ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse =
         await orderDetailsServiceInterface.getOrderInvoice(orderID);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      await requestPermissions();
-      final downloadsDirectory = Directory('/storage/emulated/0/Download');
-      List<int> intList = List<int>.from(apiResponse.response!.data);
-
-      String fileName = '$orderID.pdf';
-      var filePath = path.join(downloadsDirectory.path, '$orderID.pdf');
-
-      int fileCounter = 1;
-
-      while (await File(filePath).exists()) {
-        fileName = '$orderID($fileCounter).pdf';
-        filePath = path.join(downloadsDirectory.path, fileName);
-        fileCounter++;
-      }
-
-      final file = File(filePath);
-      await file.writeAsBytes(intList);
-      await OpenFile.open(filePath);
-      showCustomSnackBarWidget(
-          getTranslated('invoice_downloaded_successfully', context),
-          Get.context!,
-          snackBarType: SnackBarType.success);
-    } else {
-      showCustomSnackBarWidget(
-          getTranslated('invoice_download_failed', context), Get.context!,
-          snackBarType: SnackBarType.success);
-    }
+    final isSaved = apiResponse.response?.statusCode == 200 &&
+        await _keepInvoice(orderID, List<int>.from(apiResponse.response!.data));
+    showCustomSnackBarWidget(
+        getTranslated(
+            isSaved
+                ? 'invoice_downloaded_successfully'
+                : 'invoice_download_failed',
+            context),
+        Get.context!,
+        snackBarType: isSaved ? SnackBarType.success : SnackBarType.error);
     _isInvoiceLoading = false;
     notifyListeners();
     return apiResponse;
+  }
+
+  /// Writes the paper beside the customer's other downloads and opens it; false where the telephone does not let it be written.
+  Future<bool> _keepInvoice(String orderID, List<int> paper) async {
+    try {
+      await requestPermissions();
+      final folder = Platform.isAndroid
+          ? '/storage/emulated/0/Download'
+          : (await getApplicationDocumentsDirectory()).path;
+      var file = File(path.join(folder, '$orderID.pdf'));
+      for (var copy = 1; await file.exists(); copy++) {
+        file = File(path.join(folder, '$orderID($copy).pdf'));
+      }
+      await file.writeAsBytes(paper);
+      await OpenFile.open(file.path);
+      return true;
+    } on FileSystemException {
+      return false;
+    }
   }
 
   Orders? orders;
@@ -143,6 +149,8 @@ class OrderDetailsController with ChangeNotifier {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       orders = Orders.fromJson(apiResponse.response!.data);
+    } else {
+      _isUnreadable = true;
     }
     notifyListeners();
   }
@@ -226,7 +234,7 @@ class OrderDetailsController with ChangeNotifier {
               .every((line) => line.productDetails?.productType == 'digital'));
     } else {
       searching = false;
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
     return apiResponse;

@@ -340,8 +340,7 @@ void main() {
       expect(find.text(text), findsOneWidget);
       expect(
           find.descendant(
-              of: find.byType(SingleChildScrollView),
-              matching: find.text(text)),
+              of: find.byType(CustomScrollView), matching: find.text(text)),
           findsNothing);
       await leave(tester);
     });

@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// One to four areas beside each other, each with a few simple things in it: words, a picture, the
@@ -193,7 +194,7 @@ class _AreaView extends StatelessWidget {
       decoration: ground != null
           ? BoxDecoration(color: ground, borderRadius: look.cardCorners)
           : isCard
-              ? look.card
+              ? PaneDecoration.of(look)
               : null,
       child: Column(
         mainAxisAlignment: switch (settings.string('vertical')) {
@@ -233,7 +234,7 @@ class _AreaView extends StatelessWidget {
             header: true,
             child: Text(title,
                 textDirection: directionOf(title),
-                textAlign: side.text,
+                textAlign: side.linesIn(context),
                 style: TextStyle(
                     color: ink ?? style.textPrimary,
                     fontSize: 21,
@@ -244,7 +245,7 @@ class _AreaView extends StatelessWidget {
         if (content != null)
           Text(content,
               textDirection: directionOf(content),
-              textAlign: side.text,
+              textAlign: side.linesIn(context),
               style: TextStyle(
                   color: ink ?? style.mutedText,
                   fontSize: 16,
@@ -275,7 +276,7 @@ class _AreaView extends StatelessWidget {
         if (caption != null)
           Text(caption,
               textDirection: directionOf(caption),
-              textAlign: side.text,
+              textAlign: side.linesIn(context),
               style: TextStyle(
                   color: ink ?? style.mutedText, fontSize: 14, height: 1.5)),
       ],

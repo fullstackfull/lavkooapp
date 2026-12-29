@@ -1,0 +1,23 @@
+{
+  "lib/features/refund/widgets/refund_request_widget.dart#RefundRequestWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The product, the reason in the customer's own words and its photographs on one page."
+  },
+  "lib/features/refund/widgets/refunded_details_widget.dart#RefundDetailsWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The refund is a slip with the amount and a stamp of its state, and what was said about it runs down a line."
+  }
+}

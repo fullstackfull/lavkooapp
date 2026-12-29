@@ -1,0 +1,59 @@
+{
+  "lib/features/address/screens/add_new_address_screen.dart#AddNewAddressScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "fields": 7,
+      "opens": [
+        "_CountrySheet"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "composed",
+    "composed": "The address is written like the label of a parcel: the lit label at the head takes on what is written under it, and the kind of place is chosen on its foot.",
+    "keeps": "The picture file is the flag beside the telephone number."
+  },
+  "lib/features/address/screens/address_list_screen.dart#AddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "RemoveFromAddressBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The addresses are places along one dotted road, each with the mark of its kind, and the way to a new one is held at the foot."
+  },
+  "lib/features/address/screens/saved_address_list_screen.dart#SavedAddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The same road, asked as a question: the place that is delivered to has the light in its mark."
+  },
+  "lib/features/address/screens/saved_billing_address_list_screen.dart#SavedBillingAddressListScreen": {
+    "family": "address",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The road of places once more for the bill, with the light in the one it goes to."
+  },
+  "lib/features/address/widgets/remove_address_bottom_sheet_widget.dart#RemoveFromAddressBottomSheet": {
+    "family": "address",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The drawn pin of a place over the one question, and what stays as it was in one sentence."
+  }
+}

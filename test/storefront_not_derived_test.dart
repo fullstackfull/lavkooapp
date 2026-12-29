@@ -135,10 +135,12 @@ void main() {
         () {
       expect(importersOf('geolocator'), <String>{
         'lib/features/location/controllers/location_controller.dart',
-        'lib/features/address/screens/add_new_address_screen.dart',
+        'lib/features/address/widgets/where_i_am.dart',
       });
       expect(importersOf('geocoding'), <String>{
         'lib/features/location/controllers/location_controller.dart',
+        // Writes the street that controller was told, and asks for none itself.
+        'lib/features/location/screens/select_location_screen.dart',
       });
     });
 

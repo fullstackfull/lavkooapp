@@ -1,0 +1,27 @@
+{
+  "lib/features/location/screens/select_location_screen.dart#SelectLocationScreen": {
+    "family": "location",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "LocationSearchDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  },
+  "lib/features/location/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
+    "family": "location",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  }
+}

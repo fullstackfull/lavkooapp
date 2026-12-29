@@ -23,5 +23,6 @@ abstract class AddressRepoInterface<T>
   /// The cities of a region, or the whole catalogue when no region is named.
   /// [query] narrows by name and [limit] bounds the answer, both as the server's
   /// own parameters.
-  Future<List<AddressCityModel>> getAddressCities({int? regionId, String? query, int? limit});
+  Future<List<AddressCityModel>> getAddressCities(
+      {int? regionId, String? query, int? limit});
 }

@@ -15,12 +15,12 @@ import 'package:syriapharmacy/features/auth/screens/otp_verification_screen.dart
 import 'package:syriapharmacy/features/banner/screens/offers_product_list_screen.dart';
 import 'package:syriapharmacy/features/brand/screens/brands_screen.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
-import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/category/screens/category_screen.dart';
 import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
 import 'package:syriapharmacy/features/chat/screens/media_viewer_screen.dart';
 import 'package:syriapharmacy/features/checkout/screens/checkout_screen.dart';
 import 'package:syriapharmacy/features/checkout/screens/digital_payment_order_place_screen.dart';
+import 'package:syriapharmacy/features/checkout/screens/order_placed_screen.dart';
 import 'package:syriapharmacy/features/clearance_sale/screens/clearance_sale_all_product_screen.dart';
 import 'package:syriapharmacy/features/clearance_sale/screens/clearance_sale_shop_all_product_screen.dart';
 import 'package:syriapharmacy/features/compare/screens/compare_product_screen.dart';
@@ -59,7 +59,6 @@ import 'package:syriapharmacy/features/support/domain/models/support_ticket_mode
 import 'package:syriapharmacy/features/support/screens/add_ticket_screen.dart';
 import 'package:syriapharmacy/features/support/screens/support_conversation_screen.dart';
 import 'package:syriapharmacy/features/support/screens/support_ticket_screen.dart';
-import 'package:syriapharmacy/features/support/widgets/support_ticket_type_widget.dart';
 import 'package:syriapharmacy/features/tracking/screens/tracking_result_screen.dart';
 import 'package:syriapharmacy/features/update/screen/update_screen.dart';
 import 'package:syriapharmacy/features/wallet/screens/wallet_screen.dart';
@@ -88,6 +87,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
 
@@ -174,6 +174,7 @@ class RouterHelper {
   static const String faqScreen = '/faq';
   static const String becomeMerchant = '/become-merchant';
   static const String orderScreen = '/order-screen';
+  static const String orderPlacedScreen = '/order-placed';
   static const String orderDetailsScreen = '/order-details-screen';
   static const String productImageScreen = '/product-image-screen';
   static const String specificationScreen = '/specification';
@@ -278,29 +279,12 @@ class RouterHelper {
         int? id,
         String? name,
         String? image,
-        SubCategory? subCategory,
-        bool? isInsideSubSubCategory,
-        CategoryModel? categoryModel,
-        bool? isAllProduct,
         String? bannerImageUrl}) {
-    String? subCategory0 = subCategory != null
-        ? base64Url.encode(utf8.encode(jsonEncode(subCategory.toJson())))
-        : null;
-    String? category = categoryModel != null
-        ? base64Url.encode(utf8.encode(jsonEncode(categoryModel.toJson())))
-        : null;
-
     final params = <String, String>{};
     if (isBrand != null) params['is_brand'] = isBrand.toString();
     if (id != null) params['id'] = id.toString();
     if (name != null) params['name'] = Uri.encodeComponent(name);
     if (image != null) params['image'] = Uri.encodeComponent(image);
-    if (subCategory != null) params['subCategory'] = subCategory0!;
-    if (isInsideSubSubCategory != null) {
-      params['isInsideSubSubCategory'] = isInsideSubSubCategory.toString();
-    }
-    if (categoryModel != null) params['categoryModel'] = category!;
-    if (isAllProduct != null) params['isAllProduct'] = isAllProduct.toString();
     if (bannerImageUrl != null) {
       params['banner_image_url'] = Uri.encodeComponent(bannerImageUrl);
     }
@@ -387,23 +371,8 @@ class RouterHelper {
         route: action);
   }
 
-  static String getOnboardingRoute(
-      {RouteAction? action,
-        Color? indicatorColor,
-        Color? selectedIndicatorColor}) {
-    final params = <String, String>{};
-    if (indicatorColor != null) {
-      params['indicatorColor'] = indicatorColor.toARGB32().toRadixString(16);
-    }
-    if (selectedIndicatorColor != null) {
-      params['selectedIndicatorColor'] =
-          selectedIndicatorColor.toARGB32().toRadixString(16);
-    }
-    final query = params.isNotEmpty
-        ? '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}'
-        : '';
-    return _navigateRoute('$onboardingScreen$query', route: action);
-  }
+  static String getOnboardingRoute({RouteAction? action}) =>
+      _navigateRoute(onboardingScreen, route: action);
 
   static String getAuthScreenRoute(
       {RouteAction? action,
@@ -809,6 +778,10 @@ class RouterHelper {
     return _navigateRoute('$orderScreen$params', route: action);
   }
 
+  /// Where an order ends that the shop has taken. Nothing of the checkout is left to go back to.
+  static String getOrderPlacedRoute() => _navigateRoute(orderPlacedScreen,
+      route: RouteAction.pushNamedAndRemoveUntil);
+
   static String getOrderDetailsScreenRoute({
     RouteAction? action,
     required int orderId,
@@ -886,25 +859,10 @@ class RouterHelper {
 
   static String getAddTicketRoute({
     RouteAction? action,
-    required TicketModel ticketModel,
     required int categoryIndex,
-  }) {
-    // Encode model to base64
-    String encodedTicket = base64Url.encode(
-      utf8.encode(jsonEncode(ticketModel.toJson())),
-    );
-
-    final params = <String, String>{
-      'ticket': encodedTicket,
-      'categoryIndex': categoryIndex.toString(),
-    };
-
-    final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-    return _navigateRoute(
-      '$addTicketScreen?${query.isNotEmpty ? query : ''}',
-      route: action,
-    );
-  }
+  }) =>
+      _navigateRoute('$addTicketScreen?categoryIndex=$categoryIndex',
+          route: action);
 
   static String getSupportConversationRoute({
     RouteAction? action,
@@ -1089,6 +1047,7 @@ class RouterHelper {
   }
 
   static final goRoutes = GoRouter(
+      observers: [LavkooOpenPages()],
       redirect: (BuildContext context, GoRouterState state) {
         final isLoggedIn = _isUserLoggedIn(context);
         final String? referralCode = state.uri.queryParameters['referral_code'];
@@ -1252,37 +1211,14 @@ class RouterHelper {
         ),
         FadeGoRoute(
           path: brandCategoryScreen,
-          builder: (context, state) {
-            CategoryModel? category;
-            SubCategory? subCategory;
-
-            if (state.uri.queryParameters['categoryModel'] != null) {
-              String decoded = utf8.decode(base64Url.decode(
-                  '${state.uri.queryParameters['categoryModel']?.replaceAll(' ', '+')}'));
-              category = CategoryModel.fromJson(jsonDecode(decoded));
-            }
-
-            if (state.uri.queryParameters['subCategory'] != null) {
-              String decoded = utf8.decode(base64Url.decode(
-                  '${state.uri.queryParameters['subCategory']?.replaceAll(' ', '+')}'));
-              subCategory = SubCategory.fromJson(jsonDecode(decoded));
-            }
-            return BrandAndCategoryProductScreen(
-              isBrand: state.uri.queryParameters['is_brand'] == 'true',
-              id: state.uri.queryParameters['id'] != null
-                  ? int.tryParse(state.uri.queryParameters['id']!)
-                  : null,
-              name: state.uri.queryParameters['name'],
-              image: state.uri.queryParameters['image'],
-              subCategory: subCategory,
-              isInsideSubSubCategory:
-              state.uri.queryParameters['isInsideSubSubCategory'] == 'true',
-              categoryModel: category,
-              isAllProduct: state.uri.queryParameters['isAllProduct'] == 'true',
-              bannerImageUrl: _safeDecode(state.uri.queryParameters['banner_image_url']),
-
-            );
-          },
+          builder: (context, state) => BrandAndCategoryProductScreen(
+            isBrand: state.uri.queryParameters['is_brand'] == 'true',
+            id: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+            name: state.uri.queryParameters['name'],
+            image: state.uri.queryParameters['image'],
+            bannerImageUrl:
+                _safeDecode(state.uri.queryParameters['banner_image_url']),
+          ),
         ),
         FadeGoRoute(
             path: productDetailsScreen,
@@ -1674,6 +1610,10 @@ class RouterHelper {
           },
         ),
         FadeGoRoute(
+          path: orderPlacedScreen,
+          builder: (context, state) => const OrderPlacedScreen(),
+        ),
+        FadeGoRoute(
           path: orderDetailsScreen,
           builder: (context, state) {
             final qp = state.uri.queryParameters;
@@ -1749,25 +1689,10 @@ class RouterHelper {
         FadeGoRoute(
           path: addTicketScreen,
           builder: (context, state) {
-            final ticketParam = state.uri.queryParameters['ticket'];
-            final categoryIndexParam =
-            state.uri.queryParameters['categoryIndex'];
-
-            late TicketModel ticketModel;
-            if (ticketParam != null) {
-              ticketModel = TicketModel.fromJson(
-                jsonDecode(
-                  utf8.decode(base64Url.decode(ticketParam)),
-                ),
-              );
-            }
-
-            final categoryIndex = int.tryParse(categoryIndexParam ?? '0') ?? 0;
-
             return AddTicketScreen(
-              ticketModel: ticketModel,
-              categoryIndex: categoryIndex,
-            );
+                categoryIndex: int.tryParse(
+                        state.uri.queryParameters['categoryIndex'] ?? '') ??
+                    0);
           },
         ),
         FadeGoRoute(

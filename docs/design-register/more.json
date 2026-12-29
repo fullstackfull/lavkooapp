@@ -1,0 +1,52 @@
+{
+  "lib/features/more/screens/become_merchant_screen.dart#BecomeMerchantScreen": {
+    "family": "more",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A window that is still empty waits for the shop of the reader, with how to open it and why here."
+  },
+  "lib/features/more/screens/faq_screen_view.dart#FaqScreen": {
+    "family": "more",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The questions unfold one at a time, and whoever finds no answer is led to the shop by two drawn words."
+  },
+  "lib/features/more/screens/html_screen_view.dart#HtmlViewScreen": {
+    "family": "more",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A policy lies on a torn slip in numbered chapters that unfold, and the page about the shop begins at the open gate."
+  },
+  "lib/features/more/screens/more_screen_view.dart#MoreScreen": {
+    "family": "more",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "DeleteAccountBottomSheet",
+        "LogoutCustomBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The customer on a stage with wallet and points on its foot, the orders as a parcel and the rest in one list."
+  },
+  "lib/features/more/widgets/logout_confirm_bottom_sheet_widget.dart#LogoutCustomBottomSheetWidget": {
+    "family": "more",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A sheet with the drawn door says what stays and asks the one question."
+  }
+}

@@ -156,6 +156,21 @@ class DynamicThemeController extends ChangeNotifier
     _pages.remove(slug);
     return loadPage(slug);
   }
+
+  /// Ask for a page anew that is on screen. It stays there until the answer is, and where none comes.
+  Future<void> refreshPage(String slug) async {
+    final epoch = _contentEpoch;
+    final response = await dynamicThemeServiceInterface.getPayload(page: slug);
+    if (epoch != _contentEpoch) return;
+
+    final isGone = '${response.error}' == 'page_gone';
+    final page = isGone ? ThemePayload.none : response.response;
+    if (page == null || !isGone && !response.isSuccess) return;
+
+    _pages[slug] = page;
+    notifyListeners();
+  }
+
   ThemeTokens get tokens => _payload.tokens;
   bool get isLoading => _isLoading;
   String? get lastError => _lastError;

@@ -1,0 +1,46 @@
+{
+  "lib/features/wallet/screens/add_fund_to_wallet_screen.dart#AddFundToWalletScreen": {
+    "family": "wallet",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "OrderPlaceDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  },
+  "lib/features/wallet/screens/wallet_screen.dart#WalletScreen": {
+    "family": "wallet",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "WalletFilterBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The money is a lit card in a stitched pocket, and what came in and what went out stand on two sides of one line."
+  },
+  "lib/features/wallet/widgets/add_fund_dialogue_widget.dart#AddFundDialogueWidget": {
+    "family": "wallet",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount is written on the card itself while it still looks out of its pocket, and the ways to pay follow."
+  },
+  "lib/features/wallet/widgets/wallet_filter_bottom_sheet_widget.dart#WalletFilterBottomSheetWidget": {
+    "family": "wallet",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The direction as a switch, the time as two fields that open the drawn calendar, and where money came from as chips."
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "lib/common/basewidget/custom_calendar_widget.dart#CustomCalendarWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "The month is drawn on the sheet, the chosen span as one lit band between its two ends.",
+    "keeps": "The plain controls are the days themselves, drawn in the colours and shapes of the look."
+  },
+  "lib/common/basewidget/demo_reset_dialog_widget.dart#DemoResetDialogWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "An hourglass on a stage says that the trial shop begins anew and when it is back."
+  },
+  "lib/common/basewidget/image_diaglog_widget.dart#ImageDialog": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The picture hangs in a frame on two cords under a lamp in a dark room, can be drawn nearer with two fingers and is pulled down to be put away."
+  },
+  "lib/common/basewidget/no_internet_screen_widget.dart#NoInternetOrDataScreenWidget": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The thing that is missed stands in a lit niche with one way on, and the lamp of the niche is out while the shop cannot be reached."
+  },
+  "lib/common/basewidget/not_logged_in_bottom_sheet_widget.dart#NotLoggedInBottomSheetWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The drawn lock, one sentence on what an account keeps, and the two ways on."
+  },
+  "lib/common/narrowing/narrowing_sheet.dart#NarrowingSheet": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Order, price, kind, departments and brands under each other, chosen by picture, and the result held at the foot."
+  },
+  "lib/common/page/lavkoo_chosen_field.dart#_Choices": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A long choice is a register with a letter at the head of each group and a search that finds a word however it is written; the chosen one carries the lamp."
+  },
+  "lib/common/page/lavkoo_sheet.dart#LavkooConfirm": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One drawn object, one question and two answers, the same for everything that is asked back."
+  }
+}

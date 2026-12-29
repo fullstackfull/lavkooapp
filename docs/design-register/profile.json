@@ -1,0 +1,23 @@
+{
+  "lib/features/profile/screens/profile_screen1.dart#ProfileScreen1": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "fields": 6,
+      "opens": [
+        "DeleteAccountBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The picture of the customer stands in a lit arch, and the fields lie under it with the way to save them held at the foot."
+  },
+  "lib/features/profile/widgets/delete_account_bottom_sheet_widget.dart#DeleteAccountBottomSheet": {
+    "family": "profile",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two rings that come apart, what is lost in one sentence, and the only rose button of the account."
+  }
+}

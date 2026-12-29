@@ -1,20 +1,29 @@
 import 'package:syriapharmacy/localization/counted_words.dart';
-import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/order/widgets/order_again_card.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/features/product_details/widgets/favourite_button_widget.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_brand.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/features/category/domain/models/find_what_you_need.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/deal_panel.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/features/banner/controllers/banner_controller.dart';
@@ -22,7 +31,6 @@ import 'package:syriapharmacy/features/banner/domain/models/banner_model.dart';
 import 'package:syriapharmacy/features/banner/widgets/single_banner_widget.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
-import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart'
     hide Product;
@@ -30,13 +38,16 @@ import 'package:syriapharmacy/features/product/controllers/product_controller.da
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
+import 'package:syriapharmacy/features/product/screens/most_searched_screen.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
+import 'package:syriapharmacy/features/shop/screens/other_shops_screen.dart';
+import 'package:syriapharmacy/features/shop/screens/shops_again_screen.dart';
+import 'package:syriapharmacy/features/shop/widgets/bought_there.dart';
+import 'package:syriapharmacy/features/shop/widgets/other_shop.dart';
 import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
 import 'package:syriapharmacy/features/shop/domain/models/more_store_model.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
-import 'package:syriapharmacy/helper/shop_helper.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 
 /// One part of the home page: what it holds and, where there is more of it, the way there. Without anything to hold it takes no room.
 class HomePart extends StatelessWidget {
@@ -49,7 +60,7 @@ class HomePart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 22),
+        padding: const EdgeInsets.only(top: 34),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LavkooHeading(getTranslated(title, context) ?? title,
@@ -71,7 +82,8 @@ class HomeRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (products) {
-        null => const LavkooSkeleton(count: 1, height: 210),
+        null => const Padding(
+            padding: EdgeInsets.only(top: 34), child: ProductRailShimmer()),
         [] => const SizedBox.shrink(),
         final some => HomePart(
             title: title, onAll: onAll, child: LavkooRail(products: some)),
@@ -143,7 +155,7 @@ class HomeBanner extends StatelessWidget {
   Widget build(BuildContext context) => banner == null
       ? const SizedBox.shrink()
       : Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 34, 16, 0),
           child: SingleBannersWidget(
               bannerModel: banner,
               height: (MediaQuery.sizeOf(context).width - 32) / ratio),
@@ -156,35 +168,30 @@ class HomeFlashDeal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deal = context.watch<FlashDealController>();
-    if (deal.flashDeal == null ||
-        deal.flashDealList.isEmpty ||
-        (deal.duration ?? Duration.zero) <= Duration.zero) {
-      return const SizedBox.shrink();
-    }
+    final (title, endsAt, products, runs) =
+        context.select((FlashDealController deal) => (
+              deal.flashDeal?.title,
+              deal.endsAt,
+              deal.flashDealList,
+              deal.flashDeal != null &&
+                  (deal.duration ?? Duration.zero) > Duration.zero,
+            ));
+    if (!runs || products.isEmpty) return const SizedBox.shrink();
 
-    return HomePart(
-      title: 'flash_deal',
-      onAll: () => RouterHelper.getFlashDealScreenViewRoute(),
+    return Padding(
+      padding: const EdgeInsets.only(top: 34),
       child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-                getTranslated(
-                        'hurry_up_the_offer_is_limited_grab_while_it_lasts',
-                        context) ??
-                    '',
-                style: textRegular.copyWith(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: LavkooLook.of(context).palette.mutedText)),
-          ),
+        DealPanel(
+          title: title ?? getTranslated('flash_deal', context) ?? '',
+          subtitle: getTranslated(
+              'hurry_up_the_offer_is_limited_grab_while_it_lasts', context),
+          endsAt: endsAt,
+          photos: DealPanel.photosOf(products),
+          button: getTranslated('shop_the_deal', context) ?? '',
+          onTap: () => RouterHelper.getFlashDealScreenViewRoute(),
         ),
-        FlashStrip(onTap: () => RouterHelper.getFlashDealScreenViewRoute()),
-        const SizedBox(height: 8),
-        LavkooRail(products: deal.flashDealList),
+        const SizedBox(height: 14),
+        LavkooRail(products: products),
       ]),
     );
   }
@@ -194,6 +201,9 @@ class HomeFlashDeal extends StatelessWidget {
 class HomeFindWhatYouNeed extends StatelessWidget {
   const HomeFindWhatYouNeed({super.key});
 
+  static const double _width = 320;
+  static const double _arch = 62;
+
   @override
   Widget build(BuildContext context) {
     final kinds = context
@@ -202,72 +212,64 @@ class HomeFindWhatYouNeed extends StatelessWidget {
             ?.findWhatYouNeed ??
         const [];
     if (kinds.isEmpty) return const SizedBox.shrink();
-    final palette = LavkooLook.of(context).palette;
 
     return HomePart(
       title: 'find_what_you_need',
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final kind in kinds)
-            SizedBox(
-              width: 296,
-              child: LavkooPanel(
-                margin: const EdgeInsetsDirectional.only(end: 12, bottom: 4),
+        // The panes of a row are as high as the highest of them.
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (index, kind) in kinds.indexed)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: index > 0 ? 12 : 0),
+                child: SizedBox(width: _width, child: _pane(context, kind)),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _pane(BuildContext context, FindWhatYouNeed kind) {
+    final palette = LavkooLook.of(context).palette;
+
+    return LavkooPane(
+      onTap: () => RouterHelper.getBrandCategoryRoute(
+          action: RouteAction.push,
+          isBrand: false,
+          id: kind.id,
+          name: kind.name,
+          bannerImageUrl: kind.bannerFullUrl?.path),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(kind.name ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textBold.copyWith(fontSize: 17, color: palette.text)),
+        Text(countedWords(context, kind.productCount ?? 0, 'items'),
+            style:
+                textRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (index, under)
+              in (kind.childes ?? const <Childes>[]).take(4).indexed)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: index > 0 ? 10 : 0),
+              child: LavkooArch(
+                name: under.name ?? '',
+                picture: under.iconFullUrl?.path,
+                width: _arch,
                 onTap: () => RouterHelper.getBrandCategoryRoute(
                     action: RouteAction.push,
                     isBrand: false,
-                    id: kind.id,
-                    name: kind.name,
-                    bannerImageUrl: kind.bannerFullUrl?.path),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(kind.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textBold.copyWith(
-                              fontSize: 16, color: palette.text)),
-                      Text(
-                          countedWords(
-                              context, kind.productCount ?? 0, 'items'),
-                          style: textRegular.copyWith(
-                              fontSize: 13, color: palette.mutedText)),
-                      const SizedBox(height: 12),
-                      Row(children: [
-                        for (final under in (kind.childes ?? const []).take(4))
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => RouterHelper.getBrandCategoryRoute(
-                                  action: RouteAction.push,
-                                  isBrand: false,
-                                  id: under.id,
-                                  name: under.name),
-                              child: Column(children: [
-                                ClipRRect(
-                                  borderRadius:
-                                      LavkooLook.of(context).innerCorners,
-                                  child: CustomImageWidget(
-                                      image: under.iconFullUrl?.path ?? '',
-                                      width: 50,
-                                      height: 50),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(under.name ?? '',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textMedium.copyWith(
-                                        fontSize: 12, color: palette.text)),
-                              ]),
-                            ),
-                          ),
-                      ]),
-                    ]),
+                    id: under.id,
+                    name: under.name),
               ),
             ),
         ]),
-      ),
+      ]),
     );
   }
 }
@@ -307,96 +309,37 @@ class HomeOrderAgain extends StatelessWidget {
 class HomeDealOfTheDay extends StatelessWidget {
   const HomeDealOfTheDay({super.key});
 
+  static const double _width = 320;
+
   @override
   Widget build(BuildContext context) {
     final product = context.watch<ProductController>().recommendedProduct;
     if (product == null || product.id == -1) return const SizedBox.shrink();
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final isCleared = (product.clearanceSale?.discountAmount ?? 0) > 0;
-    final discount =
-        isCleared ? product.clearanceSale?.discountAmount : product.discount;
-    final average = product.averageRating;
-    final isGone =
-        product.currentStock == 0 && product.productType == 'physical';
-    void open() => RouterHelper.getProductDetailsRoute(
-        action: RouteAction.push, productId: product.id, slug: product.slug);
 
-    return HomePart(
-      title: 'deal_of_the_day',
-      child: LavkooPanel(
-        padding: EdgeInsets.zero,
-        onTap: open,
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Stack(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(look.shape.radiusCard)),
-              child: AspectRatio(
-                aspectRatio: 1.45,
-                child: CustomImageWidget(
-                    image: product.thumbnailFullUrl?.path ?? ''),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 34),
+      child: DealPanel(
+        title: getTranslated('deal_of_the_day', context) ?? '',
+        button: getTranslated('grab_this_deal', context) ?? '',
+        onTap: () => RouterHelper.getProductDetailsRoute(
+            action: RouteAction.push,
+            productId: product.id,
+            slug: product.slug),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _width),
+          child: LayoutBuilder(
+            builder: (context, room) => SizedBox(
+              height: LavkooProductCard.heightOf(
+                  context, LavkooLook.of(context), room.maxWidth,
+                  isLarge: true, hasAction: true),
+              child: ProductWidget(
+                  productModel: product,
+                  margin: 0,
+                  productNameLine: 2,
+                  style: ProductCardStyle.large),
             ),
-            PositionedDirectional(
-              top: 10,
-              end: 10,
-              child: FavouriteButtonWidget(productId: product.id),
-            ),
-          ]),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (average != null) ...[
-                Row(children: [
-                  const Icon(Icons.star_rounded,
-                      size: 18, color: BrandColors.star),
-                  const SizedBox(width: 4),
-                  Text(
-                      '${average.toStringAsFixed(1)} (${product.reviewCount ?? 0})',
-                      style: textMedium.copyWith(
-                          fontSize: 13, color: palette.mutedText)),
-                ]),
-                const SizedBox(height: 4),
-              ],
-              Text(product.name ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textBold.copyWith(
-                      fontSize: 17, height: 1.45, color: palette.text)),
-              if (isGone)
-                Text(getTranslated('out_of_stock', context) ?? '',
-                    style: textMedium.copyWith(
-                        fontSize: 13.5, color: palette.error)),
-              const SizedBox(height: 8),
-              Wrap(
-                  spacing: 10,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                        PriceConverter.convertPrice(context, product.unitPrice,
-                            discount: discount,
-                            discountType: isCleared
-                                ? product.clearanceSale?.discountType
-                                : product.discountType),
-                        style: tajawalBlack.copyWith(
-                            fontSize: 21, color: palette.primary)),
-                    if ((discount ?? 0) > 0)
-                      CrossedOutText(
-                          PriceConverter.convertPrice(
-                              context, product.unitPrice),
-                          style: textRegular.copyWith(
-                              fontSize: 14, color: palette.mutedText)),
-                  ]),
-              const SizedBox(height: 14),
-              CustomButton(
-                  buttonText: getTranslated('grab_this_deal', context),
-                  onTap: open),
-            ]),
           ),
-        ]),
+        ),
       ),
     );
   }
@@ -411,48 +354,63 @@ class HomeMostDemanded extends StatelessWidget {
     final wanted = context.watch<ProductController>().mostDemandedProductModel;
     if (wanted == null) return const SizedBox.shrink();
     final look = LavkooLook.of(context);
-    final palette = look.palette;
 
     return HomePart(
       title: 'most_demanded_product',
-      child: LavkooPanel(
-        padding: EdgeInsets.zero,
-        onTap: () => RouterHelper.getProductDetailsRoute(
-            action: RouteAction.push, productId: wanted.id, slug: wanted.slug),
-        child: Column(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.vertical(
-                top: Radius.circular(look.shape.radiusCard)),
-            child: AspectRatio(
-                aspectRatio: 2.6,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: LavkooPane(
+          padding: EdgeInsets.zero,
+          onTap: () => RouterHelper.getProductDetailsRoute(
+              action: RouteAction.push,
+              productId: wanted.id,
+              slug: wanted.slug),
+          child: Column(children: [
+            AspectRatio(
+              aspectRatio: 2.2,
+              child: LavkooWindow(
+                outline: RoundOutline(look.cardCorners),
                 child:
-                    CustomImageWidget(image: wanted.bannerFullUrl?.path ?? '')),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-            child: Row(children: [
-              for (final (count, what) in [
-                (wanted.reviewCount, 'review'),
-                (wanted.orderCount, 'order'),
-                (wanted.deliveryCount, 'delivery'),
-                (wanted.wishlistCount, 'wishes'),
-              ])
-                Expanded(
-                  child: Column(children: [
-                    Text('${count ?? 0}',
-                        style: tajawalHeavy.copyWith(
-                            fontSize: 18, color: palette.text)),
-                    Text(getTranslated(what, context) ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textRegular.copyWith(
-                            fontSize: 12.5, color: palette.mutedText)),
-                  ]),
-                ),
-            ]),
-          ),
-        ]),
+                    CustomImageWidget(image: wanted.bannerFullUrl?.path ?? ''),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 14, 8, 16),
+              child: Row(children: [
+                for (final (count, what) in [
+                  (wanted.reviewCount, 'review'),
+                  (wanted.orderCount, 'order'),
+                  (wanted.deliveryCount, 'delivery'),
+                  (wanted.wishlistCount, 'wishes'),
+                ])
+                  Expanded(child: _counted(context, count ?? 0, what)),
+              ]),
+            ),
+          ]),
+        ),
       ),
+    );
+  }
+
+  Widget _counted(BuildContext context, int count, String what) {
+    final look = LavkooLook.of(context);
+
+    return MergeSemantics(
+      child: Column(children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: LavkooCount(
+              value: count.toDouble(),
+              text: '$count',
+              write: (reached) => '${reached.round()}',
+              style: look.figure(26)),
+        ),
+        Text(getTranslated(what, context) ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textRegular.copyWith(
+                fontSize: 13, color: look.palette.mutedText)),
+      ]),
     );
   }
 }
@@ -472,17 +430,20 @@ class HomeTopShops extends StatelessWidget {
           action: RouteAction.push, title: 'top_stores'),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final (index, shop) in shops.indexed)
-            SizedBox(
-              width: MediaQuery.sizeOf(context).width * .74,
-              child: SellerCard(
-                  sellerModel: shop,
-                  isHomePage: true,
-                  index: index,
-                  length: shops.length),
-            ),
-        ]),
+        clipBehavior: Clip.none,
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (index, shop) in shops.indexed)
+              SizedBox(
+                width: MediaQuery.sizeOf(context).width * .74,
+                child: SellerCard(
+                    sellerModel: shop,
+                    isHomePage: true,
+                    index: index,
+                    length: shops.length),
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -499,30 +460,15 @@ class HomeMoreShops extends StatelessWidget {
 
     return HomePart(
       title: 'more_store',
-      onAll: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => LavkooPage(
-                title: getTranslated('other_store', context) ?? '',
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverGrid.builder(
-                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 130,
-                          mainAxisExtent:
-                              82 + MediaQuery.textScalerOf(context).scale(48),
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 14),
-                      itemCount: shops.length,
-                      itemBuilder: (_, index) => _ShopMark(shops[index]),
-                    ),
-                  ),
-                ],
-              ))),
+      onAll: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const OtherShopsScreen())),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final shop in shops) SizedBox(width: 92, child: _ShopMark(shop)),
+          for (final shop in shops)
+            SizedBox(width: _ShopMark.width, child: _ShopMark(shop)),
         ]),
       ),
     );
@@ -534,48 +480,40 @@ class _ShopMark extends StatelessWidget {
 
   final MostPopularStoreModel shop;
 
+  static const double width = 104;
+  static const double _face = 78;
+
   @override
   Widget build(BuildContext context) {
     final palette = LavkooLook.of(context).palette;
-    final isShut = shop.temporaryClose ?? false;
-    final isAway = ShopHelper.isVacationActive(context,
-        startDate: shop.vacationStartDate,
-        endDate: shop.vacationEndDate,
-        vacationDurationType: shop.vacationDurationType,
-        vacationStatus: shop.vacationStatus,
-        isInHouseSeller: false);
+    final shut = shutWordsOf(context, shop);
 
-    return InkWell(
-      onTap: () => RouterHelper.getTopSellerRoute(
-          action: RouteAction.push,
-          slug: shop.slug,
-          sellerId: shop.id,
-          temporaryClose: isShut,
-          vacationStatus: shop.vacationStatus ?? false,
-          vacationEndDate: shop.vacationEndDate,
-          vacationStartDate: shop.vacationStartDate,
-          vacationDurationType: shop.vacationDurationType,
-          name: shop.name,
-          banner: shop.bannerFullUrl?.path,
-          image: shop.imageFullUrl?.path),
+    return LavkooPress(
+      outline: RoundOutline.all(_face * .3),
+      onTap: () => visitShop(shop),
       child: Column(children: [
         ShopFace(
-            size: 72,
+            size: _face,
+            name: shop.name ?? '',
             picture: shop.imageFullUrl?.path ?? '',
-            isShut: isShut || isAway),
+            isShut: shut != null),
         const SizedBox(height: 8),
-        Text(shop.name ?? '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: textMedium.copyWith(fontSize: 13, color: palette.text)),
-        if (isShut || isAway)
-          Text(
-              getTranslated(
-                  isShut ? 'temporary_closed' : 'close_for_now', context)!,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(shop.name ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              textDirection: directionOf(shop.name ?? ''),
+              style: textMedium.copyWith(
+                  fontSize: 13, height: 1.35, color: palette.text)),
+        ),
+        if (shut != null)
+          Text(shut,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textRegular.copyWith(fontSize: 12, color: palette.error)),
+              style:
+                  textRegular.copyWith(fontSize: 13, color: palette.mutedText)),
       ]),
     );
   }
@@ -594,65 +532,22 @@ class HomeShopAgain extends StatelessWidget {
     final config = context.read<SplashController>().configModel;
 
     final cards = [
-      for (final one in bought)
+      for (final one in bought.take(3))
         LavkooRow(
-          title: ((one.isAddedByAdmin ?? false)
-                  ? config?.inHouseShop?.name
-                  : one.seller?.shop?.name) ??
-              '',
+          title: one.shopName(config),
           subtitle: PriceConverter.convertPrice(context, one.unitPrice),
-          picture: ClipRRect(
-            borderRadius: LavkooLook.of(context).innerCorners,
-            child: CustomImageWidget(
-                image: one.thumbnailFullUrl?.path ?? '', width: 56, height: 56),
-          ),
+          photo: one.thumbnailFullUrl?.path,
           trailing: Text(getTranslated('visit_again', context)!,
-              style: textBold.copyWith(fontSize: 13.5, color: palette.primary)),
-          onTap: () {
-            if (one.isAddedByAdmin ?? false) {
-              RouterHelper.getTopSellerRoute(
-                  action: RouteAction.push,
-                  sellerId: 0,
-                  fromMore: true,
-                  slug: config?.inHouseShop?.slug,
-                  temporaryClose:
-                      config?.inhouseTemporaryClose?.status ?? false,
-                  vacationStatus: config?.inhouseVacationAdd?.status,
-                  vacationEndDate: config?.inhouseVacationAdd?.vacationEndDate,
-                  vacationStartDate:
-                      config?.inhouseVacationAdd?.vacationStartDate,
-                  vacationDurationType:
-                      config?.inhouseVacationAdd?.vacationDurationType,
-                  name: config?.inHouseShop?.name,
-                  banner: config?.inHouseShop?.bannerFullUrl?.path,
-                  image: config?.inHouseShop?.imageFullUrl?.path);
-              return;
-            }
-            final shop = one.seller?.shop;
-            RouterHelper.getTopSellerRoute(
-                action: RouteAction.push,
-                slug: shop?.slug,
-                sellerId: one.seller?.id,
-                temporaryClose: shop?.temporaryClose ?? false,
-                vacationStatus: shop?.vacationStatus,
-                vacationDurationType: shop?.vacationDurationType,
-                name: shop?.name,
-                banner: shop?.bannerFullUrl?.path,
-                image: shop?.imageFullUrl?.path);
-          },
+              style: textBold.copyWith(fontSize: 14, color: palette.primary)),
+          onTap: () => one.visitAgain(config),
         ),
     ];
 
     return HomePart(
       title: 'shop_again_from_recent_store',
-      onAll: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => LavkooPage(
-                title: getTranslated('recent_store', context) ?? '',
-                slivers: [
-                  SliverToBoxAdapter(child: LavkooRows(children: cards))
-                ],
-              ))),
-      child: LavkooRows(children: cards.take(3).toList()),
+      onAll: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ShopsAgainScreen())),
+      child: LavkooRows(children: cards),
     );
   }
 }
@@ -668,96 +563,49 @@ class HomeMostSearched extends StatelessWidget {
             context.watch<ProductController>().mostSearchingProduct?.products ??
                 const [],
         onAll: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const _MostSearchedScreen())),
+            MaterialPageRoute(builder: (_) => const MostSearchedScreen())),
       );
-}
-
-class _MostSearchedScreen extends StatefulWidget {
-  const _MostSearchedScreen();
-
-  @override
-  State<_MostSearchedScreen> createState() => _MostSearchedScreenState();
-}
-
-class _MostSearchedScreenState extends State<_MostSearchedScreen> {
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<ProductController>();
-    final found = controller.mostSearchingProduct;
-
-    return LavkooPage(
-      title: getTranslated('your_most_searching', context) ?? '',
-      controller: _scroll,
-      slivers: [
-        LavkooPager(
-          controller: _scroll,
-          onPaginate: (offset) => controller.getMostSearchingProduct(offset),
-          totalSize: found?.totalSize,
-          offset: found?.offset,
-          sliver: LavkooProducts(products: found?.products ?? const []),
-        ),
-      ],
-    );
-  }
 }
 
 /// The makers, by their marks.
 class HomeBrands extends StatelessWidget {
   const HomeBrands({super.key});
 
+  static const double _width = 128;
+
   @override
   Widget build(BuildContext context) {
     final brands =
         context.watch<BrandController>().brandModel?.brands ?? const [];
     if (brands.isEmpty) return const SizedBox.shrink();
-    final look = LavkooLook.of(context);
+    final shown = brands.take(10).toList();
 
     return HomePart(
       title: 'brand',
       onAll: () => RouterHelper.getBrandViewRoute(action: RouteAction.push),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final brand in brands.take(10))
-            InkWell(
+      child: SizedBox(
+        height: LavkooBrand.heightOf(context, _width,
+            names: [for (final brand in shown) brand.name ?? '']),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: shown.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, index) => SizedBox(
+            width: _width,
+            child: LavkooBrand(
+              name: shown[index].name ?? '',
+              mark: shown[index].displayImageUrl,
               onTap: () => RouterHelper.getBrandCategoryRoute(
                   action: RouteAction.push,
                   isBrand: true,
-                  id: brand.id,
-                  name: brand.name,
-                  image: brand.displayImageUrl),
-              child: SizedBox(
-                width: 96,
-                child: Column(children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                        color: look.palette.surface,
-                        borderRadius: look.innerCorners,
-                        border: Border.all(color: look.palette.border)),
-                    child: CustomImageWidget(image: '${brand.displayImageUrl}'),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(brand.name ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textMedium.copyWith(
-                          fontSize: 13, color: look.palette.text)),
-                ]),
-              ),
+                  id: shown[index].id,
+                  name: shown[index].name,
+                  image: shown[index].displayImageUrl),
             ),
-        ]),
+          ),
+        ),
       ),
     );
   }
@@ -792,13 +640,15 @@ class HomeCategoryRails extends StatelessWidget {
             if (banner?.isNotEmpty ?? false)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: InkWell(
+                child: LavkooPress(
                   onTap: open,
-                  child: ClipRRect(
-                    borderRadius: LavkooLook.of(context).cardCorners,
-                    child: AspectRatio(
-                        aspectRatio: 2,
-                        child: CustomImageWidget(image: banner!)),
+                  outline: RoundOutline(LavkooLook.of(context).cardCorners),
+                  child: AspectRatio(
+                    aspectRatio: 2,
+                    child: LavkooWindow(
+                      outline: RoundOutline(LavkooLook.of(context).cardCorners),
+                      child: CustomImageWidget(image: banner!),
+                    ),
                   ),
                 ),
               ),
@@ -829,7 +679,7 @@ class HomeFootBanners extends StatelessWidget {
           options: CarouselOptions(
               height: width * .86 / 2.2,
               viewportFraction: .88,
-              autoPlay: LavkooMotion.of(context).duration > Duration.zero,
+              autoPlay: LavkooMotion.of(context).allowsAutoplay,
               autoPlayInterval: const Duration(seconds: 6),
               pauseAutoPlayOnTouch: true,
               onPageChanged: (index, _) =>
@@ -844,38 +694,9 @@ class HomeFootBanners extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        HomeDots(
-            count: banners.length, index: controller.footerBannerIndex ?? 0),
-      ]),
-    );
-  }
-}
-
-/// Which of several pictures this is.
-class HomeDots extends StatelessWidget {
-  const HomeDots({super.key, required this.count, required this.index});
-
-  final int count;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-
-    return ExcludeSemantics(
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var one = 0; one < count; one++)
-          AnimatedContainer(
-            duration: LavkooMotion.of(context).duration,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: one == index ? 22 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-                color: one == index
-                    ? palette.primary
-                    : palette.primary.withValues(alpha: .24),
-                borderRadius: BorderRadius.circular(4)),
-          ),
+        ThemeCarouselDots(
+            count: banners.length,
+            activeIndex: controller.footerBannerIndex ?? 0),
       ]),
     );
   }

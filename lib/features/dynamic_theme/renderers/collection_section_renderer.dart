@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/brand_directory.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
@@ -10,7 +11,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
-import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
@@ -21,7 +22,11 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The sections that lay a part of the catalogue out to be chosen from: a story and the products it
@@ -59,8 +64,6 @@ class _EditorialCollection extends StatelessWidget {
   const _EditorialCollection({required this.section});
 
   final ThemeSectionSchema section;
-
-  static const Color _ivory = Color(0xFFFFFDF7);
 
   /// How far the products come up over the picture in the arrangement that lays them on it.
   static const double _overlap = 120;
@@ -168,8 +171,8 @@ class _EditorialCollection extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: corners.copyWith(
                         bottomLeft: Radius.zero, bottomRight: Radius.zero),
-                    child: ShadeUnderWords(
-                        isAtTheTop: true, child: _words(context, isOver: true)),
+                    child:
+                        ShadeUnderWords(isAtTheTop: true, child: _nightWords()),
                   ),
                 ),
               ),
@@ -187,9 +190,7 @@ class _EditorialCollection extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: edge),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionPart(
-            child:
-                _cover(context, corners, height: _isWide(context) ? 460 : 400)),
+        SectionPart(child: _cover(context, corners, height: 460)),
         if (products.isNotEmpty) ...[
           const SizedBox(height: 16),
           _grid(context, products, across, room, gap),
@@ -202,34 +203,32 @@ class _EditorialCollection extends StatelessWidget {
   Widget _cover(BuildContext context, BorderRadius corners,
           {required double height}) =>
       !_hasPicture
-          ? _words(context, isOver: false)
+          ? _words(context, padding: 4)
           : ClipRRect(
               borderRadius: corners,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Stack(
-                  alignment: AlignmentDirectional.bottomStart,
-                  children: [
-                    Positioned.fill(
-                        child: ThemePicture(settings: section.settings)),
-                    ShadeUnderWords(child: _words(context, isOver: true)),
-                  ],
-                ),
+              child: LavkooEmergingPicture(
+                height: height,
+                ground: LavkooEmergingPicture.night,
+                picture: ThemePicture(settings: section.settings),
+                words: _nightWords(),
               ),
             );
 
-  Widget _words(BuildContext context, {required bool isOver}) {
+  /// The words where they stand on the picture or on what it goes out into.
+  Widget _nightWords() => SectionNight(
+      child: Builder(builder: (context) => _words(context, padding: 22)));
+
+  Widget _words(BuildContext context, {required double padding}) {
     final style = ThemeStyle.of(context);
     final type = style.look.typography;
-    final ink = isOver ? _ivory : style.textPrimary;
-    final quiet = isOver ? _ivory : style.mutedText;
     final button = ThemeButton.of(context, section.settings,
-        usual: 'view_all', action: section.viewAll, isOnPicture: isOver);
+        usual: 'view_all', action: section.viewAll);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>
         Text(text,
             textDirection: directionOf(text),
+            textAlign: beginningOf(context),
             style: TextStyle(
                 color: color,
                 fontSize: size,
@@ -237,21 +236,20 @@ class _EditorialCollection extends StatelessWidget {
                 fontWeight: weight));
 
     return Padding(
-      padding: EdgeInsets.all(isOver ? 22 : 4),
+      padding: EdgeInsets.all(padding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (section.eyebrow case final eyebrow?)
-            line(eyebrow, 14, quiet.withValues(alpha: isOver ? .85 : 1),
-                FontWeight.w500, 1.35),
+            line(eyebrow, 14, style.mutedText, FontWeight.w500, 1.35),
           if (section.title case final title?)
-            line(title, 24, ink, type.headingWeight, 1.3),
+            LavkooHeadline(title, size: 28, maxLines: 3),
           if (section.subtitle case final subtitle?)
             Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: line(
-                    subtitle, 14, quiet, FontWeight.w400, type.lineHeight)),
+                child: line(subtitle, 14, style.mutedText, FontWeight.w400,
+                    type.lineHeight)),
           if (button != null)
             Padding(padding: const EdgeInsets.only(top: 16), child: button),
         ],
@@ -397,8 +395,12 @@ class _BrandDirectoryState extends State<_BrandDirectory> {
       style: _LetterOfBrands.nameStyle(Colors.black),
       columns: asked,
       tileWidth: (columns) =>
-          SectionColumns.widthOf(MediaQuery.sizeOf(context).width - edge * 2,
-              columns, _LetterOfBrands.gap) -
+          SectionColumns.widthOf(
+              MediaQuery.sizeOf(context).width -
+                  edge * 2 -
+                  (isLogos ? 0 : _LetterOfBrands.besideTheLetter),
+              columns,
+              _LetterOfBrands.gap) -
           (isLogos ? 24 : 0),
     );
 
@@ -487,8 +489,12 @@ class _LetterOfBrands extends StatefulWidget {
 
   static const double gap = 12;
 
+  /// The arch its letter stands in, and what it takes of the width of the names beside it.
+  static const Size arch = Size(44, 54);
+  static const double besideTheLetter = 44 + 16;
+
   static TextStyle nameStyle(Color color) => TextStyle(
-      color: color, fontSize: 15, height: 1.35, fontWeight: FontWeight.w500);
+      color: color, fontSize: 15, height: 1.35, fontWeight: FontWeight.w600);
 
   @override
   State<_LetterOfBrands> createState() => _LetterOfBrandsState();
@@ -533,35 +539,53 @@ class _LetterOfBrandsState extends State<_LetterOfBrands> {
 
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
+    final letter = Semantics(
+      header: true,
+      label: widget.letter,
+      child: LavkooNiche(
+        width: _LetterOfBrands.arch.width,
+        height: _LetterOfBrands.arch.height,
+        child: LavkooLetter(widget.letter),
+      ),
+    );
+    final brands = SectionColumns(
+      columns: widget.columns,
+      gap: widget.isLogos ? _LetterOfBrands.gap : 0,
+      isLevel: widget.isLogos && widget.columns > 1,
+      children: [
+        for (final brand in widget.brands)
+          widget.isLogos ? _logo(context, brand) : _name(context, brand),
+      ],
+    );
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: widget.edge),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Divider(height: 1, color: style.border),
-        Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 6),
-          child: Semantics(
-            header: true,
-            child: Text(widget.letter,
-                style: TextStyle(
-                    color: style.primary,
-                    fontSize: 28,
-                    height: 1.2,
-                    fontWeight: style.look.typography.headingWeight)),
-          ),
-        ),
-        SectionColumns(
-          columns: widget.columns,
-          gap: widget.isLogos ? _LetterOfBrands.gap : 0,
-          isLevel: widget.isLogos && widget.columns > 1,
-          children: [
-            for (final brand in widget.brands)
-              widget.isLogos ? _logo(context, brand) : _name(context, brand),
-          ],
-        ),
-        const SizedBox(height: 14),
-      ]),
+      padding: EdgeInsets.fromLTRB(widget.edge, 0, widget.edge, 14),
+      child: widget.isLogos
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              letter,
+              const SizedBox(height: 10),
+              brands,
+            ])
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              letter,
+              SizedBox(
+                  width: _LetterOfBrands.besideTheLetter -
+                      _LetterOfBrands.arch.width),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom:
+                          BorderSide(color: LavkooLook.of(context).garden.line),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 10),
+                    child: brands,
+                  ),
+                ),
+              ),
+            ]),
     );
   }
 
@@ -756,7 +780,7 @@ class _Comparison extends StatelessWidget {
                         children: [
                           Text(name,
                               style: TextStyle(
-                                  color: style.mutedText, fontSize: 12)),
+                                  color: style.mutedText, fontSize: 13)),
                           const SizedBox(height: 2),
                           Text(fact,
                               textDirection: directionOf(fact),

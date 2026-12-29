@@ -77,6 +77,7 @@ class IconAndWords extends StatelessWidget {
           Text(
             title,
             textDirection: directionOf(title),
+            textAlign: beginningOf(context),
             style: letters.bodyMedium?.copyWith(
                 fontSize: 15.5,
                 height: 1.45,
@@ -89,6 +90,7 @@ class IconAndWords extends StatelessWidget {
           Text(
             subtitle,
             textDirection: directionOf(subtitle),
+            textAlign: beginningOf(context),
             style: letters.bodySmall?.copyWith(
                 fontSize: 13.5,
                 height: 1.5,

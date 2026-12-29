@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/helper/filed_name.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 
 class Brand {
@@ -81,6 +82,8 @@ class BrandModel {
 
     return _imageFullUrl?.path;
   }
+
+  String get filedUnder => filedName(_name ?? '');
 
   BrandModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];

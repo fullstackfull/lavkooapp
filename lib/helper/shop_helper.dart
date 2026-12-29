@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 
 class ShopHelper {
@@ -76,5 +78,31 @@ class ShopHelper {
       debugPrint('Error checking seller vacation: $e');
       return false;
     }
+  }
+
+  /// What stands on the door of a shop that is shut now, with the day it comes back where it named one. Null for a shop that is open.
+  static String? shutWords(
+    BuildContext context, {
+    required bool isClosed,
+    required bool isAway,
+    required DateTime? until,
+    required VacationDurationType? vacationDurationType,
+    required bool isInHouseSeller,
+  }) {
+    if (isClosed) return getTranslated('temporary_closed', context);
+    if (!isAway) return null;
+
+    final own = isInHouseSeller
+        ? context.read<SplashController>().configModel?.inhouseVacationAdd
+        : null;
+    final comesBack = own == null ? until : own.vacationEndDate;
+    final hasADay =
+        (own == null ? vacationDurationType : own.vacationDurationType) !=
+            VacationDurationType.untilChange;
+
+    return hasADay && comesBack != null
+        ? getTranslated('away_until', context)
+            ?.replaceFirst('{day}', DateConverter.dayOf(comesBack))
+        : getTranslated('close_for_now', context);
   }
 }

@@ -1,0 +1,12 @@
+{
+  "lib/features/offline_payment/screens/offline_payment_screen.dart#OfflinePaymentScreen": {
+    "family": "offline_payment",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount and the account to pay it to come out of the slot of a printer as a slip, and the form for the transfer lies under it."
+  }
+}

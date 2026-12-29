@@ -3,6 +3,7 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 
 /// The settings' row where a shopper says how much the app may move. The phone's own
@@ -21,7 +22,7 @@ class MotionSettingsEntry extends StatelessWidget {
     return LavkooRow(
       icon: Icons.motion_photos_on_outlined,
       title: getTranslated('motion_setting', context) ?? '',
-      subtitle: nameOf(context, motion.motionLevel),
+      value: nameOf(context, motion.motionLevel),
       onTap: () => showModalBottomSheet<void>(
           context: context,
           backgroundColor: Colors.transparent,
@@ -41,6 +42,13 @@ class _Levels extends StatelessWidget {
     return LavkooSheet(
       title: getTranslated('motion_setting', context),
       child: Column(children: [
+        // What is chosen is seen at once: LAVKOO's rings come together the way everything will move from now on.
+        SizedBox(
+          height: 132,
+          child: LavkooFilmStrip(LavkooFilm.ringsLink,
+              key: ValueKey(motion.motionLevel), height: 132),
+        ),
+        const SizedBox(height: 14),
         for (final level in [null, ...ExperienceController.levels])
           LavkooChoice(
               title: MotionSettingsEntry.nameOf(context, level),

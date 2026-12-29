@@ -71,6 +71,7 @@ import 'package:syriapharmacy/push_notification/notification_helper.dart';
 import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 import 'package:syriapharmacy/theme/experience/theme_reveal.dart';
@@ -254,6 +255,10 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => di.sl<RestockController>()),
         ChangeNotifierProvider(
           create: (context) => di.sl<StorefrontController>(),
+        ),
+        // For what a page holds itself of the storefront the customer is on.
+        Provider<StorefrontChangeNotifier>(
+          create: (context) => di.sl<StorefrontChangeNotifier>(),
         ),
         // What the storefront chooser does with a choice: it uses the controller above, so the screens that listen to it hear the choice.
         Provider<StorefrontSwitcher>(
@@ -479,11 +484,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       data: MediaQuery.of(context)
                           .copyWith(textScaler: _textScaler(context)),
                       child: ThemeReveal(
-                        child: ColoredBox(
-                          // Under the phone's own bar at the bottom the look's page goes on.
-                          color: theme.scaffoldBackgroundColor,
-                          child: SafeArea(top: false, child: child!),
-                        ),
+                        child: LavkooSafeGround(child: child!),
                       ),
                     );
                   },

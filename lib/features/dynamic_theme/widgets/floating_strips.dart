@@ -19,7 +19,8 @@ class FloatingStrips extends StatelessWidget {
   /// Told how high they stand, for what the screen itself keeps at its foot.
   final ValueNotifier<double>? height;
 
-  static const double _air = 12;
+  /// Between them and the edge of the screen, or the bar at its foot.
+  static const double air = 12;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +29,9 @@ class FloatingStrips extends StatelessWidget {
     final registry = context.read<SectionRendererRegistry>();
 
     return PositionedDirectional(
-      start: _air,
-      end: _air,
-      bottom: MediaQuery.paddingOf(context).bottom + _air,
+      start: air,
+      end: air,
+      bottom: MediaQuery.paddingOf(context).bottom + air,
       child: _Measured(
         height: height,
         child: ThemeStyle(

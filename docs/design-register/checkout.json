@@ -1,0 +1,76 @@
+{
+  "lib/features/checkout/screens/checkout_screen.dart#CheckoutScreen": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "CouponBottomSheetWidget",
+        "PaymentMethodBottomSheetWidget",
+        "WalletPaymentWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The door the order is brought to is the stage of the page, with what is brought before it; the choices follow under it and the bill is a torn slip."
+  },
+  "lib/features/checkout/screens/digital_payment_order_place_screen.dart#DigitalPaymentScreen": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "OrderPlaceDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The page of the bank lies on a sheet under a night head that keeps the amount and the lock in sight."
+  },
+  "lib/features/checkout/screens/order_placed_screen.dart#OrderPlacedScreen": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A flower opens round the tick, and the order lies under it as a ticket with its number and photographs."
+  },
+  "lib/features/checkout/widgets/coupon_bottom_sheet_widget.dart#CouponBottomSheetWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A code by hand over the tickets of the shop, each put in with one touch."
+  },
+  "lib/features/checkout/widgets/order_place_dialog_widget.dart#OrderPlaceDialogWidget": {
+    "family": "checkout",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1
+    },
+    "state": "composed",
+    "composed": "A stage with a drawn object over the words of what became of the payment, in one pane.",
+    "keeps": "The plain dialog only gives the pane its place on the page; nothing of its own look is left."
+  },
+  "lib/features/checkout/widgets/payment_method_bottom_sheet_widget.dart#PaymentMethodBottomSheetWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount stands on a lit stage over the ways to pay it, the chosen one with its ring."
+  },
+  "lib/features/checkout/widgets/wallet_payment_widget.dart#WalletPaymentWidget": {
+    "family": "checkout",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The bottle of the wallet sinks to what will be left in it, over the sum that says so."
+  }
+}

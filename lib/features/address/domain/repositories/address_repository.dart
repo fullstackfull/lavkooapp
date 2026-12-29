@@ -42,7 +42,8 @@ class AddressRepository implements AddressRepoInterface<ApiResponseModel> {
     }
 
     try {
-      final Response response = await dioClient!.get(AppConstants.addressRegionsUri);
+      final Response response =
+          await dioClient!.get(AppConstants.addressRegionsUri);
 
       return AddressRegionModel.listFrom(response.data);
     } catch (_) {
@@ -51,7 +52,8 @@ class AddressRepository implements AddressRepoInterface<ApiResponseModel> {
   }
 
   @override
-  Future<List<AddressCityModel>> getAddressCities({int? regionId, String? query, int? limit}) async {
+  Future<List<AddressCityModel>> getAddressCities(
+      {int? regionId, String? query, int? limit}) async {
     if (!AddressCatalogConfig.enabled) {
       return const <AddressCityModel>[];
     }

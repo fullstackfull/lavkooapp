@@ -1,0 +1,13 @@
+{
+  "lib/features/splash/screens/splash_screen.dart#SplashScreen": {
+    "family": "splash",
+    "kind": "frame",
+    "holds": {},
+    "ios": [
+      "Platform.isIOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "A light runs once along the rings of the mark while the shop is fetched, and the mark then flies to its place in the header of the first page."
+  }
+}

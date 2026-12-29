@@ -56,7 +56,7 @@ class _LavkooCardPhotosState extends State<LavkooCardPhotos> {
             ? widget.first
             : ExcludeSemantics(
                 child: CustomImageWidget(
-                    image: widget.more[index - 1], fit: BoxFit.contain)),
+                    image: widget.more[index - 1], fit: BoxFit.cover)),
       ),
       Positioned(
         left: 0,

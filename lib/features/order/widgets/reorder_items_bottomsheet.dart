@@ -8,4 +8,3 @@ class ReorderItemsBottomsheet extends StatelessWidget {
     return const Column();
   }
 }
-

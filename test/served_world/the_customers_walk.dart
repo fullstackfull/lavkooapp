@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/auth/screens/login_screen.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriapharmacy/features/order/screens/order_screen.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart' as app;
@@ -40,15 +41,23 @@ Future<void> walkFromTheHomePageToTwoOrders(WidgetTester tester) async {
 
   await putInTheCart(customer);
   await checkOut(customer, by: 'PayTabs');
+  // The thanks name the order that was placed just now and no other.
   await customer.see(find.textContaining('#100002'));
-  // The thanks for the order name it before the list under them has been told of it.
+  await customer.see(find.text('275.00 AED'));
+
+  RouterHelper.getOrderScreenRoute(action: RouteAction.push);
   await customer.see(find.text(customer.words('confirmed')));
-  expect(find.text('275.00 AED'), findsNWidgets(2));
+  // On a slow phone the thanks still stand beneath the page that comes in, with the sum of their own order.
+  expect(
+      find.descendant(
+          of: find.byType(OrderScreen), matching: find.text('275.00 AED')),
+      findsNWidgets(2));
   expect(find.text(customer.words('confirmed')), findsOneWidget,
       reason: 'the card is paid');
   expect(find.text(customer.words('pending')), findsOneWidget,
       reason: 'the courier is still to be paid');
   isReadFromTheRight(tester);
+  await customer.goBack();
 
   await customer.tap(find.text(customer.words('explore_more_items')));
   await customer.see(homePageOf('AE'));
@@ -78,10 +87,13 @@ Future<void> moveToTheEmirates(ACustomer customer) async {
 
 Future<void> signIn(ACustomer customer) async {
   RouterHelper.getLoginRoute(action: RouteAction.push);
-  await customer.see(find.text(customer.words('login')));
+  // The page before this one names the sign-in too, and a slow phone still shows it for a while.
+  final Finder fields = find.descendant(
+      of: find.byType(LoginScreen), matching: find.byType(TextField));
+  await customer.see(fields);
   await customer.wait(1000);
-  await customer.write(find.byType(TextField).at(0), _email);
-  await customer.write(find.byType(TextField).at(1), _password);
+  await customer.write(fields.at(0), _email);
+  await customer.write(fields.at(1), _password);
   await customer.tap(find.text(customer.words('login')));
   // The address stands in the field it was typed into as well, so the sign-in is over when its page is.
   await customer.seeTheEndOf(find.byType(LoginScreen));
@@ -112,9 +124,6 @@ Future<void> putInTheCart(ACustomer customer, {Seen seen = _unseen}) async {
       action: RouteAction.push, productId: 2, slug: 'paracetamol-ae');
   await customer.see(find.text(customer.words('add_to_cart')));
   await seen('product');
-  await customer.tap(find.text(customer.words('add_to_cart')));
-  await customer.see(find.text(customer.words('total_price')));
-  await seen('product-quantity');
   await customer.tap(find.text(customer.words('add_to_cart')));
   await customer.see(find.text(customer.words('added_to_cart')));
   await customer.hearItOut();

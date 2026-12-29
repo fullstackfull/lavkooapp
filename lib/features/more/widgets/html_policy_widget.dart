@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:html/parser.dart' as htmlparser;
 import 'package:html/dom.dart' as dom;
-
+import 'package:html/parser.dart' as htmlparser;
+import 'package:syriapharmacy/features/more/widgets/policy_paper.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 class PolicySection {
   final String title;
@@ -37,32 +37,15 @@ class HtmlPolicyWidget extends StatelessWidget {
     // What stands before the first heading is read without being asked for.
     final hasIntro = sections.first.title == _untitled;
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (hasIntro)
-        LavkooPanel(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: sections.first.contentWidgets),
-        ),
-      for (final (index, section) in sections.skip(hasIntro ? 1 : 0).indexed)
-        if (section.contentWidgets.isNotEmpty)
-          LavkooFold(
-            mark: '${index + 1}',
-            title: section.title,
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: section.contentWidgets),
-          ),
-    ]);
+    return PolicyPaper(
+        intro: hasIntro ? sections.first.contentWidgets : const [],
+        chapters: [
+          for (final section in sections.skip(hasIntro ? 1 : 0))
+            if (section.contentWidgets.isNotEmpty) section
+        ]);
   }
 
   static const String _untitled = 'معلومات';
-
-
-
-
-
-
 
   String cleanText(String text) {
     return text.replaceAll('\u00A0', ' ').replaceAll('&nbsp;', ' ').trim();
@@ -95,7 +78,7 @@ class HtmlPolicyWidget extends StatelessWidget {
         var boldElements = el.querySelectorAll('strong, b');
         if (boldElements.isNotEmpty) {
           final cleanElText = cleanText(el.text);
-          final cleanBoldText = cleanText(boldElements.first.text ?? '');
+          final cleanBoldText = cleanText(boldElements.first.text);
           return cleanBoldText.length >= cleanElText.length * 0.7 &&
               cleanElText.length < 60 &&
               !cleanElText.endsWith(':');
@@ -141,7 +124,7 @@ class HtmlPolicyWidget extends StatelessWidget {
         var boldElements = element.querySelectorAll('strong, b');
         if (boldElements.isNotEmpty) {
           final cleanElText = cleanText(element.text);
-          final cleanBoldText = cleanText(boldElements.first.text ?? '');
+          final cleanBoldText = cleanText(boldElements.first.text);
           isHeader = cleanBoldText.length >= cleanElText.length * 0.7 &&
               cleanElText.length < 60 &&
               !cleanElText.endsWith(':');
@@ -184,8 +167,9 @@ class HtmlPolicyWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(text.trim(),
+          textDirection: directionOf(text),
           style: textRegular.copyWith(
-              fontSize: 15, height: 1.8, color: look.palette.mutedText)),
+              fontSize: 16, height: 1.75, color: look.palette.text)),
     );
   }
 
@@ -205,8 +189,9 @@ class HtmlPolicyWidget extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(text.trim(),
+              textDirection: directionOf(text),
               style: textRegular.copyWith(
-                  fontSize: 15, height: 1.8, color: look.palette.mutedText)),
+                  fontSize: 16, height: 1.75, color: look.palette.text)),
         ),
       ]),
     );
@@ -220,14 +205,14 @@ class HtmlPolicyWidget extends StatelessWidget {
           flex: 2,
           child: Text(label.trim(),
               style: textBold.copyWith(
-                  fontSize: 14, height: 1.6, color: look.palette.text)),
+                  fontSize: 15, height: 1.6, color: look.palette.text)),
         ),
         const SizedBox(width: 12),
         Expanded(
           flex: 3,
           child: Text(value.trim(),
               style: textRegular.copyWith(
-                  fontSize: 14, height: 1.6, color: look.palette.mutedText)),
+                  fontSize: 15, height: 1.6, color: look.palette.mutedText)),
         ),
       ]),
     );

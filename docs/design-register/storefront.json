@@ -1,0 +1,32 @@
+{
+  "lib/features/storefront/widgets/dropped_storefront_notice.dart#FromOneToTheOther": {
+    "family": "storefront",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "composed",
+    "composed": "The two countries stand as arches and an arrow of light leads from the one that closed to the one that is open.",
+    "keeps": "The picture files are the flags of the countries, which are what is chosen there."
+  },
+  "lib/features/storefront/widgets/storefront_chooser_sheet.dart#StorefrontChooserSheet": {
+    "family": "storefront",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "composed",
+    "composed": "Every country is a plate with its flag in an arch and whether orders are open there.",
+    "keeps": "The picture files are the flags of the countries, which are what is chosen there."
+  },
+  "lib/features/storefront/widgets/storefront_maintenance_screen.dart#StorefrontMaintenanceScreen": {
+    "family": "storefront",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The night with the shut gate and the pin of the country before it, what is not touched by it, and the ways on."
+  }
+}

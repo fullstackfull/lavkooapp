@@ -218,14 +218,15 @@ List<SingleChildWidget> _cartProviders(CartController cart) =>
           value: ShippingController(shippingServiceInterface: _Shipping())),
       ChangeNotifierProvider<AuthController>.value(
           value: AuthController(authServiceInterface: _SignedIn())),
-    ];
-
-List<SingleChildWidget> _checkoutProviders(CheckoutController checkout) =>
-    <SingleChildWidget>[
-      ..._cartProviders(_cartWithOneRow()),
-      ChangeNotifierProvider<CheckoutController>.value(value: checkout),
       ChangeNotifierProvider<CouponController>.value(
           value: CouponController(couponRepo: _Coupons())),
+    ];
+
+List<SingleChildWidget> _checkoutProviders(CheckoutController checkout,
+        {CartController? cart}) =>
+    <SingleChildWidget>[
+      ..._cartProviders(cart ?? _cartWithOneRow()),
+      ChangeNotifierProvider<CheckoutController>.value(value: checkout),
       ChangeNotifierProvider<AddressController>.value(
           value: AddressController(addressServiceInterface: _Addresses())),
       ChangeNotifierProvider<ProfileController>.value(
@@ -450,6 +451,74 @@ void main() {
     });
   });
 
+  testWidgets(
+      'the checkout of a basket that was changed meanwhile leads back to the basket',
+      (WidgetTester tester) async {
+    final List<Map<String, dynamic>> rows = [_cartRow()];
+    final CartController cart =
+        CartController(cartServiceInterface: _Cart(rows));
+    await ScreenHarness.open(tester,
+        screen: CheckoutScreen(
+            cartList: [CartModel.fromJson(_cartRow())],
+            discount: 0,
+            tax: 0,
+            totalOrderAmount: 20,
+            shippingFee: 0,
+            quantity: 2,
+            hasPhysical: true),
+        customerOn: 'AE',
+        listed: const <StorefrontCountry>[_sellingEmirates],
+        storefrontsEnabled: true,
+        providers: _checkoutProviders(
+            CheckoutController(checkoutServiceInterface: _Checkout()),
+            cart: cart));
+    expect(find.text(words('en', 'proceed')), findsOneWidget);
+
+    rows.single['quantity'] = 3;
+    await cart.getCartData(tester.element(find.byType(CheckoutScreen)));
+    await tester.pumpAndSettle();
+    expect(find.text(words('en', 'proceed')), findsNothing);
+    expect(find.text(words('en', 'basket_has_changed')), findsOneWidget);
+    expect(find.text(words('en', 'look_at_the_basket')), findsOneWidget);
+  });
+
+  for (final changed
+      in <String, Object>{'quantity': 3, 'price': 12.5}.entries) {
+    testWidgets(
+        'a basket whose ${changed.key} was changed on another device is read again before it is ordered, and is not ordered',
+        (WidgetTester tester) async {
+      final List<Map<String, dynamic>> rows = [_cartRow()];
+      final _Checkout service = _Checkout();
+      final CheckoutController checkout =
+          CheckoutController(checkoutServiceInterface: service);
+      await ScreenHarness.open(tester,
+          screen: CheckoutScreen(
+              cartList: [CartModel.fromJson(_cartRow())],
+              discount: 0,
+              tax: 0,
+              totalOrderAmount: 20,
+              shippingFee: 0,
+              quantity: 2,
+              hasPhysical: true),
+          customerOn: 'AE',
+          listed: const <StorefrontCountry>[_sellingEmirates],
+          storefrontsEnabled: true,
+          providers: _checkoutProviders(checkout,
+              cart: CartController(cartServiceInterface: _Cart(rows))));
+      await _customerIsReadyToOrder(tester, checkout);
+      checkout.setOfflineChecked('cod');
+      await tester.pumpAndSettle();
+
+      rows.single[changed.key] = changed.value;
+      await tester
+          .tap(find.widgetWithText(CustomButton, words('en', 'proceed')));
+      await tester.pumpAndSettle();
+
+      expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
+      expect(find.text(words('en', 'basket_has_changed')), findsOneWidget);
+    });
+  }
+
   group('the checkout screen, built, on a storefront that may sell', () {
     testWidgets(
         'shows no notice and its Proceed button can be pressed once the terms are accepted',
@@ -524,7 +593,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
 
         // The notice is the one the controller read out of the language files for the language the app is in, and the screen put it up.
-        expect(find.text(words(language, 'storefront_browse_only_notice')),
+        // The page is drawn again when the basket was read, so from then on it says the same itself.
+        final Finder said =
+            find.text(words(language, 'storefront_browse_only_notice'));
+        expect(find.descendant(of: find.byType(SnackBar), matching: said),
+            findsOneWidget);
+        expect(
+            find.descendant(
+                of: find.byType(StorefrontBrowseOnlyNotice), matching: said),
             findsOneWidget);
         expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
         expect(checkout.isLoading, isFalse);
@@ -660,6 +736,48 @@ void main() {
       });
     }
   });
+
+  for (final language in const ['ar', 'en']) {
+    testWidgets(
+        'a checkout whose terms are not agreed to says so at a touch and sends nothing, $language',
+        (WidgetTester tester) async {
+      final service = _Checkout();
+      final checkout = CheckoutController(checkoutServiceInterface: service);
+      await ScreenHarness.open(tester,
+          screen: const CheckoutScreen(
+              cartList: <CartModel>[],
+              discount: 0,
+              tax: 0,
+              totalOrderAmount: 20,
+              shippingFee: 0,
+              quantity: 2,
+              hasPhysical: true),
+          locale: Locale(language),
+          providers: _checkoutProviders(checkout));
+      await _customerIsReadyToOrder(tester, checkout);
+      checkout
+        ..setOfflineChecked('cod')
+        ..toggleTermsCheck();
+      await tester.pump(const Duration(milliseconds: 400));
+      final button =
+          find.widgetWithText(CustomButton, words(language, 'proceed'));
+      final needed = find.text(words(language, 'agree_to_go_on'));
+      expect(tester.widget<CustomButton>(button).onTap, isNull);
+      expect(needed, findsNothing);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(needed, findsOneWidget);
+      expect(service.requests, isNot(contains(#cashOnDeliveryPlaceOrder)));
+
+      checkout.toggleTermsCheck();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(needed, findsNothing);
+      expect(tester.widget<CustomButton>(button).onTap, isNotNull);
+    });
+  }
 
   group('the screens of a build with storefronts off', () {
     testWidgets(

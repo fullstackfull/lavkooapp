@@ -9,8 +9,11 @@ import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart'
 import 'package:provider/provider.dart';
 
 class ApiChecker {
+  /// Tells the customer what the shop refused, and signs out whoever is no longer known to it.
+  ///
+  /// Where [isQuiet] the page says by itself what did not come, or can do without it: a passing word would only lie over it.
   static void checkApi(ApiResponseModel apiResponse,
-      {bool firebaseResponse = false}) {
+      {bool firebaseResponse = false, bool isQuiet = false}) {
     final String errorStr = apiResponse.error?.toString() ?? '';
     if (errorStr.isEmpty) return;
 
@@ -20,6 +23,8 @@ class ApiChecker {
     if (apiResponse.error == "Failed to load data - status code: 401") {
       Provider.of<AuthController>(Get.context!, listen: false)
           .clearSharedData();
+    } else if (isQuiet) {
+      return;
     } else if (apiResponse.response?.statusCode == 500) {
       showCustomSnackBarWidget(
           getTranslated('internal_server_error', Get.context!), Get.context!,

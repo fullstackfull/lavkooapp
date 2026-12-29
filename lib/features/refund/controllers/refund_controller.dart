@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
@@ -7,6 +8,7 @@ import 'package:syriapharmacy/features/refund/domain/services/refund_service_int
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
@@ -32,6 +34,11 @@ class RefundController with ChangeNotifier {
 
   int? _selectedOrderDetailsId;
   int? get getSelectedOrderDetailsId => _selectedOrderDetailsId;
+
+  final Map<int, String> _refusals = {};
+
+  /// The shop's own sentence, where it takes no request for this bought thing.
+  String? refusalOf(int? orderDetailsId) => _refusals[orderDetailsId];
 
   bool isRefundRequestedFor(int orderDetailsId) {
     if (_refundInfoModel == null) return false;
@@ -65,46 +72,82 @@ class RefundController with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<http.StreamedResponse> refundRequest(String orderId,
-      int orderDetailsId, double? amount, String refundReason) async {
+  /// Asks for the money of a line of an order back. The shop answers a request it takes and one it refuses in the same way, so it is asked
+  /// afterwards whether it has one. A refused one stays as it was written, and the shop's own sentence says why.
+  Future<void> refundRequest(String orderId, int orderDetailsId, double? amount,
+      String refundReason) async {
     setSelectedOrderDetailsId(orderDetailsId);
     _isLoading = true;
     notifyListeners();
-    http.StreamedResponse response = await refundServiceInterface.refundRequest(
-        orderDetailsId, amount, refundReason, refundImage);
-    if (response.statusCode == 200) {
-      Navigator.pop(Get.context!);
-      showCustomSnackBarWidget(
-          getTranslated('successfully_requested_for_refund', Get.context!),
-          Get.context!,
-          snackBarType: SnackBarType.success);
-      getRefundReqInfo(orderDetailsId);
-      Provider.of<OrderDetailsController>(Get.context!, listen: false)
-          .getOrderDetails(orderId.toString());
+
+    String? said;
+    bool isTaken = false;
+    try {
+      final http.StreamedResponse response = await refundServiceInterface
+          .refundRequest(orderDetailsId, amount, refundReason, refundImage);
+      said = _sentenceIn(await response.stream.bytesToString());
+      if (response.statusCode == 200) {
+        await getRefundReqInfo(orderDetailsId);
+        isTaken = isRefundRequestedFor(orderDetailsId);
+      }
+    } on Exception {
+      // Without a connection there is no answer at all.
     }
-    _imageFile = null;
-    refundImage = [];
+
+    if (isTaken) {
+      _imageFile = null;
+      refundImage = [];
+    }
     _isLoading = false;
     notifyListeners();
-    return response;
+
+    final context = Get.context;
+    if (context == null || !context.mounted) return;
+    if (isTaken) Navigator.pop(context);
+    showCustomSnackBarWidget(
+        isTaken
+            ? getTranslated('successfully_requested_for_refund', context)
+            : said ?? getTranslated('could_not_be_sent', context),
+        context,
+        snackBarType: isTaken ? SnackBarType.success : SnackBarType.error);
+    if (isTaken) {
+      Provider.of<OrderDetailsController>(context, listen: false)
+          .getOrderDetails(orderId);
+    }
+  }
+
+  /// What the shop said, which it writes as a sentence alone, as a message or as a list of errors.
+  static String? _sentenceIn(String answer) {
+    try {
+      return switch (jsonDecode(answer)) {
+        final String sentence => sentence,
+        {'message': final String sentence} => sentence,
+        {'errors': [{'message': final String sentence}, ...]} => sentence,
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<ApiResponseModel> getRefundReqInfo(int? orderDetailId) async {
     setSelectedOrderDetailsId(orderDetailId);
     _isRefund = true;
+    _refusals.remove(orderDetailId);
     notifyListeners();
 
     ApiResponseModel apiResponse =
         await refundServiceInterface.getRefundInfo(orderDetailId);
+    _isRefund = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _refundInfoModel = RefundInfoModel.fromJson(apiResponse.response!.data);
-      _isRefund = false;
     } else if (apiResponse.response?.statusCode == 202) {
-      _isRefund = false;
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: SnackBarType.warning);
+      final Object? refusal = apiResponse.response!.data['message'];
+      if (orderDetailId != null && refusal is String) {
+        _refusals[orderDetailId] = refusal;
+        LavkooTouch.error();
+      }
     }
     notifyListeners();
     return apiResponse;
@@ -115,9 +158,9 @@ class RefundController with ChangeNotifier {
     _isLoading = true;
     ApiResponseModel apiResponse =
         await refundServiceInterface.getRefundResult(orderDetailId);
+    _isLoading = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
       _refundResultModel =
           RefundResultModel.fromJson(apiResponse.response!.data);
     }
@@ -129,8 +172,10 @@ class RefundController with ChangeNotifier {
     _selectedOrderDetailsId = orderDetailsId;
   }
 
+  /// Before another bought thing is asked about.
   void removeRefundDetails() {
     _refundResultModel = null;
+    _refundInfoModel = null;
     notifyListeners();
   }
 }

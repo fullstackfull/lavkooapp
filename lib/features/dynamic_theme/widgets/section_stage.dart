@@ -3,6 +3,7 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/theme/experience/experience_contract.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 
@@ -79,6 +80,21 @@ class SectionStage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The night for a part of a section that stands on a stage, whatever the light of its page is.
+class SectionNight extends StatelessWidget {
+  const SectionNight({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LavkooNight(
+        child: ThemeStyle(
+          fallback: LavkooNight.themeOf(context),
+          child: child,
+        ),
+      );
 }
 
 /// How the parts of a section come in, and how many came before the ones below here.

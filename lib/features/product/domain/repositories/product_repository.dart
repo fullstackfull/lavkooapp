@@ -84,16 +84,12 @@ class ProductRepository extends DataSyncService
       String searchProduct = '',
       required int offset}) async {
     try {
-      String uri;
-      if (isBrand) {
-        uri =
-            '${AppConstants.brandProductUri}$id?guest_id=1&limit=10&offset=$offset&search=$searchProduct';
-      } else {
-        uri =
-            '${AppConstants.categoryProductUri}$id?guest_id=1&search=$searchProduct&limit=10&offset=$offset';
-      }
-      print(" $uri");
-      final response = await dioClient.get(uri);
+      final words = Uri.encodeQueryComponent(searchProduct);
+      final list = isBrand
+          ? AppConstants.brandProductUri
+          : AppConstants.categoryProductUri;
+      final response = await dioClient.get(
+          '$list$id?guest_id=1&search=$words&limit=10&offset=$offset');
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
@@ -189,7 +185,6 @@ class ProductRepository extends DataSyncService
       String? productType,
       String? offerType) async {
     try {
-      print("===limit=1234=>${categoryIds.toString()}");
       final response = await dioClient.post(AppConstants.searchUri, data: {
         'search': base64.encode(utf8.encode(query)),
         'category': categoryIds != null ? categoryIds.toString() : '[]',

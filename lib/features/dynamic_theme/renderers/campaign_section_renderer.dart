@@ -10,8 +10,9 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
@@ -20,7 +21,14 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_headline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The sections a shop speaks loudest with: one campaign that fills the screen, a strip that floats
@@ -58,8 +66,6 @@ class CampaignSectionRenderer extends SectionRenderer {
         _ => _Takeover(section: section),
       };
 }
-
-const Color _ivory = Color(0xFFFFFDF7);
 
 /// Whether there is room for a picture and its words side by side.
 bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
@@ -100,13 +106,10 @@ class _Takeover extends StatelessWidget {
         400.0,
         MediaQuery.sizeOf(context).height *
             (isWide ? share : math.min(share, _mostOfAPhone)));
-    final isOpen = section.variant == 'open';
-    final isPanel = section.variant == 'panel';
-    final words = _Words.areIn(section)
-        ? _Words(section: section, isOpen: isOpen, isOver: isOver)
-        : null;
+    final words =
+        _Words.areIn(section) ? _Words(section: section, isOver: isOver) : null;
 
-    final depth = isOpen
+    final depth = section.variant == 'open'
         ? .12
         : settings.integer('overlay', 20).clamp(0, 90).toDouble() / 100;
     final picture = DecoratedBox(
@@ -116,63 +119,81 @@ class _Takeover extends StatelessWidget {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            ShadeUnderWords.night.withValues(alpha: depth),
-            ShadeUnderWords.night.withValues(alpha: depth * .25),
+            LavkooEmergingPicture.night.withValues(alpha: depth),
+            LavkooEmergingPicture.night.withValues(alpha: depth * .25),
           ],
         ),
       ),
       child: ThemePicture(settings: settings),
     );
-    final place = switch (settings.string('place')) {
-      'center' => Alignment.bottomCenter,
-      'end' => AlignmentDirectional.bottomEnd,
-      _ => AlignmentDirectional.bottomStart,
-    };
-    Widget placed(Widget words) => Align(
-          alignment: place,
-          heightFactor: 1,
-          child: Padding(
-            padding: EdgeInsets.all(isWide ? 32 : 12),
-            child: ConstrainedBox(
-                constraints:
-                    BoxConstraints(maxWidth: isWide ? 560 : double.infinity),
-                child: words),
-          ),
-        );
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: edge),
       child: ClipRRect(
         borderRadius:
             BorderRadius.circular(edge == 0 ? 0 : look.glass.radius * 1.15),
-        child: isPanel && words != null
-            ? _panel(context, picture, words, height)
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Positioned.fill(child: picture),
-                    if (words != null)
-                      isOpen
-                          ? ShadeUnderWords(
-                              child: placed(Padding(
-                                  padding: EdgeInsets.all(isWide ? 0 : 8),
-                                  child: words)),
-                            )
-                          : placed(LavkooGlass(
-                              look: look,
-                              place: GlassPlace.hero,
-                              corners: look.innerCorners,
-                              child: Padding(
-                                  padding: const EdgeInsets.all(22),
-                                  child: words),
-                            )),
-                  ],
-                ),
-              ),
+        child: words == null
+            ? SizedBox(height: height, width: double.infinity, child: picture)
+            : switch (section.variant) {
+                'panel' => _panel(context, picture, words, height),
+                'open' => _emerging(
+                    context, picture, height, SectionNight(child: words),
+                    overlap: 34),
+                _ => _emerging(context, picture, height, _onGlass(words),
+                    overlap: 150),
+              },
       ),
     );
+  }
+
+  /// The picture goes out into the night under the words, which stand [overlap] high on it, so that
+  /// what it is of is seen above them.
+  Widget _emerging(
+      BuildContext context, Widget picture, double height, Widget words,
+      {required double overlap}) {
+    final isWide = _isWide(context);
+
+    return LavkooEmergingPicture(
+      height: height,
+      ground: LavkooEmergingPicture.night,
+      under: overlap,
+      fades: math.max(132, overlap),
+      picture: picture,
+      words: Align(
+        alignment: switch (section.settings.string('place')) {
+          'center' => Alignment.bottomCenter,
+          'end' => AlignmentDirectional.bottomEnd,
+          _ => AlignmentDirectional.bottomStart,
+        },
+        heightFactor: 1,
+        child: Padding(
+          padding: EdgeInsets.all(isWide ? 32 : 12),
+          child: ConstrainedBox(
+              constraints:
+                  BoxConstraints(maxWidth: isWide ? 560 : double.infinity),
+              child: words),
+        ),
+      ),
+    );
+  }
+
+  /// The pane is of the night its picture goes out into, unless the merchant chose a light for the
+  /// section.
+  Widget _onGlass(Widget words) {
+    final pane = Builder(builder: (context) {
+      final look = LavkooLook.of(context);
+      return LavkooGlass(
+        look: look,
+        place: GlassPlace.hero,
+        corners: look.innerCorners,
+        child: Padding(padding: const EdgeInsets.all(22), child: words),
+      );
+    });
+
+    return switch (section.settings.string('section_scheme')) {
+      'light' || 'brand' => pane,
+      _ => SectionNight(child: pane),
+    };
   }
 
   /// The words on a ground of their own, under the picture or beside it.
@@ -214,13 +235,9 @@ class _Takeover extends StatelessWidget {
 
 /// What a campaign says, the time it still has, and where it leads.
 class _Words extends StatelessWidget {
-  const _Words(
-      {required this.section, required this.isOpen, required this.isOver});
+  const _Words({required this.section, required this.isOver});
 
   final ThemeSectionSchema section;
-
-  /// Whether they stand on the picture itself.
-  final bool isOpen;
   final bool isOver;
 
   static const ThemeActionResolver _actions = ThemeActionResolver();
@@ -236,11 +253,8 @@ class _Words extends StatelessWidget {
     final palette = look.palette;
     final settings = section.settings;
     final isCentred = settings.string('place') == 'center';
-    final ink = isOpen ? _ivory : palette.text;
-    final quiet = isOpen ? _ivory : palette.mutedText;
-    final button = ThemeButton.of(context, settings,
-        usual: 'shop_now', isOnPicture: isOpen);
-    final second = ThemeButton.second(context, settings, color: ink);
+    final button = ThemeButton.of(context, settings, usual: 'shop_now');
+    final second = ThemeButton.second(context, settings, color: palette.text);
 
     Widget line(String text, double size, Color color, FontWeight weight,
             double height) =>
@@ -263,13 +277,17 @@ class _Words extends StatelessWidget {
         if (section.eyebrow case final eyebrow?)
           Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: line(eyebrow, 14, quiet, FontWeight.w500, 1.35)),
+              child:
+                  line(eyebrow, 14, palette.mutedText, FontWeight.w500, 1.35)),
         if (section.title case final title?)
-          line(title, 29, ink, look.typography.headingWeight, 1.25),
+          LavkooHeadline(title,
+              size: 32,
+              maxLines: 3,
+              textAlign: isCentred ? TextAlign.center : null),
         if (section.subtitle case final subtitle?)
           Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: line(subtitle, 17, quiet, FontWeight.w400,
+              child: line(subtitle, 16, palette.mutedText, FontWeight.w400,
                   look.typography.lineHeight)),
         if (section.endsAt != null && !isOver)
           Padding(
@@ -280,13 +298,7 @@ class _Words extends StatelessWidget {
               builder: (context, left) => left! <= Duration.zero
                   ? const SizedBox.shrink()
                   : ThemeClock(
-                      left: left,
-                      ink: ink,
-                      quiet: quiet,
-                      cell: isOpen
-                          ? _ivory.withValues(alpha: .16)
-                          : palette.primary.withValues(alpha: .1),
-                    ),
+                      left: left, ink: palette.text, quiet: palette.mutedText),
             ),
           ),
         if (button != null || second != null)
@@ -323,7 +335,11 @@ class _FloatingStripState extends State<_FloatingStrip> {
   Timer? _comes;
   bool _isOpen = false;
 
+  /// How far above the strip the page begins to go out.
+  static const double _groundAbove = 16;
+
   ThemeSettings get _settings => widget.section.settings;
+  bool get _hasPicture => _settings.string('image') != null;
   String get _closedUntil => 'strip_closed_until_${widget.section.uuid}';
 
   @override
@@ -384,20 +400,17 @@ class _FloatingStripState extends State<_FloatingStrip> {
           ? const SizedBox.shrink()
           : TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: motion.duration,
-              curve: motion.curve,
-              builder: (context, come, child) => Opacity(
-                opacity: come.clamp(0, 1),
-                child: Transform.translate(
-                    offset: Offset(0, motion.isReduced ? 0 : 24 * (1 - come)),
-                    child: child),
-              ),
-              child: _strip(context),
+              duration: motion.duration * 1.6,
+              builder: (context, come, _) =>
+                  _strip(context, come, isStill: motion.isReduced),
             ),
     );
   }
 
-  Widget _strip(BuildContext context) {
+  /// It rises from beneath the foot of the screen, and once it stands its picture stands up in it.
+  Widget _strip(BuildContext context, double come, {required bool isStill}) {
+    final rises = LavkooSpring.soft.transform((come / .75).clamp(0, 1));
+    final stands = LavkooSpring.tight.transform(((come - .4) / .6).clamp(0, 1));
     final look = ThemeStyle.of(context).look;
     final palette = look.palette;
     final corners = BorderRadius.circular(22);
@@ -406,7 +419,8 @@ class _FloatingStripState extends State<_FloatingStrip> {
     final held = Material(
       type: MaterialType.transparency,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
+        padding: EdgeInsetsDirectional.fromSTEB(
+            _hasPicture ? 14 + _Standing.width + 10 : 16, 8, 4, 8),
         child: _held(context,
             ink: isSolid ? palette.onPrimary : palette.text,
             quiet: isSolid ? palette.onPrimary : palette.mutedText,
@@ -414,7 +428,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
       ),
     );
 
-    return Align(
+    final strip = Align(
       heightFactor: 1,
       alignment: switch (_settings.string('place')) {
         'start' => AlignmentDirectional.centerStart,
@@ -424,27 +438,72 @@ class _FloatingStripState extends State<_FloatingStrip> {
       child: ConstrainedBox(
         constraints:
             BoxConstraints(maxWidth: _isWide(context) ? 520 : double.infinity),
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          child: isSolid || isLight
-              ? DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isSolid ? palette.primary : palette.surface,
-                    borderRadius: corners,
-                    border: isSolid ? null : Border.all(color: palette.border),
-                    boxShadow: look.softShadow(1),
-                  ),
-                  child: held,
-                )
-              : LavkooGlass(
-                  look: look,
-                  place: GlassPlace.hero,
-                  corners: corners,
-                  child: held),
+        child: Dismissible(
+          key: ValueKey(widget.section.uuid),
+          direction: DismissDirection.down,
+          onDismissed: (_) => _close(),
+          child: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: Stack(children: [
+              Padding(
+                padding:
+                    EdgeInsets.only(top: _hasPicture ? _Standing.above : 0),
+                child: isSolid || isLight
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: isSolid ? palette.primary : palette.surface,
+                          borderRadius: corners,
+                          border: isSolid
+                              ? null
+                              : Border.all(color: palette.border),
+                          boxShadow: look.softShadow(1),
+                        ),
+                        child: held,
+                      )
+                    : LavkooGlass(
+                        look: look,
+                        place: GlassPlace.hero,
+                        corners: corners,
+                        child: held),
+              ),
+              if (_hasPicture)
+                PositionedDirectional(
+                  start: 14,
+                  top: 0,
+                  bottom: 12,
+                  child: _Standing(
+                      settings: _settings, stands: isStill ? 1 : stands),
+                ),
+            ]),
+          ),
         ),
       ),
     );
+
+    // What runs on beneath it goes out in the ground, down to the edge of the screen, and is not
+    // read between the strip and the bar under it.
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned(
+        left: -FloatingStrips.air,
+        right: -FloatingStrips.air,
+        top: -_groundAbove,
+        bottom: -(MediaQuery.paddingOf(context).bottom + FloatingStrips.air),
+        child: Opacity(
+          opacity: come,
+          child: const RepaintBoundary(
+            child: LavkooGroundPatch(
+                isAtTheFoot: true, softEdge: _groundAbove * 1.8),
+          ),
+        ),
+      ),
+      Opacity(
+        opacity: (come * 3).clamp(0, 1),
+        child: FractionalTranslation(
+            translation: Offset(0, isStill ? 0 : 1.4 * (1 - rises)),
+            child: strip),
+      ),
+    ]);
   }
 
   Widget _held(BuildContext context,
@@ -475,17 +534,6 @@ class _FloatingStripState extends State<_FloatingStrip> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              if (_settings.string('image') != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox.square(
-                      dimension: 48,
-                      // The words beside it say what it is of.
-                      child: ExcludeSemantics(
-                          child: ThemePicture(settings: _settings))),
-                ),
-                const SizedBox(width: 10),
-              ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -495,6 +543,7 @@ class _FloatingStripState extends State<_FloatingStrip> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         textDirection: directionOf(text),
+                        textAlign: beginningOf(context),
                         style: TextStyle(
                             color: ink,
                             fontSize: 14.5,
@@ -505,8 +554,9 @@ class _FloatingStripState extends State<_FloatingStrip> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           textDirection: directionOf(detail),
+                          textAlign: beginningOf(context),
                           style: TextStyle(
-                              color: quiet, fontSize: 12.5, height: 1.4)),
+                              color: quiet, fontSize: 13, height: 1.4)),
                   ],
                 ),
               ),
@@ -526,6 +576,43 @@ class _FloatingStripState extends State<_FloatingStrip> {
       },
     );
   }
+}
+
+/// The picture of the strip in an arch that looks over its upper edge. The words beside it say what it is of.
+class _Standing extends StatelessWidget {
+  const _Standing({required this.settings, required this.stands});
+
+  final ThemeSettings settings;
+
+  /// How far it has stood up, from 0 to 1.
+  final double stands;
+
+  static const double width = 52;
+  static const double above = 22;
+  static const _arch = BorderRadius.vertical(
+      top: Radius.circular(width / 2), bottom: Radius.circular(12));
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Transform.scale(
+          scale: .5 + .5 * stands,
+          alignment: Alignment.bottomCenter,
+          child: Opacity(
+            opacity: stands.clamp(0, 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: _arch,
+                boxShadow: ThemeStyle.of(context).look.softShadow(1),
+              ),
+              child: ClipRRect(
+                borderRadius: _arch,
+                child: SizedBox(
+                    width: width, child: ThemePicture(settings: settings)),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Short messages, one after another, that run across the page without an end.
@@ -562,44 +649,52 @@ class _Ticker extends StatelessWidget {
     final isLight = variant == 'light';
     final isPlain = variant == 'plain';
     final style = TextStyle(
-        color: isLight || isPlain ? palette.text : palette.onPrimary,
+        color: isLight || isPlain ? palette.text : look.garden.lampInk,
         fontSize: size,
         height: 1.35,
         fontWeight: weight);
     final messages = messagesOf(section);
-
-    return Material(
-      color: isPlain
-          ? Colors.transparent
-          : isLight
-              ? palette.surfaceAlt
-              : palette.primary,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: isLight
-              ? Border.symmetric(horizontal: BorderSide(color: palette.border))
-              : null,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: air),
-          child: RunningStrip(
-            time: Duration(
-                seconds: settings.integer('seconds', 40).clamp(10, 120)),
-            times: math.max(1, (_inARound / messages.length).ceil()),
-            isReversed: settings.flag('reverse', false),
-            label: messages.map((message) => message.string('text')).join('. '),
-            children: [
-              for (final message in messages)
-                Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _one(context, message, style)),
-            ],
-          ),
+    final running = Padding(
+      padding: EdgeInsets.symmetric(vertical: air),
+      child: _EndsSoftly(
+        by: isPlain ? 0 : _ribbon.cut,
+        child: RunningStrip(
+          time:
+              Duration(seconds: settings.integer('seconds', 40).clamp(10, 120)),
+          times: math.max(1, (_inARound / messages.length).ceil()),
+          isReversed: settings.flag('reverse', false),
+          label: messages.map((message) => message.string('text')).join('. '),
+          children: [
+            for (final message in messages)
+              Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: _one(context, message, style)),
+          ],
         ),
       ),
     );
+
+    return Material(
+      type: MaterialType.transparency,
+      child: isPlain
+          ? running
+          : DecoratedBox(
+              decoration: isLight
+                  ? PaneDecoration.of(look,
+                      kind: PaneKind.solid, outline: _ribbon)
+                  : PaneDecoration(
+                      outline: _ribbon,
+                      fill: look.buttonGradient,
+                      edge: const Color(0x99FFFFFF),
+                      line: const Color(0x00FFFFFF),
+                      shade: lampShade(look),
+                    ),
+              child: running,
+            ),
+    );
   }
+
+  static const _ribbon = RibbonOutline();
 
   List<Widget> _one(
       BuildContext context, ThemeSettings message, TextStyle style) {
@@ -641,4 +736,35 @@ class _Ticker extends StatelessWidget {
               child: mark),
     );
   }
+}
+
+/// Words that run past come out of the dark at one end and go back into it at the other, instead of
+/// being cut off in the middle of a letter.
+class _EndsSoftly extends StatelessWidget {
+  const _EndsSoftly({required this.by, required this.child});
+
+  /// How far from either end nothing is seen at all.
+  final double by;
+  final Widget child;
+
+  static const double _softness = 26;
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (box) {
+          final gone = (by / box.width).clamp(0.0, .5);
+          final whole = ((by + _softness) / box.width).clamp(0.0, .5);
+          return LinearGradient(
+            colors: const [
+              Color(0x00FFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0x00FFFFFF),
+            ],
+            stops: [gone, whole, 1 - whole, 1 - gone],
+          ).createShader(box);
+        },
+        child: child,
+      );
 }

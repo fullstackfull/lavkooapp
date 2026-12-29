@@ -1,0 +1,10 @@
+{
+  "lib/features/shipping/widgets/shipping_method_bottom_sheet_widget.dart#ShippingMethodBottomSheetWidget": {
+    "family": "shipping",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways of delivery with their price and time, the chosen one with the ring."
+  }
+}

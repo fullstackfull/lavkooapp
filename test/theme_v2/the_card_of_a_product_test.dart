@@ -4,14 +4,17 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_heart.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/common/page/product_told.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
@@ -230,6 +233,53 @@ void main() {
       });
     }
 
+    testWidgets('leaves the heart its room and says as well what is gone',
+        (tester) async {
+      final theme = await aShopThatSays([
+        {'text': 'A gift with every order', 'product_ids': '1'},
+      ]);
+      for (final language in ['ar', 'en']) {
+        await page(tester, const {}, card({...product, 'current_stock': 0}),
+            language: language, theme: theme);
+        final heart = tester.getRect(find.byType(LavkooHeart));
+        final gone = getTranslated(
+            'out_of_stock', tester.element(find.byType(LavkooHeart)))!;
+        for (final words in ['A gift with every order', gone]) {
+          expect(find.text(words), findsOneWidget, reason: '$language $words');
+          expect(tester.getRect(find.text(words)).overlaps(heart), isFalse,
+              reason: '$language $words');
+        }
+        await leave(tester);
+      }
+    });
+
+    testWidgets('is one word on a narrow photograph, and all of it in the key',
+        (tester) async {
+      final theme = await aShopThatSays([
+        {'text': 'Of the house', 'product_ids': '1'},
+        {'text': 'Without scent', 'product_ids': '1'},
+      ]);
+      Widget wide(double width) => Center(
+          child: SizedBox(
+              width: width,
+              height: 240,
+              child: ProductPhoto(Product.fromJson(product),
+                  photo: GlobalKey(), place: 'test')));
+
+      await page(tester, const {}, wide(240), theme: theme);
+      expect(find.text('Without scent'), findsOneWidget);
+      await leave(tester);
+
+      await page(tester, const {}, wide(150), theme: theme);
+      expect(find.text('Of the house'), findsOneWidget);
+      expect(find.text('Without scent'), findsNothing);
+      await tester.tap(find.text('Of the house'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Without scent'), findsWidgets);
+      await leave(tester);
+    });
+
     testWidgets('is nothing where nothing was written', (tester) async {
       await page(tester, const {}, card(product));
       expect(find.byType(ProductSigns), findsNothing);
@@ -318,18 +368,18 @@ void main() {
       (<String, dynamic>{}, 0, false),
     ]) {
       await page(tester, look, card(aProduct(stock: stock)));
+      expect(find.text('Tell me when it is back'),
+          asks ? findsOneWidget : findsNothing);
+      expect(find.byTooltip('Add to cart'),
+          stock > 0 ? findsOneWidget : findsNothing);
       expect(
-          find.text('Request Restock'), asks ? findsOneWidget : findsNothing);
-      expect(
-          find.text('Add to cart'), stock > 0 ? findsOneWidget : findsNothing);
-      expect(
-          find.text('Out of Stock'), stock > 0 ? findsNothing : findsOneWidget,
+          find.text('Out of stock'), stock > 0 ? findsNothing : findsOneWidget,
           reason: 'the sign on the photo stays');
       await leave(tester);
     }
 
     await page(tester, {'sold_out': 'tell_me'}, card(aProduct(stock: 0)));
-    await tester.tap(find.text('Request Restock'));
+    await tester.tap(find.text('Tell me when it is back'));
     await tester.pump();
     expect(find.text('Product not found'), findsOneWidget,
         reason: 'it goes the way of the sheet that already asks for it');
@@ -399,6 +449,31 @@ void main() {
         return const SizedBox();
       }));
       expect(picked - plain, LavkooShadePicker.height);
+      await leave(tester);
+    });
+
+    testWidgets('take no room in a row where none of the products has any',
+        (tester) async {
+      final look = lookOf({
+        'components': {'shades': 'pick'}
+      });
+      late double withShades, without;
+      Widget measured(bool hasShades, void Function(double) keep) =>
+          LavkooLevelCards(
+            hasShades: hasShades,
+            child: Builder(builder: (context) {
+              keep(LavkooProductCard.heightOf(context, look, 180));
+              return const SizedBox();
+            }),
+          );
+      await page(
+          tester,
+          const {},
+          Column(children: [
+            measured(true, (height) => withShades = height),
+            measured(false, (height) => without = height),
+          ]));
+      expect(withShades - without, LavkooShadePicker.height);
       await leave(tester);
     });
 

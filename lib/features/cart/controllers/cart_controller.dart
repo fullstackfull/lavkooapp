@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/services/cart_service_interface.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
+import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
@@ -40,6 +43,35 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
   bool get addToCartLoading => _addToCartLoading;
   List<CartModel> get cartList => _cartList;
   bool get getData => _getData;
+
+  /// How far the basket has come towards being sent for nothing, from nothing to all of it: as far
+  /// as the shop in it that has come least. Null where none of its shops offers it.
+  double? get wayToFreeDelivery {
+    final reached = [
+      for (final line in _cartList)
+        if (line.freeDeliveryOrderAmount case final offer?
+            when offer.status == 1)
+          (offer.percentage ?? 0) / 100,
+    ];
+    return reached.isEmpty
+        ? null
+        : reached.reduce(math.min).clamp(0.0, 1.0).toDouble();
+  }
+
+  final Set<int> _beingChosen = {};
+  final Set<int?> _beingTakenOut = {};
+
+  /// Whether the shop is being asked to take the line of this [id] along with the order, or to leave it out.
+  bool isBeingChosen(int? id) => _beingChosen.contains(id);
+
+  /// Whether the line of this [id] is on its way out of the basket.
+  bool isBeingTakenOut(int? id) => _beingTakenOut.contains(id);
+
+  /// Whether a change is on its way to the shop, so that the sums still tell of the basket before it.
+  bool get isAsking =>
+      _beingChosen.isNotEmpty ||
+      _cartList.any(
+          (line) => (line.increment ?? false) || (line.decrement ?? false));
 
   void setCartData() {
     _getData = true;
@@ -104,6 +136,16 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     return null;
   }
 
+  /// The basket after a change to it. A coupon that was put in takes something else off it now, so the shop is asked for both.
+  Future<void> readAgain() async {
+    final coupon = Get.context?.read<CouponController?>();
+    if (coupon?.isApplied ?? false) {
+      await coupon!.askAgain();
+    } else {
+      await _loadCart(reload: false);
+    }
+  }
+
   Future<ApiResponseModel> updateCartProductQuantity(int? key, int quantity,
       BuildContext context, bool increment, int index) async {
     CartModel? row = _row(key, index);
@@ -115,24 +157,26 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
     ApiResponseModel apiResponse;
     apiResponse = await cartServiceInterface!.updateQuantity(key, quantity);
-    row = _row(key, index);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      row?.increment = false;
-      row?.decrement = false;
-      String message = apiResponse.response!.data['message'].toString();
-      showCustomSnackBarWidget(message, Get.context!,
-          snackBarType: SnackBarType.success);
-      await getCartData(Get.context!);
+      final Object? answer = apiResponse.response!.data;
+      // The shop refuses inside a 200, with the quantity left as it was. That it did as it was asked is seen on the line itself.
+      if (answer is Map && answer['status'] == 0) {
+        showCustomSnackBarWidget('${answer['message']}', Get.context!,
+            snackBarType: SnackBarType.warning);
+      }
+      await readAgain();
     } else {
-      row?.increment = false;
-      row?.decrement = false;
       ApiChecker.checkApi(apiResponse);
     }
+    row = _row(key, index);
+    row?.increment = false;
+    row?.decrement = false;
     notifyListeners();
     return apiResponse;
   }
 
+  /// Whoever asks quietly says itself what came of it, and nothing is closed for it.
   Future<ApiResponseModel> addToCartAPI(
       CartModelBody cart,
       BuildContext context,
@@ -140,20 +184,21 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       List<int>? variationIndexes,
       {int buyNow = 0,
       int? shippingMethodExist,
-      int? shippingMethodId}) async {
+      int? shippingMethodId,
+      bool isQuiet = false}) async {
     _addToCartLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!
         .addToCartListData(cart, choices, variationIndexes, buyNow,
             shippingMethodExist, shippingMethodId);
     _addToCartLoading = false;
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _addToCartLoading = false;
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: SnackBarType.success);
+    if (apiResponse.isDone) {
+      if (!isQuiet) {
+        Navigator.of(Get.context!).pop();
+        showCustomSnackBarWidget(
+            apiResponse.response!.data['message'], Get.context!,
+            snackBarType: SnackBarType.success);
+      }
       getCartData(Get.context!);
       // ✅ Meta Tracking: Add to Cart event
       MetaTrackingService().logAddToCart(
@@ -162,8 +207,12 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
         price: cart.digitalVariantPrice ?? 0.0,
         currency: PriceConverter.analyticsCurrencyCode(Get.context),
       );
+    } else if (apiResponse.refusal case final refusal?) {
+      if (!isQuiet) {
+        showCustomSnackBarWidget(refusal, Get.context!,
+            snackBarType: SnackBarType.error);
+      }
     } else {
-      _addToCartLoading = false;
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
@@ -178,7 +227,8 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       {int buyNow = 0,
       int? shippingMethodExist,
       int? shippingMethodId,
-      String? variationType}) async {
+      String? variationType,
+      bool isQuiet = false}) async {
     _addToCartLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!.restockRequest(
@@ -192,19 +242,20 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     _addToCartLoading = false;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _addToCartLoading = false;
+      if (!isQuiet) Navigator.of(Get.context!).pop();
       if (context.mounted) {
         Provider.of<ProductDetailsController>(context, listen: false)
-            .updateProductRestock(variantKey: variationType);
+            .updateProductRestock(
+                variantKey: variationType, productId: cart.productId);
       }
       await FirebaseMessaging.instance
           .subscribeToTopic(apiResponse.response!.data['topic']);
-      showCustomSnackBarWidget(
-          apiResponse.response!.data['message'], Get.context!,
-          snackBarType: apiResponse.response!.data['status'] == 0
-              ? SnackBarType.error
-              : SnackBarType.success);
+      if (!isQuiet) {
+        showCustomSnackBarWidget(
+            apiResponse.response!.data['message'], Get.context!,
+            snackBarType:
+                apiResponse.isDone ? SnackBarType.success : SnackBarType.error);
+      }
     } else {
       _addToCartLoading = false;
       ApiChecker.checkApi(apiResponse);
@@ -214,21 +265,23 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
   }
 
   Future<void> removeFromCartAPI(int? key, int index) async {
+    if (!_beingTakenOut.add(key)) return;
     _row(key, index)?.decrement = true;
     notifyListeners();
     ApiResponseModel apiResponse = await cartServiceInterface!.delete(key!);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _row(key, index)?.decrement = false;
-      getCartData(Get.context!);
+      await readAgain();
     } else {
-      _row(key, index)?.decrement = false;
       ApiChecker.checkApi(apiResponse);
     }
+    _beingTakenOut.remove(key);
+    cartList.where((row) => row.id == key).firstOrNull?.decrement = false;
     notifyListeners();
   }
 
   Future<void> addRemoveCartSelectedItem(List<int> ids, bool action) async {
+    _beingChosen.addAll(ids);
     notifyListeners();
     Map<String, dynamic> data = {
       'ids': ids,
@@ -241,11 +294,12 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       await Future.wait([
         Provider.of<ShippingController>(Get.context!, listen: false)
             .getChosenShippingMethod(Get.context!),
-        getCartData(Get.context!, reload: false),
+        readAgain(),
       ]);
     } else {
       ApiChecker.checkApi(apiResponse);
     }
+    _beingChosen.removeAll(ids);
     notifyListeners();
   }
 
@@ -259,6 +313,8 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     isSelectAll = true;
     cart = null;
     _updateQuantityErrorText = null;
+    _beingChosen.clear();
+    _beingTakenOut.clear();
     _cartLoading = true;
     notifyListeners();
 
@@ -285,4 +341,21 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
     }
     notifyListeners();
   }
+}
+
+/// How the shop answered an order: it can refuse one with a code, and with an answer of its own as
+/// well, in which `status` is 0 and `message` says why.
+extension AnswerToAnOrder on ApiResponseModel {
+  bool get _isAnswered => response?.statusCode == 200;
+
+  bool get _isRefused {
+    final answer = response?.data;
+    return answer is Map && answer['status'] == 0;
+  }
+
+  bool get isDone => _isAnswered && !_isRefused;
+
+  /// Why it was refused, in the shop's own words.
+  String? get refusal =>
+      _isAnswered && _isRefused ? '${response!.data['message']}' : null;
 }

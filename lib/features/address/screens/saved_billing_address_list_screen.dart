@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/address/screens/address_list_screen.dart';
 import 'package:syriapharmacy/features/address/widgets/address_shimmer.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
 import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -30,7 +30,8 @@ class _SavedBillingAddressListScreenState
 
   @override
   Widget build(BuildContext context) {
-    final addresses = context.watch<AddressController>().addressList;
+    final controller = context.watch<AddressController>();
+    final addresses = controller.addressList;
     final chosen = context.select<CheckoutController, int?>(
         (checkout) => checkout.billingAddressIndex);
 
@@ -42,21 +43,21 @@ class _SavedBillingAddressListScreenState
             onTap: () => RouterHelper.getAddNewAddressRoute(isBilling: true)),
       ),
       slivers: [
-        if (addresses == null)
-          const SliverToBoxAdapter(child: AddressShimmerWidget(height: 72))
+        if (addresses == null && controller.areAddressesMissing)
+          SliverFillRemaining(
+              hasScrollBody: false,
+              child: LavkooAskAgain(onAsk: controller.getAddressList))
+        else if (addresses == null)
+          const SliverToBoxAdapter(child: AddressBones())
         else if (addresses.isEmpty)
-          const SliverFillRemaining(
-            hasScrollBody: false,
-            child: NoInternetOrDataScreenWidget(
-                isNoInternet: false,
-                message: 'no_address_found',
-                icon: Images.noAddress),
-          )
+          const SliverFillRemaining(hasScrollBody: false, child: NoAddressYet())
         else
           SliverList.builder(
             itemCount: addresses.length,
             itemBuilder: (context, index) => AddressTypeWidget(
               address: addresses[index],
+              isFirst: index == 0,
+              isLast: index == addresses.length - 1,
               isChosen: index == chosen,
               onTap: () => _choose(index, addresses[index]),
             ),

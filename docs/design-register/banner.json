@@ -1,0 +1,12 @@
+{
+  "lib/features/banner/screens/offers_product_list_screen.dart#OfferProductListScreen": {
+    "family": "banner",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
+  }
+}

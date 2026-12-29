@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
+import 'package:syriapharmacy/features/product/widgets/hanging_offers.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
+/// Everything the shop sells for less now, hung from rails: the more is taken off a thing, the lower it hangs.
 class OfferProductListScreen extends StatefulWidget {
   final bool showBackButton;
   const OfferProductListScreen({super.key, this.showBackButton = true});
@@ -39,29 +39,24 @@ class _OfferProductListScreenState extends State<OfferProductListScreen> {
 
     return LavkooPage(
       screen: 'shop-offers',
+      isNamedByItsHead: true,
       title: getTranslated('offers', context) ?? '',
       hasBack: widget.showBackButton,
       controller: scrollController,
       slivers: [
-        if (found == null)
-          const SliverToBoxAdapter(child: LavkooSkeleton(count: 5, height: 180))
-        else if (found.products?.isEmpty ?? true)
-          const SliverFillRemaining(
-            hasScrollBody: false,
-            child: NoInternetOrDataScreenWidget(
-                isNoInternet: false,
-                message: 'currently_no_offers_available',
-                icon: Images.noOffer),
-          )
-        else
-          LavkooPager(
-            controller: scrollController,
-            onPaginate: (offset) =>
-                controller.getDiscountedProductList(offset, false),
-            totalSize: found.totalSize,
-            offset: found.offset,
-            sliver: LavkooProducts(products: found.products!),
-          ),
+        LavkooProductList(
+          products: found == null ? null : found.products ?? const [],
+          nothing: 'currently_no_offers_available',
+          scene: LavkooScene.megaphone,
+          controller: scrollController,
+          onPaginate: (offset) =>
+              controller.getDiscountedProductList(offset, false),
+          totalSize: found?.totalSize,
+          offset: found?.offset,
+          list: (products) =>
+              HangingOffers(products: products, place: 'offers'),
+          bones: HangingOffers.bones(),
+        ),
       ],
     );
   }

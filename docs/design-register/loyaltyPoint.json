@@ -1,0 +1,43 @@
+{
+  "lib/features/loyaltyPoint/screens/loyalty_point_screen.dart#LoyaltyPointScreen": {
+    "family": "loyaltyPoint",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "HowToUseDialogWidget",
+        "LoyaltyFilterBottomSheetWidget",
+        "LoyaltyPointConverterDialogueWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The points fill a bottle on a lit stage, with how many are still missing, and their diary runs by days."
+  },
+  "lib/features/loyaltyPoint/widget/how_to_use_dialog_widget.dart#HowToUseDialogWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of a point in three drawn things: the parcel, the bottle and the bottle that is full."
+  },
+  "lib/features/loyaltyPoint/widget/loyalty_filter_bottom_sheet_widget.dart#LoyaltyFilterBottomSheetWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The direction as a switch, the time as two fields that open the drawn calendar, and where a point came from as chips."
+  },
+  "lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart#LoyaltyPointConverterDialogueWidget": {
+    "family": "loyaltyPoint",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Points above, money below on a lit card, and an arrow between them that turns the one into the other as it is written."
+  }
+}

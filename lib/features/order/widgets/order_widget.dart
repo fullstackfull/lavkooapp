@@ -1,228 +1,97 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
-import 'package:syriapharmacy/features/order/order_stage.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/features/order/domain/models/order_amount.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/features/storefront/order_country_name.dart';
+import 'package:syriapharmacy/features/order/order_stage.dart';
+import 'package:syriapharmacy/features/order/widgets/order_shelf.dart';
+import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
+import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:syriapharmacy/utill/images.dart';
-import 'package:just_the_tooltip/just_the_tooltip.dart';
-import 'package:provider/provider.dart';
 
-class OrderWidget extends StatefulWidget {
+/// One order of the list: what is in it stands on a shelf, and under the shelf is written what it is.
+class OrderWidget extends StatelessWidget {
   final Orders? orderModel;
   const OrderWidget({super.key, this.orderModel});
 
   @override
-  State<OrderWidget> createState() => _OrderWidgetState();
+  Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+    final order = orderModel!;
+
+    return LavkooPress(
+      onTap: () => RouterHelper.getOrderDetailsScreenRoute(
+          action: RouteAction.push, orderId: order.id!),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          OrderShelf(
+              photos: order.photos, end: OrderStateMark(order.orderStatus)),
+          const SizedBox(height: 4),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: OrderName(order)),
+            const SizedBox(width: 12),
+            LavkooMoney(
+                PriceConverter.convertOrderPrice(context, order.amountToShow,
+                    market: order.market),
+                size: 21,
+                color: palette.text),
+          ]),
+        ]),
+      ),
+    );
+  }
 }
 
-class _OrderWidgetState extends State<OrderWidget> {
-  final tooltipController = JustTheController();
+/// What an order is called by: its number, its day, how much is in it, where it was sold, and what became of its sum
+/// when the shop changed it.
+class OrderName extends StatelessWidget {
+  const OrderName(this.order, {super.key});
+
+  final Orders order;
 
   @override
   Widget build(BuildContext context) {
-    final String? countryName =
-        OrderCountryName.of(context, widget.orderModel?.market);
-    double orderAmount = 0;
-    double tax = 0;
-
-    if (widget.orderModel?.orderType == 'POS') {
-      double itemsPrice = 0;
-      double discount = 0;
-      double? eeDiscount = 0;
-
-      double coupon = 0;
-      double shipping = 0;
-      if (widget.orderModel?.details != null &&
-          widget.orderModel!.details!.isNotEmpty) {
-        coupon = widget.orderModel?.discountAmount ?? 0;
-        shipping = widget.orderModel?.shippingCost ?? 0;
-        tax = widget.orderModel?.totalTaxAmount ?? 0;
-
-        for (var orderDetails in widget.orderModel!.details!) {
-          itemsPrice = itemsPrice + (orderDetails.price! * orderDetails.qty!);
-          discount = discount + orderDetails.discount!;
-          // tax = tax + orderDetails.tax!;
-        }
-        if (widget.orderModel!.orderType == 'POS') {
-          if (widget.orderModel!.extraDiscountType == 'percent') {
-            eeDiscount = itemsPrice * (widget.orderModel!.extraDiscount! / 100);
-          } else {
-            eeDiscount = widget.orderModel!.extraDiscount;
-          }
-        }
-      }
-      double subTotal = itemsPrice + tax - discount;
-
-      orderAmount = subTotal + shipping - coupon - eeDiscount!;
-    }
-
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final order = widget.orderModel!;
-    final reached = OrderStage.reached(order.orderStatus);
-    final note = (order.editDueAmount ?? 0) > 0
+    final palette = LavkooLook.of(context).palette;
+    final quiet = textRegular.copyWith(
+        fontSize: 14, height: 1.5, color: palette.mutedText);
+    final isEdited = order.editedStatus == 1;
+    final change = (order.editDueAmount ?? 0) > 0
         ? 'you_will_pay_due_the_amount'
         : (order.editReturnAmount ?? 0) > 0
             ? 'admin_return_the_excess_amount_to_you'
             : null;
 
-    return LavkooPanel(
-      padding: EdgeInsets.zero,
-      onTap: () => RouterHelper.getOrderDetailsScreenRoute(
-        action: RouteAction.push,
-        orderId: order.id!,
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text(
+              '${getTranslated('order', context)!} ${numbered(context, order.id)}',
+              style: tajawalHeavy.copyWith(
+                  fontSize: 16, height: 1.5, color: palette.text)),
+          if (isEdited)
+            Text('(${getTranslated('edited', context)})', style: quiet),
+        ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: look.innerCorners,
-              child: ColoredBox(
-                color: palette.surfaceAlt,
-                child: CustomImageWidget(
-                  width: 52,
-                  height: 52,
-                  fit: BoxFit.cover,
-                  placeholder: Images.placeholder,
-                  image: order.sellerIs == 'admin'
-                      ? context
-                              .read<SplashController>()
-                              .configModel
-                              ?.inHouseShop
-                              ?.imageFullUrl
-                              ?.path ??
-                          ''
-                      : '${order.seller?.shop?.imageFullUrl?.path}',
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    children: [
-                      Text('${getTranslated('order', context)!} #${order.id}',
-                          style: tajawalHeavy.copyWith(
-                              fontSize: 16, color: palette.text)),
-                      if (order.editedStatus == 1)
-                        Text('(${getTranslated('edited', context)})',
-                            style: textMedium.copyWith(
-                                fontSize: 12, color: palette.mutedText)),
-                      if (order.editedStatus == 1 && note != null)
-                        JustTheTooltip(
-                          backgroundColor: Colors.black87,
-                          controller: tooltipController,
-                          preferredDirection: AxisDirection.up,
-                          tailLength: 10,
-                          tailBaseWidth: 20,
-                          content: Container(
-                            width: 250,
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeSmall),
-                            child: Text(getTranslated(note, context)!,
-                                style:
-                                    titleRegular.copyWith(color: Colors.white)),
-                          ),
-                          child: InkResponse(
-                            onTap: () => tooltipController.showTooltip(),
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
-                              child: CustomAssetImageWidget(
-                                  (order.editDueAmount ?? 0) > 0
-                                      ? Images.orderDueAmountIcon
-                                      : Images.orderReturnAmountIcon,
-                                  height: 18,
-                                  width: 18),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Wrap(spacing: 10, children: [
-                    Text(
-                      DateConverter.dayOf(DateTime.parse(order.createdAt!)),
-                      style: textRegular.copyWith(
-                          fontSize: 13, color: palette.mutedText),
-                    ),
-                    if (countryName != null)
-                      Text(countryName,
-                          style: textMedium.copyWith(
-                              fontSize: 13, color: palette.mutedText)),
-                  ]),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            LavkooStatus(
-                getTranslated(order.orderStatus, context) ??
-                    order.orderStatus ??
-                    '',
-                tone: OrderStage.tone(order.orderStatus)),
-          ]),
-        ),
-        if (reached != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: ExcludeSemantics(
-              child: Row(children: [
-                for (var at = 0; at < OrderStage.way.length; at++) ...[
-                  if (at > 0) const SizedBox(width: 5),
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(2),
-                        color: at < reached
-                            ? (reached == OrderStage.way.length
-                                ? palette.success
-                                : palette.primary)
-                            : palette.surfaceAlt,
-                      ),
-                    ),
-                  ),
-                ],
-              ]),
-            ),
-          ),
-        Container(
-          color: palette.surfaceAlt.withValues(alpha: .5),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-          child: Row(children: [
-            Expanded(
-              child: Text(countOfItems(context, order.orderDetailsCount ?? 0),
-                  style: textMedium.copyWith(
-                      fontSize: 13, color: palette.mutedText)),
-            ),
-            Text(
-              PriceConverter.convertOrderPrice(
-                context,
-                order.orderType == 'POS' ? orderAmount : order.orderAmount,
-                market: widget.orderModel!.market,
-              ),
-              style: tajawalHeavy.copyWith(fontSize: 17, color: palette.text),
-            ),
-            const SizedBox(width: 4),
-            Icon(forwardChevron(context), size: 20, color: palette.mutedText),
-          ]),
-        ),
+      Wrap(spacing: 14, children: [
+        Text(DateConverter.dayOf(DateTime.parse(order.createdAt!)),
+            style: quiet),
+        if ((order.orderDetailsCount ?? 0) > 0)
+          Text(countOfPieces(context, order.orderDetailsCount!), style: quiet),
+        MarketOfOrder(order.market, style: quiet),
       ]),
-    );
+      if (isEdited && change != null)
+        Text(getTranslated(change, context)!,
+            style: textMedium.copyWith(
+                fontSize: 14, height: 1.5, color: palette.warning)),
+    ]);
   }
 }

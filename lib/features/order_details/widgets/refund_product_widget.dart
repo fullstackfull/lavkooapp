@@ -1,187 +1,157 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
 import 'package:syriapharmacy/features/refund/widgets/refund_request_widget.dart';
 import 'package:syriapharmacy/features/refund/widgets/refunded_details_widget.dart';
+import 'package:syriapharmacy/features/refund/widgets/refunded_thing.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:provider/provider.dart';
 
-class RefundProductWidget extends StatefulWidget {
-  final OrderDetailsModel orderDetailsModel;
-  final String orderType;
-  final String orderId;
-  final String paymentStatus;
-  final Function callback;
-  final bool fromTrack;
-  final int index;
-  const RefundProductWidget(
-      {super.key,
-      required this.orderDetailsModel,
-      required this.callback,
-      required this.orderType,
-      required this.paymentStatus,
-      this.fromTrack = false,
-      required this.orderId,
-      required this.index});
+/// One bought thing in the sheet that asks what goes back, with the way to its request or to what became of it.
+class RefundProductWidget extends StatelessWidget {
+  const RefundProductWidget(this.line, {super.key, required this.orderType});
 
-  @override
-  State<RefundProductWidget> createState() => _RefundProductWidgetState();
-}
+  final OrderDetailsModel line;
+  final String? orderType;
 
-class _RefundProductWidgetState extends State<RefundProductWidget> {
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
-    final quiet = textRegular.copyWith(
-        fontSize: 13, height: 1.6, color: palette.mutedText);
-    final variant = widget.orderDetailsModel.variant ?? '';
-    final hasDiscount = widget.orderDetailsModel.discount! > 0 &&
-        (widget.orderDetailsModel.productDetails?.discount != null ||
-            widget.orderDetailsModel.productDetails?.clearanceSale != null);
+    final canAsk = _canAsk(context);
+    // Also where the order was opened by a message and not from the list of the orders.
+    final hasAsked = (line.refundReq ?? 0) != 0 && orderType != 'POS';
+    final product = line.productDetails;
+    final refusal = context.select<RefundController, String?>(
+        (refunds) => refunds.refusalOf(line.id));
 
-    return LavkooPanel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        LavkooAbout(
-          onTap: () => RouterHelper.getProductDetailsRoute(
-              action: RouteAction.push,
-              productId: widget.orderDetailsModel.productDetails!.id!,
-              slug: widget.orderDetailsModel.productDetails!.slug),
-          picture:
-              '${widget.orderDetailsModel.productDetails?.thumbnailFullUrl?.path}',
-          name: widget.orderDetailsModel.productDetails?.name ?? '',
-          facts: [
-            Text(
-                '${getTranslated('qty', context)}: ${widget.orderDetailsModel.qty}',
-                style: quiet),
-            if (variant.isNotEmpty)
-              Text('${getTranslated('variations', context)}: $variant',
-                  style: quiet),
-            Text(
-                PriceConverter.convertPrice(
-                    context, widget.orderDetailsModel.price),
-                style: textBold.copyWith(fontSize: 15, color: palette.text)),
-          ],
-          trailing: hasDiscount
-              ? LavkooStatus(
-                  widget.orderDetailsModel.productDetails?.clearanceSale != null
-                      ? PriceConverter.percentageCalculation(
-                          context,
-                          (widget.orderDetailsModel.price! *
-                              widget.orderDetailsModel.qty!),
-                          widget.orderDetailsModel.productDetails?.clearanceSale
-                              ?.discountAmount,
-                          widget.orderDetailsModel.productDetails?.clearanceSale
-                              ?.discountType,
-                        )
-                      : PriceConverter.percentageCalculation(
-                          context,
-                          (widget.orderDetailsModel.price! *
-                              widget.orderDetailsModel.qty!),
-                          widget.orderDetailsModel.productDetails?.discount,
-                          widget.orderDetailsModel.productDetails?.discountType,
-                        ),
-                  tone: LavkooTone.good)
-              : null,
-        ),
-        _buildRefundButton(context,
-            Provider.of<SplashController>(context, listen: false).configModel),
-      ]),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+      child: RefundedThing(
+        line,
+        onPhotoTap: product?.id == null
+            ? null
+            : () => RouterHelper.getProductDetailsRoute(
+                action: RouteAction.push,
+                productId: product!.id!,
+                slug: product.slug),
+        below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: LavkooMoney(
+                    PriceConverter.convertOrderPrice(context, line.price,
+                        market: line.order?.market),
+                    size: 18),
+              ),
+            ),
+            if (canAsk || hasAsked) ...[
+              const SizedBox(width: 10),
+              _Way(line, isRequest: canAsk),
+            ],
+          ]),
+          if (canAsk && refusal != null) _Refusal(refusal),
+        ]),
+      ),
     );
   }
 
-  Widget _buildRefundButton(BuildContext context, ConfigModel? configModel) {
-    final orderDetails = widget.orderDetailsModel;
-    final orderType = widget.orderType;
+  bool _canAsk(BuildContext context) {
+    final days =
+        context.read<SplashController>().configModel?.refundDayLimit ?? 0;
+    final since = DateTime.tryParse(line.refundStartedAt ?? '');
 
-    return Consumer<RefundController>(builder: (context, refundController, _) {
-      final canRefund = _canRefundRequest(configModel);
-      // Also where the order was opened by a message and not from the list of the orders.
-      final showRefundStatusButton =
-          (orderDetails.refundReq ?? 0) != 0 && orderType != "POS";
-      if (!canRefund && !showRefundStatusButton) return const SizedBox();
-      final isLoading = refundController.isRefund &&
-          (orderDetails.id == refundController.getSelectedOrderDetailsId);
+    return line.order?.status == 'delivered' &&
+        line.refundReq == 0 &&
+        orderType != 'POS' &&
+        days != 0 &&
+        since != null &&
+        since.difference(DateTime.now()).inDays.abs() <= days;
+  }
+}
 
-      return Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: CustomButton(
-            isBorder: !canRefund,
-            isLoading: isLoading,
-            buttonText: getTranslated(
-                canRefund ? 'req_refund' : 'view_refund', context),
-            onTap: isLoading
-                ? null
-                : canRefund
-                    ? () {
-                        Provider.of<ReviewController>(context, listen: false)
-                            .removeData();
-                        refundController.removeRefundDetails();
+/// Why the shop takes no request for this one, under the button that asked.
+class _Refusal extends StatelessWidget {
+  const _Refusal(this.sentence);
 
-                        refundController
-                            .getRefundReqInfo(orderDetails.id)
-                            .then((value) {
-                          if (value.response?.statusCode == 200 &&
-                              context.mounted) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => RefundRequestWidget(
-                                  product: orderDetails.productDetails,
-                                  orderDetailsId: orderDetails.id!,
-                                  orderId: widget.orderId,
-                                ),
-                              ),
-                            );
-                          }
-                        });
-                      }
-                    : () {
-                        Provider.of<ReviewController>(context, listen: false)
-                            .removeData();
-                        Provider.of<RefundController>(context, listen: false)
-                            .removeRefundDetails();
-                        refundController
-                            .getRefundReqInfo(orderDetails.id)
-                            .then((value) {
-                          if (value.response?.statusCode == 200 &&
-                              context.mounted) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => RefundDetailsWidget(
-                                  product: orderDetails.productDetails,
-                                  orderDetailsId: orderDetails.id,
-                                  orderDetailsModel: orderDetails,
-                                  createdAt: orderDetails.createdAt,
-                                ),
-                              ),
-                            );
-                          }
-                        });
-                      }),
-      );
-    });
+  final String sentence;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+            color: look.garden.warningFill, borderRadius: look.innerCorners),
+        child: Text(sentence,
+            style: textMedium.copyWith(
+                fontSize: 14, height: 1.45, color: look.palette.warning)),
+      ),
+    );
+  }
+}
+
+class _Way extends StatelessWidget {
+  const _Way(this.line, {required this.isRequest});
+
+  final OrderDetailsModel line;
+
+  /// Else to what became of the request.
+  final bool isRequest;
+
+  Future<void> _go(BuildContext context, RefundController refunds) async {
+    context.read<ReviewController>().removeData();
+    refunds.removeRefundDetails();
+    if (isRequest) {
+      final answer = await refunds.getRefundReqInfo(line.id);
+      if (!context.mounted) return;
+      if (answer.response == null) ApiChecker.checkApi(answer);
+      if (answer.response?.statusCode != 200) return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => isRequest
+            ? RefundRequestWidget(line: line)
+            : RefundDetailsWidget(line: line),
+      ),
+    );
   }
 
-  bool _canRefundRequest(ConfigModel? configModel) =>
-      widget.orderDetailsModel.order?.status == 'delivered' &&
-      widget.orderDetailsModel.refundReq == 0 &&
-      widget.orderType != "POS" &&
-      widget.orderDetailsModel.refundStartedAt != null &&
-      DateTime.parse(widget.orderDetailsModel.refundStartedAt!)
-              .difference(DateTime.now())
-              .inDays
-              .abs() <=
-          (configModel?.refundDayLimit ?? 0) &&
-      (configModel?.refundDayLimit != 0);
+  @override
+  Widget build(BuildContext context) => Consumer<RefundController>(
+        builder: (context, refunds, _) {
+          final isAsked =
+              refunds.isRefund && line.id == refunds.getSelectedOrderDetailsId;
+
+          return SizedBox(
+            width: 142,
+            child: LavkooButton(
+              look: LavkooLook.of(context),
+              height: 44,
+              fontSize: 14.5,
+              isQuiet: !isRequest,
+              stage: isAsked ? ButtonStage.working : ButtonStage.ready,
+              label: getTranslated(
+                  isRequest ? 'req_refund' : 'view_refund', context)!,
+              onTap: isAsked ? null : () => _go(context, refunds),
+            ),
+          );
+        },
+      );
 }

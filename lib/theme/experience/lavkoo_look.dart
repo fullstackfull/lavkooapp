@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/garden_colors.dart';
 
 /// The look a page is drawn in, carried by its [ThemeData].
 ///
@@ -18,8 +19,24 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
         LavkooLook(Experience.signature, theme.brightness);
   }
 
+  static final Expando<ExperiencePalette> _palettes = Expando();
+  static final Expando<GardenColors> _gardens = Expando();
+  static final Expando<LavkooLook> _nights = Expando();
+
   bool get isDark => brightness == Brightness.dark;
-  ExperiencePalette get palette => experience.palette(brightness);
+
+  /// The theme's fifteen colours, as the garden at night wears the ones a merchant did not choose.
+  ExperiencePalette get palette =>
+      _palettes[this] ??= GardenPalette.of(experience, brightness);
+
+  /// The light a theme has no names for: ground, panes, lamps, marks.
+  GardenColors get garden =>
+      _gardens[this] ??= GardenColors.of(experience, brightness);
+
+  /// This look after dark, which the leading stage of a screen wears by day as well.
+  LavkooLook get night =>
+      isDark ? this : _nights[this] ??= LavkooLook(experience, Brightness.dark);
+
   ExperienceShape get shape => experience.shape;
   ExperienceGlass get glass => experience.glass;
   ExperienceComponents get components => experience.components;
@@ -28,6 +45,11 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
 
   BorderRadius get cardCorners => BorderRadius.circular(shape.radiusCard);
   BorderRadius get inputCorners => BorderRadius.circular(shape.radiusInput);
+
+  /// A stage or a sheet, rounded a little more than a card is.
+  BorderRadius get stageCorners => shape.radiusCard == 0
+      ? BorderRadius.zero
+      : BorderRadius.circular(shape.radiusCard + 4);
 
   /// A photo or a plate that lies inside a card, rounded less than the card is.
   BorderRadius get innerCorners =>
@@ -52,9 +74,28 @@ class LavkooLook extends ThemeExtension<LavkooLook> {
               ),
             ];
 
-  /// What a filled button is painted with: one colour, or the same colour with light across it.
-  Gradient? get buttonGradient =>
-      components.button == LookButton.gradient ? glow(palette.primary) : null;
+  /// What a filled button is painted with: the lamp, or the theme's own colour with as much light
+  /// across it as the theme's gradients have.
+  Gradient get buttonGradient => components.button == LookButton.gradient
+      ? glow(palette.primary)
+      : garden.lamp;
+
+  /// Figures, thin and large, or heavier where they are small. The digits of one figure stand in
+  /// columns of one width, so that it does not shake while it counts.
+  TextStyle figure(double size, {Color? color}) => TextStyle(
+        fontFamily: 'Montserrat',
+        fontFamilyFallback: const ['Tajawal'],
+        fontFeatures: const [FontFeature.tabularFigures()],
+        fontSize: size,
+        height: 1.15,
+        letterSpacing: size >= 22 ? -size * .025 : 0,
+        fontWeight: size >= 22
+            ? FontWeight.w300
+            : size >= 16
+                ? FontWeight.w400
+                : FontWeight.w500,
+        color: color ?? palette.text,
+      );
 
   /// [base] with as much light falling across it as the theme's gradients have.
   LinearGradient glow(Color base) {

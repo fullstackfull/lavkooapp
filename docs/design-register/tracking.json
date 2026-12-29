@@ -1,0 +1,15 @@
+{
+  "lib/features/tracking/screens/tracking_result_screen.dart#TrackingResultScreen": {
+    "family": "tracking",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "DeliveryManReviewDialogWidget",
+        "ReviewDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The road of the order winds through the garden at night from the shop to the door, lit as far as it has come."
+  }
+}

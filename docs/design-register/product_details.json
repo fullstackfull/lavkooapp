@@ -1,0 +1,85 @@
+{
+  "lib/features/product_details/screens/product_details_screen.dart#ProductDetails": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {
+      "lists": 6,
+      "opens": [
+        "ChooseShippingMethodDialog",
+        "NotLoggedInBottomSheetWidget"
+      ]
+    },
+    "ios": [
+      "AndroidWebViewController"
+    ],
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "composed",
+    "composed": "The product stands under an arch on a lit stage, its shades change the photograph, and the way to buy it floats at the foot.",
+    "keeps": "The ring turns only while a shared link is made, inside the button that asked for it."
+  },
+  "lib/features/product_details/screens/product_image_screen.dart#ProductImageScreen": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph fills the night, comes near under two fingers or two taps, and goes back to the product when it is pulled down."
+  },
+  "lib/features/product_details/screens/specification_screen.dart#SpecificationScreen": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The leaflet of the product is folded paper with its creases, under the photograph it came with."
+  },
+  "lib/features/product_details/widgets/cart_bottom_sheet_widget.dart#CartBottomSheetWidget": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "ChooseShippingMethodDialog",
+        "NotLoggedInBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The product in its niche, its choices, the number and the two ways on in one sheet."
+  },
+  "lib/features/product_details/widgets/every_shade_sheet.dart#EveryShadeSheet": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Every shade lies in its well of one palette, and a stroke of the one that is looked at is laid on above them, on its own picture."
+  },
+  "lib/features/product_details/widgets/preview_of_a_video.dart#_OverTheScreen": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A film wider than high turns the phone on its side and fills the screen; any other hangs on the wall of a dark room, and its light falls on the floor before it."
+  },
+  "lib/features/product_details/widgets/preview_sheet.dart#PreviewSheet": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A book lies open on the edges of the pages that follow, a sound is moved along with the thumb, and a film plays in a window of its own shape."
+  },
+  "lib/features/product_details/widgets/shipping_method_dialog.dart#ChooseShippingMethodDialog": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The parcel stands at the head, and every way is the road it would take to the door, with its days and its price."
+  }
+}

@@ -43,7 +43,7 @@ class CallAndChatWidget extends StatelessWidget {
         label: getTranslated('chat', context)!,
         onTap: () {
           Provider.of<ChatController>(context, listen: false)
-              .setUserTypeIndex(context, 1);
+              .setUserTypeIndex(context, isSeller ? 1 : 0);
           RouterHelper.getChatScreenRoute(
             action: RouteAction.push,
             image: image,

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/more/widgets/logout_confirm_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/utill/images.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
 class DeleteAccountBottomSheet extends StatelessWidget {
@@ -17,7 +16,7 @@ class DeleteAccountBottomSheet extends StatelessWidget {
     final profileController = context.watch<ProfileController>();
 
     return LavkooConfirm(
-      picture: const CustomAssetImageWidget(Images.delete),
+      scene: LavkooScene.ringsApart,
       title: getTranslated('delete_account', context)!,
       note: getTranslated('want_to_delete_account', context),
       confirm: getTranslated('delete', context)!,

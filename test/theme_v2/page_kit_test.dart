@@ -1,5 +1,8 @@
+import '../the_apps_letters.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'worn.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_notice.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
@@ -7,10 +10,8 @@ import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_review.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/utill/images.dart';
-
-import '../the_apps_letters.dart';
-import 'worn.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 const String _long =
     'مجموعة العناية الكاملة بالبشرة الجافة والحساسة لكل الفصول من لافكو Complete hydrating collection';
@@ -154,7 +155,7 @@ void main() {
     await tester.pumpWidget(wearing(
         lookOf(),
         const LavkooNotice(
-            picture: Images.maintenance,
+            object: LavkooScene.hourglass,
             title: _long,
             note: '$_long $_long $_long'),
         textScale: 2));
@@ -183,5 +184,44 @@ void main() {
             reason: '$height high, with a picture: $hasPicture');
       }
     }
+  });
+
+  testWidgets("what a page is for floats where the app's own bar floats",
+      (tester) async {
+    for (final (bar, beside, below) in [
+      ('floating', 14.0, 10.0),
+      ('docked', 0.0, 0.0),
+    ]) {
+      await tester.pumpWidget(wearing(
+        lookOf({
+          'components': {'mobile_nav': bar}
+        }),
+        const LavkooPage(
+          title: 'Basket',
+          slivers: [],
+          bottom: LavkooActionBar(child: SizedBox(height: 40)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byType(LavkooPage));
+      final glass = tester.getRect(find.descendant(
+          of: find.byType(LavkooActionBar),
+          matching: find.byType(LavkooGlass)));
+      expect(glass.left - page.left, beside, reason: bar);
+      expect(page.right - glass.right, beside, reason: bar);
+      expect(page.bottom - glass.bottom, below, reason: bar);
+    }
+  });
+
+  testWidgets('the marks over the letters of a title are drawn whole',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+        lookOf(), const LavkooPage(title: 'الأكثر بحثًا', slivers: []),
+        language: 'ar'));
+    await tester.pumpAndSettle();
+    final title =
+        tester.renderObject<RenderParagraph>(find.text('الأكثر بحثًا').first);
+    expect(title.size.height,
+        greaterThanOrEqualTo(title.getMaxIntrinsicHeight(title.size.width)));
   });
 }

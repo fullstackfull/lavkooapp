@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/common/page/lavkoo_tabs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
@@ -7,6 +9,8 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolve
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/folded_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/merchant_words.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/page_cover.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
@@ -14,6 +18,13 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart'
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/time_left.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -58,9 +69,31 @@ class WordsSectionRenderer extends SectionRenderer {
     };
   }
 
+  /// What the header of a page stands over where [section] is the heading that opens it; null for one its merchant dressed otherwise.
+  static LavkooLook? leadingLook(LavkooLook page, ThemeSectionSchema section) =>
+      _opensAPage(section) ? page.night : null;
+
+  static bool _opensAPage(ThemeSectionSchema section) {
+    final settings = section.settings;
+    return section.type == 'section_heading' &&
+        section.title != null &&
+        ThemeSectionShell.isBare(settings) &&
+        SectionSide.of(settings) == SectionSide.start &&
+        const {null, 'none'}.contains(settings.string('ornament')) &&
+        const {null, 'theme'}.contains(settings.string('section_scheme'));
+  }
+
   @override
   Widget? build(BuildContext context, ThemeSectionSchema section) =>
       switch (section.type) {
+        'section_heading'
+            when LavkooLead.of(context) != null && _opensAPage(section) =>
+          NamedPlace(
+            name: section.title!,
+            eyebrow: section.eyebrow,
+            note: section.subtitle,
+            way: _wayOf(context, section),
+          ),
         // It is a whole section or none at all, which only its own clock knows.
         'countdown' => _Countdown(section: section),
         _ => ThemeSectionShell(
@@ -85,6 +118,11 @@ class WordsSectionRenderer extends SectionRenderer {
 
 const EdgeInsets _besideWords =
     EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault);
+
+/// Where a heading leads, where its merchant let it lead anywhere.
+Widget? _wayOf(BuildContext context, ThemeSectionSchema section) =>
+    ThemeButton.of(context, section.settings,
+        usual: 'view_all', kind: ThemeButtonKind.quiet, fontSize: 14);
 
 class _RichText extends StatelessWidget {
   const _RichText({required this.section});
@@ -128,95 +166,138 @@ class _RichText extends StatelessWidget {
 }
 
 /// What somebody said, as the merchant wrote it down, and who that was.
+/// What somebody said of the shop. Who said it stands in an arch, in the light of a stage, unless
+/// the merchant chose a colour of their own for it.
 class _Saying extends StatelessWidget {
   const _Saying({required this.section});
 
   final ThemeSectionSchema section;
 
+  static const EdgeInsets _air =
+      EdgeInsets.symmetric(horizontal: 22, vertical: 24);
+
   @override
   Widget build(BuildContext context) {
     final style = ThemeStyle.of(context);
+    final edge = EdgeInsets.symmetric(horizontal: SectionEdge.of(context));
+    final isWide = SectionEdge.of(context, 1) == 0;
+
+    if (section.variant == 'plain') {
+      return Padding(
+          padding: _besideWords,
+          child: _said(context, style.textPrimary, style.accent));
+    }
+    if (style.color(section.settings.string('band_color')) case final own?) {
+      final ink = style.inkOn(own);
+      return Padding(
+        padding: edge,
+        child: Container(
+          padding: _air,
+          decoration: BoxDecoration(
+              color: own,
+              borderRadius:
+                  isWide ? BorderRadius.zero : style.look.stageCorners),
+          child: _said(context, ink, ink.withValues(alpha: .55), quiet: ink),
+        ),
+      );
+    }
+
+    final side = SectionSide.of(section.settings);
+    return Padding(
+      padding: edge,
+      child: LavkooPane(
+        kind: PaneKind.stage,
+        padding: EdgeInsets.zero,
+        outline:
+            RoundOutline(isWide ? BorderRadius.zero : style.look.stageCorners),
+        child: SectionNight(
+          child: Stack(children: [
+            Positioned.fill(
+              child: LavkooStageLight(
+                light: StageLight(
+                    at: switch (side) {
+                      SectionSide.start => .18,
+                      SectionSide.center => .5,
+                      SectionSide.end => .82,
+                    },
+                    floor: .42,
+                    spread: .5),
+              ),
+            ),
+            Padding(
+              padding: _air,
+              child: Builder(builder: (context) {
+                final look = LavkooLook.of(context);
+                return _said(
+                    context, look.palette.text, look.garden.sandBright);
+              }),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _said(BuildContext context, Color ink, Color mark, {Color? quiet}) {
     final settings = section.settings;
     final side = SectionSide.of(settings);
-    final isBand = section.variant != 'plain';
-    final own = isBand ? style.color(settings.string('band_color')) : null;
-    final ink = own == null ? style.textPrimary : style.inkOn(own);
-    final words = settings.string('words')!;
-    final name = settings.string('name')!;
-    final role = settings.string('role');
     final hasPortrait = settings.string('image') != null;
     final isBeside = hasPortrait &&
         side != SectionSide.center &&
         MediaQuery.sizeOf(context).width >= 768;
-    final portrait = SizedBox.square(
-      dimension: isBeside ? 150 : 84,
-      child: ClipOval(child: ThemePicture(settings: settings)),
+    final portrait = LavkooNiche(
+      width: isBeside ? 136 : 88,
+      height: isBeside ? 168 : 108,
+      child: ThemePicture(settings: settings),
     );
+    final role = settings.string('role');
+    Widget words(String text, double size, double height, FontWeight weight,
+            Color color) =>
+        Text(text,
+            textDirection: directionOf(text),
+            textAlign: side.linesIn(context),
+            style: TextStyle(
+                color: color,
+                fontSize: size,
+                height: height,
+                fontWeight: weight));
 
     final saying = Column(crossAxisAlignment: side.cross, children: [
       if (hasPortrait && !isBeside) ...[portrait, const SizedBox(height: 14)],
-      Icon(Icons.format_quote_rounded,
-          size: 38,
-          color: own == null ? style.accent : ink.withValues(alpha: .55)),
-      Text(words,
-          textDirection: directionOf(words),
-          textAlign: side.text,
-          style: TextStyle(
-              color: ink,
-              fontSize: switch (settings.string('size')) {
-                'small' => 17,
-                'large' => 25,
-                _ => 20.5,
-              },
-              height: 1.6,
-              fontWeight: FontWeight.w500)),
+      Icon(Icons.format_quote_rounded, size: 38, color: mark),
+      words(
+          settings.string('words')!,
+          switch (settings.string('size')) {
+            'small' => 17,
+            'large' => 25,
+            _ => 20.5,
+          },
+          1.6,
+          FontWeight.w600,
+          ink),
       const SizedBox(height: 16),
-      Text(name,
-          textDirection: directionOf(name),
-          textAlign: side.text,
-          style: TextStyle(
-              color: ink, fontSize: 16.5, fontWeight: FontWeight.w700)),
+      words(settings.string('name')!, 16.5, 1.4, FontWeight.w800, ink),
       if (role != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text(role,
-              textDirection: directionOf(role),
-              textAlign: side.text,
-              style: TextStyle(
-                  color: own == null ? style.mutedText : ink, fontSize: 14.5)),
-        ),
+        words(role, 14.5, 1.5, FontWeight.w400,
+            quiet ?? LavkooLook.of(context).garden.secondInk),
     ]);
-    final whole = !isBeside
-        ? saying
-        : Row(children: [
-            if (side == SectionSide.start) ...[
-              portrait,
-              const SizedBox(width: 32),
-            ],
-            Expanded(child: saying),
-            if (side == SectionSide.end) ...[
-              const SizedBox(width: 32),
-              portrait,
-            ],
-          ]);
 
-    return Padding(
-      padding: isBand
-          ? EdgeInsets.symmetric(horizontal: SectionEdge.of(context))
-          : _besideWords,
-      child: Container(
-        width: double.infinity,
-        padding: isBand
-            ? const EdgeInsets.symmetric(horizontal: 24, vertical: 28)
-            : null,
-        decoration: isBand
-            ? BoxDecoration(
-                color: own ?? style.look.palette.surfaceAlt,
-                borderRadius: BorderRadius.circular(
-                    SectionEdge.of(context, 1) == 0 ? 0 : style.radius),
-              )
-            : null,
-        child: MergeSemantics(child: whole),
+    return SizedBox(
+      width: double.infinity,
+      child: MergeSemantics(
+        child: !isBeside
+            ? saying
+            : Row(children: [
+                if (side == SectionSide.start) ...[
+                  portrait,
+                  const SizedBox(width: 32),
+                ],
+                Expanded(child: saying),
+                if (side == SectionSide.end) ...[
+                  const SizedBox(width: 32),
+                  portrait,
+                ],
+              ]),
       ),
     );
   }
@@ -237,8 +318,7 @@ class _SectionHeading extends StatelessWidget {
       'display' => 35.0,
       _ => 27.0,
     };
-    final link = ThemeButton.of(context, settings,
-        usual: 'view_all', kind: ThemeButtonKind.quiet, fontSize: 14);
+    final link = _wayOf(context, section);
 
     return Padding(
       padding: _besideWords,
@@ -250,10 +330,10 @@ class _SectionHeading extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(eyebrow,
                   textDirection: directionOf(eyebrow),
-                  textAlign: side.text,
+                  textAlign: side.linesIn(context),
                   style: TextStyle(
                       color: style.mutedText,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700)),
             ),
           if (section.title case final title?)
@@ -261,7 +341,7 @@ class _SectionHeading extends StatelessWidget {
               header: true,
               child: Text(title,
                   textDirection: directionOf(title),
-                  textAlign: side.text,
+                  textAlign: side.linesIn(context),
                   style: TextStyle(
                       color: style.textPrimary,
                       fontSize: size,
@@ -285,7 +365,7 @@ class _SectionHeading extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10),
               child: Text(subtitle,
                   textDirection: directionOf(subtitle),
-                  textAlign: side.text,
+                  textAlign: side.linesIn(context),
                   style: TextStyle(
                       color: style.mutedText,
                       fontSize: 16,
@@ -559,7 +639,7 @@ class _TextColumn extends StatelessWidget {
         if (title != null)
           Text(title,
               textDirection: directionOf(title),
-              textAlign: side.text,
+              textAlign: side.linesIn(context),
               style: TextStyle(
                   color: ink ?? style.textPrimary,
                   fontSize: 19,
@@ -570,7 +650,7 @@ class _TextColumn extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text(body,
                 textDirection: directionOf(body),
-                textAlign: side.text,
+                textAlign: side.linesIn(context),
                 style: TextStyle(
                     color: ink ?? style.mutedText,
                     fontSize: 16,
@@ -586,12 +666,14 @@ class _TextColumn extends StatelessWidget {
       'card' => Container(
           width: double.infinity,
           decoration: ground == null
-              ? look.card
+              ? PaneDecoration.of(look)
               : BoxDecoration(color: ground, borderRadius: look.cardCorners),
           clipBehavior: Clip.antiAlias,
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (picture != null) picture,
+            if (picture != null)
+              LavkooGoingOver(
+                  into: ground ?? look.palette.surface, child: picture),
             standsAtFoot ? Expanded(child: inside) : inside,
           ]),
         ),
@@ -631,11 +713,7 @@ class _TabsState extends State<_Tabs> {
     final open = _open.clamp(0, panels.length - 1);
     final isAtSide = widget.section.variant == 'side' &&
         MediaQuery.sizeOf(context).width >= 768;
-    final names = [
-      for (var index = 0; index < panels.length; index++)
-        _name(context, panels[index].string('title')!, index, index == open,
-            isAtSide: isAtSide),
-    ];
+    final names = [for (final panel in panels) panel.string('title')!];
     final words = panels[open].string('content');
     final panel = Padding(
       padding: isAtSide
@@ -655,7 +733,8 @@ class _TabsState extends State<_Tabs> {
             padding: _besideWords,
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: names),
+                spacing: 8,
+                children: _chips(names, open)),
           ),
         ),
         Expanded(child: panel),
@@ -663,68 +742,28 @@ class _TabsState extends State<_Tabs> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: _besideWords,
-        child: Row(children: names),
-      ),
+      if (widget.section.variant == 'pills')
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _besideWords,
+          child: Row(spacing: 8, children: _chips(names, open)),
+        )
+      else
+        LavkooTabs(
+            labels: names,
+            index: open,
+            onSelect: _show,
+            edge: Dimensions.paddingSizeDefault),
       panel,
     ]);
   }
 
-  Widget _name(BuildContext context, String name, int index, bool isOpen,
-      {required bool isAtSide}) {
-    final style = ThemeStyle.of(context);
-    final isFilled = widget.section.variant == 'pills' || isAtSide;
-    final ink = !isOpen
-        ? style.mutedText
-        : isFilled
-            ? style.look.palette.onPrimary
-            : style.primary;
+  void _show(int index) => setState(() => _open = index);
 
-    return Semantics(
-      selected: isOpen,
-      button: true,
-      child: Padding(
-        padding: isFilled
-            ? const EdgeInsetsDirectional.only(end: 8, bottom: 4)
-            : EdgeInsets.zero,
-        child: Material(
-          color: !isFilled
-              ? Colors.transparent
-              : isOpen
-                  ? style.primary
-                  : style.surface,
-          shape: isFilled
-              ? StadiumBorder(
-                  side:
-                      BorderSide(color: isOpen ? style.primary : style.border))
-              : null,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => setState(() => _open = index),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              alignment: isAtSide ? AlignmentDirectional.centerStart : null,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: isFilled
-                  ? null
-                  : BoxDecoration(
-                      border: Border(
-                          bottom: BorderSide(
-                              color: isOpen ? style.primary : style.border,
-                              width: isOpen ? 3 : 1))),
-              child: Text(name,
-                  style: TextStyle(
-                      color: ink,
-                      fontSize: 15,
-                      fontWeight: isOpen ? FontWeight.w700 : FontWeight.w600)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  List<Widget> _chips(List<String> names, int open) => [
+        for (final (index, name) in names.indexed)
+          LavkooChip(name, isOn: index == open, onTap: () => _show(index)),
+      ];
 }
 
 /// The time left until a moment the merchant chose.
@@ -732,6 +771,8 @@ class _Countdown extends StatelessWidget {
   const _Countdown({required this.section});
 
   final ThemeSectionSchema section;
+
+  static const double _air = 20;
 
   @override
   Widget build(BuildContext context) => TimeLeft(
@@ -741,67 +782,10 @@ class _Countdown extends StatelessWidget {
       );
 
   Widget _drawn(BuildContext context, Duration left) {
-    final settings = section.settings;
-    final isOver = left <= Duration.zero;
-    if (isOver && settings.string('when_over') != 'message') {
+    if (left <= Duration.zero &&
+        section.settings.string('when_over') != 'message') {
       return const SizedBox.shrink();
     }
-
-    final style = ThemeStyle.of(context);
-    final palette = style.look.palette;
-    final isStrip = !const {'card', 'plain'}.contains(section.variant);
-    final isCard = section.variant == 'card';
-    final ink = isStrip ? palette.onPrimary : palette.text;
-    final quiet = isStrip ? palette.onPrimary : palette.mutedText;
-    final button = ThemeButton.of(
-      context,
-      settings,
-      usual: 'shop_now',
-      // On the look's own colour its own button would not be seen.
-      color: isStrip ? palette.onPrimary : null,
-      ink: isStrip ? palette.primary : null,
-    );
-
-    Widget words(String text, double size, Color color,
-            [FontWeight weight = FontWeight.w400]) =>
-        Text(text,
-            textAlign: TextAlign.center,
-            textDirection: directionOf(text),
-            style: TextStyle(
-                color: color,
-                fontSize: size,
-                height: 1.35,
-                fontWeight: weight));
-
-    final whole = Column(children: [
-      if (section.eyebrow case final eyebrow?)
-        words(eyebrow, 12.5, quiet, FontWeight.w700),
-      if (section.title case final title?)
-        words(title, 23, ink, style.look.typography.headingWeight),
-      if (section.subtitle case final subtitle?) words(subtitle, 15, quiet),
-      const SizedBox(height: 14),
-      if (isOver)
-        words(
-            settings.string('over_text') ??
-                getTranslated('the_time_is_over', context) ??
-                '',
-            18,
-            ink,
-            FontWeight.w700)
-      else
-        ThemeClock(
-          left: left,
-          ink: ink,
-          quiet: quiet,
-          cell: isStrip
-              ? palette.onPrimary.withValues(alpha: .12)
-              : palette.surfaceAlt,
-          hasSeconds: settings.flag('show_seconds', true),
-        ),
-      if (button != null) ...[const SizedBox(height: 16), button],
-    ]);
-    final corners = BorderRadius.circular(
-        SectionEdge.of(context, 1) == 0 ? 0 : style.radius);
 
     return ThemeSectionShell(
       section: section,
@@ -809,20 +793,87 @@ class _Countdown extends StatelessWidget {
       child: Builder(
         builder: (context) => Padding(
           padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-          child: Container(
+          child: SizedBox(
             width: double.infinity,
-            padding: EdgeInsets.all(isStrip || isCard ? 20 : 0),
-            decoration: isStrip
-                ? BoxDecoration(color: palette.primary, borderRadius: corners)
-                : isCard
-                    ? style.look.card
-                    : null,
-            child: whole,
+            child: switch (section.variant) {
+              'card' => LavkooPane(
+                  padding: const EdgeInsets.all(_air),
+                  child: _inTheMiddle(context, left)),
+              'plain' => _inTheMiddle(context, left),
+              _ => SceneStage(
+                  scene: LavkooScene.hourglass,
+                  words: (context) => _words(context, TextAlign.start),
+                  below: (context) => [
+                    const SizedBox(height: 14),
+                    _time(context, left,
+                        ink: LavkooLook.of(context).garden.sandBright),
+                    if (_button(context) case final button?) ...[
+                      const SizedBox(height: 18),
+                      button,
+                    ],
+                  ],
+                ),
+            },
           ),
         ),
       ),
     );
   }
+
+  Widget _inTheMiddle(BuildContext context, Duration left) => Column(children: [
+        ..._words(context, TextAlign.center),
+        const SizedBox(height: 14),
+        _time(context, left, ink: LavkooLook.of(context).palette.text),
+        if (_button(context) case final button?)
+          Padding(padding: const EdgeInsets.only(top: 16), child: button),
+      ]);
+
+  List<Widget> _words(BuildContext context, TextAlign align) {
+    final look = LavkooLook.of(context);
+    Widget words(String text, double size, Color color, FontWeight weight) =>
+        Text(text,
+            textAlign: align,
+            textDirection: directionOf(text),
+            style: TextStyle(
+                color: color,
+                fontSize: size,
+                height: 1.35,
+                fontWeight: weight));
+
+    return [
+      if (section.eyebrow case final eyebrow?)
+        words(eyebrow, 14, look.garden.sandText, FontWeight.w700),
+      if (section.title case final title?)
+        words(title, 24, look.palette.text, look.typography.headingWeight),
+      if (section.subtitle case final subtitle?)
+        words(subtitle, 15, look.garden.secondInk, FontWeight.w400),
+    ];
+  }
+
+  Widget _time(BuildContext context, Duration left, {required Color ink}) {
+    final look = LavkooLook.of(context);
+
+    return left <= Duration.zero
+        ? Text(
+            section.settings.string('over_text') ??
+                getTranslated('the_time_is_over', context) ??
+                '',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: ink,
+                fontSize: 18,
+                height: 1.35,
+                fontWeight: FontWeight.w700))
+        : ThemeClock(
+            left: left,
+            ink: ink,
+            quiet: look.garden.secondInk,
+            hasSeconds: section.settings.flag('show_seconds', true),
+          );
+  }
+
+  Widget? _button(BuildContext context) =>
+      ThemeButton.of(context, section.settings, usual: 'shop_now');
 }
 
 /// The shop's pages on other sites.

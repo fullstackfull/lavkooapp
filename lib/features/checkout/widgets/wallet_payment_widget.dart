@@ -1,81 +1,122 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/common/basewidget/amount_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 
+/// Paying out of the wallet: the bottle sinks to what will be left in it, over the sum that says so.
 class WalletPaymentWidget extends StatelessWidget {
-  final double rotateAngle;
-  final Function()? onTap;
+  final VoidCallback onTap;
   final double orderAmount;
   final double currentBalance;
 
   const WalletPaymentWidget(
       {super.key,
-      this.rotateAngle = 0,
       required this.onTap,
       required this.orderAmount,
       required this.currentBalance});
 
+  bool get _isEnough => currentBalance >= orderAmount;
+
+  @override
+  Widget build(BuildContext context) => LavkooSheet(
+        title: getTranslated('wallet_payment', context),
+        action: Row(children: [
+          Expanded(
+            child: CustomButton(
+                isBorder: true,
+                buttonText: getTranslated('cancel', context),
+                onTap: () => Navigator.of(context).pop()),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: CustomButton(
+                buttonText: getTranslated('pay_now', context),
+                onTap: _isEnough ? onTap : null),
+          ),
+        ]),
+        child: Column(children: [
+          _Left(balance: currentBalance, amount: orderAmount),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            child: Column(children: [
+              LavkooSumLine(LavkooSum(
+                  getTranslated('your_current_balance', context)!,
+                  currentBalance)),
+              LavkooSumLine(LavkooSum(
+                  getTranslated('order_amount', context)!, orderAmount,
+                  isLess: true, isSaved: false)),
+            ]),
+          ),
+        ]),
+      );
+}
+
+/// What stays in the wallet, or that it does not hold enough.
+class _Left extends StatelessWidget {
+  const _Left({required this.balance, required this.amount});
+
+  final double balance;
+  final double amount;
+
+  static const double _bottle = 156;
+
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
+    final night = LavkooLook.of(context).night;
+    final motion = LavkooMotion.of(context);
+    final left = balance - amount;
+    final isEnough = left >= 0;
 
-    return Dialog(
-      backgroundColor: palette.surface,
-      shape: RoundedRectangleBorder(borderRadius: look.cardCorners),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return LavkooStage(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 34, 14),
+      light: const StageLight(at: .82, floor: .9, spread: .42, strength: .85),
+      child: Row(children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.account_balance_wallet_outlined,
-                  size: 40, color: palette.primary),
-              const SizedBox(height: 10),
-              Text(getTranslated('wallet_payment', context)!,
-                  textAlign: TextAlign.center,
-                  style:
-                      tajawalBlack.copyWith(fontSize: 19, color: palette.text)),
-              const SizedBox(height: 14),
-              AmountWidget(
-                  title: getTranslated('your_current_balance', context),
-                  amount: PriceConverter.convertPrice(context, currentBalance)),
-              AmountWidget(
-                  title: getTranslated('order_amount', context),
-                  amount:
-                      '− ${PriceConverter.convertPrice(context, orderAmount)}'),
-              Divider(height: 18, color: palette.border),
-              AmountWidget(
-                  isTitleBlack: true,
-                  title: getTranslated('remaining_balance', context),
-                  amount: PriceConverter.convertPrice(
-                      context, currentBalance - orderAmount),
-                  amountStyle: tajawalHeavy.copyWith(
-                      fontSize: 16,
-                      color: currentBalance < orderAmount
-                          ? palette.error
-                          : palette.text)),
-              const SizedBox(height: 18),
-              Row(children: [
-                Expanded(
-                  child: CustomButton(
-                      isBorder: true,
-                      buttonText: getTranslated('cancel', context),
-                      onTap: () => Navigator.of(context).pop()),
+              Text(
+                getTranslated(
+                    isEnough ? 'remaining_balance' : 'insufficient_balance',
+                    context)!,
+                style: textBold.copyWith(
+                    fontSize: isEnough ? 14 : 18,
+                    height: 1.5,
+                    color: isEnough
+                        ? night.garden.sandBright
+                        : night.palette.warning),
+              ),
+              if (isEnough)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: LavkooMoney(PriceConverter.convertPrice(context, left),
+                      size: 33, color: night.palette.text),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: CustomButton(
-                      buttonText: getTranslated('pay_now', context),
-                      onTap: onTap),
-                ),
-              ]),
-            ]),
-      ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        TweenAnimationBuilder<double>(
+          tween: Tween(
+              begin: motion.distance > 0 ? 1 : null,
+              end: isEnough && balance > 0 ? left / balance : 0),
+          duration: motion.duration * 2.4,
+          curve: motion.curve,
+          builder: (context, level, _) => LavkooFilmStrip(
+              LavkooFilm.bottleLevel,
+              height: _bottle,
+              level: level),
+        ),
+      ]),
     );
   }
 }

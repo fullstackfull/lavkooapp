@@ -1,0 +1,52 @@
+{
+  "lib/features/chat/screens/chat_screen.dart#ChatScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 4,
+      "opens": [
+        "CustomImagePickBottomSheet"
+      ]
+    },
+    "ios": [
+      "Platform.isAndroid",
+      "TargetPlatform.iOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "The talk runs under a night head with the shop's own window, pictures and films in panes and files on slips."
+  },
+  "lib/features/chat/screens/inbox_screen.dart#InboxScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two drawn doors, the shop's bag and the courier's van, lead to the talks, each with a round window."
+  },
+  "lib/features/chat/screens/media_viewer_screen.dart#MediaViewerScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "ios": [
+      "Platform.isAndroid"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "One photograph in the dark with the others in small niches at its foot."
+  },
+  "lib/features/chat/widgets/custom_image_pick_bottom_sheet.dart#CustomImagePickBottomSheet": {
+    "family": "chat",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Album and camera side by side and any other file below, each with what fits it."
+  }
+}

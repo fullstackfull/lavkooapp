@@ -1,0 +1,31 @@
+{
+  "lib/features/restock/screens/restock_list_screen.dart#RestockListScreen": {
+    "family": "restock",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "DeleteRestockCustomBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is awaited stands under a glass dome on a shelf until it is back."
+  },
+  "lib/features/restock/widgets/delete_restock_confirm_bottom_sheet.dart#DeleteRestockCustomBottomSheetWidget": {
+    "family": "restock",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "All that is waited for stands under glass bells on one board, and the lamp over it goes out with the answer."
+  },
+  "lib/features/restock/widgets/restock_bottom_sheet.dart#RestockSheetWidget": {
+    "family": "restock",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The product that is back stands on its board without the glass that was over it, with the one way to it."
+  }
+}

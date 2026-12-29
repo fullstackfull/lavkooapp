@@ -1,25 +1,42 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/page/lavkoo_call_or_write.dart';
+
+import 'theme_v2/worn.dart';
 
 /// On an Arabic page an international number drawn as plain text ends with its plus: "966500000000+".
 void main() {
-  test('the telephone of the shop is drawn from the left on every page', () {
-    final drawn =
-        RegExp(r"(title|subtitle|Text\()\s*:?\s*'?([^,]*companyPhone[^,]*)");
-    final pages = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'));
-    final found = [
-      for (final page in pages)
-        for (final match in drawn.allMatches(page.readAsStringSync()))
-          (page.path, match[2]!)
+  testWidgets('the telephone of the shop is drawn from the left',
+      (tester) async {
+    await tester.pumpWidget(wearing(
+        lookOf(), const LavkooCallOrWrite(telephone: '+966500000000'),
+        language: 'ar'));
+    await tester.pump();
+
+    final telephone = find.text('+966500000000');
+    expect(Directionality.of(tester.element(telephone)), TextDirection.rtl);
+    expect(tester.widget<Text>(telephone).textDirection, TextDirection.ltr);
+  });
+
+  test('every page that shows it leaves the drawing to that part', () {
+    final reads = RegExp(r'companyPhone');
+    final drawsItself = RegExp(r"(title:|subtitle:|Text\()[^,;]*companyPhone");
+    final pages = [
+      for (final file in Directory('lib/features')
+          .listSync(recursive: true)
+          .whereType<File>())
+        if (file.path.endsWith('.dart') && !file.path.contains('/models/'))
+          if (file.readAsStringSync() case final source
+              when reads.hasMatch(source))
+            (file.path, source)
     ];
 
-    expect(found, hasLength(greaterThanOrEqualTo(2)));
-    for (final (page, words) in found) {
-      expect(words, contains(r'\u2066'), reason: page);
+    expect(pages.where((page) => page.$2.contains('LavkooCallOrWrite(')).length,
+        greaterThanOrEqualTo(2));
+    for (final (path, source) in pages) {
+      expect(drawsItself.hasMatch(source), isFalse, reason: path);
     }
   });
 }

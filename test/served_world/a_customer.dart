@@ -67,8 +67,23 @@ class ACustomer {
     final Finder one = wanted.last;
     await tester.ensureVisible(one);
     await wait();
+    await _seeItAtRest(one);
     await tester.tap(one, warnIfMissed: false);
     await wait();
+  }
+
+  /// The keyboard of a slow phone moves the page for longer than a fixed wait, and a finger then lands where the button stood before.
+  Future<void> _seeItAtRest(Finder wanted) async {
+    Offset before = tester.getCenter(wanted);
+    int still = 0;
+    for (int looks = 0; still < 5 && looks < 100; looks++) {
+      await wait(100);
+      final Offset now = tester.getCenter(wanted);
+      still = now == before && wanted.hitTestable().evaluate().isNotEmpty
+          ? still + 1
+          : 0;
+      before = now;
+    }
   }
 
   /// The phone's own way back.

@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/features/dashboard/models/navigation_model.dart';
 import 'package:syriapharmacy/features/dashboard/widgets/lavkoo_nav_bar.dart';
-import 'package:syriapharmacy/features/dynamic_theme/renderers/taxonomy_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/helper/payment_method_words.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 import '../app_screen_harness.dart';
 import '../the_apps_letters.dart';
@@ -63,7 +64,6 @@ void main() {
             photo: '',
             name: 'لوشن يومي للجسم',
             meta: meta,
-            isRated: false,
             price: 'SAR 66',
             badge: ('−15%', BadgeRole.saving),
             heart: const SizedBox(),
@@ -115,7 +115,7 @@ void main() {
   }
 
   for (final String language in <String>['ar', 'en']) {
-    testWidgets('no word of the bar touches the edge of its pill in $language',
+    testWidgets('no word of the bar touches its neighbour in $language',
         (WidgetTester tester) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(640, 1400);
@@ -144,14 +144,34 @@ void main() {
           textScale: 1.3));
       await tester.pump(const Duration(seconds: 1));
 
-      final Rect pill = tester.getRect(find.descendant(
-          of: find.byType(AnimatedPositionedDirectional),
-          matching: find.byType(DecoratedBox)));
-      final Rect word = tester.getRect(find.ancestor(
-          of: find.text(words(language, 'home')),
-          matching: find.byType(FittedBox)));
-      expect(word.left - pill.left, greaterThanOrEqualTo(4));
-      expect(pill.right - word.right, greaterThanOrEqualTo(4));
+      for (final String name in <String>[
+        'home',
+        'categories',
+        'tab_search',
+        'wishList',
+        'more'
+      ]) {
+        final Finder written = find.text(words(language, name));
+        final Rect word = tester.getRect(written);
+        final Rect place = tester.getRect(
+            find.ancestor(of: written, matching: find.byType(InkResponse)));
+        expect(word.left - place.left, greaterThanOrEqualTo(4), reason: name);
+        expect(place.right - word.right, greaterThanOrEqualTo(4), reason: name);
+      }
     });
   }
+
+  testWidgets('the number of an order keeps its sign before its figures',
+      (tester) async {
+    for (final (language, written) in const [
+      ('ar', '\u2068#4217\u2069'),
+      ('en', '#4217'),
+    ]) {
+      await tester.pumpWidget(wearing(
+          lookOf(), Builder(builder: (page) => Text(numbered(page, 4217))),
+          language: language));
+      await tester.pumpAndSettle();
+      expect(find.text(written), findsOneWidget, reason: language);
+    }
+  });
 }

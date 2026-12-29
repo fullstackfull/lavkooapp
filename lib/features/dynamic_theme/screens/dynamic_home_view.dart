@@ -10,10 +10,48 @@ import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/first_products.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
+import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_reveal.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
+
+/// The part of a home page that leads it: its picture lies behind the header of the page.
+class HomeLead {
+  const HomeLead._(this._place, this.look);
+
+  /// How many sections are drawn on it, above it.
+  final int _place;
+
+  /// What the header stands over while it is open.
+  final LavkooLook look;
+
+  /// The strips of words that lie on the picture where they stand before it.
+  static const _strips = {'announcement_bar', 'ticker'};
+
+  /// The part that leads [theme]'s home in the look of [page], or null where none reaches up there.
+  static HomeLead? of(LavkooLook page, DynamicThemeController theme) {
+    final shown = _shownBy(theme);
+    final place = shown.indexWhere((part) => !_strips.contains(part.type));
+    if (place < 0) return null;
+
+    final look = BannerSectionRenderer.leadingLook(page, shown[place]);
+    return look == null ? null : HomeLead._(place, look);
+  }
+
+  static List<ThemeSectionSchema> _shownBy(DynamicThemeController theme) => [
+        ...theme.headerSections,
+        ...theme.sections,
+      ]
+          .where((section) =>
+              !section.floats && section.type != ProductSigns.type)
+          .toList(growable: false);
+}
 
 /// The published home content, embedded INSIDE the app's own home screen.
 ///
@@ -33,6 +71,12 @@ class DynamicHomeSections extends StatefulWidget {
 }
 
 class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
+  /// How high an announcement of one line is.
+  static const double _announcement = 54;
+
+  /// How far the first products stand on the foot of the picture that leads the page.
+  static const double _counter = 50;
+
   /// The experiment tag each anchored section carries, so its impression reports the variant.
   final Map<String, String> _experimentTags = {};
 
@@ -152,32 +196,57 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         if (!controller.hasPublishedTheme) return const SizedBox.shrink();
 
         final registry = context.read<SectionRendererRegistry>();
+        final shown = HomeLead._shownBy(controller);
+        final lead = HomeLead.of(LavkooLook.of(context), controller);
+        final first = lead?._place ?? 0;
+        Widget part(ThemeSectionSchema section) => _comingIn(
+              section,
+              child: SectionBoundary(
+                // The anchor the impression check measures. Kept out here rather than inside the
+                // boundary so one map holds every section's position and one pass reads them.
+                anchor: _registerAnchor(section),
+                section: section,
+                registry: registry,
+              ),
+            );
+        // Nothing is added to the page unless the server answered a draft, which it does only for
+        // a request that carried a signed preview token (J-V1): for every shopper, on every build,
+        // this list is the one it has always been.
+        final before = [
+          if (controller.isShowingADraft)
+            const ThemeDraftNotice(
+                margin: EdgeInsets.all(Dimensions.paddingSizeSmall)),
+          ...shown.take(first).map(part),
+        ];
+        Widget led(double foot) => LavkooLead(
+              behind: LavkooHomeHeader.heightOf(context),
+              covered: LavkooHomeHeader.heightOf(context) +
+                  _announcement * before.length,
+              look: lead!.look,
+              foot: foot,
+              before: before.isEmpty
+                  ? null
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: before,
+                    ),
+              child: part(shown[first]),
+            );
+        final follow = shown.skip(lead == null ? 0 : first + 1).toList();
+        final sold = lead == null ? null : FirstProducts.of(follow);
 
         return ThemeStyle(
           fallback: Theme.of(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Nothing is added to the page unless the server answered a draft, which it does
-              // only for a request that carried a signed preview token (J-V1): for every shopper,
-              // on every build, this list is the one it has always been.
-              if (controller.isShowingADraft)
-                const ThemeDraftNotice(
-                    margin: EdgeInsets.all(Dimensions.paddingSizeSmall)),
-              for (final section in [
-                ...controller.headerSections,
-                ...controller.sections,
-              ].where((section) => !section.floats))
-                _comingIn(
-                  section,
-                  child: SectionBoundary(
-                    // The anchor the impression check measures. Kept out here rather than inside the
-                    // boundary so one map holds every section's position and one pass reads them.
-                    anchor: _registerAnchor(section),
-                    section: section,
-                    registry: registry,
-                  ),
-                ),
+              if (lead == null)
+                ...before
+              else if (sold == null)
+                led(0)
+              else
+                FirstProducts(section: sold, overlap: _counter, lead: led),
+              ...follow.map(part),
             ],
           ),
         );

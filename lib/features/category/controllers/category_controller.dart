@@ -4,15 +4,11 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/category/domain/services/category_service_interface.dart';
-import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/data_sync_helper.dart';
-import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/banner/domain/models/banner_model.dart';
-import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
-import 'package:provider/provider.dart';
 
 class CategoryController extends ChangeNotifier with StorefrontChangeAware {
   final CategoryServiceInterface? categoryServiceInterface;
@@ -23,10 +19,8 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
     followStorefrontChanges(storefrontChangeNotifier);
   }
 
-  final List<CategoryModel> _filteredCategoryList = [];
   final List<CategoryModel> _categoryList = [];
   final List<CategoryModel> _sellerWiseCategoryList = [];
-  int? _categorySelectedIndex;
 
   final Map<int, String?> _categoryBannerMap = {};
 
@@ -38,9 +32,27 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
 
   List<CategoryModel> get categoryList => _categoryList;
   List<CategoryModel> get sellerWiseCategoryList => _sellerWiseCategoryList;
-  List<CategoryModel> get filteredCategoryList => _filteredCategoryList;
 
-  int? get categorySelectedIndex => _categorySelectedIndex;
+  /// The departments that lead somewhere: a door behind which the shop counts nothing is not shown.
+  List<CategoryModel> get departments => [
+        for (final category in _categoryList)
+          if (category.totalProductCount != 0) category
+      ];
+
+  /// The picture of the category with this [id], also of one inside another; null where the shop sent none.
+  String? pictureOf(int? id) {
+    if (id == null) return null;
+    for (final category in _categoryList) {
+      if (category.id == id) return _written(category.displayImageUrl);
+      for (final inner in category.subCategories ?? const <SubCategory>[]) {
+        if (inner.id == id) return _written(inner.displayImageUrl);
+      }
+    }
+    return null;
+  }
+
+  static String? _written(String? address) =>
+      (address ?? '').isEmpty ? null : address;
 
   String? getBannerForCategory(int? categoryId) {
     if (categoryId == null) return null;
@@ -166,20 +178,11 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
 
             data.forEach((category) =>
                 _categoryList.add(CategoryModel.fromJson(category)));
-            _categorySelectedIndex = 0;
-
-            onUpdateFilteredCategoryList(isSeller: false);
             notifyListeners();
           }
         },
       );
     }
-  }
-
-  void onUpdateFilteredCategoryList({required bool isSeller}) {
-    _filteredCategoryList.clear();
-    _filteredCategoryList
-        .addAll(isSeller ? _sellerWiseCategoryList : _categoryList);
   }
 
   Future<void> getSellerWiseCategoryList(String slug) async {
@@ -195,74 +198,14 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
       ApiChecker.checkApi(apiResponse);
     }
 
-    onUpdateFilteredCategoryList(isSeller: true);
-
     notifyListeners();
   }
 
-  final List<int> _selectedCategoryIds = [];
-  List<int> get selectedCategoryIds => _selectedCategoryIds;
-
-  void checkedToggleCategory(int index) {
-    _filteredCategoryList[index].isSelected =
-        !_filteredCategoryList[index].isSelected!;
-
-    if (_filteredCategoryList[index].isSelected ?? false) {
-      if (!_selectedCategoryIds.contains(index)) {
-        _selectedCategoryIds.add(index);
-      }
-    } else {
-      _selectedCategoryIds.remove(index);
-      _onDisableSubCategorySelection(index);
-    }
-    notifyListeners();
-  }
-
-  /// Narrow a shop's listing to one of its own categories.
-  ///
-  /// Keyed by the category's id, not by a position: the rail draws the shop's
-  /// own list while the filter sheet reads the shared filtered one, and the two
-  /// are the same entries only once both have loaded. An id means the same
-  /// category in either, whatever order they are in.
-  void selectOnlyCategoryById(int categoryId) {
-    for (int i = 0; i < _filteredCategoryList.length; i++) {
-      _filteredCategoryList[i].isSelected =
-          _filteredCategoryList[i].id == categoryId;
-      if (!(_filteredCategoryList[i].isSelected ?? false)) {
-        _onDisableSubCategorySelection(i);
-      }
-    }
-    _selectedCategoryIds.clear();
-    final int index = _filteredCategoryList
-        .indexWhere((category) => category.id == categoryId);
-    if (index != -1) {
-      _selectedCategoryIds.add(index);
-    }
-    notifyListeners();
-  }
-
-  void _onDisableSubCategorySelection(int index) {
-    _filteredCategoryList[index].subCategories?.forEach((subCategory) {
-      subCategory.isSelected = false;
-    });
-  }
-
-  void checkedToggleSubCategory(int index, int subCategoryIndex) {
-    _filteredCategoryList[index].subCategories![subCategoryIndex].isSelected =
-        !_filteredCategoryList[index]
-            .subCategories![subCategoryIndex]
-            .isSelected!;
-    notifyListeners();
-  }
-
-  /// The customer is on another storefront: the categories, their banners and what was ticked belong to the one they left.
+  /// The customer is on another storefront: the categories and their banners belong to the one they left.
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) async {
     _categoryList.clear();
-    _filteredCategoryList.clear();
     _sellerWiseCategoryList.clear();
-    _selectedCategoryIds.clear();
-    _categorySelectedIndex = null;
     _categoryBannerMap.clear();
     _categoryHeroMap.clear();
     _categorySubCategoriesMap.clear();
@@ -270,36 +213,5 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
 
     await getCategoryList(true);
-  }
-
-  Future<void> resetChecked(String? slug, bool fromShop) async {
-    if (fromShop) {
-      await getSellerWiseCategoryList(slug!);
-      Provider.of<BrandController>(Get.context!, listen: false)
-          .getSellerWiseBrandList(slug);
-      Provider.of<SellerProductController>(Get.context!, listen: false)
-          .getSellerProductList(slug.toString(), 1, "");
-      Provider.of<SellerProductController>(Get.context!, listen: false)
-          .setFilterApply(false);
-    } else {
-      await getCategoryList(true);
-      Provider.of<BrandController>(Get.context!, listen: false)
-          .getBrandList(offset: 1);
-    }
-  }
-
-  void onChangeSelectedIndex(int selectedIndex, {bool isUpdate = true}) {
-    _categorySelectedIndex = selectedIndex;
-    if (isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void uncheckSellerCategoryList() {
-    if (_filteredCategoryList.isNotEmpty) {
-      _filteredCategoryList.map((category) {
-        category.isSelected = false;
-      }).toList();
-    }
   }
 }

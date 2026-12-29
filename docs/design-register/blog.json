@@ -1,0 +1,20 @@
+{
+  "lib/features/blog/screens/blog_screen.dart#BlogScreen": {
+    "family": "blog",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "It only fetches the magazine and steers it; everything that is seen of it is MagazinePage, which has its own row."
+  },
+  "lib/features/blog/widgets/magazine_page.dart#MagazinePage": {
+    "family": "blog",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The magazine lies on a sheet under its own header, with a thread of light for how much of it has come."
+  }
+}

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
@@ -430,8 +431,8 @@ void main() {
       expect(find.text('Kuwait'), findsOneWidget);
       expect(find.text('KD 12.500'), findsOneWidget, reason: 'sub total');
       expect(find.text('KD 1.250'), findsOneWidget, reason: 'shipping fee');
-      expect(find.text('KD 0.500'), findsOneWidget, reason: 'discount');
-      expect(find.text('KD 0.750'), findsOneWidget, reason: 'coupon');
+      expect(find.text('− KD 0.500'), findsOneWidget, reason: 'discount');
+      expect(find.text('− KD 0.750'), findsOneWidget, reason: 'coupon');
       expect(find.text('KD 0.625'), findsOneWidget, reason: 'tax');
       expect(find.text('KD 13.125'), findsOneWidget, reason: 'total payable');
     }, skip: !StorefrontConfig.enabled);
@@ -558,6 +559,7 @@ void main() {
         }),
       );
       await pumpSummary(tester, controller: returned);
+      await tester.pump(LavkooCount.time);
 
       expect(find.text('KD 14.625'), findsOneWidget, reason: 'paid');
       expect(find.text('KD 1.500'), findsOneWidget, reason: 'to return');
@@ -583,7 +585,7 @@ void main() {
       );
 
       expect(find.text('KD 20.000'), findsOneWidget, reason: 'paid amount');
-      expect(find.text('KD 0.500'), findsNWidgets(2),
+      expect(find.text('− KD 0.500'), findsNWidgets(2),
           reason: 'discount and extra discount');
       // 12.5 - 0.5 of extra discount - 0.75 of coupon - 0.5 of discount = 10.75 payable, so 9.25 of change
       expect(find.text('KD 10.750'), findsOneWidget, reason: 'total payable');
@@ -729,8 +731,8 @@ void main() {
               snapshot: _snapshot('KW'),
               more: <String, dynamic>{'bring_change_amount': 20}));
 
-      expect(
-          find.textContaining('KD 20.000', findRichText: true), findsOneWidget);
+      expect(find.textContaining('KD\u00A020.000', findRichText: true),
+          findsOneWidget);
     }, skip: !StorefrontConfig.enabled);
 
     testWidgets(
@@ -740,7 +742,8 @@ void main() {
           tester, _order(more: <String, dynamic>{'bring_change_amount': 20}),
           customerOn: 'SA');
 
-      expect(find.textContaining('SR 75.00', findRichText: true), findsOneWidget);
+      expect(find.textContaining('SR\u00A075.00', findRichText: true),
+          findsOneWidget);
     });
   });
 

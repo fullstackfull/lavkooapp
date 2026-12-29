@@ -1,0 +1,12 @@
+{
+  "lib/features/refer_and_earn/screens/refer_and_earn_screen.dart#ReferAndEarnScreen": {
+    "family": "refer_and_earn",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two friends and the rings that join them, the code on a ticket and how it goes in three numbered steps."
+  }
+}

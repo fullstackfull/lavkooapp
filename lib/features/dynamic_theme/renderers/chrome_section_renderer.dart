@@ -5,7 +5,8 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolve
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The announcement bar: a thin message strip the merchant can put above everything.
 ///
@@ -29,25 +30,24 @@ class AnnouncementSectionRenderer extends SectionRenderer {
     final settings = section.settings;
     final action = settings.action;
 
-    final ground = style.color(settings.string('background')) ?? style.primary;
+    // On the picture that leads the page it wears the night of that picture.
+    final look = LavkooLead.of(context)?.look ?? style.look;
+    final ground = style.color(settings.string('background'));
     final ink = style.color(settings.string('text_color')) ??
-        // On a bar of the look's own colour, the letters the look puts on it.
-        (settings.string('background') == null
-            ? style.look.palette.onPrimary
-            : Colors.white);
+        (ground == null ? look.palette.text : style.inkOn(ground));
+    final said = settings.string('text')!;
     final words = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimensions.paddingSizeDefault,
-        vertical: Dimensions.paddingSizeEight,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       child: Text(
-        settings.string('text')!,
+        said,
+        textDirection: directionOf(said),
         textAlign: TextAlign.center,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: ink,
-          fontSize: Dimensions.fontSizeSmall,
+          fontSize: 13,
+          height: 1.35,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -58,8 +58,10 @@ class AnnouncementSectionRenderer extends SectionRenderer {
 
     return SectionPart(
       child: _Announcement(
-        key: ValueKey('${section.uuid} ${settings.string('text')}'),
-        ground: ground,
+        key: ValueKey('${section.uuid} $said'),
+        ground: ground ??
+            look.garden.paneOver.withValues(alpha: look.isDark ? .62 : .7),
+        line: ground == null ? look.garden.line : null,
         ink: ink,
         isDismissible: settings.flag('dismissible', false),
         child: message,
@@ -68,18 +70,20 @@ class AnnouncementSectionRenderer extends SectionRenderer {
   }
 }
 
-/// The bar, which a customer may put away where its merchant lets them. It stays away until the app
-/// is opened again, or until it says something else.
+/// The bar: a slip of glass over the page. A customer may put it away where its merchant lets them;
+/// it stays away until the app is opened again, or until it says something else.
 class _Announcement extends StatefulWidget {
   const _Announcement({
     required ValueKey<String> super.key,
     required this.ground,
+    required this.line,
     required this.ink,
     required this.isDismissible,
     required this.child,
   });
 
   final Color ground;
+  final Color? line;
   final Color ink;
   final bool isDismissible;
   final Widget child;
@@ -90,6 +94,8 @@ class _Announcement extends StatefulWidget {
 
 class _AnnouncementState extends State<_Announcement> {
   static final Set<Key> _putAway = {};
+  static const double _corners = 22;
+  static const double _button = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -97,23 +103,37 @@ class _AnnouncementState extends State<_Announcement> {
       return const SizedBox.shrink();
     }
 
-    return Material(
-      color: widget.ground,
-      child: SizedBox(
-        width: double.infinity,
-        child: !widget.isDismissible
-            ? widget.child
-            : Row(children: [
-                // As wide as the button, so the words stay in the middle of the bar.
-                const SizedBox(width: kMinInteractiveDimension),
-                Expanded(child: widget.child),
-                IconButton(
-                  onPressed: () =>
-                      setState(() => _putAway.add(widget.key!)),
-                  tooltip: getTranslated('close', context),
-                  icon: Icon(Icons.close_rounded, size: 18, color: widget.ink),
-                ),
-              ]),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      child: Material(
+        color: widget.ground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_corners),
+          side: widget.line == null
+              ? BorderSide.none
+              : BorderSide(color: widget.line!),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: double.infinity,
+          child: !widget.isDismissible
+              ? widget.child
+              : Row(children: [
+                  Expanded(child: widget.child),
+                  SizedBox(
+                    width: _button,
+                    height: _button,
+                    child: IconButton(
+                      onPressed: () =>
+                          setState(() => _putAway.add(widget.key!)),
+                      tooltip: getTranslated('close', context),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(Icons.close_rounded,
+                          size: 18, color: widget.ink),
+                    ),
+                  ),
+                ]),
+        ),
       ),
     );
   }

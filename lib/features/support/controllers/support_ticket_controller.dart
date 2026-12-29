@@ -27,6 +27,10 @@ class SupportTicketController extends ChangeNotifier {
       : _supportReplyList;
   bool get isLoading => _isLoading;
 
+  /// Whether the shop did not say which requests there are, or what was written about one.
+  bool get couldNotRead => _couldNotRead;
+  bool _couldNotRead = false;
+
   Future<http.StreamedResponse> createSupportTicket(
       SupportTicketBody supportTicketBody) async {
     _isLoading = true;
@@ -40,29 +44,36 @@ class SupportTicketController extends ChangeNotifier {
           snackBarType: SnackBarType.success);
       Navigator.pop(Get.context!);
       getSupportTicketList();
-      _pickedImageFiles = [];
-      pickedImageFileStored = [];
-      _isLoading = false;
+      _forgetPictures();
     } else {
-      _isLoading = false;
+      _sayItWasNotSent();
     }
-    _pickedImageFiles = [];
-    pickedImageFileStored = [];
     _isLoading = false;
     notifyListeners();
     return response;
   }
 
+  void _forgetPictures() {
+    _pickedImageFiles = [];
+    pickedImageFileStored = [];
+  }
+
+  void _sayItWasNotSent() => showCustomSnackBarWidget(
+      getTranslated('could_not_be_sent', Get.context!), Get.context!,
+      snackBarType: SnackBarType.error);
+
   Future<void> getSupportTicketList() async {
+    _couldNotRead = false;
     ApiResponseModel apiResponse =
         await supportTicketServiceInterface.getList();
+    _couldNotRead = apiResponse.response?.statusCode != 200;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _supportTicketList = [];
       apiResponse.response!.data.forEach((supportTicket) =>
           _supportTicketList!.add(SupportTicketModel.fromJson(supportTicket)));
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
   }
@@ -70,15 +81,17 @@ class SupportTicketController extends ChangeNotifier {
   Future<void> getSupportTicketReplyList(
       BuildContext context, int? ticketID) async {
     _supportReplyList = null;
+    _couldNotRead = false;
     ApiResponseModel apiResponse = await supportTicketServiceInterface
         .getSupportReplyList(ticketID.toString());
+    _couldNotRead = apiResponse.response?.statusCode != 200;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       _supportReplyList = [];
       apiResponse.response!.data.forEach((supportReply) =>
           _supportReplyList!.add(SupportReplyModel.fromJson(supportReply)));
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
   }
@@ -90,14 +103,10 @@ class SupportTicketController extends ChangeNotifier {
         .sendReply(ticketID.toString(), message, pickedImageFileStored);
     if (response.statusCode == 200) {
       getSupportTicketReplyList(Get.context!, ticketID);
-      _pickedImageFiles = [];
-      pickedImageFileStored = [];
-      _isLoading = false;
+      _forgetPictures();
     } else {
-      _isLoading = false;
+      _sayItWasNotSent();
     }
-    _pickedImageFiles = [];
-    pickedImageFileStored = [];
     _isLoading = false;
     notifyListeners();
     return response;
@@ -121,21 +130,14 @@ class SupportTicketController extends ChangeNotifier {
 
   List<String> priority = ['urgent', 'high', 'medium', 'low'];
   int selectedPriorityIndex = -1;
-  String selectedPriority =
-      getTranslated('select_priority', Get.context!) ?? '';
-  String selectedPriorityEn = '';
 
-  void setInitialSelectedPriority() {
-    selectedPriority = getTranslated('select_priority', Get.context!) ?? '';
-    selectedPriorityIndex = -1;
-    selectedPriorityEn = '';
-  }
+  String get selectedPriorityEn =>
+      selectedPriorityIndex < 0 ? '' : priority[selectedPriorityIndex];
 
-  void setSelectedPriority(int index, {bool reload = true}) {
+  void setInitialSelectedPriority() => selectedPriorityIndex = -1;
+
+  void setSelectedPriority(int index) {
     selectedPriorityIndex = index;
-    selectedPriority =
-        getTranslated(priority[selectedPriorityIndex], Get.context!) ?? 'High';
-    selectedPriorityEn = priority[selectedPriorityIndex];
     notifyListeners();
   }
 

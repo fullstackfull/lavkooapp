@@ -20,6 +20,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_re
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/experience_page_screen.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/running_strip.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart'
     hide Brand;
 
@@ -56,12 +57,12 @@ class _SignedIn extends LooseAuthService {
   bool isLoggedIn() => true;
 }
 
-class _Brands extends ChangeNotifier implements BrandController {
-  @override
-  Brand? brandModel = Brand(brands: [BrandModel(id: 5, name: 'Lavkoo Care')]);
+class _Brands extends BrandController {
+  _Brands() : super(brandRepo: null);
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => null;
+  Brand get brandModel =>
+      Brand(brands: [BrandModel(id: 5, name: 'Lavkoo Care')]);
 }
 
 class _Letters extends ChangeNotifier implements ContactUsController {
@@ -171,8 +172,8 @@ void main() {
                 settings: {'title': 'Written on the page'}),
           ],
         };
-    Finder inBar(String words) =>
-        find.descendant(of: find.byType(AppBar), matching: find.text(words));
+    Finder inBar(String words) => find.descendant(
+        of: find.byType(SliverPersistentHeader), matching: find.text(words));
 
     testWidgets(
         'is called what its merchant called it, and never by its address',
@@ -427,7 +428,7 @@ void main() {
 
     final panel = tester.getRect(find
         .ancestor(
-            of: find.text('الأسئلة الشائعة'), matching: find.byType(Container))
+            of: find.text('الأسئلة الشائعة'), matching: find.byType(SceneStage))
         .first);
     expect(panel.contains(placeOf(tester, 'مركز المساعدة').center), isTrue);
     expect(panel.contains(placeOf(tester, 'Ask us').center), isTrue);

@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/home/widgets/home_sections.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_counter.dart';
+import 'package:syriapharmacy/common/page/lavkoo_product_list.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
@@ -147,7 +149,8 @@ class HomePage extends StatefulWidget {
             .getShopAgainFromRecentStore();
         final orderController =
             Provider.of<OrderController>(Get.context!, listen: false);
-        if ((orderController.orderModel?.orders?.isEmpty ?? true) || reload) {
+        if ((orderController.deliveredOrderModel?.orders?.isEmpty ?? true) ||
+            reload) {
           orderController.getOrderList(1, 'delivered', type: 'reorder');
         }
       }
@@ -182,8 +185,8 @@ class _HomePageState extends State<HomePage> {
     // banner, categories, rails - comes exclusively from the Theme Builder, and the only
     // thing the old code still draws is the app's own header. Without one, the page is
     // exactly the app's original home. Never both: two banner sliders is a bug.
-    final bool useThemedHome =
-        context.watch<DynamicThemeController>().hasPublishedTheme;
+    final theme = context.watch<DynamicThemeController>();
+    final bool useThemedHome = theme.hasPublishedTheme;
 
     final ConfigModel? configModel =
         Provider.of<SplashController>(context, listen: true).configModel;
@@ -230,17 +233,20 @@ class _HomePageState extends State<HomePage> {
             );
           }
         },
-        backgroundColor: Theme.of(context).primaryColor,
-        // elevation: 4,
-        shape: const CircleBorder(),
+        backgroundColor: look.palette.surface,
+        foregroundColor: look.palette.primary,
+        elevation: 5,
+        shape: CircleBorder(side: BorderSide(color: look.garden.strongLine)),
         child: const Icon(Icons.chat_bubble_outline_rounded, size: 24),
       ))),
-      body: Stack(
+      body: LavkooGround(
+        child: Stack(
         children: [
           SafeArea(
             top: false,
               bottom: false,
-              child: RefreshIndicator(
+              child: LavkooRefresh(
+                from: LavkooHomeHeader.heightOf(context),
                 onRefresh: () async {
                   DioClient.clearMemoryCache();  // ← امسح Memory فقط
                   await HomePage.loadData(true);
@@ -253,7 +259,9 @@ class _HomePageState extends State<HomePage> {
                   child: CustomScrollView(
                   controller: _scrollController,
                   slivers: [
-                    LavkooHomeHeader(look: look),
+                    LavkooHomeHeader(
+                        look: look,
+                        over: useThemedHome ? HomeLead.of(look, theme)?.look : null),
                     // The Theme Builder controls the home CONTENT only: when a theme is published, the composed sections are the page, and
                     // the header, search, drawer and navigation stay the app's own.
                     if (useThemedHome) ...const [
@@ -266,10 +274,10 @@ class _HomePageState extends State<HomePage> {
               )).animateScreenEntrance(),
           if (useThemedHome)
             FloatingStrips(
-                sections: context.watch<DynamicThemeController>().sections,
+                sections: theme.sections,
                 height: _stripsHeight),
         ],
-      ),
+      )),
     );
   }
 
@@ -283,8 +291,13 @@ class _HomePageState extends State<HomePage> {
 
     final parts = <Widget>[
       const HomeAnnouncement(),
-      const BannersWidget(),
-      const CategoryListWidget(isHomePage: true),
+      LavkooCounter(
+          products: (products.featuredProductModel ??
+                  products.latestProductModel)
+              ?.products,
+          place: 'home',
+          lead: (_) => const BannersWidget()),
+      const CategoryListWidget(),
       const HomeFlashDeal(),
       const HomeFindWhatYouNeed(),
       if (isKnown) const HomeOrderAgain(),
@@ -352,19 +365,13 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       const LavkooPinned(child: HomeProductKinds()),
-      if (selected == null)
-        const SliverToBoxAdapter(child: LavkooSkeleton(count: 3, height: 200))
-      else if (selected.products?.isEmpty ?? true)
-        const SliverToBoxAdapter(
-            child: NoInternetOrDataScreenWidget(isNoInternet: false))
-      else
-        LavkooPager(
-          controller: _scrollController,
-          onPaginate: (offset) => products.getSelectedProductModel(offset),
-          totalSize: selected.totalSize,
-          offset: selected.offset,
-          sliver: LavkooProducts(products: selected.products!),
-        ),
+      LavkooProductList(
+        products: selected == null ? null : selected.products ?? const [],
+        controller: _scrollController,
+        onPaginate: (offset) => products.getSelectedProductModel(offset),
+        totalSize: selected?.totalSize,
+        offset: selected?.offset,
+      ),
       const SliverToBoxAdapter(child: SizedBox(height: 120)),
     ];
   }

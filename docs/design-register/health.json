@@ -1,0 +1,653 @@
+{
+  "lib/features/health/analysis/drug_interaction_screen.dart#DrugInteractionScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours by hand": 8,
+      "plain controls": 3,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/analysis/medical_analysis_screen.dart#MedicalAnalysisScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 6,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/calculators/bmi_calculator_screen.dart#BMICalculatorScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "charts": 1
+    },
+    "old look": {
+      "colours by hand": 20,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/calculators/calorie_counter_screen.dart#CalorieCounterScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 8,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/calculators/dosage_converter_screen.dart#DosageConverterScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "colours by hand": 32,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/calculators/kids_dosage_screen.dart#KidsDosageScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "colours by hand": 19,
+      "plain controls": 4,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/health_home_screen.dart#HealthHomeScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "colours by hand": 13,
+      "picture files": 1,
+      "plain waiting": 2,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/first_aid_screen.dart#FirstAidScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "FirstAidScreen._buildCategoryGrid"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 2,
+      "colours by hand": 16,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/first_aid_screen.dart#FirstAidScreen._buildCategoryGrid": {
+    "family": "health",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 8,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/health_blog_screen.dart#HealthBlogScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 8,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/health_challenges_screen.dart#HealthChallengesScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "HealthChallengesScreen._completeChallenge"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "colours by hand": 24,
+      "plain waiting": 2,
+      "plain controls": 2,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/health_challenges_screen.dart#HealthChallengesScreen._completeChallenge": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours by hand": 2,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/health_records_screen.dart#HealthRecordsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "colours by hand": 6,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/mental_health_screen.dart#MentalHealthScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "_BreathingExerciseOverlay"
+      ]
+    },
+    "old look": {
+      "colours by hand": 20,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/misc/mental_health_screen.dart#_BreathingExerciseOverlay": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours by hand": 2,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/news/news_details.dart#NewsDetailsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 6,
+      "colours by hand": 6,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/news/news_details_screen.dart#NewsDetailsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours by hand": 6,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/news/news_feed_screen.dart#NewsFeedScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 6,
+      "colours by hand": 9,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/news/news_screen.dart#NewsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 7,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/news_screen.dart#NewsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 7,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/medication_reminder_screen.dart#MedicationReminderScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "MedicationReminderScreen._showAddDialog",
+        "MedicationReminderScreen._showAddDialog.2"
+      ]
+    },
+    "old look": {
+      "colours by hand": 25,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/medication_reminder_screen.dart#MedicationReminderScreen._showAddDialog": {
+    "family": "health",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "MedicationReminderScreen._showAddDialog.2"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "colours by hand": 3,
+      "plain controls": 2,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/medication_reminder_screen.dart#MedicationReminderScreen._showAddDialog.2": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "MedicationReminderScreen._showAddDialog"
+      ]
+    },
+    "old look": {
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/vaccination_screen.dart#VaccinationScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 11,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/water_reminder_screen.dart#WaterReminderScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "WaterReminderScreen._showGoalDialog"
+      ]
+    },
+    "old look": {
+      "colours by hand": 15,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/reminders/water_reminder_screen.dart#WaterReminderScreen._showGoalDialog": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "plain dialogs": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/blood_pressure_screen.dart#BloodPressureScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "BloodPressureScreen._showAddDialog"
+      ]
+    },
+    "old look": {
+      "colours by hand": 14,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/blood_pressure_screen.dart#BloodPressureScreen._showAddDialog": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "colours by hand": 5,
+      "plain dialogs": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/blood_sugar_screen.dart#BloodSugarScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "BloodSugarScreen._showAddDialog"
+      ]
+    },
+    "old look": {
+      "colours by hand": 12,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/blood_sugar_screen.dart#BloodSugarScreen._showAddDialog": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "colours by hand": 3,
+      "plain dialogs": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/daily_steps_screen.dart#DailyStepsScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "charts": 1
+    },
+    "old look": {
+      "colours by hand": 13,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/period_tracker_screen.dart#PeriodTrackerScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "PeriodTrackerScreen._showSettings",
+        "PeriodTrackerScreen._showSettings.2"
+      ]
+    },
+    "old look": {
+      "colours by hand": 33,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/period_tracker_screen.dart#PeriodTrackerScreen._showSettings": {
+    "family": "health",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "PeriodTrackerScreen._showSettings.2"
+      ]
+    },
+    "old look": {
+      "colours by hand": 4,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/period_tracker_screen.dart#PeriodTrackerScreen._showSettings.2": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "PeriodTrackerScreen._showSettings"
+      ]
+    },
+    "old look": {
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/pregnancy_tracker_screen.dart#PregnancyTrackerScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PregnancyTrackerScreen._showWeekSelector",
+        "_WeekDetailSheet"
+      ]
+    },
+    "old look": {
+      "colours by hand": 13,
+      "picture files": 2,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/pregnancy_tracker_screen.dart#PregnancyTrackerScreen._showWeekSelector": {
+    "family": "health",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "_WeekDetailSheet"
+      ]
+    },
+    "old look": {
+      "colours by hand": 4,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/pregnancy_tracker_screen.dart#_WeekDetailSheet": {
+    "family": "health",
+    "kind": "sheet",
+    "opened": false,
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "colours by hand": 7,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/sleep_tracker_screen.dart#SleepTrackerScreen": {
+    "family": "health",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "charts": 1,
+      "opens": [
+        "SleepTrackerScreen._buildSleepSchedulePicker",
+        "SleepTrackerScreen._buildSleepSchedulePicker.2"
+      ]
+    },
+    "old look": {
+      "colours by hand": 22,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/sleep_tracker_screen.dart#SleepTrackerScreen._buildSleepSchedulePicker": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "SleepTrackerScreen._buildSleepSchedulePicker.2"
+      ]
+    },
+    "old look": {
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  },
+  "lib/features/health/trackers/sleep_tracker_screen.dart#SleepTrackerScreen._buildSleepSchedulePicker.2": {
+    "family": "health",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {
+      "opens": [
+        "SleepTrackerScreen._buildSleepSchedulePicker"
+      ]
+    },
+    "old look": {
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "apart",
+    "why": "Nothing in the app opens the health part; the owner decides whether it comes back or goes."
+  }
+}

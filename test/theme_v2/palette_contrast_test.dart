@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/lavkoo_hero.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
 
 import 'worn.dart';
@@ -36,6 +38,23 @@ void main() {
       }
     });
   }
+
+  test('the header of a page can be read on the palest photograph', () {
+    final night = lookOf().night;
+    final ground = Color.alphaBlend(
+        LavkooEmergingPicture.night.withValues(alpha: EveningAbove.atItsFoot),
+        Colors.white);
+    final field = Color.alphaBlend(night.garden.fill, ground);
+
+    for (final (name, ink, under) in [
+      ('where to deliver', night.palette.text, ground),
+      ('the words above it', night.garden.secondInk, ground),
+      ('the arrow beside it', night.garden.sandText, ground),
+      ('what the field says', night.garden.secondInk, field),
+    ]) {
+      expect(contrast(ink, under), greaterThanOrEqualTo(4.5), reason: name);
+    }
+  });
 
   test('the theme takes its colours, corners and letters from the look', () {
     final look = lookOf({

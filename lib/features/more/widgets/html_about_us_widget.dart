@@ -1,16 +1,25 @@
-import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
-import 'package:html/parser.dart' as htmlparser;
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:html/parser.dart' as htmlparser;
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:syriapharmacy/common/page/lavkoo_call_or_write.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/garden_gate.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// Who the shop is: its gate stands open, and behind it follow its own words, what it wants, what it holds to, how it differs, and where it
+/// is found.
 class HtmlAboutUsWidget extends StatelessWidget {
   final String htmlString;
   final String title;
@@ -21,151 +30,228 @@ class HtmlAboutUsWidget extends StatelessWidget {
     required this.title,
   });
 
-  String _extractPlainText(String html) {
-    var document = htmlparser.parse(html);
-    return document.body?.text ?? html;
-  }
+  static const double _edge = 20;
+
+  bool get _saysSomething =>
+      (htmlparser.parse(htmlString).body?.text ?? htmlString).trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
-    final splashController =
-    Provider.of<SplashController>(context, listen: false);
-    final companyName =
-        splashController.configModel?.companyName ?? AppConstants.appName;
-    final companyPhone = splashController.configModel?.companyPhone ?? '';
-    final companyEmail = splashController.configModel?.companyEmail ?? '';
-    final websiteUrl = AppConstants.baseUrl;
-
-    final descriptionText = _extractPlainText(htmlString);
-
+    final shop =
+        Provider.of<SplashController>(context, listen: false).configModel;
     final palette = LavkooLook.of(context).palette;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-        child: Column(children: [
-          LavkooBrand(height: 64, onDark: LavkooLook.of(context).isDark),
-          const SizedBox(height: 14),
-          Text(companyName,
-              textAlign: TextAlign.center,
-              style: tajawalBlack.copyWith(fontSize: 22, color: palette.text)),
+      LavkooStage(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.only(top: 26),
+        label: shop?.companyName ?? AppConstants.appName,
+        child: const Column(children: [
+          LavkooBrand(height: 52, onDark: true),
+          SizedBox(height: 10),
+          GardenGate(opening: 1),
         ]),
       ),
-      if (descriptionText.trim().isNotEmpty)
-        LavkooPanel(
-          title: getTranslated('about_us', context),
-          icon: Icons.auto_awesome_outlined,
+      if (_saysSomething)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(_edge, 24, _edge, 0),
           child: HtmlWidget(
             htmlString,
-            onTapUrl: (String url) {
-              return launchUrl(Uri.parse(url),
-                  mode: LaunchMode.externalApplication);
-            },
+            onTapUrl: (url) =>
+                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
             textStyle: textRegular.copyWith(
-                fontSize: 15, height: 1.8, color: palette.mutedText),
+                fontSize: 16.5, height: 1.8, color: palette.text),
           ),
         ),
-      const _Said(
-          icon: Icons.track_changes_rounded,
-          title: 'about_mission',
-          words:
-              'about_mission_words'),
-      const _Said(
-          icon: Icons.visibility_outlined,
-          title: 'about_vision',
-          words:
-              'about_vision_words'),
-      LavkooPanel(
-        title: getTranslated('about_values', context),
-        icon: Icons.favorite_outline_rounded,
-        child: Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final value in const <String>[
-            'about_value_quality',
-            'about_value_trust',
-            'about_value_privacy',
-            'about_value_speed',
-            'about_value_customer',
-          ])
-            LavkooStatus(getTranslated(value, context)!, tone: LavkooTone.calm),
+      const _Said(title: 'about_mission', words: 'about_mission_words'),
+      const _Said(title: 'about_vision', words: 'about_vision_words'),
+      const _Values(),
+      const _Beside(),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 34, 16, 24),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _Name(getTranslated('contact_us', context)!),
+          const SizedBox(height: 14),
+          LavkooCallOrWrite(
+              telephone: shop?.companyPhone, email: shop?.companyEmail),
+          const SizedBox(height: 6),
+          LavkooRow(
+              icon: Icons.language_rounded,
+              title: getTranslated('about_website', context)!,
+              subtitle: Uri.parse(AppConstants.baseUrl).host,
+              onTap: () => launchUrl(Uri.parse(AppConstants.baseUrl))),
         ]),
       ),
-      LavkooPanel(
-        title: getTranslated('about_why_us', context),
-        icon: Icons.compare_arrows_rounded,
-        child: Table(children: [
-          _pair(context, 'about_ours', 'about_others', isHead: true),
-          _pair(context, 'about_ours_genuine',
-              'about_others_genuine'),
-          _pair(context, 'about_ours_support',
-              'about_others_support'),
-          _pair(context, 'about_ours_ease',
-              'about_others_ease'),
-          _pair(context, 'about_ours_delivery',
-              'about_others_delivery'),
-        ]),
-      ),
-      LavkooRows(title: getTranslated('contact_us', context), children: [
-        if (companyPhone.isNotEmpty)
-          LavkooRow(
-              icon: Icons.phone_outlined,
-              title: getTranslated('phone', context)!,
-              subtitle: '\u2066$companyPhone\u2069',
-              onTap: () => launchUrl(Uri.parse('tel:$companyPhone'))),
-        if (companyEmail.isNotEmpty)
-          LavkooRow(
-              icon: Icons.mail_outline_rounded,
-              title: getTranslated('email', context)!,
-              subtitle: companyEmail,
-              onTap: () => launchUrl(Uri.parse('mailto:$companyEmail'))),
-        LavkooRow(
-            icon: Icons.language_rounded,
-            title: getTranslated('about_website', context)!,
-            subtitle:
-                websiteUrl.replaceAll('https://', '').replaceAll('http://', ''),
-            onTap: () => launchUrl(Uri.parse(websiteUrl))),
-      ]),
     ]);
-  }
-
-  TableRow _pair(BuildContext context, String ours, String theirs,
-      {bool isHead = false}) {
-    final palette = LavkooLook.of(context).palette;
-
-    return TableRow(
-      decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: palette.border))),
-      children: [
-        for (final (index, words) in <String>[ours, theirs].indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-            child: Text(getTranslated(words, context)!,
-                style: (isHead || index == 0 ? textBold : textRegular).copyWith(
-                    fontSize: 14,
-                    height: 1.6,
-                    color: index == 0 ? palette.text : palette.mutedText)),
-          ),
-      ],
-    );
   }
 }
 
-class _Said extends StatelessWidget {
-  const _Said({required this.icon, required this.title, required this.words});
+/// The name of a part of the page.
+class _Name extends StatelessWidget {
+  const _Name(this.name);
 
-  final IconData icon;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Text(name,
+            style: textBold.copyWith(
+                fontSize: 16, color: LavkooLook.of(context).garden.sandText)),
+      );
+}
+
+/// What the shop wants, in letters as large as it means it.
+class _Said extends StatelessWidget {
+  const _Said({required this.title, required this.words});
+
   final String title;
   final String words;
 
   @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            HtmlAboutUsWidget._edge, 32, HtmlAboutUsWidget._edge, 0),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _Name(getTranslated(title, context)!),
+          const SizedBox(height: 6),
+          Text(getTranslated(words, context)!,
+              style: tajawalHeavy.copyWith(
+                  fontSize: 21,
+                  height: 1.6,
+                  color: LavkooLook.of(context).palette.text)),
+        ]),
+      );
+}
+
+/// What the shop holds to, each on an object of its own.
+class _Values extends StatelessWidget {
+  const _Values();
+
+  static const List<(LavkooScene, String)> _held = [
+    (LavkooScene.star, 'about_value_quality'),
+    (LavkooScene.rings, 'about_value_trust'),
+    (LavkooScene.lock, 'about_value_privacy'),
+    (LavkooScene.van, 'about_value_speed'),
+    (LavkooScene.heart, 'about_value_customer'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 38),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: HtmlAboutUsWidget._edge),
+            child: _Name(getTranslated('about_values', context)!),
+          ),
+          const SizedBox(height: 14),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final (object, name) in _held)
+                SizedBox(
+                  width: 108,
+                  child: Column(children: [
+                    LavkooMedal(
+                        size: 88,
+                        child: Center(
+                            child:
+                                LavkooStill(object, size: 60, hasHalo: false))),
+                    const SizedBox(height: 10),
+                    Text(getTranslated(name, context)!,
+                        textAlign: TextAlign.center,
+                        style: tajawalHeavy.copyWith(
+                            fontSize: 15,
+                            height: 1.35,
+                            color: LavkooLook.of(context).palette.text)),
+                  ]),
+                ),
+            ]),
+          ),
+        ]),
+      );
+}
+
+/// The shop beside others: its own column stands forward with a light on it.
+class _Beside extends StatelessWidget {
+  const _Beside();
+
+  static const List<String> _measured = [
+    'genuine',
+    'support',
+    'ease',
+    'delivery',
+  ];
+
+  static const double _ours = .56;
+
+  @override
   Widget build(BuildContext context) {
-    return LavkooPanel(
-      title: getTranslated(title, context),
-      icon: icon,
-      child: Text(getTranslated(words, context)!,
-          style: textRegular.copyWith(
-              fontSize: 15,
-              height: 1.8,
-              color: LavkooLook.of(context).palette.mutedText)),
+    final look = LavkooLook.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 40, 16, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _Name(getTranslated('about_why_us', context)!),
+        const SizedBox(height: 14),
+        Stack(children: [
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: (MediaQuery.sizeOf(context).width - 32) * _ours,
+            child: DecoratedBox(
+              decoration: PaneDecoration.of(look,
+                  kind: PaneKind.solid,
+                  isUnderLamp: true,
+                  outline: RoundOutline(look.cardCorners)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(children: [
+              _pair(context, 'about_ours', 'about_others', isHead: true),
+              for (final what in _measured)
+                _pair(context, 'about_ours_$what', 'about_others_$what'),
+            ]),
+          ),
+        ]),
+      ]),
     );
+  }
+
+  Widget _pair(BuildContext context, String ours, String theirs,
+      {bool isHead = false}) {
+    final palette = LavkooLook.of(context).palette;
+
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+        flex: (_ours * 100).round(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
+          child: Text(getTranslated(ours, context)!,
+              style: (isHead ? tajawalBlack : textBold).copyWith(
+                  fontSize: isHead ? 18 : 15,
+                  height: 1.5,
+                  color: palette.text)),
+        ),
+      ),
+      Expanded(
+        flex: ((1 - _ours) * 100).round(),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 11, 8, 11),
+          child: Text(getTranslated(theirs, context)!,
+              style: (isHead ? textBold : textRegular).copyWith(
+                  fontSize: isHead ? 16 : 14.5,
+                  height: 1.55,
+                  color: palette.mutedText)),
+        ),
+      ),
+    ]);
   }
 }

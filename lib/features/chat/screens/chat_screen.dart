@@ -1,32 +1,38 @@
 import 'dart:io';
-
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/common/page/lavkoo_skeleton.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/chat/widgets/talk.dart';
-import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:syriapharmacy/features/chat/domain/models/message_body.dart';
-import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
-import 'package:syriapharmacy/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
-import 'package:syriapharmacy/helper/date_converter.dart';
-import 'package:syriapharmacy/helper/image_size_checker.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
-import 'package:syriapharmacy/common/basewidget/no_internet_screen_widget.dart';
-import 'package:syriapharmacy/common/basewidget/paginated_list_view_widget.dart';
-import 'package:syriapharmacy/features/chat/widgets/message_bubble_widget.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/foundation.dart' as foundation;
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
+import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_entries.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_products.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
+import 'package:syriapharmacy/features/chat/domain/models/message_body.dart';
+import 'package:syriapharmacy/features/chat/domain/models/message_model.dart';
+import 'package:syriapharmacy/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
+import 'package:syriapharmacy/features/chat/widgets/message_bubble_widget.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk.dart';
+import 'package:syriapharmacy/features/chat/widgets/talk_head.dart';
+import 'package:syriapharmacy/features/shop/widgets/seller_card.dart';
+import 'package:syriapharmacy/helper/image_size_checker.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 class ChatScreen extends StatefulWidget {
   final int? id;
@@ -67,7 +73,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void initState() {
-    loadDaa();
+    _open();
     super.initState();
   }
 
@@ -78,10 +84,9 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> loadDaa() async {
-    await Provider.of<ChatController>(context, listen: false)
-        .getMessageList(context, widget.id, 1, userType: widget.userType);
-  }
+  Future<void> _open() => context
+      .read<ChatController>()
+      .getMessageList(context, widget.id, 1, userType: widget.userType);
 
   bool _isMediaExist(ChatController chatController) {
     return (chatController.pickedMediaStored?.isNotEmpty ?? false) ||
@@ -106,12 +111,12 @@ class _ChatScreenState extends State<ChatScreen> {
     final look = LavkooLook.of(context);
     final palette = look.palette;
     final chat = context.watch<ChatController>();
-    final messages = chat.messageModel?.message;
 
     return Scaffold(
       backgroundColor: palette.background,
-      body: Column(children: [
-        _head(look),
+      body: LavkooGround(
+          child: Column(children: [
+        _head(),
         if (widget.isShopOnVacation &&
             !isClosed &&
             !widget.isShopTemporaryClosed)
@@ -120,53 +125,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (!isClosed && widget.isShopTemporaryClosed)
           _notice(getTranslated("shop_available_message", context) ?? '',
               Icons.access_time_rounded),
-        Expanded(
-          child: messages == null
-              ? const SingleChildScrollView(
-                  physics: NeverScrollableScrollPhysics(),
-                  child:
-                      LavkooSkeleton(count: 6, height: 60, hasPicture: false))
-              : messages.isEmpty
-                  ? const NoInternetOrDataScreenWidget(isNoInternet: false)
-                  : SingleChildScrollView(
-                      controller: scrollController,
-                      reverse: true,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                      child: PaginatedListView(
-                        reverse: true,
-                        scrollController: scrollController,
-                        onPaginate: (int? offset) => chat.getMessageList(
-                            context, widget.id, offset ?? 1,
-                            reload: false),
-                        totalSize: chat.messageModel?.totalSize,
-                        offset: chat.messageModel?.offset,
-                        limit: chat.messageModel?.limit,
-                        itemView: ListView.builder(
-                          itemCount: messages.length,
-                          padding: EdgeInsets.zero,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          reverse: true,
-                          itemBuilder: (context, index) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (_willShowDate(index, chat.messageModel)
-                                    case final day?)
-                                  _Day(day),
-                                MessageBubbleWidget(
-                                    message: messages[index],
-                                    previous:
-                                        index == 0 ? null : messages[index - 1],
-                                    next: index == messages.length - 1
-                                        ? null
-                                        : messages[index + 1]),
-                              ]),
-                        ),
-                      ),
-                    ),
-        ),
+        Expanded(child: _said(chat)),
         if (chat.isSending)
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -196,7 +155,8 @@ class _ChatScreenState extends State<ChatScreen> {
               builder: (_) => CustomImagePickBottomSheet(chat)),
           onSend: () => _sendMessage(chat),
           above: [
-            if (chat.pickedMediaStored?.isNotEmpty ?? false) _pictures(chat),
+            if (chat.pickedMediaStored?.isNotEmpty ?? false)
+              _pictures(chat, look),
             if ((chat.pickedFiles?.isNotEmpty ?? false) && !chat.isLoading)
               _files(chat),
             if (chat.pickedFIleCrossMaxLimit ||
@@ -211,9 +171,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         if (chat.pickedFIleCrossMaxLength)
                           '${getTranslated('can_not_select_more_than', context)} ${AppConstants.maxLimitOfTotalFileSent.floor()} ${getTranslated('files', context)}',
                         if (chat.pickedFIleCrossMaxLimit)
-                          '${getTranslated('total_images_size_can_not_be_more_than', context)} ${AppConstants.maxLimitOfFileSentINConversation.floor()} MB',
+                          '${getTranslated('total_images_size_can_not_be_more_than', context)} ${keptApart('${AppConstants.maxLimitOfFileSentINConversation.floor()}\u00A0MB')}',
                         if (chat.singleFIleCrossMaxLimit)
-                          '${getTranslated('single_file_size_can_not_be_more_than', context)} ${AppConstants.maxSizeOfASingleFile.floor()} MB',
+                          '${getTranslated('single_file_size_can_not_be_more_than', context)} ${keptApart('${AppConstants.maxSizeOfASingleFile.floor()}\u00A0MB')}',
                       ].join('\n'),
                       style: textMedium.copyWith(
                           fontSize: 13, height: 1.5, color: palette.error)),
@@ -222,86 +182,115 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
           below: emojiPicker ? _faces(look) : null,
         ),
-      ]),
+      ])),
     );
   }
 
-  Widget _head(LavkooLook look) {
-    final palette = look.palette;
+  Widget _said(ChatController chat) {
+    final model = chat.messageModel;
+    final messages = model?.message;
+    if (messages == null) {
+      return Center(
+        child: chat.isTalkMissing
+            ? SingleChildScrollView(
+                child: LavkooEmpty(
+                    scene: LavkooScene.candleOut,
+                    title: getTranslated('could_not_be_read', context)!,
+                    action: CustomButton(
+                        buttonText: getTranslated('try_again', context),
+                        onTap: _open)),
+              )
+            : const LavkooRings(width: 72),
+      );
+    }
+    if (messages.isEmpty) {
+      return SingleChildScrollView(
+        child: LavkooEmpty(
+            scene: LavkooScene.chat,
+            title: getTranslated('no_talk_yet', context)!,
+            note: getTranslated('say_the_first_word', context)),
+      );
+    }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-          color: palette.surface,
-          border: Border(bottom: BorderSide(color: palette.border))),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-          child: Row(children: [
-            LavkooRoundButton(
-                icon: Icons.arrow_back_ios_new_rounded,
-                label: MaterialLocalizations.of(context).backButtonTooltip,
-                onTap: () => LavkooPage.leave(context)),
-            const SizedBox(width: 6),
-            if (widget.isDelivery)
-              ClipOval(
-                  child: CustomImageWidget(
-                      image: widget.image ?? '', width: 44, height: 44))
-            else
-              ShopFace(size: 46, picture: widget.image ?? ''),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return CustomScrollView(
+      controller: scrollController,
+      reverse: true,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          sliver: LavkooPager(
+            controller: scrollController,
+            onPaginate: (offset) => chat.getMessageList(
+                context, widget.id, offset,
+                reload: false, userType: widget.userType),
+            totalSize: model!.totalSize,
+            offset: model.offset,
+            limit: model.limit,
+            sliver: SliverList.builder(
+              itemCount: messages.length,
+              itemBuilder: (context, index) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(widget.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textBold.copyWith(
-                              fontSize: 16.5, color: palette.text)),
-                    ),
-                    Text(
-                        getTranslated(
-                            widget.isDelivery ? 'delivery-man' : 'vendor',
-                            context)!,
-                        style: textRegular.copyWith(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: palette.mutedText)),
+                    if (_willShowDate(index, model) case final day?) _Day(day),
+                    MessageBubbleWidget(
+                        message: messages[index],
+                        previous: index == 0 ? null : messages[index - 1],
+                        next: index == messages.length - 1
+                            ? null
+                            : messages[index + 1]),
                   ]),
             ),
-            if (widget.isDelivery)
-              LavkooRoundButton(
-                  icon: Icons.call_outlined,
-                  label: getTranslated('call', context)!,
-                  onTap: () => _launchUrl("tel:${widget.phone}")),
-          ]),
+          ),
         ),
-      ),
+      ],
+    );
+  }
+
+  Widget _head() {
+    final name = widget.name ?? '';
+    final picture = widget.image ?? '';
+
+    return TalkHead(
+      name: name,
+      note: getTranslated(
+          widget.isDelivery ? 'delivery-man' : 'vendor', context)!,
+      face: widget.isDelivery
+          ? LavkooMedal(
+              size: 52,
+              child: picture.isEmpty
+                  ? const LavkooStill(LavkooScene.van, size: 42)
+                  : CustomImageWidget(image: picture, width: 52, height: 52))
+          : ShopFace(size: 56, name: name, picture: picture),
+      trailing: widget.isDelivery
+          ? LavkooRoundGlass(
+              icon: Icons.call_outlined,
+              isLit: true,
+              label: getTranslated('call', context)!,
+              onTap: () => _launchUrl("tel:${widget.phone}"))
+          : null,
     );
   }
 
   Widget _notice(String words, IconData icon) {
-    final palette = LavkooLook.of(context).palette;
+    final look = LavkooLook.of(context);
 
-    return LavkooPanel(
-      margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 4, 6),
+    return LavkooPane(
+      kind: PaneKind.inset,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
       child: Row(children: [
-        Icon(icon, size: 20, color: palette.warning),
-        const SizedBox(width: 10),
+        Icon(icon, size: 21, color: look.garden.sandText),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(words,
               style: textMedium.copyWith(
-                  fontSize: 13.5, height: 1.5, color: palette.text)),
+                  fontSize: 14, height: 1.5, color: look.palette.text)),
         ),
-        IconButton(
-            tooltip: getTranslated('close', context),
-            onPressed: clickedOnClose,
-            icon:
-                Icon(Icons.close_rounded, size: 20, color: palette.mutedText)),
+        LavkooRoundButton(
+            icon: Icons.close_rounded,
+            label: getTranslated('close', context)!,
+            onTap: clickedOnClose),
       ]),
     );
   }
@@ -340,8 +329,8 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _pictures(ChatController chatController) => SizedBox(
-        height: 88,
+  Widget _pictures(ChatController chatController, LavkooLook look) => SizedBox(
+        height: 104,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -359,16 +348,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (media.isSvg ?? false)
                   SvgPicture.file(file, fit: BoxFit.cover)
                 else
-                  Image.file(file, fit: BoxFit.cover),
+                  Image.file(file,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          ColoredBox(color: look.palette.surfaceAlt)),
                 if (media.isVideo ?? false)
                   Center(
-                    child: IconButton.filled(
-                        onPressed: () => RouterHelper.getMediaViewerScreenRoute(
+                    child: LavkooRoundGlass(
+                        icon: Icons.play_arrow_rounded,
+                        label: getTranslated('open', context)!,
+                        onTap: () => RouterHelper.getMediaViewerScreenRoute(
                             clickedIndex: index,
                             localMedia:
                                 chatController.getXFileFromMediaFileModel(
-                                    chatController.pickedMediaStored ?? [])),
-                        icon: const Icon(Icons.play_arrow_rounded)),
+                                    chatController.pickedMediaStored ?? []))),
                   ),
               ]),
             );
@@ -412,15 +405,14 @@ class _ChatScreenState extends State<ChatScreen> {
                           ImageValidationHelper
                               .getFileSizeFromPlatformFileToString(file),
                           style: textRegular.copyWith(
-                              fontSize: 12.5, color: palette.mutedText)),
+                              fontSize: 13, color: palette.mutedText)),
                     ]),
               ),
-              IconButton(
-                  tooltip: getTranslated('delete', context),
-                  onPressed: () =>
-                      chatController.pickOtherFile(true, index: index),
-                  icon: Icon(Icons.close_rounded,
-                      size: 18, color: palette.error)),
+              LavkooRoundButton(
+                  icon: Icons.close_rounded,
+                  label: getTranslated('delete', context)!,
+                  onTap: () =>
+                      chatController.pickOtherFile(true, index: index)),
             ]),
           );
         },
@@ -443,8 +435,15 @@ class _ChatScreenState extends State<ChatScreen> {
           MessageBody(id: widget.id, message: _controller.text);
       chatController
           .sendMessage(messageBody, userType: widget.userType)
-          .then((value) {
-        _controller.clear();
+          .then((isSent) {
+        if (!mounted) return;
+        if (isSent) {
+          _controller.clear();
+        } else {
+          showCustomSnackBarWidget(
+              getTranslated('could_not_be_sent', context), context,
+              snackBarType: SnackBarType.error);
+        }
       });
     }
   }
@@ -457,13 +456,15 @@ class _ChatScreenState extends State<ChatScreen> {
         : null;
     DateTime? currentMessageDate = currentMessage.createdAt == null
         ? null
-        : DateTime.tryParse(currentMessage.createdAt!);
+        : DateTime.tryParse(currentMessage.createdAt!)?.toLocal();
     DateTime? nextMessageDate = nextMessage?.createdAt == null
         ? null
-        : DateTime.tryParse(nextMessage!.createdAt!);
+        : DateTime.tryParse(nextMessage!.createdAt!)?.toLocal();
     bool isFirst = index == ((messageModel.message?.length ?? 0) - 1);
     if (isFirst || (nextMessageDate?.day != currentMessageDate?.day)) {
-      return DateConverter.dateStringMonthYear(currentMessageDate);
+      return currentMessageDate == null
+          ? null
+          : dayInWords(context, currentMessageDate);
     }
     return null;
   }
@@ -476,13 +477,21 @@ class _Day extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+            color: look.garden.strongFill,
+            borderRadius: BorderRadius.circular(99)),
         child: Text(label,
-            textAlign: TextAlign.center,
-            style: textMedium.copyWith(
-                fontSize: 13, color: LavkooLook.of(context).palette.mutedText)),
-      );
+            style: textBold.copyWith(fontSize: 13.5, color: look.palette.text)),
+      ),
+    );
+  }
 }
 
 Future<void> _launchUrl(String url) async {

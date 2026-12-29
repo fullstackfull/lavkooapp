@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/shipping/order_tax.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 /// Which tax is in the total, under the tax of an order that crosses a border (H-189). Nothing at all under any other order.
 class OrderTaxNoteWidget extends StatelessWidget {
@@ -18,21 +18,19 @@ class OrderTaxNoteWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final TextStyle small =
-        textRegular.copyWith(fontSize: Dimensions.fontSizeSmall);
+    final palette = LavkooLook.of(context).palette;
+    final small = textRegular.copyWith(
+        fontSize: 13, height: 1.5, color: palette.mutedText);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (tax.rates != null) Text(tax.rates!, style: small),
-          Text(tax.standing, style: small),
-          if (tax.soldFrom != null) Text(tax.soldFrom!, style: small),
-          if (tax.notice != null)
-            Text(tax.notice!,
-                style:
-                    small.copyWith(color: Theme.of(context).colorScheme.error)),
+          for (final words in [tax.rates, tax.standing, tax.soldFrom])
+            if (words != null) Text(words, style: small),
+          if (tax.notice case final notice?)
+            Text(notice, style: small.copyWith(color: palette.warning)),
         ],
       ),
     );

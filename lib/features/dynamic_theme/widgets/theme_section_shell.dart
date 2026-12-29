@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
@@ -37,7 +38,7 @@ class ThemeSectionShell extends StatelessWidget {
   /// What stands above the heading, such as the banner of the category it is about.
   final Widget? lead;
 
-  /// A small picture before the heading, such as the mark of the brand it is about.
+  /// A picture before the heading, such as the door of the department it is about. The link to all of it then stands under the words.
   final Widget? mark;
 
   /// The title of a section its merchant gave none.
@@ -58,9 +59,19 @@ class ThemeSectionShell extends StatelessWidget {
   /// Whether [child] wraps each thing it holds in a [SectionPart].
   final bool hasParts;
 
+  /// The words that stand above it, or null where none do.
+  String? get written => hasHeading ? section.title ?? usualTitle : null;
+
   /// What a side measures until a merchant moves it. The look then says how far apart the sections
   /// of a phone's page stand.
   static const int _untouched = 40;
+
+  /// Whether a section with [settings] stands on the page itself, as wide as it and without air of its own above it.
+  static bool isBare(ThemeSettings settings) =>
+      settings.string('frame') != 'box' &&
+      settings.string('width') != 'narrow' &&
+      settings.string('background') == null &&
+      settings.integer('padding_top', _untouched) == _untouched;
 
   /// The air around a box, and the air inside it above and below what it holds.
   static const double _aroundBox = 12;
@@ -101,7 +112,7 @@ class ThemeSectionShell extends StatelessWidget {
     final asked = style.color(settings.string('background'));
     final band = (isBoxed ? null : asked) ??
         (hasOwnColours ? look.palette.background : null);
-    final title = hasHeading ? section.title ?? usualTitle : null;
+    final title = written;
     final eyebrow = hasHeading ? section.eyebrow ?? usualEyebrow : null;
     final subtitle = hasHeading ? section.subtitle : null;
 
@@ -167,7 +178,9 @@ class ThemeSectionShell extends StatelessWidget {
       width: double.infinity,
       color: band,
       padding: EdgeInsets.only(
-        top: _side(look, settings, 'padding_top'),
+        top: LavkooLead.of(context) == null
+            ? _side(look, settings, 'padding_top')
+            : 0,
         bottom: _side(look, settings, 'padding_bottom'),
       ),
       child: inside == page.width
@@ -294,8 +307,8 @@ class _Heading extends StatelessWidget {
     final aligned = centred
         ? TextAlign.center
         : atEnd
-            ? TextAlign.end
-            : TextAlign.start;
+            ? endOf(context)
+            : beginningOf(context);
 
     final heading =
         LavkooLook.of(context).typography.headingWeight;
@@ -371,11 +384,21 @@ class _Heading extends StatelessWidget {
         ? words
         : Row(mainAxisSize: MainAxisSize.min, children: [
             mark!,
-            const SizedBox(width: 12),
-            Flexible(child: words),
+            const SizedBox(width: 18),
+            Flexible(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    words,
+                    if (trailing case final trailing?) ...[
+                      const SizedBox(height: 8),
+                      trailing,
+                    ],
+                  ]),
+            ),
           ]);
 
-    if (trailing == null) {
+    if (trailing == null || mark != null) {
       return centred ? Center(child: text) : text;
     }
 

@@ -1,0 +1,13 @@
+{
+  "lib/features/wishlist/screens/wishlist_screen.dart#WishListScreen": {
+    "family": "wishlist",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is loved stands in arches on lit boards, two on each."
+  }
+}

@@ -46,6 +46,11 @@ class SearchProductService implements SearchProductServiceInterface {
   }
 
   @override
+  Future getProductsByIds(List<int> ids) async {
+    return searchProductRepositoryInterface.getProductsByIds(ids);
+  }
+
+  @override
   Future saveSearchProductName(String searchAddress) async {
     return await searchProductRepositoryInterface
         .saveSearchProductName(searchAddress);

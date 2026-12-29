@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show Response;
 import 'package:drift/drift.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -7,6 +8,7 @@ import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
 import 'package:syriapharmacy/features/order/domain/services/order_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/helper/newest_list.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/main.dart';
@@ -68,73 +70,99 @@ class OrderController with ChangeNotifier {
     await getOrderList(1, selectedType, type: type, refresh: true);
   }
 
-  Future<void> getOrderList(int offset, String status,
-      {String? type, bool refresh = false}) async {
+  final NewestList _history = NewestList();
+
+  /// Whether the shop did not give the history that was asked for last.
+  bool _isHistoryMissing = false;
+  bool get isHistoryMissing => _isHistoryMissing;
+
+  /// Reads a page of the history, or with the type `reorder` what the home page offers to order again. False where it did not come.
+  Future<bool> getOrderList(int offset, String status,
+      {String? type, bool refresh = false}) {
+    return type == 'reorder'
+        ? _readWhatCanBeOrderedAgain(status)
+        : _readTheHistory(offset, status, refresh: refresh);
+  }
+
+  Future<bool> _readTheHistory(int offset, String status,
+      {required bool refresh}) async {
     // The orders a customer sees are read and kept for the storefront they are on now; if they choose another while an answer is on its
     // way, that answer is neither shown nor kept.
     final String? storefront = StorefrontScope.current;
 
-    var localData = await _database.getCacheResponseById(AppConstants.orderUri);
-    if (!StorefrontScope.isCurrent(storefront)) return;
-
-    if (type == 'reorder') {
-      if (localData != null) {
-        deliveredOrderModel =
-            OrderModel.fromJson(jsonDecode(localData.response));
-        notifyListeners();
-      }
-    }
-
+    final int history = _history.askedFor(page: offset);
     if (offset == 1) {
       orderModel = null;
+      _isHistoryMissing = false;
       if (refresh) {
         notifyListeners();
       }
     }
 
-    ApiResponseModel apiResponse = await orderServiceInterface
-        .getOrderList(offset, status, type: type, market: _pickedMarket);
-    if (!StorefrontScope.isCurrent(storefront)) return;
+    final ApiResponseModel apiResponse = await orderServiceInterface
+        .getOrderList(offset, status, market: _pickedMarket);
+    if (!StorefrontScope.isCurrent(storefront) || !_history.isStill(history)) {
+      return true;
+    }
 
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      if (offset == 1) {
-        orderModel = OrderModel.fromJson(apiResponse.response?.data);
-        _rememberTheMarketsOf(orderModel);
-        if (type == 'reorder') {
-          deliveredOrderModel = OrderModel.fromJson(apiResponse.response?.data);
+    final bool hasCome = apiResponse.response?.statusCode == 200;
+    if (hasCome) {
+      _showPage(offset, OrderModel.fromJson(apiResponse.response?.data));
+    } else {
+      _isHistoryMissing = offset == 1;
+      ApiChecker.checkApi(apiResponse, isQuiet: true);
+    }
+    notifyListeners();
+    return hasCome;
+  }
 
-          if (localData != null) {
-            await _database.updateCacheResponse(
-                AppConstants.orderUri,
-                CacheResponseCompanion(
-                  endPoint: const Value(AppConstants.orderUri),
-                  header: Value(jsonEncode(apiResponse.response!.headers.map)),
-                  response: Value(jsonEncode(apiResponse.response!.data)),
-                ));
-          } else {
-            await _database.insertCacheResponse(
-              CacheResponseCompanion(
-                endPoint: const Value(AppConstants.orderUri),
-                header: Value(jsonEncode(apiResponse.response!.headers.map)),
-                response: Value(jsonEncode(apiResponse.response!.data)),
-              ),
-            );
-          }
-        }
-      } else {
-        orderModel!.orders!
-            .addAll(OrderModel.fromJson(apiResponse.response?.data).orders!);
-        _rememberTheMarketsOf(orderModel);
-        orderModel!.offset =
-            OrderModel.fromJson(apiResponse.response?.data).offset;
-        orderModel!.totalSize =
-            OrderModel.fromJson(apiResponse.response?.data).totalSize;
-      }
+  void _showPage(int offset, OrderModel page) {
+    if (offset == 1) {
+      orderModel = page;
+    } else {
+      orderModel!.orders!.addAll(page.orders!);
+      orderModel!.offset = page.offset;
+      orderModel!.totalSize = page.totalSize;
+    }
+    _rememberTheMarketsOf(page);
+  }
+
+  /// The delivered orders for the shelf of the home page, first as they were kept on the phone.
+  Future<bool> _readWhatCanBeOrderedAgain(String status) async {
+    final String? storefront = StorefrontScope.current;
+
+    final kept = await _database.getCacheResponseById(AppConstants.orderUri);
+    if (!StorefrontScope.isCurrent(storefront)) return true;
+    if (kept != null) {
+      deliveredOrderModel = OrderModel.fromJson(jsonDecode(kept.response));
+      notifyListeners();
+    }
+
+    final ApiResponseModel apiResponse =
+        await orderServiceInterface.getOrderList(1, status, type: 'reorder');
+    if (!StorefrontScope.isCurrent(storefront)) return true;
+
+    final bool hasCome = apiResponse.response?.statusCode == 200;
+    if (hasCome) {
+      deliveredOrderModel = OrderModel.fromJson(apiResponse.response?.data);
+      _rememberTheMarketsOf(deliveredOrderModel);
+      await _keep(apiResponse.response!, isKept: kept != null);
     } else {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
+    return hasCome;
+  }
+
+  Future<void> _keep(Response response, {required bool isKept}) async {
+    final CacheResponseCompanion row = CacheResponseCompanion(
+      endPoint: const Value(AppConstants.orderUri),
+      header: Value(jsonEncode(response.headers.map)),
+      response: Value(jsonEncode(response.data)),
+    );
+    isKept
+        ? await _database.updateCacheResponse(AppConstants.orderUri, row)
+        : await _database.insertCacheResponse(row);
   }
 
   /// Adds the markets an answer names to the ones this customer is known to have orders in.

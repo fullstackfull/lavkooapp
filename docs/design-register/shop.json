@@ -1,0 +1,54 @@
+{
+  "lib/features/shop/screens/all_shop_screen.dart#AllTopSellerScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The shops stand in panes that are all as high as the highest, each with its mark and its rating."
+  },
+  "lib/features/shop/screens/other_shops_screen.dart#OtherShopsScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A street of shop fronts, each with its own awning."
+  },
+  "lib/features/shop/screens/overview_screen.dart#ShopOverviewScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What a shop says of itself: its coupons as tickets, its departments as arches, its best sellers with their number."
+  },
+  "lib/features/shop/screens/shop_screen.dart#TopSellerProductScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "NotLoggedInBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The front of the shop with its awning and its hung-out sign, and the counter under it."
+  },
+  "lib/features/shop/screens/shops_again_screen.dart#ShopsAgainScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bags that were carried home stand on boards, and each of them leads back to its shop."
+  }
+}

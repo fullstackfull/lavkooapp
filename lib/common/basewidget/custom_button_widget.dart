@@ -5,7 +5,7 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
-class CustomButton extends StatefulWidget {
+class CustomButton extends StatelessWidget {
   final Function()? onTap;
   final String? buttonText;
   final bool isBuy;
@@ -16,7 +16,6 @@ class CustomButton extends StatefulWidget {
   final Color? loadingColor;
   final double? radius;
   final double? fontSize;
-  final String? leftIcon;
   final double? borderWidth;
   final bool isLoading;
   final double buttonHeight;
@@ -31,7 +30,6 @@ class CustomButton extends StatefulWidget {
     this.radius,
     this.textColor,
     this.fontSize,
-    this.leftIcon,
     this.borderColor,
     this.loadingColor = Colors.white,
     this.borderWidth,
@@ -39,67 +37,32 @@ class CustomButton extends StatefulWidget {
     this.buttonHeight = 45,
   });
 
-  @override
-  State<CustomButton> createState() => _CustomButtonState();
-}
-
-class _CustomButtonState extends State<CustomButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-      lowerBound: 0.95,
-      upperBound: 1.0,
-      value: 1.0,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// The same button in the shop's look, with the colours a caller asked for by hand given the role
-  /// they stand for.
-  Widget _worn(LavkooLook look) {
-    final palette = look.palette;
-    final isWhite = widget.backgroundColor == Colors.white;
-    final isDanger = widget.backgroundColor == palette.error;
-
-    return LavkooButton(
-      look: look,
-      label: widget.buttonText ?? '',
-      onTap: widget.onTap,
-      stage: widget.isLoading ? ButtonStage.working : ButtonStage.ready,
-      stageLabel: getTranslated('loading', context),
-      isQuiet: widget.isBorder || isWhite,
-      color: isWhite ? palette.surface : widget.backgroundColor,
-      borderColor: widget.borderColor,
-      textColor: isDanger
-          ? (look.isDark ? palette.background : Colors.white)
-          : widget.backgroundColor == null && widget.textColor == Colors.white
-              ? null
-              : widget.textColor,
-      icon: widget.leftIcon == null
-          ? null
-          : Image.asset(widget.leftIcon!, width: 20),
-      fontSize: widget.fontSize ?? 15,
-      // A finger needs 48; a button a caller made small on purpose sits in a row that is.
-      height: widget.buttonHeight < 45
-          ? widget.buttonHeight
-          : math.max(48, widget.buttonHeight),
-    );
-  }
-
+  /// The button in the shop's look, with the colours a caller asked for by hand given the role they
+  /// stand for.
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    return _worn(look);
+    final palette = look.palette;
+    final isWhite = backgroundColor == Colors.white;
+    final isDanger = backgroundColor == palette.error;
+
+    return LavkooButton(
+      look: look,
+      label: buttonText ?? '',
+      onTap: onTap,
+      stage: isLoading ? ButtonStage.working : ButtonStage.ready,
+      stageLabel: getTranslated('loading', context),
+      isQuiet: isBorder || isWhite,
+      color: isWhite ? palette.surface : backgroundColor,
+      borderColor: borderColor,
+      textColor: isDanger
+          ? (look.isDark ? palette.background : Colors.white)
+          : backgroundColor == null && textColor == Colors.white
+              ? null
+              : textColor,
+      fontSize: fontSize ?? 15,
+      // A finger needs 48; a button a caller made small on purpose sits in a row that is.
+      height: buttonHeight < 45 ? buttonHeight : math.max(48, buttonHeight),
+    );
   }
 }

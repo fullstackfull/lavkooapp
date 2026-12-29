@@ -1,0 +1,25 @@
+{
+  "lib/features/deep_link/screens/deep_link_gateway_screen.dart#DeepLinkGatewayScreen": {
+    "family": "deep_link",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "LinkToAnotherMarket"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The gate of the garden opens while the shop says where the link leads, and there is a way back all the time."
+  },
+  "lib/features/deep_link/widgets/link_to_another_market.dart#LinkToAnotherMarket": {
+    "family": "deep_link",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "picture files": 1
+    },
+    "state": "composed",
+    "composed": "The two countries stand as arches beside each other and the bag goes from one to the other.",
+    "keeps": "The picture files are the flags of the countries, which are what is chosen there."
+  }
+}

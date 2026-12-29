@@ -4,34 +4,37 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/product_shimmer_item_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_product_card.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
-import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
-import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/brand_shelf.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/clearance_rail.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/deal_panel.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/deal_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/department_entrance.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/set_in_its_box.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_carousel_dots.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_shop_header.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/under_glass.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/held_by_hand.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// Every product rail, whatever feeds it.
@@ -63,6 +66,12 @@ class ProductSectionRenderer extends SectionRenderer {
         // What this phone's customer opened, asked for by number.
         'recently_viewed',
       ];
+
+  /// Whether [section] shows products that are sold one by one, which the shop is asked for.
+  static bool sells(ThemeSectionSchema section) =>
+      section.source.isApi &&
+      section.type != 'bundle' &&
+      const ProductSectionRenderer().types.contains(section.type);
 
   /// A rail whose source names no endpoint has nothing to fetch and nothing inline to show.
   @override
@@ -196,7 +205,9 @@ class _ProductSectionState extends State<_ProductSection> {
     if (!section.settings.flag('products', true)) {
       if (!showClock) return const SizedBox.shrink();
       return ThemeSectionShell(
-          section: section, hasHeading: false, child: _flash(endsAt));
+          section: section,
+          hasHeading: false,
+          child: _flash(const [], endsAt));
     }
 
     return Consumer<DynamicThemeController>(
@@ -205,19 +216,35 @@ class _ProductSectionState extends State<_ProductSection> {
         if (response == null) _ensureDataRequested();
 
         final isOfAShop = section.type == 'vendor_showcase';
+        final isADeal = isAFlash || section.type == 'deal_of_the_day';
+        final plate = BrandPlate.of(section);
         final usualTitle = widget.usualTitle ??
-            section.settings.part('brand').string('name') ??
             (section.type == 'category_showcase' ? section.viewAll.label : null);
+        final hasHeading = !isOfAShop && !isADeal;
+        // What introduces a section by itself, such as the plate of a brand, is the way to all of it as well.
+        final trailing = hasHeading && plate == null
+            ? ThemeViewAll.forSection(section)
+            : null;
+        final lead = plate ?? GateOfDepartment.of(section);
+        final mark = DepartmentEntrance.of(section);
 
         if (response == null || controller.isSectionLoading(section)) {
           return ThemeSectionShell(
             section: section,
-            hasHeading: !isOfAShop,
-            trailing: isOfAShop ? null : ThemeViewAll.forSection(section),
+            hasHeading: hasHeading,
+            trailing: trailing,
+            lead: lead,
+            mark: mark,
             usualTitle: usualTitle,
             child: Column(children: [
               if (isOfAShop) ThemeShopHeader(section: section),
-              const ProductRailShimmer(),
+              if (section.type == 'deal_of_the_day')
+                DealStage.bones()
+              else ...[
+                if (isAFlash) const _DealBones(),
+                ProductRailShimmer(
+                    hasAction: section.settings.flag('add_to_cart', true)),
+              ],
             ]),
           );
         }
@@ -242,36 +269,28 @@ class _ProductSectionState extends State<_ProductSection> {
           children: [
             if (isOfAShop) ThemeShopHeader(section: section),
             if (section.type == 'category_showcase')
-              SectionPart(child: _InnerCategories(section: section)),
+              InnerDoors(section: section),
             if (isAFlash) ...[
-              _flash(showClock ? endsAt : null),
+              _flash(products, showClock ? endsAt : null),
               const SizedBox(height: 18),
             ],
             if (isOfTheDay)
               _ofTheDay(products.first, showClock ? endsAt : null)
             else
-              _layout(section, products),
+              _shown(section, products),
           ],
         );
-
-        final brand = section.settings.part('brand');
 
         return ThemeSectionShell(
           section: section,
           // A shop and a deal are introduced by what is drawn above their products.
-          hasHeading: !isOfAShop && !isAFlash && !isOfTheDay,
-          trailing: isOfAShop || isAFlash || isOfTheDay
-              ? null
-              : ThemeViewAll.forSection(section),
+          hasHeading: hasHeading,
+          trailing: trailing,
           hasParts: true,
-          lead: _CategoryBanner.of(section),
+          lead: lead,
           usualTitle: usualTitle,
           usualEyebrow: _usualEyebrow(context),
-          mark: section.type == 'brand_showcase' &&
-                  section.settings.flag('logo', true) &&
-                  brand.string('image') != null
-              ? _BrandMark(brand: brand)
-              : null,
+          mark: mark,
           child: content,
         );
       },
@@ -287,7 +306,7 @@ class _ProductSectionState extends State<_ProductSection> {
         _ => null,
       };
 
-  Widget _flash(DateTime? endsAt) {
+  Widget _flash(List<Product> products, DateTime? endsAt) {
     final section = widget.section;
 
     return DealPanel(
@@ -301,6 +320,7 @@ class _ProductSectionState extends State<_ProductSection> {
       endsAt: endsAt,
       isCentred: productLayoutFor(section.type, section.variant) !=
           ProductLayout.dealStrip,
+      photos: DealPanel.photosOf(products),
       button: getTranslated('shop_the_deal', context) ?? '',
       onTap: () => section.viewAll.isNone
           ? RouterHelper.getFlashDealScreenViewRoute(action: RouteAction.push)
@@ -310,38 +330,54 @@ class _ProductSectionState extends State<_ProductSection> {
 
   Widget _ofTheDay(Product product, DateTime? endsAt) {
     final section = widget.section;
-    final layout = productLayoutFor(section.type, section.variant);
-    final isSmall = layout == ProductLayout.dealCard;
 
-    return DealPanel(
+    return DealStage(
+      product: product,
+      place: switch (productLayoutFor(section.type, section.variant)) {
+        ProductLayout.dealCard => DealPlace.card,
+        ProductLayout.dealBanner => DealPlace.arch,
+        _ => DealPlace.beside,
+      },
+      name: section.uuid,
       eyebrow: section.eyebrow ?? getTranslated('deal_of_the_day', context),
-      title: section.title ?? section.source.title ?? product.name ?? '',
+      title: section.title ?? section.source.title,
       subtitle: section.subtitle,
       endsAt: endsAt,
-      hasDays: false,
-      isBeside: layout == ProductLayout.dealSplit,
-      button: getTranslated('shop_the_deal', context) ?? '',
-      onTap: () => const ThemeActionResolver().go(
-          context,
-          ThemeAction(
-              type: 'product', id: product.id, slug: product.slug)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: isSmall ? 260 : 320),
-        child: LayoutBuilder(
-          builder: (context, room) => SizedBox(
-            height: LavkooProductCard.heightOf(
-                context, LavkooLook.of(context), room.maxWidth,
-                hasAction: section.settings.flag('add_to_cart', true)),
-            child: ProductWidget(
-                productModel: product,
-                margin: 0,
-                productNameLine: 2,
-                showCartButton: section.settings.flag('add_to_cart', true),
-                style: ProductCardStyle.large),
-          ),
-        ),
-      ),
+      hasButton: section.settings.flag('add_to_cart', true),
     );
+  }
+
+  /// The products in the shape that belongs to what the section is about, or on the cards of the shop.
+  Widget _shown(ThemeSectionSchema section, List<Product> products) {
+    final settings = section.settings;
+    final hasButton = settings.flag('add_to_cart', true);
+    final columns =
+        productLayoutFor(section.type, section.variant) == ProductLayout.grid
+            ? ProductGrid.columnsOf(context, settings)
+            : null;
+
+    return switch (section.type) {
+      'brand_showcase' => BrandShelf(
+          products: products,
+          place: section.uuid,
+          columns: columns,
+          hasButton: hasButton),
+      'clearance_sale' => ClearanceRail(
+          products: products,
+          place: section.uuid,
+          columns: columns,
+          hasButton: hasButton),
+      'featured_deal' => UnderGlass(
+          products: products,
+          place: section.uuid,
+          columns: columns,
+          hasButton: hasButton),
+      'bundle' => SetInItsBox(
+          products: products,
+          place: section.uuid,
+          saving: settings.integer('discount', 0).clamp(0, 100)),
+      _ => _layout(section, products),
+    };
   }
 
   Widget _layout(ThemeSectionSchema section, List<Product> products) {
@@ -349,12 +385,15 @@ class _ProductSectionState extends State<_ProductSection> {
     final goesOn = section.settings.flag('autoplay', false) &&
         products.length > 1 &&
         (layout == ProductLayout.rail || layout == ProductLayout.carousel);
-    return goesOn
-        ? HeldByHand(
-            goesOnByItself: true,
-            isUnder: true,
-            builder: (_) => _arranged(layout, section, products))
-        : _arranged(layout, section, products);
+    return LavkooLevelCards(
+      hasShades: products.any(ProductWidget.offersShades),
+      child: goesOn
+          ? HeldByHand(
+              goesOnByItself: true,
+              isUnder: true,
+              builder: (_) => _arranged(layout, section, products))
+          : _arranged(layout, section, products),
+    );
   }
 
   Widget _arranged(ProductLayout layout, ThemeSectionSchema section,
@@ -362,7 +401,7 @@ class _ProductSectionState extends State<_ProductSection> {
     final showCart = section.settings.flag('add_to_cart', true);
     return switch (layout) {
       ProductLayout.grid =>
-        _Grid(section: section, products: products),
+        ProductGrid(settings: section.settings, products: products),
       ProductLayout.list => _List(products: products, showCart: showCart),
       ProductLayout.carousel => _Carousel(section: section, products: products),
       ProductLayout.spotlight =>
@@ -422,30 +461,49 @@ ProductLayout productLayoutFor(String type, String? variant) {
   };
 }
 
-/// A placeholder shaped like the rail it replaces.
-///
-/// The app's grid shimmer is the wrong shape here — dropped into a rail's height it overflows,
-/// which turns a loading state into a visible layout error. Matching the real cards' geometry is
-/// also what stops the page jumping when the products arrive.
+/// A row of products on its way, in the measures most rows have: without room for shades to pick.
 class ProductRailShimmer extends StatelessWidget {
-  const ProductRailShimmer({super.key});
+  const ProductRailShimmer({super.key, this.hasAction = true});
+
+  final bool hasAction;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: _railHeight(context),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-        itemCount: 4,
-        itemBuilder: (context, index) => Padding(
-          padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-          child: const SizedBox(
-              width: _railCard, child: ProductShimmerItemWidget()),
+  Widget build(BuildContext context) => LavkooLevelCards(
+        hasShades: false,
+        child: LavkooBones(
+          child: Builder(
+            builder: (context) => SizedBox(
+              height: _railHeight(context, hasAction: hasAction),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                padding:
+                    EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+                itemCount: 4,
+                separatorBuilder: (_, __) => const SizedBox(width: _railGap),
+                itemBuilder: (_, __) => const SizedBox(
+                    width: _railCard, child: ProductShimmerItemWidget()),
+              ),
+            ),
+          ),
         ),
-      ),
-    );
-  }
+      );
+}
+
+/// A deal on its way.
+class _DealBones extends StatelessWidget {
+  const _DealBones();
+
+  @override
+  Widget build(BuildContext context) => LavkooBones(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+              SectionEdge.of(context), 0, SectionEdge.of(context), 18),
+          child: LavkooBone(
+              height: 236,
+              outline: RoundOutline(LavkooLook.of(context).stageCorners)),
+        ),
+      );
 }
 
 /// A card of a row and the air after it: one and the most of a second across a phone, as on the
@@ -459,24 +517,14 @@ double _railHeight(BuildContext context, {bool hasAction = true}) =>
         hasAction: hasAction);
 
 
-
-/// A row is as high as its cards of [width]: what a photo and its words need at the size the reader asked for.
-double productRowHeight(BuildContext context, double width) {
-  final look = LavkooLook.of(context);
-
-  const margin = Dimensions.paddingSizeExtraSmall * 2;
-  return LavkooProductCard.heightOf(
-          context, look, width - margin) +
-      margin;
-}
-
 /// One large card, [share] of the screen wide.
 double _largeHeight(BuildContext context, double share) {
   final look = LavkooLook.of(context);
 
   final needed = LavkooProductCard.heightOf(
-      context, look, MediaQuery.sizeOf(context).width * share);
-  return needed.clamp(360, 470);
+      context, look, MediaQuery.sizeOf(context).width * share,
+      isLarge: true);
+  return needed.clamp(360, 560);
 }
 
 /// The default: a horizontally scrolling row of cards, which goes on by itself where its merchant
@@ -602,55 +650,61 @@ class _ProductRailState extends State<ProductRail> {
   }
 }
 
-/// A fixed grid. The merchant's column count is capped at three — four product cards across a
-/// phone leaves no room for a price and a name.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.section, required this.products});
+/// Products under each other, as many beside each other as the merchant wrote for this screen, or
+/// the look has for it. Null is on their way.
+class ProductGrid extends StatelessWidget {
+  const ProductGrid({super.key, required this.settings, required this.products});
 
-
-  final ThemeSectionSchema section;
-  final List<Product> products;
+  final ThemeSettings settings;
+  final List<Product>? products;
 
   /// More than this, and a card has no room for its price.
   static const int _mostColumns = 4;
+
+  /// The section's columns are of the website's page; a look has a phone's and a tablet's own, and gives way to the number the merchant
+  /// wrote for this very screen.
+  static int columnsOf(BuildContext context, ThemeSettings settings) =>
+      settings.forScreen(context, 'columns')?.clamp(1, _mostColumns) ??
+      LavkooLook.of(context)
+          .layout
+          .columnsAt(MediaQuery.sizeOf(context).width);
+
+  /// How many are drawn while they are on their way.
+  static const int _onTheirWay = 4;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    // The section's columns are of the website's page; a look has a phone's and a tablet's own,
-    // and gives way to the number the merchant wrote for this very screen.
-    final columns =
-        section.settings.forScreen(context, 'columns')?.clamp(1, _mostColumns) ??
-            look.layout.columnsAt(width);
-    final showCart = section.settings.flag('add_to_cart', true);
-
+    final columns = columnsOf(context, settings);
+    final showCart = settings.flag('add_to_cart', true);
     final side = SectionEdge.of(context);
     final gap = look.layout.gridGap;
-    final cardWidth =
-        (width - side * 2 - gap * (columns - 1)) / columns;
+    final card = (width - side * 2 - gap * (columns - 1)) / columns;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: side),
       clipBehavior: Clip.none,
-      itemCount: products.length,
+      itemCount: products?.length ?? _onTheirWay,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
-        childAspectRatio: 0.52,
-        mainAxisExtent: LavkooProductCard.heightOf(context, look, cardWidth,
-                hasAction: showCart),
+        mainAxisExtent: LavkooProductCard.heightOf(context, look, card,
+            hasAction: showCart),
         mainAxisSpacing: gap,
         crossAxisSpacing: gap,
       ),
-      itemBuilder: (context, index) => SectionPart(
-        index: index,
-        child: ProductWidget(
-            productModel: products[index],
-            margin: 0,
-            showCartButton: showCart),
-      ),
+      itemBuilder: (context, index) => switch (products) {
+        null => const LavkooBones(child: ProductShimmerItemWidget()),
+        final some => SectionPart(
+            index: index,
+            child: ProductWidget(
+                productModel: some[index],
+                margin: 0,
+                showCartButton: showCart),
+          ),
+      },
     );
   }
 }
@@ -777,203 +831,5 @@ class _List extends StatelessWidget {
             style: ProductCardStyle.horizontal),
       ),
     );
-  }
-}
-
-/// The mark of the brand a section is about, on the light plate its artwork was drawn for.
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.brand});
-
-  final ThemeSettings brand;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-
-    return Container(
-      width: 52,
-      height: 52,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: style.look.innerCorners,
-        border: Border.all(color: style.border),
-      ),
-      child: ExcludeSemantics(
-        child: CustomImageWidget(
-            image: brand.string('image')!, fit: BoxFit.contain),
-      ),
-    );
-  }
-}
-
-/// The categories inside the one a section shows, each a way into it.
-class _InnerCategories extends StatelessWidget {
-  const _InnerCategories({required this.section});
-
-  final ThemeSectionSchema section;
-
-  static const ThemeActionResolver _actions = ThemeActionResolver();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-    final settings = section.settings;
-    final inner = settings.flag('sub_categories', true)
-        ? settings
-            .part('showcase')
-            .parts('sub_categories')
-            .where((category) => category.string('name') != null)
-            .toList(growable: false)
-        : const <ThemeSettings>[];
-    if (inner.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault),
-        child: Row(children: [
-          for (final category in inner)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: ActionChip(
-                label: Text(category.string('name')!),
-                labelStyle: textMedium.copyWith(
-                    color: style.textPrimary, fontSize: 13),
-                backgroundColor: style.look.palette.surfaceAlt,
-                side: BorderSide(color: style.border),
-                shape: const StadiumBorder(),
-                onPressed: () => _actions.go(
-                  context,
-                  ThemeAction(
-                    type: 'category',
-                    id: category.integer('id', 0),
-                    slug: category.string('slug'),
-                    label: category.string('name'),
-                  ),
-                ),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// The banner of the category a section shows, above the section's own heading.
-class _CategoryBanner extends StatelessWidget {
-  const _CategoryBanner({required this.section, required this.picture});
-
-  /// The banner of [section], or null where it is about no category, or its category has none.
-  static Widget? of(ThemeSectionSchema section) {
-    final banner = section.settings.part('showcase').part('banner');
-    final picture = banner.string('image_mobile') ?? banner.string('image');
-
-    return section.type != 'category_showcase' ||
-            picture == null ||
-            !section.settings.flag('banner', true)
-        ? null
-        : _CategoryBanner(section: section, picture: picture);
-  }
-
-  final ThemeSectionSchema section;
-  final String picture;
-
-  static const ThemeActionResolver _actions = ThemeActionResolver();
-
-  @override
-  Widget build(BuildContext context) {
-    final edge = SectionEdge.of(context);
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(edge, 0, edge, 18),
-      child: _banner(
-          context,
-          section.settings.part('showcase').part('banner'),
-          picture,
-          BorderRadius.circular(
-              edge == 0 ? 0 : ThemeStyle.of(context).bannerRadius)),
-    );
-  }
-
-  /// The banner at the proportions it was drawn in, since it may carry its own words, with what the
-  /// merchant wrote beside it on its foot.
-  Widget _banner(BuildContext context, ThemeSettings banner, String picture,
-      BorderRadius corners) {
-    final style = ThemeStyle.of(context);
-    final link = banner.string('link');
-    final action = !banner.action.isNone
-        ? banner.action
-        : link == null
-            ? section.viewAll
-            : ThemeAction(type: 'url', url: link);
-    final title = banner.string('title');
-    final subtitle = banner.string('subtitle');
-    final button = banner.string('button_text');
-    final hasWords = title != null || subtitle != null || button != null;
-
-    Widget line(String words, double size, FontWeight weight) => Text(words,
-        textDirection: directionOf(words),
-        style: TextStyle(
-            color: Colors.white,
-            fontSize: size,
-            height: 1.4,
-            fontWeight: weight));
-
-    final drawn = ClipRRect(
-      borderRadius: corners,
-      child: ColoredBox(
-        // Where large letters need more room than the picture has.
-        color: hasWords ? ShadeUnderWords.night : style.surface,
-        child: Stack(
-          alignment: AlignmentDirectional.bottomStart,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                  minHeight: 72,
-                  maxHeight: MediaQuery.sizeOf(context).width * 1.2),
-              child: Semantics(
-                image: true,
-                label: title ?? section.title,
-                child: CustomImageWidget(
-                    image: picture,
-                    fit: BoxFit.fitWidth,
-                    width: double.infinity),
-              ),
-            ),
-            if (hasWords)
-              ShadeUnderWords(
-                reach: .5,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title != null) line(title, 16, FontWeight.w700),
-                      if (subtitle != null) line(subtitle, 13, FontWeight.w400),
-                      if (button != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: line(button, 13, FontWeight.w700),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-
-    return !_actions.isNavigable(action)
-        ? drawn
-        : InkWell(
-            borderRadius: corners,
-            onTap: () => _actions.go(context, action),
-            child: drawn,
-          );
   }
 }

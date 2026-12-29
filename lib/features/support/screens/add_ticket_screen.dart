@@ -1,26 +1,33 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_field_group.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/common/page/lavkoo_review.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/chat/widgets/talk.dart';
-import 'package:syriapharmacy/common/basewidget/custom_asset_image_widget.dart';
+import 'package:syriapharmacy/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
+import 'package:syriapharmacy/features/support/domain/models/request_kind.dart';
 import 'package:syriapharmacy/features/support/domain/models/support_ticket_body.dart';
-import 'package:syriapharmacy/features/support/widgets/priority_bottom_sheet_widget.dart';
-import 'package:syriapharmacy/features/support/widgets/support_ticket_type_widget.dart';
+import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
-import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
-import 'package:provider/provider.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_touch.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// A new request: what it is about stands on a shelf, and under it what happened is told.
 class AddTicketScreen extends StatefulWidget {
-  final TicketModel ticketModel;
   final int categoryIndex;
-  const AddTicketScreen(
-      {super.key, required this.ticketModel, required this.categoryIndex});
+  const AddTicketScreen({super.key, required this.categoryIndex});
 
   @override
   AddTicketScreenState createState() => AddTicketScreenState();
@@ -31,29 +38,32 @@ class AddTicketScreenState extends State<AddTicketScreen> {
   final TextEditingController _descriptionController = TextEditingController();
   final FocusNode _subjectNode = FocusNode();
   final FocusNode _descriptionNode = FocusNode();
-  final List<String> categories = [
-    'Website problem',
-    'Partner request',
-    'Complaint',
-    'Info Inquiry'
-  ];
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  late RequestKind _kind = RequestKind
+      .values[widget.categoryIndex.clamp(0, RequestKind.values.length - 1)];
+  bool _asksHowUrgent = false;
 
   @override
   void initState() {
     super.initState();
-    Provider.of<SupportTicketController>(context, listen: false)
-        .setInitialSelectedPriority();
+    context.read<SupportTicketController>().setInitialSelectedPriority();
+  }
+
+  @override
+  void dispose() {
+    _subjectController.dispose();
+    _descriptionController.dispose();
+    _subjectNode.dispose();
+    _descriptionNode.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final support = context.watch<SupportTicketController>();
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
 
     return LavkooPage(
-      title: getTranslated('add_new_ticket', context) ?? '',
-      subtitle: getTranslated(widget.ticketModel.title, context),
+      title: getTranslated('add_new_ticket', context)!,
       bottom: LavkooActionBar(
         child: CustomButton(
             isLoading: support.isLoading,
@@ -62,108 +72,168 @@ class AddTicketScreenState extends State<AddTicketScreen> {
       ),
       slivers: [
         SliverToBoxAdapter(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LavkooPanel(
-              padding: EdgeInsets.zero,
-              child: LavkooRow(
-                title: getTranslated('priority', context)!,
-                picture: CustomAssetImageWidget(widget.ticketModel.icon,
-                    width: 24, height: 24, fit: BoxFit.contain),
-                value: support.selectedPriority,
-                onTap: () => showModalBottomSheet(
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
-                    context: context,
-                    builder: (_) => const PriorityBottomSheetWidget()),
-              ),
-            ),
-            LavkooPanel(
-              child: Column(children: [
-                CustomTextFieldWidget(
-                    focusNode: _subjectNode,
-                    nextFocus: _descriptionNode,
-                    required: true,
-                    inputAction: TextInputAction.next,
-                    labelText: '${getTranslated('subject', context)}',
-                    hintText: getTranslated('write_your_subject', context),
-                    controller: _subjectController),
-                const SizedBox(height: 18),
-                CustomTextFieldWidget(
-                    required: true,
-                    focusNode: _descriptionNode,
-                    inputAction: TextInputAction.newline,
-                    hintText: getTranslated('issue_description', context),
-                    inputType: TextInputType.multiline,
-                    controller: _descriptionController,
-                    labelText: '${getTranslated('description', context)}',
-                    maxLines: 5),
-              ]),
-            ),
-            LavkooPanel(
-              title: getTranslated('images', context),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(spacing: 10, runSpacing: 10, children: [
-                      for (final (index, photo)
-                          in support.pickedImageFileStored.indexed)
-                        TalkPicture(
-                            onRemove: () =>
-                                support.pickMultipleImage(true, index: index),
-                            child: Image.file(File(photo.path),
-                                fit: BoxFit.cover)),
-                      Semantics(
-                        button: true,
-                        label: getTranslated('attachment', context),
-                        child: InkWell(
-                          onTap: () => support.pickMultipleImage(false),
-                          borderRadius: look.innerCorners,
-                          child: Container(
-                            width: 76,
-                            height: 76,
-                            decoration: BoxDecoration(
-                                color: palette.surfaceAlt,
-                                borderRadius: look.innerCorners,
-                                border: Border.all(color: palette.border)),
-                            child: Icon(Icons.add_photo_alternate_outlined,
-                                color: palette.primary),
-                          ),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 8),
-                    // Support takes the same photos as a return does.
-                    const MediaGuidanceWidget(of: 'refund_photo'),
-                  ]),
-            ),
-          ]),
+          child: Form(
+            key: _form,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LavkooHeading(getTranslated('what_is_it_about', context)!),
+                  _shelf(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 26, 16, 0),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _howUrgent(support),
+                          _whatHappened(),
+                          _pictures(support),
+                        ]),
+                  ),
+                ]),
+          ),
         ),
       ],
     );
   }
 
-  void _send(SupportTicketController supportTicketProvider) {
-    if (_subjectController.text.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('subject_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (_descriptionController.text.isEmpty) {
-      showCustomSnackBarWidget(
-          getTranslated('description_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else if (supportTicketProvider.selectedPriorityIndex == -1) {
-      showCustomSnackBarWidget(
-          getTranslated('priority_is_required', context), context,
-          snackBarType: SnackBarType.warning);
-    } else {
-      SupportTicketBody supportTicketModel = SupportTicketBody(
-          categories[widget.categoryIndex],
-          _subjectController.text,
-          _descriptionController.text,
-          supportTicketProvider.selectedPriorityEn);
+  Widget _shelf() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final kind in RequestKind.values)
+            Expanded(
+              child: _OnTheShelf(
+                  kind: kind,
+                  isChosen: kind == _kind,
+                  onTap: () {
+                    LavkooTouch.selection();
+                    setState(() => _kind = kind);
+                  }),
+            ),
+        ]),
+      );
 
-      supportTicketProvider.createSupportTicket(supportTicketModel);
-    }
+  Widget _howUrgent(SupportTicketController support) {
+    final isMissing = _asksHowUrgent && support.selectedPriorityIndex < 0;
+
+    return LavkooFieldGroup(
+      getTranslated('how_urgent_is_it', context)!,
+      children: [
+        Wrap(spacing: 10, runSpacing: 10, children: [
+          for (final (index, priority)
+              in support.priority.indexed.toList().reversed)
+            LavkooChip(getTranslated(priority, context)!,
+                isOn: index == support.selectedPriorityIndex,
+                onTap: () => support.setSelectedPriority(index)),
+        ]),
+        if (isMissing)
+          Text(getTranslated('priority_is_required', context)!,
+              style: textMedium.copyWith(
+                  fontSize: 13.5,
+                  height: 1.5,
+                  color: LavkooLook.of(context).palette.error)),
+      ],
+    );
+  }
+
+  Widget _whatHappened() => LavkooFieldGroup(
+        getTranslated('your_request', context)!,
+        children: [
+          CustomTextFieldWidget(
+              controller: _subjectController,
+              focusNode: _subjectNode,
+              nextFocus: _descriptionNode,
+              required: true,
+              inputAction: TextInputAction.next,
+              capitalization: TextCapitalization.sentences,
+              labelText: getTranslated('subject', context),
+              hintText: getTranslated('write_your_subject', context),
+              validator: (words) => ValidateCheck.validateEmptyText(
+                  words, 'subject_is_required')),
+          CustomTextFieldWidget(
+              controller: _descriptionController,
+              focusNode: _descriptionNode,
+              required: true,
+              inputAction: TextInputAction.newline,
+              inputType: TextInputType.multiline,
+              capitalization: TextCapitalization.sentences,
+              maxLines: 5,
+              labelText: getTranslated('description', context),
+              hintText: getTranslated('issue_description', context),
+              validator: (words) => ValidateCheck.validateEmptyText(
+                  words, 'description_is_required')),
+        ],
+      );
+
+  Widget _pictures(SupportTicketController support) => LavkooFieldGroup(
+        getTranslated('pictures_that_help', context)!,
+        children: [
+          LavkooPictures(
+            onAdd: () => support.pickMultipleImage(false),
+            children: [
+              for (final (index, photo)
+                  in support.pickedImageFileStored.indexed)
+                TalkPicture(
+                    onRemove: () =>
+                        support.pickMultipleImage(true, index: index),
+                    child: Image.file(File(photo.path), fit: BoxFit.cover)),
+            ],
+          ),
+          // Support takes the same photos as a return does.
+          const MediaGuidanceWidget(of: 'refund_photo'),
+        ],
+      );
+
+  void _send(SupportTicketController support) {
+    final isWritten = _form.currentState?.validate() ?? false;
+    setState(() => _asksHowUrgent = true);
+    if (!isWritten || support.selectedPriorityIndex < 0) return;
+
+    support.createSupportTicket(SupportTicketBody(
+        _kind.sent,
+        _subjectController.text,
+        _descriptionController.text,
+        support.selectedPriorityEn));
+  }
+}
+
+class _OnTheShelf extends StatelessWidget {
+  const _OnTheShelf(
+      {required this.kind, required this.isChosen, required this.onTap});
+
+  final RequestKind kind;
+  final bool isChosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final name = getTranslated(kind.words, context)!;
+
+    return LavkooPress(
+      onTap: onTap,
+      outline: const NicheOutline(),
+      isSelected: isChosen,
+      label: name,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(children: [
+            LavkooNiche(
+                width: 72,
+                height: 88,
+                isChosen: isChosen,
+                child: Center(child: LavkooStill(kind.scene, size: 58))),
+            const SizedBox(height: 8),
+            Text(name,
+                textAlign: TextAlign.center,
+                style: (isChosen ? tajawalHeavy : textMedium).copyWith(
+                    fontSize: 13.5,
+                    height: 1.35,
+                    color:
+                        isChosen ? look.palette.text : look.palette.mutedText)),
+          ]),
+        ),
+      ),
+    );
   }
 }

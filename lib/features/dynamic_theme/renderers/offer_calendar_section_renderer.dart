@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_button.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// The offers a merchant wrote down with their dates. Which of them is on is read from the clock of
@@ -131,7 +132,7 @@ class _OfferCard extends StatelessWidget {
 
     return Container(
       decoration: ground == null
-          ? look.card
+          ? PaneDecoration.of(look)
           : BoxDecoration(color: ground, borderRadius: look.cardCorners),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -148,7 +149,7 @@ class _OfferCard extends StatelessWidget {
                 if (title != null)
                   Text(title,
                       textDirection: directionOf(title),
-                      textAlign: side.text,
+                      textAlign: side.linesIn(context),
                       style: TextStyle(
                           color: ink ?? style.textPrimary,
                           fontSize: 19,
@@ -159,7 +160,7 @@ class _OfferCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(body,
                         textDirection: directionOf(body),
-                        textAlign: side.text,
+                        textAlign: side.linesIn(context),
                         style: TextStyle(
                             color: ink ?? style.mutedText,
                             fontSize: 16,
@@ -193,7 +194,7 @@ class _OfferCard extends StatelessWidget {
                   color: color, fontSize: 14, fontWeight: FontWeight.w700)),
         );
 
-    final primary = Theme.of(context).colorScheme;
+    final palette = style.look.palette;
     return switch (offer.when) {
       _When.now => Wrap(
           spacing: 10,
@@ -201,8 +202,8 @@ class _OfferCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             mark(getTranslated('on_now', context) ?? '',
-                color: ground ?? primary.onPrimary,
-                fill: ink ?? primary.primary),
+                color: ground ?? palette.onPrimary,
+                fill: ink ?? palette.primary),
             if (offer.ends != null)
               Text(said('until', 'ends_said'),
                   style:

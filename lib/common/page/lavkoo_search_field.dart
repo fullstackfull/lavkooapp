@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// Where something is looked for by its name: the glass on one side, what clears it and what starts it on the other.
+/// Where something is looked for by its name: a well let into the ground, with what clears it and
+/// the lamp that starts it at its end.
 class LavkooSearchField extends StatefulWidget {
   const LavkooSearchField({
     super.key,
@@ -25,6 +27,32 @@ class LavkooSearchField extends StatefulWidget {
   final VoidCallback? onClear;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// How every field of the shop that something is looked for with is drawn.
+  static InputDecoration drawnOn(LavkooLook look,
+      {required String hint, Widget? before, Widget? after}) {
+    final garden = look.garden;
+    OutlineInputBorder edge(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(99)),
+            borderSide: BorderSide(color: color, width: width));
+
+    return InputDecoration(
+      filled: true,
+      fillColor: look.isDark ? garden.fill : look.palette.surface,
+      hintText: hint,
+      hintMaxLines: 1,
+      hintStyle:
+          textRegular.copyWith(fontSize: 15, color: look.palette.mutedText),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+      border: edge(garden.strongLine),
+      enabledBorder: edge(garden.strongLine),
+      focusedBorder: edge(garden.sand, 1.6),
+      prefixIcon: before,
+      suffixIconConstraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+      suffixIcon: after,
+    );
+  }
 
   @override
   State<LavkooSearchField> createState() => _LavkooSearchFieldState();
@@ -58,12 +86,6 @@ class _LavkooSearchFieldState extends State<LavkooSearchField> {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final corners = BorderRadius.circular(look.shape.radiusButton.clamp(0, 28));
-    OutlineInputBorder edge(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-            borderRadius: corners,
-            borderSide: BorderSide(color: color, width: width));
 
     return TextField(
       controller: widget.controller,
@@ -72,42 +94,33 @@ class _LavkooSearchFieldState extends State<LavkooSearchField> {
       textInputAction: TextInputAction.search,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSearch,
-      style: textMedium.copyWith(fontSize: 15, color: palette.text),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: palette.surface,
-        hintText: widget.hint,
-        hintMaxLines: 1,
-        hintStyle: textRegular.copyWith(fontSize: 15, color: palette.mutedText),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        border: edge(palette.border),
-        enabledBorder: edge(palette.border),
-        focusedBorder: edge(palette.primary, 1.6),
-        suffixIconConstraints:
-            const BoxConstraints(minHeight: 48, minWidth: 48),
-        suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+      style: textMedium.copyWith(fontSize: 15, color: look.palette.text),
+      scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
+      decoration: LavkooSearchField.drawnOn(
+        look,
+        hint: widget.hint,
+        after: Row(mainAxisSize: MainAxisSize.min, children: [
           if (widget.controller.text.isNotEmpty)
             IconButton(
               tooltip: getTranslated('clear', context),
-              icon:
-                  Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
+              icon: Icon(Icons.close_rounded,
+                  size: 20, color: look.palette.mutedText),
               onPressed: () {
                 widget.controller.clear();
                 widget.onClear?.call();
               },
             ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
+            padding: const EdgeInsetsDirectional.only(end: 2),
             child: IconButton(
               tooltip: getTranslated('search', context),
-              style: IconButton.styleFrom(
-                  backgroundColor: palette.primary,
-                  foregroundColor: palette.onPrimary,
-                  minimumSize: const Size.square(40),
-                  tapTargetSize: MaterialTapTargetSize.padded,
-                  shape: RoundedRectangleBorder(borderRadius: corners)),
-              icon: const Icon(Icons.search_rounded, size: 21),
+              padding: EdgeInsets.zero,
+              icon: LavkooRoundPlate(
+                size: 42,
+                isLit: true,
+                child: Icon(Icons.search_rounded,
+                    size: 21, color: look.garden.lampInk),
+              ),
               onPressed: () => widget.onSearch(widget.controller.text),
             ),
           ),

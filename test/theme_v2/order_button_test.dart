@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 
 import 'worn.dart';
 
@@ -42,7 +43,7 @@ void main() {
 
       expect(find.text('Added'), findsNothing);
       expect(find.byIcon(Icons.check_rounded), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LavkooRings), findsOneWidget);
 
       orders.single.complete(true);
       await settle(tester);

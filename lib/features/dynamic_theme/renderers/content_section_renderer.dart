@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
@@ -13,21 +16,26 @@ import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/find_among.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/icon_and_words.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/scene_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
-import 'package:syriapharmacy/features/dynamic_theme/widgets/shade_under_words.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_picture.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/custom_theme_colors.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_emerging.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/utill/dimensions.dart';
 
 /// The sections whose content is entirely in the payload: trust badges, statistics, testimonials,
@@ -233,6 +241,9 @@ class _IconRow extends StatelessWidget {
 
   static const double _gap = 16;
 
+  /// How wide a screen is for two of them, measured in letters of the usual size.
+  static const double _leastForTwo = 300;
+
   @override
   Widget build(BuildContext context) {
     final side = SectionEdge.of(context);
@@ -242,15 +253,17 @@ class _IconRow extends StatelessWidget {
             : math.min(section.settings.integer('columns', 4),
                 math.max(1, section.blocks.length)));
 
-    // Two beside each other on a phone, under large letters each on a row of its own.
+    // Two beside each other on a phone. Where letters are too large for that, a word would be broken, and each has a row of its own.
+    final isNarrow = MediaQuery.sizeOf(context).width /
+            MediaQuery.textScalerOf(context).scale(1) <=
+        _leastForTwo;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: SectionColumns(
-        columns: columns == 2 && MediaQuery.textScalerOf(context).scale(1) > 1.4
-            ? 1
-            : columns.clamp(1, 6),
+        columns: columns == 2 && isNarrow ? 1 : columns.clamp(1, 6),
         gap: _gap,
         isLevel: true,
+        isFull: true,
         children: [
           for (final block in section.blocks) _badge(context, block.settings),
         ],
@@ -261,12 +274,6 @@ class _IconRow extends StatelessWidget {
   Widget _badge(BuildContext context, ThemeSettings settings) {
     final style = ThemeStyle.of(context);
     final corners = BorderRadius.circular(style.radius);
-
-    final Color tileColor = switch (dress) {
-      _Dress.dark => style.look.experience.dark.surface,
-      _Dress.plain => Colors.transparent,
-      _Dress.boxed => style.surface,
-    };
     final dark = style.look.experience.dark;
     final isDark = dress == _Dress.dark;
 
@@ -292,16 +299,17 @@ class _IconRow extends StatelessWidget {
             place: GlassPlace.hero,
             corners: corners,
             child: words)
-        : DecoratedBox(
-            decoration: BoxDecoration(
-              color: tileColor,
-              borderRadius: corners,
-              border: dress == _Dress.boxed
-                  ? Border.all(color: style.border)
-                  : null,
-            ),
-            child: words,
-          );
+        : switch (dress) {
+            _Dress.plain => words,
+            _Dress.dark => DecoratedBox(
+                decoration:
+                    BoxDecoration(color: dark.surface, borderRadius: corners),
+                child: words),
+            _Dress.boxed => DecoratedBox(
+                decoration: PaneDecoration.of(style.look,
+                    outline: RoundOutline(corners)),
+                child: words),
+          };
 
     if (!ContentSectionRenderer._tappable(settings)) return tile;
 
@@ -392,7 +400,22 @@ class _PriceTiles extends StatelessWidget {
 
   final ThemeSectionSchema section;
 
-  static const double _least = 118;
+  static const double _least = 136;
+
+  /// The night the words stand in: none over the middle of the picture, and enough of it behind
+  /// two lines at the foot, over a white picture as well.
+  static const Color _night = LavkooEmergingPicture.night;
+  static final LinearGradient _veil = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      _night.withValues(alpha: 0),
+      _night.withValues(alpha: .12),
+      _night.withValues(alpha: .7),
+      _night.withValues(alpha: .92),
+    ],
+    stops: const [0, .34, .6, 1],
+  );
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -400,8 +423,9 @@ class _PriceTiles extends StatelessWidget {
         child: SectionColumns(
           columns: section.settings.forScreen(context, 'columns')?.clamp(1, 6) ??
               _columnsOf(context, section.settings, 4),
-          gap: 16,
+          gap: 12,
           isLevel: true,
+          isFull: true,
           children: [
             for (final block in section.blocks) _tile(context, block.settings),
           ],
@@ -429,16 +453,16 @@ class _PriceTiles extends StatelessWidget {
           ),
           if (hasPicture)
             Positioned.fill(
-              child: ColoredBox(
-                  color: ShadeUnderWords.night.withValues(alpha: .66)),
+              child: DecoratedBox(decoration: BoxDecoration(gradient: _veil)),
             ),
           Container(
             constraints: const BoxConstraints(minHeight: _least),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(12),
+            alignment: hasPicture
+                ? AlignmentDirectional.bottomStart
+                : AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.all(14),
             child: Text(
               name ?? '',
-              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color:
                         hasPicture ? Colors.white : style.look.palette.onPrimary,
@@ -510,14 +534,11 @@ class _BubbleRow extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipOval(
-            child: SizedBox(
-              height: _size,
-              width: _size,
-              child: settings.string('image') != null
-                  ? ThemePicture(settings: settings)
-                  : ColoredBox(color: ThemeStyle.of(context).surface),
-            ),
+          LavkooMedal(
+            size: _size,
+            child: settings.string('image') != null
+                ? ThemePicture(settings: settings)
+                : LavkooLetter(title ?? ''),
           ),
           if (title != null)
             Padding(
@@ -587,120 +608,128 @@ class _TestimonialRail extends StatelessWidget {
 
 /// One customer's words: the stars they gave, what they said, who they are and what they bought.
 class _Quote extends StatelessWidget {
-  const _Quote({required this.settings, this.lines});
+  const _Quote({required this.settings, this.lines, this.isLeading = false});
 
   final ThemeSettings settings;
 
   /// How many lines of it are shown, or all of them.
   final int? lines;
 
+  /// Whether it is the one the others follow: written large, on a stage of its own.
+  final bool isLeading;
+
+  /// A short one stands beside others and keeps to its words.
+  bool get _isShort => lines != null;
+
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final said = settings.string('body');
-    final quote = said ?? settings.string('subtitle');
-    final author = settings.string('title') ?? settings.string('name');
-    final product = said == null ? null : settings.string('subtitle');
+    final pane = Builder(
+      builder: (context) => LavkooPane(
+        kind: isLeading ? PaneKind.stage : PaneKind.pane,
+        padding: EdgeInsets.all(_isShort ? 15 : 20),
+        child: SizedBox(width: double.infinity, child: _said(context)),
+      ),
+    );
+    return isLeading ? SectionNight(child: pane) : pane;
+  }
+
+  Widget _said(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final body = settings.string('body');
+    final quote = body ?? settings.string('subtitle');
     final stars = settings.decimal('rating', 0).round().clamp(0, 5);
 
-    // A short one stands beside others and keeps to its words.
-    final isShort = lines != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (stars > 0 || !_isShort)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              if (stars > 0) _starsOf(look, stars),
+              const Spacer(),
+              if (!_isShort)
+                Icon(Icons.format_quote_rounded,
+                    size: 34, color: look.garden.sand.withValues(alpha: .55)),
+            ]),
+          ),
+        if (quote != null)
+          Text(
+            quote,
+            textDirection: directionOf(quote),
+            textAlign: beginningOf(context),
+            maxLines: lines,
+            overflow: _isShort ? TextOverflow.ellipsis : null,
+            style: textMedium.copyWith(
+                color: look.palette.text,
+                fontSize: isLeading ? 20 : (_isShort ? 14 : 16),
+                height: isLeading ? 1.45 : 1.55,
+                fontWeight: isLeading ? FontWeight.w700 : FontWeight.w500),
+          ),
+        _signature(look,
+            author: settings.string('title') ?? settings.string('name'),
+            product: body == null ? null : settings.string('subtitle')),
+      ],
+    );
+  }
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isShort ? 15 : 20),
-      decoration: BoxDecoration(
-        color: style.surface,
-        borderRadius: BorderRadius.circular(style.radius),
-        border: Border.all(color: style.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!isShort)
-            Container(
-              width: 36,
-              height: 36,
-              margin: const EdgeInsets.only(bottom: 11),
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle, color: style.look.palette.surfaceAlt),
-              child: Icon(Icons.format_quote_rounded,
-                  size: 20, color: style.primary),
+  Widget _starsOf(LavkooLook look, int stars) => Semantics(
+        label: '$stars / 5',
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var star = 1; star <= 5; star++)
+            Icon(
+                star <= stars
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                size: 17,
+                color: look.garden.sand),
+        ]),
+      );
+
+  Widget _signature(LavkooLook look,
+      {required String? author, required String? product}) {
+    if (author == null && product == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.only(top: _isShort ? 8 : 16),
+      child: Row(children: [
+        if (author != null && !_isShort) ...[
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle, color: look.garden.strongFill),
+            child: ExcludeSemantics(
+              child: Text(author.characters.first,
+                  textScaler: TextScaler.noScaling,
+                  style: textBold.copyWith(
+                      color: look.palette.text, fontSize: 15)),
             ),
-          if (stars > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Semantics(
-                label: '$stars / 5',
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  for (var star = 1; star <= 5; star++)
-                    Icon(
-                        star <= stars
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        size: 16,
-                        color: BrandColors.star),
-                ]),
-              ),
-            ),
-          if (quote != null)
-            Text(
-              quote,
-              textDirection: directionOf(quote),
-              maxLines: lines,
-              overflow: isShort ? TextOverflow.ellipsis : null,
-              style: small?.copyWith(fontSize: 14, height: 1.6),
-            ),
-          if (author != null || product != null)
-            Padding(
-              padding: EdgeInsets.only(top: isShort ? 6 : 14),
-              child: Row(children: [
-                if (author != null && !isShort) ...[
-                  CircleAvatar(
-                    radius: 17,
-                    backgroundColor: style.primary,
-                    child: ExcludeSemantics(
-                      child: Text(author.characters.first,
-                          textScaler: TextScaler.noScaling,
-                          style: small?.copyWith(
-                              color: style.look.palette.onPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (author != null)
-                        Text(
-                          author,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: small?.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: style.textPrimary),
-                        ),
-                      if (product != null)
-                        Text(
-                          product,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: small?.copyWith(
-                              fontSize: 12, color: style.mutedText),
-                        ),
-                    ],
-                  ),
-                ),
-              ]),
-            ),
+          ),
+          const SizedBox(width: 11),
         ],
-      ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (author != null)
+                Text(author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textBold.copyWith(
+                        fontSize: 14, color: look.palette.text)),
+              if (product != null)
+                Text(product,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textRegular.copyWith(
+                        fontSize: 13, color: look.palette.mutedText)),
+            ],
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -781,6 +810,8 @@ class _FaqList extends StatelessWidget {
                         child: Text(
                           answer,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontSize: 14,
+                            height: 1.5,
                             color: style.mutedText,
                           ),
                         ),
@@ -893,16 +924,9 @@ class _FaqIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
-    final style = ThemeStyle.of(context);
-    final night = style.look.experience.dark;
-    final words = Theme.of(context).textTheme;
     final side = SectionSide.of(settings);
     final hasLink = ContentSectionRenderer._tappable(settings);
     final label = settings.string('button_text');
-    final eyebrow = section.eyebrow ?? getTranslated('help_center', context);
-    final title =
-        section.title ?? getTranslated('frequently_asked_questions', context);
-    final subtitle = section.subtitle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -910,61 +934,27 @@ class _FaqIntro extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
           child: SectionPart(
-            child: Container(
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                gradient: style.look.glow(night.surface),
-                borderRadius: BorderRadius.circular(style.bannerRadius),
-              ),
-              child: Column(
-                crossAxisAlignment: side.cross,
-                children: [
-                  if (eyebrow != null)
-                    Text(eyebrow,
-                        textAlign: side.text,
-                        style: words.bodySmall?.copyWith(
-                            color: night.mutedText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500)),
-                  if (title != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(title,
-                          textAlign: side.text,
-                          style: words.titleMedium?.copyWith(
-                              color: night.text,
-                              fontSize: 20,
-                              height: 1.4,
-                              fontWeight:
-                                  style.look.typography.headingWeight)),
+            child: SceneStage(
+              scene: LavkooScene.chat,
+              side: side,
+              words: (context) => _words(context, side),
+              below: (context) => [
+                if (label != null || hasLink) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: side.place,
+                    child: LavkooButton(
+                      look: LavkooLook.of(context),
+                      label: label ?? getTranslated('read_more', context) ?? '',
+                      air: 24,
+                      onTap: () => hasLink
+                          ? ContentSectionRenderer._tap(context, settings)
+                          : RouterHelper.getContactUsScreenRoute(
+                              action: RouteAction.push),
                     ),
-                  if (subtitle != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(subtitle,
-                          textAlign: side.text,
-                          style: words.bodySmall?.copyWith(
-                              color: night.mutedText,
-                              fontSize: 14,
-                              height: 1.6)),
-                    ),
-                  if (label != null || hasLink)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: LavkooButton(
-                        look: style.look,
-                        label: label ?? getTranslated('read_more', context) ?? '',
-                        color: night.text,
-                        textColor: night.background,
-                        air: 24,
-                        onTap: () => hasLink
-                            ? ContentSectionRenderer._tap(context, settings)
-                            : RouterHelper.getContactUsScreenRoute(
-                                action: RouteAction.push),
-                      ),
-                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -972,6 +962,36 @@ class _FaqIntro extends StatelessWidget {
         child,
       ],
     );
+  }
+
+  List<Widget> _words(BuildContext context, SectionSide side) {
+    final look = LavkooLook.of(context);
+    Widget words(String text, double size, double height, FontWeight weight,
+            Color color) =>
+        Text(text,
+            textAlign: side.linesIn(context),
+            textDirection: directionOf(text),
+            style: textRegular.copyWith(
+                fontSize: size,
+                height: height,
+                fontWeight: weight,
+                color: color));
+
+    return [
+      if (section.eyebrow ?? getTranslated('help_center', context)
+          case final eyebrow?)
+        words(eyebrow, 14, 1.4, FontWeight.w700, look.garden.sandText),
+      if (section.title ?? getTranslated('frequently_asked_questions', context)
+          case final title?)
+        words(title, 22, 1.35, look.typography.headingWeight,
+            look.palette.text),
+      if (section.subtitle case final subtitle?)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: words(subtitle, 14.5, 1.6, FontWeight.w400,
+              look.garden.secondInk),
+        ),
+    ];
   }
 }
 
@@ -1055,7 +1075,8 @@ class _TestimonialWall extends StatelessWidget {
           gap: 13,
           isLevel: isInRows,
           children: [
-            for (final block in section.blocks) _Quote(settings: block.settings),
+            for (final (index, block) in section.blocks.indexed)
+              _Quote(settings: block.settings, isLeading: index == 0),
           ],
         ),
       );
@@ -1125,6 +1146,7 @@ class _StatsPanel extends StatelessWidget {
         columns: section.settings.forScreen(context, 'columns')?.clamp(1, 4) ??
             _columnsOf(context, section.settings, 4),
         gap: 16,
+        isFull: true,
         children: [
           for (final (index, block) in blocks.indexed)
             SizedBox(
@@ -1167,8 +1189,6 @@ class _StatTile extends StatelessWidget {
       _StatsPanel._labelKeys.where((k) => settings.string(k) != value).toList(),
     );
     final style = ThemeStyle.of(context);
-    final palette =
-        isDark ? style.look.experience.dark : style.look.palette;
     final whole = int.tryParse(value ?? '');
     final prefix = settings.string('prefix') ?? '';
     final suffix = settings.string('suffix') ?? '';
@@ -1181,114 +1201,69 @@ class _StatTile extends StatelessWidget {
       if (prefix.isNotEmpty && !value.startsWith(prefix)) value = '$prefix$value';
       if (suffix.isNotEmpty && !value.endsWith(suffix)) value = '$value$suffix';
     }
-    final motion = LavkooMotion.of(context);
 
     final image = settings.string('image');
     final icon = _StatsPanel._iconFor(settings.string('icon'), label, index);
 
-    return Container(
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border),
-      ),
-      // The grid gives a tile a fixed height, so a long label or a large text scale made the column taller than its cell (the render matrix
-      // reports an overflow of 17 pixels): the content is scaled down to fit, wrapping at the width of the tile as before, and is unchanged
-      // when it already fits.
-      child: LayoutBuilder(
-        builder: (context, constraints) => FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: isDark ? palette.primary : palette.surfaceAlt,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: image != null
-                      ? Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: CustomImageWidget(image: image, fit: BoxFit.contain),
-                  )
-                      : Icon(icon,
-                          color: isDark ? palette.onPrimary : palette.primary,
-                          size: 26),
+    final tile = Builder(
+      builder: (context) => LavkooPane(
+        kind: isDark ? PaneKind.stage : PaneKind.pane,
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        // The grid gives a tile a fixed height, so a long label or large letters could make the
+        // column taller than its cell: it is made smaller there, and is unchanged where it fits.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: _figureAndLabel(
+                  LavkooLook.of(context),
+                  icon: image != null
+                      ? CustomImageWidget(image: image, fit: BoxFit.contain)
+                      : Icon(icon, size: 22, color: style.look.garden.sand),
+                  figure: value == null
+                      ? null
+                      : whole == null
+                          ? Text(value,
+                              maxLines: 1, style: _figureOf(context))
+                          : LavkooCount(
+                              value: whole.toDouble(),
+                              text: value,
+                              write: (reached) => written(reached.round()),
+                              from: counts ? 0 : null,
+                              style: _figureOf(context)),
+                  label: label,
                 ),
-                if (value != null) ...[
-                  const SizedBox(height: 12),
-                  _Counted(
-                    to: counts && motion.allowsAutoplay ? whole : null,
-                    written: written,
-                    whole: value,
-                    style: TextStyle(
-                      color: palette.text,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1,
-                    ),
-                  ),
-                ],
-                if (label != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: palette.mutedText,
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
+    return isDark ? SectionNight(child: tile) : tile;
   }
-}
 
-/// A number that counts up to itself once, or stands as it is written.
-class _Counted extends StatelessWidget {
-  const _Counted({
-    required this.to,
-    required this.written,
-    required this.whole,
-    required this.style,
-  });
+  static TextStyle _figureOf(BuildContext context) =>
+      LavkooLook.of(context).figure(32);
 
-  final int? to;
-  final String Function(int number) written;
-  final String whole;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget number(String words) => Text(
-          words,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          semanticsLabel: whole,
-          style: style,
-        );
-    if (to == null) return number(whole);
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: to!.toDouble()),
-      duration: const Duration(milliseconds: 1200),
-      curve: Curves.easeOutCubic,
-      builder: (context, reached, _) => number(written(reached.round())),
-    );
-  }
+  Widget _figureAndLabel(LavkooLook look,
+          {required Widget icon,
+          required Widget? figure,
+          required String? label}) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        LavkooMark(picture: icon, size: 44),
+        if (figure != null) ...[const SizedBox(height: 10), figure],
+        if (label != null) ...[
+          const SizedBox(height: 4),
+          Text(label,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: textRegular.copyWith(
+                  color: look.palette.mutedText, fontSize: 13)),
+        ],
+      ]);
 }
 
 /// The way to the shop's page in the phone's own store, with the picture and the words its

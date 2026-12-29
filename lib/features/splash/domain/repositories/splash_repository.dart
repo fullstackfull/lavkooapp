@@ -16,7 +16,8 @@ class SplashRepository implements SplashRepositoryInterface {
       final response = await dioClient!.get(AppConstants.configUri);
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
-      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
+          unanswered: ApiErrorHandler.neverAnswered(e));
     }
   }
 

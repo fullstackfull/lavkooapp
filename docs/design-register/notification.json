@@ -1,0 +1,23 @@
+{
+  "lib/features/notification/screens/notification_screen.dart#NotificationScreen": {
+    "family": "notification",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "NotificationDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What has not been opened yet stands in lit panes with its picture, the rest under its days."
+  },
+  "lib/features/notification/widget/notification_dialog_widget.dart#NotificationDialogWidget": {
+    "family": "notification",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The message is opened like a letter, and the round postmark of its day comes down on it."
+  }
+}

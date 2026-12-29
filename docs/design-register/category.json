@@ -1,0 +1,12 @@
+{
+  "lib/features/category/screens/category_screen.dart#CategoryScreen": {
+    "family": "category",
+    "kind": "page",
+    "holds": {
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Chips with a small arch stand over the products of the category, and an empty shelf shows a way on."
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
@@ -75,7 +76,7 @@ class _WrittenState extends State<_Written> {
               style: textBold.copyWith(fontSize: 14, color: palette.text)),
         ),
       ),
-      AnimatedSize(
+      LavkooGrows(
         duration: motion.duration,
         curve: motion.curve,
         alignment: Alignment.topCenter,

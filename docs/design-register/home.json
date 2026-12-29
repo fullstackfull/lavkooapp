@@ -1,0 +1,30 @@
+{
+  "lib/features/home/screens/home_screens.dart#HomePage": {
+    "family": "home",
+    "kind": "page",
+    "holds": {
+      "lists": 7,
+      "opens": [
+        "NotLoggedInBottomSheetWidget",
+        "ProductSigns.open"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The page begins with the picture of its merchant behind the header, and the first products stand on its foot before anything is scrolled."
+  },
+  "lib/features/home/screens/view_all_product_screen.dart#ViewAllProductScreen": {
+    "family": "home",
+    "kind": "page",
+    "holds": {
+      "lists": 4,
+      "opens": [
+        "NotLoggedInBottomSheetWidget",
+        "ProductSigns.open"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
+  }
+}

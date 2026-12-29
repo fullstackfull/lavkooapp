@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:add_to_cart_animation/add_to_cart_animation.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -28,7 +26,8 @@ import 'package:syriapharmacy/features/category/screens/category_screen.dart';
 import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/wishlist/screens/wishlist_screen.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/features/health/health_home_screen.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:provider/provider.dart';
 
 class DashBoardScreen extends StatefulWidget {
@@ -44,7 +43,6 @@ class DashBoardScreenState extends State<DashBoardScreen> {
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey();
   final PageStorageBucket bucket = PageStorageBucket();
   final ZoomDrawerController _drawerController = ZoomDrawerController();
-  final GlobalKey<CartIconKey> _cartNavKey = GlobalKey<CartIconKey>();
 
   bool singleVendor = false;
 
@@ -120,15 +118,17 @@ class DashBoardScreenState extends State<DashBoardScreen> {
       return const StorefrontMaintenanceScreen();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLtr =
         Provider.of<LocalizationController>(context, listen: false).isLtr;
 
     final look = LavkooLook.of(context);
+    final width = MediaQuery.sizeOf(context).width;
 
     return ZoomDrawer(
         controller: _drawerController,
+        menuScreenWidth: width,
         menuScreen: MenuScreen(
+          covered: width * .39,
           selectedIndex: _pageIndex,
           onItemSelected: (index) {
             _setPage(index);
@@ -155,19 +155,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
             }
             return;
           },
-          child: AddToCartAnimation(
-            cartKey: _cartNavKey,
-            height: 30,
-            width: 30,
-            opacity: 0.85,
-            dragAnimation: const DragToCartAnimationOptions(
-              rotation: true,
-            ),
-            jumpAnimation: const JumpAnimationOptions(),
-            createAddToCartAnimation: (addToCartAnimationMethod) {
-              AppConstants.runAddToCartAnimation = addToCartAnimationMethod;
-            },
-            child: Scaffold(
+          child: Scaffold(
               key: _scaffoldKey,
               // The page runs on beneath a bar that floats, and is told how much of it the bar covers.
               extendBody: look.components.navFloats,
@@ -180,9 +168,15 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                   children: [
                     for (final (place, tab) in _screens.indexed)
                       TickerMode(
-                        // A tab that is not on screen does not move, and holds no pane of glass.
+                        // A tab that is not on screen does not move, holds no pane of glass and sends no photo to another page.
                         enabled: place == _pageIndex,
-                        child: PageStorage(bucket: bucket, child: tab.screen),
+                        child: HeroMode(
+                          enabled: place == _pageIndex,
+                          child: LavkooComesUp(
+                            isShown: place == _pageIndex,
+                            child: PageStorage(bucket: bucket, child: tab.screen),
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -193,23 +187,14 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                       onTap: _setPage,
                       screens: _screens,
                     ),
-            ),
           ),
         ),
         borderRadius: 24.0,
-        // Disable showShadow because ZoomDrawer implements shadows by duplicating the entire
-        // mainScreen widget tree under different Transform parents, which violates the uniqueness 
-        // constraint of the GlobalKey (_cartNavKey) used by AddToCartIcon inside the mainScreen.
+        // ZoomDrawer makes its shadows by drawing the whole screen again, keys and all.
         showShadow: false,
         angle: isLtr ? -10.0 : 10.0,
-        drawerShadowsBackgroundColor: (isDark
-                ? Theme.of(context).scaffoldBackgroundColor
-                : Theme.of(context).primaryColor)
-            .withOpacity(0.3),
-        slideWidth: MediaQuery.of(context).size.width * 0.75,
-        menuBackgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : Theme.of(context).primaryColor,
+        slideWidth: width * 0.75,
+        menuBackgroundColor: PaneDecoration.stageOf(look.night).colors.last,
         mainScreenScale: 0.15,
         isRtl: !isLtr,
     );

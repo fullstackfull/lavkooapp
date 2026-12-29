@@ -6,10 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// What the whole app asks of a phone before it can start, answered on a computer: a folder of its own for its files, and nothing for the
-/// rest. A device answers these itself, so `integration_test` never comes here.
+/// What the whole app asks of a phone before it can start, answered on a computer: a folder of its own for its files, which goes with the test,
+/// and nothing for the rest. A device answers these itself, so `integration_test` never comes here.
 Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
   final Directory files = await Directory.systemTemp.createTemp('a-phone-');
+  addTearDown(() => files.delete(recursive: true));
   final TestDefaultBinaryMessenger phone = binding.defaultBinaryMessenger;
 
   setupFirebaseCoreMocks();

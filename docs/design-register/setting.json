@@ -1,0 +1,44 @@
+{
+  "lib/features/setting/screens/settings_screen.dart#SettingsScreen": {
+    "family": "setting",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "SelectCurrencyBottomSheetWidget",
+        "SelectLanguageBottomSheetWidget",
+        "_Levels"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "composed",
+    "composed": "Day and night are two small pictures of the app to choose from, language and country two cards.",
+    "keeps": "The picture files are the flags of the countries, which are what is chosen there."
+  },
+  "lib/features/setting/widgets/motion_settings_entry.dart#_Levels": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two rings show each amount of movement as it is chosen."
+  },
+  "lib/features/setting/widgets/select_currency_bottom_sheet_widget.dart#SelectCurrencyBottomSheetWidget": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The currencies are coins, the chosen one minted in the colour of the shop."
+  },
+  "lib/features/setting/widgets/select_language_bottom_sheet_widget.dart#SelectLanguageBottomSheetWidget": {
+    "family": "setting",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The languages are arches with a letter of each."
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/theme/experience/words_direction.dart';
 
 /// Measures of a section as they are meant for the screen it is on.
 ///
@@ -41,6 +42,13 @@ enum SectionSide {
   final WrapAlignment wrap;
   final TextAlign text;
   final AlignmentDirectional place;
+
+  /// The same side for words that are read the other way than the page they stand on.
+  TextAlign linesIn(BuildContext context) => switch (this) {
+        start => beginningOf(context),
+        center => TextAlign.center,
+        end => endOf(context),
+      };
 
   static SectionSide of(ThemeSettings settings) =>
       values

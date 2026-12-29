@@ -1,0 +1,12 @@
+{
+  "lib/features/coupon/screens/coupon_screen.dart#CouponList": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The tickets by what they give: free delivery side by side with its van, and what takes something off one under the other."
+  }
+}

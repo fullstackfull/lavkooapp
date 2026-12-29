@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/enums/local_caches_type_enum.dart';
 import 'package:syriapharmacy/localization/models/language_model.dart';
 import 'package:syriapharmacy/utill/images.dart';
@@ -35,7 +34,6 @@ class AppConstants {
   ///Flutter SDK 3.41.9
   static const bool demo = false;
 
-  static Function(GlobalKey)? runAddToCartAnimation;
 
   static const int imageQuality = 100;
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
@@ -110,6 +108,8 @@ class AppConstants {
   static const String searchUri = '/api/v1/products/filter';
   static const String getSuggestionProductName =
       '/api/v1/products/suggestion-product?guest_id=1&name=';
+  static const String productsByIdsUri =
+      '/api/v1/products/by-ids?guest_id=1&ids=';
   static const String configUri = '/api/v1/config';
   static const String addWishListUri =
       '/api/v1/customer/wish-list/add?product_id=';

@@ -25,6 +25,12 @@ class _OfflinePaymentScreenState extends State<OfflinePaymentScreen> {
   final GlobalKey<FormState> offlineFormKey = GlobalKey<FormState>();
 
   @override
+  void dispose() {
+    paymentController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final checkoutProvider = context.watch<CheckoutController>();
     final couponProvider = context.watch<CouponController>();

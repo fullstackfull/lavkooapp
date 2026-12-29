@@ -1,0 +1,88 @@
+{
+  "lib/features/order_details/screens/guest_track_order_screen.dart#GuestTrackOrderScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The dark road of an order that is not known yet, over a sheet with the two things that find it."
+  },
+  "lib/features/order_details/screens/order_details_screen.dart#OrderDetailsScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "CancelOrderDialogWidget",
+        "DeliveryManReviewDialogWidget",
+        "NotLoggedInBottomSheetWidget",
+        "OrderPaymentMethodBottomSheetWidget",
+        "RefundProductBottomSheetWidget",
+        "ReviewDialog",
+        "_WhatCanBeAsked"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The state of the order is a lit road to its door, its goods stand under their shop, and the bill is a torn slip."
+  },
+  "lib/features/order_details/widgets/cancel_order_dialog_widget.dart#CancelOrderDialogWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two rings that come apart over one question, and keeping the order as the first answer."
+  },
+  "lib/features/order_details/widgets/delivery_man_review_dialog_widget.dart#DeliveryManReviewDialogWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The courier in a round window, five stars that light up one after the other, and a field for words."
+  },
+  "lib/features/order_details/widgets/order_details_status_widget.dart#_WhatCanBeAsked": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two objects lie beside each other, the paper of the order and the parcel that goes back, and each is the way to what it shows."
+  },
+  "lib/features/order_details/widgets/order_offline_payment_screen.dart#OrderOfflinePaymentScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The slip of what is still owed comes out of its slot, over the form for the transfer."
+  },
+  "lib/features/order_details/widgets/order_payment_bottomsheet_widget.dart#OrderPaymentMethodBottomSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "WalletPaymentWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount that is still due stands on the stage of the way it is paid by, with the order and its first product under it, and the button says what will happen."
+  },
+  "lib/features/order_details/widgets/refund_product_bottomsheet.dart#RefundProductBottomSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "An open box over the goods of the order, each with the state its return is in."
+  }
+}

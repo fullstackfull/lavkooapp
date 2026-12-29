@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The field a section is searched with, for what already stands in it.
 class FindField extends StatelessWidget {
@@ -17,11 +20,7 @@ class FindField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-    OutlineInputBorder line(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-            borderRadius: BorderRadius.circular(999),
-            borderSide: BorderSide(color: color, width: width));
+    final look = LavkooLook.of(context);
 
     return Semantics(
       label: getTranslated(label, context),
@@ -30,17 +29,11 @@ class FindField extends StatelessWidget {
         onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         textInputAction: TextInputAction.search,
         autocorrect: false,
-        style: TextStyle(color: style.textPrimary, fontSize: 15),
-        decoration: InputDecoration(
-          hintText: getTranslated(hint, context),
-          hintStyle: TextStyle(color: style.mutedText, fontSize: 15),
-          prefixIcon: Icon(Icons.search_rounded, color: style.mutedText),
-          filled: true,
-          fillColor: style.surface,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          enabledBorder: line(style.border),
-          focusedBorder: line(style.primary, 2),
+        style: textMedium.copyWith(fontSize: 15, color: look.palette.text),
+        decoration: LavkooSearchField.drawnOn(
+          look,
+          hint: getTranslated(hint, context) ?? '',
+          before: Icon(Icons.search_rounded, color: look.garden.sandText),
         ),
       ),
     );
@@ -61,34 +54,8 @@ class ChoicePill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final style = ThemeStyle.of(context);
-
-    return Semantics(
-      selected: isChosen,
-      button: true,
-      child: Material(
-        color: isChosen ? style.primary : style.surface,
-        shape: StadiumBorder(
-            side: BorderSide(color: isChosen ? style.primary : style.border)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 46),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            child: Text(name,
-                style: TextStyle(
-                    color: isChosen
-                        ? style.look.palette.onPrimary
-                        : style.mutedText,
-                    fontSize: 15,
-                    fontWeight: isChosen ? FontWeight.w700 : FontWeight.w600)),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      LavkooChip(name, isOn: isChosen, onTap: onTap);
 }
 
 /// [words] as they are compared: Arabic is typed with and without its small marks, and with one

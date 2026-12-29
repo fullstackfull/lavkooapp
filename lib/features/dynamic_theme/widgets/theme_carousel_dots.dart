@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_spring.dart';
 
 /// Where you are in a slideshow, and how much of it is left.
 ///
@@ -36,11 +38,11 @@ class ThemeCarouselDots extends StatelessWidget {
         children: [
           for (var index = 0; index < count; index++)
             AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
+              duration: LavkooMotion.of(context).duration * .7,
+              curve: LavkooSpring.tight,
               margin: const EdgeInsets.symmetric(horizontal: 3),
               height: 6,
-              width: index == activeIndex ? 18 : 6,
+              width: index == activeIndex ? 22 : 6,
               decoration: BoxDecoration(
                 color: onImage
                     ? Colors.white.withValues(alpha: index == activeIndex ? .95 : .55)

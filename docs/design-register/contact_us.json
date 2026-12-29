@@ -1,0 +1,13 @@
+{
+  "lib/features/contact_us/screens/contact_us_screen.dart#ContactUsScreen": {
+    "family": "contact_us",
+    "kind": "page",
+    "holds": {
+      "fields": 5,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two ways to reach the shop at once, and a letter to it on the same page."
+  }
+}

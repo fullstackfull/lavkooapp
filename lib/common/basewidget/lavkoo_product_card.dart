@@ -1,20 +1,30 @@
-import 'package:syriapharmacy/common/basewidget/crossed_out_text.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_card_photos.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_shade_picker.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
+import 'package:syriapharmacy/common/page/lavkoo_name.dart';
+import 'package:syriapharmacy/common/page/lavkoo_photo_tile.dart';
+import 'package:syriapharmacy/common/page/lavkoo_price.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/theme/experience/product_photo.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What a badge on a product's photo is about, which decides its colour.
 enum BadgeRole { saving, fresh }
 
-/// A product in the shop's look: `signature` is a floating card, `framed` has a drawn frame, and
-/// `minimal` leaves both out. The photo reaches the edge of the card, as on the website.
+/// A product in the shop's look.
+///
+/// `signature` is a pane whose photograph reaches its edge and goes over into it, with what is done
+/// with the product in the corner of the photograph; `minimal` is a niche with the words under it on
+/// the page itself; `framed` sets the photograph into a pane and has a button of its own. The large
+/// card of a signature look is a photograph with the night under its words.
 ///
 /// It draws and nothing else. What a tap, the heart and the basket do belongs to the `ProductWidget`
 /// that fills it in. No glass and no blur here: there is one of these per product.
@@ -27,10 +37,10 @@ class LavkooProductCard extends StatelessWidget {
     required this.photo,
     required this.name,
     required this.meta,
-    required this.isRated,
     required this.price,
     required this.heart,
     required this.onTap,
+    this.rating,
     this.oldPrice,
     this.saving,
     this.badge,
@@ -54,13 +64,20 @@ class LavkooProductCard extends StatelessWidget {
   /// The product's further photos, in the look that lets them be swiped.
   final List<String> morePhotos;
   final String name;
+
+  /// Whose it is, on the line above the name.
   final String meta;
-  final bool isRated;
+
+  /// What customers gave it, and how many of them.
+  final (String, String)? rating;
   final String price;
   final String? oldPrice;
   final String? saving;
   final (String, BadgeRole)? badge;
   final Widget heart;
+
+  /// What is done with the product: in the corner of its photograph, or under its words where the
+  /// card [writesItsAction].
   final Widget? action;
   final VoidCallback onTap;
 
@@ -84,105 +101,152 @@ class LavkooProductCard extends StatelessWidget {
   final bool isRow;
 
   static const double actionHeight = 48;
-  static const double _wordsPadding = 10;
+  static const double _aboveTheAction = 8;
 
-  /// The height a card of [width] needs, words at the size the reader asked for.
-  static double heightOf(BuildContext context, LavkooLook look, double width,
-      {bool isCompact = false, bool hasAction = true}) {
-    return width / look.layout.imageAspect +
-        _wordsHeight(context, isCompact: isCompact) +
-        (_hasPicker(look) && !isCompact ? LavkooShadePicker.height : 0) +
-        (hasAction && !isCompact ? actionHeight : 0) +
-        _wordsPadding * 2;
-  }
+  /// Between the edge of a card and what lies in the corners of its photograph.
+  static const double _corner = 2;
+
+  /// What the heart in the other corner takes of the photograph's width.
+  static const double _besideTheHeart = 44;
+
+  static const double _metaSize = 13;
+  static const double _nameSize = 14.5;
+  static const double _priceSize = 19;
+  static const double _line = 1.3;
+
+  /// The widest a rating is written beside the brand.
+  static const double _ratingMost = 104;
+  static const double _besideTheMaker = 6;
+
+  /// Whether a card of this look has a button with words under its own, and not a round one in the
+  /// corner of its photograph.
+  static bool writesItsAction(LavkooLook look, {bool isLarge = false}) =>
+      isLarge || look.components.productCard == LookProductCard.framed;
 
   static bool _hasPicker(LavkooLook look) =>
       look.components.shades == LookShades.pick;
 
-  /// Between the last line of the words and what can be pressed under them.
-  static const double _aboveTheAction = 4;
+  static bool _isATile(LavkooLook look, {required bool isLarge}) =>
+      isLarge && look.components.productCard == LookProductCard.signature;
+
+  /// The height a card of [width] needs, words at the size the reader asked for.
+  static double heightOf(BuildContext context, LavkooLook look, double width,
+      {bool isCompact = false, bool isLarge = false, bool hasAction = true}) {
+    final style = look.components.productCard;
+    final photo = switch (style) {
+      LookProductCard.framed =>
+        (width - _frame * 2) / look.layout.imageAspect + _frame,
+      _ => width / look.layout.imageAspect,
+    };
+    final air = _airOf(style);
+    final hasButton =
+        hasAction && !isCompact && writesItsAction(look, isLarge: isLarge);
+
+    return (_isATile(look, isLarge: isLarge) ? photo * .74 : photo) +
+        air.vertical +
+        _wordsHeight(context, isCompact: isCompact, isLarge: isLarge) +
+        (_keepsPickerRoom(context, look) && !isCompact
+            ? LavkooShadePicker.height
+            : 0) +
+        (hasButton ? actionHeight + _aboveTheAction : 0);
+  }
+
+  static bool _keepsPickerRoom(BuildContext context, LavkooLook look) =>
+      _hasPicker(look) && LavkooLevelCards.haveShades(context);
+
+  /// Between the edge of a framed card and its photograph.
+  static const double _frame = 8;
+
+  static EdgeInsets _airOf(LookProductCard style) => switch (style) {
+        LookProductCard.minimal => const EdgeInsets.fromLTRB(4, 10, 4, 4),
+        _ => const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      };
 
   /// Every line a card may have is always given its room, so the prices and the buttons of a row
   /// stand level whatever each product has. The room a product does not use lies above its price.
-  static double _wordsHeight(BuildContext context, {required bool isCompact}) {
+  static double _wordsHeight(BuildContext context,
+      {required bool isCompact, required bool isLarge}) {
     final scaler = MediaQuery.textScalerOf(context);
-    return scaler.scale(11) * 1.35 +
+    final share = isLarge ? _large : 1.0;
+    return scaler.scale(_metaSize) * _line +
         2 +
-        scaler.scale(13.5) * 1.3 * 2 +
+        scaler.scale(_nameSize * share) * _line * 2 +
         4 +
-        scaler.scale(17) * 1.3 +
-        (isCompact ? 0 : scaler.scale(11.5) * 1.3 + 2 + _aboveTheAction);
+        (isCompact ? 0 : scaler.scale(_metaSize) * _line) +
+        scaler.scale(_priceSize * share) * _line;
   }
 
+  /// How much larger the words of a large card are.
+  static const double _large = 1.35;
+
   @override
-  Widget build(BuildContext context) =>
-      isRow ? _row(context) : _column(context);
-
-  Widget _column(BuildContext context) {
-    final style = look.components.productCard;
-    final isBare = style == LookProductCard.minimal;
-    final photoCorners = switch (style) {
-      LookProductCard.minimal => look.cardCorners,
-      LookProductCard.signature ||
-      LookProductCard.framed =>
-        BorderRadius.vertical(
-            top: Radius.circular(
-                (look.shape.radiusCard - 1).clamp(0, double.infinity))),
+  Widget build(BuildContext context) {
+    if (isRow) return _row(context);
+    if (_isATile(look, isLarge: isLarge)) return _tile(context);
+    return switch (look.components.productCard) {
+      LookProductCard.signature => _signature(context),
+      LookProductCard.minimal => _niche(context),
+      LookProductCard.framed => _framed(context),
     };
-    final picture = _photo(context, photoCorners);
+  }
 
-    return DecoratedBox(
-      decoration: switch (style) {
-        LookProductCard.signature => look.card,
-        LookProductCard.minimal => const BoxDecoration(),
-        LookProductCard.framed => BoxDecoration(
-            color: look.palette.surface,
-            borderRadius: look.cardCorners,
-            border: Border.all(color: look.palette.border, width: 1.2)),
-      },
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: look.cardCorners,
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, box) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (box.hasBoundedHeight)
-                  Expanded(child: picture)
-                else
-                  AspectRatio(
-                      aspectRatio: look.layout.imageAspect, child: picture),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: isBare ? 4 : _wordsPadding,
-                      vertical: _wordsPadding),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: _wordsHeight(context, isCompact: isCompact),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _words(context, hasRoomForOld: !isCompact),
-                        ),
-                      ),
-                      if (!isCompact &&
-                          (shadePicker != null ||
-                              _hasPicker(look) && box.hasBoundedHeight))
-                        SizedBox(
-                            height: LavkooShadePicker.height,
-                            child: shadePicker),
-                      if (!isCompact &&
-                          (action != null ||
-                              keepsActionRoom && box.hasBoundedHeight))
-                        SizedBox(height: actionHeight, child: action),
-                    ],
-                  ),
-                ),
-              ],
+  Widget _signature(BuildContext context) {
+    final outline = RoundOutline(look.cardCorners);
+    final garden = look.garden;
+
+    return LavkooPress(
+      onTap: onTap,
+      outline: outline,
+      child: DecoratedBox(
+        decoration: PaneDecoration(
+          outline: outline,
+          fill: LinearGradient(colors: [garden.paneOver, garden.paneOver]),
+          lineWidth: 0,
+          shade: PaneDecoration.paneShade(look),
+          isShadeUnderneath: true,
+        ),
+        child: LavkooWindow(
+          outline: outline,
+          isDimmed: false,
+          child: _overWords(
+            context,
+            _photo(context, goesOverInto: garden.paneOver),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _niche(BuildContext context) => LavkooPress(
+        onTap: onTap,
+        outline: RoundOutline(look.cardCorners),
+        child: _overWords(
+          context,
+          Stack(fit: StackFit.expand, children: [
+            LavkooWindow(
+              outline: NicheOutline(foot: look.shape.radiusCard.clamp(0, 24)),
+              child: _photo(context, hasCorners: false),
+            ),
+            ..._corners(context, isArched: true),
+          ]),
+        ),
+      );
+
+  Widget _framed(BuildContext context) {
+    final outline = RoundOutline(look.cardCorners);
+
+    return LavkooPress(
+      onTap: onTap,
+      outline: outline,
+      child: DecoratedBox(
+        decoration: PaneDecoration.of(look, outline: outline),
+        child: _overWords(
+          context,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_frame, _frame, _frame, 0),
+            child: LavkooWindow(
+              outline: RoundOutline(look.innerCorners),
+              child: _photo(context),
             ),
           ),
         ),
@@ -190,163 +254,292 @@ class LavkooProductCard extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context) => DecoratedBox(
-        decoration: look.card,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: look.cardCorners,
+  /// A photograph and the words under it, as high as they need to be or as they are given.
+  Widget _overWords(BuildContext context, Widget picture) => LayoutBuilder(
+        builder: (context, box) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (box.hasBoundedHeight)
+              Expanded(child: picture)
+            else
+              AspectRatio(aspectRatio: look.layout.imageAspect, child: picture),
+            Padding(
+              padding: _airOf(look.components.productCard),
+              child: _words(context, isLevel: box.hasBoundedHeight),
+            ),
+          ],
+        ),
+      );
+
+  Widget _tile(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SizedBox(
+          height: box.hasBoundedHeight
+              ? null
+              : heightOf(context, look, box.maxWidth, isLarge: true),
+          child: LavkooPhotoTile(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(children: [
-                SizedBox.square(
-                  dimension: 104,
-                  child: _photo(context, look.innerCorners, hasHeart: false),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ..._words(context, hasRoomForOld: true, isLoose: true),
-                      if (shadePicker != null) shadePicker!,
-                    ],
-                  ),
-                ),
-                Column(children: [heart, if (action != null) action!]),
-              ]),
+            photo: _photo(context, hasCorners: false),
+            atStart: _marks(context),
+            atEnd: Padding(
+                padding: const EdgeInsets.all(_corner + 4), child: heart),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            words: Builder(
+              builder: (context) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_metaLine(context) case final line?) ...[
+                    line,
+                    const SizedBox(height: 2),
+                  ],
+                  _nameOf(context, _nameSize * _large),
+                  if (shadePicker case final picker?)
+                    SizedBox(height: LavkooShadePicker.height, child: picker)
+                  else
+                    const SizedBox(height: 4),
+                  LavkooPrice(price,
+                      former: oldPrice, size: _priceSize * _large),
+                  if (action case final action?) ...[
+                    const SizedBox(height: _aboveTheAction),
+                    SizedBox(
+                        height: actionHeight,
+                        width: double.infinity,
+                        child: action),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
       );
 
-  List<Widget> _words(BuildContext context,
-      {required bool hasRoomForOld, bool isLoose = false}) {
-    final palette = look.palette;
-    final scaler = MediaQuery.textScalerOf(context);
-    final hasMeta = isRated || meta.isNotEmpty;
+  Widget _row(BuildContext context) => LavkooPane(
+        onTap: onTap,
+        padding: const EdgeInsets.all(10),
+        child: Row(children: [
+          LavkooNiche(
+            width: 92,
+            height: 114,
+            child: _photo(context, hasCorners: false),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_metaLine(context, mayBreak: true) case final line?) ...[
+                  line,
+                  const SizedBox(height: 2),
+                ],
+                _nameOf(context, _nameSize + .5),
+                const SizedBox(height: 6),
+                LavkooPrice(price,
+                    former: oldPrice, saving: saving, size: _priceSize),
+                if (isSoldOut)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: _soldOut(context),
+                  ),
+                if (shadePicker != null) shadePicker!,
+              ],
+            ),
+          ),
+          Column(children: [heart, if (action != null) action!]),
+        ]),
+      );
 
-    return [
-      if (hasMeta) ...[
+  /// The lines of a card from top to bottom, with what is not there left out above the price.
+  Widget _words(BuildContext context, {required bool isLevel}) {
+    final size = isLarge ? _large : 1.0;
+    final hasButton = !isCompact && writesItsAction(look, isLarge: isLarge);
+    final picker = isCompact ? null : shadePicker;
+    final keepsPickerRoom = picker != null ||
+        !isCompact && isLevel && _keepsPickerRoom(context, look);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         SizedBox(
-          height: scaler.scale(11) * 1.35,
-          child: Row(children: [
-            if (isRated) ...[
-              Icon(Icons.star_rounded,
-                  size: scaler.scale(12), color: palette.warning),
-              const SizedBox(width: 3),
+          height:
+              _wordsHeight(context, isCompact: isCompact, isLarge: isLarge) +
+                  (keepsPickerRoom ? LavkooShadePicker.height : 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_metaLine(context) case final line?) ...[
+                line,
+                const SizedBox(height: 2),
+              ],
+              _nameOf(context, _nameSize * size),
+              const Spacer(),
+              if (picker != null)
+                SizedBox(height: LavkooShadePicker.height, child: picker),
+              if (oldPrice case final former? when !isCompact)
+                LavkooFormerPrice(former, size: _metaSize),
+              SizedBox(
+                height:
+                    MediaQuery.textScalerOf(context).scale(_priceSize * size) *
+                        _line,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LavkooMoney(price,
+                      size: _priceSize * size, color: look.palette.primary),
+                ),
+              ),
             ],
-            Flexible(
-              child: Text(meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textRegular.copyWith(
-                      fontSize: 11, height: 1.35, color: palette.mutedText)),
+          ),
+        ),
+        if (hasButton && (action != null || keepsActionRoom && isLevel))
+          Padding(
+            padding: const EdgeInsets.only(top: _aboveTheAction),
+            child: SizedBox(height: actionHeight, child: action),
+          ),
+      ],
+    );
+  }
+
+  Widget _nameOf(BuildContext context, double size) => LavkooName(
+        isCompact ? name : withoutMaker(name, meta),
+        style: textBold.copyWith(
+            fontSize: size,
+            height: _line,
+            color: LavkooLook.of(context).palette.text),
+      );
+
+  /// Who makes it and what is thought of it, on one line or, where it [mayBreak], under each other.
+  Widget? _metaLine(BuildContext context, {bool mayBreak = false}) {
+    final letters = textRegular.copyWith(
+        fontSize: _metaSize,
+        height: _line,
+        color: LavkooLook.of(context).palette.mutedText);
+    final maker = meta.isEmpty
+        ? null
+        : Text(meta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: letters,
+            strutStyle: exactLines(letters));
+    final thought = switch (rating) {
+      null => null,
+      (final average, final many) => _stars(context, average, many, letters),
+    };
+    if (maker == null && thought == null) return null;
+
+    if (mayBreak) {
+      return Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [if (maker != null) maker, if (thought != null) thought],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, line) => Row(children: [
+        if (maker != null) Expanded(child: maker),
+        if (thought != null) ...[
+          if (maker != null) const SizedBox(width: _besideTheMaker),
+          ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth:
+                      line.maxWidth - (maker == null ? 0 : _besideTheMaker)),
+              child: thought),
+        ],
+      ]),
+    );
+  }
+
+  Widget _stars(BuildContext context, String average, String many,
+          TextStyle letters) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _ratingMost),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(children: [
+            Icon(Icons.star_rounded,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: LavkooLook.of(context).garden.sand),
+            const SizedBox(width: 2),
+            Text.rich(
+              TextSpan(
+                text: average,
+                style: letters.copyWith(
+                    color: LavkooLook.of(context).palette.text,
+                    fontWeight: FontWeight.w700),
+                children: [TextSpan(text: ' ($many)', style: letters)],
+              ),
+              textDirection: TextDirection.ltr,
             ),
           ]),
         ),
-        const SizedBox(height: 2),
-      ],
-      SizedBox(
-        height: isLoose ? null : scaler.scale(13.5) * 1.3 * 2,
-        child: Text(name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textMedium.copyWith(
-                fontSize: 13.5, height: 1.3, color: palette.text)),
-      ),
-      SizedBox(
-          height: hasMeta || isLoose ? 4 : 4 + scaler.scale(11) * 1.35 + 2),
-      SizedBox(
-        height: scaler.scale(17) * 1.3,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(price,
-              maxLines: 1,
-              style: robotoBold.copyWith(
-                  fontSize: isLarge ? 18 : 16.5, color: palette.primary)),
+      );
+
+  /// The photograph, or the photographs that are swiped, and what lies on it.
+  ///
+  /// Where it [goesOverInto] the pane it stands on there is no line between the two.
+  Widget _photo(BuildContext context,
+      {bool hasCorners = true, Color? goesOverInto}) {
+    final width = isRow ? null : _drawnWidth(context);
+
+    final photograph = ColoredBox(
+      color: look.garden.fill,
+      child: LavkooCardPhotos(
+        firstAddress: photo,
+        more: morePhotos,
+        first: KeyedSubtree(
+          key: photoKey,
+          child: SharedPhoto(
+            tag: heroTag,
+            child: CustomImageWidget(
+              image: photo,
+              fit: BoxFit.cover,
+              drawnWidth: width ?? 120,
+            ),
+          ),
         ),
       ),
-      if (hasRoomForOld) ...[
-        const SizedBox(height: 2),
-        SizedBox(
-          height: scaler.scale(11.5) * 1.3,
-          child: oldPrice == null
-              ? null
-              : Row(children: [
-                  Flexible(
-                    child: CrossedOutText(oldPrice!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textRegular.copyWith(
-                            fontSize: 11.5,
-                            height: 1.3,
-                            color: palette.mutedText)),
-                  ),
-                  if (saving != null && isRow)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 6),
-                      child: Text(saving!,
-                          textDirection: TextDirection.ltr,
-                          style: textBold.copyWith(
-                              fontSize: 11.5,
-                              height: 1.3,
-                              color: palette.error)),
-                    ),
-                ]),
-        ),
+    );
+
+    return Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+      if (goesOverInto case final pane?)
+        LavkooGoingOver(into: pane, child: photograph)
+      else ...[
+        photograph,
+        if (look.isDark)
+          const IgnorePointer(
+              child: ColoredBox(color: LavkooWindow.nightShade)),
       ],
-    ];
+      if (isSoldOut && !isRow) ...[
+        IgnorePointer(
+          child: ColoredBox(color: look.palette.surface.withValues(alpha: .5)),
+        ),
+        if (signs == null) Center(child: _soldOut(context)),
+      ],
+      if (hasCorners) ..._corners(context),
+    ]);
   }
 
-  Widget _photo(BuildContext context, BorderRadius corners,
-      {bool hasHeart = true}) {
-    final palette = look.palette;
+  double _drawnWidth(BuildContext context) => isLarge
+      ? MediaQuery.sizeOf(context).width
+      : MediaQuery.sizeOf(context).width * .62;
 
-    return ClipRRect(
-      borderRadius: corners,
-      child: Stack(fit: StackFit.expand, children: [
-        ColoredBox(
-          color: palette.surfaceAlt,
-          child: LavkooCardPhotos(
-            firstAddress: photo,
-            more: morePhotos,
-            first: SharedPhoto(
-              tag: heroTag,
-              child: CustomImageWidget(
-                  key: photoKey, image: photo, fit: BoxFit.contain),
-            ),
-          ),
-        ),
-        if (isSoldOut)
-          ColoredBox(
-            color: palette.surface.withValues(alpha: .62),
-            child: Center(
-              child: _Tag(
-                text: getTranslated('out_of_stock', context) ?? '',
-                color: palette.text,
-                ink: palette.background,
-                corners: BorderRadius.circular(99),
-              ),
-            ),
-          ),
-        if (badge != null)
+  Widget _soldOut(BuildContext context) => LavkooTag(
+        getTranslated('out_of_stock', context) ?? '',
+        color: look.palette.text,
+        ink: look.palette.background,
+      );
+
+  /// What lies in the corners of a photograph. An arch has none above: there they stand over it.
+  List<Widget> _corners(BuildContext context, {bool isArched = false}) => [
+        if (_marks(context) case final marks?)
           PositionedDirectional(
-            top: look.components.badge == LookBadge.corner ? 0 : 8,
-            start: look.components.badge == LookBadge.corner ? 0 : 8,
-            child: _badge(context, badge!),
-          ),
-        if (signs case final signs?)
-          PositionedDirectional(
-            top: badge == null ? 2 : 32,
-            start: 4,
-            end: badge == null ? 48 : 4,
+            top: isArched ? -4 : 0,
+            start: isArched ? -4 : 0,
+            end: _corner + _besideTheHeart,
             child: Align(
                 alignment: AlignmentDirectional.topStart,
                 heightFactor: 1,
-                child: signs),
+                child: marks),
           ),
         // One colour is no choice, and what is sold out offers none.
         if (shades.length > 1 &&
@@ -354,193 +547,161 @@ class LavkooProductCard extends StatelessWidget {
             !_hasPicker(look) &&
             look.components.shades != LookShades.none)
           PositionedDirectional(
-              bottom: 8,
-              start: 8,
-              end: 8,
-              child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  heightFactor: 1,
-                  child: _Shades(look: look, shades: shades))),
-        if (hasHeart) PositionedDirectional(top: 0, end: 0, child: heart),
-      ]),
+            bottom: 12,
+            start: 10,
+            end: 56,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: LavkooShades(shades),
+            ),
+          ),
+        PositionedDirectional(
+            top: isArched ? -4 : _corner,
+            end: isArched ? -4 : _corner,
+            child: heart),
+        if (action case final action?
+            when !isCompact && !writesItsAction(look, isLarge: isLarge))
+          PositionedDirectional(
+            bottom: _corner,
+            start: _corner,
+            end: _corner,
+            child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                heightFactor: 1,
+                child: action),
+          ),
+      ];
+
+  /// The badge, and under it what the shop wrote for the product. Where it wrote something, there
+  /// is no room in the middle of the photograph for what matters more than a saving: that nobody
+  /// can have it now.
+  Widget? _marks(BuildContext context) {
+    final saysSoldOut = isSoldOut && !isRow && signs != null;
+    final isCut = look.components.badge == LookBadge.corner && !saysSoldOut;
+    if (badge == null && signs == null) return null;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: _drawnWidth(context) * .7),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (saysSoldOut || badge != null)
+            Padding(
+              padding: isCut
+                  ? EdgeInsets.zero
+                  : const EdgeInsetsDirectional.only(top: 10, start: 10),
+              child: saysSoldOut ? _soldOut(context) : _badge(context, badge!),
+            ),
+          if (signs case final signs?)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                  top: badge == null && !saysSoldOut ? 2 : 0, start: 6),
+              child: signs,
+            ),
+        ],
+      ),
     );
   }
 
   Widget _badge(BuildContext context, (String, BadgeRole) badge) {
     final palette = look.palette;
     final (text, role) = badge;
-    final (color, ink) = switch (role) {
-      BadgeRole.saving => (palette.highlight, look.experience.light.text),
-      BadgeRole.fresh => (palette.primary, palette.onPrimary),
+    final corners = switch (look.components.badge) {
+      LookBadge.pill => BorderRadius.circular(99),
+      LookBadge.soft => BorderRadius.circular(8),
+      LookBadge.corner => BorderRadiusDirectional.only(
+              bottomEnd: Radius.circular(look.innerCorners.topLeft.x))
+          .resolve(Directionality.of(context)),
     };
-
-    return switch (look.components.badge) {
-      LookBadge.pill => _Tag(
-          text: text,
-          color: color,
-          ink: ink,
-          corners: BorderRadius.circular(99)),
-      LookBadge.soft => _Tag(
-          text: text,
-          color: Color.lerp(palette.surface, color, .22)!,
-          ink: palette.text,
-          corners: BorderRadius.circular(8)),
-      LookBadge.corner => _Tag(
-          text: text,
-          color: color,
-          ink: ink,
-          corners: BorderRadiusDirectional.only(
-                  bottomEnd: Radius.circular(look.innerCorners.topLeft.x))
-              .resolve(Directionality.of(context))),
-    };
+    if (role == BadgeRole.saving) return LavkooSaving(text, corners: corners);
+    final (ground, ink) =
+        LavkooSaving.coloursOf(look, palette.primary, ink: palette.onPrimary);
+    return LavkooTag(text, color: ground, ink: ink, corners: corners);
   }
 }
 
-class _Shades extends StatelessWidget {
-  const _Shades({required this.look, required this.shades});
+/// Cards that stand level with each other: each of them keeps the room for what one of them has.
+class LavkooLevelCards extends InheritedWidget {
+  const LavkooLevelCards(
+      {super.key, required this.hasShades, required super.child});
+
+  /// Whether shades can be picked on one of them.
+  final bool hasShades;
+
+  /// Where nobody says it, there may be one.
+  static bool haveShades(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<LavkooLevelCards>()
+          ?.hasShades ??
+      true;
+
+  @override
+  bool updateShouldNotify(LavkooLevelCards old) => old.hasShades != hasShades;
+}
+
+/// The shades of a product as its look tells them: how many there are, or the first of them as dots.
+class LavkooShades extends StatelessWidget {
+  const LavkooShades(this.shades, {super.key, this.isBare = false, this.ink});
 
   static const int _mostDots = 4;
 
-  final LavkooLook look;
   final List<Color?> shades;
+
+  /// Among words rather than on a photograph, where they need no plate to be seen on.
+  final bool isBare;
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
     final palette = look.palette;
     final told = '${getTranslated('shades', context) ?? ''}: ${shades.length}';
-    final letters =
-        textMedium.copyWith(fontSize: 11, height: 1.5, color: palette.text);
+    final letters = textMedium.copyWith(
+        fontSize: 13, height: 1.35, color: ink ?? palette.text);
     final drawn = shades.nonNulls.take(_mostDots).toList();
     final more = shades.length - drawn.length;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-          color: palette.surface.withValues(alpha: .94),
-          borderRadius: BorderRadius.circular(99)),
+      padding: isBare
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: isBare
+          ? null
+          : BoxDecoration(
+              color: palette.surface.withValues(alpha: .92),
+              borderRadius: BorderRadius.circular(99)),
       child: look.components.shades == LookShades.count
           ? Text(told,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: letters)
           : Semantics(
               label: told,
               excludeSemantics: true,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                for (final (index, shade) in drawn.indexed)
-                  Container(
-                    width: 14,
-                    height: 14,
-                    margin:
-                        EdgeInsetsDirectional.only(start: index > 0 ? 4 : 0),
-                    decoration: BoxDecoration(
-                        color: shade,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: palette.border)),
-                  ),
-                if (more > 0)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 6),
-                    child: Text('+$more',
-                        textDirection: TextDirection.ltr,
-                        style: letters.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-              ]),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (final (index, shade) in drawn.indexed)
+                    Container(
+                      width: 14,
+                      height: 14,
+                      margin:
+                          EdgeInsetsDirectional.only(start: index > 0 ? 4 : 0),
+                      decoration: BoxDecoration(
+                          color: shade,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: palette.border)),
+                    ),
+                  if (more > 0)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 6),
+                      child: Text('+$more',
+                          textDirection: TextDirection.ltr,
+                          style: letters.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                ]),
+              ),
             ),
     );
   }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag({
-    required this.text,
-    required this.color,
-    required this.ink,
-    required this.corners,
-  });
-
-  final String text;
-  final Color color;
-  final Color ink;
-  final BorderRadius corners;
-
-  /// "−15%" and "#1" are read from the left in every language, with the sign before the number.
-  static final RegExp _isANumber = RegExp(r'^[#−\d%]+$');
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: color, borderRadius: corners),
-        child: Text(text,
-            maxLines: 1,
-            textDirection: _isANumber.hasMatch(text) ? TextDirection.ltr : null,
-            style: textBold.copyWith(fontSize: 11, height: 1.3, color: ink)),
-      );
-}
-
-/// Less and more of what is already in the basket, each side of the count.
-class LavkooStepper extends StatelessWidget {
-  const LavkooStepper({
-    super.key,
-    required this.look,
-    required this.quantity,
-    required this.isRemoving,
-    required this.isBusy,
-    required this.onLess,
-    required this.onMore,
-  });
-
-  final LavkooLook look;
-  final int quantity;
-
-  /// The next step down takes the product out of the basket.
-  final bool isRemoving;
-
-  /// The server is being asked: the count stays the one it last confirmed.
-  final bool isBusy;
-  final VoidCallback onLess;
-  final VoidCallback onMore;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = look.palette;
-    final words = getTranslated('quantity', context) ?? '';
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.surfaceAlt,
-        borderRadius: BorderRadius.circular(look.shape.radiusButton),
-      ),
-      child: Row(children: [
-        _step(
-          '$words -',
-          isRemoving ? Icons.delete_outline_rounded : Icons.remove_rounded,
-          isRemoving ? palette.error : palette.text,
-          onLess,
-        ),
-        Expanded(
-          child: Center(
-            child: AnimatedOpacity(
-              duration: LavkooMotion.of(context).duration * .4,
-              opacity: isBusy ? .45 : 1,
-              child: Text('$quantity',
-                  style:
-                      robotoBold.copyWith(fontSize: 15, color: palette.text)),
-            ),
-          ),
-        ),
-        _step('$words +', Icons.add_rounded, palette.primary, onMore),
-      ]),
-    );
-  }
-
-  Widget _step(String label, IconData icon, Color color, VoidCallback onTap) =>
-      Semantics(
-        button: true,
-        label: label,
-        child: InkResponse(
-          radius: 24,
-          onTap: onTap,
-          child: SizedBox(
-              width: 48, height: 48, child: Icon(icon, size: 19, color: color)),
-        ),
-      );
 }

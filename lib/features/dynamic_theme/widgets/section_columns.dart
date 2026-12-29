@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
@@ -13,6 +15,7 @@ class SectionColumns extends StatelessWidget {
     required this.children,
     this.alignment = CrossAxisAlignment.start,
     this.isLevel = false,
+    this.isFull = false,
     this.shares = const [],
   });
 
@@ -24,6 +27,9 @@ class SectionColumns extends StatelessWidget {
   /// Whether what stands in one row is made as high as the highest of it. What it holds must be
   /// able to say how high it is before it is laid out.
   final bool isLevel;
+
+  /// Whether what is left for the last row shares its whole width, and leaves no hole at its end.
+  final bool isFull;
 
   /// How much of a row's width each column takes beside the others, or nothing where they are
   /// alike.
@@ -45,10 +51,12 @@ class SectionColumns extends StatelessWidget {
       );
 
   Widget _row(int first) {
+    final places =
+        isFull ? math.min(columns, children.length - first) : columns;
     final row = Row(
       crossAxisAlignment: isLevel ? CrossAxisAlignment.stretch : alignment,
       children: [
-        for (var place = 0; place < columns; place++) ...[
+        for (var place = 0; place < places; place++) ...[
           if (place > 0) SizedBox(width: gap),
           Expanded(
             flex: shares.isEmpty ? 1 : shares[place],

@@ -3,14 +3,23 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
+import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
+import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/screen_head.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_glass.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// A page of the app: its name written large at the top of what is read, gathering into the header of the look as the page scrolls, and what
@@ -27,12 +36,15 @@ class LavkooPage extends StatelessWidget {
     this.onBack,
     this.hasBack = true,
     this.leading,
+    this.field,
     this.bottom,
     this.floating,
     this.keepsKeyboardOver = false,
     this.screen,
     this.subject = const {},
     this.isEmpty = false,
+    this.beginsWithItsName = false,
+    this.isNamedByItsHead = false,
     this.foot = 0,
   });
 
@@ -47,6 +59,10 @@ class LavkooPage extends StatelessWidget {
   final VoidCallback? onBack;
   final bool hasBack;
   final Widget? leading;
+
+  /// Stands in the header in place of the name, which is then only read aloud: a field, on a page that
+  /// is about what is written in it.
+  final Widget? field;
 
   /// The bar that holds what the page is for, see [LavkooActionBar].
   final Widget? bottom;
@@ -64,11 +80,25 @@ class LavkooPage extends StatelessWidget {
   /// Whether it has nothing of the customer's to show.
   final bool isEmpty;
 
+  /// Whether what stands first on it writes [title] already. The header then says it only once that
+  /// is gone.
+  final bool beginsWithItsName;
+
+  /// Whether a heading its merchant stood over it is its name, in whatever words, as on a page that is alone in being called [screen].
+  final bool isNamedByItsHead;
+
   /// What the page keeps free at its very end, under everything on it.
   final double foot;
 
   /// The space on either side of what a page holds.
   static const double gutter = 16;
+
+  /// How softly a page goes out above the phone's own bar.
+  static const double _goesOut = 26;
+
+  /// How high the header is that lies over what a page begins with, the phone's clock and all.
+  static double headerOf(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + _Header._row;
 
   /// A page the app was opened on, from a notification or a link, has nothing behind it: back from it is the front page.
   static void leave(BuildContext context) => Navigator.canPop(context)
@@ -86,6 +116,10 @@ class LavkooPage extends StatelessWidget {
       slug: screen, subject: subject, isEmpty: isEmpty, builder: _drawn);
 
   Widget _drawn(BuildContext context, ScreenParts parts) {
+    final look = LavkooLook.of(context);
+    final head = parts.headOf(context);
+    final noAnswer =
+        SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh));
     final page = CustomScrollView(
       controller: controller,
       physics:
@@ -94,7 +128,7 @@ class LavkooPage extends StatelessWidget {
         SliverPersistentHeader(
           pinned: true,
           delegate: _Header(
-            look: LavkooLook.of(context),
+            look: look,
             title: title,
             subtitle: subtitle,
             top: MediaQuery.paddingOf(context).top,
@@ -109,11 +143,31 @@ class LavkooPage extends StatelessWidget {
                       )
                     : null),
             actions: actions,
+            field: field,
             heading: parts.heading,
+            wayOfTheName: switch (head) {
+              null => null,
+              // It stands under the head, and not in it.
+              final head when beginsWithItsName => head + _Header._row,
+              final head => ScreenHead.wayOfTheName(head),
+            },
+            isWrittenBelow: head != null ||
+                beginsWithItsName ||
+                parts.begins(title) ||
+                isNamedByItsHead && parts.hasHeading,
           ),
         ),
-        SliverToBoxAdapter(child: LavkooNoAnswer(onRetry: onRefresh)),
-        parts.above(),
+        if (head == null) noAnswer,
+        parts.above(
+            asTheHead: head == null
+                ? null
+                : (first) => HeadOfThePage(
+                    name: isNamedByItsHead || beginsWithItsName ? null : title,
+                    height: head,
+                    note: subtitle,
+                    behind: headerOf(context),
+                    child: first)),
+        if (head != null) noAnswer,
         ...slivers.map(parts.fitted),
         parts.below(),
         parts.foot,
@@ -127,35 +181,54 @@ class LavkooPage extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: LavkooLook.of(context).palette.background,
+      backgroundColor: look.palette.background,
       resizeToAvoidBottomInset: !keepsKeyboardOver,
       floatingActionButton: floating,
       bottomNavigationBar: bottom,
-      body: StripsOverTheScreen(
-        child: onRefresh == null
-            ? page
-            : RefreshIndicator(
-                onRefresh: onRefresh!,
-                edgeOffset: MediaQuery.paddingOf(context).top + 60,
-                color: LavkooLook.of(context).palette.onPrimary,
-                backgroundColor: LavkooLook.of(context).palette.primary,
-                child: page,
-              ),
+      body: LavkooGround(
+        child: Stack(fit: StackFit.expand, children: [
+          StripsOverTheScreen(
+            child: onRefresh == null
+                ? page
+                : LavkooRefresh(
+                    onRefresh: onRefresh!,
+                    from: MediaQuery.paddingOf(context).top + _Header._row,
+                    child: page,
+                  ),
+          ),
+          if (bottom == null && LavkooSafeGround.footOf(context) > 0)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: _goesOut,
+              child: LavkooGroundPatch(isAtTheFoot: true, softEdge: _goesOut),
+            ),
+        ]),
       ),
     );
   }
 }
 
 /// Over a page that the shop does not answer: what stands in the way, and a way to ask again.
-class LavkooNoAnswer extends StatelessWidget {
+class LavkooNoAnswer extends StatefulWidget {
   const LavkooNoAnswer({super.key, this.onRetry});
 
   final Future<void> Function()? onRetry;
 
+  @override
+  State<LavkooNoAnswer> createState() => _LavkooNoAnswerState();
+}
+
+class _LavkooNoAnswerState extends State<LavkooNoAnswer> {
+  bool _isAsking = false;
+
   /// A page that cannot read itself again is opened anew in its own place.
-  void _again(BuildContext context) {
-    if (onRetry case final retry?) {
-      retry();
+  Future<void> _again() async {
+    if (widget.onRetry case final retry?) {
+      setState(() => _isAsking = true);
+      await retry();
+      if (mounted) setState(() => _isAsking = false);
       return;
     }
     final here = GoRouterState.of(context);
@@ -183,11 +256,18 @@ class LavkooNoAnswer extends StatelessWidget {
                     style:
                         textMedium.copyWith(fontSize: 14, color: palette.text)),
               ),
-              TextButton(
-                onPressed: () => _again(context),
-                child: Text(getTranslated('RETRY', context)!,
-                    style: textBold.copyWith(
-                        fontSize: 14, color: palette.primary)),
+              SizedBox(
+                height: 48,
+                child: _isAsking
+                    ? const AspectRatio(
+                        aspectRatio: 1,
+                        child: Center(child: LavkooRings(width: 26)))
+                    : TextButton(
+                        onPressed: _again,
+                        child: Text(getTranslated('RETRY', context)!,
+                            style: textBold.copyWith(
+                                fontSize: 14, color: palette.primary)),
+                      ),
               ),
             ]),
           );
@@ -204,19 +284,34 @@ class _Header extends SliverPersistentHeaderDelegate {
     required this.text,
     required this.leading,
     required this.actions,
+    required this.field,
     required this.heading,
+    required this.isWrittenBelow,
+    required this.wayOfTheName,
   });
 
   final LavkooLook look;
   final String title;
   final String? subtitle;
+
+  /// Whether the page itself begins with its name. The header then says it only once that is gone.
+  final bool isWrittenBelow;
+
+  /// How far the page goes until that is, where it is known.
+  final double? wayOfTheName;
   final double top;
   final TextScaler text;
   final Widget? leading;
   final List<Widget> actions;
+  final Widget? field;
   final ScreenHeading heading;
 
   static const double _row = 60;
+
+  /// Over how much of the way what a page begins with goes out under the header, and over how much the name comes up there.
+  static const double _throughAPicture = 60;
+  static const double _comesUp = 30;
+
   static const double _large = 28;
   static const double _small = 17;
 
@@ -225,22 +320,58 @@ class _Header extends SliverPersistentHeaderDelegate {
       heading == ScreenHeading.center ||
       look.components.header == LookHeader.centered;
 
-  double get _name => _isCentred
-      ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
-      : text.scale(_large) * 1.35 +
-          (subtitle == null ? 8 : text.scale(13) * 1.5 + 10);
+  bool get _isGathered => isWrittenBelow || field != null;
+
+  double get _name => _isGathered
+      ? 0
+      : _isCentred
+          ? (subtitle == null ? 0 : text.scale(13) * 1.5 + 8)
+          : text.scale(_large) * 1.35 +
+              (subtitle == null ? 8 : text.scale(13) * 1.5 + 10);
+
+  /// Where the name stands under the edge of the screen: below the buttons, or higher where there
+  /// are none.
+  double get _above =>
+      _isCentred || leading != null || actions.isNotEmpty ? _row : 26;
 
   @override
   double get minExtent => top + _row;
 
   @override
-  double get maxExtent => minExtent + _name;
+  double get maxExtent => math.max(minExtent, top + _above + _name);
+
+  /// A field after dark is clear glass: over the picture a page begins in it has a ground of its own.
+  Color? get _groundOfTheField => look.isDark && wayOfTheName != null
+      ? look.palette.background.withValues(alpha: .74)
+      : null;
+
+  /// Lets [name] come up once the page has gone so far that what it begins with has taken its own name out of sight.
+  Widget _comingUp(BuildContext context, double shrink, Widget name) {
+    if (!isWrittenBelow) return name;
+
+    Widget after(double gone, double way) => Opacity(
+        opacity: ((gone - way + _comesUp) / _comesUp).clamp(0, 1), child: name);
+    final position = Scrollable.maybeOf(context)?.position;
+
+    // The header is told how far the page has gone only up to its own height.
+    return wayOfTheName == null || position == null
+        ? after(shrink, minExtent)
+        : ListenableBuilder(
+            listenable: position,
+            builder: (context, _) => after(position.pixels, wayOfTheName!));
+  }
 
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
-    final gathered = (shrink / math.max(1, _name)).clamp(0.0, 1.0);
-    final isUnder = overlaps || shrink > _name;
-    final strength = isUnder ? 1.0 : gathered;
+    final most = maxExtent - minExtent;
+    final gathered =
+        _isGathered ? 1.0 : (shrink / math.max(1, most)).clamp(0.0, 1.0);
+    final isUnder = overlaps || shrink > most;
+    final strength = _isGathered
+        ? (shrink / (isWrittenBelow ? _throughAPicture : 24)).clamp(0.0, 1.0)
+        : isUnder
+            ? 1.0
+            : gathered;
     final isPlain = heading == ScreenHeading.plain;
     final isCapsule = !isPlain && look.components.header == LookHeader.capsule;
     final inset = isCapsule ? 8.0 * strength : 0.0;
@@ -249,15 +380,14 @@ class _Header extends SliverPersistentHeaderDelegate {
     final size = _isCentred ? _small : lerpDouble(_large, _small, gathered)!;
 
     return Stack(clipBehavior: Clip.none, children: [
-      // A page's own colour behind the clock, where a floating header leaves a gap that the page would run through.
-      if (isCapsule)
+      // The page's own ground behind the clock and around a floating header, where the page would run through.
+      if (isCapsule || isPlain)
         Positioned(
           left: 0,
           right: 0,
           top: 0,
-          height: top + 4,
-          child: ColoredBox(
-              color: look.palette.background.withValues(alpha: strength * .92)),
+          height: top + _row + 5,
+          child: LavkooGroundPatch(strength: strength),
         ),
       Positioned(
         left: inset,
@@ -265,9 +395,7 @@ class _Header extends SliverPersistentHeaderDelegate {
         top: isCapsule ? top + 2 : 0,
         height: isCapsule ? _row - 4 : top + _row,
         child: isPlain
-            ? ColoredBox(
-                color:
-                    look.palette.background.withValues(alpha: strength * .96))
+            ? const SizedBox.shrink()
             : LavkooGlass(
                 look: look,
                 place: GlassPlace.header,
@@ -283,44 +411,71 @@ class _Header extends SliverPersistentHeaderDelegate {
         height: _row,
         child: Row(children: [
           if (leading case final leading?) leading,
-          const Spacer(),
+          if (field case final field?)
+            Expanded(
+              child: Semantics(
+                container: true,
+                label: title,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                        shape: const StadiumBorder(), color: _groundOfTheField),
+                    child: SizedBox(height: 48, child: field),
+                  ),
+                ),
+              ),
+            )
+          else
+            const Spacer(),
           ...actions,
         ]),
       ),
-      PositionedDirectional(
-        start: _isCentred
-            ? math.max(starts, ends)
-            : lerpDouble(20, starts, gathered),
-        end: _isCentred
-            ? math.max(starts, ends)
-            : lerpDouble(20, ends, gathered),
-        top: _isCentred
-            ? top
-            : lerpDouble(top + _row, top, Curves.easeOut.transform(gathered)),
-        height: _isCentred
-            ? _row
-            : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
-        child: Align(
-          alignment:
-              _isCentred ? Alignment.center : AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tajawalBlack.copyWith(
-                  fontSize: size, height: 1.25, color: look.palette.text),
+      if (field == null)
+        PositionedDirectional(
+          start: _isCentred
+              ? math.max(starts, ends)
+              : lerpDouble(20, starts, gathered),
+          end: _isCentred
+              ? math.max(starts, ends)
+              : lerpDouble(20, ends, gathered),
+          top: _isCentred
+              ? top
+              : lerpDouble(
+                  top + _above, top, Curves.easeOut.transform(gathered)),
+          height: _isCentred
+              ? _row
+              : lerpDouble(text.scale(_large) * 1.35, _row, gathered),
+          // Its line may be higher than its place: a mark over a letter would be cut off there.
+          child: OverflowBox(
+            alignment: _isCentred
+                ? Alignment.center
+                : AlignmentDirectional.centerStart,
+            minWidth: 0,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: _comingUp(
+              context,
+              shrink,
+              Semantics(
+                header: true,
+                child: LavkooWholeWords(Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tajawalBlack.copyWith(
+                      fontSize: size, height: 1.25, color: look.palette.text),
+                )),
+              ),
             ),
           ),
         ),
-      ),
-      if (subtitle case final subtitle? when gathered < 1)
+      if (subtitle case final subtitle? when gathered < 1 && !isWrittenBelow)
         PositionedDirectional(
           start: 20,
           end: 20,
           top: top +
-              _row +
+              _above +
               (_isCentred ? 0 : text.scale(_large) * 1.35) -
               shrink,
           child: Opacity(
@@ -347,7 +502,10 @@ class _Header extends SliverPersistentHeaderDelegate {
       old.text != text ||
       old.leading != leading ||
       old.actions != actions ||
-      old.heading != heading;
+      old.field != field ||
+      old.heading != heading ||
+      old.isWrittenBelow != isWrittenBelow ||
+      old.wayOfTheName != wayOfTheName;
 }
 
 /// A round button of a header: 48 for the finger, 40 for the eye.
@@ -372,59 +530,37 @@ class LavkooRoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    final palette = look.palette;
 
-    return Semantics(
-      button: true,
-      label: count > 0 ? '$label, $count' : label,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: label,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 24,
-          child: SizedBox.square(
-            dimension: 48,
-            child: Stack(alignment: Alignment.center, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isOn ? palette.primary : palette.surface,
-                  shape: BoxShape.circle,
-                  border: look.hairline,
-                ),
-                child: Icon(icon,
-                    size: look.shape.iconSize.clamp(16, 22),
-                    color: isOn ? palette.onPrimary : palette.text),
-              ),
-              if (count > 0)
-                PositionedDirectional(
-                  top: 2,
-                  end: 2,
-                  child: Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 18, minHeight: 18),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: palette.accent,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Text('$count',
-                        textScaler: TextScaler.noScaling,
-                        style: textBold.copyWith(
-                            fontSize: 10, color: palette.onAccent)),
-                  ),
-                ),
-            ]),
-          ),
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: LavkooPress(
+        onTap: onTap,
+        outline: RoundOutline.all(24),
+        label: count > 0 ? '$label, $count' : label,
+        gives: .92,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Stack(alignment: Alignment.center, children: [
+            LavkooRoundPlate(
+              size: 42,
+              isLit: isOn,
+              child: Icon(icon,
+                  size: look.shape.iconSize.clamp(16, 22),
+                  color: LavkooRoundGlass.plateInk(look, isLit: isOn)),
+            ),
+            if (count > 0)
+              PositionedDirectional(
+                  top: 1, end: 1, child: LavkooCountMark(count)),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// The bar at the foot of a page that holds what the page is for, over whatever scrolls beneath it.
+/// The bar at the foot of a page that holds what the page is for. Where the bar of the look floats
+/// it floats as well, and what scrolls towards it goes out in the ground before it.
 class LavkooActionBar extends StatelessWidget {
   const LavkooActionBar({super.key, required this.child, this.summary});
 
@@ -433,32 +569,58 @@ class LavkooActionBar extends StatelessWidget {
   /// What the action is about, over it: a total, a choice that was made.
   final Widget? summary;
 
+  /// How far above the bar the page begins to go out.
+  static const double _goesOut = 22;
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
-    const corners = BorderRadius.vertical(top: Radius.circular(24));
+    final floats = look.components.navFloats;
+    final corner = Radius.circular(look.shape.radiusCard == 0 ? 0 : 24);
+
+    Widget clearOfTheEdge(Widget child, {required EdgeInsets by}) =>
+        SafeArea(top: false, minimum: by, child: child);
+    Widget glass(Widget child) => LavkooGlass(
+          look: look,
+          place: GlassPlace.buyBar,
+          corners: floats
+              ? BorderRadius.all(corner)
+              : BorderRadius.vertical(top: corner),
+          child: child,
+        );
+    final held = Column(mainAxisSize: MainAxisSize.min, children: [
+      if (summary case final summary?) ...[
+        summary,
+        const SizedBox(height: 12),
+      ],
+      child,
+    ]);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: LavkooGlass(
-        look: look,
-        place: GlassPlace.buyBar,
-        corners: look.shape.radiusCard == 0 ? BorderRadius.zero : corners,
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (summary case final summary?) ...[
-                summary,
-                const SizedBox(height: 12),
-              ],
-              child,
-            ]),
-          ),
-        ),
-      ),
+      child: floats
+          ? Stack(
+              fit: StackFit.passthrough,
+              clipBehavior: Clip.none,
+              children: [
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: -_goesOut,
+                    bottom: 0,
+                    child: LavkooGroundPatch(
+                        isAtTheFoot: true, softEdge: _goesOut),
+                  ),
+                  clearOfTheEdge(
+                      glass(Padding(
+                          padding: const EdgeInsets.all(12), child: held)),
+                      by: const EdgeInsets.fromLTRB(14, 0, 14, 10)),
+                ])
+          : glass(clearOfTheEdge(
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: held),
+              by: const EdgeInsets.only(bottom: 12))),
     );
   }
 }

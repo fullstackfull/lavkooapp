@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product/domain/services/seller_product_service_interface.dart';
@@ -18,62 +19,47 @@ class SellerProductController extends ChangeNotifier
     followStorefrontChanges(storefrontChangeNotifier);
   }
 
-  ProductModel? sellerProduct;
   ProductModel? sellerMoreProduct;
 
-  bool _isFilterApply = false;
-  bool get isFilterApply => _isFilterApply;
-
-  Future<ApiResponseModel> getSellerProductList(
-    String slug,
-    int offset,
-    String productId, {
-    bool reload = true,
-    String search = '',
-    String? categoryIds = '[]',
-    String? brandIds = '[]',
-    String? authorIds = '[]',
-    String? publishingIds = '[]',
-    String? productType = 'all',
-  }) async {
-    ApiResponseModel apiResponse = await sellerProductServiceInterface!
-        .getSellerProductList(slug, offset.toString(), productId,
-            categoryIds: categoryIds,
-            brandIds: brandIds,
-            search: search,
-            authorIds: authorIds,
-            publishingIds: publishingIds,
-            productType: productType);
-
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      if (offset == 1) {
-        sellerProduct = ProductModel.fromJson(apiResponse.response!.data);
-      } else {
-        sellerProduct?.products?.addAll(
-            ProductModel.fromJson(apiResponse.response!.data).products!);
-        sellerProduct?.offset =
-            (ProductModel.fromJson(apiResponse.response!.data).offset!);
-        sellerProduct?.totalSize =
-            ProductModel.fromJson(apiResponse.response!.data).totalSize;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
+  /// The products of one shop that answer to [words] and to [narrowing], one part of the list at a time. Null where it does not answer.
+  Future<ProductModel?> productsOf(String slug,
+      {required String words,
+      required Narrowing narrowing,
+      required int offset}) async {
+    final ApiResponseModel answer = await sellerProductServiceInterface!
+        .getSellerProductList(slug, '$offset', '',
+            search: words,
+            categoryIds: narrowing.askedCategories,
+            brandIds: narrowing.askedBrands,
+            authorIds: narrowing.askedAuthors,
+            publishingIds: narrowing.askedHouses,
+            productType: narrowing.kind.asked);
+    if (answer.response?.statusCode != 200) {
+      ApiChecker.checkApi(answer);
+      return null;
     }
-    notifyListeners();
-    return apiResponse;
+
+    return ProductModel.fromJson(answer.response!.data);
   }
 
   Future<ApiResponseModel> getSellerMoreProductList(
       String sellerId, int offset, String productId) async {
-    sellerMoreProduct = null;
+    if (offset == 1) sellerMoreProduct = null;
+    final before = sellerMoreProduct;
 
     ApiResponseModel apiResponse = await sellerProductServiceInterface!
         .getSellerProductList(sellerId, offset.toString(), productId);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      final part = ProductModel.fromJson(apiResponse.response!.data);
       if (offset == 1) {
-        sellerMoreProduct = ProductModel.fromJson(apiResponse.response!.data);
+        sellerMoreProduct = part;
+      } else if (before != null && identical(before, sellerMoreProduct)) {
+        // The product of another shop may have been opened while this part was on its way.
+        before
+          ..products?.addAll(part.products ?? [])
+          ..offset = part.offset
+          ..totalSize = part.totalSize;
       }
     } else {
       ApiChecker.checkApi(apiResponse);
@@ -181,13 +167,11 @@ class SellerProductController extends ChangeNotifier
   Future<void> onStorefrontChanged(StorefrontChange change) async {
     final bool hadShopAgain = shopAgainFromRecentStoreList.isNotEmpty;
 
-    sellerProduct = null;
     sellerMoreProduct = null;
     productModel = null;
     sellerWiseFeaturedProduct = null;
     sellerWiseRecommendedProduct = null;
     shopAgainFromRecentStoreList = [];
-    _isFilterApply = false;
     notifyListeners();
 
     if (hadShopAgain) {
@@ -196,15 +180,8 @@ class SellerProductController extends ChangeNotifier
   }
 
   void clearSellerProducts() {
+    productModel = null;
     sellerWiseFeaturedProduct = null;
     sellerWiseRecommendedProduct = null;
-    _isFilterApply = false;
-  }
-
-  void setFilterApply(bool value, {bool isUpdate = true}) {
-    _isFilterApply = value;
-    if (isUpdate) {
-      notifyListeners();
-    }
   }
 }

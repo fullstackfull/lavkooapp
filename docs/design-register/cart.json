@@ -1,0 +1,16 @@
+{
+  "lib/features/cart/screens/cart_screen.dart#CartScreen": {
+    "family": "cart",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CouponBottomSheetWidget",
+        "NotLoggedInBottomSheetWidget",
+        "ShippingMethodBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The goods stand shop by shop in niches with their steppers, the bill is a torn slip, and the sum with the way on stays under the thumb."
+  }
+}

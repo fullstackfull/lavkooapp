@@ -1,0 +1,12 @@
+{
+  "lib/features/search_product/screens/search_product_screen.dart#SearchScreen": {
+    "family": "search_product",
+    "kind": "page",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Ideas before a word is written, names while it is, and the shelf with its order and filters after."
+  }
+}

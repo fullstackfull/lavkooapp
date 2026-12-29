@@ -5,12 +5,21 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/data/services/deep_link_resolver.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/deep_link/deep_link_storefront_rule.dart';
+import 'package:syriapharmacy/features/deep_link/widgets/link_to_another_market.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
+import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
-import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
+import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/garden_gate.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The screen a shop link lands on before it knows which screen it is.
@@ -116,29 +125,18 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
     }
   }
 
-  /// Names both markets and lets the customer decide. A dialog dismissed any other way is "stay",
+  /// Shows both markets and lets the customer decide. A sheet put away any other way is "stay",
   /// because moving a customer between markets is never the default answer to a question they did
   /// not answer.
   Future<bool> _askWhetherToFollow(StorefrontCountry target) async {
-    final String there = StorefrontChooserSheet.nameOf(context, target.code);
-
-    final bool? follow = await showDialog<bool>(
+    final bool? follow = await showModalBottomSheet<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(getTranslated('deep_link_other_market_title', dialogContext) ?? ''),
-        content: Text((getTranslated('deep_link_other_market_body', dialogContext) ?? '')
-            .replaceAll('{store}', there)),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(getTranslated('deep_link_stay_here', dialogContext) ?? ''),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(getTranslated('deep_link_open_there', dialogContext) ?? ''),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => LinkToAnotherMarket(
+          there: target,
+          here: DeepLinkStorefrontTarget.read<StorefrontController>(context)
+              ?.current),
     );
 
     return follow ?? false;
@@ -190,11 +188,85 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
     }
   }
 
+  /// A link that opened the app goes on with its opening until the page is there. One that was touched inside the shop waits in the shop.
+  @override
+  Widget build(BuildContext context) =>
+      GoRouter.of(context).canPop() ? const _AtTheGate() : const LavkooLaunch();
+}
+
+/// The gate of the garden opens while the shop says which page the link leads to. What is waited for is told only where it takes a moment,
+/// and there is a way back all the time.
+class _AtTheGate extends StatefulWidget {
+  const _AtTheGate();
+
+  @override
+  State<_AtTheGate> createState() => _AtTheGateState();
+}
+
+class _AtTheGateState extends State<_AtTheGate> {
+  static const double _high = 260;
+  static const double _open = .62;
+  static const Duration _moment = Duration(milliseconds: 1400);
+
+  double _opening = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _opening = _open);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final palette = LavkooLook.of(context).palette;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: const Center(child: CircularProgressIndicator()),
+      backgroundColor: Colors.transparent,
+      body: LavkooGround(
+        child: SafeArea(
+          child: Stack(children: [
+            Center(
+              child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  GardenGate(opening: _opening, high: _high),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: LavkooMotion.of(context).isReduced
+                        ? Duration.zero
+                        : _moment,
+                    curve: const Interval(.6, 1),
+                    builder: (context, seen, child) =>
+                        Opacity(opacity: seen, child: child),
+                    child: Column(children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(getTranslated('link_is_opened', context)!,
+                            textAlign: TextAlign.center,
+                            style: tajawalBlack.copyWith(
+                                fontSize: 21,
+                                height: 1.4,
+                                color: palette.text)),
+                      ),
+                      const SizedBox(height: 18),
+                      const LavkooRings(width: 56),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+            PositionedDirectional(
+              top: 8,
+              start: LavkooPage.gutter,
+              child: LavkooRoundButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  label: MaterialLocalizations.of(context).backButtonTooltip,
+                  onTap: () => Navigator.of(context).pop()),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

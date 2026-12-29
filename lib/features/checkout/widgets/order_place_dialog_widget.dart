@@ -1,64 +1,83 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// What became of a payment, said in the middle of the page: the scene of it on a small stage, and under it the words and the one way on.
 class OrderPlaceDialogWidget extends StatelessWidget {
   final bool isFailed;
-  final double rotateAngle;
-  final IconData icon;
+
+  /// The two rings apart where nothing else is said of a payment that did not go through.
+  final LavkooScene? scene;
   final String? title;
   final String? description;
   const OrderPlaceDialogWidget(
       {super.key,
       this.isFailed = false,
-      this.rotateAngle = 0,
-      required this.icon,
+      this.scene,
       required this.title,
       required this.description});
+
+  static const double _stageHeight = 158;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final palette = look.palette;
-    final color = isFailed
-        ? palette.error
-        : icon == Icons.schedule
-            ? palette.warning
-            : palette.success;
+    final corner = look.stageCorners.topLeft;
 
     return Dialog(
-      backgroundColor: palette.surface,
-      shape: RoundedRectangleBorder(borderRadius: look.cardCorners),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-                color: color.withValues(alpha: .12), shape: BoxShape.circle),
-            child: Icon(icon, size: 34, color: color),
-          ),
-          const SizedBox(height: 16),
-          Text(title!,
-              textAlign: TextAlign.center,
-              style: tajawalBlack.copyWith(
-                  fontSize: 19, height: 1.35, color: palette.text)),
-          const SizedBox(height: 8),
-          Text(description!,
-              textAlign: TextAlign.center,
-              style: textRegular.copyWith(
-                  fontSize: 14, height: 1.7, color: palette.mutedText)),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: CustomButton(
-                buttonText: getTranslated('ok', context),
-                onTap: () => Navigator.pop(context)),
-          ),
-        ]),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: LavkooPane(
+        kind: PaneKind.solid,
+        outline: RoundOutline(look.stageCorners),
+        padding: EdgeInsets.zero,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            LavkooStage(
+              outline: RoundOutline(BorderRadius.vertical(top: corner)),
+              light: const StageLight(floor: .86, spread: .6),
+              padding: const EdgeInsets.only(top: 20, bottom: 8),
+              child: SizedBox(
+                height: _stageHeight - 28,
+                width: double.infinity,
+                child: LavkooStill(
+                    scene ??
+                        (isFailed ? LavkooScene.ringsApart : LavkooScene.rings),
+                    size: _stageHeight - 28),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+              child: Column(children: [
+                LavkooEvenLines(Text(title!,
+                    textAlign: TextAlign.center,
+                    style: tajawalBlack.copyWith(
+                        fontSize: 21, height: 1.35, color: palette.text))),
+                const SizedBox(height: 8),
+                LavkooEvenLines(Text(description!,
+                    textAlign: TextAlign.center,
+                    style: textRegular.copyWith(
+                        fontSize: 15, height: 1.7, color: palette.mutedText))),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: CustomButton(
+                      buttonText: getTranslated('ok', context),
+                      onTap: () => Navigator.pop(context)),
+                ),
+              ]),
+            ),
+          ]),
+        ),
       ),
     );
   }

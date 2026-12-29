@@ -611,6 +611,49 @@ void main() {
       return fresh.flashDeal?.id;
     }
 
+    test('a deal runs until its last day is over where the shop is', () async {
+      addTearDown(controller.dispose);
+      for (final (written, end) in [
+        // The first moment of the second of January in Riyadh.
+        ('2999-01-01T21:00:00.000000Z', DateTime.utc(2999, 1, 2, 21)),
+        ('2999-01-01 00:00:00', DateTime(2999, 1, 2)),
+        ('2999-01-01', DateTime(2999, 1, 2)),
+      ]) {
+        service.deal = () async => ApiResponseModel.withSuccess(
+            _ok({..._runningFlashDeal(1), 'end_date': written}));
+        await controller.getFlashDealList(true, true);
+        expect(controller.endsAt!.isAtSameMomentAs(end), isTrue,
+            reason: '$written is read as ${controller.endsAt}');
+      }
+    });
+
+    test('a deal that is over takes its products and its clock along',
+        () async {
+      service.products = [
+        {'id': 7, 'name': 'Of the deal'}
+      ];
+      await loadFor(null, 1);
+      expect(controller.hasAnswered, isTrue);
+      expect(controller.flashDealList, hasLength(1));
+      expect(controller.endsAt, isNotNull);
+
+      service.deal = () async => ApiResponseModel.withSuccess(_ok(null));
+      await controller.getFlashDealList(true, true);
+      expect(controller.hasAnswered, isTrue);
+      expect(controller.flashDeal, isNull);
+      expect(controller.flashDealList, isEmpty);
+      expect(controller.endsAt, isNull);
+      expect(controller.duration, isNull);
+    });
+
+    test('nobody knows whether a deal runs before the shop has said it',
+        () async {
+      service.deal = () => Completer<dynamic>().future;
+      unawaited(controller.getFlashDealList(true, true));
+      await pumpEventQueue();
+      expect(controller.hasAnswered, isFalse);
+    });
+
     group('while storefronts are off', () {
       test('the deal and its products are filed under the keys they always had',
           () async {

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -26,7 +25,6 @@ class SearchProductRepository implements SearchProductRepositoryInterface {
       int offset,
       String? productType) async {
     try {
-      log("===limit=45678=>>$categoryIds");
       final response = await dioClient!.post(AppConstants.searchUri, data: {
         'search': base64.encode(utf8.encode(query)),
         'category': categoryIds ?? '[]',
@@ -52,6 +50,17 @@ class SearchProductRepository implements SearchProductRepositoryInterface {
     try {
       final response = await dioClient!.get(
           '${AppConstants.getSuggestionProductName}${Uri.encodeQueryComponent(name)}&limit=10&offset=1');
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
+  Future<ApiResponseModel> getProductsByIds(List<int> ids) async {
+    try {
+      final response = await dioClient!
+          .get('${AppConstants.productsByIdsUri}${ids.join(',')}');
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

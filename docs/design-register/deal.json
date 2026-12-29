@@ -1,0 +1,22 @@
+{
+  "lib/features/deal/screens/featured_deal_screen_view.dart#FeaturedDealScreenView": {
+    "family": "deal",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One page of products that keeps their room while they are on their way and leads on where there are none."
+  },
+  "lib/features/deal/screens/flash_deal_screen_view.dart#FlashDealScreenView": {
+    "family": "deal",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The deal with its photographs and its clock leads the page, and the page says so where no deal runs."
+  }
+}

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
+import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
+import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// What is still open since the shop changed an order. What the customer has to pay is the lamp of the page, with its button; what comes
+/// back to them is only told.
 class AmountDueCard extends StatelessWidget {
   final String price;
   final String title;
@@ -24,35 +27,33 @@ class AmountDueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = LavkooLook.of(context).palette;
+    final look = LavkooLook.of(context);
+    final isToBePaid = showButton!;
+    final ink = isToBePaid ? look.garden.lampCardInk : look.palette.text;
 
-    return LavkooPanel(
-      color: Color.alphaBlend(
-          palette.warning.withValues(alpha: .1), palette.surface),
+    return LavkooPane(
+      kind: isToBePaid ? PaneKind.lamp : PaneKind.pane,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const LavkooMark(icon: Icons.account_balance_wallet_outlined),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: textBold.copyWith(
-                        fontSize: 14, color: palette.mutedText)),
-                Text(price,
-                    style: tajawalBlack.copyWith(
-                        fontSize: 26, height: 1.3, color: palette.text)),
-                Text(description,
-                    style: textRegular.copyWith(
-                        fontSize: 13, height: 1.5, color: palette.mutedText)),
-              ],
-            ),
-          ),
-        ]),
-        if (showButton!) ...[
-          const SizedBox(height: 14),
-          CustomButton(buttonText: buttonText!, onTap: () => onTap!()),
+        Text(title, style: tajawalHeavy.copyWith(fontSize: 16, color: ink)),
+        const SizedBox(height: 2),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LavkooMoney(price, size: 38, color: ink, smallColor: ink),
+        ),
+        const SizedBox(height: 4),
+        Text(description,
+            style:
+                textRegular.copyWith(fontSize: 14, height: 1.55, color: ink)),
+        if (isToBePaid) ...[
+          const SizedBox(height: 16),
+          LavkooButton(
+              look: look,
+              label: buttonText!,
+              color: look.garden.lampCardInk,
+              textColor: look.night.garden.sandBright,
+              onTap: () => onTap!()),
         ],
       ]),
     );

@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/onboarding/widgets/three_windows.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_night.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
-import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_brand.dart';
-import 'package:provider/provider.dart';
-import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/helper/route_healper.dart';
-import 'package:syriapharmacy/utill/images.dart';
 
-/// The three things the shop says to somebody who opens it for the first time. The picture fills the page over the words, and each page is
-/// moved by a finger as well as by the button.
+/// The three things the shop says to somebody who opens it for the first time: a wall at night with three windows, of which the one that
+/// is looked at has the light in it. A finger moves the wall as well as the button does, and the words follow it.
 class OnBoardingScreen extends StatefulWidget {
   const OnBoardingScreen({super.key});
 
@@ -21,184 +28,190 @@ class OnBoardingScreen extends StatefulWidget {
 }
 
 class _OnBoardingScreenState extends State<OnBoardingScreen> {
-  final PageController _pages = PageController();
-  int _page = 0;
-
-  static const List<String> _pictures = <String>[
-    Images.onBoarding1,
-    Images.onBoarding2,
-    Images.onBoarding3,
+  static const List<LavkooScene> _objects = [
+    LavkooScene.bagFull,
+    LavkooScene.bottleFull,
+    LavkooScene.van,
   ];
+
+  /// What is said of each of them, as keys of the language files.
+  static const List<({String title, String note})> _sayings = [
+    (title: 'onboarding_title_1', note: 'onboarding_subtitle_1'),
+    (title: 'onboarding_title_2', note: 'onboarding_subtitle_2'),
+    (title: 'onboarding_title_3', note: 'onboarding_subtitle_3'),
+  ];
+
+  final PageController _wall =
+      PageController(viewportFraction: ThreeWindows.share);
+  int _page = 0;
 
   @override
   void dispose() {
-    _pages.dispose();
+    _wall.dispose();
     super.dispose();
   }
 
   void _finish() {
-          Provider.of<SplashController>(context, listen: false).disableIntro();
-          Provider.of<AuthController>(context, listen: false).getGuestIdUrl();
-          RouterHelper.getDashboardRoute(
-              action: RouteAction.pushNamedAndRemoveUntil);
-        }
+    Provider.of<SplashController>(context, listen: false).disableIntro();
+    Provider.of<AuthController>(context, listen: false).getGuestIdUrl();
+    RouterHelper.getDashboardRoute(action: RouteAction.pushNamedAndRemoveUntil);
+  }
 
   void _next() {
-    if (_page == _pictures.length - 1) {
+    if (_page == _objects.length - 1) {
       _finish();
       return;
     }
     final motion = LavkooMotion.of(context);
-    if (motion.duration == Duration.zero) {
-      _pages.jumpToPage(_page + 1);
+    if (motion.distance > 0) {
+      _wall.nextPage(duration: motion.duration * 1.8, curve: motion.curve);
     } else {
-      _pages.nextPage(duration: motion.duration * 1.6, curve: motion.curve);
+      _wall.jumpToPage(_page + 1);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final motion = LavkooMotion.of(context);
-    final isLast = _page == _pictures.length - 1;
-    final words = <(String, String)>[
-      (
-        getTranslated('onboarding_title_1', context) ?? 'A World of Beauty',
-        getTranslated('onboarding_subtitle_1', context) ??
-            'Discover a wide selection of premium cosmetics and makeup from the world\'s top brands.'
-      ),
-      (
-        getTranslated('onboarding_title_2', context) ?? 'Premium Skin Care',
-        getTranslated('onboarding_subtitle_2', context) ??
-            'Pamper your skin with natural and safe care products for a lasting glow and radiance.'
-      ),
-      (
-        getTranslated('onboarding_title_3', context) ?? 'Fast & Safe Delivery',
-        getTranslated('onboarding_subtitle_3', context) ??
-            'Order whatever you need and we will deliver it to your doorstep quickly and safely.'
-      ),
-    ];
+    final night = LavkooLook.of(context).night;
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
-            child: Row(children: [
-              LavkooBrand(height: 34, onDark: look.isDark),
-              const Spacer(),
-              TextButton(
-                onPressed: _finish,
-                child: Text(getTranslated('skip', context)!,
-                    style: textBold.copyWith(
-                        fontSize: 15, color: palette.mutedText)),
-              ),
-            ]),
-          ),
-          Expanded(
-            child: PageView.builder(
-              controller: _pages,
-              itemCount: _pictures.length,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder: (context, index) => _OnePage(
-                  picture: _pictures[index],
-                  title: words[index].$1,
-                  note: words[index].$2,
-                  isShown: index == _page),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            child: Row(children: [
-              Semantics(
-                label: '${_page + 1} / ${_pictures.length}',
-                child: Row(children: [
-                  for (var index = 0; index < _pictures.length; index++)
-                    AnimatedContainer(
-                      duration: motion.duration,
-                      curve: motion.curve,
-                      margin: const EdgeInsetsDirectional.only(end: 6),
-                      width: index == _page ? 28 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                          color: index == _page
-                              ? palette.accent
-                              : palette.border,
-                          borderRadius: BorderRadius.circular(8)),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: LavkooNight(
+        child: LavkooToTheEdge(
+          color: PaneDecoration.stageOf(night).colors.last,
+          child: Scaffold(
+            backgroundColor: night.palette.background,
+            body: DecoratedBox(
+              decoration:
+                  BoxDecoration(gradient: PaneDecoration.stageOf(night)),
+              child: SafeArea(
+                child: Column(children: [
+                  _head(night),
+                  Expanded(
+                    flex: 6,
+                    child: ThreeWindows(
+                        wall: _wall,
+                        objects: _objects,
+                        onPage: (page) => setState(() => _page = page)),
+                  ),
+                  Expanded(flex: 4, child: _words(night)),
+                  _beads(night),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                    child: CustomButton(
+                      buttonText: getTranslated(
+                          _page == _objects.length - 1
+                              ? 'start_shopping'
+                              : 'next',
+                          context),
+                      onTap: _next,
                     ),
+                  ),
                 ]),
               ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: CustomButton(
-                  buttonText: getTranslated(
-                      isLast ? 'start_shopping' : 'next', context),
-                  onTap: _next,
-                ),
-              ),
-            ]),
+            ),
           ),
-        ]),
+        ),
       ),
     );
   }
-}
 
-class _OnePage extends StatelessWidget {
-  const _OnePage(
-      {required this.picture,
-      required this.title,
-      required this.note,
-      required this.isShown});
-
-  final String picture;
-  final String title;
-  final String note;
-  final bool isShown;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = LavkooLook.of(context);
-    final palette = look.palette;
-    final motion = LavkooMotion.of(context);
-
-    return LayoutBuilder(builder: (context, room) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: (room.maxHeight * .6).clamp(180, 520),
-                decoration: BoxDecoration(
-                    color: palette.surfaceAlt,
-                    borderRadius: BorderRadius.circular(
-                        look.shape.radiusCard.clamp(0, 36) * 1.3)),
-                padding: const EdgeInsets.all(28),
-                child: AnimatedScale(
-                  duration: motion.duration * 2,
-                  curve: motion.curve,
-                  scale: isShown ? 1 : .92,
-                  child: ExcludeSemantics(
-                      child: Image.asset(picture, fit: BoxFit.contain)),
-                ),
-              ),
-              const SizedBox(height: 26),
-              Semantics(
-                header: true,
-                child: Text(title,
-                    style: tajawalBlack.copyWith(
-                        fontSize: 28, height: 1.3, color: palette.text)),
-              ),
-              const SizedBox(height: 10),
-              Text(note,
-                  style: textRegular.copyWith(
-                      fontSize: 16, height: 1.7, color: palette.mutedText)),
-              const SizedBox(height: 16),
-            ]),
+  Widget _head(LavkooLook night) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 8, 8),
+        child: Row(children: [
+          const LavkooBrand(height: 36, onDark: true),
+          const Spacer(),
+          LavkooPress(
+            onTap: _finish,
+            outline: RoundOutline.all(24),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Text(getTranslated('skip', context)!,
+                  style: textBold.copyWith(
+                      fontSize: 15, color: night.garden.secondInk)),
+            ),
+          ),
+        ]),
       );
-    });
-  }
+
+  /// What is said of each window; the one before goes out while the next one comes, as far as the wall has moved.
+  Widget _words(LavkooLook night) => Semantics(
+        label: '${_page + 1} / ${_objects.length}',
+        child: Stack(fit: StackFit.expand, children: [
+          for (var index = 0; index < _objects.length; index++)
+            ListenableBuilder(
+              listenable: _wall,
+              builder: (context, words) {
+                final away = _whereTheWallIs - index;
+                return IgnorePointer(
+                  ignoring: index != _page,
+                  child: ExcludeSemantics(
+                    excluding: index != _page,
+                    child: Opacity(
+                      opacity: (1 - 2 * away.abs()).clamp(0.0, 1.0),
+                      child: FractionalTranslation(
+                        translation: Offset(
+                            away *
+                                (Directionality.of(context) == TextDirection.rtl
+                                    ? .3
+                                    : -.3),
+                            0),
+                        child: words,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              child: _said(night, _sayings[index]),
+            ),
+        ]),
+      );
+
+  /// Which of the windows is looked at.
+  Widget _beads(LavkooLook night) => ListenableBuilder(
+        listenable: _wall,
+        builder: (context, _) =>
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var index = 0; index < _objects.length; index++)
+            () {
+              final light =
+                  (1 - (_whereTheWallIs - index).abs()).clamp(0.0, 1.0);
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: 8 + 20 * light,
+                height: 8,
+                decoration: BoxDecoration(
+                    color: Color.lerp(night.garden.strongLine,
+                        night.garden.sandBright, light),
+                    borderRadius: BorderRadius.circular(4)),
+              );
+            }(),
+        ]),
+      );
+
+  double get _whereTheWallIs =>
+      _wall.hasClients && _wall.position.haveDimensions
+          ? _wall.page ?? 0
+          : _wall.initialPage.toDouble();
+
+  Widget _said(LavkooLook night, ({String title, String note}) saying) =>
+      SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(
+            header: true,
+            child: Text(getTranslated(saying.title, context)!,
+                textAlign: TextAlign.center,
+                style: tajawalBlack.copyWith(
+                    fontSize: 29, height: 1.3, color: night.palette.text)),
+          ),
+          const SizedBox(height: 10),
+          Text(getTranslated(saying.note, context)!,
+              textAlign: TextAlign.center,
+              style: textRegular.copyWith(
+                  fontSize: 16.5, height: 1.65, color: night.garden.secondInk)),
+        ]),
+      );
 }

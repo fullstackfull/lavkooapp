@@ -21,6 +21,9 @@ class LavkooStepsAside extends StatefulWidget {
 class _LavkooStepsAsideState extends State<LavkooStepsAside> {
   static const Duration _rest = Duration(milliseconds: 220);
 
+  /// Where it is looked under the button, along both of its sides: closer together than the lowest line of words is high.
+  static const List<double> _places = [.04, .27, .5, .73, .96];
+
   Timer? _timer;
   bool _isAside = true;
 
@@ -80,8 +83,8 @@ class _LavkooStepsAsideState extends State<LavkooStepsAside> {
     button.isSeenThrough = true;
     try {
       return <Offset>[
-        for (final double across in const <double>[.1, .5, .9])
-          for (final double down in const <double>[.1, .5, .9])
+        for (final double across in _places)
+          for (final double down in _places)
             place.topLeft + Offset(place.width * across, place.height * down),
       ].any((Offset point) {
         final HitTestResult under = HitTestResult();

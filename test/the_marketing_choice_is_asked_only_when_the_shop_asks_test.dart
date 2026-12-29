@@ -220,21 +220,15 @@ void main() {
     testWidgets('nothing is ticked unless it was passed in as ticked',
         (WidgetTester tester) async {
       await _rowsOf(tester, _blockOf(_asksEmailAndSms));
-      final Iterable<Icon> empty = tester.widgetList<Icon>(find.byType(Icon));
 
-      expect(empty, hasLength(2));
-      expect(
-          empty.every((Icon icon) => icon.color == Colors.transparent), isTrue,
+      expect(find.byType(Icon), findsNothing,
           reason:
               'a box this app ticked would record a decision the customer did not make');
 
       await _rowsOf(tester, _blockOf(_asksEmailAndSms),
           ticked: <String>{'email'});
-      final List<Icon> withOne =
-          tester.widgetList<Icon>(find.byType(Icon)).toList();
 
-      expect(withOne.where((Icon icon) => icon.color != Colors.transparent),
-          hasLength(1),
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget,
           reason: 'exactly the channel that was ticked');
     });
 

@@ -92,7 +92,8 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
   await seen('home-dark');
   RouterHelper.getProductDetailsRoute(
       action: RouteAction.push, productId: 2, slug: 'paracetamol-ae');
-  await customer.see(find.text(customer.words('add_to_cart')));
+  // It is in the basket by now, so its bar leads there.
+  await customer.see(find.text(customer.words('view_the_cart')));
   await customer.wait(2500);
   await seen('product-dark');
   await customer.goBack();
@@ -114,12 +115,13 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
   RouterHelper.getOrderDetailsScreenRoute(
       action: RouteAction.push, orderId: 100001);
   await customer.see(find.textContaining('#100001'));
-  await customer.see(find.text('275.00 AED'));
   await customer.wait(3000);
   await seen('order');
+  bool isTheSumTold = false;
   bool isTheWayToPayTold = false;
   await _scrollThrough(
       customer, () => _scrollOf(find.byType(OrderDetailsScreen)), (step) {
+    isTheSumTold |= find.text('275.00 AED').hitTestable().evaluate().isNotEmpty;
     isTheWayToPayTold |= find
         .text(customer.words('payment_info'))
         .hitTestable()
@@ -127,6 +129,7 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
         .isNotEmpty;
     return seen('order-$step');
   }, most: 6);
+  expect(isTheSumTold, isTrue, reason: 'on the way down the order');
   expect(isTheWayToPayTold, isTrue, reason: 'on the way down the order');
   await customer.goBack();
 

@@ -1,54 +1,94 @@
 import 'package:flutter/material.dart';
-import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
-import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
+/// A month of days to choose a stretch of them from: from the first one touched to the second.
 class CustomCalendarWidget extends StatefulWidget {
-  final PickerDateRange? initDateRange;
-  final Function(PickerDateRange? dateRange) onSubmit;
   const CustomCalendarWidget(
       {super.key, required this.onSubmit, this.initDateRange});
+
+  final PickerDateRange? initDateRange;
+  final ValueChanged<PickerDateRange?> onSubmit;
 
   @override
   State<CustomCalendarWidget> createState() => _CustomCalendarWidgetState();
 }
 
 class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
+  late PickerDateRange? _range = widget.initDateRange;
+
+  static const double _month = 340;
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeController>(builder: (context, themeController, _) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-        child: Container(
-          color: themeController.darkTheme
-              ? Theme.of(context).dividerColor
-              : Theme.of(context).canvasColor,
-          child: SfDateRangePicker(
-            confirmText: getTranslated('ok', context)!,
-            showActionButtons: true,
-            cancelText: getTranslated('cancel', context)!,
-            onCancel: () => Navigator.of(context).pop(),
-            onSubmit: (value) {
-              if (value is PickerDateRange) {
-                widget.onSubmit(value);
+    final look = LavkooLook.of(context);
+    final palette = look.palette;
+    TextStyle day(Color colour) =>
+        textMedium.copyWith(fontSize: 15, color: colour);
 
-                Navigator.pop(context);
+    return LavkooSheet(
+      title: getTranslated('date_range', context),
+      trailing: LavkooRoundButton(
+          icon: Icons.close_rounded,
+          label: getTranslated('cancel', context)!,
+          onTap: () => Navigator.of(context).pop()),
+      action: CustomButton(
+          buttonText: getTranslated('ok', context),
+          onTap: _range?.startDate == null
+              ? null
+              : () {
+                  widget.onSubmit(_range);
+                  Navigator.of(context).pop();
+                }),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          height: _month,
+          child: SfDateRangePicker(
+            initialSelectedRange: widget.initDateRange,
+            onSelectionChanged: (now) {
+              if (now.value case final PickerDateRange range) {
+                setState(() => _range = range);
               }
             },
-            todayHighlightColor: themeController.darkTheme
-                ? Colors.white
-                : Theme.of(context).primaryColor,
             selectionMode: DateRangePickerSelectionMode.range,
-            rangeSelectionColor:
-                Theme.of(context).primaryColor.withValues(alpha: .50),
             view: DateRangePickerView.month,
-            startRangeSelectionColor: Theme.of(context).colorScheme.primary,
-            endRangeSelectionColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: Colors.transparent,
+            headerHeight: 52,
+            headerStyle: DateRangePickerHeaderStyle(
+                textAlign: TextAlign.center,
+                backgroundColor: Colors.transparent,
+                textStyle:
+                    tajawalBlack.copyWith(fontSize: 18, color: palette.text)),
+            showNavigationArrow: true,
+            monthViewSettings: DateRangePickerMonthViewSettings(
+                viewHeaderHeight: 34,
+                dayFormat: Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'EEEEE'
+                    : 'EEE',
+                viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                    textStyle: textBold.copyWith(
+                        fontSize: 13, color: palette.mutedText))),
+            monthCellStyle: DateRangePickerMonthCellStyle(
+                textStyle: day(palette.text),
+                todayTextStyle: day(palette.primary)),
+            yearCellStyle: DateRangePickerYearCellStyle(
+                textStyle: day(palette.text),
+                todayTextStyle: day(palette.primary)),
+            selectionTextStyle: day(palette.onPrimary),
+            rangeTextStyle: day(palette.text),
+            todayHighlightColor: palette.primary,
+            startRangeSelectionColor: palette.primary,
+            endRangeSelectionColor: palette.primary,
+            rangeSelectionColor: look.garden.strongFill,
           ),
         ),
-      );
-    });
+      ),
+    );
   }
 }

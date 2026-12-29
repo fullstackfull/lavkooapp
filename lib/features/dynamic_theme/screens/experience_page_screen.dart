@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
+import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_style.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/renderers/words_section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/floating_strips.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/page_bones.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/page_chapters.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/page_cover.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
-import 'package:syriapharmacy/utill/dimensions.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
 /// A page the merchant composed, on a screen of its own.
 ///
@@ -16,15 +25,15 @@ import 'package:syriapharmacy/utill/dimensions.dart';
 /// a page nobody could reach. This is the screen that reaches them — one screen for all of them,
 /// because a composed page is a list of sections and the renderers already know how to draw those.
 ///
-/// It owns a Scaffold because it IS a screen, unlike the home content which is embedded inside the
-/// app's own home. Everything below the app bar is the merchant's.
+/// It opens like a magazine: what stands first is its cover, up to the edge of the glass, and the
+/// names of its parts lie under the header, each a way to its part. Everything below is the merchant's.
 class ExperiencePageScreen extends StatefulWidget {
   const ExperiencePageScreen({super.key, required this.slug, this.title});
 
   /// The page's address, which is what both clients ask for.
   final String slug;
 
-  /// What to put in the app bar until the page says otherwise.
+  /// What the page is called until it says so itself.
   final String? title;
 
   @override
@@ -32,124 +41,123 @@ class ExperiencePageScreen extends StatefulWidget {
 }
 
 class _ExperiencePageScreenState extends State<ExperiencePageScreen> {
+  final ScrollController _page = ScrollController();
+  late final PageReading _reading = PageReading(_page);
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<DynamicThemeController>().loadPage(widget.slug);
-    });
+    _askForIt();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<DynamicThemeController>(
-      builder: (context, controller, _) {
-        final payload = controller.page(widget.slug);
-
-        // A language switch (or any purge) can empty the held page while this screen is open;
-        // with nothing in flight and no recorded failure, ask again — loadPage dedupes, so an
-        // extra call is free.
-        if (payload == null &&
-            !controller.isPageLoading(widget.slug) &&
-            !controller.pageFailed(widget.slug)) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) context.read<DynamicThemeController>().loadPage(widget.slug);
-          });
-        }
-        final registry = context.read<SectionRendererRegistry>();
-
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(payload?.title ?? widget.title ?? _heading(payload)),
-            elevation: 0,
-          ),
-          body: _body(context, controller, payload, registry),
-        );
-      },
-    );
+  void dispose() {
+    _reading.dispose();
+    _page.dispose();
+    super.dispose();
   }
 
-  Widget _body(
-    BuildContext context,
-    DynamicThemeController controller,
-    payload,
-    SectionRendererRegistry registry,
-  ) {
-    if (payload == null) {
-      // Failed is not "still arriving": a spinner over a dead request spins forever and tells
-      // the shopper nothing. Say it did not load, and offer the retry.
-      if (controller.pageFailed(widget.slug) && !controller.isPageLoading(widget.slug)) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  getTranslated('this_page_could_not_be_loaded', context) ?? '',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-                OutlinedButton(
-                  onPressed: () => controller.retryPage(widget.slug),
-                  child: Text(getTranslated('try_again', context) ?? ''),
-                ),
-              ],
+  void _askForIt() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<DynamicThemeController>().loadPage(widget.slug);
+      });
+
+  /// The page has become longer or shorter, which is when one of its parts came or went.
+  bool _onMeasured(ScrollMetricsNotification notification) {
+    if (notification.depth == 0) _reading.count();
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Consumer<DynamicThemeController>(
+        builder: (context, controller, _) {
+          final payload = controller.page(widget.slug);
+
+          // A language switch (or any purge) can empty the held page while this screen is open;
+          // with nothing in flight and no recorded failure, ask again — loadPage dedupes, so an
+          // extra call is free.
+          if (payload == null &&
+              !controller.isPageLoading(widget.slug) &&
+              !controller.pageFailed(widget.slug)) {
+            _askForIt();
+          }
+
+          final parts = [
+            ...?payload?.sections.where((section) => !section.floats),
+          ];
+          // For a shop that sends no title of the page itself: its address is not a name to show a
+          // customer, so the page is called what it begins with.
+          final first =
+              parts.map((section) => section.firstWords).nonNulls.firstOrNull;
+          final title = payload?.title ?? widget.title ?? first ?? '';
+
+          return Stack(fit: StackFit.expand, children: [
+            NotificationListener<ScrollMetricsNotification>(
+              onNotification: _onMeasured,
+              child: LavkooPage(
+                title: title,
+                controller: _page,
+                beginsWithItsName: payload == null || parts.isNotEmpty,
+                onRefresh: () => payload == null
+                    ? controller.retryPage(widget.slug)
+                    : controller.refreshPage(widget.slug),
+                slivers: payload == null
+                    ? [_onItsWay(context, controller)]
+                    : parts.isEmpty
+                        ? [_nothing(context)]
+                        : _composed(context, title, parts),
+              ),
             ),
-          ),
-        );
-      }
-
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (payload.sections.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-          child: Text(
-            getTranslated('this_page_has_no_content_yet', context) ?? '',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
+            if (payload != null) FloatingStrips(sections: payload.sections),
+          ]);
+        },
       );
-    }
 
-    return ThemeStyle(
-      fallback: Theme.of(context),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final section in payload.sections)
-                  if (!section.floats)
-                    SectionBoundary(
-                      key: ValueKey(section.uuid),
-                      section: section,
-                      registry: registry,
-                    ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-              ],
-            ),
-          ),
-          FloatingStrips(sections: payload.sections),
-        ],
-      ),
-    );
+  List<Widget> _composed(
+      BuildContext context, String title, List<ThemeSectionSchema> parts) {
+    final look = LavkooLook.of(context);
+    final registry = context.read<SectionRendererRegistry>();
+    Widget part(ThemeSectionSchema section) => SectionBoundary(
+          key: ValueKey(section.uuid),
+          anchor: _reading.placeOf(section.uuid),
+          section: section,
+          registry: registry,
+        );
+    Widget styled(Widget child) => SliverToBoxAdapter(
+        child: ThemeStyle(fallback: Theme.of(context), child: child));
+
+    final cover =
+        BannerSectionRenderer.leadingLook(look, parts.first, isACover: true) ??
+            WordsSectionRenderer.leadingLook(look, parts.first);
+    final isNamed = cover != null || parts.first.beginsWith(title);
+    final follow = cover == null ? parts : parts.skip(1);
+
+    return [
+      if (cover != null)
+        styled(PageCover(look: cover, child: part(parts.first)))
+      else if (!isNamed && title.isNotEmpty)
+        styled(PageCover(look: look.night, child: NamedPlace(name: title))),
+      PageChapters(reading: _reading),
+      styled(Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final section in follow) part(section)],
+      )),
+    ];
   }
 
-  /// What the page begins with, for a shop that sends no title of the page itself. Its address is
-  /// not a name to show a customer.
-  String _heading(ThemePayload? payload) =>
-      payload?.sections
-          .map((section) =>
-              section.title ?? section.cards?.firstOrNull?.title)
-          .nonNulls
-          .firstOrNull ??
-      '';
+  /// Failed is not "still arriving": say it did not load, and offer to ask again.
+  Widget _onItsWay(BuildContext context, DynamicThemeController controller) =>
+      controller.pageFailed(widget.slug) &&
+              !controller.isPageLoading(widget.slug)
+          ? _inTheMiddle(LavkooAskAgain(
+              title: getTranslated('this_page_could_not_be_loaded', context),
+              onAsk: () => controller.retryPage(widget.slug)))
+          : const SliverToBoxAdapter(child: PageBones());
+
+  Widget _nothing(BuildContext context) => _inTheMiddle(LavkooEmpty(
+      scene: LavkooScene.shelf,
+      title: getTranslated('this_page_has_no_content_yet', context) ?? ''));
+
+  Widget _inTheMiddle(Widget child) =>
+      SliverFillRemaining(hasScrollBody: false, child: Center(child: child));
 }

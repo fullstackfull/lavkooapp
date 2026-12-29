@@ -1,0 +1,22 @@
+{
+  "lib/features/review/screens/review_screen.dart#ReviewScreen": {
+    "family": "review",
+    "kind": "page",
+    "holds": {
+      "lists": 3
+    },
+    "old look": {},
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+  },
+  "lib/features/review/widgets/review_dialog_widget.dart#ReviewDialog": {
+    "family": "review",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bought thing stands on a stage, and the lamp over it burns brighter with every star it is given; what is missing is said where it is missing."
+  }
+}

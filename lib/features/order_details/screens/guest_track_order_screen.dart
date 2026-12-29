@@ -1,10 +1,9 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
-import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
-import 'package:lottie/lottie.dart';
-import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/features/tracking/widgets/garden_road.dart';
+import 'package:syriapharmacy/features/tracking/widgets/garden_sheet.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -107,29 +106,31 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
       child: LavkooPage(
         title: getTranslated('track_order', context)!,
         onBack: widget.phone != null ? _goHome : null,
+        bottom: LavkooActionBar(
+          child: CustomButton(
+              isLoading: tracking.searching,
+              buttonText: getTranslated('track_order', context),
+              onTap: () => _track(tracking)),
+        ),
         slivers: [
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
-              child: Column(children: [
-                Lottie.asset('assets/lottie/truck.json',
-                    controller: LavkooMotion.stillFrame(context), height: 150),
-                const SizedBox(height: 12),
-                Text(getTranslated('track_your_order_from_here', context)!,
-                    textAlign: TextAlign.center,
-                    style: textRegular.copyWith(
-                        fontSize: 15, height: 1.6, color: palette.mutedText)),
-              ]),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: LavkooPanel(
-              padding: const EdgeInsets.all(20),
+            child: GardenSheet(
+              garden: const GardenRoad.dark(),
+              shown: .56,
               child: Form(
                 key: formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Text(getTranslated('track_your_order_from_here', context)!,
+                        style: tajawalBlack.copyWith(
+                            fontSize: 24, height: 1.35, color: palette.text)),
+                    Text(getTranslated('track_order_note', context)!,
+                        style: textRegular.copyWith(
+                            fontSize: 15,
+                            height: 1.55,
+                            color: palette.mutedText)),
+                    const SizedBox(height: 22),
                     CustomTextFieldWidget(
                         controller: orderIdController,
                         isAmount: true,
@@ -153,11 +154,6 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
                             value, 'phone_number_is_required'),
                         onCountryChanged: (CountryCode value) =>
                             countryCode = value.dialCode),
-                    const SizedBox(height: 22),
-                    CustomButton(
-                        isLoading: tracking.searching,
-                        buttonText: getTranslated('track_order', context),
-                        onTap: () => _track(tracking)),
                   ],
                 ),
               ),

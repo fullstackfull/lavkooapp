@@ -1,0 +1,24 @@
+{
+  "lib/features/compare/screens/compare_product_screen.dart#CompareProductScreen": {
+    "family": "compare",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "FindToCompare"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Up to three products stand on one lit shelf, and their facts run in columns under them."
+  },
+  "lib/features/compare/widgets/find_to_compare.dart#FindToCompare": {
+    "family": "compare",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The counter stands there in small with the empty niche under the lamp, and what is found is put into that niche."
+  }
+}
