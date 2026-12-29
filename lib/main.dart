@@ -120,13 +120,18 @@ Future<void> main() async {
   });
 
   if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } on FirebaseException catch (trouble) {
+      // The telephone may have opened it already from its own settings; only another trouble stops the app.
+      if (trouble.code != 'duplicate-app') rethrow;
+    }
   }
 
   if (!FlutterDownloader.initialized) {
-    await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+    await FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: false);
   }
   await di.init();
   // Initialize Meta Tracking Service

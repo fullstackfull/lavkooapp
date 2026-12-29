@@ -84,6 +84,21 @@ void main() {
     );
   });
 
+  test('what is downloaded comes from a server that proved who it is', () {
+    final List<String> offenders = <String>[
+      for (final MapEntry<String, String> source in sources.entries)
+        if (RegExp(r'ignoreSsl:\s*true').hasMatch(source.value)) source.key,
+    ];
+
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'the downloader fetches invoices and bought files in a process of its own, and with ignoreSsl it takes them from anyone who '
+          'answers for the server: ${offenders.join(', ')}',
+    );
+  });
+
   test('no file builds a SecurityContext that trusts everything', () {
     final List<String> offenders = <String>[
       for (final MapEntry<String, String> source in sources.entries)
