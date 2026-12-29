@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:provider/provider.dart';
@@ -128,8 +130,7 @@ class PriceConverter {
 
       return StorefrontMoney.formatWithoutSymbol(price,
           currencyCode: storefront.currency,
-          decimals:
-              _moneyNamedFor(configModel, storefront.currency)?.decimals);
+          decimals: _moneyNamedFor(configModel, storefront.currency)?.decimals);
     }
 
     return _priceIn(context, price, currencyCode: storefront.currency);
@@ -223,11 +224,7 @@ class PriceConverter {
   static String convertPrice(BuildContext context, double? price,
       {double? discount, String? discountType}) {
     if (discount != null && discountType != null) {
-      if (discountType == 'amount' || discountType == 'flat') {
-        price = price! - discount;
-      } else if (discountType == 'percent' || discountType == 'percentage') {
-        price = price! - ((discount / 100) * price);
-      }
+      price = convertWithDiscount(context, price, discount, discountType);
     }
 
     return _priceOfOwnCurrency(context, price) ??
@@ -239,8 +236,9 @@ class PriceConverter {
   /// storefronts are off.
   static String _priceOfThePlatform(BuildContext context, double? price) {
     final splashController =
-    Provider.of<SplashController>(context, listen: false);
-    final isNewMode = false; // splashController.isNewPricingMode; (Temporarily disabled)
+        Provider.of<SplashController>(context, listen: false);
+    final isNewMode =
+        false; // splashController.isNewPricingMode; (Temporarily disabled)
     if (isNewMode && price != null) {
       if (price > 100.0) {
         price = (price / 100.0).truncateToDouble();
@@ -253,15 +251,16 @@ class PriceConverter {
         splashController.usdCurrency == null) {
       return _beforeTheCurrencyIsKnown(splashController, price);
     }
-    bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
+    bool singleCurrency =
+        false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
 
     try {
       final double finalPrice = singleCurrency
           ? price!
           : price! *
-          splashController.myCurrency!.exchangeRate! *
-          (1 / splashController.usdCurrency!.exchangeRate!);
+              splashController.myCurrency!.exchangeRate! *
+              (1 / splashController.usdCurrency!.exchangeRate!);
 
       final String formattedPrice =
           _numberOfThePlatform(splashController, finalPrice);
@@ -277,8 +276,8 @@ class PriceConverter {
   static int _decimalsOfThePlatform(
           SplashController splashController, String currencyCode) =>
       StorefrontMoney.decimalsOf(currencyCode,
-          named: splashController.configModel?.currencyDecimals
-              .of(currencyCode));
+          named:
+              splashController.configModel?.currencyDecimals.of(currencyCode));
 
   /// [amount], already in the currency the customer chose in the settings, with the decimals of that currency and a comma between thousands.
   static String _numberOfThePlatform(
@@ -356,14 +355,34 @@ class PriceConverter {
         market.recordsAnotherRate();
   }
 
+  /// What [quantity] pieces of [price] cost with their discount taken off, counted as the basket and the order count it: what is taken off is a
+  /// whole number of coins, half a coin up, so a price on a product's page is the one that is charged.
   static double? convertWithDiscount(BuildContext context, double? price,
-      double? discount, String? discountType) {
-    if (discountType == 'amount' || discountType == 'flat') {
-      price = price! - discount!;
-    } else if (discountType == 'percent' || discountType == 'percentage') {
-      price = price! - ((discount! / 100) * price);
-    }
-    return price;
+      double? discount, String? discountType,
+      {int quantity = 1}) {
+    if (price == null) return null;
+    final double takenOff =
+        calculation(price, discount ?? 0, discountType ?? '', quantity);
+
+    return price * quantity - _inWholeCoins(context, takenOff);
+  }
+
+  /// [amount] in whole coins of the money it is charged in. Where the prices are kept in another money than the one they are written in, a stored
+  /// figure is no number of coins and is left as it is.
+  static double _inWholeCoins(BuildContext context, double amount) {
+    final SplashController splashController =
+        Provider.of<SplashController>(context, listen: false);
+    final double? written = splashController.myCurrency?.exchangeRate;
+    final double? kept = splashController.usdCurrency?.exchangeRate;
+    final bool areKeptInTheMoneyWritten =
+        _storefrontOfOwnCurrency(context) != null ||
+            (written != null && written == kept);
+    if (!areKeptInTheMoneyWritten) return amount;
+
+    final num coins = pow(10, decimalsToType(context));
+
+    // The least step of a double keeps 22.725, which is held as 22.72499…, a half and not less than one.
+    return (amount * coins + 1e-7).roundToDouble() / coins;
   }
 
   static double calculation(
@@ -421,7 +440,8 @@ class PriceConverter {
 
     final splashController =
         Provider.of<SplashController>(context, listen: false);
-    final isNewMode = false; // splashController.isNewPricingMode; (Temporarily disabled)
+    final isNewMode =
+        false; // splashController.isNewPricingMode; (Temporarily disabled)
     if (isNewMode && price != null) {
       if (price > 100.0) {
         price = (price / 100.0).truncateToDouble();
@@ -432,7 +452,8 @@ class PriceConverter {
     if (configModel == null || splashController.myCurrency == null) {
       return _beforeTheCurrencyIsKnown(splashController, price);
     }
-    bool singleCurrency = false; // configModel.currencyModel == 'single_currency';
+    bool singleCurrency =
+        false; // configModel.currencyModel == 'single_currency';
     bool inRight = configModel.currencySymbolPosition == 'right';
 
     return StorefrontMoney.withMark(
@@ -445,11 +466,7 @@ class PriceConverter {
   static String convertPriceWithoutSymbol(BuildContext context, double? price,
       {double? discount, String? discountType}) {
     if (discount != null && discountType != null) {
-      if (discountType == 'amount' || discountType == 'flat') {
-        price = price! - discount;
-      } else if (discountType == 'percent' || discountType == 'percentage') {
-        price = price! - ((discount / 100) * price);
-      }
+      price = convertWithDiscount(context, price, discount, discountType);
     }
     final String? ownCurrencyPrice =
         _priceOfOwnCurrency(context, price, withSymbol: false);
@@ -459,7 +476,8 @@ class PriceConverter {
 
     final splashProvider =
         Provider.of<SplashController>(context, listen: false);
-    final isNewMode = false; // splashProvider.isNewPricingMode; (Temporarily disabled)
+    final isNewMode =
+        false; // splashProvider.isNewPricingMode; (Temporarily disabled)
     if (isNewMode && price != null) {
       if (price > 100.0) {
         price = (price / 100.0).truncateToDouble();

@@ -326,6 +326,8 @@ void main() {
         expect(look.palette.primary, const Color(0xFF1E5B4C));
         expect(look.palette.background, const Color(0xFF102030));
         expect(look.garden.lamp.colors.last, const Color(0xFF1E5B4C));
+        expect(look.garden.lightBelow,
+            isNot(lookOf({}, brightness).garden.lightBelow));
         expect(look.garden.ground[1], const Color(0xFF102030));
       });
 
