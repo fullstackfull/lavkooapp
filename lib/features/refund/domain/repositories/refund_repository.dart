@@ -1,5 +1,6 @@
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
+import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/refund/domain/repositories/refund_repository_interface.dart';
@@ -26,7 +27,8 @@ class RefundRepository implements RefundRepositoryInterface {
       'Authorization':
           'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'
     });
-    request.headers.addAll(dioClient?.uploadHeaders ?? const <String, String>{});
+    request.headers
+        .addAll(dioClient?.uploadHeaders ?? const <String, String>{});
     for (int i = 0; i < file.length; i++) {
       Uint8List list = await file[i]!.readAsBytes();
       var part = http.MultipartFile(
@@ -42,7 +44,7 @@ class RefundRepository implements RefundRepositoryInterface {
       'refund_reason': refundReason
     });
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
     return response;
   }
 

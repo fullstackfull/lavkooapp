@@ -1,5 +1,5 @@
-import 'dart:convert';
 import 'dart:io';
+import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriapharmacy/features/refund/domain/models/refund_info_model.dart';
@@ -85,7 +85,7 @@ class RefundController with ChangeNotifier {
     try {
       final http.StreamedResponse response = await refundServiceInterface
           .refundRequest(orderDetailsId, amount, refundReason, refundImage);
-      said = _sentenceIn(await response.stream.bytesToString());
+      said = Upload.sentenceIn(await response.stream.bytesToString());
       if (response.statusCode == 200) {
         await getRefundReqInfo(orderDetailsId);
         isTaken = isRefundRequestedFor(orderDetailsId);
@@ -113,20 +113,6 @@ class RefundController with ChangeNotifier {
     if (isTaken) {
       Provider.of<OrderDetailsController>(context, listen: false)
           .getOrderDetails(orderId);
-    }
-  }
-
-  /// What the shop said, which it writes as a sentence alone, as a message or as a list of errors.
-  static String? _sentenceIn(String answer) {
-    try {
-      return switch (jsonDecode(answer)) {
-        final String sentence => sentence,
-        {'message': final String sentence} => sentence,
-        {'errors': [{'message': final String sentence}, ...]} => sentence,
-        _ => null,
-      };
-    } on FormatException {
-      return null;
     }
   }
 
