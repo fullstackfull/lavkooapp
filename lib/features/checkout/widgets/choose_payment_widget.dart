@@ -41,8 +41,9 @@ class ChoosePaymentWidget extends StatelessWidget {
           ? null
           : context
               .read<SplashController>()
-              .configModel!
-              .checkoutPaymentMethods[checkout.paymentMethodIndex];
+              .configModel
+              ?.checkoutPaymentMethods
+              .elementAtOrNull(checkout.paymentMethodIndex);
 
   void _choose(BuildContext context) => showModalBottomSheet(
       context: context,

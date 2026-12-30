@@ -27,6 +27,14 @@ import 'package:provider/provider.dart';
 
 import '../../../services/meta_tracking_service.dart';
 
+/// An address as it was chosen: its place in the list of that moment, and the address where the list was there.
+class _ChosenAddress {
+  const _ChosenAddress(this.place, this.address);
+
+  final int place;
+  final AddressModel? address;
+}
+
 class CheckoutController with ChangeNotifier {
   final CheckoutServiceInterface checkoutServiceInterface;
 
@@ -38,12 +46,14 @@ class CheckoutController with ChangeNotifier {
   // ADDRESS
   // ============================================================
 
-  int? _addressIndex;
+  /// Where the order goes, by the address itself: the list it was chosen from may be asked for again while the page is open.
+  _ChosenAddress? _delivery;
 
-  // Billing will ALWAYS use the same index as Delivery
-  int? _billingAddressIndex;
+  // Billing will ALWAYS use the same address as Delivery
+  _ChosenAddress? _bill;
 
-  int? get billingAddressIndex => _billingAddressIndex;
+  /// The places of the two in the list as it is now. Null where none is chosen, or where the list has the chosen one no more.
+  int? get billingAddressIndex => _placeOf(_bill);
 
   int? _shippingIndex;
 
@@ -88,7 +98,7 @@ class CheckoutController with ChangeNotifier {
 
   bool get onlyDigital => _onlyDigital;
 
-  int? get addressIndex => _addressIndex;
+  int? get addressIndex => _placeOf(_delivery);
 
   int? get shippingIndex => _shippingIndex;
 
@@ -233,12 +243,11 @@ class CheckoutController with ChangeNotifier {
       billingAddressId = addressID;
     }
 
-    for (TextEditingController textEditingController
-        in inputFieldControllerList) {
-      inputValueList.add(
-        textEditingController.text.trim(),
-      );
-    }
+    // As they are written now: what an earlier try sent is not sent again after it was put right.
+    inputValueList = <String>[
+      for (final TextEditingController written in inputFieldControllerList)
+        written.text.trim(),
+    ];
 
     _isLoading = true;
     _newUser = false;
@@ -344,8 +353,8 @@ class CheckoutController with ChangeNotifier {
       _isLoading = false;
 
       // Clear selected addresses after order
-      _addressIndex = null;
-      _billingAddressIndex = null;
+      _delivery = null;
+      _bill = null;
 
       // Keep Same As Delivery enabled
       sameAsBilling = true;
@@ -494,10 +503,10 @@ class CheckoutController with ChangeNotifier {
 
   void setAddressIndex(int index) {
     // Delivery Address
-    _addressIndex = index;
+    _delivery = _ChosenAddress(index, _savedAddressAt(index));
 
     // Billing Address = Delivery Address
-    _billingAddressIndex = index;
+    _bill = _delivery;
 
     // Always enabled
     sameAsBilling = true;
@@ -514,10 +523,45 @@ class CheckoutController with ChangeNotifier {
     getCustomsDuty(_savedAddressAt(index)?.id?.toString());
   }
 
+  List<AddressModel>? get _savedAddresses =>
+      Provider.of<AddressController>(Get.context!, listen: false).addressList;
+
+  /// The address the order goes to, and null where none is chosen or the chosen one is not there any more.
+  AddressModel? get deliveryAddress => _addressOf(_delivery);
+
+  /// Whether an address was chosen for the order that the list has no more.
+  bool get isDeliveryAddressGone =>
+      _delivery != null && deliveryAddress == null;
+
+  /// The address the bill is made out to, in the same way.
+  AddressModel? get billAddress => _addressOf(_bill ?? _delivery);
+
+  /// As the list has it now. While there is no list, as it was when it was chosen.
+  AddressModel? _addressOf(_ChosenAddress? chosen) {
+    if (chosen == null) return null;
+    final List<AddressModel>? addresses = _savedAddresses;
+    if (addresses == null) return chosen.address;
+
+    return chosen.address?.id == null
+        ? _savedAddressAt(chosen.place)
+        : addresses
+            .where((AddressModel one) => one.id == chosen.address!.id)
+            .firstOrNull;
+  }
+
+  int? _placeOf(_ChosenAddress? chosen) {
+    if (chosen?.address?.id == null) return chosen?.place;
+    final List<AddressModel>? addresses = _savedAddresses;
+    if (addresses == null) return chosen!.place;
+    final int place = addresses
+        .indexWhere((AddressModel one) => one.id == chosen!.address!.id);
+
+    return place == -1 ? null : place;
+  }
+
   /// The address at [index] of the customer's own list, or null when there is none there.
   AddressModel? _savedAddressAt(int? index) {
-    final List<AddressModel>? addresses =
-        Provider.of<AddressController>(Get.context!, listen: false).addressList;
+    final List<AddressModel>? addresses = _savedAddresses;
 
     return addresses != null &&
             index != null &&
@@ -533,7 +577,7 @@ class CheckoutController with ChangeNotifier {
   /// so a customer stopped here reads what they would have read at the end. Null while the cross-border engine is off, when the server
   /// answers nothing about any address: this can only stop an order and can never let one through.
   String? get deliveryAddressRefusal {
-    final AddressModel? chosen = _savedAddressAt(_addressIndex);
+    final AddressModel? chosen = deliveryAddress;
 
     return chosen?.eligibility.refuses == true
         ? chosen?.storefrontDeliveryRefusal
@@ -545,11 +589,11 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   /// The address the bill is made out to: the one the order goes to, or, where nothing of it is shipped, the one chosen for the bill.
-  int? get addressOfTheBill => _billingAddressIndex ?? _addressIndex;
+  int? get addressOfTheBill => billingAddressIndex ?? addressIndex;
 
   /// Asked only of an order that ships nothing: every other order's bill follows its delivery, which [setAddressIndex] sees to.
   void setBillingAddressIndex(int index) {
-    _billingAddressIndex = index;
+    _bill = _ChosenAddress(index, _savedAddressAt(index));
 
     // Always enabled
     sameAsBilling = true;
@@ -574,10 +618,10 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void shippingAddressNull() {
-    _addressIndex = null;
+    _delivery = null;
 
     // Billing follows Delivery
-    _billingAddressIndex = null;
+    _bill = null;
 
     sameAsBilling = true;
 
@@ -590,7 +634,7 @@ class CheckoutController with ChangeNotifier {
 
   void billingAddressNull() {
     // Never allow Billing to be independent.
-    _billingAddressIndex = _addressIndex;
+    _bill = _delivery;
 
     sameAsBilling = true;
 
@@ -614,7 +658,7 @@ class CheckoutController with ChangeNotifier {
   void setSelectedBillingAddress(int index) {
     // Ignore separate billing selection.
     // Billing = Delivery.
-    _billingAddressIndex = _addressIndex;
+    _bill = _delivery;
 
     sameAsBilling = true;
 
@@ -761,34 +805,18 @@ class CheckoutController with ChangeNotifier {
 
     offlineMethodSelectedIndex = index;
 
-    if (offlinePaymentModel != null &&
-        offlinePaymentModel!.offlineMethods != null &&
-        offlinePaymentModel!.offlineMethods!.isNotEmpty) {
-      offlineMethodSelectedId =
-          offlinePaymentModel!.offlineMethods![offlineMethodSelectedIndex].id!;
-
-      offlineMethodSelectedName = offlinePaymentModel!
-          .offlineMethods![offlineMethodSelectedIndex].methodName!;
+    // The shop may not have answered yet with the accounts it takes a transfer on.
+    final OfflineMethods? method =
+        offlinePaymentModel?.offlineMethods?.elementAtOrNull(index);
+    if (method != null) {
+      offlineMethodSelectedId = method.id ?? 0;
+      offlineMethodSelectedName = method.methodName ?? '';
     }
 
-    if (offlinePaymentModel!.offlineMethods != null &&
-        offlinePaymentModel!.offlineMethods!.isNotEmpty &&
-        offlinePaymentModel!
-            .offlineMethods![index].methodInformations!.isNotEmpty) {
-      for (int i = 0;
-          i <
-              offlinePaymentModel!
-                  .offlineMethods![index].methodInformations!.length;
-          i++) {
-        inputFieldControllerList.add(
-          TextEditingController(),
-        );
-
-        keyList.add(
-          offlinePaymentModel!
-              .offlineMethods![index].methodInformations![i].customerInput,
-        );
-      }
+    for (final MethodInformations asked
+        in method?.methodInformations ?? const <MethodInformations>[]) {
+      inputFieldControllerList.add(TextEditingController());
+      keyList.add(asked.customerInput);
     }
 
     if (notify) {
@@ -870,9 +898,9 @@ class CheckoutController with ChangeNotifier {
         apiResponse.response?.statusCode == 200) {
       _answerAwaitingItsAccount = marketingAnswer;
 
-      _addressIndex = null;
+      _delivery = null;
 
-      _billingAddressIndex = null;
+      _bill = null;
 
       // Keep enabled
       sameAsBilling = true;
@@ -961,7 +989,7 @@ class CheckoutController with ChangeNotifier {
     sameAsBilling = true;
 
     // Billing = Delivery
-    _billingAddressIndex = _addressIndex;
+    _bill = _delivery;
 
     if (isUpdate) {
       notifyListeners();

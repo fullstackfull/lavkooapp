@@ -246,13 +246,14 @@ class AddressController with ChangeNotifier {
       bool isShipping = false,
       bool isBilling = false,
       bool all = false}) async {
-    _addressList = null;
     _areAddressesMissing = false;
-    _addressList = await addressServiceInterface.getList(
+    // What is there stays until the new list is, and where none comes: an order may be waiting for one of them.
+    final List<AddressModel>? anew = await addressServiceInterface.getList(
         isShipping: isShipping,
         isBilling: isBilling,
         fromRemove: fromRemove,
         all: all);
+    if (anew != null || (_addressList?.isEmpty ?? true)) _addressList = anew;
     _areAddressesMissing = _addressList == null;
     notifyListeners();
     return _addressList;
@@ -265,6 +266,9 @@ class AddressController with ChangeNotifier {
       showCustomSnackBarWidget(
           apiResponse.response!.data['message'], Get.context!,
           snackBarType: SnackBarType.success);
+      _addressList = _addressList
+          ?.where((AddressModel address) => address.id != id)
+          .toList();
       getAddressList(fromRemove: true);
     } else {
       ApiChecker.checkApi(apiResponse);
@@ -283,7 +287,7 @@ class AddressController with ChangeNotifier {
       showCustomSnackBarWidget(
           apiResponse.response!.data["message"], Get.context!,
           snackBarType: SnackBarType.success);
-      getAddressList();
+      await getAddressList();
     } else {
       ApiChecker.checkApi(apiResponse);
     }
