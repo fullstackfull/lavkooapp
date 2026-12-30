@@ -12,9 +12,6 @@ class PhoneVerificationHelper {
       isValid = phoneNumber.isValid(type: PhoneNumberType.mobile);
       if(isValid){
         phone =  withCountryCode ? "+${phoneNumber.countryCode}${phoneNumber.nsn}" : phoneNumber.nsn.toString();
-        if (kDebugMode) {
-          print("Phone Number : $phone");
-        }
       }
     }catch(e) {
       if (kDebugMode) {

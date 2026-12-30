@@ -55,6 +55,7 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/store_log.dart';
 import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
@@ -94,6 +95,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final database = AppDatabase();
 
 Future<void> main() async {
+  writeNothingInAStoreBuild();
+
   // A widget that throws while BUILDING shows Flutter's grey box to shoppers in release mode.
   // Collapsing it to nothing is strictly better on a shop screen — a missing card beats a grey
   // rectangle — and it is the only mechanism that truly isolates server-driven theme sections,

@@ -486,7 +486,6 @@ class AuthController with ChangeNotifier {
 
     String? vID;
 
-    print('-resendButtonLoading---$_resendButtonLoading');
 
     await FirebaseAuth.instance
         .verifyPhoneNumber(
@@ -566,7 +565,6 @@ class AuthController with ChangeNotifier {
       notifyListeners();
     });
 
-    print('-resendButtonLoading---$_resendButtonLoading');
 
     // 🔥 This makes the method truly await
     await completer.future;

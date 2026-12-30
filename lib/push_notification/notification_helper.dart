@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -43,14 +41,10 @@ class NotificationHelper {
         settings: initializationsSettings,
         onDidReceiveNotificationResponse: (NotificationResponse load) async {
           try {
-            log("tyyuuyypee88=11=>$load");
-            log("==Payload=11=>${load.payload}");
             NotificationBody payload;
 
             if (load.payload!.isNotEmpty) {
               payload = NotificationBody.fromJson(jsonDecode(load.payload!));
-              log("-----------tyyuuyypee88==>${payload.type}");
-              log("=============Payload==>${load.payload}");
               // A push with no storefront to move to does not suspend here at all, so the routing below is reached in the same turn it
               // always was.
               final Future<void>? movingStorefront =
@@ -101,13 +95,6 @@ class NotificationHelper {
           await di.sl<DynamicThemeController>().sync();
         } catch (_) {}
         return;
-      }
-
-      if (kDebugMode) {
-        print(
-            "-----------onMessage: ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
-        print(
-            "---------onMessage type: ${message.data['type']}/${message.data}");
       }
 
       if (message.data['type'] == "block") {
@@ -190,10 +177,6 @@ class NotificationHelper {
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
-      if (kDebugMode) {
-        print(
-            "onOpenApp: ${message.notification!.title}/${message.data}/${message.notification!.titleLocKey}");
-      }
       if (message.data['type'] == 'demo_reset') {
         showDialog(
             context: Get.context!,
@@ -496,10 +479,6 @@ class NotificationHelper {
 
 @pragma('vm:entry-point')
 Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
-  if (kDebugMode) {
-    print(
-        "onBackground: ${message.notification!.title}/${message.notification!.body}/${message.notification!.titleLocKey}");
-  }
   // var androidInitialize = new AndroidInitializationSettings('notification_icon');
   // var iOSInitialize = new IOSInitializationSettings();
   // var initializationsSettings = new InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
