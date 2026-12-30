@@ -263,7 +263,11 @@ void main() {
     });
     expect(account.isLoggedIn(), isTrue);
 
+    await settings.setString(
+        AppConstants.signedOutAt, DateTime.utc(2026).toIso8601String());
     await account.saveUserToken('the-next-pass');
+    expect(settings.get(AppConstants.signedOutAt), isNull,
+        reason: 'somebody is here again, and may hear of offers');
     expect(account.getUserToken(), 'the-next-pass');
     expect(kept[AppConstants.userLoginToken], 'the-next-pass');
     expect(isReadable('the-next-pass') || isReadable(token), isFalse);
