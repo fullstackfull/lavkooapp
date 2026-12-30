@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/screens/profile_screen1.dart';
+import 'package:syriapharmacy/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 
 import 'app_screen_harness.dart';
@@ -155,6 +156,9 @@ void main() {
           find.textContaining(words(
               language, 'what_goes_and_what_stays_when_an_account_closes')),
           findsOneWidget);
+      expect(tester.getSize(find.byType(DeleteAccountBottomSheet)).height,
+          greaterThan(568 * 9 / 16),
+          reason: 'the sheet takes the room its words need');
       await tester.tap(find.text(words(language, 'cancel')).last);
       await TheWholeApp.letItRun(tester);
       expect(app.shop.askedAt('account-delete/7'), isEmpty);

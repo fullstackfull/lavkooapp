@@ -272,6 +272,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                             title: getTranslated('delete_account', context)!,
                             isDanger: true,
                             onTap: () => showModalBottomSheet(
+                              isScrollControlled: true,
                               backgroundColor: Colors.transparent,
                               context: context,
                               builder: (_) => DeleteAccountBottomSheet(

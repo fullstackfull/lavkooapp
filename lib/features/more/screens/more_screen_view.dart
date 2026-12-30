@@ -153,6 +153,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 Icons.person_remove_outlined,
                 'delete_account',
                 () => showModalBottomSheet(
+                    isScrollControlled: true,
                     backgroundColor: Colors.transparent,
                     context: context,
                     builder: (_) => DeleteAccountBottomSheet(
