@@ -19,6 +19,7 @@ import 'package:syriapharmacy/features/checkout/domain/services/whether_it_is_pa
 import 'package:syriapharmacy/features/checkout/screens/digital_payment_order_place_screen.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart' show NavigationDecision;
 
@@ -27,6 +28,9 @@ import 'app_screen_harness.dart';
 
 const String _shop = AppConstants.baseUrl;
 const String _started = '$_shop/payment/a-gateway/pay?payment_id=1';
+
+const String _forAGuest =
+    'look_for_the_message_about_your_order_before_you_pay_again';
 
 String _paid(List<int> orders, {int newUser = 0}) =>
     '$_shop/payment-success?token=a-token&new_user=$newUser'
@@ -159,14 +163,29 @@ void main() {
       });
     }
 
-    testWidgets('says failed where the server ended it without money',
-        (tester) async {
-      await open(tester);
-      await comeBack(tester, '$_shop/payment-fail?token=x');
+    for (final (String who, String token, bool fromWallet, String way)
+        in const <(String, String, bool, String)>[
+      ('a guest', '', false, _forAGuest),
+      ('a customer', 'pass', false, 'look_at_your_orders_before_you_pay_again'),
+      ('a wallet', 'pass', true, 'look_at_your_wallet_before_you_pay_again'),
+    ]) {
+      testWidgets(
+          'sends $who to look first where the server ended it without money',
+          (tester) async {
+        await open(tester, token: token, fromWallet: fromWallet);
+        await comeBack(tester, '$_shop/payment-fail?token=x');
 
-      expect(find.text(languageFile('en')['payment_failed'] as String),
-          findsOneWidget);
-    });
+        String word(String key) => languageFile('en')[key] as String;
+        expect(find.text(word('the_payment_is_not_confirmed')), findsOneWidget);
+        expect(
+            find.text(
+                '${word('as_far_as_we_know_the_payment_did_not_go_through')} '
+                '${word(way)}'),
+            findsOneWidget);
+        expect(find.text(word('payment_failed')), findsNothing);
+        expect(find.textContaining(word('your_payment_failed')), findsNothing);
+      });
+    }
 
     group('that the customer closed', () {
       Finder says(String key) => find.text(languageFile('en')[key] as String);
@@ -184,7 +203,8 @@ void main() {
 
       testWidgets('is asked about first, and says so meanwhile',
           (tester) async {
-        await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+        await open(tester,
+            token: 'pass', orderId: '7', before: <int, String>{7: 'unpaid'});
         await close(tester);
         expect(says('confirming_your_payment'), findsOneWidget);
         expect(says('payment_cancelled'), findsNothing);
@@ -225,13 +245,36 @@ void main() {
         expect(says('the_payment_is_not_confirmed'), findsOneWidget);
       });
 
-      testWidgets('says to a guest that it is not confirmed', (tester) async {
-        await open(tester);
+      for (final String order in const <String>['', '7']) {
+        testWidgets(
+            'sends a guest to the page that finds an order by its number${order.isEmpty ? '' : ', which it knows'}',
+            (tester) async {
+          await open(tester, orderId: order);
+          await close(tester);
+          await wait(tester);
+          expect(says(_forAGuest), findsOneWidget);
+          expect(
+              says('look_at_your_orders_before_you_pay_again'), findsNothing);
+          expect(says('payment_cancelled'), findsNothing);
+
+          await tester.tap(says('track_order'));
+          await wait(tester);
+          expect(says(_forAGuest), findsNothing);
+          expect(
+              _router.routeInformationProvider.value.uri.toString(),
+              order.isEmpty
+                  ? RouterHelper.guestTrackOrderScreen
+                  : '${RouterHelper.trackOrder}?order_id=$order');
+        });
+      }
+
+      testWidgets('has no second way for a customer', (tester) async {
+        await open(tester, token: 'pass');
         await close(tester);
         await wait(tester);
         expect(
             says('look_at_your_orders_before_you_pay_again'), findsOneWidget);
-        expect(says('payment_cancelled'), findsNothing);
+        expect(says('track_order'), findsNothing);
       });
 
       testWidgets('sends to the wallet where that was to be filled',
@@ -244,7 +287,8 @@ void main() {
       });
 
       testWidgets('may be left while it is asked about', (tester) async {
-        await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+        await open(tester,
+            token: 'pass', orderId: '7', before: <int, String>{7: 'unpaid'});
         await close(tester);
         await tester.tap(find.byIcon(Icons.close_rounded));
         await tester.pump(const Duration(seconds: 1));
@@ -282,9 +326,11 @@ void main() {
   });
 }
 
-/// The app's router: where the page leaves to is not this file's business.
+late GoRouter _router;
+
+/// The app's router: what the pages it leads to look like is not this file's business.
 SingleChildWidget _wherever() {
-  final GoRouter router = GoRouter(routes: <RouteBase>[
+  final GoRouter router = _router = GoRouter(routes: <RouteBase>[
     GoRoute(
         path: '/:anywhere(.*)', builder: (_, __) => const SizedBox.shrink()),
   ]);

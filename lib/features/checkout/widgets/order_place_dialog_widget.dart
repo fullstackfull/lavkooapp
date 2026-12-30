@@ -17,12 +17,18 @@ class OrderPlaceDialogWidget extends StatelessWidget {
   final LavkooScene? scene;
   final String? title;
   final String? description;
+
+  /// Another way on than closing it, for whoever has something to look at first.
+  final String? way;
+  final VoidCallback? onWay;
   const OrderPlaceDialogWidget(
       {super.key,
       this.isFailed = false,
       this.scene,
       required this.title,
-      required this.description});
+      required this.description,
+      this.way,
+      this.onWay});
 
   static const double _stageHeight = 158;
 
@@ -68,9 +74,23 @@ class OrderPlaceDialogWidget extends StatelessWidget {
                     style: textRegular.copyWith(
                         fontSize: 15, height: 1.7, color: palette.mutedText))),
                 const SizedBox(height: 20),
+                if (way case final String way?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: CustomButton(
+                          buttonText: way,
+                          onTap: () {
+                            Navigator.pop(context);
+                            onWay?.call();
+                          }),
+                    ),
+                  ),
                 SizedBox(
                   width: double.infinity,
                   child: CustomButton(
+                      isBorder: way != null,
                       buttonText: getTranslated('ok', context),
                       onTap: () => Navigator.pop(context)),
                 ),

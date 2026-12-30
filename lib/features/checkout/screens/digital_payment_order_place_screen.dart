@@ -339,12 +339,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       // The page is the server's own. What it can be asked for all the same is asked: the money may have come in after the page was written.
       if (await _hasPaidAfterAll()) return;
       if (!mounted) return;
-      RouterHelper.getDashboardRoute(
-          action: RouteAction.pushReplacement, page: 'home');
-      _showResult(
-          titleKey: 'payment_failed',
-          descKey: 'your_payment_failed',
-          isFailed: true);
+      _showNotConfirmed(isEndedByTheShop: true);
       return;
     }
 
@@ -399,16 +394,30 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     });
   }
 
-  /// Nobody knows whether money has gone: neither "paid" nor "cancelled", and what to look at before paying again.
-  void _showNotConfirmed() {
+  /// Nobody knows whether money has gone: neither "paid" nor "failed", and what to look at before paying again. The page the server ends a
+  /// payment on without money decides nothing either, for a gateway may tell it later. A guest has no list of orders: they find theirs by the
+  /// number the shop writes them.
+  void _showNotConfirmed({bool isEndedByTheShop = false}) {
+    final bool isAGuest = Provider.of<AuthController>(context, listen: false)
+        .getUserToken()
+        .isEmpty;
+    final int? order = _orderStillToBePaid;
     RouterHelper.getDashboardRoute(
         action: RouteAction.pushReplacement, page: 'home');
     _showResult(
         scene: LavkooScene.hourglass,
         titleKey: 'the_payment_is_not_confirmed',
+        firstKey: isEndedByTheShop
+            ? 'as_far_as_we_know_the_payment_did_not_go_through'
+            : null,
         descKey: widget.fromWallet
             ? 'look_at_your_wallet_before_you_pay_again'
-            : 'look_at_your_orders_before_you_pay_again');
+            : isAGuest
+                ? 'look_for_the_message_about_your_order_before_you_pay_again'
+                : 'look_at_your_orders_before_you_pay_again',
+        wayKey: isAGuest && !widget.fromWallet ? 'track_order' : null,
+        onWay: () => RouterHelper.getGuestTrackOrderRoute(
+            action: RouteAction.push, orderId: order?.toString()));
   }
 
   /// What the server answers about what was paid for.
@@ -430,6 +439,9 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       {LavkooScene? scene,
         required String titleKey,
         required String descKey,
+        String? firstKey,
+        String? wayKey,
+        VoidCallback? onWay,
         bool isFailed = false}) {
     Future.delayed(const Duration(milliseconds: 500), () {
       showAnimatedDialog(
@@ -437,7 +449,12 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
           OrderPlaceDialogWidget(
               scene: scene,
               title: getTranslated(titleKey, Get.context!),
-              description: getTranslated(descKey, Get.context!),
+              description: <String>[
+                if (firstKey != null) getTranslated(firstKey, Get.context!)!,
+                getTranslated(descKey, Get.context!)!,
+              ].join(' '),
+              way: wayKey == null ? null : getTranslated(wayKey, Get.context!),
+              onWay: onWay,
               isFailed: isFailed),
           dismissible: false,
           willFlip: true);
