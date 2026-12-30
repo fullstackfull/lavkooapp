@@ -8,6 +8,7 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/domain/services/loyalty_point_service_interface.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
+import 'package:syriapharmacy/features/profile/domain/copy_of_own_data.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
@@ -139,6 +140,9 @@ class _FakeProfileService implements ProfileServiceInterface {
       'loyalty_point': saudi ? 10.0 : 20.0,
     }));
   }
+
+  @override
+  CopyOfOwnData get ownData => throw UnimplementedError();
 
   @override
   Future<dynamic> delete(int id) async => throw UnimplementedError();

@@ -259,4 +259,14 @@ class TheWholeApp {
       await tester.pump(const Duration(milliseconds: 60));
     }
   }
+
+  /// Until nothing more is asked for, however busy the machine is: a test that ends while a list is on its way leaves its answer to
+  /// controllers that are gone.
+  Future<void> letItFinish(WidgetTester tester) async {
+    for (int quiet = 0, asked = -1; quiet < 3;) {
+      quiet = asked == shop.asked.length ? quiet + 1 : 0;
+      asked = shop.asked.length;
+      await letItRun(tester);
+    }
+  }
 }

@@ -31,8 +31,8 @@ void main() {
               kept: kept,
               device: const <String, Object>{AppConstants.intro: false}),
           (_, __) {});
-      expect(RouterHelper.goRoutes.state.uri.path,
-          RouterHelper.maintenanceScreen);
+      expect(
+          RouterHelper.goRoutes.state.uri.path, RouterHelper.maintenanceScreen);
       await tester.pumpWidget(const SizedBox.shrink());
       await TheAppAsItStarts.outlastTheOpening(tester);
       tester.takeException();

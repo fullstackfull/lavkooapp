@@ -98,6 +98,14 @@ class _Profile implements ProfileServiceInterface {
   dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
 }
 
+class _AGuest implements AuthServiceInterface {
+  @override
+  String getUserToken() => '';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
+}
+
 class _SignedIn implements AuthServiceInterface {
   @override
   bool isLoggedIn() => true;
@@ -429,6 +437,8 @@ void main() {
         screen: const DigitalPaymentScreen(
             url: '$shop/pay?payment_id=a-payment', orderId: 'null'),
         providers: <SingleChildWidget>[
+          ChangeNotifierProvider<AuthController>.value(
+              value: AuthController(authServiceInterface: _AGuest())),
           ChangeNotifierProvider<CheckoutController>.value(value: checkout),
         ]);
 

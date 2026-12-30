@@ -70,6 +70,7 @@ void main() {
     expect(app.shop.asked, isNotEmpty);
     expect(app.shop.asked.last.headers['Authorization'], 'Bearer the pass');
     expect(app.shop.askedAt('customer/info'), isNotEmpty);
+    await app.letItFinish(tester);
   });
 
   testWidgets('a guest whose secret has not come stays that guest',
@@ -90,5 +91,6 @@ void main() {
     await tester.runAsync(app.held<AuthController>().getGuestIdUrl);
     expect(app.shop.askedAt('get-guest-id'), hasLength(1),
         reason: 'once it is known who they are, they may become another');
+    await app.letItFinish(tester);
   });
 }
