@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/checkout/checkout_attempt_key.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
@@ -88,7 +89,12 @@ class CheckoutController with ChangeNotifier {
   /// way, which is what makes the customer's next, deliberate order a new one.
   final CheckoutAttemptKey _attempt = CheckoutAttemptKey();
 
-  String _beginAttempt() => _attempt.begin();
+  String _beginAttempt() => _attempt.begin(lines: <int>{
+        for (final CartModel line
+            in Get.context?.read<CartController?>()?.cartList ??
+                const <CartModel>[])
+          if (line.isChecked ?? false) line.id ?? 0,
+      });
 
   void _endAttempt() => _attempt.end();
 
@@ -396,7 +402,7 @@ class CheckoutController with ChangeNotifier {
         _newUser,
       );
     } else if (apiResponse.unanswered) {
-      // No answer came back, so nothing is known: the order may well exist. Saying it failed is what
+      // No clear answer came back, so nothing is known: the order may well exist. Saying it failed is what
       // invites the second one, so the customer is told we could not confirm it and pointed at their
       // orders. _attemptKey is deliberately kept, so if they do try again it is the same attempt.
       _isLoading = false;
