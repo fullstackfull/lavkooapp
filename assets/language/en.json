@@ -3097,5 +3097,14 @@
   "privacy_measuring_entry": "Measuring and advertising",
   "privacy_push_title": "May we tell you about offers and news?",
   "privacy_push_note": "They come as notifications of the app. What concerns your orders is always sent, whatever you answer. You can change your answer in the settings at any time.",
-  "privacy_push_entry": "Offers by notification"
+  "privacy_push_entry": "Offers by notification",
+  "known_to_this_shop": "Verified by this shop",
+  "see_what_they_chose": "See the picks",
+  "about_them": "About",
+  "chosen_by": "Chosen by",
+  "people_and_shops": "People and shops",
+  "search_by_name": "Search by name",
+  "nobody_here_yet": "Nobody is here yet",
+  "page_no_longer_here": "This page is no longer available",
+  "watch_the_film": "Watch the video"
 }

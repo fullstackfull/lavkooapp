@@ -9,6 +9,7 @@ import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/common/page/search_examples.dart';
+import 'package:syriapharmacy/features/identities/widgets/people_called.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/search_product/domain/models/suggested_product.dart';
 import 'package:syriapharmacy/features/search_product/widgets/search_ideas.dart';
@@ -162,6 +163,10 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           slivers: [
             const SliverToBoxAdapter(child: SizedBox(height: 10)),
+            if (_step != _Step.ideas)
+              SliverToBoxAdapter(
+                  child: PeopleCalled(
+                      _step == _Step.found ? _found.words : _words)),
             switch (_step) {
               _Step.ideas =>
                 SliverToBoxAdapter(child: SearchIdeas(onLookFor: _lookFor)),

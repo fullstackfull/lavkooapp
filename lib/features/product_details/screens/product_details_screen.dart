@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_r
     show OpenProduct;
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/features/home/shimmers/product_details_shimmer.dart';
+import 'package:syriapharmacy/features/identities/widgets/chosen_by.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
@@ -327,6 +328,7 @@ class _ProductDetailsState extends State<ProductDetails> {
             _Words(child: ProductKinds(product: product)),
           _Words(top: 20, child: ProductFacts(choice: choice)),
           _Words(top: 16, child: BuyNow(choice: choice, order: _order)),
+          if (product.id case final id?) ChosenBy(product: id),
           if (product.productType == 'digital') _Makers(product: product),
           if (words.trim().isNotEmpty)
             ProductSpecificationWidget(productSpecification: words),

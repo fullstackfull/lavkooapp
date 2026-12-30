@@ -7,6 +7,7 @@ import 'package:syriapharmacy/data/reposotories/data_sync_repo_interface.dart';
 import 'package:syriapharmacy/data/services/data_sync_service.dart';
 import 'package:syriapharmacy/data/services/deep_link_resolver.dart';
 import 'package:syriapharmacy/data/services/data_sync_service_interface.dart';
+import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
 import 'package:syriapharmacy/features/address/domain/repositories/address_repository_interface.dart';
 import 'package:syriapharmacy/features/address/domain/services/address_service.dart';
 import 'package:syriapharmacy/features/address/domain/services/address_service_interface.dart';
@@ -252,6 +253,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => FlashDealRepository(dioClient: sl()));
   sl.registerLazySingleton(() =>
       FeaturedDealRepository(dioClient: sl(), dataSyncRepoInterface: sl()));
+  sl.registerLazySingleton(() => IdentityShop(dioClient: sl()));
   sl.registerLazySingleton(
       () => BrandRepository(dioClient: sl(), dataSyncRepoInterface: sl()));
   sl.registerLazySingleton(

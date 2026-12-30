@@ -63,6 +63,10 @@ class ThemeCapabilities {
     'brand_slider',
     'vendor_slider',
 
+    // The people and shops of a shop, sent inside the section.
+    'identity_rail',
+    'identity_feature',
+
     // Content and chrome — everything they need is inline in the payload.
     'announcement_bar',
     'usp_strip',

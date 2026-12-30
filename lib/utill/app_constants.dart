@@ -131,6 +131,7 @@ class AppConstants {
   static const String orderPlaceUri = '/api/v1/customer/order/place';
   static const String sellerUri = '/api/v1/seller?slug=';
   static const String sellerProductUri = '/api/v1/seller/';
+  static const String identitiesUri = '/api/v1/profiles';
   static const String sellerList = '/api/v1/seller/list/';
   static const String trackingUri = '/api/v1/order/track?order_id=';
   static const String forgetPasswordUri = '/api/v1/auth/forgot-password';

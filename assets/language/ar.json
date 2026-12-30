@@ -3153,5 +3153,14 @@
   "privacy_measuring_entry": "القياس والإعلان",
   "privacy_push_title": "هل نرسل إليك العروض والأخبار؟",
   "privacy_push_note": "تصلك كإشعارات من التطبيق. أما ما يخصّ طلباتك فيصلك دائمًا مهما كانت إجابتك. يمكنك تغيير إجابتك من الإعدادات في أي وقت.",
-  "privacy_push_entry": "العروض عبر الإشعارات"
+  "privacy_push_entry": "العروض عبر الإشعارات",
+  "known_to_this_shop": "موثّق من هذا المتجر",
+  "see_what_they_chose": "شاهد الاختيارات",
+  "about_them": "نبذة",
+  "chosen_by": "من اختيار",
+  "people_and_shops": "أشخاص ومتاجر",
+  "search_by_name": "ابحث بالاسم",
+  "nobody_here_yet": "لا يوجد أحد هنا بعد",
+  "page_no_longer_here": "هذه الصفحة لم تعد متاحة",
+  "watch_the_film": "شاهد الفيديو"
 }

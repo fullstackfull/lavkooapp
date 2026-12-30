@@ -50,6 +50,8 @@ import 'package:syriapharmacy/features/notification/screens/notification_screen.
 import 'package:syriapharmacy/features/more/screens/html_screen_view.dart';
 import 'package:syriapharmacy/features/order_details/screens/guest_track_order_screen.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:syriapharmacy/features/identities/screens/identities_screen.dart';
+import 'package:syriapharmacy/features/identities/screens/identity_screen.dart';
 import 'package:syriapharmacy/features/shop/screens/all_shop_screen.dart';
 import 'package:syriapharmacy/features/shop/screens/overview_screen.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -182,6 +184,8 @@ class RouterHelper {
   static const String reviewScreen = '/review';
   static const String searchScreen = '/search';
   static const String allTopSellerScreen = '/all-top-seller-screen';
+  static const String identitiesScreen = '/people-and-shops';
+  static const String identityScreen = '/person-or-shop';
   static const String addTicketScreen = '/add-ticket';
   static const String supportConversationScreen = '/support-conversation';
   static const String trackingResultScreen = '/tracking-result';
@@ -853,6 +857,22 @@ class RouterHelper {
     final query = '?title=${Uri.encodeComponent(title)}';
     return _navigateRoute('$allTopSellerScreen$query', route: action);
   }
+
+  /// The list of the people or shops of a [kind].
+  static String getIdentitiesRoute(
+          {RouteAction? action, required String kind, required String title}) =>
+      _navigateRoute(
+          '$identitiesScreen?kind=${Uri.encodeQueryComponent(kind)}'
+          '&title=${Uri.encodeQueryComponent(title)}',
+          route: action);
+
+  /// The page of a person or a shop, under [name] until it has come.
+  static String getIdentityRoute(
+          {RouteAction? action, required String slug, required String name}) =>
+      _navigateRoute(
+          '$identityScreen?slug=${Uri.encodeQueryComponent(slug)}'
+          '&name=${Uri.encodeQueryComponent(name)}',
+          route: action);
 
   static String getWishListRoute({RouteAction? action}) {
     return _navigateRoute(wishListScreen, route: action);
@@ -1686,6 +1706,18 @@ class RouterHelper {
             final title = _safeDecode(state.uri.queryParameters['title']) ?? '';
             return AllTopSellerScreen(title: title);
           },
+        ),
+        FadeGoRoute(
+          path: identitiesScreen,
+          builder: (context, state) => IdentitiesScreen(
+              kind: state.uri.queryParameters['kind'] ?? '',
+              title: state.uri.queryParameters['title'] ?? ''),
+        ),
+        FadeGoRoute(
+          path: identityScreen,
+          builder: (context, state) => IdentityScreen(
+              slug: state.uri.queryParameters['slug'] ?? '',
+              name: state.uri.queryParameters['name'] ?? ''),
         ),
         FadeGoRoute(
           path: addTicketScreen,

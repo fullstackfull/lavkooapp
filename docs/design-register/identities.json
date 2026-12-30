@@ -1,0 +1,43 @@
+{
+  "lib/features/identities/screens/identities_screen.dart#IdentitiesScreen": {
+    "family": "identities",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "People and shops stand in the cards their shop chose, level in each row, under a field that finds one by name."
+  },
+  "lib/features/identities/screens/identity_screen.dart#IdentityScreen": {
+    "family": "identities",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Their own scene goes out into the night with the portrait and the name at its foot, and what they chose follows with its step and their words."
+  },
+  "lib/features/identities/widgets/identity_section_renderer.dart#identity_feature": {
+    "family": "identities",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One person as a wide scene with an invitation, over the products they chose."
+  },
+  "lib/features/identities/widgets/identity_section_renderer.dart#identity_rail": {
+    "family": "identities",
+    "kind": "section",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Portraits in arches, rings, signs and lines, each as its owner chose it, all as high as the highest."
+  }
+}
