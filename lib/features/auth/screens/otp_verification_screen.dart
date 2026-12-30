@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +59,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
   bool get _isFirebase => config.customerVerification?.firebase == 1;
 
-  int get _digits => widget.fromDigitalProduct ? 4 : 6;
+  /// The most a code of the shop has. Some have four, so one of four can be sent too.
+  static const int _digits = 6;
 
   @override
   void initState() {
@@ -250,7 +252,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
               padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               child: Column(children: [
                 DoorSign(onBack: () => Navigator.maybePop(context)),
-                GardenGate(opening: _written / _digits),
+                GardenGate(
+                    opening: min(1, _written / AuthController.fewestDigits)),
                 Builder(builder: (context) => _code(context, account)),
               ]),
             ),

@@ -97,18 +97,29 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     return apiResponse;
   }
 
+  /// Whether the shop saved nothing because it wants the password the customer has now. It does for another password, address or number,
+  /// unless they signed in a moment ago; a shop on an older release never does.
+  bool _wantsThePresentPassword = false;
+  bool get wantsThePresentPassword => _wantsThePresentPassword;
+
   Future<ResponseModel> updateUserInfo(
       ProfileModel updateUserModel, String pass, File? file, String token,
-      {Map<String, String> marketingConsent = const <String, String>{}}) async {
+      {Map<String, String> marketingConsent = const <String, String>{},
+      String presentPassword = ''}) async {
     _isLoading = true;
     notifyListeners();
 
     ResponseModel responseModel;
     http.StreamedResponse response = await profileServiceInterface!
         .updateProfile(updateUserModel, pass, file, token,
-            marketingConsent: marketingConsent);
-    final said = Upload.sentenceIn(await response.stream.bytesToString());
+            marketingConsent: <String, String>{
+          ...marketingConsent,
+          if (presentPassword.isNotEmpty) 'current_password': presentPassword,
+        });
+    final answer = await response.stream.bytesToString();
+    final said = Upload.sentenceIn(answer);
     _isLoading = false;
+    _wantsThePresentPassword = Upload.isRefusedFor('current_password', answer);
     if (response.statusCode == 200) {
       _userInfoModel = updateUserModel;
       responseModel = ResponseModel(said, true);

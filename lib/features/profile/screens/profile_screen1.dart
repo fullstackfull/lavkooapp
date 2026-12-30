@@ -48,6 +48,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
   final FocusNode _phoneFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _confirmPasswordFocus = FocusNode();
+  final FocusNode _presentPasswordFocus = FocusNode();
 
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
@@ -56,6 +57,11 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final TextEditingController _presentPasswordController =
+      TextEditingController();
+
+  /// What the shop said when it wanted the present password. It names the other way too, for an account that was opened without one.
+  String? _whyThePresentPassword;
 
   bool isMailChanged = false;
   bool isPhoneChanged = false;
@@ -137,6 +143,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
     }
     if (!(_form.currentState?.validate() ?? false)) return;
 
+    final (first, last, number, address) =
+        (user.fName, user.lName, user.phone, user.email);
     user
       ..method = 'put'
       ..fName = _firstNameController.text
@@ -149,8 +157,19 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
       file,
       Provider.of<AuthController>(context, listen: false).getUserToken(),
       marketingConsent: _marketingAnswer(),
+      presentPassword: _presentPasswordController.text,
     );
     if (!response.isSuccess) {
+      // Nothing was saved, so nothing is held as saved: the next press sends it again.
+      user
+        ..fName = first
+        ..lName = last
+        ..phone = number
+        ..email = address;
+      if (account.wantsThePresentPassword && mounted) {
+        setState(() => _whyThePresentPassword = response.message);
+        _presentPasswordFocus.requestFocus();
+      }
       showCustomSnackBarWidget(response.message ?? '', Get.context!,
           snackBarType: SnackBarType.error);
       return;
@@ -164,7 +183,8 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
     if (!mounted) return;
     _passwordController.clear();
     _confirmPasswordController.clear();
-    setState(() {});
+    _presentPasswordController.clear();
+    setState(() => _whyThePresentPassword = null);
   }
 
   String? _faultOfPassword(String? written) {
@@ -358,6 +378,18 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
               validator: _faultOfRepeat,
             ),
           ]),
+      if (_whyThePresentPassword != null)
+        LavkooFieldGroup(getTranslated('present_password', context)!,
+            note: _whyThePresentPassword,
+            children: [
+              CustomTextFieldWidget(
+                isPassword: true,
+                labelText: getTranslated('present_password', context),
+                controller: _presentPasswordController,
+                focusNode: _presentPasswordFocus,
+                inputAction: TextInputAction.done,
+              ),
+            ]),
       // What the shop asks about marketing, and nothing when it asks nothing.
       MarketingConsentBoxes(
         block: config?.marketingConsent,

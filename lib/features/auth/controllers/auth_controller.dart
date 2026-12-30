@@ -1025,8 +1025,11 @@ class AuthController with ChangeNotifier {
   bool _isEnableVerificationCode = false;
   bool get isEnableVerificationCode => _isEnableVerificationCode;
 
+  /// The shop's codes have four digits or six, by what they are for.
+  static const int fewestDigits = 4;
+
   void updateVerificationCode(String query) {
-    if (query.length == 6) {
+    if (query.length == fewestDigits || query.length == 6) {
       _isEnableVerificationCode = true;
     } else {
       _isEnableVerificationCode = false;
