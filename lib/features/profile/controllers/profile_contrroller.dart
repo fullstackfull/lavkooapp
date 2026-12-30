@@ -4,6 +4,7 @@ import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
 import 'package:syriapharmacy/features/privacy/whose_answers.dart';
+import 'package:syriapharmacy/features/profile/domain/copy_of_own_data.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
@@ -74,6 +75,9 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
     return userID;
   }
+
+  /// The copy of what the shop keeps of the customer.
+  CopyOfOwnData get ownData => profileServiceInterface!.ownData;
 
   Future<ApiResponseModel> deleteCustomerAccount(
       BuildContext context, int customerId) async {

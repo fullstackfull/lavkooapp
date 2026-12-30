@@ -18,7 +18,8 @@ class DeleteAccountBottomSheet extends StatelessWidget {
     return LavkooConfirm(
       scene: LavkooScene.ringsApart,
       title: getTranslated('delete_account', context)!,
-      note: getTranslated('want_to_delete_account', context),
+      note: '${getTranslated('want_to_delete_account', context)}\n\n'
+          '${getTranslated('what_goes_and_what_stays_when_an_account_closes', context)}',
       confirm: getTranslated('delete', context)!,
       isDanger: true,
       isWorking: profileController.isDeleting,

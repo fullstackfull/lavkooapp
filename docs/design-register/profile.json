@@ -3,7 +3,7 @@
     "family": "profile",
     "kind": "page",
     "holds": {
-      "fields": 6,
+      "fields": 7,
       "opens": [
         "DeleteAccountBottomSheet"
       ]

@@ -22,6 +22,7 @@ import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/widgets/delete_account_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/profile/widgets/own_data_copy_row.dart';
 import 'package:syriapharmacy/features/profile/widgets/profile_portrait.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -265,6 +266,7 @@ class _ProfileScreen1State extends State<ProfileScreen1> {
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: _fields(user, config),
                           ),
+                          const OwnDataCopyRow(),
                           LavkooRow(
                             icon: Icons.person_remove_outlined,
                             title: getTranslated('delete_account', context)!,

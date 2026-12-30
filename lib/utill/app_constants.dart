@@ -190,6 +190,9 @@ class AppConstants {
   static const String loyaltyPointUri = '/api/v1/customer/loyalty/list';
   static const String loyaltyPointConvert =
       '/api/v1/customer/loyalty/loyalty-exchange-currency';
+  static const String ownDataCopy = '/api/v1/customer/data-copy';
+  static const String ownDataCopyDownload =
+      '/api/v1/customer/data-copy/download';
   static const String deleteCustomerAccount = '/api/v1/customer/account-delete';
   static const String deliveryRestrictedCountryList =
       '/api/v1/customer/get-restricted-country-list';

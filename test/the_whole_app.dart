@@ -52,7 +52,8 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 
 import 'app_screen_harness.dart';
 
-/// The shop as the network shows it. [answers] says what it has at a path that ends so; everything else is an empty list.
+/// The shop as the network shows it. [answers] says what it has at a path that ends so, whole where it is an answer
+/// of its own; everything else is an empty list.
 class AShopOnTheNetwork implements HttpClientAdapter {
   final Map<String, Object? Function(RequestOptions asked)> answers = {
     for (final String path in const <String>[
@@ -125,6 +126,8 @@ class AShopOnTheNetwork implements HttpClientAdapter {
       throw DioException.connectionError(
           requestOptions: options, reason: 'no network');
     }
+
+    if (answer is ResponseBody) return answer;
 
     return ResponseBody.fromString(jsonEncode(answer ?? const <Object>[]), 200,
         headers: <String, List<String>>{
