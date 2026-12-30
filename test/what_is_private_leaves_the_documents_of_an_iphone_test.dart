@@ -76,6 +76,38 @@ void main() {
     }
   });
 
+  testWidgets('an iPhone that names no private folder still opens the readings',
+      (tester) async {
+    TestWidgetsFlutterBinding.ensureInitialized()
+        .defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (MethodCall asked) async =>
+                asked.method == 'getApplicationSupportDirectory'
+                    ? throw PlatformException(code: 'no folder')
+                    : documents.path);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await tester.runAsync(() async {
+        Hive.init(documents.path);
+        await (await Hive.openBox<dynamic>('bmi')).put('height', 183.0);
+        await Hive.close();
+        Hive.init((await PrivateFiles.directory()).path);
+        await Hive.openBox<dynamic>('bmi');
+      });
+      await ScreenHarness.open(tester,
+          screen: const BMICalculatorScreen(),
+          screenSize: const Size(560, 1800),
+          providers: const []);
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.textContaining('183'), findsWidgets);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   test('what people look for in Files stays there, and all else goes',
       () async {
     const Set<String> theirs = <String>{

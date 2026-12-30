@@ -19,7 +19,9 @@ void main() {
     ('a bought file', true, 'digital-product-download-otp-verify'),
   ]) {
     for (final String code in const <String>['1234', '123456']) {
-      testWidgets('a code of ${code.length} for $of', (tester) async {
+      testWidgets(
+          'a code of ${code.length} for $of${isOfAFile || code.length == 6 ? '' : ' waits for the rest'}',
+          (tester) async {
         final TheWholeApp app = await TheWholeApp.of(tester,
             config: shopConfig()
               ..customerVerification = CustomerVerification(
@@ -41,7 +43,12 @@ void main() {
             .where((one) => one.uri.path.contains(path))
             .map((one) => '${one.uri} ${one.data}')
             .join();
-        expect(asked, contains(code));
+        expect(
+            asked,
+            isOfAFile || code.length == 6
+                ? contains(code)
+                : isNot(contains(code)),
+            reason: 'half a code of six would count as a wrong try');
         await tester.pump(const Duration(seconds: 10));
       });
     }

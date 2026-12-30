@@ -21,7 +21,15 @@ abstract final class PrivateFiles {
     final Directory documents = await getApplicationDocumentsDirectory();
     if (defaultTargetPlatform != TargetPlatform.iOS) return documents;
 
-    return moved(from: documents, into: await getApplicationSupportDirectory());
+    final Directory own;
+    try {
+      own = await getApplicationSupportDirectory();
+    } on Exception catch (fault) {
+      debugPrint('[files] there is no private folder on this start: $fault');
+      return documents;
+    }
+
+    return moved(from: documents, into: own);
   }
 
   /// Asks for the folder again, as the next start of the app does.

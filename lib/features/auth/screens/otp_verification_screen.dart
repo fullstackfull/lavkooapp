@@ -59,8 +59,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
   bool get _isFirebase => config.customerVerification?.firebase == 1;
 
-  /// The most a code of the shop has. Some have four, so one of four can be sent too.
+  /// The most a code of the shop has.
   static const int _digits = 6;
+
+  /// A bought file has a code of four. Everywhere else four is a code that is not written to the end, and sending it counts as a wrong try.
+  int get _fewest => widget.fromDigitalProduct ? 4 : _digits;
 
   @override
   void initState() {
@@ -252,8 +255,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               child: Column(children: [
                 DoorSign(onBack: () => Navigator.maybePop(context)),
-                GardenGate(
-                    opening: min(1, _written / AuthController.fewestDigits)),
+                GardenGate(opening: min(1, _written / _fewest)),
                 Builder(builder: (context) => _code(context, account)),
               ]),
             ),
@@ -299,7 +301,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
           child: CodeNiches(
               digits: _digits,
               onChanged: (code) {
-                account.updateVerificationCode(code);
+                account.updateVerificationCode(code, fewest: _fewest);
                 setState(() => _written = code.length);
               }),
         ),
