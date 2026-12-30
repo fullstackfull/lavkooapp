@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -159,6 +163,16 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
       _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
 
+      final settings = await SharedPreferences.getInstance();
+      final bool isAnotherRule = await PrivacyConsent(settings)
+          .hear(apiResponse.response!.data['privacy_consent']);
+      if (isAnotherRule) {
+        if (di.sl.isRegistered<DioClient>()) {
+          di.sl<DioClient>().updateHeader(null, null);
+        }
+        unawaited(StorefrontTopicSubscriber.forDevice(settings).apply());
+      }
+
       _configModel?.hasLocaldb = configLocalData != null;
 
       _configModel?.localMaintenanceMode = localMaintainanceMode;
@@ -230,7 +244,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
           ),
         );
       }
-      MetaTrackingService().updateConfig(configModel!);
+      unawaited(MetaTrackingService().updateConfig(configModel!));
       _configModel = ConfigModel.fromJson(apiResponse.response!.data);
 
       isSuccess = true;
@@ -257,6 +271,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   /// opened from a menu rather than being the app's own frame.
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) async {
+    // The rule of the country that was left is gone, and the next one has not said its own yet.
+    unawaited(MetaTrackingService().follow());
     // The legal texts are dropped whether or not a screen is up: a policy of the market the customer left must not survive the change,
     // and unlike the config it is not something the app needs in hand to run.
     final bool reloadLegalTexts =

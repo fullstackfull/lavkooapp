@@ -61,10 +61,10 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
   List<MostPopularStoreModel> moreStoreList = [];
 
   Future<void> getMoreStore() async {
-    moreStoreList = [];
-    isLoading = true;
+    isLoading = moreStoreList.isEmpty;
 
     DataSyncHelper.fetchAndSyncData(
+      isHeld: moreStoreList.isNotEmpty,
       fetchFromLocal: () =>
           shopServiceInterface!.getMoreStore(source: DataSourceEnum.local),
       fetchFromClient: () =>
@@ -103,15 +103,10 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getTopSellerList(
       {required int offset, bool isUpdate = true}) async {
     if (offset == 1) {
-      topSellerModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: topSellerModel != null,
         fetchFromLocal: () => shopServiceInterface!.getSellerList(
             type: 'top',
             offset: offset,
@@ -213,15 +208,10 @@ class ShopController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getAllSellerList(
       {required int offset, bool isUpdate = true}) async {
     if (offset == 1) {
-      allSellerModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: allSellerModel != null,
         fetchFromLocal: () => shopServiceInterface!.getSellerList(
             type: 'all',
             limit: 100,

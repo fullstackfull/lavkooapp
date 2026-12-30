@@ -1,6 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
@@ -35,6 +39,7 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
     required this.currentStorefront,
     required this.availableStorefronts,
     required this.pushMarketingAllowed,
+    this.isAnswerAsked = _neverAsked,
     bool? enabled,
   }) : _enabled = enabled;
 
@@ -50,6 +55,12 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
     final StorefrontChoice choice =
         StorefrontChoice(preferences, enabled: enabled);
     final MarketingConsentStore consents = MarketingConsentStore(preferences);
+    MarketingConsentDecision? answerFor(StorefrontCountry storefront) =>
+        consents.decisionFor(
+          market: storefront.code,
+          channel: MarketingConsent.channelPush,
+          purpose: MarketingConsent.purposeBroadcast,
+        );
 
     return StorefrontTopicSubscriber(
       subscribeToTopic: (String topic) =>
@@ -58,14 +69,31 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
           FirebaseMessaging.instance.unsubscribeFromTopic(topic),
       currentStorefront: choice.current,
       availableStorefronts: choice.available,
-      pushMarketingAllowed: (StorefrontCountry storefront) => consents.allows(
-        market: storefront.code,
-        channel: MarketingConsent.channelPush,
-        purpose: MarketingConsent.purposeBroadcast,
-      ),
+      pushMarketingAllowed: (StorefrontCountry storefront) =>
+          _allows(preferences, answerFor(storefront)),
+      isAnswerAsked: (StorefrontCountry storefront) =>
+          PrivacyConsent(preferences).rule != null ||
+          answerFor(storefront) != null,
       enabled: enabled,
     );
   }
+
+  /// The newest answer decides. Where there is none, the country may let the shop write until a no. Whoever signed out took their yes with
+  /// them: until it is known who has signed in, or somebody answers anew, the phone hears of no offers.
+  static bool _allows(
+      SharedPreferences preferences, MarketingConsentDecision? answer) {
+    final WhoseAnswers whose = WhoseAnswers(preferences);
+    if ((whose.signedOutAt != null || whose.isWaiting) &&
+        !whose.isOfWhoIsHere(answer?.answeredAt)) {
+      return false;
+    }
+
+    return answer?.isGranted ??
+        PrivacyConsent(preferences).rule?.startsBeforeTheAnswer ??
+        MarketingConsent.optIn;
+  }
+
+  static bool _neverAsked(StorefrontCountry storefront) => false;
 
   final Future<void> Function(String topic) subscribeToTopic;
   final Future<void> Function(String topic) unsubscribeFromTopic;
@@ -76,8 +104,13 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// off. Empty is fine: the six built-in ones are always covered.
   final List<StorefrontCountry> Function() availableStorefronts;
 
-  /// Whether the person has agreed to marketing on the push channel for a storefront. Not consulted while storefronts are off.
+  /// Whether the person has agreed to marketing on the push channel for a storefront. While storefronts are off it is consulted only where
+  /// [isAnswerAsked].
   final bool Function(StorefrontCountry storefront) pushMarketingAllowed;
+
+  /// Whether the shop asks about push, or the person has answered: from then on the answer decides in a shop of one market too, and the
+  /// global topic is left with a no. A shop that asks nobody goes on as it always did.
+  final bool Function(StorefrontCountry storefront) isAnswerAsked;
 
   final bool? _enabled;
 
@@ -89,11 +122,14 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
 
   /// Both families for one storefront. They are asked separately because only the marketing half is governed by consent.
   Set<String> _wantedFor(StorefrontCountry storefront) => <String>{
-        ...StorefrontTopics.forStorefront(
-          storefront,
-          enabled: enabled,
-          marketingAllowed: pushMarketingAllowed(storefront),
-        ),
+        if (enabled ||
+            !isAnswerAsked(storefront) ||
+            pushMarketingAllowed(storefront))
+          ...StorefrontTopics.forStorefront(
+            storefront,
+            enabled: enabled,
+            marketingAllowed: pushMarketingAllowed(storefront),
+          ),
         ...StorefrontTopics.operationalFor(storefront, enabled: enabled),
       };
 
@@ -107,7 +143,7 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
       _settle(_wantedFor(change.current));
 
   /// A customer who has signed out: the device leaves every MARKETING topic, so it stops receiving the market's marketing once nobody is
-  /// signed in on it. A build with storefronts off leaves nothing, as before.
+  /// signed in on it. A shop of one market that asks nobody leaves nothing, as before.
   ///
   /// **The market's maintenance topic is kept**, which is why this settles on the operational set rather than on nothing. A signed-out
   /// customer still browses the shop, and a market closing for maintenance is not news that waits for a login: a device that left it at
@@ -121,8 +157,8 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// handed one broadcast meant for the market it left, which is the very thing this feature exists to stop; leaving first can only cost
   /// a broadcast that was not seen. Missing one is better than one market's offer reaching another market's customer.
   ///
-  /// With storefronts off nothing is unsubscribed: the app made no such call before and must not start. That is what leaves the build
-  /// that ships today with exactly the one subscribe call it has always made.
+  /// With storefronts off nothing is unsubscribed while the shop asks nobody: the app made no such call before and must not start. Once it
+  /// asks, only the global topic is left: the device was never on another.
   Future<void> _settle(Set<String> target) async {
     if (enabled) {
       final Set<String> toLeave =
@@ -133,6 +169,9 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
       for (final String topic in toLeave) {
         await _call(unsubscribeFromTopic, topic, 'unsubscribe');
       }
+    } else if (isAnswerAsked(currentStorefront()) &&
+        !target.contains(AppConstants.topic)) {
+      await _call(unsubscribeFromTopic, AppConstants.topic, 'unsubscribe');
     }
 
     for (final String topic in target) {

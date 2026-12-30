@@ -78,8 +78,8 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | frame | 0 | 8 | 1 | 9 |
 | page | 0 | 70 | 32 | 102 |
 | section | 0 | 61 | 0 | 61 |
-| sheet | 0 | 44 | 6 | 50 |
-| **all** | 0 | 187 | 48 | 235 |
+| sheet | 0 | 45 | 6 | 51 |
+| **all** | 0 | 188 | 48 | 236 |
 
 44 of them are opened by nothing in the app.
 
@@ -114,6 +114,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [onboarding](onboarding.json) | 0 | 1 | 0 | 1 |
 | [order](order.json) | 0 | 1 | 0 | 1 |
 | [order_details](order_details.json) | 0 | 8 | 0 | 8 |
+| [privacy](privacy.json) | 0 | 1 | 0 | 1 |
 | [product](product.json) | 0 | 2 | 0 | 2 |
 | [product_details](product_details.json) | 0 | 8 | 0 | 8 |
 | [profile](profile.json) | 0 | 2 | 0 | 2 |

@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/services/tracking_permission_helper.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
@@ -12,99 +15,81 @@ class MetaTrackingService {
   static final MetaTrackingService _instance = MetaTrackingService._internal();
   factory MetaTrackingService() => _instance;
   MetaTrackingService._internal();
-  static const bool enabled = false;
 
   final FacebookAppEvents _facebookAppEvents = FacebookAppEvents();
 
   DioClient? _dioClient;
   ConfigModel? _configModel;
-  bool _initialized = false;
+  PrivacyConsent? _consent;
+  bool _hasOpened = false;
 
-  /// هل التتبع مفعّل لهذا الجهاز؟
-  bool get isTrackingEnabled {
-    if (!enabled) return false;
-    if (_configModel?.metaAppTracking == null) return true;
+  /// The switches of this phone's platform, as the shop answers them.
+  MetaAppTrackingPlatform? get _platform =>
+      defaultTargetPlatform == TargetPlatform.iOS
+          ? _configModel?.metaAppTracking?.ios
+          : _configModel?.metaAppTracking?.android;
 
-    if (Platform.isAndroid) {
-      return _configModel!.metaAppTracking!.android?.enabled ?? true;
-    } else if (Platform.isIOS) {
-      return _configModel!.metaAppTracking!.ios?.enabled ?? true;
-    }
-    return true;
-  }
+  /// Whether anything may be sent to Meta: the shop has it on for this platform, and the customer said yes, or lives where it goes on until a
+  /// no. What is not said is a no.
+  bool get isTrackingEnabled =>
+      _platform?.enabled == true && (_consent?.mayMeasure ?? false);
 
   /// هل الحدث مفعّل؟
   bool _isEventEnabled(String eventName) {
     if (!isTrackingEnabled) return false;
-    if (_configModel?.metaAppTracking == null) return true;
+    final MetaAppTrackingEvents? events = _platform?.events;
 
-    MetaAppTrackingEvents? events;
-    if (Platform.isAndroid) {
-      events = _configModel!.metaAppTracking!.android?.events;
-    } else if (Platform.isIOS) {
-      events = _configModel!.metaAppTracking!.ios?.events;
-    }
-
-    if (events == null) return true;
-
-    switch (eventName) {
-      case 'app_open':
-        return events.appOpen ?? true;
-      case 'complete_registration':
-        return events.completeRegistration ?? true;
-      case 'search':
-        return events.search ?? true;
-      case 'view_content':
-        return events.viewContent ?? true;
-      case 'add_to_cart':
-        return events.addToCart ?? true;
-      case 'initiate_checkout':
-        return events.initiateCheckout ?? true;
-      case 'purchase':
-        return events.purchase ?? true;
-      default:
-        return true;
-    }
+    return switch (eventName) {
+          'app_open' => events?.appOpen,
+          'complete_registration' => events?.completeRegistration,
+          'search' => events?.search,
+          'view_content' => events?.viewContent,
+          'add_to_cart' => events?.addToCart,
+          'initiate_checkout' => events?.initiateCheckout,
+          'purchase' => events?.purchase,
+          _ => false,
+        } ??
+        false;
   }
 
-  /// التهيئة الأولى للخدمة
-  Future<void> initialize({DioClient? dioClient}) async {
-    if (_initialized) return;
-
+  /// Nothing is sent yet: neither what the shop has on nor what the customer answered is known at the start.
+  void initialize({
+    required DioClient dioClient,
+    required SharedPreferences settings,
+  }) {
     _dioClient = dioClient;
-
-    try {
-      // طباعة معلومات Facebook App ID من Android Manifest
-      debugPrint('🔍 Facebook App Events initialized');
-      debugPrint('📱 Platform: ${Platform.operatingSystem}');
-      debugPrint('📱 Package Name: ${Platform.isAndroid ? "Android" : "iOS"}');
-
-      // Facebook App ID يتم قراءته تلقائياً من strings.xml في Android
-      // القيمة الموجودة في strings.xml هي: 906564681991933
-      debugPrint('📱 Facebook App ID from strings.xml: 906564681991933');
-
-      // تسجيل حدث فتح التطبيق إذا كان مفعّلاً
-      if (_isEventEnabled('app_open')) {
-        await _facebookAppEvents.logEvent(
-          name: 'fb_mobile_activate_app',
-        );
-      }
-
-      _initialized = true;
-      debugPrint('✅ MetaTrackingService initialized successfully');
-    } catch (e) {
-      debugPrint('⚠️ MetaTrackingService init error: $e');
-    }
+    _consent = PrivacyConsent(settings);
   }
 
   /// تحديث الإعدادات من الـ Backend
-  void updateConfig(ConfigModel? config) {
+  Future<void> updateConfig(ConfigModel? config) {
     _configModel = config;
-    debugPrint('🔄 MetaTrackingService config updated');
-    debugPrint('   Tracking Enabled: $isTrackingEnabled');
+    // The resolved Meta identifiers are not logged: the client token is a credential, and the rest only ever accompanied it.
+    debugPrint('MetaTrackingService config updated, on: $isTrackingEnabled');
 
-    // The resolved Meta identifiers are not logged: the client token is a credential, and the rest
-    // only ever accompanied it. Whether tracking is on is logged above, which is the useful part.
+    return follow();
+  }
+
+  /// Sets the SDK as the shop and the customer have it now. What it does by itself, and the identifier for advertising, are on only after a
+  /// yes and off again after a no; the window of the iPhone comes after that yes and not in its place.
+  Future<void> follow() async {
+    final bool hasAgreed =
+        isTrackingEnabled && (_consent?.answer ?? false);
+    try {
+      await _facebookAppEvents.setAutoLogAppEventsEnabled(hasAgreed);
+      if (hasAgreed) {
+        await TrackingPermissionHelper.requestTrackingPermission();
+      } else {
+        await _facebookAppEvents.setAdvertiserTracking(
+            enabled: false, collectId: false);
+      }
+      if (!_hasOpened && _isEventEnabled('app_open')) {
+        _hasOpened = true;
+        await _facebookAppEvents.logEvent(name: 'fb_mobile_activate_app');
+      }
+    } catch (e) {
+      debugPrint('Meta settings error: $e');
+    }
   }
 
   /// إرسال حدث إلى الـ Backend API

@@ -4,6 +4,7 @@ import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/product_details/domain/repositories/product_details_repository_interface.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 class ProductDetailsRepository implements ProductDetailsRepositoryInterface {
@@ -70,7 +71,7 @@ class ProductDetailsRepository implements ProductDetailsRepositoryInterface {
   @override
   Future<HttpClientResponse> previewDownload(String? url) async {
     HttpClient client = HttpClient();
-    final response = await client.getUrl(Uri.parse(url!)).then(
+    final response = await client.getUrl(Uri.parse(onlyHttps(url!))).then(
       (HttpClientRequest request) {
         return request.close();
       },

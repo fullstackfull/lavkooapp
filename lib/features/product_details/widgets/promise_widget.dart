@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -79,7 +80,7 @@ class _Promise extends StatelessWidget {
         sign.isEmpty
             ? blank
             : CachedNetworkImage(
-                imageUrl: sign,
+                imageUrl: onlyHttps(sign),
                 width: _sign,
                 height: _sign,
                 fit: BoxFit.contain,

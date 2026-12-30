@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
@@ -199,7 +200,7 @@ class _ProductImageScreenState extends State<ProductImageScreen> {
         ? PhotoViewGalleryPageOptions.customChild(
             disableGestures: true, heroAttributes: travels, child: _emptyStage)
         : PhotoViewGalleryPageOptions(
-            imageProvider: CachedNetworkImageProvider(path),
+            imageProvider: CachedNetworkImageProvider(onlyHttps(path)),
             initialScale: PhotoViewComputedScale.contained,
             minScale: PhotoViewComputedScale.contained,
             maxScale: PhotoViewComputedScale.covered * 3,

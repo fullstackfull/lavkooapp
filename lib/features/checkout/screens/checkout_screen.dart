@@ -321,7 +321,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
           couponCode: _coupon.isApplied ? _coupon.couponCode : null);
       if (!mounted) return;
       setState(() => _isLookingAgain = false);
-      if (_isAnotherBasket(cart, checkout)) return;
+      if (_isAnotherBasket(cart, checkout) || !_isAddressed()) return;
     }
 
     _pay(checkout);
@@ -332,7 +332,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final orderProvider =
         Provider.of<CheckoutController>(context, listen: false);
 
-    if (orderProvider.addressIndex == null && widget.hasPhysical) {
+    if (orderProvider.deliveryAddress == null && widget.hasPhysical) {
       RouterHelper.getSavedAddressListRoute(fromGuest: _isGuest);
       _warn('select_a_shipping_address');
       return false;
@@ -352,7 +352,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       _warn('you_cant_place_order_of_digital_product_without_billing_address');
       return false;
     }
-    if (_billingAddress && orderProvider.addressOfTheBill == null) {
+    if (_billingAddress && orderProvider.billAddress == null) {
       RouterHelper.getSavedBillingAddressListRoute(fromGuest: _isGuest);
       _warn('select_a_billing_address');
       return false;
@@ -367,18 +367,13 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   void _pay(CheckoutController checkout) {
     final coupon = Provider.of<CouponController>(context, listen: false);
     final profile = Provider.of<ProfileController>(context, listen: false);
-    final addresses =
-        Provider.of<AddressController>(context, listen: false).addressList;
     final hasCoupon = coupon.discount != null && coupon.discount != 0;
     final String orderNote = checkout.orderNoteController.text.trim();
     final String couponCode = hasCoupon ? coupon.couponCode : '';
     final String couponAmount = hasCoupon ? coupon.discount.toString() : '0';
-    final String addressId = checkout.addressIndex != null
-        ? addresses![checkout.addressIndex!].id.toString()
-        : '';
-    final String billingAddressId = _billingAddress
-        ? addresses![checkout.addressOfTheBill!].id.toString()
-        : '';
+    final String addressId = '${checkout.deliveryAddress?.id ?? ''}';
+    final String billingAddressId =
+        _billingAddress ? '${checkout.billAddress?.id ?? ''}' : '';
 
     checkout.keepWhatIsOrdered(_whatIsOrdered(checkout));
 

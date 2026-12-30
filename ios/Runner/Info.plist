@@ -39,8 +39,12 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
 	<key>FacebookAppID</key>
 	<string>1234567890</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
 	<key>FacebookClientToken</key>
 	<string>1234567890abcdef1234567890abcdef</string>
 	<key>FacebookDisplayName</key>
@@ -61,13 +65,11 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
+		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<!--
-    <key>NSUserTrackingUsageDescription</key>
-    <string>We use this permission to enable Facebook Login and improve the login experience through personalized content and analytics."</string>
-    -->
+	<key>NSUserTrackingUsageDescription</key>
+	<string>You agreed in the app that we may measure which of our ads work. With this permission our advertising partners can recognise this device.</string>
 
     <!--
     <key>com.apple.developer.associated-domains</key>
@@ -79,10 +81,6 @@
 	<key>NSCameraUsageDescription</key>
 	<string>This app need camera access for taking photo for user profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location to manage delivery address when add a new address.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs access to location to manage delivery address when add a new address.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
 	<string>This app needs access to location to manage delivery address when add a new address.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app need photo gallery access for taking photo for user profile picture.</string>

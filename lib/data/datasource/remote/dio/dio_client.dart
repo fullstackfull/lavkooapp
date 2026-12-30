@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/api_cache_key.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/own_guest_interceptor.dart';
@@ -33,7 +38,7 @@ class DioClient {
     required this.sharedPreferences,
     this.becomeAGuest,
   }) {
-    token = sharedPreferences.getString(AppConstants.userLoginToken);
+    token = _secrets.read(AppConstants.userLoginToken);
     countryCode = sharedPreferences.getString(AppConstants.countryCode) ??
         AppConstants.languages[0].countryCode;
 
@@ -51,12 +56,20 @@ class DioClient {
       ..options.headers = _headers();
     dio!.interceptors.addAll(
         <Interceptor>[OwnGuestInterceptor(client: this), loggingInterceptor]);
+    _secrets.cameLate.addListener(() =>
+        updateHeader(_secrets.read(AppConstants.userLoginToken), null));
     StorefrontScope.publish(_cacheStorefront);
   }
 
   void updateHeader(String? token, String? countryCode) {
     this.token = token ?? this.token;
     this.countryCode = countryCode ?? this.countryCode;
+    final String? left = _cacheStorefront;
+    if (left != null &&
+        StorefrontConfig.enabled &&
+        left != StorefrontConfig.resolve(sharedPreferences).code) {
+      unawaited(PrivacyConsent(sharedPreferences).forgetTheRule());
+    }
     dio!.options.headers = _headers();
     StorefrontScope.publish(_cacheStorefront);
   }
@@ -91,19 +104,20 @@ class DioClient {
 
   /// What a request that does not go through Dio (a multipart upload of a photo, a review, a refund, a ticket or a chat message) has to
   /// carry as well: `X-Storefront` for the storefront the customer is on, and only while storefronts are on, and the secret of the guest
-  /// this installation is, and only while it holds one. The rest of the headers are the upload's own.
+  /// this installation is, and only while it holds one, and what the customer
+  /// answered to being measured, once they have. The rest of the headers are the upload's own.
   Map<String, String> get uploadHeaders => <String, String>{
         if (StorefrontConfig.enabled)
           AppConstants.storefrontHeader:
               StorefrontConfig.resolve(sharedPreferences).code,
         ...guestHeaders,
+        ...PrivacyConsent(sharedPreferences).headers,
       };
 
   /// What proves that this installation is the guest it names. Nothing, for one whose guest came from a server or in a release that knew no
   /// secrets.
   Map<String, String> get guestHeaders {
-    final String? secret =
-        sharedPreferences.getString(AppConstants.guestSecret);
+    final String? secret = _secrets.read(AppConstants.guestSecret);
 
     return <String, String>{
       if (secret != null) AppConstants.guestProofHeader: secret,
@@ -116,8 +130,9 @@ class DioClient {
       sharedPreferences.getString(AppConstants.guestId) ??
       sharedPreferences.getString(AppConstants.guestCartId);
 
-  bool get isSignedIn =>
-      sharedPreferences.containsKey(AppConstants.userLoginToken);
+  bool get isSignedIn => _secrets.has(AppConstants.userLoginToken);
+
+  SessionSecrets get _secrets => SessionSecrets.of(sharedPreferences);
 
   late final String _clientId;
 
@@ -139,15 +154,13 @@ class DioClient {
       'en';
 
   // In-memory cache for ultra-fast response of duplicate requests in the same session
-  static final Map<String, Response> _memoryCache = {};
+  static final Map<String, ({Response answer, DateTime since})> _memoryCache = {};
 
   // In-flight deduplication: if two callers ask for the same URL before the first
   // response arrives, the second one waits for the same Future instead of opening
   // a second HTTP connection.
   static final Map<String, Future<Response>> _inFlight = {};
 
-  // Dynamic cache duration in milliseconds (default 5 min = 300000, updated from /api/v1/cash)
-  static int _cacheDurationMs = 300000;
   static bool _cacheDurationFetched = false;
 
   /// Fetch cache duration from backend once per app session.
@@ -159,8 +172,8 @@ class DioClient {
       if (response.statusCode == 200 && response.data != null) {
         final value = int.tryParse(response.data.toString());
         if (value != null && value > 0) {
-          _cacheDurationMs = value;
-          if (kDebugMode) print("[CACHE] Duration set to ${_cacheDurationMs}ms from server");
+          HowFresh.keepsFor = Duration(milliseconds: value);
+          if (kDebugMode) print("[CACHE] Duration set to ${value}ms from server");
         }
       }
     } catch (_) {
@@ -168,12 +181,12 @@ class DioClient {
     }
   }
 
+  /// `/api/v1/theme/version` is not among them: it is asked to learn whether something changed.
   final List<String> _cacheableEndpoints = [
     '/api/v1/categories',
     '/api/v1/brands',
     '/api/v1/banners',
     '/api/v1/business-pages',
-    '/api/v1/theme/version',
     '/api/v1/seller/list/all',
     '/api/v1/products/featured',
     '/api/v1/products/best-sellings',
@@ -201,6 +214,22 @@ class DioClient {
       ? dio!.options.headers[AppConstants.storefrontHeader]?.toString()
       : null;
 
+  /// The copy on the phone and when it was taken, or null where there is none.
+  ({Response answer, DateTime since})? _copyOf(String diskCacheKey, String uri) {
+    final String? data = sharedPreferences.getString(diskCacheKey);
+    final int? time = sharedPreferences.getInt('${diskCacheKey}_time');
+    if (data == null || time == null) return null;
+
+    return (
+      answer: Response(
+        requestOptions: RequestOptions(path: uri),
+        data: jsonDecode(data),
+        statusCode: 200,
+      ),
+      since: DateTime.fromMillisecondsSinceEpoch(time),
+    );
+  }
+
   Future<Response> get(
     String uri, {
     Map<String, dynamic>? queryParameters,
@@ -224,34 +253,22 @@ class DioClient {
       storefrontCode: _cacheStorefront,
     );
 
+    final String diskCacheKey = 'api_cache_$cacheKey';
+
     if (canCache) {
       // 1. Memory cache (instant)
-      if (_memoryCache.containsKey(cacheKey)) {
+      final kept = _memoryCache[cacheKey];
+      if (kept != null && HowFresh.isFresh(kept.since)) {
         if (kDebugMode) print("[CACHE HIT - MEMORY] Returning cached response for: $cacheKey");
-        return _memoryCache[cacheKey]!;
+        return kept.answer;
       }
 
-      // 2. Disk cache (SharedPreferences)
-      final String diskCacheKey = 'api_cache_$cacheKey';
-      final String? cachedData = sharedPreferences.getString(diskCacheKey);
-      final int? cacheTime = sharedPreferences.getInt('${diskCacheKey}_time');
-
-      if (cachedData != null && cacheTime != null) {
-        final currentTime = DateTime.now().millisecondsSinceEpoch;
-        final difference = currentTime - cacheTime;
-        if (difference < _cacheDurationMs) {
-          if (kDebugMode) print("[CACHE HIT - DISK] Returning cached response for: $cacheKey");
-          final response = Response(
-            requestOptions: RequestOptions(path: uri),
-            data: jsonDecode(cachedData),
-            statusCode: 200,
-          );
-          _memoryCache[cacheKey] = response;
-          return response;
-        } else {
-          sharedPreferences.remove(diskCacheKey);
-          sharedPreferences.remove('${diskCacheKey}_time');
-        }
+      // 2. Disk cache (SharedPreferences). What is too old stays where it is, for a phone that has no connection.
+      final copy = _copyOf(diskCacheKey, uri);
+      if (copy != null && HowFresh.isFresh(copy.since)) {
+        if (kDebugMode) print("[CACHE HIT - DISK] Returning cached response for: $cacheKey");
+        _memoryCache[cacheKey] = copy;
+        return copy.answer;
       }
 
       // 3. In-flight deduplication: if someone else is already fetching this, wait for them
@@ -262,18 +279,33 @@ class DioClient {
     }
 
     Future<Response> doFetch() async {
-      var response = await dio!.get(
-        uri,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-      );
+      final Response response;
+      try {
+        response = await dio!.get(
+          uri,
+          queryParameters: queryParameters,
+          options: options,
+          cancelToken: cancelToken,
+          onReceiveProgress: onReceiveProgress,
+        );
+      } on DioException catch (error) {
+        // The shop could not be asked: the last copy is better than nothing, and whoever draws it can say of when it is.
+        final copy = canCache &&
+                error.type != DioExceptionType.cancel &&
+                ApiErrorHandler.neverAnswered(error)
+            ? _copyOf(diskCacheKey, uri)
+            : null;
+        if (copy == null) rethrow;
+        HowFresh.showsTheCopyOf(copy.since);
+        return copy.answer;
+      }
+      HowFresh.shownSince.value = null;
 
       if (canCache && response.statusCode == 200) {
-        _memoryCache[cacheKey] = response;
+        final DateTime now = HowFresh.now();
+        _memoryCache[cacheKey] = (answer: response, since: now);
         sharedPreferences.setString('api_cache_$cacheKey', jsonEncode(response.data));
-        sharedPreferences.setInt('api_cache_${cacheKey}_time', DateTime.now().millisecondsSinceEpoch);
+        sharedPreferences.setInt('api_cache_${cacheKey}_time', now.millisecondsSinceEpoch);
       }
 
       return response;
@@ -416,7 +448,7 @@ class DioClient {
   /// Forgets every answer cached for [storefrontCode], in memory and on disk, in whatever language it was asked for. The answers of
   /// every other storefront, and of a build made before storefronts were on, are left where they are.
   void clearStorefrontCache(String storefrontCode) {
-    _memoryCache.removeWhere((String key, Response answer) =>
+    _memoryCache.removeWhere((String key, _) =>
         StorefrontCacheKey.isScopedTo(key, storefrontCode: storefrontCode));
 
     for (final String key in sharedPreferences.getKeys().toList()) {

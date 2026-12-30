@@ -43,8 +43,6 @@ class ShippingDetailsWidget extends StatelessWidget {
     return Consumer2<CheckoutController, AddressController>(
         builder: (context, checkout, addresses, _) {
       final isForTheBill = !hasPhysical && billingAddress;
-      final at =
-          isForTheBill ? checkout.addressOfTheBill : checkout.addressIndex;
       final list = addresses.addressList ?? const <AddressModel>[];
 
       return Column(children: [
@@ -52,7 +50,7 @@ class ShippingDetailsWidget extends StatelessWidget {
           _Door(
             isForTheBill: isForTheBill,
             address:
-                at != null && at >= 0 && at < list.length ? list[at] : null,
+                isForTheBill ? checkout.billAddress : checkout.deliveryAddress,
             hasSaved: list.isNotEmpty,
             refusal: isForTheBill ? null : checkout.deliveryAddressRefusal,
             products: products,

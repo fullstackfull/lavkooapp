@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// What this device has recorded about marketing, per market, channel and purpose, append-only, the way the backend's table is.
@@ -47,7 +48,8 @@ class MarketingConsentStore {
   }
 
   /// The answer in force for one market, channel and purpose: the newest decision recorded for it, and null when the person has answered
-  /// nothing for that key. A decision for another market, another channel or another purpose is not an answer for this one.
+  /// nothing for that key. A decision for another market, another channel or another purpose is not an answer for this one, and neither is
+  /// what an earlier customer of this phone decided.
   MarketingConsentDecision? decisionFor({
     required String market,
     required String channel,
@@ -56,9 +58,10 @@ class MarketingConsentStore {
     final String key =
         '${MarketingConsent.market(market)}|$channel|$purpose';
 
+    final WhoseAnswers whose = WhoseAnswers(_preferences);
     MarketingConsentDecision? newest;
     for (final MarketingConsentDecision decision in history()) {
-      if (decision.key == key) {
+      if (decision.key == key && whose.counts(decision.answeredAt)) {
         newest = decision;
       }
     }

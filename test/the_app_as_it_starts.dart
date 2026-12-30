@@ -29,6 +29,7 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/theme/controllers/experience_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -42,6 +43,9 @@ class TheShop implements HttpClientAdapter {
 
   /// A phone with no network: nothing it asks is answered.
   bool outOfReach = false;
+
+  /// Whether the shop is open, so that the start goes on to the page it leads to.
+  bool isOpen = false;
 
   /// What the switch of the panel says, and null for a server that does not know the question.
   bool? sellsInSeveralCountries;
@@ -113,6 +117,7 @@ class TheShop implements HttpClientAdapter {
           : options.path.contains(AppConstants.configUri)
               ? <String, Object?>{
                   ...config,
+                  if (isOpen) 'maintenance_mode': null,
                   if (sellsInSeveralCountries != null)
                     'sells_in_several_countries': sellsInSeveralCountries,
                 }
@@ -132,17 +137,19 @@ class TheShop implements HttpClientAdapter {
 /// device store and the local database of a test. What `main()` provides and the start does not reach is left out, so a start that came to
 /// need another controller fails here by the name of it.
 class TheAppAsItStarts {
-  TheAppAsItStarts._(this.storefronts, this.switcher);
+  TheAppAsItStarts._(this.storefronts, this.switcher, this.client);
 
   final StorefrontController storefronts;
   final StorefrontSwitcher switcher;
+  final DioClient client;
 
-  /// Starts the app on [shop], from a link when [fromLink] is one. The device keeps what it held unless [device] says what it holds, and
+  /// Starts the app on [shop], from a link when [fromLink] is one, by the touch of a push when [push] is. The device keeps what it held unless [device] says what it holds, and
   /// its local database is empty unless [kept] is the one of an earlier start.
   static Future<TheAppAsItStarts> on(
     WidgetTester tester,
     TheShop shop, {
     String? fromLink,
+    NotificationBody? push,
     Map<String, Object>? device,
     AppDatabase? kept,
   }) async {
@@ -211,11 +218,11 @@ class TheAppAsItStarts {
         ChangeNotifierProvider<StorefrontController>.value(value: storefronts),
         Provider<StorefrontSwitcher>.value(value: switcher),
       ],
-      child: MyApp(body: null, route: fromLink),
+      child: MyApp(body: push, route: fromLink),
     ));
     await letItRun(tester);
 
-    return TheAppAsItStarts._(storefronts, switcher);
+    return TheAppAsItStarts._(storefronts, switcher, client);
   }
 
   static AppDatabase anEmptyDatabase() {

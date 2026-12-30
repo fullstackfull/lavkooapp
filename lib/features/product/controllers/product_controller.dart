@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dar
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
+import 'package:syriapharmacy/helper/as_far_as_read.dart';
 import 'package:syriapharmacy/helper/data_sync_helper.dart';
 import 'package:syriapharmacy/main.dart';
 
@@ -63,10 +64,14 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getSelectedProductModel(int offset,
       {bool isUpdate = true}) async {
     if (offset == 1) {
-      _selectedProductModel = null;
-
-      if (isUpdate) {
+      if (isUpdate) notifyListeners();
+      final ProductModel? shown = _selectedProductModel;
+      if (shown != null) {
+        final ProductModel? anew = await _onceMore(shown, productType);
+        if (anew == null || !identical(shown, _selectedProductModel)) return;
+        _selectedProductModel = anew;
         notifyListeners();
+        return;
       }
     }
 
@@ -113,6 +118,39 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
         ApiChecker.checkApi(apiResponse!);
       }
     }
+  }
+
+  /// The list [shown] again, as far as it was read. Null where the shop did not answer, or more of it came meanwhile.
+  Future<ProductModel?> _onceMore(ProductModel shown, ProductType type) async {
+    final String? storefront = StorefrontScope.current;
+    final int? last = shown.offset;
+    final List<ProductModel>? parts =
+        await asFarAsRead(last ?? 1, (int offset) async {
+      final ApiResponseModel? answer = await productServiceInterface
+          ?.getProductModelByType<Response>(
+              offset: offset, productType: type, source: DataSourceEnum.client);
+      return StorefrontScope.isCurrent(storefront) &&
+              answer?.response?.statusCode == 200
+          ? ProductModel.fromJson(answer?.response?.data)
+          : null;
+    });
+    if (parts == null || shown.offset != last) return null;
+
+    return ProductModel(
+        totalSize: parts.last.totalSize,
+        limit: parts.last.limit,
+        offset: last,
+        products: <Product>[for (final part in parts) ...?part.products]);
+  }
+
+  /// The products of the page of all of a kind again, where that page has any.
+  Future<void> askForAllAgain(ProductType type) async {
+    final ProductModel? shown = _allProductModel;
+    if (shown == null) return;
+    final ProductModel? anew = await _onceMore(shown, type);
+    if (anew == null || !identical(shown, _allProductModel)) return;
+    _allProductModel = anew;
+    notifyListeners();
   }
 
   Future<void> getAllProductModelByType(
@@ -169,15 +207,10 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getLatestProductList(int offset, {bool isUpdate = false}) async {
     if (offset == 1) {
-      _latestProductModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _latestProductModel != null,
         fetchFromLocal: () => productServiceInterface!.getProductModelByType(
             offset: offset,
             productType: ProductType.latestProduct,
@@ -222,6 +255,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   }
 
   void onChangeSelectedProductType(ProductType type) {
+    if (type != _selectedProductType) _selectedProductModel = null;
     _selectedProductType = type;
 
     getSelectedProductModel(1);
@@ -284,15 +318,10 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getFeaturedProductModel(int offset,
       {bool isUpdate = false}) async {
     if (offset == 1) {
-      _featuredProductModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _featuredProductModel != null,
         fetchFromLocal: () => productServiceInterface!.getProductModelByType(
             offset: offset,
             productType: ProductType.featuredProduct,
@@ -339,6 +368,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getRecommendedProduct() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: _recommendedProduct != null,
       fetchFromLocal: () => productServiceInterface!
           .getRecommendedProduct(source: DataSourceEnum.local),
       fetchFromClient: () => productServiceInterface!
@@ -363,6 +393,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getHomeCategoryProductList(bool reload) async {
     if (_homeCategoryProductList.isEmpty || reload) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _homeCategoryProductList.isNotEmpty,
         fetchFromLocal: () => productServiceInterface!
             .getHomeCategoryProductList(source: DataSourceEnum.local),
         fetchFromClient: () => productServiceInterface!
@@ -381,6 +412,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getMostDemandedProduct() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: _mostDemandedProductModel != null,
       fetchFromLocal: () => productServiceInterface!
           .getMostDemandedProduct(source: DataSourceEnum.local),
       fetchFromClient: () => productServiceInterface!
@@ -399,6 +431,7 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> findWhatYouNeed() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: _findWhatYouNeedModel != null,
       fetchFromLocal: () => productServiceInterface!
           .getFindWhatYouNeed(source: DataSourceEnum.local),
       fetchFromClient: () => productServiceInterface!
@@ -418,18 +451,19 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   ProductModel? _justForYouProductModel;
   ProductModel? get justForYouProductModel => _justForYouProductModel;
 
+  /// What the shop picked for a customer who left is nobody else's.
+  void forget() {
+    _justForYouProductModel = null;
+    notifyListeners();
+  }
+
   Future<void> getJustForYouProduct(int offset,
       {bool isUpdate = true, int? limit}) async {
     if (offset == 1) {
-      _justForYouProductModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _justForYouProductModel != null,
         fetchFromLocal: () => productServiceInterface!.getProductModelByType(
             offset: offset,
             productType: ProductType.justForYou,
@@ -479,15 +513,10 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getMostSearchingProduct(int offset,
       {bool isUpdate = true}) async {
     if (offset == 1) {
-      _mostSearchingProduct = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _mostSearchingProduct != null,
         fetchFromLocal: () => productServiceInterface!
             .getMostSearchingProductList(
                 offset: offset, source: DataSourceEnum.local),
@@ -564,15 +593,10 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getClearanceAllProductList(int offset,
       {bool isUpdate = true}) async {
     if (offset == 1) {
-      _clearanceProductModel = null;
+      if (isUpdate) notifyListeners();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       DataSyncHelper.fetchAndSyncData(
+        isHeld: _clearanceProductModel != null,
         fetchFromLocal: () => productServiceInterface!
             .getClearanceAllProductList(
                 offset: offset, source: DataSourceEnum.local),

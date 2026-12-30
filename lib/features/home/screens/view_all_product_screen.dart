@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/product/enums/product_type.dart';
 import 'package:syriapharmacy/features/product/widgets/hanging_offers.dart';
 import 'package:syriapharmacy/features/product/widgets/picture_wall.dart';
 import 'package:syriapharmacy/features/product/widgets/product_ranking.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 
@@ -34,10 +35,15 @@ class _ViewAllProductScreenState extends State<ViewAllProductScreen> {
       type: widget.productType,
       isUpdate: false,
     );
+    HowFresh.isBack.addListener(_askAgain);
   }
+
+  void _askAgain() =>
+      context.read<ProductController>().askForAllAgain(widget.productType);
 
   @override
   void dispose() {
+    HowFresh.isBack.removeListener(_askAgain);
     _scrollController.dispose();
     super.dispose();
   }

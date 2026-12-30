@@ -42,8 +42,8 @@ class _ExistingAccountBottomSheetState
     if (answer == null || !answer.isSuccess) return;
 
     if (answer.message == 'token') {
-      account.saveUserEmailAndPassword(UserLogData(
-          phoneNumber: known.phone, email: known.email, password: null));
+      account.saveUserEmailAndPassword(
+          UserLogData(phoneNumber: known.phone, email: known.email));
       RouterHelper.getDashboardRoute(
           action: RouteAction.pushNamedAndRemoveUntil);
     } else if (answer.message == 'tempToken') {

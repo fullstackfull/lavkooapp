@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
+import 'package:syriapharmacy/features/profile/domain/copy_of_own_data.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
@@ -66,12 +68,16 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
       userID = _userInfoModel!.id.toString();
       _balance = _userInfoModel?.walletBalance ?? 0;
       loyaltyPoint = _userInfoModel?.loyaltyPoint ?? 0;
+      await WhoseAnswers.areOf(userID);
     } else {
       ApiChecker.checkApi(apiResponse, isQuiet: true);
     }
     notifyListeners();
     return userID;
   }
+
+  /// The copy of what the shop keeps of the customer.
+  CopyOfOwnData get ownData => profileServiceInterface!.ownData;
 
   Future<ApiResponseModel> deleteCustomerAccount(
       BuildContext context, int customerId) async {
@@ -95,18 +101,29 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     return apiResponse;
   }
 
+  /// Whether the shop saved nothing because it wants the password the customer has now. It does for another password, address or number,
+  /// unless they signed in a moment ago; a shop on an older release never does.
+  bool _wantsThePresentPassword = false;
+  bool get wantsThePresentPassword => _wantsThePresentPassword;
+
   Future<ResponseModel> updateUserInfo(
       ProfileModel updateUserModel, String pass, File? file, String token,
-      {Map<String, String> marketingConsent = const <String, String>{}}) async {
+      {Map<String, String> marketingConsent = const <String, String>{},
+      String presentPassword = ''}) async {
     _isLoading = true;
     notifyListeners();
 
     ResponseModel responseModel;
     http.StreamedResponse response = await profileServiceInterface!
         .updateProfile(updateUserModel, pass, file, token,
-            marketingConsent: marketingConsent);
-    final said = Upload.sentenceIn(await response.stream.bytesToString());
+            marketingConsent: <String, String>{
+          ...marketingConsent,
+          if (presentPassword.isNotEmpty) 'current_password': presentPassword,
+        });
+    final answer = await response.stream.bytesToString();
+    final said = Upload.sentenceIn(answer);
     _isLoading = false;
+    _wantsThePresentPassword = Upload.isRefusedFor('current_password', answer);
     if (response.statusCode == 200) {
       _userInfoModel = updateUserModel;
       responseModel = ResponseModel(said, true);

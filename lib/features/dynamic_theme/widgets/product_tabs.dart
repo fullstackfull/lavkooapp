@@ -65,12 +65,9 @@ class _ProductTabsState extends State<ProductTabs> {
     if (!source.isApi) return const [];
     final key = '${widget.section.uuid}#$_open';
     final held = controller.keyedData(key);
-    if (held == null || !held.isSuccess) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) controller.loadKeyedData(key, source);
-      });
-    }
-    return held == null || controller.isKeyLoading(key)
+    askForTheSection(
+        context, (controller) => controller.loadKeyedData(key, source));
+    return held == null || !held.isSuccess && controller.isKeyLoading(key)
         ? null
         : productsFrom(held.response?.data)
             .take(widget.section.settings.integer('limit', 8).clamp(1, 40))

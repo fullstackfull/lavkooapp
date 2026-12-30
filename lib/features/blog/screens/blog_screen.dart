@@ -6,6 +6,8 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class BlogScreen extends StatefulWidget {
@@ -32,6 +34,7 @@ class _BlogScreenState extends State<BlogScreen> {
         onProgress: (progress) => _showComing(progress / 100),
         onPageStarted: (_) => _showComing(0),
         onPageFinished: _readPage,
+        onNavigationRequest: _judge,
         onWebResourceError: (error) {
           if (error.isForMainFrame ?? false) {
             setState(() => _isMissing = true);
@@ -47,6 +50,44 @@ class _BlogScreenState extends State<BlogScreen> {
     final theme = context.read<ThemeController>().darkTheme ? 'dark' : 'light';
 
     return Uri.parse('${widget.url}?theme=$theme&locale=$locale');
+  }
+
+  /// The magazine stays in the app; a link in it that leads elsewhere opens where the customer sees whose page it is. A film or a map inside
+  /// a page is a frame and stays in its place.
+  NavigationDecision _judge(NavigationRequest request) {
+    final Uri? asked = Uri.tryParse(request.url);
+    if (!request.isMainFrame ||
+        asked == null ||
+        asked.host.isEmpty && !_opensAnApp(asked) ||
+        _isOfTheShop(asked.host)) {
+      return NavigationDecision.navigate;
+    }
+    launchUrl(asked, mode: LaunchMode.externalApplication)
+        .catchError((_) => false);
+
+    return NavigationDecision.prevent;
+  }
+
+  /// A telephone number, an e-mail address or another app.
+  bool _opensAnApp(Uri asked) => !<String>{
+        '',
+        'http',
+        'https',
+        'about',
+        'data',
+        'blob',
+        'javascript'
+      }.contains(asked.scheme);
+
+  /// The shop with or without its `www.`: the server may answer under either.
+  bool _isOfTheShop(String host) {
+    String bare(String name) => name.replaceFirst(RegExp(r'^www\.'), '');
+
+    return host.isNotEmpty &&
+        <String>{
+          bare(Uri.parse(AppConstants.baseUrl).host),
+          bare(Uri.parse(widget.url).host)
+        }.contains(bare(host));
   }
 
   void _showComing(double share) {

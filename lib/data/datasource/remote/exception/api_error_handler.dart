@@ -52,6 +52,24 @@ class ApiErrorHandler {
     }
   }
 
+  /// Whether an order may exist although this is what came back for it. Wider than [neverAnswered]: an answer of whatever stands before the
+  /// shop, or one that broke off, says as little about the order as silence does. Only a clear answer of the shop's own application settles it.
+  static bool leavesTheOrderOpen(dynamic error) =>
+      error is! DioException || !isTheShopsClearAnswer(error.response);
+
+  /// A failure of the server, a request it gave up on, a page and an empty body are none.
+  static bool isTheShopsClearAnswer(Response<dynamic>? answer) {
+    final int status = answer?.statusCode ?? 0;
+    if (status == 0 || status == 408 || status >= 500) return false;
+
+    return switch (answer!.data) {
+      Map() || List() => true,
+      final String said => said.trim().isNotEmpty &&
+          '${answer.headers.value(Headers.contentTypeHeader)}'.contains('json'),
+      _ => false,
+    };
+  }
+
   /// The sentence a customer reads, in the customer's language, where the app stands on a screen; [technical] stands in without one.
   static String _said(String key, String technical) {
     final context = Get.context;

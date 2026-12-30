@@ -106,6 +106,9 @@ class WishListController extends ChangeNotifier with StorefrontChangeAware {
     await _fetch(searchText);
   }
 
+  /// The same again, with the words that are in the field. What was taken away last can still be put back.
+  Future<void> refresh() => _fetch(_lookedFor);
+
   Future<void> _fetch(String searchText) async {
     final String? storefront = StorefrontScope.current;
     _lookedFor = searchText;

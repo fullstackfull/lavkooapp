@@ -28,8 +28,6 @@ abstract class AuthServiceInterface{
 
   String getUserEmail();
 
-  String getUserPassword();
-
   Future<bool> clearUserEmailAndPassword();
 
   Future<void> saveUserToken(String token);

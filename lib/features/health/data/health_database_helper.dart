@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 
 class HealthDatabaseHelper {
   static final HealthDatabaseHelper instance = HealthDatabaseHelper._init();
@@ -14,7 +16,10 @@ class HealthDatabaseHelper {
   }
 
   Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
+    // The folder of the databases is the documents on an iPhone, and a folder of its own on Android.
+    final dbPath = defaultTargetPlatform == TargetPlatform.iOS
+        ? (await PrivateFiles.directory()).path
+        : await getDatabasesPath();
     final path = join(dbPath, filePath);
 
     return await openDatabase(

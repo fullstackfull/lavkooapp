@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/while_in_sight.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:video_player/video_player.dart';
@@ -112,7 +113,7 @@ class _ThemeFilmState extends State<ThemeFilm> {
       return;
     }
     final film = VideoPlayerController.networkUrl(
-      address,
+      Uri.parse(onlyHttps(address.toString())),
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     _film = film;

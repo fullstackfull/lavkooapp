@@ -6,6 +6,7 @@ import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/order_details/domain/repositories/order_details_repository_interface.dart';
 import 'package:syriapharmacy/helper/digital_file_address.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -164,7 +165,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
     );
 
     HttpClient client = HttpClient();
-    final response = await client.getUrl(Uri.parse(address ?? '$url')).then(
+    final response =
+        await client.getUrl(Uri.parse(onlyHttps(address ?? '$url'))).then(
       (HttpClientRequest request) {
         headers.forEach(request.headers.set);
         return request.close();

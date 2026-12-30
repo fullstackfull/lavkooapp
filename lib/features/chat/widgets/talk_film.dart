@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
@@ -21,7 +22,7 @@ class TalkFilm extends StatefulWidget {
 
 class _TalkFilmState extends State<TalkFilm> {
   late final VideoPlayerController _film = widget.isOnline
-      ? VideoPlayerController.networkUrl(Uri.parse(widget.path))
+      ? VideoPlayerController.networkUrl(Uri.parse(onlyHttps(widget.path)))
       : VideoPlayerController.file(File(widget.path));
   ChewieController? _screen;
   bool _cannotBePlayed = false;

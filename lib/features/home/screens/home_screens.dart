@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/home/widgets/home_sections.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_counter.dart';
@@ -42,7 +43,6 @@ import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 
-import '../../../data/datasource/remote/dio/dio_client.dart';
 
 
 class HomePage extends StatefulWidget {
@@ -51,7 +51,8 @@ class HomePage extends StatefulWidget {
   @override
   State<HomePage> createState() => _HomePageState();
 
-  static Future<void> loadData(bool reload) async {
+  /// [isBack] when the app was away for a while and nobody asked for anything.
+  static Future<void> loadData(bool reload, {bool isBack = false}) async {
     // The themed home syncs on the same triggers as everything else here; costs one version
     // request when nothing changed, and nothing at all decides to render before it answers.
     final dynamicThemeController =
@@ -101,9 +102,12 @@ class HomePage extends StatefulWidget {
 
     bannerController.getBannerList();
 
-    addressController.getAddressList();
+    // The addresses are the customer's own and change by nobody else: an order that waits on another page is not disturbed for them.
+    if (!isBack) addressController.getAddressList();
 
-    cartController.getCartData(Get.context!);
+    // The basket stays in sight while it is read again.
+    cartController.getCartData(Get.context!,
+        reload: cartController.cartList.isEmpty);
 
     brandController.getBrandList(offset: 1, isUpdate: reload);
 
@@ -136,11 +140,11 @@ class HomePage extends StatefulWidget {
       productController.getClearanceAllProductList(1, isUpdate: reload);
     }
 
-    if (notificationController.notificationModel == null ||
-        (notificationController.notificationModel != null &&
-            notificationController.notificationModel!.notification!.isEmpty) ||
-        reload) {
+    if (notificationController.notificationModel?.notification?.isEmpty ??
+        true) {
       notificationController.getNotificationList(1);
+    } else if (reload) {
+      notificationController.refresh();
     }
 
     if (Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn()) {
@@ -248,7 +252,7 @@ class _HomePageState extends State<HomePage> {
               child: LavkooRefresh(
                 from: LavkooHomeHeader.heightOf(context),
                 onRefresh: () async {
-                  DioClient.clearMemoryCache();  // ← امسح Memory فقط
+                  HowFresh.askAgain();
                   await HomePage.loadData(true);
                 },
                 child: NotificationListener<ScrollMetricsNotification>(

@@ -87,6 +87,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_page_transition.dart';
@@ -1020,7 +1021,7 @@ class RouterHelper {
       {bool isBranchCheck = false, required String? path}) {
     return Provider.of<SplashController>(context, listen: false).configModel ==
         null
-        ? SplashScreen()
+        ? SplashScreen(body: LaunchPush.body)
         : _isMaintenance(Provider.of<SplashController>(context, listen: false)
         .configModel!)
         ? const MaintenanceScreen()
@@ -1138,7 +1139,7 @@ class RouterHelper {
         ),
         FadeGoRoute(
             path: splashScreen,
-            builder: (context, state) => const SplashScreen()),
+            builder: (context, state) => SplashScreen(body: LaunchPush.body)),
         FadeGoRoute(
             path: dashboardScreen,
             builder: (context, state) {

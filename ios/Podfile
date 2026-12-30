@@ -67,7 +67,9 @@ post_install do |installer|
       config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
       config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
         '$(inherited)',
-        'AUDIO_SESSION_MICROPHONE=0'
+        'AUDIO_SESSION_MICROPHONE=0',
+        # The place is asked for only while the app is used: the packages are built without the way to ask for more.
+        'BYPASS_PERMISSION_LOCATION_ALWAYS=1'
       ]
     end
 

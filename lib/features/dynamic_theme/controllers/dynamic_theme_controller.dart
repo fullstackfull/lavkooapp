@@ -4,6 +4,7 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/dynamic_theme_service_interface.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/dynamic_theme/theme_preview.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
@@ -75,6 +76,10 @@ class DynamicThemeController extends ChangeNotifier
   final Map<String, ApiResponseModel> _sectionData = {};
   final Set<String> _sectionsLoading = {};
 
+  /// When a section's data, or a page, was last asked for: older than [HowFresh] allows it is asked for again, and stands until the
+  /// answer is there.
+  final Map<String, DateTime> _askedAt = {};
+
   /// When a section's fetch last failed. Retries wait out a cooldown, because renderers ask on
   /// every build: without it, a dead endpoint would be re-requested on every scroll frame.
   final Map<String, DateTime> _sectionFailedAt = {};
@@ -120,9 +125,16 @@ class DynamicThemeController extends ChangeNotifier
   /// retry — an empty page would tell the shopper something untrue about the shop, and an
   /// eternal spinner tells them nothing at all.
   Future<void> loadPage(String slug) async {
-    if (_pages.containsKey(slug) || _pagesLoading.contains(slug)) return;
+    if (_pagesLoading.contains(slug)) return;
+    if (_pages.containsKey(slug)) {
+      final DateTime? asked = _askedAt['page $slug'];
+      if (asked == null || HowFresh.isFresh(asked)) return;
+      _askedAt['page $slug'] = HowFresh.now();
+      return refreshPage(slug);
+    }
 
     _pagesLoading.add(slug);
+    _askedAt['page $slug'] = HowFresh.now();
     _pagesFailed.remove(slug);
     final epoch = _contentEpoch;
 
@@ -388,15 +400,19 @@ class DynamicThemeController extends ChangeNotifier
   /// sources at once (product_tabs keeps one result per tab: `uuid#0`, `uuid#1`, …).
   Future<void> loadKeyedData(String key, SectionSource source) async {
     if (!source.isApi) return;
-    // A SUCCESSFUL answer is kept for the run; a failure is not an answer. Remembering an error
+    // A SUCCESSFUL answer is kept for as long as prices are good for; a failure is not an answer. Remembering an error
     // forever meant one dropped request left a section empty until the next publish — now the
     // failure renders once, and the next rebuild that asks for this section simply retries.
     final held = _sectionData[key];
-    if (held != null && held.isSuccess) return;
+    final bool isHeld = held != null && held.isSuccess;
+    if (isHeld && HowFresh.isFresh(_askedAt[key]!)) return;
     if (_sectionsLoading.contains(key)) return;
 
     final failedAt = _sectionFailedAt[key];
-    if (failedAt != null && DateTime.now().difference(failedAt) < _sectionRetryAfter) return;
+    if (failedAt != null &&
+        HowFresh.now().difference(failedAt).abs() < _sectionRetryAfter) {
+      return;
+    }
 
     _sectionsLoading.add(key);
     final String? storefront = StorefrontScope.current;
@@ -407,17 +423,18 @@ class DynamicThemeController extends ChangeNotifier
       // A section's data is the storefront's: what the one the shopper has left answered is not kept.
       if (!StorefrontScope.isCurrent(storefront)) return;
 
-      _sectionData[key] = response;
+      if (response.isSuccess || !isHeld) _sectionData[key] = response;
 
       if (response.isSuccess) {
+        _askedAt[key] = HowFresh.now();
         _sectionFailedAt.remove(key);
       } else {
-        _sectionFailedAt[key] = DateTime.now();
+        _sectionFailedAt[key] = HowFresh.now();
       }
     } catch (_) {
       // A thrown fetch is a failure like any other: without this, the section stayed marked
       // "loading" for the rest of the run and could never retry.
-      _sectionFailedAt[key] = DateTime.now();
+      _sectionFailedAt[key] = HowFresh.now();
     } finally {
       _sectionsLoading.remove(key);
       notifyListeners();

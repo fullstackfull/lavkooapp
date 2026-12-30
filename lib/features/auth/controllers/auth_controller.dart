@@ -137,7 +137,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
@@ -158,7 +158,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
@@ -240,7 +240,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         navigateToHome(fromPage, onLoginSuccess);
         // ✅ Meta Tracking: Registration event
@@ -333,7 +333,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         // ✅ Meta Tracking: Login event
         MetaTrackingService().logLogin(
@@ -486,7 +486,6 @@ class AuthController with ChangeNotifier {
 
     String? vID;
 
-    print('-resendButtonLoading---$_resendButtonLoading');
 
     await FirebaseAuth.instance
         .verifyPhoneNumber(
@@ -566,7 +565,6 @@ class AuthController with ChangeNotifier {
       notifyListeners();
     });
 
-    print('-resendButtonLoading---$_resendButtonLoading');
 
     // 🔥 This makes the method truly await
     await completer.future;
@@ -719,8 +717,7 @@ class AuthController with ChangeNotifier {
               countryCode: countryCode,
               phoneNumber: CountryCodeHelper.extractPhoneNumber(
                   countryCode, phoneNumber),
-              email: null,
-              password: null));
+              email: null));
         }
         if (token != null) {
           await authServiceInterface.saveUserToken(token);
@@ -1028,8 +1025,9 @@ class AuthController with ChangeNotifier {
   bool _isEnableVerificationCode = false;
   bool get isEnableVerificationCode => _isEnableVerificationCode;
 
-  void updateVerificationCode(String query) {
-    if (query.length == 6) {
+  /// The shop's codes have six digits, and some may have [fewest].
+  void updateVerificationCode(String query, {int fewest = 6}) {
+    if (query.length == fewest || query.length == 6) {
       _isEnableVerificationCode = true;
     } else {
       _isEnableVerificationCode = false;
@@ -1050,6 +1048,9 @@ class AuthController with ChangeNotifier {
     return authServiceInterface.isLoggedIn();
   }
 
+  /// The phone has given the pass of the customer after the app had opened without it.
+  void isKnownNow() => notifyListeners();
+
   bool isGuestIdExist() {
     return authServiceInterface.isGuestIdExist();
   }
@@ -1062,6 +1063,7 @@ class AuthController with ChangeNotifier {
     return await authServiceInterface.clearGuestId();
   }
 
+  /// "Remember me": who signs in, and never with what. The name is older than that.
   void saveUserEmailAndPassword(UserLogData userLogData) {
     authServiceInterface
         .saveUserEmailAndPassword(jsonEncode(userLogData.toJson()));
@@ -1074,7 +1076,7 @@ class AuthController with ChangeNotifier {
       userData =
           UserLogData.fromJson(jsonDecode(authServiceInterface.getUserEmail()));
     } catch (error) {
-      debugPrint('error ===> $error');
+      if (kDebugMode) debugPrint('nobody is remembered: ${error.runtimeType}');
     }
 
     return userData;
@@ -1082,10 +1084,6 @@ class AuthController with ChangeNotifier {
 
   Future<bool> clearUserEmailAndPassword() async {
     return authServiceInterface.clearUserEmailAndPassword();
-  }
-
-  String getUserPassword() {
-    return authServiceInterface.getUserPassword();
   }
 
   Future<ResponseModel?> forgetPassword(

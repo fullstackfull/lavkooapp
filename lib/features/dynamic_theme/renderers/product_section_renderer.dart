@@ -172,20 +172,6 @@ class _ProductSection extends StatefulWidget {
 }
 
 class _ProductSectionState extends State<_ProductSection> {
-  /// Requests this section's data if the controller does not hold it.
-  ///
-  /// Called from build, not initState, on purpose: Flutter reuses this State when a republish
-  /// swaps the section in place (same widget type, same position), so initState never runs again —
-  /// and a republish also clears fetched data, which would have left the section on its shimmer
-  /// forever. loadSectionData is idempotent, so asking on every build is safe; the post-frame
-  /// deferral keeps the notify out of the build.
-  void _ensureDataRequested() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<DynamicThemeController>().loadSectionData(widget.section);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final section = widget.section;
@@ -213,7 +199,10 @@ class _ProductSectionState extends State<_ProductSection> {
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
         final response = controller.dataFor(section);
-        if (response == null) _ensureDataRequested();
+        // From build, not initState: Flutter keeps this State when a republish swaps the section in place, and a republish also clears
+        // what was fetched.
+        askForTheSection(
+            context, (controller) => controller.loadSectionData(section));
 
         final isOfAShop = section.type == 'vendor_showcase';
         final isADeal = isAFlash || section.type == 'deal_of_the_day';
@@ -228,7 +217,9 @@ class _ProductSectionState extends State<_ProductSection> {
         final lead = plate ?? GateOfDepartment.of(section);
         final mark = DepartmentEntrance.of(section);
 
-        if (response == null || controller.isSectionLoading(section)) {
+        // What is asked for again stays on screen until the answer is there; a try that failed is nothing to stand.
+        if (response == null ||
+            !response.isSuccess && controller.isSectionLoading(section)) {
           return ThemeSectionShell(
             section: section,
             hasHeading: hasHeading,

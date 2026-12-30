@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 
 /// The approved mark, green on a pale ground and ivory on a dark one, never any other colour and
@@ -56,7 +57,7 @@ class LavkooBrand extends StatelessWidget {
       child: isMonogram || set is! String || !set.startsWith('http')
           ? approved
           : CachedNetworkImage(
-              imageUrl: set,
+              imageUrl: onlyHttps(set),
               height: height,
               fit: BoxFit.contain,
               placeholder: (_, __) => approved,

@@ -22,6 +22,7 @@ class FeaturedDealController extends ChangeNotifier
 
   Future<void> getFeaturedDealList() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: _featuredDealProductList != null,
       fetchFromLocal: () => featuredDealServiceInterface.getFeaturedDeal(
           source: DataSourceEnum.local),
       fetchFromClient: () => featuredDealServiceInterface.getFeaturedDeal(
@@ -30,7 +31,9 @@ class FeaturedDealController extends ChangeNotifier
         _featuredDealProductList = [];
         data.forEach((featuredDeal) =>
             _featuredDealProductList?.add(Product.fromJson(featuredDeal)));
-        _featuredDealSelectedIndex = 0;
+        final int place = _featuredDealSelectedIndex ?? 0;
+        _featuredDealSelectedIndex =
+            place < _featuredDealProductList!.length ? place : 0;
         notifyListeners();
       },
     );

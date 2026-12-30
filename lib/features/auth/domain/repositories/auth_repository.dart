@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -10,8 +10,11 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
+import 'package:syriapharmacy/services/meta_tracking_service.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +23,8 @@ class AuthRepository implements AuthRepoInterface {
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
   AuthRepository({required this.dioClient, required this.sharedPreferences});
+
+  SessionSecrets get _secrets => SessionSecrets.of(sharedPreferences!);
 
   /// The guest the shop is making of this installation, while it is making it.
   Future<ApiResponseModel>? _guestBeingMade;
@@ -124,21 +129,26 @@ class AuthRepository implements AuthRepoInterface {
     } else {
       deviceToken = await FirebaseMessaging.instance.getToken();
     }
-    if (deviceToken != null) {
-      log('--------Device Token---------- $deviceToken--');
-    }
     return deviceToken;
   }
 
   @override
   Future<void> saveUserToken(String token) async {
+    // Before the first request with the pass, so that nobody else's yes goes with it.
+    final Future<bool>? isToBeFoundOut =
+        sharedPreferences == null ? null : WhoseAnswers(sharedPreferences!).signIn();
     dioClient!.updateHeader(token, null);
-    await sharedPreferences!.setString(AppConstants.userLoginToken, token);
+    await _secrets.write(AppConstants.userLoginToken, token);
+    final bool asksWhoItIs = await isToBeFoundOut ?? false;
     // What is new to this customer is not what was new to the visitor before.
     final page = Get.context;
     if (page == null || !page.mounted) return;
     unawaited(Provider.of<NotificationController?>(page, listen: false)
         ?.getNotificationList(1));
+    if (asksWhoItIs) {
+      unawaited(Provider.of<ProfileController?>(page, listen: false)
+          ?.getUserInfo());
+    }
   }
 
   @override
@@ -159,7 +169,7 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   String getUserToken() {
-    return sharedPreferences!.getString(AppConstants.userLoginToken) ?? "";
+    return _secrets.read(AppConstants.userLoginToken) ?? "";
   }
 
   @override
@@ -198,25 +208,31 @@ class AuthRepository implements AuthRepoInterface {
       return;
     }
 
-    sharedPreferences?.remove(AppConstants.guestSecret);
+    unawaited(_secrets.remove(AppConstants.guestSecret));
     dioClient?.updateHeader(null, null);
   }
 
   @override
   bool isLoggedIn() {
-    return sharedPreferences!.containsKey(AppConstants.userLoginToken);
+    return _secrets.has(AppConstants.userLoginToken);
   }
 
   @override
   Future<bool> clearSharedData() async {
+    // Before the headers are written without the pass, so that the yes of who leaves does not go on with whoever is here next.
+    final Future<void>? isLeaving = sharedPreferences != null && isLoggedIn()
+        ? WhoseAnswers(sharedPreferences!).signOut()
+        : null;
     dioClient?.clearToken();
-    sharedPreferences?.remove(AppConstants.userLoginToken);
+    unawaited(_secrets.remove(AppConstants.userLoginToken));
     sharedPreferences?.remove(AppConstants.guestId);
     _forgetTheSecretOfAForgottenGuest();
     await RecentlyViewed.forget();
     // Signing out takes the device off the market's marketing topics: whoever signs in next is not on the audience of the storefront the
     // person who left was shopping in. A build with storefronts off leaves nothing, as it always did.
     if (sharedPreferences != null) {
+      await isLeaving;
+      unawaited(MetaTrackingService().follow());
       await StorefrontTopicSubscriber.forDevice(sharedPreferences!)
           .leaveEverything();
     }
@@ -428,12 +444,8 @@ class AuthRepository implements AuthRepoInterface {
   }
 
   @override
-  String getUserPassword() {
-    return sharedPreferences!.getString(AppConstants.userPassword) ?? "";
-  }
-
-  @override
   Future<bool> clearUserEmailAndPassword() async {
+    await sharedPreferences!.remove(AppConstants.userLogData);
     await sharedPreferences!.remove(AppConstants.userPassword);
     return await sharedPreferences!.remove(AppConstants.userEmail);
   }
@@ -467,7 +479,30 @@ class AuthRepository implements AuthRepoInterface {
   Future<ApiResponseModel> getGuestId() => _guestBeingMade ??=
       _becomeAGuest().whenComplete(() => _guestBeingMade = null);
 
+  /// The phone may still hold who this is: a guest whose secret it has not given yet stays that guest, whose basket nobody else can reach,
+  /// and a customer whose pass it has not given yet is waited for once more. A guest whose secret will not come any more is served nowhere:
+  /// they become a new one.
+  Future<ApiResponseModel?> _isSomebodyStill() async {
+    final String? guest = dioClient?.guestId;
+    final bool isAGuestStill =
+        guest != null && _secrets.isAwaited(AppConstants.guestSecret);
+    if (!isAGuestStill && !_secrets.isAwaited(AppConstants.userLoginToken)) {
+      return null;
+    }
+    await _secrets.theRest();
+    final bool isThatGuest =
+        isAGuestStill && !_secrets.isGivenUp(AppConstants.guestSecret);
+    if (!isThatGuest && !isLoggedIn()) return null;
+
+    return ApiResponseModel.withSuccess(Response<dynamic>(
+        requestOptions: RequestOptions(path: AppConstants.getGuestIdUri),
+        statusCode: 200,
+        data: <String, String?>{'guest_id': guest}));
+  }
+
   Future<ApiResponseModel> _becomeAGuest() async {
+    final ApiResponseModel? still = await _isSomebodyStill();
+    if (still != null) return still;
     try {
       final response = await dioClient!.get(AppConstants.getGuestIdUri);
       await _rememberTheGuest(
@@ -483,12 +518,12 @@ class AuthRepository implements AuthRepoInterface {
   /// The id, the cart's name and the secret change in one step, before anything is waited for: a request that left in between would name
   /// one guest and prove another. A server that gives no secret leaves none behind, the last guest's included.
   Future<void> _rememberTheGuest({required String guestId, String? secret}) {
-    final List<Future<bool>> kept = <Future<bool>>[
+    final List<Future<void>> kept = <Future<void>>[
       sharedPreferences!.setString(AppConstants.guestId, guestId),
       sharedPreferences!.setString(AppConstants.guestCartId, guestId),
       secret == null
-          ? sharedPreferences!.remove(AppConstants.guestSecret)
-          : sharedPreferences!.setString(AppConstants.guestSecret, secret),
+          ? _secrets.remove(AppConstants.guestSecret)
+          : _secrets.write(AppConstants.guestSecret, secret),
     ];
     dioClient!.updateHeader(null, null);
 

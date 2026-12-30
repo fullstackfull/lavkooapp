@@ -2,8 +2,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/services/meta_tracking_service.dart';
-import 'package:syriapharmacy/services/tracking_permission_helper.dart';
 
 import 'firebase_options.dart';
 
@@ -55,10 +56,13 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/store_log.dart';
 import 'package:syriapharmacy/helper/firebase_start.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/localization/names_of_the_months.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -94,6 +98,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final database = AppDatabase();
 
 Future<void> main() async {
+  writeNothingInAStoreBuild();
+
   // A widget that throws while BUILDING shows Flutter's grey box to shoppers in release mode.
   // Collapsing it to nothing is strictly better on a shop screen — a missing card beats a grey
   // rectangle — and it is the only mechanism that truly isolates server-driven theme sections,
@@ -116,6 +122,7 @@ Future<void> main() async {
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Hive.initFlutter();
+  Hive.init((await PrivateFiles.directory()).path);
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['Montserrat'],
         await rootBundle.loadString('assets/fonts/Montserrat/OFL.txt'));
@@ -131,12 +138,8 @@ Future<void> main() async {
   }
   await di.init();
   // Initialize Meta Tracking Service
-  await MetaTrackingService().initialize(dioClient: di.sl<DioClient>());
-
-  // Request tracking permission (iOS 14.5+)
-  if (MetaTrackingService.enabled) {
-    await TrackingPermissionHelper.requestTrackingPermission();
-  }
+  MetaTrackingService().initialize(
+      dioClient: di.sl<DioClient>(), settings: di.sl<SharedPreferences>());
 
   // Fire-and-forget: this launch, plus any crash the previous one left behind. Never awaited —
   // the app must not wait on a monitoring counter to start.
@@ -147,14 +150,10 @@ Future<void> main() async {
           AndroidFlutterLocalNotificationsPlugin>()
       ?.requestNotificationsPermission();
   String? path;
-  NotificationBody? body;
+  final NotificationBody? body =
+      await LaunchPush.read(flutterLocalNotificationsPlugin);
 
   try {
-    final RemoteMessage? remoteMessage =
-        await FirebaseMessaging.instance.getInitialMessage();
-    if (remoteMessage != null) {
-      body = NotificationHelper.convertNotification(remoteMessage.data);
-    }
     await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
     FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
     path = await initDynamicLinks();
@@ -312,6 +311,7 @@ Future<String?> initDynamicLinks() async {
 }
 
 class MyApp extends StatefulWidget {
+  /// The push that started the app.
   final NotificationBody? body;
   final String? route;
   const MyApp({super.key, required this.body, this.route});
@@ -330,6 +330,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
+    // Before the start screen is built, which takes it from there.
+    LaunchPush.body = widget.body;
     WidgetsBinding.instance.addObserver(this);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _loadData();
@@ -342,6 +344,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      HowFresh.follow(state);
 
   @override
   void didChangePlatformBrightness() =>

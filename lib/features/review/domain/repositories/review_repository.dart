@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'dart:io';
@@ -72,9 +70,7 @@ class ReviewRepository implements ReviewRepositoryInterface {
       });
     }
 
-    log("Here is Body==> ${request.fields.toString()}===>");
     http.StreamedResponse response = await Upload.send(request);
-    log("Here is Body==> ${request.fields.toString()}===> ${response.statusCode}/${response.stream.asBroadcastStream()}");
     return response;
   }
 

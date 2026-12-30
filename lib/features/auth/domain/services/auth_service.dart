@@ -41,11 +41,6 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  String getUserPassword() {
-    return authRepoInterface.getUserPassword();
-  }
-
-  @override
   String getUserToken() {
     return authRepoInterface.getUserToken();
   }

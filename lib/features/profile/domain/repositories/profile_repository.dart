@@ -3,6 +3,7 @@ import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/profile/domain/copy_of_own_data.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/repositories/profile_repository_interface.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -13,6 +14,9 @@ class ProfileRepository implements ProfileRepositoryInterface {
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
   ProfileRepository({required this.dioClient, required this.sharedPreferences});
+
+  @override
+  CopyOfOwnData get ownData => CopyOfOwnData(dioClient!);
 
   @override
   Future<ApiResponseModel> getProfileInfo() async {

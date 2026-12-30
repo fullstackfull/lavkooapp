@@ -32,6 +32,16 @@ List<Product> productsFrom(dynamic data) {
   }
 }
 
+/// Asks for what a section shows. Every section calls this with every build and not only while it has nothing: the controller holds what
+/// came, and asks the shop again only for what is older than prices may be.
+///
+/// After the frame: asking tells whoever listens, which a build may not do.
+void askForTheSection(BuildContext context,
+        void Function(DynamicThemeController controller) ask) =>
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) ask(context.read<DynamicThemeController>());
+    });
+
 /// The products a section names, asked for once it is built.
 class SectionProducts extends StatelessWidget {
   const SectionProducts(
@@ -81,13 +91,10 @@ class _SectionAnswerState extends State<SectionAnswer> {
         builder: (context, controller, _) {
           final section = widget.section;
           final response = controller.dataFor(section);
-          if (response == null || !response.isSuccess) {
-            // After the frame: asking tells whoever listens, which a build may not do.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              controller.loadSectionData(section, source: widget.source);
-            });
-          }
+          askForTheSection(
+              context,
+              (controller) =>
+                  controller.loadSectionData(section, source: widget.source));
           return widget.builder(
               context, response != null, response?.response?.data);
         },

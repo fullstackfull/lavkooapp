@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:syriapharmacy/features/storefront/storefront_cache_key.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 part 'cache_response.g.dart';
 
 class CacheResponse extends Table {
@@ -24,7 +25,10 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => 1;
 
   static QueryExecutor _openConnection() {
-    return driftDatabase(name: 'cache_response_new_db');
+    return driftDatabase(
+        name: 'cache_response_new_db',
+        native:
+            const DriftNativeOptions(databaseDirectory: PrivateFiles.directory));
   }
 
   /// The key a row is filed under: [endPoint] itself while storefronts are off, and [endPoint] followed by `#<code>` of the storefront the

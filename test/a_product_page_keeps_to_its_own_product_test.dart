@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/services/product_details_service_interface.dart';
 
@@ -41,6 +42,25 @@ void main() {
 
     server.asked['serum']!.complete(answered(<String, dynamic>{}));
     await tester.pump();
+    expect(controller.isDetails, isFalse);
+  });
+
+  testWidgets(
+      'a product that is asked for again stays until it has come, and where no answer comes',
+      (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+    final server = _AnswersLater();
+    final controller =
+        ProductDetailsController(productDetailsServiceInterface: server);
+
+    unawaited(
+        controller.getProductDetails(context, 'cream', 'cream', isAnew: true));
+    expect(controller.isDetails, isFalse, reason: 'nothing takes its place');
+
+    server.asked['cream']!.complete(ApiResponseModel.withError('no answer'));
+    await tester.pump();
+    expect(tester.takeException(), isNull, reason: 'nobody is told of it');
     expect(controller.isDetails, isFalse);
   });
 }

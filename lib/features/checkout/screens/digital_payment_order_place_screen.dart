@@ -1,12 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/myfatoorah_payment_status.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_return.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/myfatoorah_payment_service.dart';
+import 'package:syriapharmacy/features/checkout/domain/services/whether_it_is_paid.dart';
 import 'package:syriapharmacy/features/checkout/widgets/provider_window.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
@@ -15,7 +17,6 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
-import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/order_place_dialog_widget.dart';
@@ -41,14 +42,10 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   bool _canRedirect = true;
   bool _isInitialized = false;
 
-  /// MyFatoorah is handled differently from the other gateways on purpose.
-  ///
-  /// Every other gateway here is trusted to tell the truth in its redirect URL — the screen reads
-  /// `success` or `fail` out of the address and acts on it. For MyFatoorah that is not good enough:
-  /// 3-D Secure and the STC Pay / Apple Pay hand-offs mean the customer frequently arrives back before
-  /// the bank has told anyone the outcome, and a URL is in any case something a page can put in front
-  /// of this WebView. So for MyFatoorah the redirect is treated as nothing more than "the customer is
-  /// back", and the result is read from our own server, which checks with MyFatoorah directly.
+  /// No address says how a payment ended: it says that the customer is back, and the result is read from our own server. The pages of a
+  /// bank on the way (3-D Secure) are let through as they are. MyFatoorah has a status of its own to ask for, and comes back sooner than
+  /// the others: 3-D Secure and the STC Pay / Apple Pay hand-offs mean the customer frequently arrives before the bank has told anyone the
+  /// outcome. Every other gateway comes back through [PaymentReturn], and `WhetherItIsPaid` asks for the order or the top-up itself.
   ///
   /// Detected from the URL the screen was opened with, which is the one the backend generated, so this
   /// works from checkout, from a wallet top-up and from paying an order's remaining balance without
@@ -56,11 +53,22 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   bool get _isMyFatoorah =>
       widget.url.contains('/payment/myfatoorah/') || widget.url.contains('/payment/fatoorah/');
 
-  final MyFatoorahPaymentService _myFatoorahService = MyFatoorahPaymentService();
+  late final MyFatoorahPaymentService _myFatoorahService =
+      MyFatoorahPaymentService();
+  late final WhetherItIsPaid _server = WhetherItIsPaid();
+
+  /// The last top-up of the wallet before this one.
+  Future<int?>? _topUpBefore;
+
+  /// The last order of a customer who is signed in, before this payment makes one.
+  Future<int?>? _orderBefore;
 
   /// Set once the customer is back and we are asking the server what happened.
   bool _confirmingPayment = false;
   String? _confirmingMessageKey;
+
+  /// The customer closed the page before any gateway sent them back.
+  bool _isClosedByHand = false;
 
   @override
   void initState() {
@@ -73,6 +81,13 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isInitialized) {
+      if (widget.fromWallet) _topUpBefore = _server.lastTopUp();
+      if (_isOfTheCheckout &&
+          Provider.of<AuthController>(context, listen: false)
+              .getUserToken()
+              .isNotEmpty) {
+        _orderBefore = _server.lastOrder();
+      }
       _initWebViewController();
       _isInitialized = true;
     }
@@ -112,8 +127,8 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
               return NavigationDecision.prevent;
             }
 
-            if (_isRedirectUrl(request.url)) {
-              _checkRedirect(request.url);
+            if (_returnIn(request.url) case final PaymentReturn back?) {
+              _onReturn(back);
               return NavigationDecision.prevent;
             }
             return NavigationDecision.navigate;
@@ -123,23 +138,9 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       ..loadRequest(Uri.parse(widget.url));
   }
 
-  bool _isRedirectUrl(String url) {
-    // MyFatoorah never resolves this way. Its own return is handled by _handleMyFatoorahReturn, and
-    // leaving this matcher able to fire for it would reintroduce exactly the bug being fixed: the
-    // pending page's address contains neither `success` nor `fail`, but the final page it forwards to
-    // does, and reacting to that address instead of to the server's answer is what shows "payment
-    // failed" to someone who has in fact paid.
-    if (_isMyFatoorah) return false;
-
-    // Where a provider of paying later sends the customer back, whatever was decided. The provider may add words of its own to that address, and
-    // none of them is the outcome: the server asks the provider first, and says it with the address this matcher is for.
-    if (url.contains('/payment/bnpl/')) return false;
-
-    return ((url.contains('success') && url.contains('token')) ||
-        url.contains('fail') ||
-        url.contains('cancel')) &&
-        url.contains(AppConstants.baseUrl);
-  }
+  /// MyFatoorah's own return is handled by [_handleMyFatoorahReturn]: its last page forwards to one of those the other gateways end on.
+  PaymentReturn? _returnIn(String url) =>
+      _isMyFatoorah ? null : PaymentReturn.of(url, startedAt: widget.url);
 
   /// Every URL the WebView visits, from either lifecycle callback.
   void _onUrl(String url) {
@@ -148,7 +149,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       return;
     }
 
-    _checkRedirect(url);
+    if (_returnIn(url) case final PaymentReturn back?) _onReturn(back);
   }
 
   /// Open a wallet or banking app the payment page asked for.
@@ -193,17 +194,11 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
     if (reference == null) {
       // Back, but with no reference to ask about. Shown as unresolved rather than failed.
-      _showMyFatoorahUnresolved();
+      _showUnresolved();
       return;
     }
 
-    if (mounted) {
-      setState(() {
-        _confirmingPayment = true;
-        _isLoading = false;
-        _confirmingMessageKey = 'confirming_your_payment';
-      });
-    }
+    _cover();
 
     final MyFatoorahPaymentStatus status = await _myFatoorahService.pollUntilResolved(
       reference,
@@ -235,17 +230,17 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
     // Still unknown. The server finishes the job from MyFatoorah's webhook or its reconciliation
     // sweep, so the customer's order is not waiting on this screen.
-    _showMyFatoorahUnresolved();
+    _showUnresolved();
   }
 
   void _onMyFatoorahPaid(MyFatoorahPaymentStatus status) {
     if (_isOfTheCheckout) _keepTheAnswerOfTheNewAccount();
-    _onPaid(status.orderIds.join(','));
+    _onPaid(status.orderIds);
   }
 
   /// The money has arrived. What was paid for says where the customer goes on: the wallet, the order that was still to be paid, or the
   /// thanks for the one this checkout has just made.
-  void _onPaid(String? orderIds, {bool isNewUser = false}) {
+  void _onPaid(List<int> orders, {bool isNewUser = false}) {
     if (widget.fromWallet) {
       _onWalletFunded();
       return;
@@ -262,7 +257,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     Provider.of<CouponController>(context, listen: false)
         .removePrevCouponData();
     Provider.of<CheckoutController>(context, listen: false).orderIsTaken(
-        PlacedOrder.numbersIn(orderIds),
+        orders,
         hasOpenedAccount: isNewUser);
     RouterHelper.getOrderPlacedRoute();
   }
@@ -291,7 +286,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
   /// "We are confirming your payment." Deliberately not an error, and deliberately tells the customer
   /// not to pay again — paying twice is the mistake an ambiguous screen provokes.
-  void _showMyFatoorahUnresolved() {
+  void _showUnresolved() {
     RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
 
     _showResult(
@@ -335,44 +330,118 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
         ),
       );
 
-  void _checkRedirect(String url) {
-    if (_canRedirect && _isRedirectUrl(url)) {
-      _canRedirect = false;
+  /// The customer is back from any other gateway.
+  Future<void> _onReturn(PaymentReturn back) async {
+    if (!_canRedirect) return;
+    _canRedirect = false;
 
-      bool isSuccess = url.contains('success');
-      bool isFailed = url.contains('fail');
-      bool isCancel = url.contains('cancel');
-      bool isNewUser = _getIsNewUser(url);
-      String? orderIds = _getOrderIds(url);
+    if (back.isUnpaid) {
+      // The page is the server's own. What it can be asked for all the same is asked: the money may have come in after the page was written.
+      if (await _hasPaidAfterAll()) return;
+      if (!mounted) return;
+      _showNotConfirmed(isEndedByTheShop: true);
+      return;
+    }
 
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _handlePaymentResult(
-            isSuccess, isFailed, isCancel, isNewUser, orderIds);
-      });
+    if (back.isNewUser && _isOfTheCheckout) _keepTheAnswerOfTheNewAccount();
+    _cover();
+
+    final CheckoutController checkout =
+        Provider.of<CheckoutController>(context, listen: false);
+    final List<int> orders =
+        PlacedOrder.numbersIn(checkout.extractId(back.orders));
+    final bool isPaid = await _isPaid(orders,
+        isOfAnAccount: back.isNewUser || checkout.hasAskedForAnAccount);
+    if (!mounted) return;
+
+    if (isPaid) {
+      _onPaid(orders, isNewUser: back.isNewUser);
+    } else {
+      _showUnresolved();
     }
   }
 
-  void _handlePaymentResult(bool isSuccess, bool isFailed, bool isCancel,
-      bool isNewUser, String? orderIds) {
-    if (isSuccess) {
-      if (isNewUser) _keepTheAnswerOfTheNewAccount();
-
-      _onPaid(orderIds, isNewUser: isNewUser);
+  /// Asks the server about a payment that did not come back as paid, and goes on as with any other where it is. Without the number of an
+  /// order, a new one of this customer is looked for; a guest has no list to look in.
+  Future<bool> _hasPaidAfterAll() async {
+    _cover();
+    const List<Duration> waits = WhetherItIsPaid.onceMore;
+    final List<int> orders;
+    final bool isPaid;
+    if (widget.fromWallet) {
+      orders = const <int>[];
+      isPaid =
+          await _server.isTheTopUp(before: await _topUpBefore, waits: waits);
+    } else if (_orderStillToBePaid case final int order?) {
+      orders = <int>[order];
+      isPaid = await _server.areTheOrders(orders, waits: waits);
     } else {
-      RouterHelper.getDashboardRoute(
-          action: RouteAction.pushReplacement, page: 'home');
-
-      _showResult(
-          titleKey: isFailed ? 'payment_failed' : 'payment_cancelled',
-          descKey: isFailed ? 'your_payment_failed' : 'your_payment_cancelled',
-          isFailed: true);
+      orders =
+          await _server.newOrders(before: await _orderBefore, waits: waits);
+      isPaid = orders.isNotEmpty;
     }
+    if (isPaid && mounted) _onPaid(orders);
+
+    return isPaid;
+  }
+
+  void _cover() {
+    if (!mounted) return;
+    setState(() {
+      _confirmingPayment = true;
+      _isLoading = false;
+      _confirmingMessageKey = 'confirming_your_payment';
+    });
+  }
+
+  /// Nobody knows whether money has gone: neither "paid" nor "failed", and what to look at before paying again. The page the server ends a
+  /// payment on without money decides nothing either, for a gateway may tell it later. A guest has no list of orders: they find theirs by the
+  /// number the shop writes them.
+  void _showNotConfirmed({bool isEndedByTheShop = false}) {
+    final bool isAGuest = Provider.of<AuthController>(context, listen: false)
+        .getUserToken()
+        .isEmpty;
+    final int? order = _orderStillToBePaid;
+    RouterHelper.getDashboardRoute(
+        action: RouteAction.pushReplacement, page: 'home');
+    _showResult(
+        scene: LavkooScene.hourglass,
+        titleKey: 'the_payment_is_not_confirmed',
+        firstKey: isEndedByTheShop
+            ? 'as_far_as_we_know_the_payment_did_not_go_through'
+            : null,
+        descKey: widget.fromWallet
+            ? 'look_at_your_wallet_before_you_pay_again'
+            : isAGuest
+                ? 'look_for_the_message_about_your_order_before_you_pay_again'
+                : 'look_at_your_orders_before_you_pay_again',
+        wayKey: isAGuest && !widget.fromWallet ? 'track_order' : null,
+        onWay: () => RouterHelper.getGuestTrackOrderRoute(
+            action: RouteAction.push, orderId: order?.toString()));
+  }
+
+  /// What the server answers about what was paid for.
+  Future<bool> _isPaid(List<int> orders,
+      {required bool isOfAnAccount}) async {
+    if (widget.fromWallet) {
+      return _server.isTheTopUp(before: await _topUpBefore);
+    }
+    if (_orderStillToBePaid case final int order?) {
+      return _server.areTheOrders(<int>[order]);
+    }
+
+    // The order of an account the checkout asked for belongs to that account, and this phone is not signed in to it: the server shows it to
+    // nobody here. That it names the orders on its own page is all it says.
+    return isOfAnAccount ? orders.isNotEmpty : _server.areTheOrders(orders);
   }
 
   void _showResult(
       {LavkooScene? scene,
         required String titleKey,
         required String descKey,
+        String? firstKey,
+        String? wayKey,
+        VoidCallback? onWay,
         bool isFailed = false}) {
     Future.delayed(const Duration(milliseconds: 500), () {
       showAnimatedDialog(
@@ -380,56 +449,31 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
           OrderPlaceDialogWidget(
               scene: scene,
               title: getTranslated(titleKey, Get.context!),
-              description: getTranslated(descKey, Get.context!),
+              description: <String>[
+                if (firstKey != null) getTranslated(firstKey, Get.context!)!,
+                getTranslated(descKey, Get.context!)!,
+              ].join(' '),
+              way: wayKey == null ? null : getTranslated(wayKey, Get.context!),
+              onWay: onWay,
               isFailed: isFailed),
           dismissible: false,
           willFlip: true);
     });
   }
 
-  bool _getIsNewUser(String url) {
-    try {
-      Uri uri = Uri.parse(url);
-      return uri.queryParameters['new_user'] == '1';
-    } catch (e) {
-      return false;
-    }
-  }
-
-  String? _getOrderIds(String url) {
-    try {
-      Uri uri = Uri.parse(url);
-      String? encodedData = uri.queryParameters['order_ids'];
-      if (encodedData != null && encodedData.isNotEmpty) {
-        String decoded = utf8.decode(base64.decode(encodedData));
-        return Provider.of<CheckoutController>(context, listen: false)
-            .extractId(decoded);
-      }
-    } catch (e) {
-      debugPrint("Order ID Extraction Error: $e");
-    }
-    return '';
-  }
-
   Future<void> _exitApp(BuildContext context) async {
     // While the server is being asked, backing out must not claim the payment was cancelled: the money
     // may already have moved. The confirmation keeps running and the server settles it regardless.
     if (_confirmingPayment) {
-      RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
+      _isClosedByHand ? _showNotConfirmed() : _showUnresolved();
       return;
     }
 
     if (!_canRedirect) return;
     _canRedirect = false;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      RouterHelper.getDashboardRoute(
-          action: RouteAction.pushReplacement, page: 'home');
-    });
-
-    _showResult(
-        titleKey: 'payment_cancelled',
-        descKey: 'your_payment_cancelled',
-        isFailed: true);
+    _isClosedByHand = true;
+    if (await _hasPaidAfterAll()) return;
+    if (mounted) _showNotConfirmed();
   }
 }

@@ -60,12 +60,17 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       // read it. The gateway hand-off at :168 sends the same field and is likewise never printed.
       final response = await dioClient!.get(AppConstants.orderPlaceUri,
           queryParameters: queryParams, options: _attempt(idempotencyKey));
-      return ApiResponseModel.withSuccess(response);
+      return _whatBecameOfTheOrder(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
-          unanswered: ApiErrorHandler.neverAnswered(e));
+          unanswered: ApiErrorHandler.leavesTheOrderOpen(e));
     }
   }
+
+  /// A page or half an answer that came with a 200 says nothing about the order.
+  ApiResponseModel _whatBecameOfTheOrder(Response response) =>
+      ApiResponseModel(response, null, true,
+          unanswered: !ApiErrorHandler.isTheShopsClearAnswer(response));
 
   /// Marks a placement request as one attempt, so a retry of it is not a second order.
   ///
@@ -141,10 +146,10 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       }
       Response response = await dioClient!.post(AppConstants.offlinePayment,
           data: fields, options: _attempt(idempotencyKey));
-      return ApiResponseModel.withSuccess(response);
+      return _whatBecameOfTheOrder(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
-          unanswered: ApiErrorHandler.neverAnswered(e));
+          unanswered: ApiErrorHandler.leavesTheOrderOpen(e));
     }
   }
 
@@ -165,10 +170,10 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         '${AppConstants.walletPayment}?address_id=$addressID&coupon_code=$couponCode&coupon_discount=$couponDiscountAmount&billing_address_id=$billingAddressId&order_note=$orderNote&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}&is_guest=${Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn() ? 0 : 1}&is_check_create_account=$isCheckAccount&password=$password${(acceptedDocuments == null || acceptedDocuments.isEmpty) ? '' : '&accepted_documents=${Uri.encodeQueryComponent(acceptedDocuments)}'}',
         options: _attempt(idempotencyKey),
       );
-      return ApiResponseModel.withSuccess(response);
+      return _whatBecameOfTheOrder(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
-          unanswered: ApiErrorHandler.neverAnswered(e));
+          unanswered: ApiErrorHandler.leavesTheOrderOpen(e));
     }
   }
 

@@ -190,6 +190,9 @@ class AppConstants {
   static const String loyaltyPointUri = '/api/v1/customer/loyalty/list';
   static const String loyaltyPointConvert =
       '/api/v1/customer/loyalty/loyalty-exchange-currency';
+  static const String ownDataCopy = '/api/v1/customer/data-copy';
+  static const String ownDataCopyDownload =
+      '/api/v1/customer/data-copy/download';
   static const String deleteCustomerAccount = '/api/v1/customer/account-delete';
   static const String deliveryRestrictedCountryList =
       '/api/v1/customer/get-restricted-country-list';
@@ -323,6 +326,9 @@ class AppConstants {
   /// The secret the shop gave a guest beside its id, and the one header it is sent back in.
   static const String guestSecret = 'guest_secret';
   static const String guestProofHeader = 'X-Guest-Secret';
+
+  /// What only the phone's secure store may hold (`SessionSecrets`).
+  static const List<String> secretKeys = <String>[userLoginToken, guestSecret];
   static const String user = 'user';
   static const String userEmail = 'user_email';
   static const String userPassword = 'user_password';
@@ -340,6 +346,16 @@ class AppConstants {
 
   /// Every marketing consent decision this device has recorded, as a JSON list in the shape the backend's
   /// `customer_marketing_consents` row holds, and how many of them a server has been told about.
+  /// What the country's rule about being measured says, what the customer answered, and since when nobody is signed in.
+  static const String privacyRule = 'privacy_rule';
+  static const String privacyAnswer = 'privacy_answer';
+  static const String signedOutAt = 'signed_out_at';
+
+  /// The number of the customer whose the answers are, whether it is being found out who signed in, and from when on an answer counts.
+  static const String answersOf = 'privacy_answers_of';
+  static const String answersWait = 'privacy_answers_wait';
+  static const String answersCountFrom = 'privacy_answers_count_from';
+
   static const String marketingConsents = 'gcc_marketing_consents';
   static const String marketingConsentsSent = 'gcc_marketing_consents_sent';
   static const String storefrontHeader = 'X-Storefront';

@@ -1,0 +1,10 @@
+{
+  "lib/features/privacy/widgets/privacy_question.dart#PrivacyQuestion": {
+    "family": "privacy",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One question under a drawn object, with a yes and a no that are the same button."
+  }
+}

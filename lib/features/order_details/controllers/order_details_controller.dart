@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/order_details/domain/models/order_details
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/digital_file_address.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
@@ -324,12 +325,12 @@ class OrderDetailsController with ChangeNotifier {
 
   /// [url] with a guest's basket identity added where that is the only identity there is, and untouched everywhere else.
   String _addressOfADownload(String url) =>
-      DigitalFileAddress.addressFor(url,
-          baseUrl: AppConstants.baseUrl,
-          token: _ownToken(),
-          guestId: Provider.of<AuthController>(Get.context!, listen: false)
-              .getGuestToken()) ??
-      url;
+      onlyHttps(DigitalFileAddress.addressFor(url,
+              baseUrl: AppConstants.baseUrl,
+              token: _ownToken(),
+              guestId: Provider.of<AuthController>(Get.context!, listen: false)
+                  .getGuestToken()) ??
+          url);
 
   String? _ownToken() {
     final String token =

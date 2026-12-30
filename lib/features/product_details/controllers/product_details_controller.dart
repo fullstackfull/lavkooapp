@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/product_details/enums/preview_type.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
@@ -112,9 +113,11 @@ class ProductDetailsController extends ChangeNotifier
   int? get digitalVariationSubindex => _choice?.file ?? 0;
   bool get isDownloadLoading => _isDownloadLoading;
 
+  /// [isAnew] for a product that is on screen already: it stays there while it is asked for, and where no answer comes.
   Future<void> getProductDetails(
-      BuildContext context, String productId, String slug) async {
-    _isDetails = true;
+      BuildContext context, String productId, String slug,
+      {bool isAnew = false}) async {
+    _isDetails = !isAnew;
     // The page of one product never shows what another one's was, not even where the shop does not
     // answer.
     if (!isAbout(slug)) _productDetailsModel = null;
@@ -134,7 +137,7 @@ class ProductDetailsController extends ChangeNotifier
           : null;
       if (product != null) _goOnChoosing(product);
       _productDetailsModel = product;
-      if (_productDetailsModel != null) {
+      if (_productDetailsModel != null && !isAnew) {
         log("=====slug===>$slug/ $productId");
 
         // ✅ Meta Tracking: View Content event
@@ -164,7 +167,7 @@ class ProductDetailsController extends ChangeNotifier
             1,
             productId);
       }
-    } else {
+    } else if (!isAnew) {
       _isDetails = false;
       showCustomSnackBarWidget(apiResponse.error.toString(), Get.context!,
           snackBarType: SnackBarType.error);
@@ -411,7 +414,7 @@ class ProductDetailsController extends ChangeNotifier
             snackBarType: SnackBarType.warning);
       } else {
         task = await FlutterDownloader.enqueue(
-          url: url,
+          url: onlyHttps(url),
           savedDir: downloadDirectory.path,
           fileName: fileName,
           showNotification: true,

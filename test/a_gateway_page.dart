@@ -79,5 +79,5 @@ class _GatewayWidget extends PlatformWebViewWidget {
   _GatewayWidget(super.params) : super.implementation();
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

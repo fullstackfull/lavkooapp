@@ -16,6 +16,7 @@ import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
@@ -606,12 +607,8 @@ class _CouponStrip extends StatelessWidget {
 
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
-        final held = controller.keyedData(section.uuid);
-        if (held == null || !held.isSuccess) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            controller.loadKeyedData(section.uuid, source);
-          });
-        }
+        askForTheSection(context,
+            (controller) => controller.loadKeyedData(section.uuid, source));
 
         final response = controller.keyedData(section.uuid);
         // An error here is almost always 401 — a guest. Nothing to show, nothing to say.

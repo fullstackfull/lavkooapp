@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
+import 'package:syriapharmacy/features/privacy/widgets/privacy_asks_once.dart';
+import 'package:syriapharmacy/common/page/kept_copy_note.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/widgets/dropped_storefront_notice.dart';
@@ -108,6 +114,37 @@ class DashBoardScreenState extends State<DashBoardScreen> {
     ];
 
     NetworkInfo.checkConnectivity(context);
+    HowFresh.isBack.addListener(_askAgain);
+    _secrets.cameLate.addListener(_isKnownNow);
+  }
+
+  final SessionSecrets _secrets =
+      SessionSecrets.of(di.sl<SharedPreferences>());
+
+  /// The secure store of the phone was slow, and somebody is signed in after all.
+  void _isKnownNow() {
+    if (!mounted) return;
+    context.read<AuthController>().isKnownNow();
+    HowFresh.askAgain();
+    _askAgain();
+  }
+
+  @override
+  void dispose() {
+    HowFresh.isBack.removeListener(_askAgain);
+    _secrets.cameLate.removeListener(_isKnownNow);
+    super.dispose();
+  }
+
+  /// The app was away for a while: what the tabs show is asked for again, and stands until it is there.
+  void _askAgain() {
+    if (!mounted) return;
+    HomePage.loadData(true, isBack: true);
+    Provider.of<FlashDealController>(context, listen: false)
+        .getFlashDealList(true, true);
+    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
+      Provider.of<WishListController>(context, listen: false).refresh();
+    }
   }
 
   @override
@@ -124,7 +161,8 @@ class DashBoardScreenState extends State<DashBoardScreen> {
     final look = LavkooLook.of(context);
     final width = MediaQuery.sizeOf(context).width;
 
-    return ZoomDrawer(
+    return PrivacyAsksOnce(
+        child: ZoomDrawer(
         controller: _drawerController,
         menuScreenWidth: width,
         menuScreen: MenuScreen(
@@ -181,12 +219,18 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                   ],
                 ),
               ),
-              bottomNavigationBar: LavkooNavBar(
-                      look: look,
-                      currentIndex: _pageIndex,
-                      onTap: _setPage,
-                      screens: _screens,
-                    ),
+              bottomNavigationBar: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const KeptCopyNote(),
+                  LavkooNavBar(
+                    look: look,
+                    currentIndex: _pageIndex,
+                    onTap: _setPage,
+                    screens: _screens,
+                  ),
+                ],
+              ),
           ),
         ),
         borderRadius: 24.0,
@@ -197,7 +241,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         menuBackgroundColor: PaneDecoration.stageOf(look.night).colors.last,
         mainScreenScale: 0.15,
         isRtl: !isLtr,
-    );
+    ));
   }
 
   void _setPage(int pageIndex) {

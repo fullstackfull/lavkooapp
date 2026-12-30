@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:syriapharmacy/common/basewidget/demo_reset_dialog_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/health/domain/services/notification_service.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/widgets/restock_bottom_sheet.dart';
@@ -15,13 +14,15 @@ import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_market_maintenance.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -32,7 +33,10 @@ class NotificationHelper {
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     var androidInitialize =
         const AndroidInitializationSettings('notification_icon');
-    var iOSInitialize = const DarwinInitializationSettings();
+    var iOSInitialize = DarwinInitializationSettings(
+        notificationCategories: <DarwinNotificationCategory>[
+          NotificationService.medicineButtonsOnIos
+        ]);
     var initializationsSettings =
         InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
     flutterLocalNotificationsPlugin
@@ -43,20 +47,20 @@ class NotificationHelper {
         settings: initializationsSettings,
         onDidReceiveNotificationResponse: (NotificationResponse load) async {
           try {
-            log("tyyuuyypee88=11=>$load");
-            log("==Payload=11=>${load.payload}");
             NotificationBody payload;
 
             if (load.payload!.isNotEmpty) {
               payload = NotificationBody.fromJson(jsonDecode(load.payload!));
-              log("-----------tyyuuyypee88==>${payload.type}");
-              log("=============Payload==>${load.payload}");
               // A push with no storefront to move to does not suspend here at all, so the routing below is reached in the same turn it
               // always was.
               final Future<void>? movingStorefront =
                   PushStorefrontTarget.enter(payload, Get.context);
               if (movingStorefront != null) {
                 await movingStorefront;
+              }
+              if (LaunchPush.opensTheOrderOfAGuest(payload,
+                  context: Get.context)) {
+                return;
               }
               if (payload.type == 'order') {
                 RouterHelper.getOrderDetailsScreenRoute(
@@ -78,10 +82,9 @@ class NotificationHelper {
               } else if (payload.type == 'product_restock_update') {
                 RouterHelper.getProductDetailsRoute(
                     action: RouteAction.pushReplacement,
-                    productId: int.parse(payload.productId!),
+                    productId: int.tryParse('${payload.productId}'),
                     slug: payload.slug,
                     isNotification: true);
-              } else if (payload.type == 'referral_code_used') {
               } else {
                 RouterHelper.getNotificationRoute(
                     action: RouteAction.pushReplacement,
@@ -101,13 +104,6 @@ class NotificationHelper {
           await di.sl<DynamicThemeController>().sync();
         } catch (_) {}
         return;
-      }
-
-      if (kDebugMode) {
-        print(
-            "-----------onMessage: ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
-        print(
-            "---------onMessage type: ${message.data['type']}/${message.data}");
       }
 
       if (message.data['type'] == "block") {
@@ -190,10 +186,6 @@ class NotificationHelper {
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
-      if (kDebugMode) {
-        print(
-            "onOpenApp: ${message.notification!.title}/${message.data}/${message.notification!.titleLocKey}");
-      }
       if (message.data['type'] == 'demo_reset') {
         showDialog(
             context: Get.context!,
@@ -208,6 +200,10 @@ class NotificationHelper {
               PushStorefrontTarget.enter(notificationBody, Get.context);
           if (movingStorefront != null) {
             await movingStorefront;
+          }
+          if (LaunchPush.opensTheOrderOfAGuest(notificationBody,
+              context: Get.context)) {
+            return;
           }
           if (notificationBody.type == 'order') {
             RouterHelper.getOrderDetailsScreenRoute(
@@ -233,7 +229,7 @@ class NotificationHelper {
           } else if (notificationBody.type == 'product_restock_update') {
             RouterHelper.getProductDetailsRoute(
                 action: RouteAction.pushReplacement,
-                productId: int.parse(notificationBody.productId!),
+                productId: int.tryParse('${notificationBody.productId}'),
                 slug: notificationBody.slug,
                 isNotification: true);
           } else {
@@ -441,9 +437,9 @@ class NotificationHelper {
 
   static Future<String> _downloadAndSaveFile(
       String url, String fileName) async {
-    final Directory directory = await getApplicationDocumentsDirectory();
+    final Directory directory = await PrivateFiles.directory();
     final String filePath = '${directory.path}/$fileName';
-    final http.Response response = await http.get(Uri.parse(url));
+    final http.Response response = await http.get(Uri.parse(onlyHttps(url)));
     final File file = File(filePath);
     await file.writeAsBytes(response.bodyBytes);
     return filePath;
@@ -464,8 +460,11 @@ class NotificationHelper {
     if (data['type'] == 'notification') {
       return NotificationBody(type: 'notification');
     } else if (data['type'] == 'order') {
-      return NotificationBody(
-          type: 'order', orderId: int.parse(data['order_id']));
+      final int? orderId = int.tryParse('${data['order_id']}');
+      // An order nobody can open is a notice.
+      return orderId == null
+          ? NotificationBody(type: 'notification')
+          : NotificationBody(type: 'order', orderId: orderId);
     } else if (data['type'] == 'wallet') {
       return NotificationBody(type: 'wallet');
     } else if (data['type'] == 'block') {
@@ -487,19 +486,18 @@ class NotificationHelper {
           productId: data['product_id'].toString(),
           slug: data['slug'],
           status: data['status']);
-    } else {
+    } else if (data['type'] == 'chatting' || data['message_key'] != null) {
       return NotificationBody(
           type: 'chatting', messageKey: data['message_key']);
+    } else {
+      // A kind this version does not know.
+      return NotificationBody(type: 'notification');
     }
   }
 }
 
 @pragma('vm:entry-point')
 Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
-  if (kDebugMode) {
-    print(
-        "onBackground: ${message.notification!.title}/${message.notification!.body}/${message.notification!.titleLocKey}");
-  }
   // var androidInitialize = new AndroidInitializationSettings('notification_icon');
   // var iOSInitialize = new IOSInitializationSettings();
   // var initializationsSettings = new InitializationSettings(android: androidInitialize, iOS: iOSInitialize);

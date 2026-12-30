@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/auth/domain/services/auth_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service_interface.dart';
@@ -53,6 +55,14 @@ class _NoServer implements StorefrontServiceInterface {
   Future<bool> refreshStorefronts() async => false;
 }
 
+class _Guest implements AuthServiceInterface {
+  @override
+  bool isLoggedIn() => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 /// The Emirates, once the server has opened them for sales.
 const StorefrontCountry _openedEmirates = StorefrontCountry(
   code: 'AE',
@@ -76,8 +86,7 @@ typedef _Storefront = ({String? chosen, List<StorefrontCountry>? listed});
 /// answered with, and the code the HTTP client publishes for the requests (`StorefrontScope`), so a hold-back written on any of them is in
 /// the way.
 ///
-/// A push that started the app is routed by the splash screen, which is not driven here (it is the screen of the update gate, and is read and
-/// not touched): its two order branches and the absence of a gate in it are pinned by the source.
+/// A push that started the app is routed by the splash screen, which `a_push_that_starts_the_app_opens_its_page_test.dart` drives: its two order branches and the absence of a gate in it are pinned by the source.
 ///
 /// A storefront is browse-only only in a build with storefronts on, so the tests that could tell a gate in the way run in that build:
 ///
@@ -191,6 +200,44 @@ void main() {
       });
     });
   }
+
+  testWidgets(
+      'a guest who touches the notice of an order follows it by telephone, from the app and from the system',
+      (WidgetTester tester) async {
+    final AuthController auth = AuthController(authServiceInterface: _Guest());
+    addTearDown(auth.dispose);
+    for (final void Function() touch in <void Function()>[
+      () => plugin.onTap!(NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotification,
+          payload: jsonEncode(
+              NotificationBody(type: 'order', orderId: 4217).toJson()))),
+      () => FirebaseMessagingPlatform.onMessageOpenedApp.add(RemoteMessage(
+          data: <String, dynamic>{'type': 'order', 'order_id': '4217'})),
+    ]) {
+      await tester.pumpWidget(ChangeNotifierProvider<AuthController>.value(
+        key: UniqueKey(),
+        value: auth,
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            navigatorKey: navigatorKey,
+            routes: <RouteBase>[
+              GoRoute(path: '/', builder: (_, __) => const Text('home')),
+              GoRoute(
+                  path: RouterHelper.trackOrder,
+                  builder: (_, GoRouterState state) =>
+                      Text('follow ${state.uri.queryParameters['order_id']}')),
+            ],
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      touch();
+      await tester.pumpAndSettle();
+
+      expect(find.text('follow 4217'), findsOneWidget);
+    }
+  });
 
   test('the id of an order is read from the message as the number it is', () {
     final NotificationBody body = NotificationHelper.convertNotification(
