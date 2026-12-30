@@ -325,12 +325,12 @@ class OrderDetailsController with ChangeNotifier {
 
   /// [url] with a guest's basket identity added where that is the only identity there is, and untouched everywhere else.
   String _addressOfADownload(String url) =>
-      DigitalFileAddress.addressFor(url,
-          baseUrl: AppConstants.baseUrl,
-          token: _ownToken(),
-          guestId: Provider.of<AuthController>(Get.context!, listen: false)
-              .getGuestToken()) ??
-      url;
+      onlyHttps(DigitalFileAddress.addressFor(url,
+              baseUrl: AppConstants.baseUrl,
+              token: _ownToken(),
+              guestId: Provider.of<AuthController>(Get.context!, listen: false)
+                  .getGuestToken()) ??
+          url);
 
   String? _ownToken() {
     final String token =
@@ -439,7 +439,7 @@ class OrderDetailsController with ChangeNotifier {
         // authenticated route and a download queued with no headers comes back 401. The downloader runs the request itself, outside the
         // app's HTTP client, so it has to be told -- and DigitalFileAddress gives it nothing for a public address.
         task = await FlutterDownloader.enqueue(
-          url: onlyHttps(_addressOfADownload(url)),
+          url: _addressOfADownload(url),
           savedDir: downloadDirectory.path,
           fileName: fileName,
           headers: _headersOfADownload(url),

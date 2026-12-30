@@ -47,7 +47,12 @@ void main() {
       for (final RegExpMatch it in loads.allMatches(code)) {
         final String told =
             code.substring(it.start, (it.end + 420).clamp(0, code.length));
-        expect(told, contains('onlyHttps('),
+        // The download of an order asks one function of its file for the address.
+        final String asked = told.contains('url: _addressOfADownload(url)')
+            ? code.substring(code.indexOf('String _addressOfADownload('))
+            : told;
+        expect(asked.substring(0, asked.length.clamp(0, 420)),
+            contains('onlyHttps('),
             reason: '${file.path}: ${it.group(0)}');
       }
     }

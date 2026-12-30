@@ -133,6 +133,7 @@ class AuthRepository implements AuthRepoInterface {
   Future<void> saveUserToken(String token) async {
     dioClient!.updateHeader(token, null);
     await _secrets.write(AppConstants.userLoginToken, token);
+    await sharedPreferences?.remove(AppConstants.signedOutAt);
     // What is new to this customer is not what was new to the visitor before.
     final page = Get.context;
     if (page == null || !page.mounted) return;

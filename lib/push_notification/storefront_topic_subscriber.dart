@@ -1,7 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -85,7 +84,6 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
     final DateTime? signedOutAt =
         DateTime.tryParse('${preferences.get(AppConstants.signedOutAt)}');
     if (signedOutAt != null &&
-        !SessionSecrets.of(preferences).has(AppConstants.userLoginToken) &&
         !(answer?.answeredAt.isAfter(signedOutAt) ?? false)) {
       return false;
     }

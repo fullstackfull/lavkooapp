@@ -145,7 +145,8 @@ class DashBoardScreenState extends State<DashBoardScreen> {
     final look = LavkooLook.of(context);
     final width = MediaQuery.sizeOf(context).width;
 
-    return ZoomDrawer(
+    return PrivacyAsksOnce(
+        child: ZoomDrawer(
         controller: _drawerController,
         menuScreenWidth: width,
         menuScreen: MenuScreen(
@@ -183,8 +184,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
               // A customer whose chosen market the shop has closed was moved to another one during the splash, and nobody has told them
               // (I2-10.6). The notice draws its child unchanged and says so once, from here because here is where the customer is: the
               // screen that made the move is replaced a moment later.
-              body: PrivacyAsksOnce(
-                child: DroppedStorefrontNotice(
+              body: DroppedStorefrontNotice(
                 child: IndexedStack(
                   index: _pageIndex,
                   children: [
@@ -202,7 +202,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                       ),
                   ],
                 ),
-              )),
+              ),
               bottomNavigationBar: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -225,7 +225,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
         menuBackgroundColor: PaneDecoration.stageOf(look.night).colors.last,
         mainScreenScale: 0.15,
         isRtl: !isLtr,
-    );
+    ));
   }
 
   void _setPage(int pageIndex) {

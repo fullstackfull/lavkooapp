@@ -501,6 +501,18 @@ void main() {
       expect(PrivacyConsent(settings).answer, isFalse);
     });
 
+    /// No test builds the dashboard: it needs the providers of the whole app.
+    test('stands over the shop and has its rows in the settings', () {
+      expect(
+          File('lib/features/dashboard/screens/dashboard_screen.dart')
+              .readAsStringSync(),
+          matches(RegExp(r'return PrivacyAsksOnce\(\s*child: ZoomDrawer\(')));
+      expect(
+          File('lib/features/setting/screens/settings_screen.dart')
+              .readAsStringSync(),
+          contains('const PrivacySettingsEntries()'));
+    });
+
     test('is written in both languages', () {
       for (final String key in <String>[
         'privacy_measuring_title',
