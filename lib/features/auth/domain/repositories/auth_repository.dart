@@ -473,7 +473,27 @@ class AuthRepository implements AuthRepoInterface {
   Future<ApiResponseModel> getGuestId() => _guestBeingMade ??=
       _becomeAGuest().whenComplete(() => _guestBeingMade = null);
 
+  /// The phone may still hold who this is: a guest whose secret it has not given yet stays that guest, whose basket nobody else can reach,
+  /// and a customer whose pass it has not given yet is waited for once more.
+  Future<ApiResponseModel?> _isSomebodyStill() async {
+    final String? guest = dioClient?.guestId;
+    final bool isAGuestStill =
+        guest != null && _secrets.isAwaited(AppConstants.guestSecret);
+    if (!isAGuestStill && !_secrets.isAwaited(AppConstants.userLoginToken)) {
+      return null;
+    }
+    await _secrets.theRest();
+    if (!isAGuestStill && !isLoggedIn()) return null;
+
+    return ApiResponseModel.withSuccess(Response<dynamic>(
+        requestOptions: RequestOptions(path: AppConstants.getGuestIdUri),
+        statusCode: 200,
+        data: <String, String?>{'guest_id': guest}));
+  }
+
   Future<ApiResponseModel> _becomeAGuest() async {
+    final ApiResponseModel? still = await _isSomebodyStill();
+    if (still != null) return still;
     try {
       final response = await dioClient!.get(AppConstants.getGuestIdUri);
       await _rememberTheGuest(

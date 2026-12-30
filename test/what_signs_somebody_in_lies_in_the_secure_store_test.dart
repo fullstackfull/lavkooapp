@@ -21,9 +21,17 @@ class _Phone extends FlutterSecureStorage {
   bool refusesToDelete = false;
   bool keepsSomethingElse = false;
   bool neverAnswers = false;
+  Duration needs = Duration.zero;
+
+  /// An iPhone that was not unlocked since it was switched on.
+  bool isLocked = false;
+
+  @override
+  Future<bool?> isCupertinoProtectedDataAvailable() async => !isLocked;
 
   Future<T> _answer<T>(bool refuses, T Function() what) async {
     if (neverAnswers) await Future<void>.delayed(const Duration(seconds: 2));
+    if (needs > Duration.zero) await Future<void>.delayed(needs);
     if (refuses) throw PlatformException(code: 'KeyStoreException');
     return what();
   }
@@ -241,6 +249,93 @@ void main() {
       expect((await start()).has(AppConstants.userLoginToken), isFalse);
       expect(phone.kept, isEmpty);
     });
+  });
+
+  group('a secure store that is slow', () {
+    const Duration patience = Duration(milliseconds: 60);
+
+    /// A phone that keeps both, and then takes [needs] for each answer.
+    Future<SessionSecrets> startSlowly(Duration needs) async {
+      final SessionSecrets before = await start();
+      await before.write(AppConstants.userLoginToken, token);
+      await before.write(AppConstants.guestSecret, secret);
+      phone.needs = needs;
+
+      return start();
+    }
+
+    test('is waited for once for all of them, and not a second time', () async {
+      final SessionSecrets before = await start();
+      await before.write(AppConstants.userLoginToken, token);
+      await before.write(AppConstants.guestSecret, secret);
+      phone.neverAnswers = true;
+
+      final Stopwatch time = Stopwatch()..start();
+      await start();
+      expect(time.elapsed, lessThan(patience * 1.9));
+    });
+
+    test('is taken at its word when it comes late', () async {
+      final SessionSecrets secrets =
+          await startSlowly(const Duration(milliseconds: 150));
+      int told = 0;
+      secrets.cameLate.addListener(() => told++);
+      expect(secrets.has(AppConstants.userLoginToken), isFalse);
+      expect(secrets.isAwaited(AppConstants.userLoginToken), isTrue);
+      expect(secrets.isAwaited(AppConstants.guestSecret), isTrue);
+
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(told, 1);
+      expect(secrets.read(AppConstants.userLoginToken), token);
+      expect(secrets.read(AppConstants.guestSecret), secret);
+      expect(secrets.isAwaited(AppConstants.userLoginToken), isFalse);
+      expect(secrets.isSecure, isTrue);
+    });
+
+    test('is not taken at its word about what has changed since', () async {
+      final SessionSecrets secrets =
+          await startSlowly(const Duration(milliseconds: 150));
+      await secrets.write(AppConstants.userLoginToken, 'the-next-pass');
+      await secrets.remove(AppConstants.guestSecret);
+
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(secrets.read(AppConstants.userLoginToken), 'the-next-pass');
+      expect(secrets.has(AppConstants.guestSecret), isFalse);
+      phone.needs = Duration.zero;
+      final SessionSecrets next = await start();
+      expect(next.read(AppConstants.userLoginToken), 'the-next-pass');
+      expect(next.has(AppConstants.guestSecret), isFalse);
+      expect(isReadable('the-next-pass'), isFalse);
+    });
+
+    test('changes nothing about a sign-in that is being moved', () async {
+      await settingsWith(<String, Object>{AppConstants.userLoginToken: token});
+      phone.needs = const Duration(milliseconds: 100);
+      final SessionSecrets secrets = await start();
+      expect(secrets.read(AppConstants.userLoginToken), token);
+      await secrets.write(AppConstants.userLoginToken, 'the-next-pass');
+
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(secrets.read(AppConstants.userLoginToken), 'the-next-pass');
+      phone.needs = Duration.zero;
+      expect(
+          (await start()).read(AppConstants.userLoginToken), 'the-next-pass');
+    });
+  });
+
+  test('an iPhone that is still locked keeps what it holds', () async {
+    await (await start()).write(AppConstants.userLoginToken, token);
+    final Map<String, Object> asTheyWere = <String, Object>{
+      for (final String key in settings.getKeys()) key: settings.get(key)!,
+    };
+
+    phone.isLocked = true;
+    await settingsWith(<String, Object>{});
+    expect((await start()).has(AppConstants.userLoginToken), isFalse);
+
+    phone.isLocked = false;
+    await settingsWith(asTheyWere);
+    expect((await start()).read(AppConstants.userLoginToken), token);
   });
 
   test('the requests and the sign-in ask the same keeper', () async {

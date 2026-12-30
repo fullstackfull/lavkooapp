@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/privacy/widgets/privacy_asks_once.dart';
 import 'package:syriapharmacy/common/page/kept_copy_note.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
@@ -112,11 +115,24 @@ class DashBoardScreenState extends State<DashBoardScreen> {
 
     NetworkInfo.checkConnectivity(context);
     HowFresh.isBack.addListener(_askAgain);
+    _secrets.cameLate.addListener(_isKnownNow);
+  }
+
+  final SessionSecrets _secrets =
+      SessionSecrets.of(di.sl<SharedPreferences>());
+
+  /// The secure store of the phone was slow, and somebody is signed in after all.
+  void _isKnownNow() {
+    if (!mounted) return;
+    context.read<AuthController>().isKnownNow();
+    HowFresh.askAgain();
+    _askAgain();
   }
 
   @override
   void dispose() {
     HowFresh.isBack.removeListener(_askAgain);
+    _secrets.cameLate.removeListener(_isKnownNow);
     super.dispose();
   }
 

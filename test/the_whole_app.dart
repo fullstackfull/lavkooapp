@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -165,6 +166,7 @@ class TheWholeApp {
     WidgetTester tester, {
     Map<String, Object> settings = const <String, Object>{},
     ConfigModel? config,
+    FlutterSecureStoragePlatform? secureStore,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       AppConstants.languageCode: 'en',
@@ -172,6 +174,9 @@ class TheWholeApp {
       ...settings,
     });
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    if (secureStore != null) {
+      FlutterSecureStoragePlatform.instance = secureStore;
+    }
     final TestDefaultBinaryMessenger phone =
         tester.binding.defaultBinaryMessenger;
     const MethodChannel paths =

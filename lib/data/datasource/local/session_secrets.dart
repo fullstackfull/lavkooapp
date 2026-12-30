@@ -49,21 +49,49 @@ class SessionSecrets {
   /// Whether the secrets are in the secure store, for whoever has to know. The app works either way.
   bool get isSecure => _works;
 
-  /// Reads the secrets, and moves what an older release left in the settings file. To be waited for before the first request is built.
+  /// What was written or taken away since the start: a late answer about it is an old one.
+  final Set<String> _touched = <String>{};
+  Future<void> _reading = Future<void>.value();
+
+  /// Tells that the secure store has answered after the app had stopped waiting for it, and somebody is known who was not.
+  Listenable get cameLate => _cameLate;
+  final ValueNotifier<int> _cameLate = ValueNotifier<int>(0);
+
+  /// Reads the secrets, and moves what an older release left in the settings file. To be waited for before the first request is built, and
+  /// never longer than the one patience there is for all of them together. What comes later is taken when it comes.
   Future<void> open() async {
     await _forgetThePassword();
 
     _works = true;
-    for (final String key in AppConstants.secretKeys) {
+    bool isEachRead = true;
+    Future<void> read(String key) async {
       try {
-        _held[key] = await _keptFor(key);
+        final String? kept = await _keptFor(key);
+        if (!_touched.contains(key)) _held[key] = kept;
       } catch (error) {
-        _works = false;
+        _works = isEachRead = false;
         if (kDebugMode) {
           debugPrint('[secrets] the secure store does not answer: '
               '${error.runtimeType}');
         }
       }
+    }
+
+    Future<void> readAll() async {
+      await Future.wait(
+          <Future<void>>[for (final key in AppConstants.secretKeys) read(key)]);
+    }
+
+    final Future<void> reading = _reading = readAll();
+    try {
+      await reading.timeout(_patience);
+    } on TimeoutException {
+      _works = false;
+      final Map<String, String?> known = <String, String?>{..._held};
+      unawaited(reading.then((_) {
+        _works = isEachRead;
+        if (!mapEquals(known, _held)) _cameLate.value++;
+      }));
     }
     // A store that failed at one of them is not trusted with the others: from here on the settings file is read and written.
     if (!_works) {
@@ -72,31 +100,46 @@ class SessionSecrets {
     }
   }
 
+  /// Whether the secure store holds a secret it has not given yet.
+  bool isAwaited(String key) =>
+      !_held.containsKey(key) &&
+      !_settings.containsKey(key) &&
+      (_settings.getBool(_markOf(key)) ?? false);
+
+  /// Until all of them have come, and no longer than the start waits for them.
+  Future<void> theRest() => _reading.timeout(_patience, onTimeout: () {});
+
   Future<String?> _keptFor(String key) async {
     final String? old = _settings.getString(key);
     if (old != null) {
-      await _keep(key, old);
+      if (!await _isKept(key, old)) throw StateError('not kept');
+      if (_touched.contains(key)) return null;
+      await _letGoOf(key);
       return old;
     }
 
     if (_settings.getBool(_markOf(key)) ?? false) {
       try {
-        return await _storage.read(key: key).timeout(_patience);
+        return await _storage.read(key: key);
       } catch (_) {
-        return _storage.read(key: key).timeout(_patience);
+        return _storage.read(key: key);
       }
     }
 
-    await _storage.delete(key: key).timeout(_patience);
+    // An iPhone that was not unlocked since it was switched on gives no settings either, and the mark may be there.
+    if (await _storage.isCupertinoProtectedDataAvailable() != false) {
+      await _storage.delete(key: key);
+    }
     return null;
   }
 
-  /// The settings file lets go of a secret only once the secure store has given the same one back.
-  Future<void> _keep(String key, String secret) async {
-    await _storage.write(key: key, value: secret).timeout(_patience);
-    final String? kept = await _storage.read(key: key).timeout(_patience);
-    if (kept != secret) throw StateError('not kept');
+  Future<bool> _isKept(String key, String secret) async {
+    await _storage.write(key: key, value: secret);
+    return await _storage.read(key: key) == secret;
+  }
 
+  /// The settings file lets go of a secret only once the secure store has given the same one back.
+  Future<void> _letGoOf(String key) async {
     await _settings.setBool(_markOf(key), true);
     await _settings.remove(key);
   }
@@ -108,6 +151,7 @@ class SessionSecrets {
 
   /// Held at once, before anything is waited for. The answer comes when it is kept.
   Future<void> write(String key, String secret) {
+    _touched.add(key);
     if (!_works) {
       _held.remove(key);
       return _settings.setString(key, secret);
@@ -116,7 +160,10 @@ class SessionSecrets {
     _held[key] = secret;
     return _afterTheLast(() async {
       try {
-        await _keep(key, secret);
+        if (!await _isKept(key, secret).timeout(_patience)) {
+          throw StateError('not kept');
+        }
+        await _letGoOf(key);
       } catch (_) {
         _works = false;
         if (_held[key] == secret) await _settings.setString(key, secret);
@@ -126,6 +173,7 @@ class SessionSecrets {
 
   /// Gone at once. What the secure store does not give up is not read again, for the settings no longer say that it is there.
   Future<void> remove(String key) {
+    _touched.add(key);
     final Future<void> forgotten = Future.wait(<Future<bool>>[
       _settings.remove(key),
       if (_settings.containsKey(_markOf(key))) _settings.remove(_markOf(key)),

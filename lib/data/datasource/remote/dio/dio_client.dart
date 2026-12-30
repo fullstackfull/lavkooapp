@@ -55,6 +55,8 @@ class DioClient {
       ..options.headers = _headers();
     dio!.interceptors.addAll(
         <Interceptor>[OwnGuestInterceptor(client: this), loggingInterceptor]);
+    _secrets.cameLate.addListener(() =>
+        updateHeader(_secrets.read(AppConstants.userLoginToken), null));
     StorefrontScope.publish(_cacheStorefront);
   }
 

@@ -1047,6 +1047,9 @@ class AuthController with ChangeNotifier {
     return authServiceInterface.isLoggedIn();
   }
 
+  /// The phone has given the pass of the customer after the app had opened without it.
+  void isKnownNow() => notifyListeners();
+
   bool isGuestIdExist() {
     return authServiceInterface.isGuestIdExist();
   }
