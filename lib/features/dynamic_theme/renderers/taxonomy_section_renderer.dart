@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/screen_settings.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
@@ -131,26 +132,11 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
   static const int _everyShop = 200;
   static const int _last = 1 << 30;
 
-  /// Requests this section's data if the controller does not hold it.
-  ///
-  /// Called from build, not initState, on purpose: Flutter reuses this State when a republish
-  /// swaps the section in place (same widget type, same position), so initState never runs again —
-  /// and a republish also clears fetched data, which would have left the section on its shimmer
-  /// forever. loadSectionData is idempotent, so asking on every build is safe; the post-frame
-  /// deferral keeps the notify out of the build.
-  void _ensureDataRequested() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final section = widget.section;
-      // The shops picked by hand may stand anywhere in the list, which comes in pages.
-      final source = section.settings.ids('shop_ids').isEmpty
+  /// The shops picked by hand may stand anywhere in the list, which comes in pages.
+  static SectionSource _sourceOf(ThemeSectionSchema section) =>
+      section.settings.ids('shop_ids').isEmpty
           ? section.source
           : section.source.askingFor(_everyShop);
-      context
-          .read<DynamicThemeController>()
-          .loadSectionData(section, source: source);
-    });
-  }
 
   void _open(TaxonomyEntry entry) => _actions.go(
     context,
@@ -168,8 +154,14 @@ class _TaxonomySectionState extends State<_TaxonomySection> {
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
         final response = controller.dataFor(section);
-        if (response == null) _ensureDataRequested();
-        if (response == null || controller.isSectionLoading(section)) {
+        // From build, not initState: Flutter keeps this State when a republish swaps the section in place, and a republish also clears
+        // what was fetched.
+        askForTheSection(
+            context,
+            (controller) => controller.loadSectionData(section,
+                source: _sourceOf(section)));
+        // What is asked for again stays on screen until the answer is there.
+        if (response == null) {
           return ThemeSectionShell(
             section: section,
             trailing: ThemeViewAll.forSection(section),

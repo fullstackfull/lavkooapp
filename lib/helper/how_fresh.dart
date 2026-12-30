@@ -14,12 +14,15 @@ class HowFresh {
 
   static DateTime _nothingBefore = DateTime.fromMillisecondsSinceEpoch(0);
 
-  @visibleForTesting
+  /// The clock everything here goes by. Only a test puts another in its place.
   static DateTime Function() now = DateTime.now;
 
-  /// Whether what came at [moment] is still good. A phone whose clock was set back asks again.
+  /// Whether what came at [moment] is still good. A phone whose clock was set back asks again, once: a wish to have everything anew that
+  /// lies ahead of the clock would find nothing fresh until the clock reached it.
   static bool isFresh(DateTime moment) {
-    final Duration age = now().difference(moment);
+    final DateTime at = now();
+    if (at.isBefore(_nothingBefore)) _nothingBefore = at;
+    final Duration age = at.difference(moment);
     return !moment.isBefore(_nothingBefore) &&
         !age.isNegative &&
         age < keepsFor;

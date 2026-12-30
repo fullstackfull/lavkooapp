@@ -409,7 +409,10 @@ class DynamicThemeController extends ChangeNotifier
     if (_sectionsLoading.contains(key)) return;
 
     final failedAt = _sectionFailedAt[key];
-    if (failedAt != null && DateTime.now().difference(failedAt) < _sectionRetryAfter) return;
+    if (failedAt != null &&
+        HowFresh.now().difference(failedAt).abs() < _sectionRetryAfter) {
+      return;
+    }
 
     _sectionsLoading.add(key);
     final String? storefront = StorefrontScope.current;
@@ -426,12 +429,12 @@ class DynamicThemeController extends ChangeNotifier
         _askedAt[key] = HowFresh.now();
         _sectionFailedAt.remove(key);
       } else {
-        _sectionFailedAt[key] = DateTime.now();
+        _sectionFailedAt[key] = HowFresh.now();
       }
     } catch (_) {
       // A thrown fetch is a failure like any other: without this, the section stayed marked
       // "loading" for the rest of the run and could never retry.
-      _sectionFailedAt[key] = DateTime.now();
+      _sectionFailedAt[key] = HowFresh.now();
     } finally {
       _sectionsLoading.remove(key);
       notifyListeners();
