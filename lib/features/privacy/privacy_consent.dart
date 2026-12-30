@@ -16,6 +16,9 @@ class PrivacyRule {
     required this.days,
   });
 
+  static const String usualHeader = 'X-Privacy-Consent';
+  static const String usualRefusal = 'refused';
+
   final bool isAsked;
 
   /// False: nothing is measured and nothing advertised before a yes. True: it goes on until a no.
@@ -39,9 +42,9 @@ class PrivacyRule {
     return PrivacyRule(
       isAsked: json['ask'] == true,
       startsBeforeTheAnswer: json['starts_before_the_answer'] == true,
-      header: word('header', 'X-Privacy-Consent'),
+      header: word('header', usualHeader),
       accepted: word('accepted', 'accepted'),
-      refused: word('refused', 'refused'),
+      refused: word('refused', usualRefusal),
       days: days > 0 ? days : 180,
     );
   }
@@ -103,10 +106,14 @@ class PrivacyConsent {
           answer ?? (rule.startsBeforeTheAnswer && !_whose.isWaiting),
       };
 
-  /// What every request to the shop says of it: nothing before there is an answer.
+  /// What every request to the shop says of it: nothing before there is an answer. A no is said also while the rule of a country is not
+  /// known yet, for that country may be one that measures until it hears a no.
   Map<String, String> get headers => switch ((rule, answer)) {
         (final PrivacyRule rule, final bool yes) => <String, String>{
             rule.header: yes ? rule.accepted : rule.refused,
+          },
+        (null, false) => const <String, String>{
+            PrivacyRule.usualHeader: PrivacyRule.usualRefusal,
           },
         _ => const <String, String>{},
       };
@@ -123,7 +130,7 @@ class PrivacyConsent {
     return true;
   }
 
-  /// Until the next country has said its own, nothing is measured and nothing is said about it.
+  /// Until the next country has said its own, nothing is measured and no yes is told.
   Future<void> forgetTheRule() => _settings.remove(AppConstants.privacyRule);
 
   Future<void> say({required bool yes}) => _settings.setString(

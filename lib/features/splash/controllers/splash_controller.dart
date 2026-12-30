@@ -5,7 +5,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
+import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -165,6 +167,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       final bool isAnotherRule = await PrivacyConsent(settings)
           .hear(apiResponse.response!.data['privacy_consent']);
       if (isAnotherRule) {
+        if (di.sl.isRegistered<DioClient>()) {
+          di.sl<DioClient>().updateHeader(null, null);
+        }
         unawaited(StorefrontTopicSubscriber.forDevice(settings).apply());
       }
 

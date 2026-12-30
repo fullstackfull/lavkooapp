@@ -137,10 +137,11 @@ class TheShop implements HttpClientAdapter {
 /// device store and the local database of a test. What `main()` provides and the start does not reach is left out, so a start that came to
 /// need another controller fails here by the name of it.
 class TheAppAsItStarts {
-  TheAppAsItStarts._(this.storefronts, this.switcher);
+  TheAppAsItStarts._(this.storefronts, this.switcher, this.client);
 
   final StorefrontController storefronts;
   final StorefrontSwitcher switcher;
+  final DioClient client;
 
   /// Starts the app on [shop], from a link when [fromLink] is one, by the touch of a push when [push] is. The device keeps what it held unless [device] says what it holds, and
   /// its local database is empty unless [kept] is the one of an earlier start.
@@ -221,7 +222,7 @@ class TheAppAsItStarts {
     ));
     await letItRun(tester);
 
-    return TheAppAsItStarts._(storefronts, switcher);
+    return TheAppAsItStarts._(storefronts, switcher, client);
   }
 
   static AppDatabase anEmptyDatabase() {
