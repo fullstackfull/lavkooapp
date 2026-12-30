@@ -148,6 +148,7 @@ class SellerProductController extends ChangeNotifier
 
   Future<void> getShopAgainFromRecentStore() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: shopAgainFromRecentStoreList.isNotEmpty,
       fetchFromLocal: () => sellerProductServiceInterface!
           .getShopAgainFromRecentStore(source: DataSourceEnum.local),
       fetchFromClient: () => sellerProductServiceInterface!

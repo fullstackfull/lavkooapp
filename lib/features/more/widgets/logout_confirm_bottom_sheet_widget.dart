@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/home/screens/home_screens.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
 import 'package:syriapharmacy/features/order/controllers/order_controller.dart';
+import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
@@ -39,6 +40,7 @@ void forgetTheCustomer(BuildContext context) {
   context.read<CouponController>().forget();
   context.read<CompareController>().forget();
   context.read<RestockController>().emptyReStockData();
+  context.read<ProductController?>()?.forget();
   HomePage.loadData(false);
 }
 

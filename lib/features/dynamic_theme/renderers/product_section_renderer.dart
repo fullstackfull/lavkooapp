@@ -217,8 +217,9 @@ class _ProductSectionState extends State<_ProductSection> {
         final lead = plate ?? GateOfDepartment.of(section);
         final mark = DepartmentEntrance.of(section);
 
-        // What is asked for again stays on screen until the answer is there.
-        if (response == null) {
+        // What is asked for again stays on screen until the answer is there; a try that failed is nothing to stand.
+        if (response == null ||
+            !response.isSuccess && controller.isSectionLoading(section)) {
           return ThemeSectionShell(
             section: section,
             hasHeading: hasHeading,

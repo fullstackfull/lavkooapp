@@ -246,7 +246,7 @@ void main() {
     expect(
         dashboard,
         matches(RegExp(
-            r'void _askAgain\(\) \{[^}]*HomePage\.loadData\(true\);[^}]*getFlashDealList\(true, true\);')));
+            r'void _askAgain\(\) \{[^}]*HomePage\.loadData\(true, isBack: true\);[^}]*getFlashDealList\(true, true\);')));
     expect(dashboard, contains('const KeptCopyNote()'));
   });
 

@@ -168,6 +168,7 @@ class CategoryController extends ChangeNotifier with StorefrontChangeAware {
   Future<void> getCategoryList(bool reload) async {
     if (_categoryList.isEmpty || reload) {
       await DataSyncHelper.fetchAndSyncData(
+        isHeld: _categoryList.isNotEmpty,
         fetchFromLocal: () =>
             categoryServiceInterface!.getList(source: DataSourceEnum.local),
         fetchFromClient: () =>

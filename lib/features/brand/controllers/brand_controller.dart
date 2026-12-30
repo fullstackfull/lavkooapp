@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/brand/domain/repositories/brand_repository.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/helper/as_far_as_read.dart';
 import 'package:syriapharmacy/helper/data_sync_helper.dart';
 
 class BrandController extends ChangeNotifier with StorefrontChangeAware {
@@ -33,15 +34,9 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getBrandList({required int offset, bool isUpdate = true}) async {
     if (offset == 1) {
-      _brandModel = null;
-      _brandListSorted = null;
+      if (isUpdate) notifyListeners();
+      if (_brandModel != null) return _askAgain();
 
-      if (isUpdate) {
-        notifyListeners();
-      }
-    }
-
-    if (offset == 1) {
       await DataSyncHelper.fetchAndSyncData(
         fetchFromLocal: () => brandRepo!
             .getBrandList(offset: offset, source: DataSourceEnum.local),
@@ -50,7 +45,7 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
         onResponse: (data, source) {
           _brandModel = Brand.fromJson(data);
 
-          sortBrandList(BrandOrder.mostProducts);
+          sortBrandList(_order);
         },
       );
     } else {
@@ -71,6 +66,30 @@ class BrandController extends ChangeNotifier with StorefrontChangeAware {
         sortBrandList(_order);
       }
     }
+  }
+
+  /// The brands again, as far as they were read and in the order the customer chose. They stand until all of them are there.
+  Future<void> _askAgain() async {
+    final String? storefront = StorefrontScope.current;
+    final Brand shown = _brandModel!;
+    final int? last = shown.offset;
+    final List<Brand>? parts = await asFarAsRead(last ?? 1, (int offset) async {
+      final ApiResponseModel answer = await brandRepo!
+          .getBrandList(offset: offset, source: DataSourceEnum.client);
+      return StorefrontScope.isCurrent(storefront) &&
+              answer.response?.statusCode == 200
+          ? Brand.fromJson(answer.response?.data)
+          : null;
+    });
+    if (parts == null ||
+        !identical(shown, _brandModel) ||
+        shown.offset != last) {
+      return;
+    }
+
+    _brandModel = parts.last
+      ..brands = <BrandModel>[for (final part in parts) ...?part.brands];
+    sortBrandList(_order);
   }
 
   /// All of them, for a page that puts them in order: a part of a list in the order of its names is in no order.

@@ -50,6 +50,7 @@ class BannerController extends ChangeNotifier with StorefrontChangeAware {
 
   Future<void> getBannerList() async {
     DataSyncHelper.fetchAndSyncData(
+      isHeld: _mainBannerList != null,
       fetchFromLocal: () =>
           bannerServiceInterface!.getList(source: DataSourceEnum.local),
       fetchFromClient: () =>
@@ -83,13 +84,17 @@ class BannerController extends ChangeNotifier with StorefrontChangeAware {
           }
         });
 
-        _currentIndex = 0;
-        _footerBannerIndex = 0;
+        // The one that is on screen stays there where there are as many again.
+        _currentIndex = _stillIn(_mainBannerList!, _currentIndex);
+        _footerBannerIndex = _stillIn(_footerBannerList!, _footerBannerIndex);
 
         notifyListeners();
       },
     );
   }
+
+  static int _stillIn(List<BannerModel> banners, int? place) =>
+      place != null && place < banners.length ? place : 0;
 
   /// The customer is on another storefront: every banner belongs to the one they left, the promo banners a slot at a time.
   @override

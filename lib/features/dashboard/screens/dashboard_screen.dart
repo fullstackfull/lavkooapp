@@ -123,11 +123,11 @@ class DashBoardScreenState extends State<DashBoardScreen> {
   /// The app was away for a while: what the tabs show is asked for again, and stands until it is there.
   void _askAgain() {
     if (!mounted) return;
-    HomePage.loadData(true);
+    HomePage.loadData(true, isBack: true);
     Provider.of<FlashDealController>(context, listen: false)
         .getFlashDealList(true, true);
     if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-      Provider.of<WishListController>(context, listen: false).getWishList('');
+      Provider.of<WishListController>(context, listen: false).refresh();
     }
   }
 

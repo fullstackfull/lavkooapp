@@ -67,7 +67,7 @@ class _ProductTabsState extends State<ProductTabs> {
     final held = controller.keyedData(key);
     askForTheSection(
         context, (controller) => controller.loadKeyedData(key, source));
-    return held == null
+    return held == null || !held.isSuccess && controller.isKeyLoading(key)
         ? null
         : productsFrom(held.response?.data)
             .take(widget.section.settings.integer('limit', 8).clamp(1, 40))

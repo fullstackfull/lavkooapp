@@ -3,6 +3,7 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
 import 'package:syriapharmacy/features/notification/domain/services/notification_service_interface.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/helper/as_far_as_read.dart';
 
 class NotificationController extends ChangeNotifier {
   final NotificationServiceInterface notificationServiceInterface;
@@ -35,6 +36,34 @@ class NotificationController extends ChangeNotifier {
     }
     notifyListeners();
     return hasCome;
+  }
+
+  /// The notices again, as far as they were read. They stand until all of them are there.
+  Future<void> refresh() async {
+    final NotificationItemModel? shown = notificationModel;
+    final int? last = shown?.offset;
+    if (shown == null || last == null || last <= 1) {
+      await getNotificationList(1);
+      return;
+    }
+    final List<NotificationItemModel>? parts =
+        await asFarAsRead(last, (int offset) async {
+      final ApiResponseModel answer =
+          await notificationServiceInterface.getList(offset: offset);
+      return answer.response?.statusCode == 200
+          ? NotificationItemModel.fromJson(answer.response?.data)
+          : null;
+    });
+    if (parts == null ||
+        !identical(shown, notificationModel) ||
+        shown.offset != last) {
+      return;
+    }
+    notificationModel = parts.last
+      ..notification = <NotificationItem>[
+        for (final part in parts) ...?part.notification
+      ];
+    notifyListeners();
   }
 
   /// The notices of a customer who left are nobody else's to read.
