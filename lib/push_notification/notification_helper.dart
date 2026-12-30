@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:syriapharmacy/common/basewidget/demo_reset_dialog_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/health/domain/services/notification_service.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/widgets/restock_bottom_sheet.dart';
@@ -13,6 +14,7 @@ import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
@@ -30,7 +32,10 @@ class NotificationHelper {
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     var androidInitialize =
         const AndroidInitializationSettings('notification_icon');
-    var iOSInitialize = const DarwinInitializationSettings();
+    var iOSInitialize = DarwinInitializationSettings(
+        notificationCategories: <DarwinNotificationCategory>[
+          NotificationService.medicineButtonsOnIos
+        ]);
     var initializationsSettings =
         InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
     flutterLocalNotificationsPlugin
@@ -426,7 +431,7 @@ class NotificationHelper {
       String url, String fileName) async {
     final Directory directory = await getApplicationDocumentsDirectory();
     final String filePath = '${directory.path}/$fileName';
-    final http.Response response = await http.get(Uri.parse(url));
+    final http.Response response = await http.get(Uri.parse(onlyHttps(url)));
     final File file = File(filePath);
     await file.writeAsBytes(response.bodyBytes);
     return filePath;

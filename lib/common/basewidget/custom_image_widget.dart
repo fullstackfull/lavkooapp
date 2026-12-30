@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
@@ -49,7 +50,7 @@ class CustomImageWidget extends StatelessWidget {
     final fade = LavkooMotion.of(context).duration * .6;
     return CachedNetworkImage(
       placeholder: (context, _) => meanwhile ?? _nothing(isOnItsWay: true),
-      imageUrl: url,
+      imageUrl: onlyHttps(url),
       fit: fit ?? BoxFit.cover,
       alignment: alignment,
       height: height,

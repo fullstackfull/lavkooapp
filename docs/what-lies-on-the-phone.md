@@ -19,3 +19,42 @@ iOS 12 or later; the app itself starts at API 24 and iOS 15. The management app 
 
 Nothing of it leaves with a backup: `allowBackup` is off, and from Android 12 `res/xml/data_extraction_rules.xml` leaves everything out
 of the cloud and of a move to another phone. On iOS the secrets are bound to the phone (`first_unlock_this_device`).
+
+## Asked for on Android
+
+What `AndroidManifest.xml` and the packages ask for together. The data safety form of the store is filled in from this list, and
+`test/the_store_build_asks_for_what_is_written_and_no_more_test.dart` holds the build to it.
+
+| Permission | For |
+|---|---|
+| `INTERNET` | the shop |
+| `ACCESS_NETWORK_STATE` | the line that says the phone is offline |
+| `ACCESS_WIFI_STATE` | the same |
+| `WAKE_LOCK` | a push that arrives while the phone sleeps |
+| `POST_NOTIFICATIONS` | notices, asked for at the start |
+| `VIBRATE` | notices |
+| `RECEIVE_BOOT_COMPLETED` | reminders that still wait after the phone was switched off |
+| `ACCESS_COARSE_LOCATION` | the map of a delivery address, only when "where am I" is pressed |
+| `ACCESS_FINE_LOCATION` | the same: a courier finds a door, not a district. The customer may give the rough place only |
+| `READ_EXTERNAL_STORAGE` to 32 | a purchase that is a file, on phones that still ask for it |
+| `WRITE_EXTERNAL_STORAGE` to 29 | the same |
+
+No part of the app is open to other apps but its start and the way back from the browser of a Facebook sign-in.
+
+## Asked for on iOS
+
+| Text | For |
+|---|---|
+| `NSCameraUsageDescription` | a photograph for a review, a talk or the profile |
+| `NSPhotoLibraryUsageDescription` | the same, from the album |
+| `NSLocationWhenInUseUsageDescription` | the map of a delivery address, only while the app is used |
+
+`ios/Runner/PrivacyInfo.xcprivacy` says what the app collects and why, as the privacy form of the store does; whoever makes the app collect
+something new writes it there too. A shop that switches advertising measurement on adds that to both.
+
+## Let in
+
+A build of the store speaks https only: `res/xml/network_security_config.xml` on Android, no exception in `Info.plist` on iOS, and
+`onlyHttps` (`lib/helper/only_https.dart`) for a picture, a film or a file the shop still has written down with http. A server on a
+developer's table works in a debug build, which has a network file of its own under `android/app/src/debug`, and on iOS through
+`NSAllowsLocalNetworking`. The web pages inside the app can be looked into from a computer in a debug build only.

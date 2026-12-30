@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/product_details/enums/preview_type.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
@@ -411,7 +412,7 @@ class ProductDetailsController extends ChangeNotifier
             snackBarType: SnackBarType.warning);
       } else {
         task = await FlutterDownloader.enqueue(
-          url: url,
+          url: onlyHttps(url),
           savedDir: downloadDirectory.path,
           fileName: fileName,
           showNotification: true,

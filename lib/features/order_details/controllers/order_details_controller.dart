@@ -9,6 +9,7 @@ import 'package:syriapharmacy/features/order_details/domain/models/order_details
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/digital_file_address.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
@@ -438,7 +439,7 @@ class OrderDetailsController with ChangeNotifier {
         // authenticated route and a download queued with no headers comes back 401. The downloader runs the request itself, outside the
         // app's HTTP client, so it has to be told -- and DigitalFileAddress gives it nothing for a public address.
         task = await FlutterDownloader.enqueue(
-          url: _addressOfADownload(url),
+          url: onlyHttps(_addressOfADownload(url)),
           savedDir: downloadDirectory.path,
           fileName: fileName,
           headers: _headersOfADownload(url),

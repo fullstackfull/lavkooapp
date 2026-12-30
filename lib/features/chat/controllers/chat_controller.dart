@@ -17,6 +17,7 @@ import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
 import 'package:syriapharmacy/helper/newest_list.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
@@ -639,7 +640,7 @@ class ChatController extends ChangeNotifier {
   void downloadFile(
       String url, String dir, String openFileUrl, String fileName) async {
     final task = await FlutterDownloader.enqueue(
-      url: url,
+      url: onlyHttps(url),
       savedDir: dir,
       fileName: fileName,
       showNotification: true,
@@ -676,7 +677,7 @@ class ChatController extends ChangeNotifier {
         final fileName = 'file_$i'; // Name files uniquely
         final filePath = '${tempDir.path}/$fileName';
         await FlutterDownloader.enqueue(
-          url: urls[i],
+          url: onlyHttps(urls[i]),
           savedDir: tempDir.path,
           fileName: fileName,
           showNotification: false,

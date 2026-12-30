@@ -1,167 +1,100 @@
-import 'dart:async';
-import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:universal_platform/universal_platform.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:syriapharmacy/main.dart';
+import 'package:timezone/timezone.dart' as tz;
 
+/// The reminders of the health pages, on the one package the app shows its notices with.
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  Future<void> init() async {
-    if (UniversalPlatform.isWeb) return;
+  static const String _taken = 'تم تناول الدواء';
+  static const String _open = 'فتح التطبيق';
+  static const String _medicineOnIos = 'medication_reminder';
 
-    await AwesomeNotifications().initialize(
-      UniversalPlatform.isAndroid ? 'resource://mipmap/launcher_icon' : null,
-      [
-        NotificationChannel(
-          channelGroupKey: 'health_group',
-          channelKey: 'health_reminders',
-          channelName: 'Health Reminders',
-          channelDescription: 'Notification channel for health and medication reminders',
-          defaultColor: const Color(0xFF9D50BB),
-          ledColor: Colors.white,
-          importance: NotificationImportance.High,
-          channelShowBadge: true,
-          onlyAlertOnce: true,
-          playSound: true,
-          criticalAlerts: !UniversalPlatform.isIOS,
-        ),
-        NotificationChannel(
-          channelGroupKey: 'health_group',
-          channelKey: 'medication_channel',
-          channelName: 'Medication Alarms',
-          channelDescription: 'Critical alarms for medication',
-          defaultColor: const Color(0xFFBA000D),
-          ledColor: Colors.red,
-          importance: NotificationImportance.Max,
-          playSound: true,
-          criticalAlerts: !UniversalPlatform.isIOS,
-          locked: true,
-          defaultRingtoneType: DefaultRingtoneType.Alarm,
-        )
-      ],
-      channelGroups: [
-        NotificationChannelGroup(
-          channelGroupKey: 'health_group',
-          channelGroupName: 'Health Notifications',
-        )
-      ],
-      debug: true,
-    );
+  /// The buttons of a reminder on iOS, which have to be known when the notices are set up.
+  static final DarwinNotificationCategory medicineButtonsOnIos =
+      DarwinNotificationCategory(_medicineOnIos,
+          actions: <DarwinNotificationAction>[
+        DarwinNotificationAction.plain('DISMISS', _taken),
+        DarwinNotificationAction.plain('OPEN', _open,
+            options: <DarwinNotificationActionOption>{
+              DarwinNotificationActionOption.foreground
+            }),
+      ]);
 
-    // Set listeners
-    await AwesomeNotifications().setListeners(
-      onActionReceivedMethod: onActionReceivedMethod,
-      onNotificationCreatedMethod: onNotificationCreatedMethod,
-      onNotificationDisplayedMethod: onNotificationDisplayedMethod,
-      onDismissActionReceivedMethod: onDismissActionReceivedMethod,
-    );
-  }
+  static const NotificationDetails _medicine = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'medication_channel',
+      'Medication Alarms',
+      channelDescription: 'Critical alarms for medication',
+      importance: Importance.max,
+      priority: Priority.max,
+      category: AndroidNotificationCategory.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      color: Color(0xFFBA000D),
+      ongoing: true,
+      autoCancel: false,
+      actions: <AndroidNotificationAction>[
+        AndroidNotificationAction('DISMISS', _taken),
+        AndroidNotificationAction('OPEN', _open, showsUserInterface: true),
+      ],
+    ),
+    iOS: DarwinNotificationDetails(categoryIdentifier: _medicineOnIos),
+  );
+
+  static const NotificationDetails _tip = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'health_reminders',
+      'Health Reminders',
+      channelDescription:
+          'Notification channel for health and medication reminders',
+      importance: Importance.high,
+      priority: Priority.high,
+      onlyAlertOnce: true,
+      color: Color(0xFF9D50BB),
+      styleInformation: BigTextStyleInformation(''),
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
 
   Future<void> requestPermissions() async {
-    if (UniversalPlatform.isWeb) return;
+    if (kIsWeb) return;
 
-    var isAllowed = await AwesomeNotifications().isNotificationAllowed();
-    if (!isAllowed) {
-      if (UniversalPlatform.isIOS) {
-        // Request standard notification permissions for iOS to avoid rejections
-        await AwesomeNotifications().requestPermissionToSendNotifications(
-          permissions: [
-            NotificationPermission.Alert,
-            NotificationPermission.Sound,
-            NotificationPermission.Badge,
-          ],
-        );
-      } else {
-        await AwesomeNotifications().requestPermissionToSendNotifications();
-      }
-    }
-
-    if (UniversalPlatform.isAndroid) {
-      // Specifically check and request Precise Alarm and FullScreenIntent permission (Android 13/14+)
-      var currentPermissions = await AwesomeNotifications().checkPermissionList(
-        channelKey: 'medication_channel',
-        permissions: [
-          NotificationPermission.FullScreenIntent,
-          NotificationPermission.CriticalAlert,
-          NotificationPermission.PreciseAlarms,
-        ],
-      );
-
-      var missingPermissions = <NotificationPermission>[];
-      if (!currentPermissions.contains(NotificationPermission.FullScreenIntent)) {
-        missingPermissions.add(NotificationPermission.FullScreenIntent);
-      }
-      if (!currentPermissions.contains(NotificationPermission.CriticalAlert)) {
-        missingPermissions.add(NotificationPermission.CriticalAlert);
-      }
-      if (!currentPermissions.contains(NotificationPermission.PreciseAlarms)) {
-        missingPermissions.add(NotificationPermission.PreciseAlarms);
-      }
-
-      if (missingPermissions.isNotEmpty) {
-        await AwesomeNotifications().requestPermissionToSendNotifications(
-          channelKey: 'medication_channel',
-          permissions: missingPermissions,
-        );
-      }
-    }
+    await _android?.requestNotificationsPermission();
+    await flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
-  @pragma('vm:entry-point')
-  static Future<void> onNotificationCreatedMethod(ReceivedNotification receivedNotification) async {}
-
-  @pragma('vm:entry-point')
-  static Future<void> onNotificationDisplayedMethod(ReceivedNotification receivedNotification) async {}
-
-  @pragma('vm:entry-point')
-  static Future<void> onDismissActionReceivedMethod(ReceivedAction receivedAction) async {}
-
-  @pragma('vm:entry-point')
-  static Future<void> onActionReceivedMethod(ReceivedAction receivedAction) async {
-    if (kDebugMode) debugPrint('Notification tapped');
-  }
-
+  /// To the minute where the phone allows this app an exact alarm, else as near to it as the phone wakes.
   Future<void> scheduleMedicationReminder({
     required int id,
     required String title,
     required String body,
     required DateTime scheduledDate,
   }) async {
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: id,
-        channelKey: 'medication_channel',
-        title: title,
-        body: body,
-        category: NotificationCategory.Alarm,
-        notificationLayout: NotificationLayout.Default,
-        wakeUpScreen: true,
-        fullScreenIntent: !UniversalPlatform.isIOS,
-        criticalAlert: !UniversalPlatform.isIOS,
-        locked: true,
-        autoDismissible: false,
-        largeIcon: UniversalPlatform.isAndroid ? 'resource://mipmap/launcher_icon' : null,
-      ),
-      actionButtons: [
-        NotificationActionButton(
-          key: 'DISMISS',
-          label: 'تم تناول الدواء',
-          actionType: ActionType.DismissAction,
-        ),
-        NotificationActionButton(
-          key: 'OPEN',
-          label: 'فتح التطبيق',
-          actionType: ActionType.Default,
-        ),
-      ],
-      schedule: NotificationCalendar.fromDate(
-        date: scheduledDate,
-        allowWhileIdle: true,
-        preciseAlarm: true,
-      ),
+    if (kIsWeb) return;
+
+    final bool isExact =
+        await _android?.canScheduleExactNotifications() ?? false;
+    await flutterLocalNotificationsPlugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      // A moment, so the zone it is written in is of no matter.
+      scheduledDate: tz.TZDateTime.from(scheduledDate, tz.UTC),
+      notificationDetails: _medicine,
+      androidScheduleMode: isExact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 
@@ -169,15 +102,7 @@ class NotificationService {
     required int id,
     required String title,
     required String body,
-  }) async {
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: id,
-        channelKey: 'health_reminders',
-        title: title,
-        body: body,
-        notificationLayout: NotificationLayout.BigText,
-      ),
-    );
-  }
+  }) =>
+      flutterLocalNotificationsPlugin.show(
+          id: id, title: title, body: body, notificationDetails: _tip);
 }

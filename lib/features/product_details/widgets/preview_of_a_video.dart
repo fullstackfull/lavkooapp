@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/product_details/widgets/played_way.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_follow.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
@@ -38,7 +39,7 @@ class PreviewOfAVideo extends StatefulWidget {
 
 class _PreviewOfAVideoState extends State<PreviewOfAVideo> {
   late final VideoPlayerController _film = VideoPlayerController.networkUrl(
-    Uri.parse(widget.url),
+    Uri.parse(onlyHttps(widget.url)),
     videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
   )..setLooping(true);
 
