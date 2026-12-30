@@ -32,8 +32,8 @@ class _SavedAddressListScreenState extends State<SavedAddressListScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<AddressController>();
     final addresses = controller.addressList;
-    final chosen = context
-        .select<CheckoutController, int?>((checkout) => checkout.addressIndex);
+    // Watched and not selected: the place is looked up in the customer's addresses, and a selection may not ask for them.
+    final chosen = context.watch<CheckoutController>().addressIndex;
 
     return LavkooPage(
       title: widget.fromGuest
