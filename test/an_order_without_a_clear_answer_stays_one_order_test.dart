@@ -3,11 +3,15 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart' hide ProgressCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+// ignore: implementation_imports
+import 'package:go_router/src/misc/inherited_router.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/repositories/auth_repository.dart';
 import 'package:syriapharmacy/features/auth/domain/services/auth_service.dart';
@@ -17,6 +21,8 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 
 import 'app_screen_harness.dart';
 
@@ -48,10 +54,27 @@ class _Basket extends ChangeNotifier implements CartController {
   @override
   List<CartModel> cartList = <CartModel>[_line(31), _line(32)];
 
-  static CartModel _line(int id) => CartModel.fromJson(<String, dynamic>{
+  /// What the shop answers when it is asked for the basket, and null where it does not answer.
+  List<CartModel>? atTheShop;
+  int timesAsked = 0;
+
+  @override
+  Future<ApiResponseModel> getCartData(BuildContext context,
+      {bool reload = true, String? couponCode}) async {
+    timesAsked++;
+    if (atTheShop case final List<CartModel> lines) {
+      cartList = lines;
+      return ApiResponseModel.withSuccess(
+          Response<Object>(requestOptions: RequestOptions(), statusCode: 200));
+    }
+    return ApiResponseModel.withError('nobody', unanswered: true);
+  }
+
+  static CartModel _line(int id, {int pieces = 1}) =>
+      CartModel.fromJson(<String, dynamic>{
         'id': id,
         'is_checked': 1,
-        'quantity': 1,
+        'quantity': pieces,
         'product_id': id,
         'seller_id': 1,
         'price': 10.0,
@@ -69,11 +92,18 @@ void main() {
   late _Server server;
   late CheckoutController checkout;
   late _Basket basket;
+  late GoRouter router;
 
-  Future<void> open(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+  Future<void> open(WidgetTester tester, {bool asAGuest = false}) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      if (!asAGuest) AppConstants.userLoginToken: 'pass',
+    });
     final SharedPreferences settings = await SharedPreferences.getInstance();
     server = _Server();
+    router = GoRouter(routes: <RouteBase>[
+      GoRoute(path: '/:anywhere(.*)', builder: (_, __) => const SizedBox())
+    ]);
+    addTearDown(router.dispose);
     basket = _Basket();
     final DioClient client = DioClient(
         'https://shop.test', Dio()..httpClientAdapter = server,
@@ -85,6 +115,9 @@ void main() {
     await ScreenHarness.open(tester,
         screen: const Scaffold(),
         providers: <SingleChildWidget>[
+          SingleChildBuilder(
+              builder: (_, Widget? below) =>
+                  InheritedGoRouter(goRouter: router, child: below!)),
           ChangeNotifierProvider<SplashController>.value(
               value: SplashWithConfig(shopConfig())),
           ChangeNotifierProvider<CartController>.value(value: basket),
@@ -98,13 +131,15 @@ void main() {
 
   /// What the page of the checkout is given to say, and nothing where the refusal is said in the shop's words.
   Future<String?> press(WidgetTester tester, _Answer answer,
-      {bool offline = false, bool wallet = false}) async {
+      {bool offline = false,
+      bool wallet = false,
+      String address = '12'}) async {
     server.answer = answer;
     String? said;
     await tester.runAsync(() => checkout.placeOrder(
         callback: (bool _, String message, String __, bool ___) =>
             said = message,
-        addressID: '12',
+        addressID: address,
         isfOffline: offline,
         wallet: wallet));
     await tester.pump(const Duration(seconds: 5));
@@ -128,13 +163,22 @@ void main() {
   for (final MapEntry<String, _Answer> one in unclear.entries) {
     testWidgets('${one.key} leaves the next try the same order',
         (tester) async {
-      await open(tester);
       final String said = words('en', 'order_could_not_be_confirmed');
-      expect(await press(tester, one.value), said);
-      expect(await press(tester, one.value, wallet: true), said);
-      expect(await press(tester, one.value, offline: true), said);
-      expect(server.keys, hasLength(3));
-      expect(server.keys.toSet(), hasLength(1));
+      for (final (bool offline, bool wallet) in const <(bool, bool)>[
+        (false, false),
+        (true, false),
+        (false, true),
+      ]) {
+        await open(tester);
+        for (int time = 0; time < 2; time++) {
+          expect(
+              await press(tester, one.value, offline: offline, wallet: wallet),
+              said);
+        }
+        expect(server.keys, hasLength(2));
+        expect(server.keys.toSet(), hasLength(1));
+        expect(basket.timesAsked, 0);
+      }
     });
   }
 
@@ -157,17 +201,114 @@ void main() {
     });
   }
 
-  testWidgets('a basket of other goods is another order', (tester) async {
-    await open(tester);
-    final _Answer lost = unclear['a bad gateway']!;
-    await press(tester, lost);
-    basket.cartList = <CartModel>[_Basket._line(32), _Basket._line(33)];
-    await press(tester, lost);
-    expect(server.keys.toSet(), hasLength(1),
-        reason: 'the shop would have taken line 32 away with the order');
+  final _Answer lost = unclear['a bad gateway']!;
+  final String notConfirmed = words('en', 'order_could_not_be_confirmed');
+  const _Answer taken = (200, _json, '{"order_ids":[100027]}');
 
-    basket.cartList = <CartModel>[_Basket._line(34)];
-    await press(tester, lost);
-    expect(server.keys.toSet(), hasLength(2));
+  group('an order that was changed after an unclear answer', () {
+    testWidgets('and shares no line with the earlier one is a new order',
+        (tester) async {
+      await open(tester);
+      await press(tester, lost);
+      basket.cartList = <CartModel>[_Basket._line(33)];
+      await press(tester, taken);
+      expect(server.keys.toSet(), hasLength(2));
+      expect(basket.timesAsked, 0);
+    });
+
+    for (final MapEntry<String, List<CartModel>> changed
+        in <String, List<CartModel>>{
+      'with one line more': <CartModel>[
+        _Basket._line(31),
+        _Basket._line(32),
+        _Basket._line(33)
+      ],
+      'with one line less': <CartModel>[_Basket._line(32)],
+      'with more pieces of a line': <CartModel>[
+        _Basket._line(31, pieces: 2),
+        _Basket._line(32)
+      ],
+    }.entries) {
+      testWidgets(
+          '${changed.key} is a new order while the goods are still there',
+          (tester) async {
+        await open(tester);
+        await press(tester, lost);
+        basket.cartList = basket.atTheShop = changed.value;
+        expect(await press(tester, taken), contains('100027'));
+        expect(basket.timesAsked, 1);
+        expect(server.keys.toSet(), hasLength(2),
+            reason: 'under the old key the shop answers with the old order');
+      });
+    }
+
+    testWidgets('to go to another address is a new order too', (tester) async {
+      await open(tester);
+      await press(tester, lost);
+      basket.atTheShop = basket.cartList;
+      await press(tester, taken, address: '13');
+      expect(basket.timesAsked, 1);
+      expect(server.keys.toSet(), hasLength(2));
+    });
+
+    testWidgets('is not sent where the shop has taken the earlier one',
+        (tester) async {
+      await open(tester);
+      await press(tester, lost);
+      basket.cartList = <CartModel>[
+        _Basket._line(31),
+        _Basket._line(32),
+        _Basket._line(33)
+      ];
+      basket.atTheShop = <CartModel>[_Basket._line(33)];
+      expect(await press(tester, taken), notConfirmed);
+      expect(server.keys, hasLength(1));
+
+      // What is left was looked at again: it is ordered for itself, and that is what is said to be taken.
+      expect(await press(tester, taken), contains('100027'));
+      expect(server.keys.toSet(), hasLength(2));
+    });
+
+    testWidgets('waits while the shop does not say what is in the basket',
+        (tester) async {
+      await open(tester);
+      await press(tester, lost);
+      final List<CartModel> before = basket.cartList;
+      basket.cartList = <CartModel>[...before, _Basket._line(33)];
+      expect(await press(tester, taken), notConfirmed);
+      expect(server.keys, hasLength(1));
+
+      // The earlier one, put together again, is still the earlier one.
+      basket.cartList = before;
+      await press(tester, taken);
+      expect(server.keys, hasLength(2));
+      expect(server.keys.toSet(), hasLength(1));
+    });
   });
+
+  for (final (String way, bool offline) in const <(String, bool)>[
+    ('on delivery', false),
+    ('by transfer', true),
+  ]) {
+    testWidgets('a guest who pays $way is sent to the message about the order',
+        (tester) async {
+      await open(tester, asAGuest: true);
+      expect(await press(tester, lost, offline: offline), isNull,
+          reason: 'a guest has no list of orders to look in');
+      expect(
+          find.text(words('en', 'the_order_is_not_confirmed')), findsOneWidget);
+      expect(
+          find.text(words('en',
+              'look_for_the_message_about_your_order_before_you_pay_again')),
+          findsOneWidget);
+
+      await tester.tap(find.text(words('en', 'track_order')));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(router.routeInformationProvider.value.uri.path,
+          RouterHelper.guestTrackOrderScreen);
+      expect(
+          find.text(words('en', 'the_order_is_not_confirmed')), findsNothing);
+    });
+  }
 }

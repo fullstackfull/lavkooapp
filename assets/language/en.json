@@ -2715,6 +2715,7 @@
   "to_have_it_shipped_today": "To have it shipped today",
   "to_have_it_shipped_tomorrow": "To have it shipped tomorrow",
   "the_payment_is_not_confirmed": "The payment is not confirmed",
+  "the_order_is_not_confirmed": "Your order is not confirmed yet",
   "look_at_your_orders_before_you_pay_again": "If money has left your account, do not pay again, and look at your orders first.",
   "look_at_your_wallet_before_you_pay_again": "If money has left your account, do not pay again, and look at your wallet first.",
   "as_far_as_we_know_the_payment_did_not_go_through": "As far as we know, the payment did not go through.",

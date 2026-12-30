@@ -2771,6 +2771,7 @@
   "to_have_it_shipped_today": "ليتم شحن طلبك اليوم",
   "to_have_it_shipped_tomorrow": "ليتم شحن طلبك غدًا",
   "the_payment_is_not_confirmed": "لم يتأكد الدفع بعد",
+  "the_order_is_not_confirmed": "لم يتأكد طلبك بعد",
   "look_at_your_orders_before_you_pay_again": "إن خُصم المبلغ من حسابك فلا تدفع مرة أخرى، وراجع طلباتك أولًا.",
   "look_at_your_wallet_before_you_pay_again": "إن خُصم المبلغ من حسابك فلا تدفع مرة أخرى، وراجع محفظتك أولًا.",
   "as_far_as_we_know_the_payment_did_not_go_through": "لم تكتمل عملية الدفع بحسب ما وصلنا.",

@@ -22,8 +22,12 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/animated_custom_dialog_widget.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/order_place_dialog_widget.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 import 'package:provider/provider.dart';
 
 import '../../../services/meta_tracking_service.dart';
@@ -89,12 +93,65 @@ class CheckoutController with ChangeNotifier {
   /// way, which is what makes the customer's next, deliberate order a new one.
   final CheckoutAttemptKey _attempt = CheckoutAttemptKey();
 
-  String _beginAttempt() => _attempt.begin(lines: <int>{
+  /// The lines that are chosen in the basket, as the app holds it now.
+  Map<int, Object?> _linesInTheBasket() => <int, Object?>{
         for (final CartModel line
             in Get.context?.read<CartController?>()?.cartList ??
                 const <CartModel>[])
-          if (line.isChecked ?? false) line.id ?? 0,
-      });
+          if (line.isChecked ?? false)
+            line.id ?? 0: (line.quantity, line.price, line.discount),
+      };
+
+  /// Whether [order] may go out. Where an earlier one is open that asked for something else, the shop is asked for the basket first: with its
+  /// lines gone the earlier one was taken, and with them there this is a new order. Under the old key the shop would answer with the earlier
+  /// one, whatever this one asks for.
+  Future<bool> _mayGoOut(WhatIsOrdered order, {String? couponCode}) async {
+    if (!_attempt.isAnotherOrder(order)) return true;
+    final WhatIsOrdered earlier = _attempt.tried!;
+    if (order.hasLinesOf(earlier)) {
+      final CartController? basket = Get.context?.read<CartController?>();
+      final ApiResponseModel? answer = await basket?.getCartData(Get.context!,
+          reload: false,
+          couponCode: (couponCode ?? '').isEmpty ? null : couponCode);
+      if (answer?.response?.statusCode != 200) return false;
+
+      final Map<int, Object?> now = _linesInTheBasket();
+      if (!now.keys.any(earlier.lines.containsKey)) _endAttempt();
+      if (!mapEquals(now, order.lines)) return false;
+    }
+    _endAttempt();
+
+    return true;
+  }
+
+  /// Nothing is known about the order: the customer looks for it before they order again. A guest has no list of orders to look in.
+  void _tellThatItIsNotConfirmed(Function callback) {
+    final BuildContext context = Get.context!;
+    if (context.read<AuthController?>()?.isLoggedIn() ?? true) {
+      callback(
+        false,
+        getTranslated('order_could_not_be_confirmed', context) ??
+            'We could not confirm your order. Check My Orders before trying again.',
+        '',
+        false,
+      );
+      return;
+    }
+
+    showAnimatedDialog(
+        context,
+        OrderPlaceDialogWidget(
+            scene: LavkooScene.hourglass,
+            title: getTranslated('the_order_is_not_confirmed', context),
+            description: getTranslated(
+                'look_for_the_message_about_your_order_before_you_pay_again',
+                context),
+            way: getTranslated('track_order', context),
+            onWay: () =>
+                RouterHelper.getGuestTrackOrderRoute(action: RouteAction.push)),
+        dismissible: false,
+        willFlip: true);
+  }
 
   void _endAttempt() => _attempt.end();
 
@@ -258,7 +315,30 @@ class CheckoutController with ChangeNotifier {
     _isLoading = true;
     _newUser = false;
 
-    final String attemptKey = _beginAttempt();
+    final WhatIsOrdered order = WhatIsOrdered(
+      lines: _linesInTheBasket(),
+      terms: <Object?>[
+        isfOffline ? 'offline' : (wallet ? 'wallet' : 'cash'),
+        addressID,
+        billingAddressId,
+        couponCode,
+        couponAmount,
+        orderNote,
+        if (isfOffline) ...<Object?>[
+          offlineMethodSelectedId,
+          paymentNote,
+          ...inputValueList,
+        ],
+      ],
+    );
+    notifyListeners();
+    if (!await _mayGoOut(order, couponCode: couponCode)) {
+      _isLoading = false;
+      _tellThatItIsNotConfirmed(callback);
+      notifyListeners();
+      return;
+    }
+    final String attemptKey = _attempt.begin(order);
     final Map<String, String> marketingAnswer = _marketingAnswer();
     _answerAwaitingItsAccount = const <String, String>{};
 
@@ -407,13 +487,7 @@ class CheckoutController with ChangeNotifier {
       // orders. _attemptKey is deliberately kept, so if they do try again it is the same attempt.
       _isLoading = false;
 
-      callback(
-        false,
-        getTranslated('order_could_not_be_confirmed', Get.context!) ??
-            'We could not confirm your order. Check My Orders before trying again.',
-        '',
-        false,
-      );
+      _tellThatItIsNotConfirmed(callback);
     } else if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       // A refusal dressed as a success. ApiChecker has nothing to work with here, because Dio raises
