@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
@@ -159,6 +161,13 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
       _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
 
+      final settings = await SharedPreferences.getInstance();
+      final bool isAnotherRule = await PrivacyConsent(settings)
+          .hear(apiResponse.response!.data['privacy_consent']);
+      if (isAnotherRule) {
+        unawaited(StorefrontTopicSubscriber.forDevice(settings).apply());
+      }
+
       _configModel?.hasLocaldb = configLocalData != null;
 
       _configModel?.localMaintenanceMode = localMaintainanceMode;
@@ -230,7 +239,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
           ),
         );
       }
-      MetaTrackingService().updateConfig(configModel!);
+      unawaited(MetaTrackingService().updateConfig(configModel!));
       _configModel = ConfigModel.fromJson(apiResponse.response!.data);
 
       isSuccess = true;

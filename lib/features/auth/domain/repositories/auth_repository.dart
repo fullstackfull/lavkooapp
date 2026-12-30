@@ -216,6 +216,8 @@ class AuthRepository implements AuthRepoInterface {
     // Signing out takes the device off the market's marketing topics: whoever signs in next is not on the audience of the storefront the
     // person who left was shopping in. A build with storefronts off leaves nothing, as it always did.
     if (sharedPreferences != null) {
+      await sharedPreferences!.setString(AppConstants.signedOutAt,
+          DateTime.now().toUtc().toIso8601String());
       await StorefrontTopicSubscriber.forDevice(sharedPreferences!)
           .leaveEverything();
     }

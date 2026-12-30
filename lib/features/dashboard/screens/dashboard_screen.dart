@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
+import 'package:syriapharmacy/features/privacy/widgets/privacy_asks_once.dart';
 import 'package:syriapharmacy/common/page/kept_copy_note.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
@@ -182,7 +183,8 @@ class DashBoardScreenState extends State<DashBoardScreen> {
               // A customer whose chosen market the shop has closed was moved to another one during the splash, and nobody has told them
               // (I2-10.6). The notice draws its child unchanged and says so once, from here because here is where the customer is: the
               // screen that made the move is replaced a moment later.
-              body: DroppedStorefrontNotice(
+              body: PrivacyAsksOnce(
+                child: DroppedStorefrontNotice(
                 child: IndexedStack(
                   index: _pageIndex,
                   children: [
@@ -200,7 +202,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                       ),
                   ],
                 ),
-              ),
+              )),
               bottomNavigationBar: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

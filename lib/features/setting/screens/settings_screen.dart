@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/privacy/widgets/privacy_settings_entries.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
@@ -76,6 +77,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => ask(const SelectCurrencyBottomSheetWidget())),
             const MotionSettingsEntry(),
             const MarketingConsentSettingsEntry(),
+            const PrivacySettingsEntries(),
           ]),
         ],
       ),

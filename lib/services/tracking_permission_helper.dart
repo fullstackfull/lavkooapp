@@ -9,8 +9,16 @@ import 'package:flutter/foundation.dart';
 class TrackingPermissionHelper {
 
   /// طلب إذن التتبع
+  ///
+  /// To be asked only after the customer said yes in the app itself.
   static Future<TrackingStatus> requestTrackingPermission() async {
     try {
+      // Another system has no window of its own: the yes given in the app is the answer.
+      if (defaultTargetPlatform != TargetPlatform.iOS) {
+        await FacebookAppEvents().setAdvertiserTracking(enabled: true);
+        return TrackingStatus.notSupported;
+      }
+
       // التحقق من الحالة الحالية
       final status = await AppTrackingTransparency.trackingAuthorizationStatus;
 
@@ -35,7 +43,8 @@ class TrackingPermissionHelper {
           print('[TRACKING_PERMISSION] Meta AdvertiserTrackingEnabled: true');
         }
       } else {
-        await FacebookAppEvents().setAdvertiserTracking(enabled: false);
+        await FacebookAppEvents()
+            .setAdvertiserTracking(enabled: false, collectId: false);
       }
 
       return finalStatus;

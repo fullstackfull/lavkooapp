@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
@@ -94,12 +95,14 @@ class DioClient {
 
   /// What a request that does not go through Dio (a multipart upload of a photo, a review, a refund, a ticket or a chat message) has to
   /// carry as well: `X-Storefront` for the storefront the customer is on, and only while storefronts are on, and the secret of the guest
-  /// this installation is, and only while it holds one. The rest of the headers are the upload's own.
+  /// this installation is, and only while it holds one, and what the customer
+  /// answered to being measured, once they have. The rest of the headers are the upload's own.
   Map<String, String> get uploadHeaders => <String, String>{
         if (StorefrontConfig.enabled)
           AppConstants.storefrontHeader:
               StorefrontConfig.resolve(sharedPreferences).code,
         ...guestHeaders,
+        ...PrivacyConsent(sharedPreferences).headers,
       };
 
   /// What proves that this installation is the guest it names. Nothing, for one whose guest came from a server or in a release that knew no

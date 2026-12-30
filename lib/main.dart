@@ -2,9 +2,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/services/meta_tracking_service.dart';
-import 'package:syriapharmacy/services/tracking_permission_helper.dart';
 
 import 'firebase_options.dart';
 
@@ -136,12 +136,8 @@ Future<void> main() async {
   }
   await di.init();
   // Initialize Meta Tracking Service
-  await MetaTrackingService().initialize(dioClient: di.sl<DioClient>());
-
-  // Request tracking permission (iOS 14.5+)
-  if (MetaTrackingService.enabled) {
-    await TrackingPermissionHelper.requestTrackingPermission();
-  }
+  MetaTrackingService().initialize(
+      dioClient: di.sl<DioClient>(), settings: di.sl<SharedPreferences>());
 
   // Fire-and-forget: this launch, plus any crash the previous one left behind. Never awaited —
   // the app must not wait on a monitoring counter to start.

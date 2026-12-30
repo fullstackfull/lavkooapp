@@ -343,6 +343,11 @@ class AppConstants {
 
   /// Every marketing consent decision this device has recorded, as a JSON list in the shape the backend's
   /// `customer_marketing_consents` row holds, and how many of them a server has been told about.
+  /// What the country's rule about being measured says, what the customer answered, and since when nobody is signed in.
+  static const String privacyRule = 'privacy_rule';
+  static const String privacyAnswer = 'privacy_answer';
+  static const String signedOutAt = 'signed_out_at';
+
   static const String marketingConsents = 'gcc_marketing_consents';
   static const String marketingConsentsSent = 'gcc_marketing_consents_sent';
   static const String storefrontHeader = 'X-Storefront';

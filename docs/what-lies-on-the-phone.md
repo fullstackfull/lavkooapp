@@ -48,9 +48,20 @@ No part of the app is open to other apps but its start and the way back from the
 | `NSCameraUsageDescription` | a photograph for a review, a talk or the profile |
 | `NSPhotoLibraryUsageDescription` | the same, from the album |
 | `NSLocationWhenInUseUsageDescription` | the map of a delivery address, only while the app is used |
+| `NSUserTrackingUsageDescription` | measuring for Meta, only after the customer said yes in the app itself, and only in a shop that has it on |
 
 `ios/Runner/PrivacyInfo.xcprivacy` says what the app collects and why, as the privacy form of the store does; whoever makes the app collect
-something new writes it there too. A shop that switches advertising measurement on adds that to both.
+something new writes it there too.
+
+## Measured for advertising
+
+Nothing goes to Meta until the shop has it on for the platform and the event (`meta_app_tracking` of the config) and the customer said yes,
+or lives in a country whose rule lets it go on until a no (`privacy_consent`). What the SDK does by itself and the identifier for
+advertising are off in the manifest and in `Info.plist` and follow the yes and the no (`lib/services/meta_tracking_service.dart`). The answer
+and its day lie in the settings of the phone (`lib/features/privacy/privacy_consent.dart`) and go with every request to the shop.
+
+A shop that switches it on names Meta in the privacy forms of both stores and in `PrivacyInfo.xcprivacy` (`NSPrivacyTracking`, and what is
+collected for `ThirdPartyAdvertising`), and writes its own Meta numbers into `strings.xml` and `Info.plist`: the ones here are nobody's.
 
 ## Let in
 

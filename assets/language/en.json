@@ -3075,5 +3075,11 @@
   "add_here": "Add",
   "basket_has_changed": "Your cart has changed since you opened this page. Please check it before you confirm.",
   "look_at_the_basket": "Check the cart",
-  "prices_are_of": "The shop cannot be reached. Prices and offers are as of {time}."
+  "prices_are_of": "The shop cannot be reached. Prices and offers are as of {time}.",
+  "privacy_measuring_title": "May we measure how the shop is used?",
+  "privacy_measuring_note": "With a yes we count what is viewed and ordered to make the shop better, and tell advertising partners such as Meta which of our ads work. With a no the shop works just the same. You can change your answer in the settings at any time.",
+  "privacy_measuring_entry": "Measuring and advertising",
+  "privacy_push_title": "May we tell you about offers and news?",
+  "privacy_push_note": "They come as notifications of the app. What concerns your orders is always sent, whatever you answer. You can change your answer in the settings at any time.",
+  "privacy_push_entry": "Offers by notification"
 }
