@@ -69,23 +69,28 @@ class ACustomer {
     final Finder one = at == null ? wanted.last : wanted.at(at);
     await tester.ensureVisible(one);
     await wait();
-    await _seeItAtRest(one);
+    await _seeItInReach(one);
     await tester.tap(one, warnIfMissed: false);
     await wait();
   }
 
-  /// The keyboard of a slow phone moves the page for longer than a fixed wait, and a finger then lands where the button stood before.
-  Future<void> _seeItAtRest(Finder wanted) async {
+  /// The keyboard of a slow phone moves the page for longer than a fixed wait, and a finger then lands where the button stood before. One that
+  /// comes late leaves the button under itself: the page is moved once more, the way somebody holding the phone does it.
+  Future<void> _seeItInReach(Finder wanted) async {
     Offset before = tester.getCenter(wanted);
     int still = 0;
-    for (int looks = 0; still < 5 && looks < 100; looks++) {
+    for (int looks = 0; looks < 100; looks++) {
       await wait(100);
       final Offset now = tester.getCenter(wanted);
-      still = now == before && wanted.hitTestable().evaluate().isNotEmpty
-          ? still + 1
-          : 0;
+      still = now == before ? still + 1 : 0;
       before = now;
+      if (still < 5) continue;
+      if (wanted.hitTestable().evaluate().isNotEmpty) return;
+      await tester.ensureVisible(wanted);
+      still = 0;
     }
+    fail(
+        'On screen and out of reach of a finger: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
   }
 
   /// The phone's own way back.
