@@ -61,6 +61,10 @@ class CheckoutController with ChangeNotifier {
   /// The answer that left with a payment. Its account is opened when the payment is settled, which is after this screen has let go of it.
   Map<String, String> _answerAwaitingItsAccount = const <String, String>{};
 
+  /// Whether the payment that was started last was asked to open an account.
+  bool _hasAskedForAnAccount = false;
+  bool get hasAskedForAnAccount => _hasAskedForAnAccount;
+
   /// One key for one checkout attempt, kept across retries of that attempt.
   ///
   /// The server commits the order and then talks to the courier in the same request — up to 30
@@ -841,6 +845,7 @@ class CheckoutController with ChangeNotifier {
     notifyListeners();
 
     final Map<String, String> marketingAnswer = _marketingAnswer();
+    _hasAskedForAnAccount = _isCheckCreateAccount;
     _answerAwaitingItsAccount = const <String, String>{};
 
     ApiResponseModel apiResponse =
