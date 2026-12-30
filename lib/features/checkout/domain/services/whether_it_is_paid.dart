@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/di_container.dart';
+import 'package:syriapharmacy/features/order/domain/repositories/order_repository.dart';
 import 'package:syriapharmacy/features/order_details/domain/repositories/order_details_repository.dart';
 import 'package:syriapharmacy/features/wallet/domain/repositories/wallet_repository.dart';
 
@@ -24,11 +25,17 @@ class WhetherItIsPaid {
   /// How long to wait before each further question.
   final List<Duration> waits;
 
+  /// The questions about a page the customer closed themselves. Mostly nothing was paid there, so they are not kept waiting for long.
+  static const List<Duration> onceMore = <Duration>[Duration(seconds: 2)];
+
   /// Whether every one of [orders] is there and paid in full.
-  Future<bool> areTheOrders(List<int> orders) => orders.isEmpty
-      ? Future<bool>.value(false)
-      : _until(() async => (await Future.wait(orders.map(_isPaid)))
-          .every((bool isPaid) => isPaid));
+  Future<bool> areTheOrders(List<int> orders, {List<Duration>? waits}) =>
+      orders.isEmpty
+          ? Future<bool>.value(false)
+          : _until(
+              () async => (await Future.wait(orders.map(_isPaid)))
+                  .every((bool isPaid) => isPaid),
+              waits);
 
   Future<bool> _isPaid(int order) async {
     final dynamic told = _bodyOf(
@@ -54,12 +61,54 @@ class WhetherItIsPaid {
   }
 
   /// Whether money has come into the wallet since [before], the last top-up when the page was opened.
-  Future<bool> isTheTopUp({required int? before}) => before == null
-      ? Future<bool>.value(false)
-      : _until(() async => (await lastTopUp() ?? 0) > before);
+  Future<bool> isTheTopUp({required int? before, List<Duration>? waits}) =>
+      before == null
+          ? Future<bool>.value(false)
+          : _until(() async => (await lastTopUp() ?? 0) > before, waits);
 
-  Future<bool> _until(Future<bool> Function() isSo) async {
-    for (final Duration wait in <Duration>[Duration.zero, ...waits]) {
+  /// The number of the customer's last order, 0 for who never had one, and null where the server did not say.
+  Future<int?> lastOrder() async => switch (await _lastOrders()) {
+        null => null,
+        final List<Map<dynamic, dynamic>> rows =>
+          rows.map(_numberOf).fold<int>(0, max),
+      };
+
+  /// The orders that were paid since [before], the customer's last one when the page was opened. A payment makes the order it is for, so
+  /// until it has arrived there is none.
+  Future<List<int>> newOrders(
+      {required int? before, List<Duration>? waits}) async {
+    List<int> found = const <int>[];
+    if (before == null) return found;
+    await _until(() async {
+      found = <int>[
+        for (final Map<dynamic, dynamic> row
+            in await _lastOrders() ?? const <Map<dynamic, dynamic>>[])
+          if (_numberOf(row) > before && row['payment_status'] == 'paid')
+            _numberOf(row),
+      ];
+      return found.isNotEmpty;
+    }, waits);
+
+    return found;
+  }
+
+  Future<List<Map<dynamic, dynamic>>?> _lastOrders() async {
+    final dynamic told = _bodyOf(
+        await OrderRepository(dioClient: _dioClient).getOrderList(1, 'all'));
+    return told is Map && told['orders'] is List
+        ? (told['orders'] as List).whereType<Map<dynamic, dynamic>>().toList()
+        : null;
+  }
+
+  static int _numberOf(Map<dynamic, dynamic> row) =>
+      int.tryParse('${row['id']}') ?? 0;
+
+  Future<bool> _until(
+      Future<bool> Function() isSo, List<Duration>? waits) async {
+    for (final Duration wait in <Duration>[
+      Duration.zero,
+      ...waits ?? this.waits
+    ]) {
       await Future<void>.delayed(wait);
       if (await isSo()) return true;
     }

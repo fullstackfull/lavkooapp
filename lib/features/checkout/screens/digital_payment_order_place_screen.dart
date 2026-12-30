@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/myfatoorah_payment_status.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/payment_return.dart';
@@ -59,9 +60,15 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   /// The last top-up of the wallet before this one.
   Future<int?>? _topUpBefore;
 
+  /// The last order of a customer who is signed in, before this payment makes one.
+  Future<int?>? _orderBefore;
+
   /// Set once the customer is back and we are asking the server what happened.
   bool _confirmingPayment = false;
   String? _confirmingMessageKey;
+
+  /// The customer closed the page before any gateway sent them back.
+  bool _isClosedByHand = false;
 
   @override
   void initState() {
@@ -75,6 +82,12 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     super.didChangeDependencies();
     if (!_isInitialized) {
       if (widget.fromWallet) _topUpBefore = _server.lastTopUp();
+      if (_isOfTheCheckout &&
+          Provider.of<AuthController>(context, listen: false)
+              .getUserToken()
+              .isNotEmpty) {
+        _orderBefore = _server.lastOrder();
+      }
       _initWebViewController();
       _isInitialized = true;
     }
@@ -185,13 +198,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
       return;
     }
 
-    if (mounted) {
-      setState(() {
-        _confirmingPayment = true;
-        _isLoading = false;
-        _confirmingMessageKey = 'confirming_your_payment';
-      });
-    }
+    _cover();
 
     final MyFatoorahPaymentStatus status = await _myFatoorahService.pollUntilResolved(
       reference,
@@ -329,6 +336,9 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     _canRedirect = false;
 
     if (back.isUnpaid) {
+      // The page is the server's own. What it can be asked for all the same is asked: the money may have come in after the page was written.
+      if (await _hasPaidAfterAll()) return;
+      if (!mounted) return;
       RouterHelper.getDashboardRoute(
           action: RouteAction.pushReplacement, page: 'home');
       _showResult(
@@ -339,13 +349,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     }
 
     if (back.isNewUser && _isOfTheCheckout) _keepTheAnswerOfTheNewAccount();
-    if (mounted) {
-      setState(() {
-        _confirmingPayment = true;
-        _isLoading = false;
-        _confirmingMessageKey = 'confirming_your_payment';
-      });
-    }
+    _cover();
 
     final CheckoutController checkout =
         Provider.of<CheckoutController>(context, listen: false);
@@ -360,6 +364,51 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     } else {
       _showUnresolved();
     }
+  }
+
+  /// Asks the server about a payment that did not come back as paid, and goes on as with any other where it is. Without the number of an
+  /// order, a new one of this customer is looked for; a guest has no list to look in.
+  Future<bool> _hasPaidAfterAll() async {
+    _cover();
+    const List<Duration> waits = WhetherItIsPaid.onceMore;
+    final List<int> orders;
+    final bool isPaid;
+    if (widget.fromWallet) {
+      orders = const <int>[];
+      isPaid =
+          await _server.isTheTopUp(before: await _topUpBefore, waits: waits);
+    } else if (_orderStillToBePaid case final int order?) {
+      orders = <int>[order];
+      isPaid = await _server.areTheOrders(orders, waits: waits);
+    } else {
+      orders =
+          await _server.newOrders(before: await _orderBefore, waits: waits);
+      isPaid = orders.isNotEmpty;
+    }
+    if (isPaid && mounted) _onPaid(orders);
+
+    return isPaid;
+  }
+
+  void _cover() {
+    if (!mounted) return;
+    setState(() {
+      _confirmingPayment = true;
+      _isLoading = false;
+      _confirmingMessageKey = 'confirming_your_payment';
+    });
+  }
+
+  /// Nobody knows whether money has gone: neither "paid" nor "cancelled", and what to look at before paying again.
+  void _showNotConfirmed() {
+    RouterHelper.getDashboardRoute(
+        action: RouteAction.pushReplacement, page: 'home');
+    _showResult(
+        scene: LavkooScene.hourglass,
+        titleKey: 'the_payment_is_not_confirmed',
+        descKey: widget.fromWallet
+            ? 'look_at_your_wallet_before_you_pay_again'
+            : 'look_at_your_orders_before_you_pay_again');
   }
 
   /// What the server answers about what was paid for.
@@ -399,21 +448,15 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
     // While the server is being asked, backing out must not claim the payment was cancelled: the money
     // may already have moved. The confirmation keeps running and the server settles it regardless.
     if (_confirmingPayment) {
-      RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement, page: 'home');
+      _isClosedByHand ? _showNotConfirmed() : _showUnresolved();
       return;
     }
 
     if (!_canRedirect) return;
     _canRedirect = false;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      RouterHelper.getDashboardRoute(
-          action: RouteAction.pushReplacement, page: 'home');
-    });
-
-    _showResult(
-        titleKey: 'payment_cancelled',
-        descKey: 'your_payment_cancelled',
-        isFailed: true);
+    _isClosedByHand = true;
+    if (await _hasPaidAfterAll()) return;
+    if (mounted) _showNotConfirmed();
   }
 }

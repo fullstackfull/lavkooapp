@@ -71,18 +71,26 @@ void main() {
     late GatewayPage page;
     late CheckoutController checkout;
 
-    Future<void> open(WidgetTester tester, {bool fromWallet = false}) async {
-      server = _Server();
+    Future<void> open(WidgetTester tester,
+        {bool fromWallet = false,
+        String orderId = '',
+        String token = '',
+        List<int>? topUps,
+        Map<int, String> before = const <int, String>{}}) async {
+      server = _Server()..topUps = topUps;
+      before.forEach((int order, String status) =>
+          server.orders[order] = <String, dynamic>{'payment_status': status});
       page = GatewayPage.ofTheApp();
       checkout = CheckoutController(checkoutServiceInterface: _Checkout());
       final CouponController coupons = CouponController(couponRepo: _Coupons());
       final AuthController auth =
-          AuthController(authServiceInterface: _Guest());
+          AuthController(authServiceInterface: _Somebody(token));
       di.sl.registerSingleton<DioClient>(server);
       addTearDown(di.sl.unregister<DioClient>);
       addTearDown(checkout.dispose);
       await ScreenHarness.open(tester,
-          screen: DigitalPaymentScreen(url: _started, fromWallet: fromWallet),
+          screen: DigitalPaymentScreen(
+              url: _started, fromWallet: fromWallet, orderId: orderId),
           providers: <SingleChildWidget>[
             _wherever(),
             ChangeNotifierProvider<CheckoutController>.value(value: checkout),
@@ -159,6 +167,101 @@ void main() {
       expect(find.text(languageFile('en')['payment_failed'] as String),
           findsOneWidget);
     });
+
+    group('that the customer closed', () {
+      Finder says(String key) => find.text(languageFile('en')[key] as String);
+
+      Future<void> close(WidgetTester tester) async {
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      Future<void> wait(WidgetTester tester) async {
+        for (int second = 0; second < 6; second++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+      }
+
+      testWidgets('is asked about first, and says so meanwhile',
+          (tester) async {
+        await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+        await close(tester);
+        expect(says('confirming_your_payment'), findsOneWidget);
+        expect(says('payment_cancelled'), findsNothing);
+        expect(server.asked, isNotEmpty);
+
+        await wait(tester);
+        expect(says('the_payment_is_not_confirmed'), findsOneWidget);
+        expect(
+            says('look_at_your_orders_before_you_pay_again'), findsOneWidget);
+        expect(says('payment_cancelled'), findsNothing);
+      });
+
+      testWidgets('ends as paid where the order still to be paid is',
+          (tester) async {
+        await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+        server.orders[7] = <String, dynamic>{'payment_status': 'paid'};
+        await close(tester);
+        await wait(tester);
+        expect(find.byType(DigitalPaymentScreen), findsOneWidget);
+        expect(says('the_payment_is_not_confirmed'), findsNothing);
+        expect(says('payment_cancelled'), findsNothing);
+      });
+
+      testWidgets('finds the order the payment has made', (tester) async {
+        await open(tester, token: 'pass', before: <int, String>{6: 'paid'});
+        server.orders[8] = <String, dynamic>{'payment_status': 'paid'};
+        await close(tester);
+        await wait(tester);
+        expect(checkout.placedOrder.numbers, <int>[8]);
+      });
+
+      testWidgets('takes no order from before for the one of this payment',
+          (tester) async {
+        await open(tester, token: 'pass', before: <int, String>{6: 'paid'});
+        await close(tester);
+        await wait(tester);
+        expect(checkout.placedOrder.numbers, isEmpty);
+        expect(says('the_payment_is_not_confirmed'), findsOneWidget);
+      });
+
+      testWidgets('says to a guest that it is not confirmed', (tester) async {
+        await open(tester);
+        await close(tester);
+        await wait(tester);
+        expect(
+            says('look_at_your_orders_before_you_pay_again'), findsOneWidget);
+        expect(says('payment_cancelled'), findsNothing);
+      });
+
+      testWidgets('sends to the wallet where that was to be filled',
+          (tester) async {
+        await open(tester, fromWallet: true, topUps: <int>[4]);
+        await close(tester);
+        await wait(tester);
+        expect(
+            says('look_at_your_wallet_before_you_pay_again'), findsOneWidget);
+      });
+
+      testWidgets('may be left while it is asked about', (tester) async {
+        await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+        await close(tester);
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(says('look_at_your_orders_before_you_pay_again'), findsWidgets);
+        await wait(tester);
+      });
+    });
+
+    testWidgets('is asked about where the server ended it, too',
+        (tester) async {
+      await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
+      server.orders[7] = <String, dynamic>{'payment_status': 'paid'};
+      await comeBack(tester, '$_shop/payment-fail?token=x');
+      expect(find.text(languageFile('en')['payment_failed'] as String),
+          findsNothing);
+    });
   });
 
   test('a top-up is there when the wallet has a newer one than before',
@@ -213,6 +316,17 @@ class _Server implements DioClient {
             statusCode: 200,
             data: <String, dynamic>{'id': number, ...order});
       }
+    } else if (uri.startsWith(AppConstants.orderUri)) {
+      return Response<dynamic>(
+          requestOptions: request,
+          statusCode: 200,
+          data: <String, dynamic>{
+            'orders': <Map<String, dynamic>>[
+              for (final MapEntry<int, Map<String, dynamic>> order
+                  in orders.entries)
+                <String, dynamic>{'id': order.key, ...order.value}
+            ]
+          });
     } else if (topUps case final List<int> rows?) {
       return Response<dynamic>(
           requestOptions: request,
@@ -246,9 +360,13 @@ class _Coupons implements CouponServiceInterface {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-class _Guest implements AuthServiceInterface {
+class _Somebody implements AuthServiceInterface {
+  _Somebody(this.token);
+
+  final String token;
+
   @override
-  String getUserToken() => '';
+  String getUserToken() => token;
 
   @override
   String? getGuestIdToken() => '5';
