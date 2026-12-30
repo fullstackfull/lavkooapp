@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/privacy/whose_answers.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
+import 'package:syriapharmacy/services/meta_tracking_service.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -218,6 +219,10 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   Future<bool> clearSharedData() async {
+    // Before the headers are written without the pass, so that the yes of who leaves does not go on with whoever is here next.
+    final Future<void>? isLeaving = sharedPreferences != null && isLoggedIn()
+        ? WhoseAnswers(sharedPreferences!).signOut()
+        : null;
     dioClient?.clearToken();
     unawaited(_secrets.remove(AppConstants.userLoginToken));
     sharedPreferences?.remove(AppConstants.guestId);
@@ -226,7 +231,8 @@ class AuthRepository implements AuthRepoInterface {
     // Signing out takes the device off the market's marketing topics: whoever signs in next is not on the audience of the storefront the
     // person who left was shopping in. A build with storefronts off leaves nothing, as it always did.
     if (sharedPreferences != null) {
-      await WhoseAnswers(sharedPreferences!).signOut();
+      await isLeaving;
+      unawaited(MetaTrackingService().follow());
       await StorefrontTopicSubscriber.forDevice(sharedPreferences!)
           .leaveEverything();
     }
@@ -474,7 +480,8 @@ class AuthRepository implements AuthRepoInterface {
       _becomeAGuest().whenComplete(() => _guestBeingMade = null);
 
   /// The phone may still hold who this is: a guest whose secret it has not given yet stays that guest, whose basket nobody else can reach,
-  /// and a customer whose pass it has not given yet is waited for once more.
+  /// and a customer whose pass it has not given yet is waited for once more. A guest whose secret will not come any more is served nowhere:
+  /// they become a new one.
   Future<ApiResponseModel?> _isSomebodyStill() async {
     final String? guest = dioClient?.guestId;
     final bool isAGuestStill =
@@ -483,7 +490,9 @@ class AuthRepository implements AuthRepoInterface {
       return null;
     }
     await _secrets.theRest();
-    if (!isAGuestStill && !isLoggedIn()) return null;
+    final bool isThatGuest =
+        isAGuestStill && !_secrets.isGivenUp(AppConstants.guestSecret);
+    if (!isThatGuest && !isLoggedIn()) return null;
 
     return ApiResponseModel.withSuccess(Response<dynamic>(
         requestOptions: RequestOptions(path: AppConstants.getGuestIdUri),

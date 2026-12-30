@@ -12,6 +12,7 @@ import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/features/privacy/widgets/privacy_asks_once.dart';
 import 'package:syriapharmacy/features/privacy/widgets/privacy_settings_entries.dart';
+import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
@@ -146,6 +147,66 @@ void main() {
     expect(button('privacy_yes'), findsNothing);
     expect(topics, <String>['+${AppConstants.topic}']);
     expect(PrivacyConsent(app.settings).answer, isTrue);
+  });
+
+  testWidgets('whoever goes on after the sign-out is measured by no older yes',
+      (tester) async {
+    await open(tester);
+    await sayYesToBoth(tester);
+    await signIn(tester, 1);
+    await tester.runAsync(app.held<ProfileController>().getUserInfo);
+    expect(PrivacyConsent(app.settings).answer, isTrue);
+    app.shop.asked.clear();
+
+    await signOut(tester);
+    await tester.runAsync(() =>
+        app.held<ProductController>().getLatestProductList(1, isUpdate: false));
+    await TheWholeApp.letItRun(tester);
+    expect(PrivacyConsent(app.settings).mayMeasure, isFalse);
+    expect(PrivacyConsent(app.settings).isToBeAsked, isTrue);
+    expect(app.shop.asked, isNotEmpty);
+    expect(<Object?>{
+      for (final RequestOptions one in app.shop.asked)
+        one.headers['X-Privacy-Consent']
+    }, <Object?>{
+      null
+    });
+  });
+
+  testWidgets('a no goes on after the sign-out', (tester) async {
+    await open(tester, rule: const <String, Object>{
+      'ask': true,
+      'starts_before_the_answer': true,
+    });
+    await signIn(tester, 1);
+    await tester.tap(button('privacy_no'));
+    await TheWholeApp.letItRun(tester);
+    await tester.tap(button('privacy_no'));
+    await TheWholeApp.letItRun(tester);
+    await signOut(tester);
+    expect(PrivacyConsent(app.settings).mayMeasure, isFalse);
+    expect(PrivacyConsent(app.settings).isToBeAsked, isFalse);
+  });
+
+  testWidgets('the yes of somebody the shop never named is nobody else\'s',
+      (tester) async {
+    await open(tester);
+    final Object? Function(RequestOptions)? names =
+        app.shop.answers[AppConstants.customerUri];
+    app.shop.answers[AppConstants.customerUri] =
+        (_) => ResponseBody.fromString('{}', 500);
+    await signIn(tester, 1);
+    await sayYesToBoth(tester);
+    await signOut(tester);
+    topics.clear();
+
+    app.shop.answers[AppConstants.customerUri] = names!;
+    await signIn(tester, 2);
+    expect(measuring, findsOneWidget, reason: 'nobody has asked the second');
+    expect(saidFor(2), <Object?>{null});
+    expect(PrivacyConsent(app.settings).mayMeasure, isFalse);
+    expect(topics, isNot(contains('+${AppConstants.topic}')));
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('until it is known who it is, an older yes does not count',

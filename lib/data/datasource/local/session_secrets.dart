@@ -46,6 +46,15 @@ class SessionSecrets {
   /// a former one left there signs nobody in.
   static String _markOf(String key) => 'kept_securely_$key';
 
+  /// Says in the settings that the secure store has not answered at all in one start of the app.
+  static const String _silence = 'secure_store_was_silent';
+
+  /// Whether that is so for the second start in a row.
+  bool _isSilentAgain = false;
+
+  /// What the secure store failed to give, though the phone was open.
+  final Set<String> _failed = <String>{};
+
   /// Whether the secrets are in the secure store, for whoever has to know. The app works either way.
   bool get isSecure => _works;
 
@@ -70,6 +79,7 @@ class SessionSecrets {
         if (!_touched.contains(key)) _held[key] = kept;
       } catch (error) {
         _works = isEachRead = false;
+        if (await _isOpen()) _failed.add(key);
         if (kDebugMode) {
           debugPrint('[secrets] the secure store does not answer: '
               '${error.runtimeType}');
@@ -85,11 +95,16 @@ class SessionSecrets {
     final Future<void> reading = _reading = readAll();
     try {
       await reading.timeout(_patience);
+      await _settings.remove(_silence);
     } on TimeoutException {
       _works = false;
+      _isSilentAgain = _settings.getBool(_silence) ?? false;
+      await _settings.setBool(_silence, true);
       final Map<String, String?> known = <String, String?>{..._held};
       unawaited(reading.then((_) {
         _works = isEachRead;
+        _isSilentAgain = false;
+        unawaited(_settings.remove(_silence));
         if (!mapEquals(known, _held)) _cameLate.value++;
       }));
     }
@@ -105,6 +120,11 @@ class SessionSecrets {
       !_held.containsKey(key) &&
       !_settings.containsKey(key) &&
       (_settings.getBool(_markOf(key)) ?? false);
+
+  /// Whether it will not come any more: reading it failed, or the store has not answered since the start before this one. The mark stays,
+  /// so a store that works again gives it back to whoever did not have to do without it meanwhile.
+  bool isGivenUp(String key) =>
+      isAwaited(key) && (_failed.contains(key) || _isSilentAgain);
 
   /// Until all of them have come, and no longer than the start waits for them.
   Future<void> theRest() => _reading.timeout(_patience, onTimeout: () {});
@@ -126,12 +146,14 @@ class SessionSecrets {
       }
     }
 
-    // An iPhone that was not unlocked since it was switched on gives no settings either, and the mark may be there.
-    if (await _storage.isCupertinoProtectedDataAvailable() != false) {
-      await _storage.delete(key: key);
-    }
+    // An iPhone that is not open gives no settings either, and the mark may be there.
+    if (await _isOpen()) await _storage.delete(key: key);
     return null;
   }
+
+  /// False for an iPhone that was not unlocked since it was switched on.
+  Future<bool> _isOpen() async =>
+      await _storage.isCupertinoProtectedDataAvailable() != false;
 
   Future<bool> _isKept(String key, String secret) async {
     await _storage.write(key: key, value: secret);

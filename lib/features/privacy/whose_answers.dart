@@ -11,11 +11,15 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 /// Whose the answers on this phone are, to being measured and to offers. They belong to the customer who gave them: the next one who signs
 /// in on the phone is asked anew, and the same one is not.
 ///
-/// Between a sign-in and the profile nobody knows yet who it is. Until then no older yes counts, and an older no does.
+/// Between a sign-in and the profile nobody knows yet who it is, and after a sign-out it may be anybody. Until the same customer is known to
+/// be back no older yes counts, and an older no does.
 class WhoseAnswers {
   const WhoseAnswers(this._settings);
 
   final SharedPreferences _settings;
+
+  /// In the place of the number of a customer who left before the shop had said who they were. It is nobody's, so the next one is another.
+  static const String _unknown = 'unknown';
 
   DateTime? _time(String key) => DateTime.tryParse('${_settings.get(key)}');
 
@@ -31,6 +35,10 @@ class WhoseAnswers {
 
     return from == null || (at?.isAfter(from) ?? false);
   }
+
+  /// Whether an older yes, given at [at], may be taken for one of whoever is here now.
+  bool isStillOf(DateTime? at) =>
+      signedOutAt == null && !isWaiting || isOfWhoIsHere(at);
 
   /// Whether it was given after the last one signed out: by whoever is here now.
   bool isOfWhoIsHere(DateTime? at) => switch ((signedOutAt, at)) {
@@ -49,19 +57,22 @@ class WhoseAnswers {
     return true;
   }
 
-  Future<void> signOut() async {
-    // Whoever it was left before the shop said it: their answers are not of the one before them.
-    if (isWaiting) await _forget();
-    await _settings.setString(
-        AppConstants.signedOutAt, DateTime.now().toUtc().toIso8601String());
-  }
+  /// All of it is written before anything is waited for: the next request is already the visitor's.
+  Future<void> signOut() => Future.wait(<Future<void>>[
+        // Whoever it was left before the shop said it: their answers are not of the one before them.
+        if (isWaiting) _forget(),
+        if (_settings.get(AppConstants.answersOf) == null)
+          _settings.setString(AppConstants.answersOf, _unknown),
+        _settings.setString(
+            AppConstants.signedOutAt, DateTime.now().toUtc().toIso8601String()),
+      ]);
 
-  Future<void> _forget() async {
-    await _settings.setString(AppConstants.answersCountFrom,
-        (signedOutAt ?? DateTime.now()).toUtc().toIso8601String());
-    await _settings.remove(AppConstants.answersOf);
-    await _settings.remove(AppConstants.answersWait);
-  }
+  Future<void> _forget() => Future.wait(<Future<void>>[
+        _settings.setString(AppConstants.answersCountFrom,
+            (signedOutAt ?? DateTime.now()).toUtc().toIso8601String()),
+        _settings.remove(AppConstants.answersOf),
+        _settings.remove(AppConstants.answersWait),
+      ]);
 
   /// The shop said who is signed in.
   static Future<void> areOf(String customer) async {

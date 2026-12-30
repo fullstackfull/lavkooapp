@@ -266,6 +266,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   /// opened from a menu rather than being the app's own frame.
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) async {
+    // The rule of the country that was left is gone, and the next one has not said its own yet.
+    unawaited(MetaTrackingService().follow());
     // The legal texts are dropped whether or not a screen is up: a policy of the market the customer left must not survive the change,
     // and unlike the config it is not something the app needs in hand to run.
     final bool reloadLegalTexts =

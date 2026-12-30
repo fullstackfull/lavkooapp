@@ -49,7 +49,8 @@ class PrivacyRule {
 
 /// What the customer of this phone answered to being measured and advertised to, and the rule it was asked under.
 ///
-/// Both lie in the settings of the phone, because the first request of a start is made before the server has said anything.
+/// Both lie in the settings of the phone, because the first request of a start is made before the server has said anything. The rule is of
+/// the country the shop is open for, and goes when the customer leaves that country ([forgetTheRule]).
 class PrivacyConsent {
   const PrivacyConsent(this._settings, {this.now = DateTime.now});
 
@@ -64,13 +65,14 @@ class PrivacyConsent {
   bool? get answer {
     final Map<dynamic, dynamic>? said = _said;
     if (said == null) return null;
-    final bool isKnown =
-        !_whose.isWaiting || _whose.isOfWhoIsHere(_timeOf(said));
 
-    return said['yes'] == true && (_isOld(said) || !isKnown)
-        ? null
-        : said['yes'] as bool;
+    return said['yes'] == true && !_stands(said) ? null : said['yes'] as bool;
   }
+
+  /// Whether it is young enough, and not the yes of somebody who has left.
+  bool _stands(Map<dynamic, dynamic> said) =>
+      !_isOld(said) &&
+      (said['yes'] == false || _whose.isStillOf(_timeOf(said)));
 
   WhoseAnswers get _whose => WhoseAnswers(_settings);
 
@@ -91,7 +93,7 @@ class PrivacyConsent {
     if (!(rule?.isAsked ?? false) || _whose.isWaiting) return false;
     final Map<dynamic, dynamic>? said = _said;
 
-    return said == null || _isOld(said);
+    return said == null || !_stands(said);
   }
 
   /// Whether the app may measure for advertising. Never without a rule: nobody could have been asked.
@@ -120,6 +122,9 @@ class PrivacyConsent {
 
     return true;
   }
+
+  /// Until the next country has said its own, nothing is measured and nothing is said about it.
+  Future<void> forgetTheRule() => _settings.remove(AppConstants.privacyRule);
 
   Future<void> say({required bool yes}) => _settings.setString(
       AppConstants.privacyAnswer,

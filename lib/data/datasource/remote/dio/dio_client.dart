@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
@@ -63,6 +64,12 @@ class DioClient {
   void updateHeader(String? token, String? countryCode) {
     this.token = token ?? this.token;
     this.countryCode = countryCode ?? this.countryCode;
+    final String? left = _cacheStorefront;
+    if (left != null &&
+        StorefrontConfig.enabled &&
+        left != StorefrontConfig.resolve(sharedPreferences).code) {
+      unawaited(PrivacyConsent(sharedPreferences).forgetTheRule());
+    }
     dio!.options.headers = _headers();
     StorefrontScope.publish(_cacheStorefront);
   }
