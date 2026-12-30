@@ -348,6 +348,11 @@ class AppConstants {
   static const String privacyAnswer = 'privacy_answer';
   static const String signedOutAt = 'signed_out_at';
 
+  /// The number of the customer whose the answers are, whether it is being found out who signed in, and from when on an answer counts.
+  static const String answersOf = 'privacy_answers_of';
+  static const String answersWait = 'privacy_answers_wait';
+  static const String answersCountFrom = 'privacy_answers_count_from';
+
   static const String marketingConsents = 'gcc_marketing_consents';
   static const String marketingConsentsSent = 'gcc_marketing_consents_sent';
   static const String storefrontHeader = 'X-Storefront';

@@ -137,7 +137,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
@@ -158,7 +158,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         setCurrentLanguage(
             Provider.of<LocalizationController>(Get.context!, listen: false)
@@ -240,7 +240,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         navigateToHome(fromPage, onLoginSuccess);
         // ✅ Meta Tracking: Registration event
@@ -333,7 +333,7 @@ class AuthController with ChangeNotifier {
       }
 
       if (token != null && token.isNotEmpty) {
-        authServiceInterface.saveUserToken(token);
+        await authServiceInterface.saveUserToken(token);
         unawaited(authServiceInterface.updateDeviceToken());
         // ✅ Meta Tracking: Login event
         MetaTrackingService().logLogin(

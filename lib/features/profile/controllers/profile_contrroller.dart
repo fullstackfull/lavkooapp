@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
@@ -66,6 +67,7 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
       userID = _userInfoModel!.id.toString();
       _balance = _userInfoModel?.walletBalance ?? 0;
       loyaltyPoint = _userInfoModel?.loyaltyPoint ?? 0;
+      await WhoseAnswers.areOf(userID);
     } else {
       ApiChecker.checkApi(apiResponse, isQuiet: true);
     }

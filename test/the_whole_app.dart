@@ -117,7 +117,7 @@ class AShopOnTheNetwork implements HttpClientAdapter {
     asked.add(options);
     final Object? answer = answers.entries
         .where((entry) => options.uri.path.endsWith(entry.key))
-        .firstOrNull
+        .lastOrNull
         ?.value(options);
     await hold?.future;
     if (isOutOfReach) {

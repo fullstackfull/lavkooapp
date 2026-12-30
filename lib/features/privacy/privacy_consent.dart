@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// How the country of the shop wants the customer to be asked before anything is measured or advertised, as `privacy_consent` of the
@@ -61,24 +62,43 @@ class PrivacyConsent {
   /// True for a yes, false for a no, null where there is no answer that still stands. A yes ends with its days; a no is asked about again
   /// and holds until then.
   bool? get answer {
-    final Object? said = _read(AppConstants.privacyAnswer);
-    if (said is! Map || said['yes'] is! bool) return null;
+    final Map<dynamic, dynamic>? said = _said;
+    if (said == null) return null;
+    final bool isKnown =
+        !_whose.isWaiting || _whose.isOfWhoIsHere(_timeOf(said));
 
-    return said['yes'] == true && _isOld(said) ? null : said['yes'] as bool;
+    return said['yes'] == true && (_isOld(said) || !isKnown)
+        ? null
+        : said['yes'] as bool;
   }
+
+  WhoseAnswers get _whose => WhoseAnswers(_settings);
+
+  /// The answer that is written down, where it is of the customer this phone is used by.
+  Map<dynamic, dynamic>? get _said {
+    final Object? said = _read(AppConstants.privacyAnswer);
+
+    return said is Map && said['yes'] is bool && _whose.counts(_timeOf(said))
+        ? said
+        : null;
+  }
+
+  static DateTime? _timeOf(Map<dynamic, dynamic> said) =>
+      DateTime.tryParse('${said['at']}');
 
   /// Whether the customer is to be asked now.
   bool get isToBeAsked {
-    if (!(rule?.isAsked ?? false)) return false;
-    final Object? said = _read(AppConstants.privacyAnswer);
+    if (!(rule?.isAsked ?? false) || _whose.isWaiting) return false;
+    final Map<dynamic, dynamic>? said = _said;
 
-    return said is! Map || said['yes'] is! bool || _isOld(said);
+    return said == null || _isOld(said);
   }
 
   /// Whether the app may measure for advertising. Never without a rule: nobody could have been asked.
   bool get mayMeasure => switch (rule) {
         null => false,
-        final PrivacyRule rule => answer ?? rule.startsBeforeTheAnswer,
+        final PrivacyRule rule =>
+          answer ?? (rule.startsBeforeTheAnswer && !_whose.isWaiting),
       };
 
   /// What every request to the shop says of it: nothing before there is an answer.
@@ -109,7 +129,7 @@ class PrivacyConsent {
       }));
 
   bool _isOld(Map<dynamic, dynamic> said) {
-    final DateTime? at = DateTime.tryParse('${said['at']}');
+    final DateTime? at = _timeOf(said);
     final int days = rule?.days ?? 180;
 
     return at == null || now().difference(at) >= Duration(days: days);

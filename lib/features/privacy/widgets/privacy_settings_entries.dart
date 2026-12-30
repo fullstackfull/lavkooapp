@@ -12,8 +12,8 @@ import 'package:syriapharmacy/features/storefront/controllers/storefront_control
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
-/// The rows of the settings where the customer reads and changes what they answered about their data. They are there where the country
-/// has a rule for it. Offers by push have their row in the sheet of all channels where the shop sells in several countries.
+/// The rows of the settings where the customer reads and changes what they answered about their data. They are there wherever the country
+/// has a rule, also one that asks nobody. Offers by push have their row in the sheet of all channels where the shop sells in several countries.
 class PrivacySettingsEntries extends StatefulWidget {
   const PrivacySettingsEntries({super.key});
 
@@ -34,7 +34,10 @@ class _PrivacySettingsEntriesState extends State<PrivacySettingsEntries> {
     context.watch<SplashController>();
     final SharedPreferences settings = di.sl<SharedPreferences>();
     final PrivacyConsent consent = PrivacyConsent(settings);
-    if (consent.rule == null) return const SizedBox.shrink();
+    final PrivacyRule? rule = consent.rule;
+    if (rule == null) return const SizedBox.shrink();
+    // Where nobody is asked it is the country that decided, until the customer does.
+    final bool? unasked = rule.isAsked ? null : rule.startsBeforeTheAnswer;
     final bool? push = MarketingConsentStore(settings)
         .decisionFor(
           market: context.watch<StorefrontController>().current.code,
@@ -47,17 +50,16 @@ class _PrivacySettingsEntriesState extends State<PrivacySettingsEntries> {
         : getTranslated(answer ? 'yes' : 'no', context) ?? '';
 
     return Column(children: [
-      if (consent.rule!.isAsked)
-        TitleButton(
-            icon: Icons.privacy_tip_outlined,
-            title: getTranslated('privacy_measuring_entry', context),
-            value: said(consent.answer),
-            onTap: () => _change(PrivacyQuestion.aboutMeasuring)),
+      TitleButton(
+          icon: Icons.privacy_tip_outlined,
+          title: getTranslated('privacy_measuring_entry', context),
+          value: said(consent.answer ?? unasked),
+          onTap: () => _change(PrivacyQuestion.aboutMeasuring)),
       if (!StorefrontConfig.enabled)
         TitleButton(
             icon: Icons.campaign_outlined,
             title: getTranslated('privacy_push_entry', context),
-            value: said(push),
+            value: said(push ?? unasked),
             onTap: () => _change(PrivacyQuestion.aboutOffersByPush)),
     ]);
   }

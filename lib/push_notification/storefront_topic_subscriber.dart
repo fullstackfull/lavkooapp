@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_decision.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_store.dart';
@@ -78,13 +79,12 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   }
 
   /// The newest answer decides. Where there is none, the country may let the shop write until a no. Whoever signed out took their yes with
-  /// them: until somebody signs in or answers anew, the phone hears of no offers.
+  /// them: until it is known who has signed in, or somebody answers anew, the phone hears of no offers.
   static bool _allows(
       SharedPreferences preferences, MarketingConsentDecision? answer) {
-    final DateTime? signedOutAt =
-        DateTime.tryParse('${preferences.get(AppConstants.signedOutAt)}');
-    if (signedOutAt != null &&
-        !(answer?.answeredAt.isAfter(signedOutAt) ?? false)) {
+    final WhoseAnswers whose = WhoseAnswers(preferences);
+    if ((whose.signedOutAt != null || whose.isWaiting) &&
+        !whose.isOfWhoIsHere(answer?.answeredAt)) {
       return false;
     }
 

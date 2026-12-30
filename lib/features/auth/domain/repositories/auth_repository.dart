@@ -10,6 +10,8 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
+import 'package:syriapharmacy/features/privacy/whose_answers.dart';
+import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -131,14 +133,21 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   Future<void> saveUserToken(String token) async {
+    // Before the first request with the pass, so that nobody else's yes goes with it.
+    final Future<bool>? isToBeFoundOut =
+        sharedPreferences == null ? null : WhoseAnswers(sharedPreferences!).signIn();
     dioClient!.updateHeader(token, null);
     await _secrets.write(AppConstants.userLoginToken, token);
-    await sharedPreferences?.remove(AppConstants.signedOutAt);
+    final bool asksWhoItIs = await isToBeFoundOut ?? false;
     // What is new to this customer is not what was new to the visitor before.
     final page = Get.context;
     if (page == null || !page.mounted) return;
     unawaited(Provider.of<NotificationController?>(page, listen: false)
         ?.getNotificationList(1));
+    if (asksWhoItIs) {
+      unawaited(Provider.of<ProfileController?>(page, listen: false)
+          ?.getUserInfo());
+    }
   }
 
   @override
@@ -217,8 +226,7 @@ class AuthRepository implements AuthRepoInterface {
     // Signing out takes the device off the market's marketing topics: whoever signs in next is not on the audience of the storefront the
     // person who left was shopping in. A build with storefronts off leaves nothing, as it always did.
     if (sharedPreferences != null) {
-      await sharedPreferences!.setString(AppConstants.signedOutAt,
-          DateTime.now().toUtc().toIso8601String());
+      await WhoseAnswers(sharedPreferences!).signOut();
       await StorefrontTopicSubscriber.forDevice(sharedPreferences!)
           .leaveEverything();
     }

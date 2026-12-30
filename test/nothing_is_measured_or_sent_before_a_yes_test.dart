@@ -381,7 +381,7 @@ void main() {
       Locale locale = const Locale('en'),
     }) async {
       calls = <String>[];
-      PrivacyAsksOnce.hasAsked = false;
+      PrivacyAsksOnce.asked.clear();
       final ScreenHarness harness = await ScreenHarness.open(tester,
           screen: const SizedBox(),
           locale: locale,
