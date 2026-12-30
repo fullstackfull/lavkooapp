@@ -60,6 +60,7 @@ import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/localization/names_of_the_months.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -150,14 +151,10 @@ Future<void> main() async {
           AndroidFlutterLocalNotificationsPlugin>()
       ?.requestNotificationsPermission();
   String? path;
-  NotificationBody? body;
+  final NotificationBody? body =
+      await LaunchPush.read(flutterLocalNotificationsPlugin);
 
   try {
-    final RemoteMessage? remoteMessage =
-        await FirebaseMessaging.instance.getInitialMessage();
-    if (remoteMessage != null) {
-      body = NotificationHelper.convertNotification(remoteMessage.data);
-    }
     await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
     FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
     path = await initDynamicLinks();
@@ -315,6 +312,7 @@ Future<String?> initDynamicLinks() async {
 }
 
 class MyApp extends StatefulWidget {
+  /// The push that started the app.
   final NotificationBody? body;
   final String? route;
   const MyApp({super.key, required this.body, this.route});
@@ -333,6 +331,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
+    // Before the start screen is built, which takes it from there.
+    LaunchPush.body = widget.body;
     WidgetsBinding.instance.addObserver(this);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _loadData();

@@ -139,11 +139,7 @@ void main() {
     /// `FirebaseMessaging.instance.getInitialMessage()`, and the splash screen routes it in TWO places of its own. Neither settled the
     /// storefront, so either of them would open an order under whatever storefront the app resolved at launch.
     ///
-    /// NEITHER IS REACHED TODAY, and this pin does not pretend otherwise. `main.dart` hands the message to `MyApp(body:)` and nothing
-    /// reads it again, and all three constructions of SplashScreen pass no body, so `widget.body` is always null and both blocks are
-    /// unreachable. That a cold-start push is routed NOWHERE is a gap this feature did not make and does not close; the tracker records it
-    /// against J-11.3. What this pin is for is the day the body is wired through: both branches settle before they route, so the hole does
-    /// not reopen silently in the one place a reviewer would not think to look.
+    /// Both branches settle before they route.
     test('settles the storefront in the two places the splash screen routes a push that started the app', () {
       final String splash =
           codeOf('lib/features/splash/screens/splash_screen.dart');

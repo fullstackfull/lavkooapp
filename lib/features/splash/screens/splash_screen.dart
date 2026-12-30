@@ -13,6 +13,7 @@ import 'package:syriapharmacy/helper/country_code_helper.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
@@ -60,6 +61,8 @@ class SplashScreenState extends State<SplashScreen> {
 
   @override
   void dispose() {
+    // It is open now, or something stood before it: a start screen that comes later has nothing left to open.
+    LaunchPush.body = null;
     // This route being replaced IS the readiness signal: the destination is
     // mounted, and the opening may hand the screen over to it.
     if (!_appReady.isCompleted) {
@@ -127,13 +130,6 @@ class SplashScreenState extends State<SplashScreen> {
                 // every push the backend sends today -- does not suspend here at all, so the routing below is reached in the same turn
                 // of the event loop it always was.
                 //
-                // THIS BRANCH IS NOT REACHED TODAY and that is said here rather than left to be found: `widget.body` is always null,
-                // because main.dart reads the initial message into MyApp(body:) and NOTHING READS IT AGAIN, and all three constructions
-                // of SplashScreen (route_healper.dart 1055 and 1172, and line 380 of this file) pass no body. So a cold-start push is
-                // routed nowhere at all -- a gap this feature did not make and does not close, recorded against J-11.3 in the tracker.
-                // The settle is here so that the day the body is wired through, a push about another market does not open its order under
-                // the market the app happened to resolve at launch.
-                //
                 // Making this callback `async` for the await does move where a throw from the routing below surfaces: an async function
                 // completes its future with the error instead of throwing into initConfig, which does not wrap the call. So a bad push
                 // payload -- an order id that is null, a product id that will not parse -- no longer stops initConfig half way through
@@ -168,7 +164,7 @@ class SplashScreenState extends State<SplashScreen> {
                 } else if (widget.body!.type == 'product_restock_update') {
                   RouterHelper.getProductDetailsRoute(
                       action: RouteAction.pushReplacement,
-                      productId: int.parse(widget.body!.productId!),
+                      productId: int.tryParse('${widget.body!.productId}'),
                       slug: widget.body!.slug,
                       isNotification: true);
                 } else {
@@ -182,6 +178,8 @@ class SplashScreenState extends State<SplashScreen> {
                 .showIntro()!) {
               RouterHelper.getOnboardingRoute(
                 action: RouteAction.pushReplacement);
+            } else if (_pushOfAGuest case final NotificationBody push?) {
+              await _openForAGuest(push);
             } else {
               if (Provider.of<AuthController>(Get.context!, listen: false)
                   .getGuestToken() !=
@@ -221,8 +219,7 @@ class SplashScreenState extends State<SplashScreen> {
               // screen below is read under that market's headers, currency and caches. A push that names no storefront -- which is
               // every push the backend sends today -- does not suspend here at all, so the routing below is reached in the same turn
               // of the event loop it always was. Making this callback `async` moves where a throw from the routing below surfaces, the
-              // same way as in the branch above: into this future rather than into initConfig, which does not wrap the call. And as in
-              // the branch above, this one is not reached today -- nothing supplies `widget.body`.
+              // same way as in the branch above: into this future rather than into initConfig, which does not wrap the call.
               final Future<void>? movingStorefront =
                   PushStorefrontTarget.enter(widget.body!, Get.context);
               if (movingStorefront != null) {
@@ -241,7 +238,7 @@ class SplashScreenState extends State<SplashScreen> {
                     action: RouteAction.pushReplacement, isBackButtonExist: true);
               } else if (widget.body!.type == 'chatting') {
                 RouterHelper.getInboxScreenRoute(
-                  action: RouteAction.push,
+                  action: RouteAction.pushReplacement,
                   isBackButtonExist: true,
                   fromNotification: true,
                   initIndex: widget.body!.messageKey == 'message_from_delivery_man'
@@ -250,8 +247,8 @@ class SplashScreenState extends State<SplashScreen> {
                 );
               } else if (widget.body!.type == 'product_restock_update') {
                 RouterHelper.getProductDetailsRoute(
-                    action: RouteAction.push,
-                    productId: int.parse(widget.body!.productId!),
+                    action: RouteAction.pushReplacement,
+                    productId: int.tryParse('${widget.body!.productId}'),
                     slug: widget.body!.slug,
                     isNotification: true);
               } else {
@@ -273,7 +270,9 @@ class SplashScreenState extends State<SplashScreen> {
                       config?.maintenanceModeData?.selectedMaintenanceSystem
                           ?.customerApp ==
                           1))) {
-            if (Provider.of<AuthController>(Get.context!, listen: false)
+            if (_pushOfAGuest case final NotificationBody push?) {
+              await _openForAGuest(push);
+            } else if (Provider.of<AuthController>(Get.context!, listen: false)
                 .getGuestToken() !=
                 null &&
                 Provider.of<AuthController>(Get.context!, listen: false)
@@ -293,6 +292,47 @@ class SplashScreenState extends State<SplashScreen> {
         _refreshStorefronts();
       }
     });
+  }
+
+  /// The push that started the app, for somebody who is not signed in.
+  NotificationBody? get _pushOfAGuest =>
+      Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn()
+          ? null
+          : widget.body;
+
+  /// The page of the push: an order on the page that follows it by telephone, and everything else where a customer finds it too. The chat
+  /// and the wallet ask to sign in themselves.
+  Future<void> _openForAGuest(NotificationBody push) async {
+    final AuthController auth =
+        Provider.of<AuthController>(Get.context!, listen: false);
+    if (auth.getGuestToken() == null || auth.getGuestToken() == '1') {
+      unawaited(auth.getGuestIdUrl());
+    }
+    final Future<void>? moving = PushStorefrontTarget.enter(push, Get.context);
+    if (moving != null) await moving;
+
+    if (LaunchPush.opensTheOrderOfAGuest(push, context: Get.context)) return;
+    switch (push.type) {
+      case 'wallet':
+        RouterHelper.getWalletRoute(
+            action: RouteAction.pushReplacement, isBackButtonExist: true);
+      case 'chatting':
+        RouterHelper.getInboxScreenRoute(
+            action: RouteAction.pushReplacement,
+            isBackButtonExist: true,
+            fromNotification: true,
+            initIndex:
+                push.messageKey == 'message_from_delivery_man' ? 0 : 1);
+      case 'product_restock_update':
+        RouterHelper.getProductDetailsRoute(
+            action: RouteAction.pushReplacement,
+            productId: int.tryParse('${push.productId}'),
+            slug: push.slug,
+            isNotification: true);
+      default:
+        RouterHelper.getNotificationRoute(
+            action: RouteAction.pushReplacement, fromNotification: true);
+    }
   }
 
   /// Once the shop's config has loaded, asks the server which storefronts it lists and which may sell yet, and moves a customer whose

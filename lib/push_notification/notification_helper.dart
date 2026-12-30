@@ -17,6 +17,7 @@ import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart
 import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
+import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_market_maintenance.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
@@ -57,6 +58,10 @@ class NotificationHelper {
               if (movingStorefront != null) {
                 await movingStorefront;
               }
+              if (LaunchPush.opensTheOrderOfAGuest(payload,
+                  context: Get.context)) {
+                return;
+              }
               if (payload.type == 'order') {
                 RouterHelper.getOrderDetailsScreenRoute(
                     action: RouteAction.pushReplacement,
@@ -77,10 +82,9 @@ class NotificationHelper {
               } else if (payload.type == 'product_restock_update') {
                 RouterHelper.getProductDetailsRoute(
                     action: RouteAction.pushReplacement,
-                    productId: int.parse(payload.productId!),
+                    productId: int.tryParse('${payload.productId}'),
                     slug: payload.slug,
                     isNotification: true);
-              } else if (payload.type == 'referral_code_used') {
               } else {
                 RouterHelper.getNotificationRoute(
                     action: RouteAction.pushReplacement,
@@ -197,6 +201,10 @@ class NotificationHelper {
           if (movingStorefront != null) {
             await movingStorefront;
           }
+          if (LaunchPush.opensTheOrderOfAGuest(notificationBody,
+              context: Get.context)) {
+            return;
+          }
           if (notificationBody.type == 'order') {
             RouterHelper.getOrderDetailsScreenRoute(
                 action: RouteAction.pushReplacement,
@@ -221,7 +229,7 @@ class NotificationHelper {
           } else if (notificationBody.type == 'product_restock_update') {
             RouterHelper.getProductDetailsRoute(
                 action: RouteAction.pushReplacement,
-                productId: int.parse(notificationBody.productId!),
+                productId: int.tryParse('${notificationBody.productId}'),
                 slug: notificationBody.slug,
                 isNotification: true);
           } else {
@@ -452,8 +460,11 @@ class NotificationHelper {
     if (data['type'] == 'notification') {
       return NotificationBody(type: 'notification');
     } else if (data['type'] == 'order') {
-      return NotificationBody(
-          type: 'order', orderId: int.parse(data['order_id']));
+      final int? orderId = int.tryParse('${data['order_id']}');
+      // An order nobody can open is a notice.
+      return orderId == null
+          ? NotificationBody(type: 'notification')
+          : NotificationBody(type: 'order', orderId: orderId);
     } else if (data['type'] == 'wallet') {
       return NotificationBody(type: 'wallet');
     } else if (data['type'] == 'block') {
@@ -475,9 +486,12 @@ class NotificationHelper {
           productId: data['product_id'].toString(),
           slug: data['slug'],
           status: data['status']);
-    } else {
+    } else if (data['type'] == 'chatting' || data['message_key'] != null) {
       return NotificationBody(
           type: 'chatting', messageKey: data['message_key']);
+    } else {
+      // A kind this version does not know.
+      return NotificationBody(type: 'notification');
     }
   }
 }
