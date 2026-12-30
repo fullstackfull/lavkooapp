@@ -15,6 +15,7 @@ import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/helper/only_https.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/launch_push.dart';
@@ -22,7 +23,6 @@ import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/push_market_maintenance.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -437,7 +437,7 @@ class NotificationHelper {
 
   static Future<String> _downloadAndSaveFile(
       String url, String fileName) async {
-    final Directory directory = await getApplicationDocumentsDirectory();
+    final Directory directory = await PrivateFiles.directory();
     final String filePath = '${directory.path}/$fileName';
     final http.Response response = await http.get(Uri.parse(onlyHttps(url)));
     final File file = File(filePath);

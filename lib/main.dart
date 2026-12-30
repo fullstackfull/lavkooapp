@@ -58,6 +58,7 @@ import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:syriapharmacy/helper/store_log.dart';
 import 'package:syriapharmacy/helper/firebase_start.dart';
+import 'package:syriapharmacy/helper/private_files.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
 import 'package:syriapharmacy/localization/names_of_the_months.dart';
@@ -121,6 +122,7 @@ Future<void> main() async {
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Hive.initFlutter();
+  Hive.init((await PrivateFiles.directory()).path);
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['Montserrat'],
         await rootBundle.loadString('assets/fonts/Montserrat/OFL.txt'));
