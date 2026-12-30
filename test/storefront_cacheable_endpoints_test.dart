@@ -116,7 +116,8 @@ void main() {
         () {
       expect(cacheable, contains('/api/v1/business-pages'));
       expect(cacheable, contains('/api/v1/categories'));
-      expect(cacheable, contains('/api/v1/theme/version'));
+      expect(cacheable, isNot(contains('/api/v1/theme/version')),
+          reason: 'it is asked to learn whether something changed');
       expect(cacheable.length, greaterThanOrEqualTo(14));
     });
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 
 /// Asks the shop for one part of a list, by the words that were written and what it is narrowed by. Answers null where the shop does not.
 typedef AskForProducts = Future<ProductModel?> Function(
@@ -16,6 +17,7 @@ class NarrowedProducts with ChangeNotifier, StorefrontChangeAware {
     StorefrontChangeNotifier? storefrontChangeNotifier,
   }) {
     followStorefrontChanges(storefrontChangeNotifier);
+    HowFresh.isBack.addListener(_askAnew);
   }
 
   final AskForProducts _ask;
@@ -82,6 +84,30 @@ class NarrowedProducts with ChangeNotifier, StorefrontChangeAware {
     return false;
   }
 
+  /// The same list again, as far as it was read. It stays on screen until all of it has come, and where it does not.
+  Future<void> _askAnew() async {
+    final int? last = _found?.offset;
+    if (last == null) return;
+    final int question = _question;
+
+    ProductModel? anew;
+    for (int offset = 1; offset <= last; offset++) {
+      final ProductModel? part = await _ask(_words, _narrowing, offset);
+      if (_isLeft || question != _question || _found?.offset != last) return;
+      if (part?.products == null) return;
+      if (anew == null) {
+        anew = part;
+      } else {
+        anew
+          ..products?.addAll(part!.products!)
+          ..offset = part!.offset
+          ..totalSize = part.totalSize;
+      }
+    }
+    _found = anew;
+    notifyListeners();
+  }
+
   /// Nothing is asked for any more. What is still on its way is not waited for.
   void forget() {
     _drop();
@@ -97,6 +123,7 @@ class NarrowedProducts with ChangeNotifier, StorefrontChangeAware {
   @override
   void dispose() {
     _isLeft = true;
+    HowFresh.isBack.removeListener(_askAnew);
     super.dispose();
   }
 

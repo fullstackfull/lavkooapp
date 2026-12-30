@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/page/lavkoo_even_lines.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
@@ -97,6 +98,15 @@ class _ProductDetailsState extends State<ProductDetails> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+    HowFresh.isBack.addListener(_askForThePrice);
+  }
+
+  /// The app was away for a while. The page stands as it is, with what was chosen on it, until the product has come again.
+  void _askForThePrice() {
+    if (!mounted) return;
+    final details = context.read<ProductDetailsController>();
+    if (_isWaiting(details)) return;
+    details.getProductDetails(context, _slug, _slug, isAnew: true);
   }
 
   /// A page opened over this one asked for another product: once this is in front again it asks for
@@ -117,6 +127,7 @@ class _ProductDetailsState extends State<ProductDetails> {
 
   @override
   void dispose() {
+    HowFresh.isBack.removeListener(_askForThePrice);
     _scroll.dispose();
     super.dispose();
   }

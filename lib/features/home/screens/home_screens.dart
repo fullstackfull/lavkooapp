@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/home/widgets/home_sections.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_counter.dart';
@@ -42,7 +43,6 @@ import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
 
-import '../../../data/datasource/remote/dio/dio_client.dart';
 
 
 class HomePage extends StatefulWidget {
@@ -248,7 +248,7 @@ class _HomePageState extends State<HomePage> {
               child: LavkooRefresh(
                 from: LavkooHomeHeader.heightOf(context),
                 onRefresh: () async {
-                  DioClient.clearMemoryCache();  // ← امسح Memory فقط
+                  HowFresh.askAgain();
                   await HomePage.loadData(true);
                 },
                 child: NotificationListener<ScrollMetricsNotification>(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
+import 'package:syriapharmacy/common/page/kept_copy_note.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/features/dashboard/screens/menu_screen.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/widgets/dropped_storefront_notice.dart';
@@ -108,6 +110,24 @@ class DashBoardScreenState extends State<DashBoardScreen> {
     ];
 
     NetworkInfo.checkConnectivity(context);
+    HowFresh.isBack.addListener(_askAgain);
+  }
+
+  @override
+  void dispose() {
+    HowFresh.isBack.removeListener(_askAgain);
+    super.dispose();
+  }
+
+  /// The app was away for a while: what the tabs show is asked for again, and stands until it is there.
+  void _askAgain() {
+    if (!mounted) return;
+    HomePage.loadData(true);
+    Provider.of<FlashDealController>(context, listen: false)
+        .getFlashDealList(true, true);
+    if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
+      Provider.of<WishListController>(context, listen: false).getWishList('');
+    }
   }
 
   @override
@@ -181,12 +201,18 @@ class DashBoardScreenState extends State<DashBoardScreen> {
                   ],
                 ),
               ),
-              bottomNavigationBar: LavkooNavBar(
-                      look: look,
-                      currentIndex: _pageIndex,
-                      onTap: _setPage,
-                      screens: _screens,
-                    ),
+              bottomNavigationBar: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const KeptCopyNote(),
+                  LavkooNavBar(
+                    look: look,
+                    currentIndex: _pageIndex,
+                    onTap: _setPage,
+                    screens: _screens,
+                  ),
+                ],
+              ),
           ),
         ),
         borderRadius: 24.0,

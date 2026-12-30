@@ -81,13 +81,11 @@ class _SectionAnswerState extends State<SectionAnswer> {
         builder: (context, controller, _) {
           final section = widget.section;
           final response = controller.dataFor(section);
-          if (response == null || !response.isSuccess) {
-            // After the frame: asking tells whoever listens, which a build may not do.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              controller.loadSectionData(section, source: widget.source);
-            });
-          }
+          // After the frame: asking tells whoever listens, which a build may not do. What is held and still good is not asked for.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            controller.loadSectionData(section, source: widget.source);
+          });
           return widget.builder(
               context, response != null, response?.response?.data);
         },

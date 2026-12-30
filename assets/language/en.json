@@ -3074,5 +3074,6 @@
   "agree_to_go_on": "Agree to the terms first, then confirm the order.",
   "add_here": "Add",
   "basket_has_changed": "Your cart has changed since you opened this page. Please check it before you confirm.",
-  "look_at_the_basket": "Check the cart"
+  "look_at_the_basket": "Check the cart",
+  "prices_are_of": "The shop cannot be reached. Prices and offers are as of {time}."
 }

@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/services/meta_tracking_service.dart';
 import 'package:syriapharmacy/services/tracking_permission_helper.dart';
 
@@ -345,6 +346,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      HowFresh.follow(state);
 
   @override
   void didChangePlatformBrightness() =>
