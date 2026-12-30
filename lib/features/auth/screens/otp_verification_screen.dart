@@ -180,7 +180,6 @@ class _VerificationScreenState extends State<VerificationScreen> {
         countryCode: country,
         phoneNumber: widget.userInput?.substring(country.length),
         email: null,
-        password: null,
       ));
     } else {
       account.clearUserEmailAndPassword();

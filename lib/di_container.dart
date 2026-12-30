@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/reposotories/data_sync_repo.dart';
 import 'package:syriapharmacy/data/reposotories/data_sync_repo_interface.dart';
@@ -211,6 +212,8 @@ final sl = GetIt.instance;
 Future<void> init() async {
   // Core
   final sharedPreferences = await SharedPreferences.getInstance();
+  // Before the first client is built: its headers carry the token.
+  await SessionSecrets.of(sharedPreferences).open();
   StorefrontConfig.openWith(sharedPreferences);
   sl.registerLazySingleton(() => sharedPreferences);
   sl.registerLazySingleton(() => Dio());

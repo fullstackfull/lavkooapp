@@ -66,10 +66,14 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (remembered.phoneNumber != null) {
       authController.toggleIsNumberLoginScreenText(isUpdate: false);
       countryCode = remembered.countryCode ?? '';
-      _emailPhoneController.text = remembered.phoneNumber!;
+      _emailPhoneController.text = _withoutCode(remembered.phoneNumber!);
     }
-    _passwordController.text = remembered.password ?? '';
   }
+
+  /// The code of the country stands beside the field. An older release remembered the number with it.
+  String _withoutCode(String number) => number.startsWith(countryCode ?? '')
+      ? number.substring((countryCode ?? '').length)
+      : number;
 
   @override
   void dispose() {
@@ -116,9 +120,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (account.isActiveRememberMe) {
       account.saveUserEmailAndPassword(UserLogData(
         countryCode: countryCode,
-        phoneNumber: isNumber ? userInput : null,
-        email: isNumber ? null : userInput,
-        password: password,
+        phoneNumber: isNumber ? written : null,
+        email: isNumber ? null : written,
       ));
     }
     if (widget.fromPage == '/dashboard' && !widget.showBackButton) {

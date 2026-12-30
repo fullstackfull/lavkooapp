@@ -84,7 +84,6 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
         countryCode: country,
         phoneNumber: widget.userInput.substring(country.length),
         email: email,
-        password: null,
       ));
     } else {
       account.clearUserEmailAndPassword();
@@ -112,7 +111,6 @@ class _OtpRegistrationScreenState extends State<OtpRegistrationScreen> {
         countryCode: countryCode,
         phoneNumber: phone,
         email: widget.userInput,
-        password: null,
       ));
       if (mounted) _comeIn(account);
     }

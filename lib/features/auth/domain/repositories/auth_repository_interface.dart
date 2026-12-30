@@ -29,8 +29,6 @@ abstract class AuthRepoInterface<T> implements RepositoryInterface {
 
   String getUserEmail();
 
-  String getUserPassword();
-
   Future<bool> clearUserEmailAndPassword();
 
   Future<void> saveUserToken(String token);

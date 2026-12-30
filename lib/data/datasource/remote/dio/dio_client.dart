@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/api_cache_key.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/own_guest_interceptor.dart';
@@ -33,7 +34,7 @@ class DioClient {
     required this.sharedPreferences,
     this.becomeAGuest,
   }) {
-    token = sharedPreferences.getString(AppConstants.userLoginToken);
+    token = _secrets.read(AppConstants.userLoginToken);
     countryCode = sharedPreferences.getString(AppConstants.countryCode) ??
         AppConstants.languages[0].countryCode;
 
@@ -102,8 +103,7 @@ class DioClient {
   /// What proves that this installation is the guest it names. Nothing, for one whose guest came from a server or in a release that knew no
   /// secrets.
   Map<String, String> get guestHeaders {
-    final String? secret =
-        sharedPreferences.getString(AppConstants.guestSecret);
+    final String? secret = _secrets.read(AppConstants.guestSecret);
 
     return <String, String>{
       if (secret != null) AppConstants.guestProofHeader: secret,
@@ -116,8 +116,9 @@ class DioClient {
       sharedPreferences.getString(AppConstants.guestId) ??
       sharedPreferences.getString(AppConstants.guestCartId);
 
-  bool get isSignedIn =>
-      sharedPreferences.containsKey(AppConstants.userLoginToken);
+  bool get isSignedIn => _secrets.has(AppConstants.userLoginToken);
+
+  SessionSecrets get _secrets => SessionSecrets.of(sharedPreferences);
 
   late final String _clientId;
 

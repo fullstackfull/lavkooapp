@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -20,6 +20,8 @@ class AuthRepository implements AuthRepoInterface {
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
   AuthRepository({required this.dioClient, required this.sharedPreferences});
+
+  SessionSecrets get _secrets => SessionSecrets.of(sharedPreferences!);
 
   /// The guest the shop is making of this installation, while it is making it.
   Future<ApiResponseModel>? _guestBeingMade;
@@ -124,16 +126,13 @@ class AuthRepository implements AuthRepoInterface {
     } else {
       deviceToken = await FirebaseMessaging.instance.getToken();
     }
-    if (deviceToken != null) {
-      log('--------Device Token---------- $deviceToken--');
-    }
     return deviceToken;
   }
 
   @override
   Future<void> saveUserToken(String token) async {
     dioClient!.updateHeader(token, null);
-    await sharedPreferences!.setString(AppConstants.userLoginToken, token);
+    await _secrets.write(AppConstants.userLoginToken, token);
     // What is new to this customer is not what was new to the visitor before.
     final page = Get.context;
     if (page == null || !page.mounted) return;
@@ -159,7 +158,7 @@ class AuthRepository implements AuthRepoInterface {
 
   @override
   String getUserToken() {
-    return sharedPreferences!.getString(AppConstants.userLoginToken) ?? "";
+    return _secrets.read(AppConstants.userLoginToken) ?? "";
   }
 
   @override
@@ -198,19 +197,19 @@ class AuthRepository implements AuthRepoInterface {
       return;
     }
 
-    sharedPreferences?.remove(AppConstants.guestSecret);
+    unawaited(_secrets.remove(AppConstants.guestSecret));
     dioClient?.updateHeader(null, null);
   }
 
   @override
   bool isLoggedIn() {
-    return sharedPreferences!.containsKey(AppConstants.userLoginToken);
+    return _secrets.has(AppConstants.userLoginToken);
   }
 
   @override
   Future<bool> clearSharedData() async {
     dioClient?.clearToken();
-    sharedPreferences?.remove(AppConstants.userLoginToken);
+    unawaited(_secrets.remove(AppConstants.userLoginToken));
     sharedPreferences?.remove(AppConstants.guestId);
     _forgetTheSecretOfAForgottenGuest();
     await RecentlyViewed.forget();
@@ -428,12 +427,8 @@ class AuthRepository implements AuthRepoInterface {
   }
 
   @override
-  String getUserPassword() {
-    return sharedPreferences!.getString(AppConstants.userPassword) ?? "";
-  }
-
-  @override
   Future<bool> clearUserEmailAndPassword() async {
+    await sharedPreferences!.remove(AppConstants.userLogData);
     await sharedPreferences!.remove(AppConstants.userPassword);
     return await sharedPreferences!.remove(AppConstants.userEmail);
   }
@@ -483,12 +478,12 @@ class AuthRepository implements AuthRepoInterface {
   /// The id, the cart's name and the secret change in one step, before anything is waited for: a request that left in between would name
   /// one guest and prove another. A server that gives no secret leaves none behind, the last guest's included.
   Future<void> _rememberTheGuest({required String guestId, String? secret}) {
-    final List<Future<bool>> kept = <Future<bool>>[
+    final List<Future<void>> kept = <Future<void>>[
       sharedPreferences!.setString(AppConstants.guestId, guestId),
       sharedPreferences!.setString(AppConstants.guestCartId, guestId),
       secret == null
-          ? sharedPreferences!.remove(AppConstants.guestSecret)
-          : sharedPreferences!.setString(AppConstants.guestSecret, secret),
+          ? _secrets.remove(AppConstants.guestSecret)
+          : _secrets.write(AppConstants.guestSecret, secret),
     ];
     dioClient!.updateHeader(null, null);
 

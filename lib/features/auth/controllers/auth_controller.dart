@@ -719,8 +719,7 @@ class AuthController with ChangeNotifier {
               countryCode: countryCode,
               phoneNumber: CountryCodeHelper.extractPhoneNumber(
                   countryCode, phoneNumber),
-              email: null,
-              password: null));
+              email: null));
         }
         if (token != null) {
           await authServiceInterface.saveUserToken(token);
@@ -1062,6 +1061,7 @@ class AuthController with ChangeNotifier {
     return await authServiceInterface.clearGuestId();
   }
 
+  /// "Remember me": who signs in, and never with what. The name is older than that.
   void saveUserEmailAndPassword(UserLogData userLogData) {
     authServiceInterface
         .saveUserEmailAndPassword(jsonEncode(userLogData.toJson()));
@@ -1074,7 +1074,7 @@ class AuthController with ChangeNotifier {
       userData =
           UserLogData.fromJson(jsonDecode(authServiceInterface.getUserEmail()));
     } catch (error) {
-      debugPrint('error ===> $error');
+      if (kDebugMode) debugPrint('nobody is remembered: ${error.runtimeType}');
     }
 
     return userData;
@@ -1082,10 +1082,6 @@ class AuthController with ChangeNotifier {
 
   Future<bool> clearUserEmailAndPassword() async {
     return authServiceInterface.clearUserEmailAndPassword();
-  }
-
-  String getUserPassword() {
-    return authServiceInterface.getUserPassword();
   }
 
   Future<ResponseModel?> forgetPassword(
