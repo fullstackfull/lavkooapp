@@ -211,7 +211,7 @@ class SplashScreenState extends State<SplashScreen> {
             RouterHelper.getMaintenanceRoute(action: RouteAction.pushReplacement);
           } else if (Provider.of<AuthController>(Get.context!, listen: false)
               .isLoggedIn() &&
-              !configModel!.hasLocaldb!) {
+              (!configModel!.hasLocaldb! || _hasOpenedAgain(configModel))) {
             Provider.of<AuthController>(Get.context!, listen: false)
                 .updateToken(Get.context!);
             if (widget.body != null) {
@@ -264,12 +264,7 @@ class SplashScreenState extends State<SplashScreen> {
             RouterHelper.getOnboardingRoute(
                 action: RouteAction.pushReplacement);
           } else if (!configModel!.hasLocaldb! ||
-              (configModel.hasLocaldb! &&
-                  configModel.localMaintenanceMode! &&
-                  !(config?.maintenanceModeData?.maintenanceStatus == 1 &&
-                      config?.maintenanceModeData?.selectedMaintenanceSystem
-                          ?.customerApp ==
-                          1))) {
+              _hasOpenedAgain(configModel)) {
             if (_pushOfAGuest case final NotificationBody push?) {
               await _openForAGuest(push);
             } else if (Provider.of<AuthController>(Get.context!, listen: false)
@@ -292,6 +287,15 @@ class SplashScreenState extends State<SplashScreen> {
         _refreshStorefronts();
       }
     });
+  }
+
+  /// The phone remembers a shop closed for maintenance, and it is not any more: the start has led nowhere yet.
+  bool _hasOpenedAgain(ConfigModel config) {
+    final maintenance = config.maintenanceModeData;
+    final bool isClosed = maintenance?.maintenanceStatus == 1 &&
+        maintenance?.selectedMaintenanceSystem?.customerApp == 1;
+
+    return config.hasLocaldb! && config.localMaintenanceMode! && !isClosed;
   }
 
   /// The push that started the app, for somebody who is not signed in.

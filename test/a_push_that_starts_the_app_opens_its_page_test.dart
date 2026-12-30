@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
@@ -20,12 +21,28 @@ void main() {
   /// The page the start ends on. Which page it is, is asked here; the pages themselves have files of their own, so one that finds no
   /// controller is of no matter.
   Future<Uri> whereItOpens(WidgetTester tester,
-      {NotificationBody? by, bool isACustomer = false}) async {
+      {NotificationBody? by,
+      bool isACustomer = false,
+      bool wasClosedBefore = false}) async {
+    final AppDatabase kept = TheAppAsItStarts.anEmptyDatabase();
+    if (wasClosedBefore) {
+      await runZonedGuarded(
+          () => TheAppAsItStarts.on(tester, TheShop(),
+              kept: kept,
+              device: const <String, Object>{AppConstants.intro: false}),
+          (_, __) {});
+      expect(RouterHelper.goRoutes.state.uri.path,
+          RouterHelper.maintenanceScreen);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await TheAppAsItStarts.outlastTheOpening(tester);
+      tester.takeException();
+    }
     await runZonedGuarded(
         () => TheAppAsItStarts.on(
               tester,
               TheShop()..isOpen = true,
               push: by,
+              kept: kept,
               device: <String, Object>{
                 AppConstants.intro: false,
                 AppConstants.guestId: '7',
@@ -84,6 +101,15 @@ void main() {
           expect(LaunchPush.body, isNull, reason: 'it is opened once');
         });
       }
+
+      testWidgets('a push opens its page when the shop has just opened again',
+          (WidgetTester tester) async {
+        final Uri opened = await whereItOpens(tester,
+            by: push(pushes['order']!),
+            isACustomer: isACustomer,
+            wasClosedBefore: true);
+        expect(opened.path, Uri.parse(pages['order']!).path);
+      });
 
       testWidgets('a start without a push opens the front page',
           (WidgetTester tester) async {
