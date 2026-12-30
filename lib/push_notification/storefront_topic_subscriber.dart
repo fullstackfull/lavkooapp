@@ -35,8 +35,8 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
     required this.currentStorefront,
     required this.availableStorefronts,
     required this.pushMarketingAllowed,
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   /// The one this app uses: Firebase for the topics, the saved choice for the storefront, the server's last list for the markets the shop
   /// has, and this device's own record for whether the person agreed to marketing on the push channel.
@@ -45,7 +45,7 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// constructor and no Firebase app has to exist.
   factory StorefrontTopicSubscriber.forDevice(
     SharedPreferences preferences, {
-    bool enabled = StorefrontConfig.enabled,
+    bool? enabled,
   }) {
     final StorefrontChoice choice =
         StorefrontChoice(preferences, enabled: enabled);
@@ -79,8 +79,10 @@ class StorefrontTopicSubscriber implements StorefrontChangeListener {
   /// Whether the person has agreed to marketing on the push channel for a storefront. Not consulted while storefronts are off.
   final bool Function(StorefrontCountry storefront) pushMarketingAllowed;
 
-  /// The storefronts build flag, a parameter so one run can test both answers.
-  final bool enabled;
+  final bool? _enabled;
+
+  /// Whether storefronts are on: the shop's own answer unless a test names one, so one run can test both.
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   /// The topics this device should be on now, for the storefront it is on: its marketing set and its operational set together.
   Set<String> get wanted => _wantedFor(currentStorefront());

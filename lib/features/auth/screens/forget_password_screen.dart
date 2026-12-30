@@ -48,13 +48,14 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
     super.dispose();
   }
 
-  /// Whether the shop can send a code to anywhere at all.
-  bool get _sendsCodes {
-    final ways = config.customerVerification;
-    return config.forgotPasswordVerification != null &&
-        config.forgotPasswordVerification != 'off' &&
-        !(ways?.phone == 0 && ways?.firebase == 0 && ways?.email == 0);
-  }
+  /// Whether the shop also sends a link by mail, as its settings say. A telephone gets its code either way.
+  bool get _mayBeAMail => config.forgotPasswordVerification == 'email';
+
+  bool _isAMail(String written) => _mayBeAMail && written.contains('@');
+
+  /// Whether the shop answers a forgotten password at all. How it checks a new account is another setting, and says nothing of this one.
+  bool get _sendsCodes =>
+      !const [null, '', 'off'].contains(config.forgotPasswordVerification);
 
   void _tellNumberFromMail(String written, AuthController account) {
     final isNumber = _aNumber.hasMatch(written);
@@ -66,6 +67,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
 
   String? _faultOf(String? written) {
     final number = (written ?? '').trim();
+    if (_isAMail(number)) return ValidateCheck.validateEmail(number);
     if (number.isEmpty) return getTranslated('enter_email_or_phone', context);
     if (!NumberCheckerHelper.isNumber(number)) {
       return getTranslated('enter_phone_number', context);
@@ -84,9 +86,13 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
     }
     if (!(forgetFormKey.currentState?.validate() ?? false)) return;
 
-    final userInput = _countryCode! + _userInputController.text.trim();
+    final written = _userInputController.text.trim();
+    final isAMail = _isAMail(written);
+    final userInput = isAMail ? written : _countryCode! + written;
     final answer = await account.forgetPassword(
-        config: config, phoneOrEmail: userInput, type: 'phone');
+        config: config,
+        phoneOrEmail: userInput,
+        type: isAMail ? 'email' : 'phone');
     if (answer == null) return;
 
     if (answer.isSuccess && !account.sendToEmail) {
@@ -96,7 +102,9 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
           action: RouteAction.push);
     } else if (mounted) {
       showCustomSnackBarWidget(answer.message, context,
-          snackBarType: SnackBarType.warning);
+          snackBarType:
+              answer.isSuccess ? SnackBarType.success : SnackBarType.warning);
+      if (answer.isSuccess) Navigator.maybePop(context);
     }
   }
 
@@ -106,7 +114,11 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
           valueListenable: _userInputController,
           builder: (context, written, form) => Door(
             title: getTranslated('forget_password', context)!,
-            note: getTranslated('enter_phone_number_for_password_reset', context),
+            note: getTranslated(
+                _mayBeAMail
+                    ? 'enter_email_or_phone'
+                    : 'enter_phone_number_for_password_reset',
+                context),
             object: LavkooScene.lock,
             opening: written.text.trim().length > 6 ? .4 : 0,
             onBack: () => Navigator.maybePop(context),
@@ -118,16 +130,20 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   CustomTextFieldWidget(
-                    countryDialCode: account.isNumberLogin ? _countryCode : null,
+                    countryDialCode:
+                        account.isNumberLogin ? _countryCode : null,
                     showCodePicker: account.isNumberLogin,
                     onCountryChanged: (CountryCode value) =>
                         _countryCode = value.dialCode,
                     onChanged: (written) =>
                         _tellNumberFromMail(written, account),
                     controller: _userInputController,
-                    inputType: TextInputType.number,
+                    inputType: _mayBeAMail
+                        ? TextInputType.emailAddress
+                        : TextInputType.number,
                     inputAction: TextInputAction.done,
-                    labelText: getTranslated('phone', context),
+                    labelText: getTranslated(
+                        _mayBeAMail ? 'email/phone' : 'phone', context),
                     validator: _faultOf,
                   ),
                   const SizedBox(height: 18),
@@ -135,7 +151,11 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                     isLoading: account.isLoading ||
                         account.isForgotPasswordLoading ||
                         account.resendButtonLoading,
-                    buttonText: getTranslated('get_otp', context),
+                    buttonText: getTranslated(
+                        _isAMail(_userInputController.text)
+                            ? 'submit'
+                            : 'get_otp',
+                        context),
                     onTap: () => _sendTheCode(account),
                   ),
                 ]),

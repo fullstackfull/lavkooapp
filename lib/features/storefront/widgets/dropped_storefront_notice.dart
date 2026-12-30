@@ -23,11 +23,11 @@ import 'package:syriapharmacy/localization/language_constrants.dart';
 /// what changed is what they will buy and what they will pay with. Only what stands until it is put away can be acknowledged -- which is
 /// what [StorefrontController.acknowledgeTheDroppedStorefront] expects and why the drop is cleared when the sheet closes, however it closes.
 ///
-/// It is inert while storefronts ship dark, and inert in the stronger sense that it does not even LOOK: [enabled] is read before the
-/// controller, so a build with storefronts off does not subscribe to `StorefrontController` and therefore cannot fail for want of one
-/// above it. The dashboard guards its own maintenance read the same way. The flag is a parameter, defaulting to the build's, because that
-/// is how the rest of this feature is written (`StaleStorefrontChoice`, `StorefrontChoice`) and because it is what lets one run measure
-/// both builds.
+/// It is inert while storefronts are off, and inert in the stronger sense that it does not even LOOK: [enabled] is read before the
+/// controller, so an app with storefronts off does not subscribe to `StorefrontController` and therefore cannot fail for want of one
+/// above it. The dashboard guards its own maintenance read the same way. It is a parameter, and the shop's own answer where none is given,
+/// because that is how the rest of this feature is written (`StaleStorefrontChoice`, `StorefrontChoice`) and because it is what lets one run
+/// measure both.
 ///
 /// One case it does not cover, deliberately: a customer moved to a market that is ITSELF in maintenance sees the maintenance screen, which
 /// the dashboard returns before this widget is built, and the drop is in memory only -- so that customer is never told. Telling them over
@@ -36,12 +36,12 @@ class DroppedStorefrontNotice extends StatefulWidget {
   const DroppedStorefrontNotice({
     super.key,
     required this.child,
-    this.enabled = StorefrontConfig.enabled,
+    this.enabled,
   });
 
   final Widget child;
 
-  final bool enabled;
+  final bool? enabled;
 
   @override
   State<DroppedStorefrontNotice> createState() =>
@@ -53,7 +53,7 @@ class _DroppedStorefrontNoticeState extends State<DroppedStorefrontNotice> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) {
+    if (!(widget.enabled ?? StorefrontConfig.enabled)) {
       return widget.child;
     }
 

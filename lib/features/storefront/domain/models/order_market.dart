@@ -40,18 +40,21 @@ class OrderMarket {
       );
 
   /// The country to write beside the order, or null while storefronts are off and when the order names none.
-  String? countryToShow({bool enabled = StorefrontConfig.enabled}) =>
-      enabled ? country : null;
+  String? countryToShow({bool? enabled}) =>
+      enabled ?? StorefrontConfig.enabled ? country : null;
 
   /// The currency the amounts of the order are in, whatever storefront it names, or null while storefronts are off, when the order records no
   /// currency and when it records a rate that is not the one its amounts are stored at. Whether this is the currency a screen writes them in
   /// is [currencyToWrite], which the storefront the customer is on has a say in.
-  String? currencyOfItsAmounts({bool enabled = StorefrontConfig.enabled}) =>
-      enabled && currencyRate == _rateOfStoredAmounts ? currencyCode : null;
+  String? currencyOfItsAmounts({bool? enabled}) =>
+      (enabled ?? StorefrontConfig.enabled) &&
+              currencyRate == _rateOfStoredAmounts
+          ? currencyCode
+          : null;
 
   /// The currency to write the amounts of the order in, or null when they are written as the app always has: storefronts are off, the order is
   /// one of the default storefront, which keeps the platform's money, or it does not carry all of a country, a currency and the rate one.
-  String? currencyToWrite({bool enabled = StorefrontConfig.enabled}) {
+  String? currencyToWrite({bool? enabled}) {
     final String? storefront = country;
 
     return storefront != null &&
@@ -63,8 +66,10 @@ class OrderMarket {
   /// Whether the order records a rate that is not the one its amounts are stored at, so the app cannot read them as the money of the currency
   /// the order names, nor as the money of any storefront: a row of a platform that wrote the two columns of its own before the storefronts
   /// did.
-  bool recordsAnotherRate({bool enabled = StorefrontConfig.enabled}) =>
-      enabled && currencyRate != null && currencyRate != _rateOfStoredAmounts;
+  bool recordsAnotherRate({bool? enabled}) =>
+      (enabled ?? StorefrontConfig.enabled) &&
+      currencyRate != null &&
+      currencyRate != _rateOfStoredAmounts;
 
   static String? _codeOf(Object? value, {required RegExp pattern}) {
     final String code = value is String ? value.trim().toUpperCase() : '';

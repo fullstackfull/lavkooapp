@@ -21,6 +21,7 @@ import 'package:syriapharmacy/features/location/controllers/location_controller.
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/helper/country_code_helper.dart';
+import 'package:syriapharmacy/helper/phone_verification_helper.dart';
 import 'package:syriapharmacy/helper/velidate_check.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 
@@ -371,8 +372,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       addressType:
           addresses.addressTypeList[addresses.selectAddressIndex].title,
       contactPersonName: _contactPersonNameController.text,
-      phone:
-          '${auth.countryDialCode}${_contactPersonNumberController.text.trim()}',
+      phone: PhoneVerificationHelper.numberToCall(
+          auth.countryDialCode, _contactPersonNumberController.text),
       email: _contactPersonEmailController.text.trim(),
       city: _cityController.text,
       zip: _zipCodeController.text.trim(),

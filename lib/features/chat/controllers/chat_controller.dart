@@ -93,9 +93,8 @@ class ChatController extends ChangeNotifier {
   ChatModel? talksOf(int kind) =>
       kind == _couriers ? deliverymanChatModel : chatModel;
 
-  void _showTalks(int kind, ChatModel? talks) => kind == _couriers
-      ? deliverymanChatModel = talks
-      : chatModel = talks;
+  void _showTalks(int kind, ChatModel? talks) =>
+      kind == _couriers ? deliverymanChatModel = talks : chatModel = talks;
 
   /// Reads a page of the talks of one kind. False where it did not come.
   Future<bool> getChatList(int offset,
@@ -136,6 +135,18 @@ class ChatController extends ChangeNotifier {
   }
 
   String? _searchedFor;
+
+  /// The talks of a customer who left are nobody else's to read.
+  void forget() {
+    chatModel = null;
+    deliverymanChatModel = null;
+    searchChatModel = null;
+    searchDeliverymanChatModel = null;
+    messageModel = null;
+    _searchedFor = null;
+    _isSearchComplete = false;
+    notifyListeners();
+  }
 
   Future<void> searchChat(
       BuildContext context, String search, int userIndex) async {
@@ -238,8 +249,8 @@ class ChatController extends ChangeNotifier {
     final isToCourier = (userType ?? _userTypeIndex) == 0;
     bool isSent = false;
     try {
-      final http.StreamedResponse response =
-          await chatServiceInterface!.sendMessage(
+      final http.StreamedResponse response = await chatServiceInterface!
+          .sendMessage(
               messageBody,
               isToCourier ? 'delivery-man' : 'seller',
               getXFileFromMediaFileModel(pickedMediaStored ?? []) ?? [],
@@ -430,10 +441,10 @@ class ChatController extends ChangeNotifier {
     return videoExtensions.contains(fileExtension);
   }
 
-  void _sayHowLargeItMayBe(String? what, num megabytes) =>
+  void _sayHowLargeItMayBe(
+          String? what, num megabytes) =>
       showCustomSnackBarWidget(
-          '$what: ${keptApart('${megabytes.round()}\u00A0MB')}',
-          Get.context!,
+          '$what: ${keptApart('${megabytes.round()}\u00A0MB')}', Get.context!,
           snackBarType: SnackBarType.warning);
 
   /// A still of a film, or null where the telephone cannot make one: a film that cannot be read is sent and shown without it.

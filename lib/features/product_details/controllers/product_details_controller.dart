@@ -194,8 +194,8 @@ class ProductDetailsController extends ChangeNotifier
   ///
   /// لا تغيّر حالة الكنترولر (المنتج المعروض، التحميل، منتجات البائع) ولا ترسل notifyListeners،
   /// حتى لا تتأثر صفحة التفاصيل المفتوحة عند الإضافة من قسم "منتجات أخرى" أسفلها.
-  /// ترجع null عند الفشل بعد إظهار رسالة الخطأ.
-  Future<ProductDetailsModel?> fetchProductForCartSheet(String slug) async {
+  /// ترجع بلا منتج عند الفشل، ومعها السبب ليُقال حيث طُلب المنتج؛ وبلا سبب حين لا يوجد هذا المنتج في المتجر.
+  Future<({ProductDetailsModel? product, String? trouble})> fetchProductForCartSheet(String slug) async {
     final ApiResponseModel apiResponse = await productDetailsServiceInterface.get(slug);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final product = ProductDetailsModel.fromJson(apiResponse.response!.data);
@@ -210,12 +210,10 @@ class ProductDetailsController extends ChangeNotifier
 
         );
       }
-      return product;
+      return (product: product, trouble: null);
     }
-    if (Get.context != null) {
-      showCustomSnackBarWidget(apiResponse.error.toString(), Get.context!, snackBarType: SnackBarType.error);
-    }
-    return null;
+    final reason = '${apiResponse.error ?? ''}';
+    return (product: null, trouble: reason.isEmpty ? null : reason);
   }
 
   void initData(ProductDetailsModel product, int? minimumOrderQuantity,

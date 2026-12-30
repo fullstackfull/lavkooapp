@@ -8,4 +8,6 @@ abstract class SplashRepositoryInterface implements RepositoryInterface {
   void setCurrency(String currencyCode);
   void disableIntro();
   bool? showIntro();
+  void hearWhereTheShopSells(
+      {required bool inSeveralCountries, required bool nothingIsShownYet});
 }

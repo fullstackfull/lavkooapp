@@ -125,14 +125,14 @@ void main() {
       expect(PriceConverter.analyticsCurrencyCode(context), 'SAR');
     }, skip: StorefrontConfig.enabled);
 
-    testWidgets('and before the config arrives the code the app has always sent is sent',
+    testWidgets('and before the config arrives the money of the shop\'s own country is named',
         (WidgetTester tester) async {
       _tester = tester;
       final BuildContext context =
           await _contextOn(storefrontCode: 'KW', config: null);
 
-      expect(PriceConverter.analyticsCurrencyCode(context), 'SYP');
-      expect(PriceConverter.analyticsCurrencyCode(null), 'SYP');
+      expect(PriceConverter.analyticsCurrencyCode(context), 'SAR');
+      expect(PriceConverter.analyticsCurrencyCode(null), 'SAR');
     }, skip: StorefrontConfig.enabled);
   });
 
@@ -201,6 +201,8 @@ void main() {
     const Map<String, String> allowed = {
       'lib/features/storefront/domain/models/storefront_country.dart':
           'the table of the six markets and the money each trades in: this is where a currency code belongs',
+      'lib/utill/home_country.dart':
+          'the money of the shop\'s own country, which is written beside the country itself',
       'lib/features/storefront/domain/models/storefront_money_block.dart':
           'the reader of the money block the SERVER sends, which carries the code it was given and never works one out: '
           'the scan is about a currency a file decided for itself, and this file decides nothing',

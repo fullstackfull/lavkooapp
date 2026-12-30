@@ -31,13 +31,13 @@ class ACustomer {
     }
   }
 
-  /// Waits until [wanted] is on screen. Says what was there instead when it never comes.
-  Future<Finder> see(Finder wanted, {int seconds = 40}) async {
+  /// Waits until [wanted] is on screen, and [atLeast] so many of it. Says what was there instead when it never comes.
+  Future<Finder> see(Finder wanted, {int atLeast = 1, int seconds = 40}) async {
     final Stopwatch watch = Stopwatch()..start();
-    while (wanted.evaluate().isEmpty) {
+    while (wanted.evaluate().length < atLeast) {
       if (watch.elapsed.inSeconds >= seconds) {
         fail(
-            'Not on screen after $seconds seconds: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
+            'Not on screen after $seconds seconds, $atLeast wanted: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
       }
       await wait(100);
     }
@@ -59,31 +59,38 @@ class ACustomer {
   /// Waits until the app has nothing more to say at the foot of the screen. A page opened over such a message is refused by a debug build.
   Future<void> hearItOut() => seeTheEndOf(find.byType(SnackBar));
 
-  Future<void> tap(Finder wanted) async {
-    await see(wanted);
+  /// Touches the one that stands [at] this place among [wanted], or the last of them, which lies on top.
+  Future<void> tap(Finder wanted, {int? at}) async {
+    final int atLeast = (at ?? 0) + 1;
+    await see(wanted, atLeast: atLeast);
     await hearItOut();
     await wait();
-    await see(wanted);
-    final Finder one = wanted.last;
+    await see(wanted, atLeast: atLeast);
+    final Finder one = at == null ? wanted.last : wanted.at(at);
     await tester.ensureVisible(one);
     await wait();
-    await _seeItAtRest(one);
+    await _seeItInReach(one);
     await tester.tap(one, warnIfMissed: false);
     await wait();
   }
 
-  /// The keyboard of a slow phone moves the page for longer than a fixed wait, and a finger then lands where the button stood before.
-  Future<void> _seeItAtRest(Finder wanted) async {
+  /// The keyboard of a slow phone moves the page for longer than a fixed wait, and a finger then lands where the button stood before. One that
+  /// comes late leaves the button under itself: the page is moved once more, the way somebody holding the phone does it.
+  Future<void> _seeItInReach(Finder wanted) async {
     Offset before = tester.getCenter(wanted);
     int still = 0;
-    for (int looks = 0; still < 5 && looks < 100; looks++) {
+    for (int looks = 0; looks < 100; looks++) {
       await wait(100);
       final Offset now = tester.getCenter(wanted);
-      still = now == before && wanted.hitTestable().evaluate().isNotEmpty
-          ? still + 1
-          : 0;
+      still = now == before ? still + 1 : 0;
       before = now;
+      if (still < 5) continue;
+      if (wanted.hitTestable().evaluate().isNotEmpty) return;
+      await tester.ensureVisible(wanted);
+      still = 0;
     }
+    fail(
+        'On screen and out of reach of a finger: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
   }
 
   /// The phone's own way back.
@@ -93,10 +100,14 @@ class ACustomer {
     await wait(1000);
   }
 
-  Future<void> write(Finder field, String text) async {
-    await see(field);
-    await tester.ensureVisible(field.first);
-    await tester.enterText(field.first, text);
+  /// Writes [text] into the field that stands [at] this place among [fields]. A page that is drawn anew has no field for a moment, so the
+  /// place itself is waited for.
+  Future<void> write(Finder fields, String text,
+      {int at = 0, int seconds = 40}) async {
+    await see(fields, atLeast: at + 1, seconds: seconds);
+    final Finder field = fields.at(at);
+    await tester.ensureVisible(field);
+    await tester.enterText(field, text);
     await wait();
   }
 

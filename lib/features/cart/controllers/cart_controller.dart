@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/services/cart_service_interface.dart';
@@ -42,6 +43,7 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
   bool _addToCartLoading = false;
   bool get addToCartLoading => _addToCartLoading;
   List<CartModel> get cartList => _cartList;
+  Set<String?> get _shops => {for (final line in _cartList) line.cartGroupId};
   bool get getData => _getData;
 
   /// How far the basket has come towards being sent for nothing, from nothing to all of it: as far
@@ -73,6 +75,7 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
       _cartList.any(
           (line) => (line.increment ?? false) || (line.decrement ?? false));
 
+  /// How the basket is sent has to be asked for: the page of it was opened, or other shops are in it than before.
   void setCartData() {
     _getData = true;
   }
@@ -100,9 +103,11 @@ class CartController extends ChangeNotifier with StorefrontChangeAware {
 
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
+      final shopsBefore = _shops;
       _cartList = [];
       apiResponse.response!.data
           .forEach((cart) => _cartList.add(CartModel.fromJson(cart)));
+      if (!setEquals(shopsBefore, _shops)) setCartData();
       _cartLoading = false;
     } else {
       _cartLoading = false;

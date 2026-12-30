@@ -202,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
             focusNode: _emailNumberFocus,
             nextFocus: _passwordFocus,
             controller: _emailPhoneController,
-            inputType: TextInputType.name,
+            inputType: TextInputType.emailAddress,
             labelText: getTranslated('email/phone', context),
             validator: (written) => ValidateCheck.validateEmptyText(
                 written, 'enter_email_or_phone'),

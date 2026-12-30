@@ -127,17 +127,21 @@ class CompareController extends ChangeNotifier with StorefrontChangeAware {
     notifyListeners();
   }
 
-  /// The customer is on another storefront: the products they were comparing belong to the one they left. A signed-in customer's list is
-  /// asked for again; a guest has none, and asking would sign them out.
-  @override
-  Future<void> onStorefrontChanged(StorefrontChange change) async {
-    final bool hadList = compareModel != null || compIds.isNotEmpty;
-
+  /// The products a customer who left was comparing, or those of the country they left.
+  void forget() {
     compIds = [];
     compareModel = null;
     _takenAway = const [];
     hasAnswered = false;
     notifyListeners();
+  }
+
+  /// The customer is on another storefront: the products they were comparing belong to the one they left. A signed-in customer's list is
+  /// asked for again; a guest has none, and asking would sign them out.
+  @override
+  Future<void> onStorefrontChanged(StorefrontChange change) async {
+    final bool hadList = compareModel != null || compIds.isNotEmpty;
+    forget();
 
     if (change.signedIn && hadList) {
       getCompareList();

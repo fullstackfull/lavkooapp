@@ -168,6 +168,7 @@ import 'package:syriapharmacy/features/storefront/domain/services/storefront_ser
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/stale_storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/support/domain/repositories/support_ticket_repository.dart';
 import 'package:syriapharmacy/features/support/domain/repositories/support_ticket_repository_interface.dart';
@@ -210,6 +211,7 @@ final sl = GetIt.instance;
 Future<void> init() async {
   // Core
   final sharedPreferences = await SharedPreferences.getInstance();
+  StorefrontConfig.openWith(sharedPreferences);
   sl.registerLazySingleton(() => sharedPreferences);
   sl.registerLazySingleton(() => Dio());
   sl.registerLazySingleton(() => LoggingInterceptor());

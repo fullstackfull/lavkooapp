@@ -24,6 +24,7 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+
 class NotificationHelper {
   // {is_read: 0, image: , body: new-messages.demo_data_is_being_reset_to_default., type: demo_reset, title: Demo reset alert, order_id: }
 
@@ -107,14 +108,14 @@ class NotificationHelper {
             "-----------onMessage: ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
         print(
             "---------onMessage type: ${message.data['type']}/${message.data}");
-        if (message.data['type'] == "block") {
-          Provider.of<AuthController>(Get.context!, listen: false)
-              .clearSharedData();
-          Provider.of<AddressController>(Get.context!, listen: false)
-              .getAddressList();
-          RouterHelper.getLoginRoute(
-              action: RouteAction.pushNamedAndRemoveUntil);
-        }
+      }
+
+      if (message.data['type'] == "block") {
+        Provider.of<AuthController>(Get.context!, listen: false)
+            .clearSharedData();
+        Provider.of<AddressController>(Get.context!, listen: false)
+            .getAddressList();
+        RouterHelper.getLoginRoute(action: RouteAction.pushNamedAndRemoveUntil);
       }
 
       if (message.data['type'] == 'referral_code_used') {
@@ -156,15 +157,19 @@ class NotificationHelper {
         }
       }
 
-      if (message.data['type'] != 'maintenance_mode' ||
-          message.data['type'] != 'product_restock_update') {
-        NotificationHelper.showNotification(
-            message, flutterLocalNotificationsPlugin, false);
+      final bool opensASheet =
+          message.data['type'] == 'product_restock_update' &&
+              !Provider.of<RestockController>(Get.context!, listen: false)
+                  .isBottomSheetOpen;
+
+      // The page that takes the place of a shop being worked on, and the sheet of a product that is back, say it themselves. A push
+      // without a notification of its own has its words among its data.
+      if (message.data['type'] != 'maintenance_mode' && !opensASheet) {
+        NotificationHelper.showNotification(message,
+            flutterLocalNotificationsPlugin, message.notification == null);
       }
 
-      if (message.data['type'] == 'product_restock_update' &&
-          !Provider.of<RestockController>(Get.context!, listen: false)
-              .isBottomSheetOpen) {
+      if (opensASheet) {
         NotificationBody notificationBody = convertNotification(message.data);
         Provider.of<RestockController>(Get.context!, listen: false)
             .setBottomSheetOpen(true);
@@ -313,17 +318,20 @@ class NotificationHelper {
         }
       }
 
+      // One that says nothing is a sign for the app and not for the customer.
+      if ((title ?? '').isEmpty && (body ?? '').isEmpty) return;
+
       if (image != null && image.isNotEmpty) {
         try {
           await showBigPictureNotificationHiddenLargeIcon(
               title, body, orderID, notificationBody, image, fln);
         } catch (e) {
           await showBigTextNotification(
-              title, body!, orderID, notificationBody, fln);
+              title, body ?? '', orderID, notificationBody, fln);
         }
       } else {
         await showBigTextNotification(
-            title, body!, orderID, notificationBody, fln);
+            title, body ?? '', orderID, notificationBody, fln);
       }
     }
   }

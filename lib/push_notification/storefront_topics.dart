@@ -14,8 +14,8 @@ import 'package:syriapharmacy/utill/app_constants.dart';
 /// push channel, so a device whose owner has not agreed subscribes to nothing at all.
 ///
 /// THE BACKEND MUST PUBLISH PER-MARKET BEFORE THE FLAG MAY BE TURNED ON. Its broadcast still goes to the one global topic (tracker
-/// I1-05, not built), so a build with storefronts on would leave that topic and hear nothing. That is why
-/// [StorefrontConfig.enabled] defaults to false and why both answers are tested.
+/// I1-05, not built), so an app with storefronts on would leave that topic and hear nothing. That is why
+/// [StorefrontConfig.enabled] is off until the shop says otherwise and why both answers are tested.
 ///
 /// THE MARKET MAINTENANCE TOPIC IS HERE TOO, AND IT IS NOT MARKETING. The backend began publishing a market's maintenance to its
 /// customers on 2026-12-04 (`StorefrontLifecycle`, which until then told that market's SELLERS and told its customers nothing), so a
@@ -78,15 +78,15 @@ class StorefrontTopics {
 
   /// The topics a device on [storefront] should be subscribed to, and the complete set: anything not in it is unsubscribed.
   ///
-  /// [enabled] is the storefronts build flag, taken as a parameter so one run can test both answers. [marketingAllowed] is whether the
+  /// [enabled] is whether storefronts are on, taken as a parameter so one run can test both answers. [marketingAllowed] is whether the
   /// person has agreed to marketing on the push channel for this market; it is not consulted while storefronts are off, because a build
   /// with them off has no consent screen and must keep the subscription it has always had.
   static Set<String> forStorefront(
     StorefrontCountry storefront, {
-    bool enabled = StorefrontConfig.enabled,
+    bool? enabled,
     bool marketingAllowed = true,
   }) {
-    if (!enabled) {
+    if (!(enabled ?? StorefrontConfig.enabled)) {
       return <String>{AppConstants.topic};
     }
 
@@ -104,9 +104,11 @@ class StorefrontTopics {
   /// this set's business. A build that ships with the flag off therefore makes precisely the calls it made before.
   static Set<String> operationalFor(
     StorefrontCountry storefront, {
-    bool enabled = StorefrontConfig.enabled,
+    bool? enabled,
   }) {
-    return enabled ? <String>{maintenanceOf(storefront)} : const <String>{};
+    return enabled ?? StorefrontConfig.enabled
+        ? <String>{maintenanceOf(storefront)}
+        : const <String>{};
   }
 
   /// Every PER-MARKET topic this app could have put this device on, so that what is no longer wanted can be left.

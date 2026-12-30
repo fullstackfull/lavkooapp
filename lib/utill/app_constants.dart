@@ -335,6 +335,9 @@ class AppConstants {
   static const String langKey = 'lang';
   static const String storefrontCountry = 'gcc_storefront_country';
 
+  /// Where the app keeps whether the shop said it sells in several countries.
+  static const String sellsInSeveralCountries = 'sells_in_several_countries';
+
   /// Every marketing consent decision this device has recorded, as a JSON list in the shape the backend's
   /// `customer_marketing_consents` row holds, and how many of them a server has been told about.
   static const String marketingConsents = 'gcc_marketing_consents';

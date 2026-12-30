@@ -55,8 +55,10 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/controllers/localization_controller.dart';
+import 'package:syriapharmacy/localization/names_of_the_months.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -120,13 +122,12 @@ Future<void> main() async {
   });
 
   if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    await startFirebase(() => Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform));
   }
 
   if (!FlutterDownloader.initialized) {
-    await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+    await FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: false);
   }
   await di.init();
   // Initialize Meta Tracking Service
@@ -474,7 +475,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   locale: localizationController.locale,
                   localizationsDelegates: [
                     AppLocalization.delegate,
-                    GlobalMaterialLocalizations.delegate,
+                    NamesOfTheMonths.delegate,
                     GlobalWidgetsLocalizations.delegate,
                     GlobalCupertinoLocalizations.delegate,
                     FallbackLocalizationDelegate(),

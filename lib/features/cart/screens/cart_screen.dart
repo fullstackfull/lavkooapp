@@ -82,16 +82,24 @@ class CartScreenState extends State<CartScreen> {
 
   Future<void> _load() async {
     final cart = context.read<CartController>();
-    final shipping = context.read<ShippingController>();
     final coupon = context.read<CouponController>();
     if (!context.read<AuthController>().isLoggedIn()) {
       coupon.removePrevCouponData();
     }
     final isKnown = cart.cartList.isNotEmpty || coupon.isApplied;
     await (isKnown ? cart.readAgain() : cart.getCartData(context));
-    if (!mounted) return;
-    cart.setCartData();
-    if (!_isSentByShops) shipping.getAdminShippingMethodList(context);
+    if (mounted) setState(cart.setCartData);
+  }
+
+  /// The page stays while the customer shops on, so this is asked again for every shop that comes into the basket.
+  void _askHowItIsSent(CartBill bill) {
+    final shipping = context.read<ShippingController>();
+    if (_isSentByShops) {
+      shipping.getShippingMethod(
+          context, [for (final group in bill.groups) group.lines]);
+    } else {
+      shipping.getAdminShippingMethodList(context);
+    }
   }
 
   CartBill _billOf(BuildContext context, CartController cart) => CartBill(
@@ -108,11 +116,8 @@ class CartScreenState extends State<CartScreen> {
     final CheckoutSaleGate saleGate =
         Provider.of<StorefrontController>(context).saleGate;
     final bill = _billOf(context, cart);
-    if (cart.getData && _isSentByShops) {
-      context.read<ShippingController>().getShippingMethod(
-          context, [for (final group in bill.groups) group.lines]);
-    }
     final isWaiting = cart.cartLoading;
+    if (cart.getData && !isWaiting) _askHowItIsSent(bill);
     final isEmpty = !isWaiting && cart.cartList.isEmpty;
 
     return LavkooPage(

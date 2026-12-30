@@ -1,12 +1,13 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
 import 'package:syriapharmacy/features/profile/domain/models/profile_model.dart';
 import 'package:syriapharmacy/features/profile/domain/services/profile_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:http/http.dart' as http;
@@ -104,24 +105,15 @@ class ProfileController extends ChangeNotifier with StorefrontChangeAware {
     http.StreamedResponse response = await profileServiceInterface!
         .updateProfile(updateUserModel, pass, file, token,
             marketingConsent: marketingConsent);
+    final said = Upload.sentenceIn(await response.stream.bytesToString());
     _isLoading = false;
     if (response.statusCode == 200) {
-      Map map = jsonDecode(await response.stream.bytesToString());
-      String? message = map["message"];
       _userInfoModel = updateUserModel;
-      responseModel = ResponseModel(message, true);
+      responseModel = ResponseModel(said, true);
       Navigator.of(Get.context!).pop();
     } else {
-      final String responseBody = await response.stream.bytesToString();
-      var decodedData = jsonDecode(responseBody);
-
-      String? errorMessage;
-
-      if (decodedData != null) {
-        errorMessage = decodedData['errors']?[0]?['message'];
-      }
-      responseModel =
-          ResponseModel('${errorMessage ?? response.reasonPhrase}', false);
+      responseModel = ResponseModel(
+          said ?? getTranslated('could_not_be_sent', Get.context!), false);
     }
     notifyListeners();
     return responseModel;

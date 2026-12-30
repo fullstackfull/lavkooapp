@@ -81,6 +81,10 @@ class _FakeSplashService implements SplashServiceInterface {
 
   @override
   bool? showIntro() => false;
+
+  @override
+  void hearWhereTheShopSells(
+      {required bool inSeveralCountries, required bool nothingIsShownYet}) {}
 }
 
 /// J-04.5: the shop's config -- its currencies and its payment methods -- is asked for AGAIN after the customer changes market.

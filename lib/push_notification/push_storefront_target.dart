@@ -30,10 +30,12 @@ class PushStorefrontTarget {
     NotificationBody body, {
     required StorefrontCountry current,
     required List<StorefrontCountry> available,
-    bool enabled = StorefrontConfig.enabled,
+    bool? enabled,
   }) {
     final String? named = body.storefront;
-    if (!enabled || named == null || named == current.code) {
+    if (!(enabled ?? StorefrontConfig.enabled) ||
+        named == null ||
+        named == current.code) {
       return null;
     }
 

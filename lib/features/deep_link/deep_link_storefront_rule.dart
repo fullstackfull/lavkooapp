@@ -72,9 +72,9 @@ class DeepLinkStorefrontTarget {
     required String? named,
     required StorefrontCountry current,
     required List<StorefrontCountry> available,
-    bool storefronts = StorefrontConfig.enabled,
+    bool? storefronts,
   }) {
-    if (!storefronts || named == null) {
+    if (!(storefronts ?? StorefrontConfig.enabled) || named == null) {
       return null;
     }
 

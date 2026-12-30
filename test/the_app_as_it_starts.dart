@@ -23,6 +23,7 @@ import 'package:syriapharmacy/features/storefront/domain/repositories/storefront
 import 'package:syriapharmacy/features/storefront/domain/services/storefront_service.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
 import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
@@ -41,6 +42,9 @@ class TheShop implements HttpClientAdapter {
 
   /// A phone with no network: nothing it asks is answered.
   bool outOfReach = false;
+
+  /// What the switch of the panel says, and null for a server that does not know the question.
+  bool? sellsInSeveralCountries;
 
   int get timesAskedForTheStorefronts => asked
       .where((RequestOptions request) => request.path.contains(storefrontsUri))
@@ -107,7 +111,11 @@ class TheShop implements HttpClientAdapter {
       jsonEncode(options.path.contains(storefrontsUri)
           ? listOfStorefronts
           : options.path.contains(AppConstants.configUri)
-              ? config
+              ? <String, Object?>{
+                  ...config,
+                  if (sellsInSeveralCountries != null)
+                    'sells_in_several_countries': sellsInSeveralCountries,
+                }
               : const <String, Object?>{}),
       200,
       headers: <String, List<String>>{
@@ -129,22 +137,26 @@ class TheAppAsItStarts {
   final StorefrontController storefronts;
   final StorefrontSwitcher switcher;
 
-  /// Starts the app on [shop], from a link when [fromLink] is one. The device keeps what it held unless [device] says what it holds.
+  /// Starts the app on [shop], from a link when [fromLink] is one. The device keeps what it held unless [device] says what it holds, and
+  /// its local database is empty unless [kept] is the one of an earlier start.
   static Future<TheAppAsItStarts> on(
     WidgetTester tester,
     TheShop shop, {
     String? fromLink,
     Map<String, Object>? device,
+    AppDatabase? kept,
   }) async {
     if (device != null) {
       SharedPreferences.setMockInitialValues(device);
     }
     final SharedPreferences preferences = await SharedPreferences.getInstance();
-    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    final AppDatabase database =
-        AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
-    addTearDown(() => StorefrontScope.publish(null));
+    StorefrontConfig.openWith(preferences);
+    final AppDatabase database = kept ?? anEmptyDatabase();
+    addTearDown(() async {
+      SharedPreferences.setMockInitialValues(const <String, Object>{});
+      StorefrontConfig.openWith(await SharedPreferences.getInstance());
+      StorefrontScope.publish(null);
+    });
     _answerForTheRadioOfThePhone(tester);
 
     final DioClient client = DioClient(
@@ -204,6 +216,15 @@ class TheAppAsItStarts {
     await letItRun(tester);
 
     return TheAppAsItStarts._(storefronts, switcher);
+  }
+
+  static AppDatabase anEmptyDatabase() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final AppDatabase database =
+        AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    return database;
   }
 
   /// The start waits on the local database and on the network, which run outside the clock of a test, and on the opening, which runs on it.

@@ -19,5 +19,10 @@ void main() {
     expect(said('+965', '51234567'), isNull);
     expect(said('+20', '1012345678'), isNull);
     expect(said('+963', '944123456'), isNull);
+    expect(said('+39', '3331234567'), isNull);
+    expect(said('+39', '33312'), isNotNull);
+    expect(said('+33', '612345678'), isNull);
+    expect(said('+33', '0756789012'), isNull);
+    expect(said('+33', '61234'), isNotNull);
   });
 }

@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/auth/domain/models/register_model.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
-import 'package:syriapharmacy/data/model/error_response.dart';
 import 'package:syriapharmacy/data/model/response_model.dart';
 import 'package:syriapharmacy/features/auth/domain/models/signup_model.dart';
 import 'package:syriapharmacy/features/auth/domain/models/social_login_model.dart';
@@ -356,7 +355,7 @@ class AuthController with ChangeNotifier {
       notifyListeners();
     } else {
       notifyListeners();
-      responseModel = ResponseModel(apiResponse.error, false);
+      responseModel = ResponseModel(apiResponse.error?.toString(), false);
       ApiChecker.checkApi(apiResponse);
     }
 
@@ -896,14 +895,8 @@ class AuthController with ChangeNotifier {
       responseModel = ResponseModel(apiResponse.response!.data["token"], true);
       // resendTime = (apiResponse.response!.data["resend_time"]);
     } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        errorMessage = errorResponse.errors![0].message;
-      }
-      responseModel = ResponseModel(errorMessage, false);
+      responseModel = ResponseModel(
+          ApiChecker.getError(apiResponse).errors![0].message, false);
     }
     notifyListeners();
     return responseModel;

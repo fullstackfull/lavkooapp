@@ -131,6 +131,9 @@ class ConfigModel {
   List<CompanyReliability>? companyReliability;
   MetaAppTracking? metaAppTracking;
 
+  /// Whether the shop sells in several countries, null where the server does not say.
+  bool? sellsInSeveralCountries;
+
   ConfigModel({
     this.brandSetting,
     this.digitalProductSetting,
@@ -505,6 +508,8 @@ class ConfigModel {
     metaAppTracking = json['meta_app_tracking'] != null
         ? MetaAppTracking.fromJson(json['meta_app_tracking'])
         : null;
+    final Object? sellsInSeveral = json['sells_in_several_countries'];
+    sellsInSeveralCountries = sellsInSeveral is bool ? sellsInSeveral : null;
   }
 
   /// The gateways the screens may offer: the storefront's own where the server answered them, and the global list everywhere else

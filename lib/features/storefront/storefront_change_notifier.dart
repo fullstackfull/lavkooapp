@@ -39,8 +39,8 @@ class StorefrontChangeNotifier {
     required this.clearHttpCache,
     required this.clearLocalCache,
     required this.isSignedIn,
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   /// Forgets the HTTP cache's answers for a storefront, in memory and on disk.
   final void Function(String storefrontCode) clearHttpCache;
@@ -50,9 +50,11 @@ class StorefrontChangeNotifier {
 
   final bool Function() isSignedIn;
 
-  /// While storefronts are off nothing changes and nothing here runs. It defaults to the build flag and is a parameter so both settings
+  final bool? _enabled;
+
+  /// While storefronts are off nothing changes and nothing here runs. It is the shop's own answer unless a test names one, so both settings
   /// can be tested in one run.
-  final bool enabled;
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   final List<StorefrontChangeListener> _listeners =
       <StorefrontChangeListener>[];

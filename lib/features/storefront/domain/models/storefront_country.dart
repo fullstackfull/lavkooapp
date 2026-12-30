@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/features/storefront/domain/models/served_market_name.dart';
+import 'package:syriapharmacy/utill/home_country.dart';
 
 class StorefrontCountry {
   final String code;
@@ -99,9 +100,7 @@ class StorefrontCountry {
   static const StorefrontCountry oman =
       StorefrontCountry(code: 'OM', path: '/om', currency: 'OMR');
 
-  static const StorefrontCountry defaultCountry = saudiArabia;
-
-  static const List<StorefrontCountry> all = [
+  static const List<StorefrontCountry> _ofTheGulf = [
     saudiArabia,
     unitedArabEmirates,
     kuwait,
@@ -109,6 +108,35 @@ class StorefrontCountry {
     bahrain,
     oman,
   ];
+
+  /// The storefront of the shop's own country, the one that may sell before the shop has said anything.
+  static StorefrontCountry get defaultCountry => all
+      .firstWhere((storefront) => storefront.code == HomeCountry.current.code);
+
+  /// The storefronts the app was released with: the shop's own country and the six of the Gulf.
+  static List<StorefrontCountry> get all => _knownFrom.putIfAbsent(
+      HomeCountry.current.code, () => _knownAt(HomeCountry.current));
+
+  static final Map<String, List<StorefrontCountry>> _knownFrom = {};
+
+  static List<StorefrontCountry> _knownAt(HomeCountry home) =>
+      home.code == saudiArabia.code
+          ? _ofTheGulf
+          : List<StorefrontCountry>.unmodifiable([
+              StorefrontCountry(
+                code: home.code,
+                path: '/${home.code.toLowerCase()}',
+                currency: home.currency,
+                sellable: true,
+              ),
+              for (final storefront in _ofTheGulf)
+                if (storefront.code != home.code)
+                  StorefrontCountry(
+                    code: storefront.code,
+                    path: storefront.path,
+                    currency: storefront.currency,
+                  ),
+            ]);
 
   /// The storefront a customer falls back to when the one they chose is not one of [storefronts]: the one the server's answer named its
   /// default, and [defaultCountry] when it named none, named a country it did not list, or has not answered yet. The constant is the
@@ -128,7 +156,7 @@ class StorefrontCountry {
   /// Reads one entry of `GET /api/v1/storefronts`: `{country, path, currency, is_default, sellable}`.
   ///
   /// The server sends `path` without a leading slash and leaves `sellable` out while storefronts are off there. A `sellable` that is
-  /// missing or is not a boolean keeps the built-in answer for that country (Saudi Arabia may sell, every other storefront is
+  /// missing or is not a boolean keeps the built-in answer for that country (the shop's own may sell, every other storefront is
   /// browse-only), so an answer that says nothing never opens a storefront.
   ///
   /// [answeredDefaultCode] is what the answer the entry came in says its default storefront is: a country code, or the empty code when it
@@ -172,14 +200,14 @@ class StorefrontCountry {
       isDefault: answeredDefaultCode != null
           ? code == answeredDefaultCode
           : rawIsDefault is bool && rawIsDefault,
-      stopMode: stopMode != null && _stopModes.contains(stopMode)
-          ? stopMode
-          : null,
+      stopMode:
+          stopMode != null && _stopModes.contains(stopMode) ? stopMode : null,
       stopMessage: _text(entry['stop_message']),
       stopUntil: _text(entry['stop_until']),
-      redirectTo: destination != null && _countryCodePattern.hasMatch(destination)
-          ? destination
-          : null,
+      redirectTo:
+          destination != null && _countryCodePattern.hasMatch(destination)
+              ? destination
+              : null,
       languages: _languages(entry['languages']),
       defaultLanguage: _language(entry['default_language']),
       servedName: ServedMarketName.fromJson(entry),

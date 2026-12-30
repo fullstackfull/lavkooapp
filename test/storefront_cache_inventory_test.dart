@@ -168,6 +168,8 @@ void main() {
           'not storefront data: the language\'s country',
       'lib/theme/controllers/theme_controller.dart::AppConstants.theme':
           'not storefront data: dark mode',
+      'lib/features/storefront/storefront_config.dart::AppConstants.sellsInSeveralCountries':
+          'not storefront data: whether the shop sells in several countries at all, as it said last',
       'lib/theme/controllers/experience_controller.dart::_lookKey':
           'storefront-aware: the colours, corners and movement of the last theme seen of that storefront, for the first frame of the next launch; no product, price or word',
       'lib/theme/controllers/experience_controller.dart::_motionKey':

@@ -53,6 +53,15 @@ class SupportTicketController extends ChangeNotifier {
     return response;
   }
 
+  /// What a customer who left asked the shop is nobody else's to read.
+  void forget() {
+    _supportTicketList = null;
+    _supportReplyList = null;
+    _couldNotRead = false;
+    _forgetPictures();
+    notifyListeners();
+  }
+
   void _forgetPictures() {
     _pickedImageFiles = [];
     pickedImageFileStored = [];

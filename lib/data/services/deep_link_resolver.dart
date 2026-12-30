@@ -119,15 +119,15 @@ class DeepLinkResolver {
 
   /// The offline reading of a link: the published paths, and nothing invented.
   ///
-  /// [storefronts] is whether this build knows about markets at all, and defaults to the build's own
-  /// switch, the way `OrderMarket` already takes it. While it is off a market's path is not a path
+  /// [storefronts] is whether the app knows about markets at all, and is the shop's own answer where
+  /// none is given, the way `OrderMarket` already takes it. While it is off a market's path is not a path
   /// this app knows, exactly as before: `/ae/product/x` is left to the browser rather than silently
   /// opening a product under whatever market the customer is on.
   ///
   /// [markets] is the list the shop last answered with, and it alone says which paths are markets.
   /// The six of the build stand in for it on a device the shop has never answered.
   static ResolvedDeepLink readLocally(Uri uri,
-      {bool storefronts = StorefrontConfig.enabled,
+      {bool? storefronts,
       List<StorefrontCountry> markets = const <StorefrontCountry>[]}) {
     final segments =
     uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
@@ -137,7 +137,9 @@ class DeepLinkResolver {
     // unprefixed one is, so one reading serves both and a prefixed link can never mean something a
     // bare link does not.
     final String? storefront =
-        storefronts && segments.isNotEmpty ? _marketAt(segments.first, markets) : null;
+        (storefronts ?? StorefrontConfig.enabled) && segments.isNotEmpty
+            ? _marketAt(segments.first, markets)
+            : null;
     if (storefront != null) {
       segments.removeAt(0);
     }

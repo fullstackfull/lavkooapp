@@ -37,9 +37,9 @@ class PushMarketMaintenance {
   /// to disagree about the case of a market code.
   static Future<void>? reaskTheServer(
     BuildContext? context, {
-    bool enabled = StorefrontConfig.enabled,
+    bool? enabled,
   }) {
-    if (!enabled) {
+    if (!(enabled ?? StorefrontConfig.enabled)) {
       return null;
     }
 

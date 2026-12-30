@@ -19,6 +19,7 @@ import 'package:syriapharmacy/features/storefront/storefront_choice.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
 import 'package:syriapharmacy/localization/app_localization.dart';
+import 'package:syriapharmacy/localization/names_of_the_months.dart';
 import 'package:syriapharmacy/main.dart' show navigatorKey;
 import 'package:syriapharmacy/theme/controllers/theme_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -39,8 +40,7 @@ Map<String, dynamic> languageFile(String code) =>
 String words(String code, String key) => languageFile(code)[key] as String;
 
 class _FileLocalization extends AppLocalization {
-  _FileLocalization(super.locale)
-      : _values = languageFile(locale.languageCode);
+  _FileLocalization(super.locale) : _values = languageFile(locale.languageCode);
 
   final Map<String, dynamic> _values;
 
@@ -65,7 +65,7 @@ class FileLocalizationsDelegate extends LocalizationsDelegate<AppLocalization> {
 const List<LocalizationsDelegate<dynamic>> appLocalizations =
     <LocalizationsDelegate<dynamic>>[
   FileLocalizationsDelegate(),
-  GlobalMaterialLocalizations.delegate,
+  NamesOfTheMonths.delegate,
   GlobalWidgetsLocalizations.delegate,
   GlobalCupertinoLocalizations.delegate,
 ];

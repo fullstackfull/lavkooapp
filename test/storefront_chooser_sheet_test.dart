@@ -260,6 +260,10 @@ void main() {
         'storefront_name_qa',
         'storefront_name_bh',
         'storefront_name_om',
+        'storefront_name_iq',
+        'storefront_name_sy',
+        'storefront_name_it',
+        'storefront_name_fr',
       ];
 
       for (final String language in <String>['en', 'ar', 'bn', 'es', 'hi']) {
