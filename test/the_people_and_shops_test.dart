@@ -163,6 +163,29 @@ void main() {
     expect(server.asked, isEmpty, reason: 'the section brought its people');
   });
 
+  testWidgets('a mosaic shows the first person large, the others around',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await draw(
+        tester,
+        _section('identity_rail', {
+          'style': 'mosaic',
+          'people': [
+            for (final name in const ['Noura', 'Hind', 'Sara'])
+              {..._noura, 'slug': name.toLowerCase(), 'name': name},
+          ],
+        }));
+    expect(tester.takeException(), isNull);
+    final widths = [
+      for (final card in find.byType(IdentityCard).evaluate()) card.size!.width
+    ];
+    expect(widths, hasLength(3));
+    expect(widths.first, greaterThan(widths[1] * 1.9));
+    expect(widths[1], widths[2]);
+  });
+
   testWidgets('a list goes on to its next page and is asked by name',
       (tester) async {
     await show(

@@ -50,7 +50,8 @@ class _People extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = section.settings;
     final kind = IdentityKind.fromJson(settings.raw['people_kind']);
-    final isGrid = settings.string('style') == 'grid';
+    final isMosaic = settings.string('style') == 'mosaic';
+    final isGrid = settings.string('style') == 'grid' || isMosaic;
     final width = IdentityListCard.widthIn(MediaQuery.sizeOf(context).width);
 
     return ThemeSectionShell(
@@ -71,7 +72,8 @@ class _People extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
                   child: IdentityGrid(people,
-                      columns: settings.integer('columns', 2)),
+                      columns: isMosaic ? 2 : settings.integer('columns', 2),
+                      isFirstLarge: isMosaic),
                 )
               : IdentityRail(people),
     );
