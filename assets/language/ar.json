@@ -3173,5 +3173,7 @@
   "results_for": "نتائج البحث عن {words}",
   "nothing_of_this_name_here": "لا يوجد منتج بهذا الاسم في هذا المتجر",
   "small_shop_is_closed": "هذا المتجر مغلق الآن",
-  "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن"
+  "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن",
+  "use_a_saved_address": "استخدام عنوان محفوظ",
+  "area_street_and_landmark": "المنطقة / الشارع / أقرب علامة مميزة"
 }

@@ -27,12 +27,16 @@ class ShippingDetailsWidget extends StatelessWidget {
   /// What goes there.
   final List<CartModel> products;
 
+  /// What stands right under the door, such as the way to another address.
+  final Widget? below;
+
   const ShippingDetailsWidget({
     super.key,
     required this.hasPhysical,
     required this.billingAddress,
     required this.passwordFormKey,
     this.products = const [],
+    this.below,
   });
 
   @override
@@ -59,6 +63,7 @@ class ShippingDetailsWidget extends StatelessWidget {
                     fromGuest: isGuest)
                 : RouterHelper.getSavedAddressListRoute(fromGuest: isGuest),
           ),
+        if (below case final below?) below,
         if (isGuest) CreateAccountWidget(formKey: passwordFormKey),
       ]);
     });

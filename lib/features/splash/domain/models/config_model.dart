@@ -5,8 +5,12 @@ import 'package:syriapharmacy/features/storefront/storefront_gateways.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/currency_decimals.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
 
 class ConfigModel {
+  /// The features the owner has switched on for this app.
+  Capabilities capabilities = Capabilities.none;
+
   String? brandSetting;
   String? digitalProductSetting;
   int? systemDefaultCurrency;
@@ -348,6 +352,7 @@ class ConfigModel {
       decimalPointSettings = 1;
     }
 
+    capabilities = Capabilities.fromConfig(json);
     inhouseSelectedShippingType = json['inhouse_selected_shipping_type'];
     billingInputByCustomer = json['billing_input_by_customer'];
     minimumOrderLimit = json['minimum_order_limit'];

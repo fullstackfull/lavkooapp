@@ -976,6 +976,7 @@ class RouterHelper {
   static String getOfflinePaymentScreen({
     required double payableAmount,
     required Function callback,
+    bool isOnOnePage = false,
     RouteAction? action,
   }) {
     final params = <String, String>{
@@ -989,6 +990,7 @@ class RouterHelper {
       route: action,
       extra: {
         'callback': callback,
+        'isOnOnePage': isOnOnePage,
       },
     );
   }
@@ -1827,6 +1829,7 @@ class RouterHelper {
               return OfflinePaymentScreen(
                 payableAmount: double.parse(ticketParam.toString()),
                 callback: extra!['callback'] as Function,
+                isOnOnePage: extra['isOnOnePage'] == true,
               );
             }),
         FadeGoRoute(

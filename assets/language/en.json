@@ -3117,5 +3117,7 @@
   "results_for": "Results for {words}",
   "nothing_of_this_name_here": "Nothing of this name is in this shop",
   "small_shop_is_closed": "This shop is closed now",
-  "nothing_in_this_shop_yet": "There is nothing in this shop now"
+  "nothing_in_this_shop_yet": "There is nothing in this shop now",
+  "use_a_saved_address": "Use a saved address",
+  "area_street_and_landmark": "Area / street / nearest landmark"
 }

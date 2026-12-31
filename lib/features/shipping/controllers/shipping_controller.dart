@@ -118,9 +118,13 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
   bool _isForgotten(List<ShippingModel> asked) =>
       !identical(asked, _shippingList);
 
-  Future<void> getAdminShippingMethodList(BuildContext context) async {
+  /// By which ways the shop itself brings the whole basket, and which of them is chosen. Where none is and [takesTheFirst], the first of
+  /// them is, so that the customer has nothing to say before ordering; refused, it is left to the customer.
+  Future<void> getAdminShippingMethodList(BuildContext context,
+      {bool takesTheFirst = false}) async {
     _isLoading = true;
-    Provider.of<CartController>(context, listen: false).getCartDataLoaded();
+    final cart = Provider.of<CartController>(context, listen: false)
+      ..getCartDataLoaded();
     final asked = _shippingList = [];
     await getChosenShippingMethod(context);
     if (_isForgotten(asked)) return;
@@ -149,6 +153,22 @@ class ShippingController extends ChangeNotifier with StorefrontChangeAware {
       }
 
       _shippingList![0].shippingIndex = index;
+
+      if (takesTheFirst &&
+          index == -1 &&
+          shippingMethodList.isNotEmpty &&
+          cart.cartList.isNotEmpty) {
+        final ApiResponseModel answer = await shippingServiceInterface
+            .addShippingMethod(shippingMethodList.first.id, 'all_cart_group');
+        if (_isForgotten(asked)) return;
+        if (answer.response?.statusCode == 200 &&
+            _refusalMessage(answer) == null) {
+          await Future.wait(
+              [cart.readAgain(), getChosenShippingMethod(Get.context!)]);
+          if (_isForgotten(asked)) return;
+          _shippingList![0].shippingIndex = 0;
+        }
+      }
     } else {
       ApiChecker.checkApi(apiResponse);
     }

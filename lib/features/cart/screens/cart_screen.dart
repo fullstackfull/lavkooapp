@@ -20,6 +20,7 @@ import 'package:syriapharmacy/features/identities/widgets/way_back_to_the_small_
 import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/storefront/checkout_sale_gate.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -92,14 +93,19 @@ class CartScreenState extends State<CartScreen> {
     if (mounted) setState(cart.setCartData);
   }
 
-  /// The page stays while the customer shops on, so this is asked again for every shop that comes into the basket.
+  /// The page stays while the customer shops on, so this is asked again for every shop that comes into the basket. Where an order is made on
+  /// one page, one that goes one way takes the first there is while none was chosen, and the customer is not asked for it.
   void _askHowItIsSent(CartBill bill) {
     final shipping = context.read<ShippingController>();
     if (_isSentByShops) {
       shipping.getShippingMethod(
           context, [for (final group in bill.groups) group.lines]);
     } else {
-      shipping.getAdminShippingMethodList(context);
+      shipping.getAdminShippingMethodList(context,
+          // Otherwise the products or their categories say what sending them costs, and there is no way to choose.
+          takesTheFirst:
+              _config.capabilities.has(Capabilities.orderOnOnePage) &&
+                  _config.inhouseSelectedShippingType == 'order_wise');
     }
   }
 
