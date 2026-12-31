@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 /// Decides which panes of glass may really blur what is behind them.
 ///
@@ -9,9 +10,14 @@ import 'package:flutter/scheduler.dart';
 /// blurred at once, the ones that have been on screen longest first, and none at all on a phone
 /// that shows it cannot keep up. A pane that is refused looks the same and is only less clear.
 class GlassBudget extends ChangeNotifier {
-  GlassBudget();
+  GlassBudget({PhoneStrength? phone}) : _phone = phone ?? PhoneStrength() {
+    _phone.addListener(_announce);
+  }
 
-  static final GlassBudget instance = GlassBudget();
+  static final GlassBudget instance =
+      GlassBudget(phone: PhoneStrength.instance);
+
+  final PhoneStrength _phone;
 
   /// The answer the device would give, forced in a test.
   @visibleForTesting
@@ -22,9 +28,11 @@ class GlassBudget extends ChangeNotifier {
   /// Nine frames in ten should be drawn within this.
   static const Duration _budgetOfAFrame = Duration(milliseconds: 16);
 
+  /// Later than this, and every other frame is missed.
+  static const Duration _farTooLong = Duration(milliseconds: 33);
+
   final List<Object> _visible = [];
   final List<Duration> _frames = [];
-  bool _isTooSlow = false;
   bool _isWatching = false;
   int _slowWindows = 0;
   bool _isAnnouncing = false;
@@ -47,7 +55,8 @@ class GlassBudget extends ChangeNotifier {
 
   bool get isDeviceWeak =>
       debugDeviceIsWeak ??
-      (_isTooSlow || (!kIsWeb && Platform.numberOfProcessors < 4));
+      (_phone.level != Strength.strong ||
+          (!kIsWeb && Platform.numberOfProcessors < 4));
 
   /// Weighs one run of frames. One slow run may be a page opening; two are the phone's answer.
   @visibleForTesting
@@ -57,7 +66,7 @@ class GlassBudget extends ChangeNotifier {
     _slowWindows = slow > _budgetOfAFrame ? _slowWindows + 1 : 0;
     if (_slowWindows < 2) return;
 
-    _isTooSlow = true;
+    _phone.isTooSlow(greatly: slow > _farTooLong);
     if (_isWatching) {
       SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     }

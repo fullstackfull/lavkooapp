@@ -158,7 +158,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   void _leave() {
-    if (widget.isNotification || !Navigator.of(context).canPop()) {
+    if (!Navigator.of(context).canPop()) {
       RouterHelper.getDashboardRoute(
           action: RouteAction.pushNamedAndRemoveUntil);
     } else {
@@ -196,8 +196,8 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   @override
-  Widget build(BuildContext context) => WearsASmallShop(
-      slug: widget.inside, child: Builder(builder: _whole));
+  Widget build(BuildContext context) =>
+      WearsASmallShop(slug: widget.inside, child: Builder(builder: _whole));
 
   Widget _whole(BuildContext context) {
     final details = context.watch<ProductDetailsController>();
@@ -207,7 +207,7 @@ class _ProductDetailsState extends State<ProductDetails> {
     final choice = product == null ? null : details.choiceOf(product);
 
     return PopScope(
-      canPop: Navigator.canPop(context) && !widget.isNotification,
+      canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (hasLeft, _) {
         if (!hasLeft) _leave();
       },

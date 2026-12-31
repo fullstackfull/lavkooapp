@@ -1,6 +1,6 @@
 The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_customer_v1_shapes.sh.
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
-backend branch: claude/fix-one-country-stores
-backend commit: edaea6caf2b05bfaedbe886bf4aa84121d809a2d
+backend branch: claude/stage4-app
+backend commit: 5b4d2b51d19c418dd9d2ca3a23402c8723e2eada
 copied files:   12

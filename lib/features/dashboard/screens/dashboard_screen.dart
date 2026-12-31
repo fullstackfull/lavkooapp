@@ -22,6 +22,7 @@ import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.da
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/search_product/controllers/search_product_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/connection.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/main.dart';
@@ -115,6 +116,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
 
     NetworkInfo.checkConnectivity(context);
     HowFresh.isBack.addListener(_askAgain);
+    Connection.isBack.addListener(_askAgain);
     _secrets.cameLate.addListener(_isKnownNow);
   }
 
@@ -132,6 +134,7 @@ class DashBoardScreenState extends State<DashBoardScreen> {
   @override
   void dispose() {
     HowFresh.isBack.removeListener(_askAgain);
+    Connection.isBack.removeListener(_askAgain);
     _secrets.cameLate.removeListener(_isKnownNow);
     super.dispose();
   }

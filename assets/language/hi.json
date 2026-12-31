@@ -1130,5 +1130,16 @@
   "results_for": "{words} के परिणाम",
   "nothing_of_this_name_here": "इस नाम का कुछ भी इस दुकान में नहीं है",
   "small_shop_is_closed": "यह दुकान अभी बंद है",
-  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है"
+  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है",
+  "notices_of_orders": "ऑर्डर और वॉलेट",
+  "notices_of_chat": "संदेश",
+  "notices_of_offers": "ऑफ़र और समाचार",
+  "this_part_did_not_open": "यह हिस्सा नहीं खुला",
+  "your_shipments": "आपके पार्सल",
+  "shipment": "पार्सल",
+  "this_parcel_holds_a_part_of_your_order_only": "इस पार्सल में आपके ऑर्डर का केवल एक हिस्सा है।",
+  "follow_the_parcel": "इस पार्सल को ट्रैक करें",
+  "delete_request_title": "क्या आप यह अनुरोध हटाना चाहते हैं?",
+  "delete_request_note": "इसमें लिखी हर बात और तस्वीरें भी हट जाएँगी।",
+  "the_request_is_deleted": "अनुरोध हटा दिया गया है"
 }

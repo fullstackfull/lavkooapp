@@ -15,7 +15,11 @@ import 'package:syriapharmacy/utill/home_country.dart';
 
 /// A server of the time before the port: it lists its currencies by their numbers, and the shop's own is not the first of them.
 class _ServerThatListsThePoundFirst implements SplashServiceInterface {
-  String kept = '';
+  _ServerThatListsThePoundFirst(
+      {this.model = 'single_currency', this.kept = ''});
+
+  final String model;
+  String kept;
 
   @override
   Future<dynamic> getConfig() async =>
@@ -24,6 +28,7 @@ class _ServerThatListsThePoundFirst implements SplashServiceInterface {
         statusCode: 200,
         data: <String, dynamic>{
           'system_default_currency': 9,
+          'currency_model': model,
           'currency_list': <Map<String, dynamic>>[
             <String, dynamic>{
               'id': 8,
@@ -50,7 +55,7 @@ class _ServerThatListsThePoundFirst implements SplashServiceInterface {
       ApiResponseModel.withError('not asked for here');
 
   @override
-  String getCurrency() => '';
+  String getCurrency() => kept;
 
   @override
   void setCurrency(String currencyCode) => kept = currencyCode;
@@ -91,9 +96,10 @@ void main() {
   });
 
   Future<_ServerThatListsThePoundFirst> openIn(
-      WidgetTester tester, HomeCountry country) async {
+      WidgetTester tester, HomeCountry country,
+      {String model = 'single_currency', String kept = ''}) async {
     HomeCountry.current = country;
-    final server = _ServerThatListsThePoundFirst();
+    final server = _ServerThatListsThePoundFirst(model: model, kept: kept);
     controller = SplashController(
         splashServiceInterface: server, localDatabase: database);
     await tester.pumpWidget(
@@ -126,5 +132,33 @@ void main() {
 
     expect(controller.myCurrency?.code, 'SYP');
     expect(server.kept, 'SYP');
+  });
+
+  const iraq = HomeCountry(code: 'IQ', currency: 'IQD');
+
+  testWidgets('where a customer may choose, what they chose stays',
+      (WidgetTester tester) async {
+    final server =
+        await openIn(tester, iraq, model: 'multi_currency', kept: 'SYP');
+    expect(controller.mayChooseCurrency, isTrue);
+    expect(controller.myCurrency?.code, 'SYP');
+
+    controller.setCurrency(1);
+    expect(controller.myCurrency?.code, 'IQD');
+    expect(server.kept, 'IQD');
+  });
+
+  testWidgets('who chose nothing goes on with what the shop names',
+      (WidgetTester tester) async {
+    final server = await openIn(tester, iraq, model: 'multi_currency');
+    expect(controller.myCurrency?.code, 'IQD');
+    expect(server.kept, isEmpty);
+  });
+
+  testWidgets('a shop of one currency offers no choice',
+      (WidgetTester tester) async {
+    await openIn(tester, iraq, kept: 'SYP');
+    expect(controller.mayChooseCurrency, isFalse);
+    expect(controller.myCurrency?.code, 'IQD');
   });
 }

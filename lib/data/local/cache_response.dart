@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/features/storefront/storefront_cache_key.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
 import 'package:syriapharmacy/helper/private_files.dart';
@@ -13,8 +14,19 @@ class CacheResponse extends Table {
   BoolColumn get isSuccess => boolean().withDefault(const Constant(true))(); // Change to BoolColumn
 }
 
+/// The answers the client may show again. [key] names the storefront and the language itself.
+@DataClassName('KeptRow')
+class KeptAnswerRows extends Table {
+  TextColumn get key => text()();
+  TextColumn get body => text()();
+  IntColumn get size => integer()();
+  DateTimeColumn get since => dateTime()();
 
-@DriftDatabase(tables: [CacheResponse])
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [CacheResponse, KeptAnswerRows])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -22,7 +34,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (migrator, from, to) async {
+          if (from < 2) await migrator.createTable(keptAnswerRows);
+        },
+      );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -132,4 +151,77 @@ class AppDatabase extends _$AppDatabase {
 
 
 
+}
+
+/// [KeptAnswers] in a table of the app's database: read one at a time, away from the thread that draws, and never more than
+/// [KeptAnswersLimit] allows.
+class KeptInTheDatabase implements KeptAnswers {
+  KeptInTheDatabase(this._database);
+
+  final AppDatabase _database;
+
+  /// How much may come in before the whole is weighed again.
+  static const int _betweenWeighings = KeptAnswersLimit.one;
+  int _cameIn = 0;
+
+  $KeptAnswerRowsTable get _rows => _database.keptAnswerRows;
+
+  @override
+  Future<KeptAnswer?> of(String key) async {
+    final KeptRow? row = await (_database.select(_rows)
+          ..where((row) => row.key.equals(key)))
+        .getSingleOrNull();
+
+    return row == null ? null : (body: row.body, since: row.since);
+  }
+
+  @override
+  Future<void> keep(String key, String body, {required DateTime since}) async {
+    if (body.length > KeptAnswersLimit.one) return _forget([key]);
+
+    await _database.into(_rows).insertOnConflictUpdate(
+        KeptRow(key: key, body: body, size: body.length, since: since));
+    _cameIn += body.length;
+    if (_cameIn >= _betweenWeighings) await tidy(now: since);
+  }
+
+  @override
+  Future<void> forgetAll() => _database.delete(_rows).go();
+
+  @override
+  Future<void> forgetStorefront(String code) async => _forget([
+        for (final String key in await _keys())
+          if (StorefrontCacheKey.isScopedTo(key, storefrontCode: code)) key
+      ]);
+
+  /// What is too old goes, and then the oldest of the rest until it fits.
+  Future<void> tidy({required DateTime now}) async {
+    _cameIn = 0;
+    await (_database.delete(_rows)
+          ..where((row) =>
+              row.since.isSmallerThanValue(now.subtract(KeptAnswersLimit.age))))
+        .go();
+
+    final sizes = _database.selectOnly(_rows)
+      ..addColumns([_rows.key, _rows.size])
+      ..orderBy([OrderingTerm.desc(_rows.since)]);
+    int held = 0;
+    final List<String> tooMuch = [
+      for (final row in await sizes.get())
+        if ((held += row.read(_rows.size)!) > KeptAnswersLimit.all)
+          row.read(_rows.key)!
+    ];
+    await _forget(tooMuch);
+  }
+
+  Future<List<String>> _keys() async {
+    final keys = _database.selectOnly(_rows)..addColumns([_rows.key]);
+
+    return [for (final row in await keys.get()) row.read(_rows.key)!];
+  }
+
+  Future<void> _forget(List<String> keys) async {
+    if (keys.isEmpty) return;
+    await (_database.delete(_rows)..where((row) => row.key.isIn(keys))).go();
+  }
 }

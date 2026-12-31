@@ -137,6 +137,24 @@ class SupportTicketController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes a request away for good, on the customer's word. The list lets go of it once the shop has.
+  Future<bool> deleteSupportTicket(int? ticketID) async {
+    final ApiResponseModel answer = await supportTicketServiceInterface
+        .deleteSupportTicket(ticketID.toString());
+    final bool isGone = answer.response?.statusCode == 200;
+    if (isGone) {
+      _supportTicketList =
+          _supportTicketList?.where((one) => one.id != ticketID).toList();
+      showCustomSnackBarWidget(
+          getTranslated('the_request_is_deleted', Get.context!), Get.context!,
+          snackBarType: SnackBarType.success);
+    } else {
+      ApiChecker.checkApi(answer);
+    }
+    notifyListeners();
+    return isGone;
+  }
+
   List<String> priority = ['urgent', 'high', 'medium', 'low'];
   int selectedPriorityIndex = -1;
 

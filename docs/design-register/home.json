@@ -3,7 +3,7 @@
     "family": "home",
     "kind": "page",
     "holds": {
-      "lists": 7,
+      "lists": 8,
       "opens": [
         "NotLoggedInBottomSheetWidget",
         "ProductSigns.open"

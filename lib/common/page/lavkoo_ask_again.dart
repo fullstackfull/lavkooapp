@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_if_reached.dart';
+import 'package:syriapharmacy/helper/connection.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
 
@@ -25,6 +26,22 @@ class _LavkooAskAgainState extends State<LavkooAskAgain> {
   static const double _size = 176;
 
   bool _isAsking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Connection.isBack.addListener(_connectionIsBack);
+  }
+
+  @override
+  void dispose() {
+    Connection.isBack.removeListener(_connectionIsBack);
+    super.dispose();
+  }
+
+  void _connectionIsBack() {
+    if (mounted && !_isAsking) _ask();
+  }
 
   Future<void> _ask() async {
     setState(() => _isAsking = true);
