@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/privacy/widgets/privacy_settings_entries.
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
+import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
@@ -258,7 +259,12 @@ void main() {
             'starts_before_the_answer': starts,
           },
           page: const Scaffold(body: PrivacySettingsEntries()));
-      expect(find.text(words('en', starts ? 'yes' : 'no')), findsNWidgets(2));
+      // Where the shop sells in several countries, the row of offers by push is in the sheet of all channels.
+      final int rows = StorefrontConfig.enabled ? 1 : 2;
+      expect(
+          find.text(words('en', starts ? 'yes' : 'no')), findsNWidgets(rows));
+      expect(find.text(words('en', 'privacy_push_entry')),
+          findsNWidgets(rows - 1));
 
       await tester.tap(find.text(words('en', 'privacy_measuring_entry')));
       await TheWholeApp.letItRun(tester);
@@ -266,8 +272,9 @@ void main() {
       await TheWholeApp.letItRun(tester);
       expect(PrivacyConsent(app.settings).answer, !starts);
       expect(PrivacyConsent(app.settings).mayMeasure, !starts);
-      expect(find.text(words('en', 'yes')), findsOneWidget);
-      expect(find.text(words('en', 'no')), findsOneWidget);
+      expect(find.text(words('en', starts ? 'no' : 'yes')), findsOneWidget);
+      expect(find.text(words('en', starts ? 'yes' : 'no')),
+          findsNWidgets(rows - 1));
     });
   }
 }
