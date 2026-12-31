@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/notification_helper.dart';
@@ -69,7 +70,7 @@ class LaunchPush {
         addressToTell(body.toldWhenOpened, shop: AppConstants.baseUrl);
     if (address == null) return;
     try {
-      await http.get(address, headers: const {
+      await http.get(Uri.parse(onlyHttps('$address')), headers: const {
         'Accept': 'application/json'
       }).timeout(const Duration(seconds: 10));
     } catch (_) {}
