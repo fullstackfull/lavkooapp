@@ -1117,5 +1117,16 @@
   "page_no_longer_here": "এই পাতাটি আর নেই",
   "watch_the_film": "ভিডিও দেখুন",
   "share": "শেয়ার করুন",
-  "video": "ভিডিও"
+  "video": "ভিডিও",
+  "shop_of_name": "{name} এর দোকান",
+  "search_in_this_small_shop": "এই দোকানে খুঁজুন",
+  "in_your_basket": "আপনার ঝুড়িতে",
+  "to_the_basket": "ঝুড়িতে যান",
+  "your_order_is_with": "আপনার অর্ডার {shop} এর সঙ্গে",
+  "back_to_the_shop_of": "{name} এর দোকানে ফিরে যান",
+  "each_product_names_its_seller": "প্রতিটি পণ্যে বিক্রেতার নাম লেখা আছে।",
+  "results_for": "{words} এর ফলাফল",
+  "nothing_of_this_name_here": "এই নামে এই দোকানে কিছু নেই",
+  "small_shop_is_closed": "এই দোকানটি এখন বন্ধ",
+  "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই"
 }

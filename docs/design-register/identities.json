@@ -20,6 +20,17 @@
     "state": "composed",
     "composed": "Their own scene goes out into the night with the portrait and the name at its foot, and what they chose follows with its step and their words."
   },
+  "lib/features/identities/screens/small_shop_screen.dart#SmallShopScreen": {
+    "family": "identities",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The head of its owner in the colours of the shop, a field that looks among their goods alone, the names of their lists, and the basket at its foot."
+  },
   "lib/features/identities/widgets/identity_section_renderer.dart#identity_feature": {
     "family": "identities",
     "kind": "section",

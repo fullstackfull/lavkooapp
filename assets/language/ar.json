@@ -3162,5 +3162,16 @@
   "search_by_name": "ابحث بالاسم",
   "nobody_here_yet": "لا يوجد أحد هنا بعد",
   "page_no_longer_here": "هذه الصفحة لم تعد متاحة",
-  "watch_the_film": "شاهد الفيديو"
+  "watch_the_film": "شاهد الفيديو",
+  "shop_of_name": "متجر {name}",
+  "search_in_this_small_shop": "ابحث في هذا المتجر",
+  "in_your_basket": "في السلة",
+  "to_the_basket": "إلى السلة",
+  "your_order_is_with": "طلبك مع {shop}",
+  "back_to_the_shop_of": "العودة إلى متجر {name}",
+  "each_product_names_its_seller": "اسم البائع مكتوب عند كل منتج.",
+  "results_for": "نتائج البحث عن {words}",
+  "nothing_of_this_name_here": "لا يوجد منتج بهذا الاسم في هذا المتجر",
+  "small_shop_is_closed": "هذا المتجر مغلق الآن",
+  "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart' show DioException;
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
+import 'package:syriapharmacy/features/identities/domain/small_shops.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// An answer of the shop: what came, that it is not there (any more), or that nobody answered.
@@ -22,12 +23,15 @@ class IdentityShop {
   static bool get isOn => kinds.value != null;
 
   /// What the config of the shop, or of the country the customer went to, says under `identities`.
-  static void hear(Object? told) => kinds.value = told is! Map
-      ? null
-      : [
-          if (told['kinds'] case final List<dynamic> all)
-            ...all.map(IdentityKind.fromJson).nonNulls,
-        ];
+  static void hear(Object? told) {
+    kinds.value = told is! Map
+        ? null
+        : [
+            if (told['kinds'] case final List<dynamic> all)
+              ...all.map(IdentityKind.fromJson).nonNulls,
+          ];
+    if (!isOn) SmallShops.forget();
+  }
 
   Future<IdentityAnswer<IdentityList>> list(String kind,
           {int page = 1, String words = ''}) =>
@@ -37,8 +41,22 @@ class IdentityShop {
         if (words.isNotEmpty) 'q': words,
       });
 
-  Future<IdentityAnswer<IdentityPage>> page(String slug) =>
-      _ask('/${Uri.encodeComponent(slug)}', IdentityPage.fromJson);
+  Future<IdentityAnswer<IdentityPage>> page(String slug) async {
+    final answer =
+        await _ask('/${Uri.encodeComponent(slug)}', IdentityPage.fromJson);
+    if (answer.came != null || answer.isGone) {
+      SmallShops.hear(slug, answer.came?.smallShop);
+    }
+    return answer;
+  }
+
+  /// The products of the small shop of [slug], or those [words] find in it. Gone while it is closed.
+  Future<IdentityAnswer<SmallShopGoods>> goods(String slug,
+          {int page = 1, String words = ''}) =>
+      _ask('/${Uri.encodeComponent(slug)}/goods', SmallShopGoods.fromJson, {
+        'page': page,
+        if (words.isNotEmpty) 'q': words,
+      });
 
   Future<List<Identity>> called(String words) async =>
       (await _ask('', _people, {'q': words})).came ?? const [];

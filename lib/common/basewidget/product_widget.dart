@@ -9,6 +9,7 @@ import 'package:syriapharmacy/common/page/lavkoo_stepper.dart';
 import 'package:syriapharmacy/core/animations/app_animations.dart';
 import 'package:syriapharmacy/features/dynamic_theme/screens/dynamic_home_view.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
+import 'package:syriapharmacy/features/identities/widgets/in_a_small_shop.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.dart';
 import 'package:syriapharmacy/helper/color_helper.dart';
@@ -184,6 +185,7 @@ class _ProductWidgetState extends State<ProductWidget> with OrdersFromACard {
           slug: widget.productModel.slug,
           heroTag: heroTag,
           image: widget.productModel.thumbnailFullUrl?.path,
+          inside: InASmallShop.of(context),
         ),
       ),
     ).animateCardEntrance();
@@ -371,7 +373,8 @@ class _ProductWidgetState extends State<ProductWidget> with OrdersFromACard {
           switchInCurve: LavkooSpring.tight,
           switchOutCurve: Curves.easeIn,
           transitionBuilder: (child, way) => FadeTransition(
-            opacity: way.drive(CurveTween(curve: const Interval(0, .6))),
+            // The spring goes a hair past its end, where a curve may not be asked.
+            opacity: way.drive(Tween<double>(begin: 0, end: 1 / .6)),
             child: motion.moves(MotionFeature.addToCart)
                 ? ScaleTransition(
                     scale: Tween<double>(begin: .7, end: 1).animate(way),

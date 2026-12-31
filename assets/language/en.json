@@ -3106,5 +3106,16 @@
   "search_by_name": "Search by name",
   "nobody_here_yet": "Nobody is here yet",
   "page_no_longer_here": "This page is no longer available",
-  "watch_the_film": "Watch the video"
+  "watch_the_film": "Watch the video",
+  "shop_of_name": "The shop of {name}",
+  "search_in_this_small_shop": "Search this shop",
+  "in_your_basket": "In your basket",
+  "to_the_basket": "Go to the basket",
+  "your_order_is_with": "Your order is with {shop}",
+  "back_to_the_shop_of": "Back to the shop of {name}",
+  "each_product_names_its_seller": "Each product names its seller.",
+  "results_for": "Results for {words}",
+  "nothing_of_this_name_here": "Nothing of this name is in this shop",
+  "small_shop_is_closed": "This shop is closed now",
+  "nothing_in_this_shop_yet": "There is nothing in this shop now"
 }

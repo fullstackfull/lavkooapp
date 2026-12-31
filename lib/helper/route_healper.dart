@@ -52,6 +52,7 @@ import 'package:syriapharmacy/features/order_details/screens/guest_track_order_s
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
 import 'package:syriapharmacy/features/identities/screens/identities_screen.dart';
 import 'package:syriapharmacy/features/identities/screens/identity_screen.dart';
+import 'package:syriapharmacy/features/identities/screens/small_shop_screen.dart';
 import 'package:syriapharmacy/features/shop/screens/all_shop_screen.dart';
 import 'package:syriapharmacy/features/shop/screens/overview_screen.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -186,6 +187,7 @@ class RouterHelper {
   static const String allTopSellerScreen = '/all-top-seller-screen';
   static const String identitiesScreen = '/people-and-shops';
   static const String identityScreen = '/person-or-shop';
+  static const String smallShopScreen = '/small-shop';
   static const String addTicketScreen = '/add-ticket';
   static const String supportConversationScreen = '/support-conversation';
   static const String trackingResultScreen = '/tracking-result';
@@ -307,8 +309,12 @@ class RouterHelper {
         bool? isNotification,
         bool? fromFlashDeals,
         String? heroTag,
-        String? image}) {
+        String? image,
+
+        /// The small shop it is opened in.
+        String? inside}) {
     final params = <String, String>{};
+    if (inside != null) params['inside'] = Uri.encodeQueryComponent(inside);
     if (productId != null) params['id'] = productId.toString();
     if (slug != null) params['slug'] = Uri.encodeComponent(slug);
     if (isFromWishList != null) {
@@ -874,6 +880,14 @@ class RouterHelper {
           '&name=${Uri.encodeQueryComponent(name)}',
           route: action);
 
+  /// The small shop of a person or a shop, under [name] until it has come.
+  static String getSmallShopRoute(
+          {RouteAction? action, required String slug, required String name}) =>
+      _navigateRoute(
+          '$smallShopScreen?slug=${Uri.encodeQueryComponent(slug)}'
+          '&name=${Uri.encodeQueryComponent(name)}',
+          route: action);
+
   static String getWishListRoute({RouteAction? action}) {
     return _navigateRoute(wishListScreen, route: action);
   }
@@ -1244,6 +1258,7 @@ class RouterHelper {
         FadeGoRoute(
             path: productDetailsScreen,
             builder: (context, state) => ProductDetails(
+              inside: state.uri.queryParameters['inside'],
               productId: state.uri.queryParameters['id'] != null
                   ? int.tryParse(state.uri.queryParameters['id']!)
                   : null,
@@ -1716,6 +1731,12 @@ class RouterHelper {
         FadeGoRoute(
           path: identityScreen,
           builder: (context, state) => IdentityScreen(
+              slug: state.uri.queryParameters['slug'] ?? '',
+              name: state.uri.queryParameters['name'] ?? ''),
+        ),
+        FadeGoRoute(
+          path: smallShopScreen,
+          builder: (context, state) => SmallShopScreen(
               slug: state.uri.queryParameters['slug'] ?? '',
               name: state.uri.queryParameters['name'] ?? ''),
         ),

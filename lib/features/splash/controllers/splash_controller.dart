@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
+import 'package:syriapharmacy/features/identities/domain/small_shops.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
@@ -274,6 +275,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   /// opened from a menu rather than being the app's own frame.
   @override
   Future<void> onStorefrontChanged(StorefrontChange change) async {
+    SmallShops.forget();
     // The rule of the country that was left is gone, and the next one has not said its own yet.
     unawaited(MetaTrackingService().follow());
     // The legal texts are dropped whether or not a screen is up: a policy of the market the customer left must not survive the change,

@@ -16,6 +16,7 @@ import 'package:syriapharmacy/features/cart/widgets/cart_shop.dart';
 import 'package:syriapharmacy/features/cart/widgets/cart_sums.dart';
 import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
+import 'package:syriapharmacy/features/identities/widgets/way_back_to_the_small_shop.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -145,6 +146,7 @@ class CartScreenState extends State<CartScreen> {
                 await _goOn(cart, bill);
               }),
       slivers: [
+        const SliverToBoxAdapter(child: WayBackToTheSmallShop()),
         if (isWaiting)
           const SliverToBoxAdapter(child: CartBones())
         else if (isEmpty)
