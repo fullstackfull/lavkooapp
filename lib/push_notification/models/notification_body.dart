@@ -1,5 +1,3 @@
-
-
 class NotificationBody {
   int? orderId;
   String? type;
@@ -22,6 +20,9 @@ class NotificationBody {
   /// name, and that is not a storefront.
   String? storefront;
 
+  /// The page of the shop the push leads to, where its sender chose one: an address of the website, as a banner carries it.
+  String? link;
+
   NotificationBody({
     this.orderId,
     this.type,
@@ -32,6 +33,7 @@ class NotificationBody {
     this.slug,
     this.image,
     this.storefront,
+    this.link,
   });
 
   NotificationBody.fromJson(Map<String, dynamic> json) {
@@ -44,6 +46,7 @@ class NotificationBody {
     image = json['image'];
     status = json['status'];
     storefront = storefrontIn(json);
+    link = linkIn(json);
   }
 
   Map<String, dynamic> toJson() {
@@ -57,6 +60,7 @@ class NotificationBody {
     data['image'] = image;
     data['status'] = status;
     data['storefront'] = storefront;
+    if (link != null) data['link'] = link;
     return data;
   }
 
@@ -64,6 +68,12 @@ class NotificationBody {
   /// none. Every way of building a body reads it through here, so no branch can forget it.
   static String? storefrontIn(Map<String, dynamic> data) =>
       _code(data['storefront']);
+
+  static String? linkIn(Map<String, dynamic> data) {
+    final Object? link = data['link'];
+
+    return link is String && link.trim().isNotEmpty ? link.trim() : null;
+  }
 
   /// A storefront code as this app compares them: upper case, or null when the message names none. Blank text is none, and so is
   /// anything that is not a two-letter code, so a value this app cannot read never looks like a market.
@@ -77,4 +87,3 @@ class NotificationBody {
     return RegExp(r'^[A-Z]{2}$').hasMatch(code) ? code : null;
   }
 }
-

@@ -87,7 +87,7 @@ class _PictureFramesState extends State<PictureFrames> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isStill = LavkooMotion.of(context).duration == Duration.zero ||
+    final isStill = !LavkooMotion.of(context).allowsAutoplay ||
         LavkooMotion.isReducedByDevice(context) ||
         HeldByHand.of(context) ||
         !TickerMode.valuesOf(context).enabled;

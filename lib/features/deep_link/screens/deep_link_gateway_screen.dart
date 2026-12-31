@@ -6,18 +6,24 @@ import 'package:syriapharmacy/data/services/deep_link_resolver.dart';
 import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/features/deep_link/deep_link_storefront_rule.dart';
 import 'package:syriapharmacy/features/deep_link/widgets/link_to_another_market.dart';
+import 'package:syriapharmacy/features/deep_link/shop_paths.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
+import 'package:syriapharmacy/features/dynamic_theme/engine/theme_action_resolver.dart';
 import 'package:syriapharmacy/features/product/enums/product_type.dart';
-import 'package:syriapharmacy/features/splash/widgets/lavkoo_launch.dart';
+import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/theme/experience/garden_gate.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_ground.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_rings.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,6 +55,9 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
     final resolved =
         await di.sl<DeepLinkResolver>().resolve(Uri.parse(widget.link));
 
+    if (!mounted) return;
+
+    final BusinessPageModel? shopPage = await _pageTheShopWrote();
     if (!mounted) return;
 
     // The market the link named, and what this build does about it: stay where the customer is, ask
@@ -83,9 +92,17 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
             slug: resolved.parameter, isNotification: true, action: action);
       case 'brand':
         _openBrand(resolved, action);
+      case 'identity' when _personOf(resolved) != null:
+        RouterHelper.getIdentityRoute(
+            slug: _personOf(resolved)!, name: '', action: action);
+      case 'product_list' || 'web' when _pageOf(resolved) != null:
+        if (replacesGateway) Get.navigator?.pop();
+        const ThemeActionResolver().go(Get.context!, _pageOf(resolved)!);
       case 'product_list':
         RouterHelper.getViewAllProductScreenRoute(
             productType: ProductType.allProduct, action: action);
+      case 'web' when shopPage != null:
+        RouterHelper.getHtmlViewRoute(page: shopPage, action: action);
       case 'order_tracking':
         _openOrderTracking(resolved, action);
       default:
@@ -95,6 +112,55 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
         }
         await _openInBrowser(resolved.webUrl ?? widget.link);
     }
+  }
+
+  /// The person or shop the shop's answer names. An address below their page, such as one list of theirs, is one the website shows.
+  static String? _personOf(ResolvedDeepLink resolved) {
+    final String slug = resolved.parameter ?? '';
+
+    return slug.isEmpty || slug.contains('/') ? null : slug;
+  }
+
+  /// The page of the app [resolved] leads to, where it is not one of the shop's older words for it. What the address says by itself goes
+  /// before a list of everything: `/products?name=…` asks for some of it.
+  static ThemeAction? _pageOf(ResolvedDeepLink resolved) {
+    final ThemeAction told = resolved.action;
+    final Uri? address = Uri.tryParse(resolved.webUrl ?? told.url ?? '');
+    final ThemeAction? said = address == null || !ShopPaths.isClaimed(address)
+        ? null
+        : ShopPaths.actionOf(address);
+    final bool isOneOfAll = told.isNone || told.collection == 'all';
+    final ThemeAction page =
+        isOneOfAll || told.type == 'url' ? said ?? told : told;
+    final bool needsItsNumber = const ['category', 'brand'].contains(page.type);
+
+    return page.isNone ||
+            page.type == 'url' ||
+            (needsItsNumber && page.id == null) ||
+            !const ThemeActionResolver().isNavigable(page)
+        ? null
+        : page;
+  }
+
+  /// Its terms, its story: the app has them from the shop as a list, and asks for it where the link comes before it does.
+  Future<BusinessPageModel?> _pageTheShopWrote() async {
+    final String? slug = ShopPaths.shopPageOf(Uri.parse(widget.link));
+    final SplashController? shop =
+        Provider.of<SplashController?>(context, listen: false);
+    if (slug == null || shop == null) return null;
+
+    BusinessPageModel? held() => <BusinessPageModel>[
+          ...?shop.defaultBusinessPages,
+          ...?shop.businessPages
+        ].where((page) => page.slug == slug).firstOrNull;
+    if (held() == null) {
+      await Future.wait(<Future<void>>[
+        shop.getBusinessPagesList('default'),
+        shop.getBusinessPagesList('pages'),
+      ]);
+    }
+
+    return held();
   }
 
   /// Applies the owner's rule for a link that names another market.
@@ -169,35 +235,42 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
 
     // Whoever is not signed in tells the telephone of the order first.
     if (!context.read<AuthController>().isLoggedIn()) {
-      RouterHelper.getGuestTrackOrderRoute(action: action, orderId: orderId);
+      RouterHelper.getGuestTrackOrderRoute(
+          action: action, orderId: orderId, phone: resolved.phone);
       return;
     }
 
     RouterHelper.getTrackingResultRoute(orderID: orderId, action: action);
   }
 
-  /// Not an app screen: the shop's own page opens in the browser and the app stays on home.
+  /// Not an app screen: the shop's own page opens in the browser and the app stays on home. An address the phone gives to this app is
+  /// shown within it, or it would come straight back.
   Future<void> _openInBrowser(String webUrl) async {
-    final uri = Uri.tryParse(webUrl);
-    if (uri == null || !uri.hasScheme) return;
+    final uri = Uri.parse(AppConstants.baseUrl).resolve(webUrl);
+    final bool comesBack = uri.host == Uri.parse(AppConstants.baseUrl).host &&
+        ShopPaths.isClaimed(uri);
 
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      await launchUrl(uri,
+          mode: comesBack
+              ? LaunchMode.inAppWebView
+              : LaunchMode.externalApplication);
     } catch (_) {
       // A link that will not open leaves the customer on the home screen, not on a dead end.
     }
   }
 
-  /// A link that opened the app goes on with its opening until the page is there. One that was touched inside the shop waits in the shop.
   @override
   Widget build(BuildContext context) =>
-      GoRouter.of(context).canPop() ? const _AtTheGate() : const LavkooLaunch();
+      _AtTheGate(hasBack: GoRouter.of(context).canPop());
 }
 
 /// The gate of the garden opens while the shop says which page the link leads to. What is waited for is told only where it takes a moment,
-/// and there is a way back all the time.
+/// and there is a way back wherever there is something behind it.
 class _AtTheGate extends StatefulWidget {
-  const _AtTheGate();
+  final bool hasBack;
+
+  const _AtTheGate({required this.hasBack});
 
   @override
   State<_AtTheGate> createState() => _AtTheGateState();
@@ -256,14 +329,15 @@ class _AtTheGateState extends State<_AtTheGate> {
                 ]),
               ),
             ),
-            PositionedDirectional(
-              top: 8,
-              start: LavkooPage.gutter,
-              child: LavkooRoundButton(
-                  icon: Icons.arrow_back_ios_new_rounded,
-                  label: MaterialLocalizations.of(context).backButtonTooltip,
-                  onTap: () => Navigator.of(context).pop()),
-            ),
+            if (widget.hasBack)
+              PositionedDirectional(
+                top: 8,
+                start: LavkooPage.gutter,
+                child: LavkooRoundButton(
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    label: MaterialLocalizations.of(context).backButtonTooltip,
+                    onTap: () => Navigator.of(context).pop()),
+              ),
           ]),
         ),
       ),

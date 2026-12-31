@@ -1139,5 +1139,16 @@
   "you_follow_them": "আপনি অনুসরণ করছেন, বন্ধ করতে চাপুন",
   "whom_i_follow": "যাঁদের আমি অনুসরণ করি",
   "you_follow_nobody_here_yet": "এখানে আপনি এখনো কাউকে অনুসরণ করছেন না",
-  "others_like_them": "তাদের মতো অন্যরা"
+  "others_like_them": "তাদের মতো অন্যরা",
+  "notices_of_orders": "অর্ডার ও ওয়ালেট",
+  "notices_of_chat": "বার্তা",
+  "notices_of_offers": "অফার ও খবর",
+  "this_part_did_not_open": "এই অংশটি খোলেনি",
+  "your_shipments": "আপনার পার্সেলগুলো",
+  "shipment": "পার্সেল",
+  "this_parcel_holds_a_part_of_your_order_only": "এই পার্সেলে আপনার অর্ডারের কেবল একটি অংশ আছে।",
+  "follow_the_parcel": "এই পার্সেলটি অনুসরণ করুন",
+  "delete_request_title": "আপনি কি এই অনুরোধটি মুছে ফেলতে চান?",
+  "delete_request_note": "এতে যা লেখা হয়েছে এবং এর ছবিগুলোও মুছে যাবে।",
+  "the_request_is_deleted": "অনুরোধটি মুছে ফেলা হয়েছে"
 }

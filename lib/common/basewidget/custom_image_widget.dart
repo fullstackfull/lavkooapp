@@ -9,6 +9,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_stage.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 class CustomImageWidget extends StatelessWidget {
   final String image;
@@ -73,8 +74,9 @@ class CustomImageWidget extends StatelessWidget {
       if (drawnWidth case final drawn?) drawn,
     ];
     final drawn = told.isEmpty ? most : math.min(told.reduce(math.max), most);
-    return math.max(
-        1, (drawn * MediaQuery.devicePixelRatioOf(context)).ceil());
+    final pixels = math.min(MediaQuery.devicePixelRatioOf(context),
+        PhoneStrength.instance.forPictures.pixels);
+    return math.max(1, (drawn * pixels).ceil());
   }
 
   /// The place of a photo is a quiet part of the page while the photo is on its way, and an empty stage

@@ -65,6 +65,11 @@
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
 
+        <!-- A push of a server that names no channel. The channels are made by PushChannel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="orders" />
+
         <!-- أيقونة الإشعارات -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -138,6 +143,23 @@
                 <data android:pathPrefix="/brand/" />
                 <data android:pathPrefix="/products" />
                 <data android:pathPrefix="/go/" />
+                <data android:pathPrefix="/category/" />
+                <data android:pathPrefix="/categories" />
+                <data android:pathPrefix="/brands" />
+                <data android:pathPrefix="/vendors" />
+                <data android:pathPrefix="/flash-deals/" />
+                <data android:pathPrefix="/featured-deal-products" />
+                <data android:pathPrefix="/clearance-sale-products" />
+                <data android:pathPrefix="/featured-products" />
+                <data android:pathPrefix="/latest-products" />
+                <data android:pathPrefix="/best-selling-products" />
+                <data android:pathPrefix="/top-rated-products" />
+                <data android:pathPrefix="/discounted-products" />
+                <data android:pathPrefix="/searched-products" />
+                <data android:pathPrefix="/shop-cart" />
+                <data android:pathPrefix="/cart/recover/" />
+                <data android:pathPrefix="/p/" />
+                <data android:pathPrefix="/business-page/" />
 
                 <!-- The same published paths under each market's own prefix (/ae/product/x), which the six-market web serves (J-10, GCC-19).
                      Written out one market at a time rather than as a pattern: android:pathPattern takes only * and .*, so a two-letter
@@ -153,6 +175,23 @@
                 <data android:pathPrefix="/sa/brand/" />
                 <data android:pathPrefix="/sa/products" />
                 <data android:pathPrefix="/sa/go/" />
+                <data android:pathPrefix="/sa/category/" />
+                <data android:pathPrefix="/sa/categories" />
+                <data android:pathPrefix="/sa/brands" />
+                <data android:pathPrefix="/sa/vendors" />
+                <data android:pathPrefix="/sa/flash-deals/" />
+                <data android:pathPrefix="/sa/featured-deal-products" />
+                <data android:pathPrefix="/sa/clearance-sale-products" />
+                <data android:pathPrefix="/sa/featured-products" />
+                <data android:pathPrefix="/sa/latest-products" />
+                <data android:pathPrefix="/sa/best-selling-products" />
+                <data android:pathPrefix="/sa/top-rated-products" />
+                <data android:pathPrefix="/sa/discounted-products" />
+                <data android:pathPrefix="/sa/searched-products" />
+                <data android:pathPrefix="/sa/shop-cart" />
+                <data android:pathPrefix="/sa/cart/recover/" />
+                <data android:pathPrefix="/sa/p/" />
+                <data android:pathPrefix="/sa/business-page/" />
                 <data android:pathPattern="/ae" />
                 <data android:pathPrefix="/ae/track-order" />
                 <data android:pathPrefix="/ae/referral-login" />
@@ -161,6 +200,23 @@
                 <data android:pathPrefix="/ae/brand/" />
                 <data android:pathPrefix="/ae/products" />
                 <data android:pathPrefix="/ae/go/" />
+                <data android:pathPrefix="/ae/category/" />
+                <data android:pathPrefix="/ae/categories" />
+                <data android:pathPrefix="/ae/brands" />
+                <data android:pathPrefix="/ae/vendors" />
+                <data android:pathPrefix="/ae/flash-deals/" />
+                <data android:pathPrefix="/ae/featured-deal-products" />
+                <data android:pathPrefix="/ae/clearance-sale-products" />
+                <data android:pathPrefix="/ae/featured-products" />
+                <data android:pathPrefix="/ae/latest-products" />
+                <data android:pathPrefix="/ae/best-selling-products" />
+                <data android:pathPrefix="/ae/top-rated-products" />
+                <data android:pathPrefix="/ae/discounted-products" />
+                <data android:pathPrefix="/ae/searched-products" />
+                <data android:pathPrefix="/ae/shop-cart" />
+                <data android:pathPrefix="/ae/cart/recover/" />
+                <data android:pathPrefix="/ae/p/" />
+                <data android:pathPrefix="/ae/business-page/" />
                 <data android:pathPattern="/kw" />
                 <data android:pathPrefix="/kw/track-order" />
                 <data android:pathPrefix="/kw/referral-login" />
@@ -169,6 +225,23 @@
                 <data android:pathPrefix="/kw/brand/" />
                 <data android:pathPrefix="/kw/products" />
                 <data android:pathPrefix="/kw/go/" />
+                <data android:pathPrefix="/kw/category/" />
+                <data android:pathPrefix="/kw/categories" />
+                <data android:pathPrefix="/kw/brands" />
+                <data android:pathPrefix="/kw/vendors" />
+                <data android:pathPrefix="/kw/flash-deals/" />
+                <data android:pathPrefix="/kw/featured-deal-products" />
+                <data android:pathPrefix="/kw/clearance-sale-products" />
+                <data android:pathPrefix="/kw/featured-products" />
+                <data android:pathPrefix="/kw/latest-products" />
+                <data android:pathPrefix="/kw/best-selling-products" />
+                <data android:pathPrefix="/kw/top-rated-products" />
+                <data android:pathPrefix="/kw/discounted-products" />
+                <data android:pathPrefix="/kw/searched-products" />
+                <data android:pathPrefix="/kw/shop-cart" />
+                <data android:pathPrefix="/kw/cart/recover/" />
+                <data android:pathPrefix="/kw/p/" />
+                <data android:pathPrefix="/kw/business-page/" />
                 <data android:pathPattern="/qa" />
                 <data android:pathPrefix="/qa/track-order" />
                 <data android:pathPrefix="/qa/referral-login" />
@@ -177,6 +250,23 @@
                 <data android:pathPrefix="/qa/brand/" />
                 <data android:pathPrefix="/qa/products" />
                 <data android:pathPrefix="/qa/go/" />
+                <data android:pathPrefix="/qa/category/" />
+                <data android:pathPrefix="/qa/categories" />
+                <data android:pathPrefix="/qa/brands" />
+                <data android:pathPrefix="/qa/vendors" />
+                <data android:pathPrefix="/qa/flash-deals/" />
+                <data android:pathPrefix="/qa/featured-deal-products" />
+                <data android:pathPrefix="/qa/clearance-sale-products" />
+                <data android:pathPrefix="/qa/featured-products" />
+                <data android:pathPrefix="/qa/latest-products" />
+                <data android:pathPrefix="/qa/best-selling-products" />
+                <data android:pathPrefix="/qa/top-rated-products" />
+                <data android:pathPrefix="/qa/discounted-products" />
+                <data android:pathPrefix="/qa/searched-products" />
+                <data android:pathPrefix="/qa/shop-cart" />
+                <data android:pathPrefix="/qa/cart/recover/" />
+                <data android:pathPrefix="/qa/p/" />
+                <data android:pathPrefix="/qa/business-page/" />
                 <data android:pathPattern="/bh" />
                 <data android:pathPrefix="/bh/track-order" />
                 <data android:pathPrefix="/bh/referral-login" />
@@ -185,6 +275,23 @@
                 <data android:pathPrefix="/bh/brand/" />
                 <data android:pathPrefix="/bh/products" />
                 <data android:pathPrefix="/bh/go/" />
+                <data android:pathPrefix="/bh/category/" />
+                <data android:pathPrefix="/bh/categories" />
+                <data android:pathPrefix="/bh/brands" />
+                <data android:pathPrefix="/bh/vendors" />
+                <data android:pathPrefix="/bh/flash-deals/" />
+                <data android:pathPrefix="/bh/featured-deal-products" />
+                <data android:pathPrefix="/bh/clearance-sale-products" />
+                <data android:pathPrefix="/bh/featured-products" />
+                <data android:pathPrefix="/bh/latest-products" />
+                <data android:pathPrefix="/bh/best-selling-products" />
+                <data android:pathPrefix="/bh/top-rated-products" />
+                <data android:pathPrefix="/bh/discounted-products" />
+                <data android:pathPrefix="/bh/searched-products" />
+                <data android:pathPrefix="/bh/shop-cart" />
+                <data android:pathPrefix="/bh/cart/recover/" />
+                <data android:pathPrefix="/bh/p/" />
+                <data android:pathPrefix="/bh/business-page/" />
                 <data android:pathPattern="/om" />
                 <data android:pathPrefix="/om/track-order" />
                 <data android:pathPrefix="/om/referral-login" />
@@ -193,6 +300,23 @@
                 <data android:pathPrefix="/om/brand/" />
                 <data android:pathPrefix="/om/products" />
                 <data android:pathPrefix="/om/go/" />
+                <data android:pathPrefix="/om/category/" />
+                <data android:pathPrefix="/om/categories" />
+                <data android:pathPrefix="/om/brands" />
+                <data android:pathPrefix="/om/vendors" />
+                <data android:pathPrefix="/om/flash-deals/" />
+                <data android:pathPrefix="/om/featured-deal-products" />
+                <data android:pathPrefix="/om/clearance-sale-products" />
+                <data android:pathPrefix="/om/featured-products" />
+                <data android:pathPrefix="/om/latest-products" />
+                <data android:pathPrefix="/om/best-selling-products" />
+                <data android:pathPrefix="/om/top-rated-products" />
+                <data android:pathPrefix="/om/discounted-products" />
+                <data android:pathPrefix="/om/searched-products" />
+                <data android:pathPrefix="/om/shop-cart" />
+                <data android:pathPrefix="/om/cart/recover/" />
+                <data android:pathPrefix="/om/p/" />
+                <data android:pathPrefix="/om/business-page/" />
             </intent-filter>
         </activity>
 

@@ -44,6 +44,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
 import '../../../services/meta_tracking_service.dart';
+import 'package:syriapharmacy/features/parcels/notice_of_parcels.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<CartModel> cartList;
@@ -269,6 +270,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   controller: checkout.orderNoteController),
             ),
             _receipt(),
+            const NoticeOfParcels(),
           ]),
         ),
       ],

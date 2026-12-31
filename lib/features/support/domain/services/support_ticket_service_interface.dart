@@ -11,5 +11,7 @@ abstract class SupportTicketServiceInterface {
 
   Future<dynamic> closeSupportTicket(String ticketID);
 
+  Future<dynamic> deleteSupportTicket(String ticketID);
+
   Future<dynamic> getList({int? offset = 1});
 }

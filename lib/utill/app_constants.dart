@@ -141,6 +141,11 @@ class AppConstants {
       '/api/v1/customer/support-ticket/conv/';
   static const String supportTicketReplyUri =
       '/api/v1/customer/support-ticket/reply/';
+  static const String deleteSupportTicketUri =
+      '/api/v1/customer/support-ticket/delete/';
+  static const String parcelsOfAnOrderUri =
+      '/api/v1/customer/order/fulfillments';
+  static const String noticeOfParcelsUri = '/api/v1/cart/fulfillment-notice';
   static const String closeSupportTicketUri =
       '/api/v1/customer/support-ticket/close/';
   static const String submitReviewUri = '/api/v1/products/reviews/submit';
