@@ -76,6 +76,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   ConfigModel? get configModel => _configModel;
   BaseUrls? get baseUrls => _baseUrls;
   CurrencyList? get myCurrency => _myCurrency;
+
   /// Whether this shop writes its prices in the currency a customer chooses. In any other the choice would change nothing.
   bool get mayChooseCurrency =>
       _configModel?.currencyModel == 'multi_currency' &&
@@ -320,9 +321,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
       // 0. Where the shop lets its customers choose among several, what they chose.
       if (mayChooseCurrency) {
-        final int chosen = _configModel!.currencyList!.indexWhere(
-            (currency) =>
-                currency.code == currencyCode && currency.status != false);
+        final int chosen = _configModel!.currencyList!.indexWhere((currency) =>
+            currency.code == currencyCode && currency.status != false);
         if (chosen >= 0) {
           _myCurrency = _configModel!.currencyList![chosen];
           _currencyIndex = chosen;

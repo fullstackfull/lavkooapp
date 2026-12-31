@@ -188,7 +188,8 @@ import 'package:syriapharmacy/features/wishlist/domain/services/wishlist_service
 import 'package:syriapharmacy/features/wishlist/domain/services/wishlist_service_interface.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
-import 'package:syriapharmacy/data/local/cache_response.dart' show KeptInTheDatabase;
+import 'package:syriapharmacy/data/local/cache_response.dart'
+    show KeptInTheDatabase;
 import 'package:syriapharmacy/main.dart' show database;
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';

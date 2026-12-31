@@ -63,7 +63,8 @@ void main() {
     expect(GlassBudget(phone: phone()).isDeviceWeak, isTrue);
   });
 
-  test('a spared phone lets things come and go, and nothing play by itself', () {
+  test('a spared phone lets things come and go, and nothing play by itself',
+      () {
     final theme = experienceOf().motion;
     final spared = LavkooMotion.measured(theme, isSpared: true);
     final strong = LavkooMotion.measured(theme);
