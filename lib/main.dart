@@ -89,6 +89,7 @@ import 'di_container.dart' as di;
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
 import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_repository.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
@@ -235,6 +236,8 @@ Future<void> main() async {
           create: (context) => di.sl<StorefrontController>(),
         ),
         Provider<ParcelsRepository>(create: (_) => di.sl<ParcelsRepository>()),
+        Provider<WholesaleRepository>(
+            create: (_) => di.sl<WholesaleRepository>()),
         // For what a page holds itself of the storefront the customer is on.
         Provider<StorefrontChangeNotifier>(
           create: (context) => di.sl<StorefrontChangeNotifier>(),

@@ -289,6 +289,7 @@ class AppConstants {
   static const String moreStore = '/api/v1/seller/more';
   static const String justForYou = '/api/v1/products/just-for-you?guest_id=1';
   static const String mostSearching = '/api/v1/products/most-searching';
+  static const String wholesaleUri = '/api/v1/customer/wholesale';
   static const String contactUsUri = '/api/v1/contact-us';
   static const String mediaSpecificationsUri = '/api/v1/media-specifications';
   static const String attributeUri = '/api/v1/attributes';

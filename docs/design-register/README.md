@@ -73,10 +73,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 8 | 1 | 9 |
-| page | 0 | 76 | 6 | 82 |
+| page | 0 | 77 | 6 | 83 |
 | section | 0 | 63 | 0 | 63 |
 | sheet | 0 | 46 | 1 | 47 |
-| **all** | 0 | 197 | 8 | 205 |
+| **all** | 0 | 198 | 8 | 206 |
 
 4 of them are opened by nothing in the app.
 
@@ -130,4 +130,5 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [tracking](tracking.json) | 0 | 1 | 0 | 1 |
 | [update](update.json) | 0 | 1 | 0 | 1 |
 | [wallet](wallet.json) | 0 | 3 | 1 | 4 |
+| [wholesale](wholesale.json) | 0 | 1 | 0 | 1 |
 | [wishlist](wishlist.json) | 0 | 1 | 0 | 1 |

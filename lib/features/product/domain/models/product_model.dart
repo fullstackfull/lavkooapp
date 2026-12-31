@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_steps.dart';
 
 class ProductModel {
   int? totalSize;
@@ -461,6 +462,7 @@ class Product {
     clearanceSale = json['clearance_sale'] != null
         ? ClearanceSale.fromJson(json['clearance_sale'])
         : null;
+    _sellToABusiness(WholesaleSteps.fromAnswer(json['wholesale']));
 
     _status = json['status'];
     if (json['reviews'] != null) {
@@ -470,6 +472,16 @@ class Product {
       });
     }
     _reviewsAvgRating = json['reviews_avg_rating']?.toString();
+  }
+
+  /// One of it for a business that buys at prices of its own: what is taken off for it stands in place of what is taken off for everybody.
+  void _sellToABusiness(WholesaleSteps steps) {
+    final step = steps.at(1);
+    final unitPrice = _unitPrice;
+    if (step == null || unitPrice == null) return;
+    _discount = unitPrice - step.price;
+    _discountType = 'flat';
+    clearanceSale = null;
   }
 
   Map<String, dynamic> toJson() {
