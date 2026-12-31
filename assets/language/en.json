@@ -2971,5 +2971,20 @@
   "your_business": "Your business",
   "your_wholesale_price": "Your wholesale price",
   "from_so_many": "From %s",
-  "this_field_is_needed": "Fill in this field"
+  "this_field_is_needed": "Fill in this field",
+  "who_sells_it": "Who sells it",
+  "sellers_one": "%s seller",
+  "sellers_two": "%s sellers",
+  "sellers_few": "%s sellers",
+  "sellers_many": "%s sellers",
+  "sellers_hundred": "%s sellers",
+  "average_at_all_sellers": "Average rating over all sellers",
+  "card_order_price": "the lowest price with delivery",
+  "card_order_rating": "the best rated seller",
+  "card_order_age": "the oldest offer",
+  "first_what_can_be_bought": "What can be bought now stands first.",
+  "then_counts": "After that counts: %s.",
+  "no_paid_place": "No seller can pay for a place.",
+  "not_in_this_kind": "Does not sell this kind",
+  "shop_is_closed_now": "Their shop is closed now"
 }

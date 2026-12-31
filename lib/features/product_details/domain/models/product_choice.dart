@@ -30,7 +30,21 @@ class ProductChoice {
   final int quantity;
 
   /// The first kind of [product] of which its least number is left. Null where there is none, or where a file is to be chosen.
-  static ProductChoice? firstThatIsThere(ProductDetailsModel product) {
+  static ProductChoice? firstThatIsThere(ProductDetailsModel product) =>
+      _firstOf(
+          product,
+          (choice) =>
+              choice.isOffered &&
+              (!choice.isPhysical || choice.stock >= choice.least));
+
+  /// The kind of [product] the shop calls [kind], where it has one of that name.
+  static ProductChoice? called(ProductDetailsModel product, String kind) {
+    final name = kind.replaceAll(' ', '');
+    return _firstOf(product, (choice) => choice.kind == name);
+  }
+
+  static ProductChoice? _firstOf(ProductDetailsModel product,
+      bool Function(ProductChoice choice) isMeant) {
     var ways = [<int>[]];
     for (final choice in product.choiceOptions ?? const <ChoiceOptions>[]) {
       ways = [
@@ -44,10 +58,7 @@ class ProductChoice {
       for (final way in ways) {
         final choice = ProductChoice(product, shade: shade, options: way);
         if (choice.files.isNotEmpty) return null;
-        if (choice.isOffered &&
-            (!choice.isPhysical || choice.stock >= choice.least)) {
-          return choice;
-        }
+        if (isMeant(choice)) return choice;
       }
     }
 

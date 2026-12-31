@@ -1221,5 +1221,21 @@
   "your_business": "आपका व्यवसाय",
   "your_wholesale_price": "आपका थोक दाम",
   "from_so_many": "%s से",
-  "this_field_is_needed": "यह जगह भरें"
+  "this_field_is_needed": "यह जगह भरें",
+  "who_sells_it": "इसे कौन बेचता है",
+  "sellers_one": "%s विक्रेता",
+  "sellers_two": "%s विक्रेता",
+  "sellers_few": "%s विक्रेता",
+  "sellers_many": "%s विक्रेता",
+  "sellers_hundred": "%s विक्रेता",
+  "average_at_all_sellers": "सभी विक्रेताओं पर औसत रेटिंग",
+  "card_order_price": "डिलीवरी सहित सबसे कम क़ीमत",
+  "card_order_rating": "सबसे अच्छी रेटिंग वाला विक्रेता",
+  "card_order_age": "सबसे पुराना ऑफ़र",
+  "first_what_can_be_bought": "जो अभी ख़रीदा जा सकता है वह पहले आता है।",
+  "then_counts": "उसके बाद गिना जाता है: %s।",
+  "no_paid_place": "कोई विक्रेता पैसे देकर जगह नहीं ले सकता।",
+  "not_in_this_kind": "यह विकल्प नहीं बेचता",
+  "shop_is_closed_now": "उनकी दुकान अभी बंद है",
+  "delivery_from": "%s से डिलीवरी"
 }

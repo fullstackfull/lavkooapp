@@ -15,6 +15,7 @@ import 'package:syriapharmacy/features/shop/domain/models/shop_navigation_model.
 import 'package:syriapharmacy/helper/color_helper.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -152,6 +153,10 @@ class _ProductWidgetState extends State<ProductWidget> with OrdersFromACard {
         name: widget.productModel.name ?? '',
         meta: (widget.showBrand ? _brandName(context) : null) ?? '',
         rating: _rating,
+        sellers: switch (widget.productModel.card) {
+          final card? => countedWords(context, card.sellers, 'sellers'),
+          _ => null,
+        },
         price: ProductWidget.sellingPrice(context, widget.productModel),
         oldPrice: hasDiscount()
             ? PriceConverter.convertPrice(
@@ -230,8 +235,9 @@ class _ProductWidgetState extends State<ProductWidget> with OrdersFromACard {
 
   /// What customers gave it and how many they were, where the card tells it and the shop knows it.
   (String, String)? get _rating {
-    final int reviews = widget.productModel.reviewCount ?? 0;
-    final average = widget.productModel.averageRating;
+    final card = widget.productModel.card;
+    final int reviews = card?.reviews ?? widget.productModel.reviewCount ?? 0;
+    final average = card?.rating ?? widget.productModel.averageRating;
 
     return !widget.showRating || reviews == 0 || average == null
         ? null

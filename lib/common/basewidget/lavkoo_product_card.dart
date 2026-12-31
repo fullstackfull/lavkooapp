@@ -41,6 +41,7 @@ class LavkooProductCard extends StatelessWidget {
     required this.heart,
     required this.onTap,
     this.rating,
+    this.sellers,
     this.oldPrice,
     this.saving,
     this.badge,
@@ -70,6 +71,9 @@ class LavkooProductCard extends StatelessWidget {
 
   /// What customers gave it, and how many of them.
   final (String, String)? rating;
+
+  /// How many sell it, where it is more than one.
+  final String? sellers;
   final String price;
   final String? oldPrice;
   final String? saving;
@@ -300,6 +304,8 @@ class LavkooProductCard extends StatelessWidget {
                     const SizedBox(height: 4),
                   LavkooPrice(price,
                       former: oldPrice, size: _priceSize * _large),
+                  if (sellers case final sellers?)
+                    _sellers(context, sellers),
                   if (action case final action?) ...[
                     const SizedBox(height: _aboveTheAction),
                     SizedBox(
@@ -336,6 +342,11 @@ class LavkooProductCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 LavkooPrice(price,
                     former: oldPrice, saving: saving, size: _priceSize),
+                if (sellers case final sellers?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: _sellers(context, sellers),
+                  ),
                 if (isSoldOut)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -375,8 +386,15 @@ class LavkooProductCard extends StatelessWidget {
               const Spacer(),
               if (picker != null)
                 SizedBox(height: LavkooShadePicker.height, child: picker),
-              if (oldPrice case final former? when !isCompact)
-                LavkooFormerPrice(former, size: _metaSize),
+              if (!isCompact && (oldPrice != null || sellers != null))
+                Row(children: [
+                  if (oldPrice case final former?)
+                    Flexible(child: LavkooFormerPrice(former, size: _metaSize)),
+                  if (sellers case final sellers?) ...[
+                    if (oldPrice != null) const SizedBox(width: 8),
+                    Flexible(child: _sellers(context, sellers)),
+                  ],
+                ]),
               SizedBox(
                 height:
                     MediaQuery.textScalerOf(context).scale(_priceSize * size) *
@@ -399,6 +417,14 @@ class LavkooProductCard extends StatelessWidget {
       ],
     );
   }
+
+  Widget _sellers(BuildContext context, String sellers) => Text(sellers,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: textMedium.copyWith(
+          fontSize: _metaSize,
+          height: _line,
+          color: LavkooLook.of(context).palette.mutedText));
 
   Widget _nameOf(BuildContext context, double size) => LavkooName(
         isCompact ? name : withoutMaker(name, meta),
