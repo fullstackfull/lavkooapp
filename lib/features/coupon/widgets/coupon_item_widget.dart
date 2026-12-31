@@ -6,6 +6,7 @@ import 'package:syriapharmacy/common/page/lavkoo_ticket.dart';
 import 'package:syriapharmacy/features/coupon/domain/models/coupon_item_model.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/helper/amount_in_words.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -199,7 +200,7 @@ class CouponWorth extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: LavkooMoney(
             coupon.discountType == 'percentage'
-                ? '${plain(coupon.discount)}%'
+                ? AmountInWords.percent(plain(coupon.discount), language: AmountInWords.languageOf(context))
                 : PriceConverter.convertPrice(context, coupon.discount),
             size: size,
             color: ink ?? look.garden.sandBright,
