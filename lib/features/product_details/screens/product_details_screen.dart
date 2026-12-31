@@ -23,6 +23,7 @@ import 'package:syriapharmacy/features/product/controllers/seller_product_contro
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/bought_together.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_header.dart';
@@ -338,6 +339,9 @@ class _ProductDetailsState extends State<ProductDetails> {
             _Words(child: ProductKinds(product: product)),
           _Words(top: 20, child: ProductFacts(choice: choice)),
           _Words(top: 16, child: BuyNow(choice: choice, order: _order)),
+          if (product.slug case final slug? when widget.inside == null)
+            BoughtTogether(
+                key: ValueKey(slug), choice: choice, onAdded: () => _fly(product)),
           if (product.id case final id?) ChosenBy(product: id),
           if (product.productType == 'digital') _Makers(product: product),
           if (words.trim().isNotEmpty)

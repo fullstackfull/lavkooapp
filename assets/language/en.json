@@ -3117,5 +3117,13 @@
   "results_for": "Results for {words}",
   "nothing_of_this_name_here": "Nothing of this name is in this shop",
   "small_shop_is_closed": "This shop is closed now",
-  "nothing_in_this_shop_yet": "There is nothing in this shop now"
+  "nothing_in_this_shop_yet": "There is nothing in this shop now",
+  "only_in_stock": "In stock",
+  "only_on_offer": "On offer",
+  "from_so_many_stars": "From %s stars",
+  "shade": "Shade",
+  "search_in_the_list": "Search the list",
+  "bought_together": "Bought together",
+  "add_them_to_the_cart": "Add them to the cart",
+  "this_product": "This product"
 }

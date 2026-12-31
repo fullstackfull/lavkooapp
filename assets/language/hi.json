@@ -1130,5 +1130,13 @@
   "results_for": "{words} के परिणाम",
   "nothing_of_this_name_here": "इस नाम का कुछ भी इस दुकान में नहीं है",
   "small_shop_is_closed": "यह दुकान अभी बंद है",
-  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है"
+  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है",
+  "only_in_stock": "स्टॉक में",
+  "only_on_offer": "छूट पर",
+  "from_so_many_stars": "%s सितारों से",
+  "shade": "शेड",
+  "search_in_the_list": "सूची में खोजें",
+  "bought_together": "साथ में खरीदा जाता है",
+  "add_them_to_the_cart": "इन्हें कार्ट में डालें",
+  "this_product": "यह उत्पाद"
 }

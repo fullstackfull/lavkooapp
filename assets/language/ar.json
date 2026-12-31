@@ -3173,5 +3173,13 @@
   "results_for": "نتائج البحث عن {words}",
   "nothing_of_this_name_here": "لا يوجد منتج بهذا الاسم في هذا المتجر",
   "small_shop_is_closed": "هذا المتجر مغلق الآن",
-  "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن"
+  "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن",
+  "only_in_stock": "متوفر الآن",
+  "only_on_offer": "عليه خصم",
+  "from_so_many_stars": "من %s نجوم",
+  "shade": "الدرجة",
+  "search_in_the_list": "ابحث في القائمة",
+  "bought_together": "يُشترى معًا",
+  "add_them_to_the_cart": "أضفها إلى السلة",
+  "this_product": "هذا المنتج"
 }

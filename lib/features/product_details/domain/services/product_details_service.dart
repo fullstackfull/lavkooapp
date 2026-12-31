@@ -23,6 +23,10 @@ class ProductDetailsService implements ProductDetailsServiceInterface {
   }
 
   @override
+  Future getBoughtTogether(String slug) =>
+      productDetailsRepositoryInterface.getBoughtTogether(slug);
+
+  @override
   Future<HttpClientResponse> previewDownload(String url) async {
     return await productDetailsRepositoryInterface.previewDownload(url);
   }

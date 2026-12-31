@@ -268,7 +268,7 @@ class _FakeProductService implements ProductServiceInterface {
           String? priceMax,
           int offset,
           String? productType,
-          String? offerType) async =>
+          String? offerType, {Map<String, String> further = const {}}) async =>
       ApiResponseModel.withError('not used');
 }
 

@@ -512,7 +512,7 @@ class ProductDetailsModel {
     _metaImage = json['meta_image'];
     _requestStatus = int.parse(json['request_status'].toString());
     _deniedNote = json['denied_note'];
-    _shippingCost = json['shipping_cost'].toDouble();
+    _shippingCost = (json['shipping_cost'] as num?)?.toDouble();
     _multiplyQty = json['multiply_qty'];
     _code = json['code'];
     if (json['reviews_count'] != null) {

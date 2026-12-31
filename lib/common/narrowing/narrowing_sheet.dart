@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
+import 'package:syriapharmacy/common/narrowing/further_questions.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/common/narrowing/price_road.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
@@ -10,6 +11,7 @@ import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/shade_pan.dart';
 import 'package:syriapharmacy/features/search_product/domain/models/author_model.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_grows.dart';
@@ -33,6 +35,9 @@ Future<Narrowing?> askForNarrowing(
       backgroundColor: Colors.transparent,
       builder: (_) => NarrowingSheet(now: now, offer: offer),
     );
+
+String starsWritten(BuildContext context, int least) =>
+    getTranslated('from_so_many_stars', context)!.replaceFirst('%s', '$least');
 
 /// Every question a list can be narrowed by, one line each and answered by what it is about: a department by its niche, a brand by its mark,
 /// a price by a piece of road. Nothing is asked of the shop before the button is pressed.
@@ -104,6 +109,30 @@ class _NarrowingSheetState extends State<NarrowingSheet> {
               onSelect: (at) => _ask(_draft.ofKind(ProductKind.values[at])),
             ),
           ),
+        if (offer.further.inStock || offer.further.onOffer)
+          _Question(
+            'availability',
+            child: _Chips([
+              if (offer.further.inStock)
+                LavkooChip(getTranslated('only_in_stock', context)!,
+                    isOn: _draft.isInStock,
+                    onTap: () => _ask(_draft.inStock(!_draft.isInStock))),
+              if (offer.further.onOffer)
+                LavkooChip(getTranslated('only_on_offer', context)!,
+                    isOn: _draft.isOnOffer,
+                    onTap: () => _ask(_draft.onOffer(!_draft.isOnOffer))),
+            ]),
+          ),
+        if (offer.further.stars.isNotEmpty)
+          _Question(
+            'rating',
+            child: _Chips([
+              for (final least in offer.further.stars)
+                LavkooChip(starsWritten(context, least),
+                    isOn: _draft.stars == least,
+                    onTap: () => _ask(_draft.fromStars(least))),
+            ]),
+          ),
         if (offer.categories.isNotEmpty)
           _Question(
             'CATEGORY',
@@ -129,6 +158,25 @@ class _NarrowingSheetState extends State<NarrowingSheet> {
                 found,
                 chosen: _draft.brands,
                 onTurn: (brand) => _ask(_draft.turningBrand(brand)),
+              ),
+            ),
+          ),
+        for (final (:name, :marks) in offer.further.groups)
+          _Question(
+            'shade',
+            words: name,
+            answer: _told([
+              for (final mark in _draft.marks)
+                if (marks.contains(mark)) mark.name
+            ]),
+            child: _Among<NarrowingMark>(
+              all: _chosenFirst(marks, before.marks, (one) => one.hashCode),
+              nameOf: (mark) => mark.name,
+              hint: 'search_in_the_list',
+              builder: (found) => _Marks(
+                found,
+                chosen: _draft.marks,
+                onTurn: (mark) => _ask(_draft.turningMark(mark)),
               ),
             ),
           ),
@@ -215,11 +263,14 @@ class _TakeBack extends StatelessWidget {
 
 /// What is asked, and at the end of its line what the answer is so far.
 class _Question extends StatelessWidget {
-  const _Question(this.name, {required this.child, this.answer});
+  const _Question(this.name, {required this.child, this.answer, this.words});
 
   /// The key of what it is called.
   final String name;
   final String? answer;
+
+  /// The name of a question the shop itself has written.
+  final String? words;
   final Widget child;
 
   @override
@@ -234,7 +285,7 @@ class _Question extends StatelessWidget {
           child: Row(children: [
             Semantics(
               header: true,
-              child: Text(getTranslated(name, context)!,
+              child: Text(words ?? getTranslated(name, context)!,
                   style: tajawalHeavy.copyWith(
                       fontSize: 16, height: 1.3, color: palette.text)),
             ),
@@ -585,37 +636,95 @@ class _Maker extends StatelessWidget {
   }
 }
 
-/// Names without a picture. A long row of them opens when it is asked to; what was taken is always seen.
-class _Names extends StatefulWidget {
+class _Chips extends StatelessWidget {
+  const _Chips(this.chips);
+
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+      );
+}
+
+/// The shades as they lie in their pans, or the names of what else a product is marked by.
+class _Marks extends StatelessWidget {
+  const _Marks(this.all, {required this.chosen, required this.onTurn});
+
+  final List<NarrowingMark> all;
+  final List<NarrowingMark> chosen;
+  final ValueChanged<NarrowingMark> onTurn;
+
+  static const double _pan = 26;
+
+  @override
+  Widget build(BuildContext context) => _Unfolding(
+        count: all.length,
+        isAlwaysSeen: (at) => chosen.contains(all[at]),
+        builder: (at) => LavkooChip(
+          all[at].name,
+          isOn: chosen.contains(all[at]),
+          onTap: () => onTurn(all[at]),
+          leading: all[at].isShade
+              ? SizedBox.square(
+                  dimension: _pan,
+                  child: PanInItsWell(
+                      colour: ShadePan.colourOf(all[at].value),
+                      isChosen: false),
+                )
+              : null,
+        ),
+      );
+}
+
+/// Names without a picture.
+class _Names extends StatelessWidget {
   const _Names(this.all, {required this.chosen, required this.onTurn});
 
   final List<AuthorModel> all;
   final List<AuthorModel> chosen;
   final ValueChanged<AuthorModel> onTurn;
 
+  bool _isChosen(int at) => chosen.any((other) => other.id == all[at].id);
+
   @override
-  State<_Names> createState() => _NamesState();
+  Widget build(BuildContext context) => _Unfolding(
+        count: all.length,
+        isAlwaysSeen: _isChosen,
+        builder: (at) => LavkooChip(all[at].name ?? '',
+            isOn: _isChosen(at), onTap: () => onTurn(all[at])),
+      );
 }
 
-class _NamesState extends State<_Names> {
+/// A long row of names opens when it is asked to; what was taken is always seen.
+class _Unfolding extends StatefulWidget {
+  const _Unfolding(
+      {required this.count, required this.isAlwaysSeen, required this.builder});
+
+  final int count;
+  final bool Function(int at) isAlwaysSeen;
+  final Widget Function(int at) builder;
+
+  @override
+  State<_Unfolding> createState() => _UnfoldingState();
+}
+
+class _UnfoldingState extends State<_Unfolding> {
   static const int _first = 12;
 
   bool _isOpen = false;
-
-  bool _isChosen(AuthorModel one) =>
-      widget.chosen.any((other) => other.id == one.id);
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (at, one) in widget.all.indexed)
-              if (_isOpen || at < _first || _isChosen(one))
-                LavkooChip(one.name ?? '',
-                    isOn: _isChosen(one), onTap: () => widget.onTurn(one)),
+            for (var at = 0; at < widget.count; at++)
+              if (_isOpen || at < _first || widget.isAlwaysSeen(at))
+                widget.builder(at),
           ]),
-          if (widget.all.length > _first)
+          if (widget.count > _first)
             TextButton(
               onPressed: () => setState(() => _isOpen = !_isOpen),
               child: Text(

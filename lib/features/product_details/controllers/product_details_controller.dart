@@ -253,6 +253,20 @@ class ProductDetailsController extends ChangeNotifier
     }
   }
 
+  /// What the shop says goes with the product of [slug], each as the first kind of it that is there. What cannot be bought is left out.
+  Future<List<ProductChoice>> boughtWith(String slug) async {
+    final ApiResponseModel answer =
+        await productDetailsServiceInterface.getBoughtTogether(slug);
+    if (answer.response?.statusCode != 200) return const [];
+
+    return [
+      for (final told in answer.response!.data['products'] as List)
+        if (ProductChoice.firstThatIsThere(ProductDetailsModel.fromJson(told))
+            case final choice?)
+          choice
+    ];
+  }
+
   void setImageSliderSelectedIndex(int selectedIndex, {bool isUpdate = true}) {
     _imageSliderIndex = selectedIndex;
     if (isUpdate) {

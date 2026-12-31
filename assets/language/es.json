@@ -1128,5 +1128,13 @@
   "results_for": "Resultados de {words}",
   "nothing_of_this_name_here": "No hay nada con este nombre en esta tienda",
   "small_shop_is_closed": "Esta tienda está cerrada ahora",
-  "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora"
+  "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora",
+  "only_in_stock": "En existencias",
+  "only_on_offer": "En oferta",
+  "from_so_many_stars": "Desde %s estrellas",
+  "shade": "Tono",
+  "search_in_the_list": "Buscar en la lista",
+  "bought_together": "Se compran juntos",
+  "add_them_to_the_cart": "Añadirlos al carrito",
+  "this_product": "Este producto"
 }

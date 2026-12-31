@@ -1128,5 +1128,13 @@
   "results_for": "{words} এর ফলাফল",
   "nothing_of_this_name_here": "এই নামে এই দোকানে কিছু নেই",
   "small_shop_is_closed": "এই দোকানটি এখন বন্ধ",
-  "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই"
+  "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই",
+  "only_in_stock": "স্টকে আছে",
+  "only_on_offer": "ছাড়ে আছে",
+  "from_so_many_stars": "%s তারা থেকে",
+  "shade": "শেড",
+  "search_in_the_list": "তালিকায় খুঁজুন",
+  "bought_together": "একসাথে কেনা হয়",
+  "add_them_to_the_cart": "কার্টে যোগ করুন",
+  "this_product": "এই পণ্য"
 }

@@ -636,6 +636,9 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     }
   }
 
+  /// What the server calls the products the shop clears.
+  static const String clearanceOffer = 'clearance_sale';
+
   /// The products the shop clears that answer to [words] and to [narrowing], one part of the list at a time. Null where it does not answer.
   Future<ProductModel?> clearedProducts(
       {required String words,
@@ -653,7 +656,8 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
             narrowing.askedMost,
             offset,
             narrowing.kind.asked,
-            'clearance_sale');
+            clearanceOffer,
+            further: narrowing.askedFurther);
     if (answer.response?.statusCode != 200) {
       ApiChecker.checkApi(answer);
       return null;

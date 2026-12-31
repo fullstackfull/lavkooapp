@@ -510,7 +510,15 @@ class ConfigModel {
         : null;
     final Object? sellsInSeveral = json['sells_in_several_countries'];
     sellsInSeveralCountries = sellsInSeveral is bool ? sellsInSeveral : null;
+    features = json['features'] is Map<String, dynamic>
+        ? json['features']
+        : const {};
   }
+
+  /// What works in this shop at the moment, by the names its panel has for it.
+  Map<String, dynamic> features = const {};
+
+  bool offers(String feature) => features[feature] == true;
 
   /// The gateways the screens may offer: the storefront's own where the server answered them, and the global list everywhere else
   /// (J-09.4). Every screen that offers a gateway reads THIS and not [paymentMethods], and `storefront_payment_methods_test` fails for a

@@ -45,6 +45,17 @@ class ProductDetailsRepository implements ProductDetailsRepositoryInterface {
   }
 
   @override
+  Future<ApiResponseModel> getBoughtTogether(String slug) async {
+    try {
+      final response = await dioClient!
+          .get('${AppConstants.boughtTogetherUri}$slug?guest_id=1');
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
   Future add(value) {
     // TODO: implement add
     throw UnimplementedError();

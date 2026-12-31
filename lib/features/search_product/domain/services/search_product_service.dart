@@ -26,7 +26,8 @@ class SearchProductService implements SearchProductServiceInterface {
       String? priceMin,
       String? priceMax,
       int offset,
-      String? productType) async {
+      String? productType,
+      {Map<String, String> further = const {}}) async {
     return await searchProductRepositoryInterface.getSearchProductList(
         query,
         categoryIds,
@@ -37,8 +38,13 @@ class SearchProductService implements SearchProductServiceInterface {
         priceMin,
         priceMax,
         offset,
-        productType);
+        productType,
+        further: further);
   }
+
+  @override
+  Future getFurtherQuestions(Map<String, String> asked) =>
+      searchProductRepositoryInterface.getFurtherQuestions(asked);
 
   @override
   Future getSearchProductName(String name) async {
