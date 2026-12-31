@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:syriapharmacy/features/product/domain/models/shared_card.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 
@@ -94,6 +95,9 @@ class Product {
   String? _createdAt;
   String? _updatedAt;
   List<Rating>? _rating;
+
+  /// The card it shares with the products of other sellers: a list shows the card once, by this product.
+  SharedCard? card;
   double? _shippingCost;
   int? _isMultiPly;
   int? _reviewCount;
@@ -282,6 +286,7 @@ class Product {
 
   Product.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
+    card = SharedCard.of(json['card']);
     _addedBy = json['added_by'];
     _userId = json['user_id'];
     _name = json['name'];

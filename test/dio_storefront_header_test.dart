@@ -57,6 +57,16 @@ void main() {
         equals(expectedHeaders(token: 'token-before-login')));
   }, skip: _assertsTheBuildWithoutTheFlag);
 
+  test('the lists are asked for cards only while the shop says it has them', () {
+    dioClient.showCardsOnce(true);
+    expect(dio.options.headers['X-Product-Cards'], '1');
+    dioClient.updateHeader('token-after-login', null);
+    expect(dio.options.headers['X-Product-Cards'], '1');
+
+    dioClient.showCardsOnce(false);
+    expect(dio.options.headers, isNot(contains('X-Product-Cards')));
+  });
+
   test('a login rewrites only the token and still sends no storefront header',
       () {
     dioClient.updateHeader('token-after-login', 'SA');

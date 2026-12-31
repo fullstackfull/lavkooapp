@@ -84,6 +84,15 @@ class DioClient {
     StorefrontScope.publish(_cacheStorefront);
   }
 
+  bool _showsCardsOnce = false;
+
+  /// The shop said whether an article of several sellers is one card. Where it is, the lists are asked for in that shape.
+  void showCardsOnce(bool isOn) {
+    if (isOn == _showsCardsOnce) return;
+    _showsCardsOnce = isOn;
+    dio!.options.headers = _headers();
+  }
+
   /// Nobody is signed in any more. [updateHeader] keeps the token where it is given none, and every request went on in the name of
   /// whoever had left.
   void clearToken() {
@@ -108,6 +117,7 @@ class DioClient {
         'X-Platform': Platform.isIOS ? 'ios' : 'android',
         'X-App-Version': AppConstants.appVersion,
         'X-Client-Id': _clientId,
+        if (_showsCardsOnce) 'X-Product-Cards': '1',
         AppConstants.langKey: _language,
         ...uploadHeaders,
       };

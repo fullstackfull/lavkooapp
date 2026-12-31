@@ -1202,5 +1202,21 @@
   "most_stars_first": "Con más estrellas primero",
   "fewest_stars_first": "Con menos estrellas primero",
   "with_photos_first": "Con fotos primero",
-  "bought_here": "Compra hecha aquí"
+  "bought_here": "Compra hecha aquí",
+  "who_sells_it": "Quién lo vende",
+  "sellers_one": "%s vendedor",
+  "sellers_two": "%s vendedores",
+  "sellers_few": "%s vendedores",
+  "sellers_many": "%s vendedores",
+  "sellers_hundred": "%s vendedores",
+  "average_at_all_sellers": "Valoración media entre todos los vendedores",
+  "card_order_price": "el precio más bajo con entrega",
+  "card_order_rating": "el vendedor mejor valorado",
+  "card_order_age": "la oferta más antigua",
+  "first_what_can_be_bought": "Primero va lo que se puede comprar ahora.",
+  "then_counts": "Después cuenta: %s.",
+  "no_paid_place": "Ningún vendedor puede pagar por su puesto.",
+  "not_in_this_kind": "No vende esta variante",
+  "shop_is_closed_now": "Su tienda está cerrada ahora",
+  "delivery_from": "Entrega desde %s"
 }
