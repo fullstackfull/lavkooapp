@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart' show Headers, ResponseBody;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +8,7 @@ import 'package:syriapharmacy/common/page/lavkoo_tabs.dart';
 import 'package:syriapharmacy/di_container.dart' show sl;
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/screens/cart_screen.dart';
+import 'package:syriapharmacy/features/checkout/screens/checkout_screen.dart';
 import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
 import 'package:syriapharmacy/features/identities/domain/small_shops.dart';
 import 'package:syriapharmacy/features/identities/screens/identity_screen.dart';
@@ -22,6 +22,7 @@ import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/signature_theme.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 
 import 'app_screen_harness.dart';
 import 'support/a_small_shop.dart';
@@ -337,6 +338,36 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await app.letItFinish(tester);
     expect(find.textContaining('Back to the shop of'), findsNothing);
+  });
+
+  testWidgets('the checkout leads back to it, in the colours of the app',
+      (tester) async {
+    final app = await open(tester,
+        answering: (shop) => shop.answers[AppConstants.referralAmountUri] =
+            (_) => <String, Object>{'amount': 0});
+    final own = lookOf().palette.primary;
+    final navigator = Navigator.of(tester.element(find.byType(SmallShopScreen)),
+        rootNavigator: true);
+    navigator.push(MaterialPageRoute<void>(
+        builder: (_) => CheckoutScreen(
+            cartList: sl<CartController>().cartList,
+            discount: 0,
+            tax: 0,
+            totalOrderAmount: 150,
+            shippingFee: 0,
+            quantity: 1,
+            hasPhysical: true)));
+    await app.letItFinish(tester);
+    final line = find.descendant(
+        of: find.byType(CheckoutScreen),
+        matching: find.textContaining('Back to the shop of'));
+    expect(line, findsOneWidget);
+    expect(primaryOf(tester, find.byType(WayBackToTheSmallShop)), own);
+
+    await tester.tap(line);
+    await app.letItFinish(tester);
+    expect(find.byType(CheckoutScreen), findsNothing);
+    expect(find.byType(SmallShopScreen), findsOneWidget);
   });
 
   testWidgets('no way back stands where the shop wants none', (tester) async {
