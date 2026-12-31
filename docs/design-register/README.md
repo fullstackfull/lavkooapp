@@ -68,7 +68,6 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 
 * `lib/features/dashboard/widgets/dashboard_menu_widget.dart#CustomMenuWidget`
 * `lib/features/dynamic_theme/screens/dynamic_home_view.dart#ThemeEngineDiagnostics`
-* `lib/features/order/widgets/reorder_items_bottomsheet.dart#ReorderItemsBottomsheet`
 
 ## The figures
 
