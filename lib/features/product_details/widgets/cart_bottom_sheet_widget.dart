@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/product_details/widgets/choice_price.dart
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_kinds.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_order.dart';
+import 'package:syriapharmacy/features/wholesale/widgets/wholesale_prices.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
@@ -113,6 +114,7 @@ class _WhatItIs extends StatelessWidget {
                   fontSize: 16, height: 1.4, color: palette.text)),
           const SizedBox(height: 6),
           ChoicePrice(choice: choice, size: 26),
+          WholesalePrices(choice: choice),
         ]),
       ),
     ]);

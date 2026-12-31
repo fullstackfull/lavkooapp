@@ -89,6 +89,7 @@ import 'package:syriapharmacy/features/chat/screens/inbox_screen.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_offline_payment_screen.dart'
     as order_offline;
 import 'package:syriapharmacy/features/more/screens/become_merchant_screen.dart';
+import 'package:syriapharmacy/features/wholesale/screens/wholesale_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -193,6 +194,7 @@ class RouterHelper {
   static const String viewAllProductScreen = '/view-all-product';
   static const String loyaltyPointScreen = '/loyalty-point';
   static const String maintenanceScreen = '/maintenance';
+  static const String wholesaleScreen = '/prices-for-businesses';
   static const String referAndEarnScreen = '/refer-and-earn';
   static const String restockListScreen = '/restock-list';
   static const String settingsScreen = '/settings';
@@ -718,6 +720,10 @@ class RouterHelper {
 
   static String getMaintenanceRoute({RouteAction? action}) {
     return _navigateRoute(maintenanceScreen, route: action);
+  }
+
+  static String getWholesaleRoute({RouteAction? action}) {
+    return _navigateRoute(wholesaleScreen, route: action);
   }
 
   static String getReferAndEarnRoute({RouteAction? action}) {
@@ -1625,6 +1631,10 @@ class RouterHelper {
         FadeGoRoute(
           path: maintenanceScreen,
           builder: (context, state) => const MaintenanceScreen(),
+        ),
+        FadeGoRoute(
+          path: wholesaleScreen,
+          builder: (context, state) => const WholesaleScreen(),
         ),
         FadeGoRoute(
           path: referAndEarnScreen,

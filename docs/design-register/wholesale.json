@@ -1,0 +1,12 @@
+{
+  "lib/features/wholesale/screens/wholesale_screen.dart#WholesaleScreen": {
+    "family": "wholesale",
+    "kind": "page",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A page for one question, whether a business buys at prices of its own: the object of its stage leads, then the short form or what the business said of itself, and the button under the thumb only while it may ask."
+  }
+}

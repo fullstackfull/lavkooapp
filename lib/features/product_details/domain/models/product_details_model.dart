@@ -2,6 +2,7 @@ import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/seller_model.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/told_fact.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_steps.dart';
 
 class ProductDetailsModel {
   int? _id;
@@ -73,6 +74,9 @@ class ProductDetailsModel {
   List<String?>? restockRequestedList;
   int? isRestockRequested;
   ClearanceSale? clearanceSale;
+
+  /// What it costs a business that buys at prices of its own.
+  WholesaleSteps wholesale = WholesaleSteps.none;
 
   ProductDetailsModel(
       {int? id,
@@ -584,6 +588,7 @@ class ProductDetailsModel {
     clearanceSale = json['clearance_sale'] != null
         ? ClearanceSale.fromJson(json['clearance_sale'])
         : null;
+    wholesale = WholesaleSteps.fromAnswer(json['wholesale']);
   }
 }
 
