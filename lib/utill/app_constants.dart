@@ -69,7 +69,7 @@ class AppConstants {
   static const String themeVersionUri = '/api/v1/theme/version';
   static const String themeSectionsUri = '/api/v1/theme/sections';
 
-  /// Self-reported app health: sessions/crashes counters only — no ids, no stack traces. The
+  /// Self-reported app health: sessions/crashes counters, no ids; places in the code only while the shop asks. The
   /// server's Monitoring panel cannot see a crash (a crash produces no request), so the app says
   /// "I ran" once per launch and owns up to any crash the previous run recorded.
   static const String appHealthUri = '/api/v1/app-health';
@@ -87,6 +87,9 @@ class AppConstants {
   static const String storefrontsUri = '/api/v1/storefronts';
 
   static const String pendingCrashCount = 'pending_crash_count';
+
+  /// Whether the shop asks where the app broke, and what waits to be told.
+  static const String appFaults = 'app_faults';
 
   static const String logOut = '/api/v1/auth/logout';
   static const String latestProductUri =
