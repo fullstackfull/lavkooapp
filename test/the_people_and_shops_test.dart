@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -192,6 +193,75 @@ void main() {
   });
 
   testWidgets(
+      'a page is sent with the link of its person, as the shop gives it',
+      (tester) async {
+    final sent = <Object?>[];
+    const sheet = MethodChannel('dev.fluttercommunity.plus/share');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(sheet,
+        (call) async {
+      sent.add((call.arguments as Map)['text']);
+      return '';
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(sheet, null));
+
+    for (final address in const [
+      'https://shop.test/go/jk7n2qa',
+      'https://shop.test/influencers/noura',
+    ]) {
+      server.shares = address;
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'));
+      await tester.tap(find.byIcon(Icons.ios_share_rounded));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(sent, [
+      'https://shop.test/go/jk7n2qa',
+      'https://shop.test/influencers/noura',
+    ]);
+
+    server.shares = null;
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'));
+    expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
+  });
+
+  testWidgets('the settings of a shop are what its own app draws',
+      (tester) async {
+    Future<void> home(Map<String, dynamic> look) => draw(
+        tester,
+        _section('identity_rail', {
+          'title': 'Known faces',
+          'people': [
+            {..._noura, ...look}
+          ],
+        }));
+    Identity shown() =>
+        tester.widget<IdentityCard>(find.byType(IdentityCard)).identity;
+
+    // One shop with its creators on a portrait, another with its sellers by their mark.
+    await home(const {});
+    expect((shown().design, shown().shape, shown().typeLabel),
+        (IdentityDesign.influencerPortrait, 'arch', 'Creator'));
+    await tester.pumpWidget(const SizedBox());
+    await home(const {
+      'card': 'store_logo',
+      'shape': 'round',
+      'type_label': 'Seller',
+    });
+    expect((shown().design, shown().shape, shown().typeLabel),
+        (IdentityDesign.storeLogo, 'round', 'Seller'));
+
+    // A shop that switched them off, after one that had them.
+    IdentityShop.hear(null);
+    await tester.pumpWidget(const SizedBox());
+    await show(tester,
+        const IdentitiesScreen(kind: 'influencers', title: 'Known faces'));
+    expect(find.byType(IdentityCard), findsNothing);
+    expect(server.asked, isEmpty);
+  });
+
+  testWidgets(
       'a page that is gone says so, and one that did not come asks again',
       (tester) async {
     server.fails = 404;
@@ -260,6 +330,7 @@ const Map<String, dynamic> _noura = {
 class _Server implements DioClient {
   final asked = <String>[];
   int? fails;
+  String? shares = 'https://shop.test/influencers/noura';
 
   Object? _answer(String uri, Map<String, dynamic>? query) {
     if (uri.contains('/who-chose/')) {
@@ -272,7 +343,7 @@ class _Server implements DioClient {
     if (uri.endsWith('/noura')) {
       return {
         ..._noura,
-        'share_url': 'https://shop.test/influencers/noura',
+        'share_url': shares,
         'shop_slug': 'house',
         'lists': [
           {
