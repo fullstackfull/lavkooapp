@@ -1129,5 +1129,10 @@
   "nothing_of_this_name_here": "এই নামে এই দোকানে কিছু নেই",
   "small_shop_is_closed": "এই দোকানটি এখন বন্ধ",
   "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই",
-  "this_product_costs_less_now": "এই পণ্যের দাম এখন কম"
+  "this_product_costs_less_now": "এই পণ্যের দাম এখন কম",
+  "newest_first": "নতুনগুলো আগে",
+  "most_stars_first": "বেশি তারকা আগে",
+  "fewest_stars_first": "কম তারকা আগে",
+  "with_photos_first": "ছবিসহ আগে",
+  "bought_here": "এখান থেকে কেনা"
 }

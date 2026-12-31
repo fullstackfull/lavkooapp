@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:syriapharmacy/features/review/domain/models/review_body.dart';
+import 'package:syriapharmacy/features/review/domain/models/review_sort.dart';
 import 'package:syriapharmacy/features/review/domain/repositories/review_repository_interface.dart';
 import 'package:syriapharmacy/features/review/domain/services/review_service_interface.dart';
 
@@ -8,8 +9,12 @@ class ReviewService implements ReviewServiceInterface {
   ReviewService({required this.reviewRepositoryInterface});
 
   @override
-  Future get(String id, {int offset = 1, int limit = 10}) async {
-    return reviewRepositoryInterface.get(id, offset: offset, limit: limit);
+  Future get(String id,
+      {int offset = 1,
+      int limit = 10,
+      ReviewSort sort = ReviewSort.newest}) async {
+    return reviewRepositoryInterface.get(id,
+        offset: offset, limit: limit, sort: sort);
   }
 
   @override

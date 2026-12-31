@@ -10,8 +10,10 @@ import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/product_details/screens/product_image_screen.dart';
+import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/review/controllers/review_controller.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_model.dart';
+import 'package:syriapharmacy/features/review/domain/models/review_sort.dart';
 import 'package:syriapharmacy/features/review/domain/services/review_service_interface.dart';
 import 'package:syriapharmacy/features/review/screens/review_screen.dart';
 import 'package:syriapharmacy/features/review/widgets/guest_book.dart';
@@ -48,10 +50,15 @@ class _Reviews implements ReviewServiceInterface {
   final int written;
   bool answers;
   final List<int> asked = [];
+  ReviewSort sortAsked = ReviewSort.newest;
 
   @override
-  Future<dynamic> get(String id, {int offset = 1, int limit = 10}) async {
+  Future<dynamic> get(String id,
+      {int offset = 1,
+      int limit = 10,
+      ReviewSort sort = ReviewSort.newest}) async {
     asked.add(offset);
+    sortAsked = sort;
     if (!answers) return ApiResponseModel<dynamic>.withError('');
     final first = (offset - 1) * limit;
     return answered({
@@ -133,6 +140,19 @@ void main() {
       await leave(tester);
     });
   }
+
+  testWidgets('another order is asked of the shop, from the first part on',
+      (tester) async {
+    final shop = _Reviews(12);
+    final reviews = await open(tester, const ReviewScreen(), shop: shop);
+    await tester.tap(find.byType(LavkooChip).at(1));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(reviews.sort, ReviewSort.mostStars);
+    expect(shop.sortAsked, ReviewSort.mostStars);
+    expect(shop.asked.last, 1);
+    await leave(tester);
+  });
 
   testWidgets('it goes on with the next part as it is read', (tester) async {
     final shop = _Reviews(12);

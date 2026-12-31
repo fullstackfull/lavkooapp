@@ -3174,5 +3174,10 @@
   "nothing_of_this_name_here": "لا يوجد منتج بهذا الاسم في هذا المتجر",
   "small_shop_is_closed": "هذا المتجر مغلق الآن",
   "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن",
-  "this_product_costs_less_now": "انخفض سعر هذا المنتج"
+  "this_product_costs_less_now": "انخفض سعر هذا المنتج",
+  "newest_first": "الأحدث أولًا",
+  "most_stars_first": "الأعلى تقييمًا أولًا",
+  "fewest_stars_first": "الأقل تقييمًا أولًا",
+  "with_photos_first": "المرفقة بصور أولًا",
+  "bought_here": "اشترى من هنا"
 }

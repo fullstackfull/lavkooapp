@@ -5,6 +5,7 @@ import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler
 import 'package:syriapharmacy/data/datasource/remote/upload.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_body.dart';
+import 'package:syriapharmacy/features/review/domain/models/review_sort.dart';
 import 'package:syriapharmacy/features/review/domain/repositories/review_repository_interface.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -17,10 +18,12 @@ class ReviewRepository implements ReviewRepositoryInterface {
 
   @override
   Future<ApiResponseModel> get(String productID,
-      {int offset = 1, int limit = 10}) async {
+      {int offset = 1,
+      int limit = 10,
+      ReviewSort sort = ReviewSort.newest}) async {
     try {
       final response = await dioClient.get(
-          '${AppConstants.productReviewUri}$productID?limit=$limit&offset=$offset');
+          '${AppConstants.productReviewUri}$productID?limit=$limit&offset=$offset${sort == ReviewSort.newest ? '' : '&sort=${sort.asked}'}');
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

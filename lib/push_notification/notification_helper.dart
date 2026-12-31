@@ -51,6 +51,7 @@ class NotificationHelper {
 
             if (load.payload!.isNotEmpty) {
               payload = NotificationBody.fromJson(jsonDecode(load.payload!));
+              LaunchPush.tellsItWasOpened(payload);
               // A push with no storefront to move to does not suspend here at all, so the routing below is reached in the same turn it
               // always was.
               final Future<void>? movingStorefront =
@@ -197,6 +198,7 @@ class NotificationHelper {
       try {
         if (message.data.isNotEmpty) {
           NotificationBody notificationBody = convertNotification(message.data);
+          LaunchPush.tellsItWasOpened(notificationBody);
           final Future<void>? movingStorefront =
               PushStorefrontTarget.enter(notificationBody, Get.context);
           if (movingStorefront != null) {
@@ -455,6 +457,7 @@ class NotificationHelper {
     final NotificationBody body = _bodyOf(data);
     body.storefront = NotificationBody.storefrontIn(data);
     body.opens = data['opens'];
+    body.link = data['link'];
 
     return body;
   }

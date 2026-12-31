@@ -3118,5 +3118,10 @@
   "nothing_of_this_name_here": "Nothing of this name is in this shop",
   "small_shop_is_closed": "This shop is closed now",
   "nothing_in_this_shop_yet": "There is nothing in this shop now",
-  "this_product_costs_less_now": "This product costs less now"
+  "this_product_costs_less_now": "This product costs less now",
+  "newest_first": "Newest first",
+  "most_stars_first": "Most stars first",
+  "fewest_stars_first": "Fewest stars first",
+  "with_photos_first": "With photos first",
+  "bought_here": "Bought here"
 }

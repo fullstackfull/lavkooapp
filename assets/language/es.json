@@ -1129,5 +1129,10 @@
   "nothing_of_this_name_here": "No hay nada con este nombre en esta tienda",
   "small_shop_is_closed": "Esta tienda está cerrada ahora",
   "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora",
-  "this_product_costs_less_now": "Este producto cuesta menos ahora"
+  "this_product_costs_less_now": "Este producto cuesta menos ahora",
+  "newest_first": "Las más recientes primero",
+  "most_stars_first": "Con más estrellas primero",
+  "fewest_stars_first": "Con menos estrellas primero",
+  "with_photos_first": "Con fotos primero",
+  "bought_here": "Compra hecha aquí"
 }

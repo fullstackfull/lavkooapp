@@ -1131,5 +1131,10 @@
   "nothing_of_this_name_here": "इस नाम का कुछ भी इस दुकान में नहीं है",
   "small_shop_is_closed": "यह दुकान अभी बंद है",
   "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है",
-  "this_product_costs_less_now": "यह उत्पाद अब सस्ता है"
+  "this_product_costs_less_now": "यह उत्पाद अब सस्ता है",
+  "newest_first": "नई पहले",
+  "most_stars_first": "ज़्यादा सितारे पहले",
+  "fewest_stars_first": "कम सितारे पहले",
+  "with_photos_first": "फ़ोटो वाली पहले",
+  "bought_here": "यहीं से खरीदा"
 }

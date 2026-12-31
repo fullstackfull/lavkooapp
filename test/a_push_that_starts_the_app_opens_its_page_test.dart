@@ -124,6 +124,23 @@ void main() {
     });
   }
 
+  test('only the shop itself is told that a push was opened', () {
+    const shop = 'https://shop.test';
+    expect(
+        LaunchPush.addressToTell('https://shop.test/message/7?signature=a',
+                shop: shop)
+            ?.path,
+        '/message/7');
+    for (final other in [
+      null,
+      '',
+      'http://shop.test/message/7',
+      'https://elsewhere.test/message/7'
+    ]) {
+      expect(LaunchPush.addressToTell(other, shop: shop), isNull);
+    }
+  });
+
   test('a notice the app showed itself is read when it started the app',
       () async {
     final NotificationBody? body = await LaunchPush.read(_Notices(

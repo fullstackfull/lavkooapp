@@ -332,6 +332,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     // Before the start screen is built, which takes it from there.
     LaunchPush.body = widget.body;
+    if (widget.body case final push?) LaunchPush.tellsItWasOpened(push);
     WidgetsBinding.instance.addObserver(this);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _loadData();
