@@ -3181,5 +3181,11 @@
   "search_in_the_list": "ابحث في القائمة",
   "bought_together": "يُشترى معًا",
   "add_them_to_the_cart": "أضفها إلى السلة",
-  "this_product": "هذا المنتج"
+  "this_product": "هذا المنتج",
+  "questions_and_answers": "أسئلة وأجوبة",
+  "nobody_asked_about_it_yet": "لا أسئلة بعد",
+  "ask_about_this_product": "اسأل عن هذا المنتج",
+  "write_your_question": "اكتب سؤالك",
+  "your_question_was_sent": "أُرسل سؤالك",
+  "the_answer_comes_to_your_inbox": "سيصلك الجواب في رسائلك"
 }

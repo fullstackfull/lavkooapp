@@ -111,6 +111,7 @@ class AppConstants {
   static const String searchUri = '/api/v1/products/filter';
   static const String filterChoicesUri = '/api/v1/products/filter-choices';
   static const String boughtTogetherUri = '/api/v1/products/bought-together/';
+  static const String productQuestionsUri = '/api/v1/products/questions/';
   static const String getSuggestionProductName =
       '/api/v1/products/suggestion-product?guest_id=1&name=';
   static const String productsByIdsUri =

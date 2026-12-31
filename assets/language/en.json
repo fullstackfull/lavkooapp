@@ -3125,5 +3125,11 @@
   "search_in_the_list": "Search the list",
   "bought_together": "Bought together",
   "add_them_to_the_cart": "Add them to the cart",
-  "this_product": "This product"
+  "this_product": "This product",
+  "questions_and_answers": "Questions and answers",
+  "nobody_asked_about_it_yet": "No questions yet",
+  "ask_about_this_product": "Ask about this product",
+  "write_your_question": "Write your question",
+  "your_question_was_sent": "Your question was sent",
+  "the_answer_comes_to_your_inbox": "The answer will come to your inbox"
 }

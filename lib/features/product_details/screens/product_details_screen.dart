@@ -23,6 +23,7 @@ import 'package:syriapharmacy/features/product/controllers/seller_product_contro
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/asked_about_it.dart';
 import 'package:syriapharmacy/features/product_details/widgets/bought_together.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
@@ -358,6 +359,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               ),
             ),
           KeyedSubtree(key: _reviews, child: const ReviewSection()),
+          if (product.id case final id?) AskedAboutIt(key: ValueKey(id), product: id),
           ShopInfoWidget(sellerId: _shopOf(product)),
           if (!parts.holds('usp_strip')) const PromiseWidget(),
           const RelatedProductWidget(),

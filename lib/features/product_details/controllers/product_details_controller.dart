@@ -7,6 +7,7 @@ import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/services/recently_viewed.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
+import 'package:syriapharmacy/features/product_details/domain/models/asked_question.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
 import 'package:syriapharmacy/features/product_details/domain/services/product_details_service_interface.dart';
@@ -265,6 +266,24 @@ class ProductDetailsController extends ChangeNotifier
             case final choice?)
           choice
     ];
+  }
+
+  /// What was asked about a product and answered, a page at a time. Null when the shop takes no questions.
+  Future<AskedQuestions?> questionsAbout(int productId, {int page = 1}) async {
+    final ApiResponseModel answer =
+        await productDetailsServiceInterface.getQuestions(productId, page);
+
+    return answer.response?.statusCode == 200
+        ? AskedQuestions.fromJson(answer.response!.data)
+        : null;
+  }
+
+  /// Sends a question, and answers with what stopped it, or null once it went.
+  Future<String?> ask(int productId, String question) async {
+    final ApiResponseModel answer =
+        await productDetailsServiceInterface.ask(productId, question);
+
+    return answer.response?.statusCode == 200 ? null : '${answer.error ?? ''}';
   }
 
   void setImageSliderSelectedIndex(int selectedIndex, {bool isUpdate = true}) {

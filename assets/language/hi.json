@@ -1138,5 +1138,11 @@
   "search_in_the_list": "सूची में खोजें",
   "bought_together": "साथ में खरीदा जाता है",
   "add_them_to_the_cart": "इन्हें कार्ट में डालें",
-  "this_product": "यह उत्पाद"
+  "this_product": "यह उत्पाद",
+  "questions_and_answers": "सवाल और जवाब",
+  "nobody_asked_about_it_yet": "अभी कोई सवाल नहीं",
+  "ask_about_this_product": "इस उत्पाद के बारे में पूछें",
+  "write_your_question": "अपना सवाल लिखें",
+  "your_question_was_sent": "आपका सवाल भेज दिया गया है",
+  "the_answer_comes_to_your_inbox": "जवाब आपके इनबॉक्स में आएगा"
 }
