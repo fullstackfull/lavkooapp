@@ -5,6 +5,7 @@
     "holds": {
       "lists": 6,
       "opens": [
+        "AskSheet",
         "ChooseShippingMethodDialog",
         "NotLoggedInBottomSheetWidget"
       ]
@@ -36,6 +37,15 @@
     "old look": {},
     "state": "composed",
     "composed": "The leaflet of the product is folded paper with its creases, under the photograph it came with."
+  },
+  "lib/features/product_details/widgets/asked_about_it.dart#AskSheet": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
   },
   "lib/features/product_details/widgets/cart_bottom_sheet_widget.dart#CartBottomSheetWidget": {
     "family": "product_details",

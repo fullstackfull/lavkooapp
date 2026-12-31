@@ -3,14 +3,17 @@
     "family": "checkout",
     "kind": "page",
     "holds": {
-      "fields": 3,
+      "fields": 12,
       "opens": [
         "CouponBottomSheetWidget",
         "PaymentMethodBottomSheetWidget",
-        "WalletPaymentWidget"
+        "WalletPaymentWidget",
+        "_CountrySheet"
       ]
     },
-    "old look": {},
+    "old look": {
+      "picture files": 1
+    },
     "state": "composed",
     "composed": "The door the order is brought to is the stage of the page, with what is brought before it; the choices follow under it and the bill is a torn slip."
   },
@@ -33,6 +36,20 @@
     "old look": {},
     "state": "composed",
     "composed": "A flower opens round the tick, and the order lies under it as a ticket with its number and photographs."
+  },
+  "lib/features/checkout/widgets/address_in_the_page.dart#AddressInThePage": {
+    "family": "checkout",
+    "kind": "page",
+    "holds": {
+      "fields": 10,
+      "opens": [
+        "_CountrySheet"
+      ]
+    },
+    "old look": {
+      "picture files": 1
+    },
+    "state": "waits"
   },
   "lib/features/checkout/widgets/coupon_bottom_sheet_widget.dart#CouponBottomSheetWidget": {
     "family": "checkout",

@@ -1,4 +1,17 @@
 {
+  "lib/features/refund/screens/guest_order_screen.dart#GuestOrderScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "LavkooConfirm"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
   "lib/features/refund/widgets/refund_request_widget.dart#RefundRequestWidget": {
     "family": "refund",
     "kind": "page",
@@ -19,5 +32,15 @@
     "old look": {},
     "state": "composed",
     "composed": "The refund is a slip with the amount and a stamp of its state, and what was said about it runs down a line."
+  },
+  "lib/features/refund/widgets/second_look_widget.dart#SecondLookWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
   }
 }
