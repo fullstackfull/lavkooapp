@@ -190,7 +190,6 @@
   "shared says apply": "checkout",
   "shared says enter_somethings": "search_product shop wishlist",
   "shared says paid": "order_details tracking",
-  "shared windows CircularProgressIndicator": "deep_link health",
   "shared writes searchController": "chat",
   "shipping does getCartData": "cart checkout coupon home",
   "shop does setCurrentIndex": "banner wallet",

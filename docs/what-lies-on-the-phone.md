@@ -33,7 +33,6 @@ What `AndroidManifest.xml` and the packages ask for together. The data safety fo
 | `WAKE_LOCK` | a push that arrives while the phone sleeps |
 | `POST_NOTIFICATIONS` | notices, asked for at the start |
 | `VIBRATE` | notices |
-| `RECEIVE_BOOT_COMPLETED` | reminders that still wait after the phone was switched off |
 | `ACCESS_COARSE_LOCATION` | the map of a delivery address, only when "where am I" is pressed |
 | `ACCESS_FINE_LOCATION` | the same: a courier finds a door, not a district. The customer may give the rough place only |
 | `READ_EXTERNAL_STORAGE` to 32 | a purchase that is a file, on phones that still ask for it |

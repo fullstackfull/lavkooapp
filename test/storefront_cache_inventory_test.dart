@@ -285,8 +285,6 @@ void main() {
           'what the customer chose for the order in progress; the cart and the shipping it reads are dropped and loaded by their own controllers, and the sale gate reads the storefront when the checkout is drawn',
       'lib/features/contact_us/controllers/contact_us_controller.dart':
           'a form',
-      'lib/features/health/domain/models/news_model.dart':
-          'the health feature\'s news feed, which is not the shop',
       'lib/features/location/controllers/location_controller.dart':
           'the map and the places searched',
       'lib/features/notification/controllers/notification_controller.dart':
