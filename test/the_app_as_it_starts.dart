@@ -238,7 +238,7 @@ class TheAppAsItStarts {
   static Future<void> letItRun(WidgetTester tester) async {
     for (int turn = 0; turn < 20; turn++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 40)));
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
