@@ -16,6 +16,7 @@ import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/features/storefront/storefront_cache_key.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -346,11 +347,16 @@ class DioClient {
   }) async {
     final bool onlyReads = ReadsOfTheShop.include(uri);
     final Options? patient = onlyReads ? ReadsOfTheShop.waitingLess(options) : options;
-    Future<Response> once() => dio!.get(uri,
-        queryParameters: queryParameters,
-        options: patient,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress);
+    Future<Response> once() async {
+      final Stopwatch waited = Stopwatch()..start();
+      final Response answer = await dio!.get(uri,
+          queryParameters: queryParameters,
+          options: patient,
+          cancelToken: cancelToken,
+          onReceiveProgress: onReceiveProgress);
+      if (onlyReads) PhoneStrength.instance.wasAnsweredIn(waited.elapsed);
+      return answer;
+    }
 
     try {
       return await once();

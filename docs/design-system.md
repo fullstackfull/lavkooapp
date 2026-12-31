@@ -100,6 +100,7 @@ Contrast: words 4.5 to 1, marks 3 to 1, held by `palette_contrast_test`.
 | `LavkooHanging`, `CordsPainter` | what hangs from above on two cords: it swings a little as the reader comes in, once, and hangs still | `LavkooHanging(child: CustomPaint(painter: CordsPainter(sand, drop: 24), child: …))` |
 | `LavkooNight` | everything inside wears the night | `LavkooNight(child: …)` |
 | `LavkooGlass`, `GlassPainter`, `GlassBudget` | glass that blurs, only at the places the theme names; a page has a few of them and no more | `LavkooGlass(look: look, place: GlassPlace.header, child: …)` |
+| `PhoneStrength` | the one answer to what a phone keeps up with, in three steps: blur, what moves on its own, the size of pictures and how far ahead a page is made ask it and nothing else. A strong phone draws everything as designed | `PhoneStrength.instance.level` |
 | `GroundPainter` | paints the ground | used by `LavkooGround` |
 | `LavkooRoundGlass`, `LavkooRoundPlate` | a round button over a picture or in a notch; the disc alone, which gives its icon the ink that is read on it | `LavkooRoundGlass(icon: Icons.add, label: …, onTap: …)` |
 

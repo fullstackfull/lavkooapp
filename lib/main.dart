@@ -92,6 +92,8 @@ import 'di_container.dart' as di;
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
 import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -140,6 +142,7 @@ Future<void> main() async {
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
+  PhoneStrength.instance.remember(di.sl<SharedPreferences>());
   runApp(
     MultiProvider(
       providers: [
@@ -284,6 +287,11 @@ Future<void> main() async {
     // What earlier versions kept among the settings, and what has grown too old or too much since.
     () => KeptAmongTheSettings(di.sl<SharedPreferences>()).forgetAll(),
     () => KeptInTheDatabase(database).tidy(now: DateTime.now()),
+    () async {
+      if (defaultTargetPlatform != TargetPlatform.android) return;
+      final phone = await DeviceInfoPlugin().androidInfo;
+      PhoneStrength.instance.hasMemory(phone.physicalRamSize);
+    },
     // This launch, plus any crash the previous one left behind.
     () => AppHealthReporter.reportLaunch(di.sl<DioClient>()),
     () async {

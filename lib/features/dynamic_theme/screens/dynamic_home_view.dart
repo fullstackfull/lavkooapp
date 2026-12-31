@@ -63,8 +63,13 @@ class HomeLead {
 /// Triggers a sync on first build (resume syncs come from the controller's own lifecycle
 /// observer), and renders header-page sections first so the announcement bar still lands on top
 /// of the content.
+///
+/// As a [DynamicHomeSections.sliver] a section is built, and what it shows asked for, a little before it is scrolled to, and stays built.
 class DynamicHomeSections extends StatefulWidget {
-  const DynamicHomeSections({super.key});
+  const DynamicHomeSections({super.key}) : isSliver = false;
+  const DynamicHomeSections.sliver({super.key}) : isSliver = true;
+
+  final bool isSliver;
 
   @override
   State<DynamicHomeSections> createState() => _DynamicHomeSectionsState();
@@ -193,7 +198,11 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   Widget build(BuildContext context) {
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
-        if (!controller.hasPublishedTheme) return const SizedBox.shrink();
+        if (!controller.hasPublishedTheme) {
+          return widget.isSliver
+              ? const SliverToBoxAdapter()
+              : const SizedBox.shrink();
+        }
 
         final registry = context.read<SectionRendererRegistry>();
         final shown = HomeLead._shownBy(controller);
@@ -235,23 +244,59 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         final follow = shown.skip(lead == null ? 0 : first + 1).toList();
         final sold = lead == null ? null : FirstProducts.of(follow);
 
+        final top = [
+          if (lead == null)
+            ...before
+          else if (sold == null)
+            led(0)
+          else
+            FirstProducts(section: sold, overlap: _counter, lead: led),
+        ];
+
         return ThemeStyle(
           fallback: Theme.of(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (lead == null)
-                ...before
-              else if (sold == null)
-                led(0)
-              else
-                FirstProducts(section: sold, overlap: _counter, lead: led),
-              ...follow.map(part),
-            ],
-          ),
+          child: widget.isSliver
+              ? SliverList.builder(
+                  itemCount: top.length + follow.length,
+                  itemBuilder: (context, place) => _StaysBuilt(
+                    key: place < top.length
+                        ? ValueKey(-1 - place)
+                        : ValueKey('of ${follow[place - top.length].uuid}'),
+                    child: place < top.length
+                        ? top[place]
+                        : part(follow[place - top.length]),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...top, ...follow.map(part)],
+                ),
         );
       },
     );
+  }
+}
+
+/// A part of a long page that was built once is not built again: what stands in it, such as the picture a slider is at, is still there when
+/// the reader comes back up.
+class _StaysBuilt extends StatefulWidget {
+  const _StaysBuilt({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_StaysBuilt> createState() => _StaysBuiltState();
+}
+
+class _StaysBuiltState extends State<_StaysBuilt>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

@@ -97,6 +97,7 @@ dependencies:
   cloud_firestore: ^6.6.0
   flutter_inappwebview_ios: ^1.1.2
   drift: ^2.31.0
+  device_info_plus: ^12.4.0
   drift_flutter: ^0.2.8
   get_thumbnail_video: ^0.7.3
   archive: ^4.0.7
