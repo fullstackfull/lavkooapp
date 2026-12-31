@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_pay_line.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_receipt.dart';
+import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
@@ -114,6 +115,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
+    AnalyticsReporter.checkoutOpened();
     final checkout = Provider.of<CheckoutController>(context, listen: false);
     _knownBefore = Provider.of<CartController>(context, listen: false).cartList;
     Provider.of<AddressController>(context, listen: false).getAddressList();
@@ -158,6 +160,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   void dispose() {
+    AnalyticsReporter.checkoutClosed();
     if (_isTaken) _coupon.removePrevCouponData();
     _couponField.dispose();
     super.dispose();

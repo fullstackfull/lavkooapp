@@ -74,6 +74,34 @@ class AnalyticsReporter {
     _timer = Timer(const Duration(seconds: 2), _flush);
   }
 
+  static const List<String> _checkoutSteps = ['checkout_started', 'checkout_address_set', 'checkout_shipping_set', 'checkout_payment_selected'];
+
+  /// How many steps of the open checkout have been told, or null while none is open: the ways to pay also fill a wallet.
+  static int? _stepsTold;
+
+  /// The checkout was opened: the first step, and the others can be told again.
+  static void checkoutOpened() {
+    _stepsTold = 0;
+    _tellSteps(upTo: 1);
+  }
+
+  static void checkoutClosed() => _stepsTold = null;
+
+  /// Where the order goes was chosen.
+  static void checkoutAddressChosen() => _tellSteps(upTo: 2);
+
+  /// How the order is paid was chosen. Whoever is there has an address and a delivery, also when both were filled in from the last time.
+  static void checkoutPaymentChosen() => _tellSteps(upTo: _checkoutSteps.length);
+
+  static void _tellSteps({required int upTo}) {
+    final told = _stepsTold;
+    if (told == null || told >= upTo) return;
+
+    _queue.addAll([for (final name in _checkoutSteps.sublist(told, upTo)) {'name': name}]);
+    _stepsTold = upTo;
+    _flush();
+  }
+
   /// Forget what this session has seen — a new published theme is a new arrangement.
   static void resetSectionViews() => _seenSections.clear();
 
