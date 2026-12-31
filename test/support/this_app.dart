@@ -40,10 +40,6 @@ abstract final class ThisApp {
   static const Map<String, String> unnamed = {
     'lib/common/basewidget/show_custom_snakbar_widget.dart#showOverlaySnackBar':
         'a short message over the page; it draws the CustomToast of the design system',
-    'lib/features/health/health_home_screen.dart#build':
-        'the tools of the health page out of a list; each of them has its row by its name',
-    'lib/features/health/health_home_screen.dart#_buildSliverGrid':
-        'the tools of the health page out of a list; each of them has its row by its name',
     'lib/features/splash/screens/splash_screen.dart#_showLaunchOverlay':
         'the moving picture the app opens with, LavkooLaunch; it belongs to SplashScreen',
   };
