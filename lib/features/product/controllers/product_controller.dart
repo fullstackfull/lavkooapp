@@ -41,6 +41,10 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
   ProductModel? _allProductModel;
   ProductModel? get allProductModel => _allProductModel;
 
+  /// The first page of the list that is open, until the shop has answered it. A further page is added to that answer and never before it, and
+  /// what comes for a list opened earlier is of another kind of product.
+  Future<void>? _firstOfAll;
+
   ProductModel? _latestProductModel;
   ProductModel? get latestProductModel => _latestProductModel;
 
@@ -126,8 +130,8 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     final int? last = shown.offset;
     final List<ProductModel>? parts =
         await asFarAsRead(last ?? 1, (int offset) async {
-      final ApiResponseModel? answer = await productServiceInterface
-          ?.getProductModelByType<Response>(
+      final ApiResponseModel? answer =
+          await productServiceInterface?.getProductModelByType<Response>(
               offset: offset, productType: type, source: DataSourceEnum.client);
       return StorefrontScope.isCurrent(storefront) &&
               answer?.response?.statusCode == 200
@@ -166,12 +170,14 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
     }
 
     if (offset == 1) {
-      DataSyncHelper.fetchAndSyncData(
+      late final Future<void> asked;
+      asked = _firstOfAll = DataSyncHelper.fetchAndSyncData(
         fetchFromLocal: () => productServiceInterface!.getProductModelByType(
             offset: offset, productType: type, source: DataSourceEnum.local),
         fetchFromClient: () => productServiceInterface!.getProductModelByType(
             offset: offset, productType: type, source: DataSourceEnum.client),
         onResponse: (data, source) {
+          if (!identical(asked, _firstOfAll)) return;
           try {
             _allProductModel = ProductModel.fromJson(data);
           } catch (e) {
@@ -182,14 +188,18 @@ class ProductController extends ChangeNotifier with StorefrontChangeAware {
       );
     } else {
       final String? storefront = StorefrontScope.current;
+      final Future<void>? first = _firstOfAll;
+      await first;
+      if (!identical(first, _firstOfAll)) return;
       final ApiResponseModel? apiResponse =
           await productServiceInterface?.getProductModelByType<Response>(
-              offset: offset,
-              productType: type,
-              source: DataSourceEnum.client);
+              offset: offset, productType: type, source: DataSourceEnum.client);
 
       // A page of the products of the storefront the customer has left is not added to the ones of the storefront they are on.
-      if (!StorefrontScope.isCurrent(storefront)) return;
+      if (!StorefrontScope.isCurrent(storefront) ||
+          !identical(first, _firstOfAll)) {
+        return;
+      }
 
       if (apiResponse?.response?.statusCode == 200) {
         final ProductModel parsedProductModel =
@@ -718,4 +728,3 @@ class ProductTypeModel {
 
   ProductTypeModel(this.title, this.productType);
 }
-
