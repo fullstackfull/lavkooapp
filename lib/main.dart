@@ -1,4 +1,3 @@
-// assets/lottie copy/empty.json assets/lottie copy/fire.json assets/lottie copy/getnotification.json assets/lottie copy/succes.json assets/lottie copy/Whatsapp.json
 import 'dart:async';
 
 import 'package:flutter/services.dart';

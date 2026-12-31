@@ -114,7 +114,6 @@ dependencies:
   liquid_glass_navbar: ^1.0.4
   flutter_zoom_drawer: ^3.2.0
   flutter_animate: ^4.5.2
-  lottie: ^3.3.3
   add_to_cart_animation: ^2.0.4
   html: ^0.15.6
   glass: ^2.0.0+2
@@ -154,27 +153,16 @@ flutter:
     - assets/images/health/category/
     - assets/images/health/first_aid/
     - assets/images/health/pregnancy/
-    - assets/onboarding/
     - assets/json/
     - assets/json/pregnancy_data/
     - assets/json/health/
     - assets/language/
     - assets/svg/
-    - assets/lottie/
     - assets/music/
     # LAVKOO's own objects in LAVKOO's own light: stills, and films laid out frame beside frame.
     - assets/scenes/
     - assets/fonts/Montserrat/OFL.txt
   fonts:
-    - family: SF-Pro-Rounded-Regular
-      fonts:
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
-          weight: 500
-        - asset: assets/fonts/ubuntu/SF-Pro-Rounded-Regular.ttf
-          weight: 600
-
     - family: Tajawal
       fonts:
         - asset: assets/fonts/Tajawal/Tajawal-Regular.ttf
