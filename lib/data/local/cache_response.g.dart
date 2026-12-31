@@ -305,15 +305,282 @@ class CacheResponseCompanion extends UpdateCompanion<CacheResponseData> {
   }
 }
 
+class $KeptAnswerRowsTable extends KeptAnswerRows
+    with TableInfo<$KeptAnswerRowsTable, KeptRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeptAnswerRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+      'key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+      'body', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+      'size', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _sinceMeta = const VerificationMeta('since');
+  @override
+  late final GeneratedColumn<DateTime> since = GeneratedColumn<DateTime>(
+      'since', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [key, body, size, since];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kept_answer_rows';
+  @override
+  VerificationContext validateIntegrity(Insertable<KeptRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+          _bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+          _sizeMeta, size.isAcceptableOrUnknown(data['size']!, _sizeMeta));
+    } else if (isInserting) {
+      context.missing(_sizeMeta);
+    }
+    if (data.containsKey('since')) {
+      context.handle(
+          _sinceMeta, since.isAcceptableOrUnknown(data['since']!, _sinceMeta));
+    } else if (isInserting) {
+      context.missing(_sinceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  KeptRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeptRow(
+      key: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      body: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      size: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}size'])!,
+      since: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}since'])!,
+    );
+  }
+
+  @override
+  $KeptAnswerRowsTable createAlias(String alias) {
+    return $KeptAnswerRowsTable(attachedDatabase, alias);
+  }
+}
+
+class KeptRow extends DataClass implements Insertable<KeptRow> {
+  final String key;
+  final String body;
+  final int size;
+  final DateTime since;
+  const KeptRow(
+      {required this.key,
+      required this.body,
+      required this.size,
+      required this.since});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['body'] = Variable<String>(body);
+    map['size'] = Variable<int>(size);
+    map['since'] = Variable<DateTime>(since);
+    return map;
+  }
+
+  KeptAnswerRowsCompanion toCompanion(bool nullToAbsent) {
+    return KeptAnswerRowsCompanion(
+      key: Value(key),
+      body: Value(body),
+      size: Value(size),
+      since: Value(since),
+    );
+  }
+
+  factory KeptRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeptRow(
+      key: serializer.fromJson<String>(json['key']),
+      body: serializer.fromJson<String>(json['body']),
+      size: serializer.fromJson<int>(json['size']),
+      since: serializer.fromJson<DateTime>(json['since']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'body': serializer.toJson<String>(body),
+      'size': serializer.toJson<int>(size),
+      'since': serializer.toJson<DateTime>(since),
+    };
+  }
+
+  KeptRow copyWith({String? key, String? body, int? size, DateTime? since}) =>
+      KeptRow(
+        key: key ?? this.key,
+        body: body ?? this.body,
+        size: size ?? this.size,
+        since: since ?? this.since,
+      );
+  KeptRow copyWithCompanion(KeptAnswerRowsCompanion data) {
+    return KeptRow(
+      key: data.key.present ? data.key.value : this.key,
+      body: data.body.present ? data.body.value : this.body,
+      size: data.size.present ? data.size.value : this.size,
+      since: data.since.present ? data.since.value : this.since,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptRow(')
+          ..write('key: $key, ')
+          ..write('body: $body, ')
+          ..write('size: $size, ')
+          ..write('since: $since')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, body, size, since);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeptRow &&
+          other.key == this.key &&
+          other.body == this.body &&
+          other.size == this.size &&
+          other.since == this.since);
+}
+
+class KeptAnswerRowsCompanion extends UpdateCompanion<KeptRow> {
+  final Value<String> key;
+  final Value<String> body;
+  final Value<int> size;
+  final Value<DateTime> since;
+  final Value<int> rowid;
+  const KeptAnswerRowsCompanion({
+    this.key = const Value.absent(),
+    this.body = const Value.absent(),
+    this.size = const Value.absent(),
+    this.since = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KeptAnswerRowsCompanion.insert({
+    required String key,
+    required String body,
+    required int size,
+    required DateTime since,
+    this.rowid = const Value.absent(),
+  })  : key = Value(key),
+        body = Value(body),
+        size = Value(size),
+        since = Value(since);
+  static Insertable<KeptRow> custom({
+    Expression<String>? key,
+    Expression<String>? body,
+    Expression<int>? size,
+    Expression<DateTime>? since,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (body != null) 'body': body,
+      if (size != null) 'size': size,
+      if (since != null) 'since': since,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KeptAnswerRowsCompanion copyWith(
+      {Value<String>? key,
+      Value<String>? body,
+      Value<int>? size,
+      Value<DateTime>? since,
+      Value<int>? rowid}) {
+    return KeptAnswerRowsCompanion(
+      key: key ?? this.key,
+      body: body ?? this.body,
+      size: size ?? this.size,
+      since: since ?? this.since,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (since.present) {
+      map['since'] = Variable<DateTime>(since.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptAnswerRowsCompanion(')
+          ..write('key: $key, ')
+          ..write('body: $body, ')
+          ..write('size: $size, ')
+          ..write('since: $since, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CacheResponseTable cacheResponse = $CacheResponseTable(this);
+  late final $KeptAnswerRowsTable keptAnswerRows = $KeptAnswerRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [cacheResponse];
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [cacheResponse, keptAnswerRows];
 }
 
 typedef $$CacheResponseTableCreateCompanionBuilder = CacheResponseCompanion
@@ -483,10 +750,165 @@ typedef $$CacheResponseTableProcessedTableManager = ProcessedTableManager<
     ),
     CacheResponseData,
     PrefetchHooks Function()>;
+typedef $$KeptAnswerRowsTableCreateCompanionBuilder = KeptAnswerRowsCompanion
+    Function({
+  required String key,
+  required String body,
+  required int size,
+  required DateTime since,
+  Value<int> rowid,
+});
+typedef $$KeptAnswerRowsTableUpdateCompanionBuilder = KeptAnswerRowsCompanion
+    Function({
+  Value<String> key,
+  Value<String> body,
+  Value<int> size,
+  Value<DateTime> since,
+  Value<int> rowid,
+});
+
+class $$KeptAnswerRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $KeptAnswerRowsTable> {
+  $$KeptAnswerRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get size => $composableBuilder(
+      column: $table.size, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get since => $composableBuilder(
+      column: $table.since, builder: (column) => ColumnFilters(column));
+}
+
+class $$KeptAnswerRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $KeptAnswerRowsTable> {
+  $$KeptAnswerRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get size => $composableBuilder(
+      column: $table.size, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get since => $composableBuilder(
+      column: $table.since, builder: (column) => ColumnOrderings(column));
+}
+
+class $$KeptAnswerRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KeptAnswerRowsTable> {
+  $$KeptAnswerRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get since =>
+      $composableBuilder(column: $table.since, builder: (column) => column);
+}
+
+class $$KeptAnswerRowsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $KeptAnswerRowsTable,
+    KeptRow,
+    $$KeptAnswerRowsTableFilterComposer,
+    $$KeptAnswerRowsTableOrderingComposer,
+    $$KeptAnswerRowsTableAnnotationComposer,
+    $$KeptAnswerRowsTableCreateCompanionBuilder,
+    $$KeptAnswerRowsTableUpdateCompanionBuilder,
+    (KeptRow, BaseReferences<_$AppDatabase, $KeptAnswerRowsTable, KeptRow>),
+    KeptRow,
+    PrefetchHooks Function()> {
+  $$KeptAnswerRowsTableTableManager(
+      _$AppDatabase db, $KeptAnswerRowsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KeptAnswerRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KeptAnswerRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KeptAnswerRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<int> size = const Value.absent(),
+            Value<DateTime> since = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              KeptAnswerRowsCompanion(
+            key: key,
+            body: body,
+            size: size,
+            since: since,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String key,
+            required String body,
+            required int size,
+            required DateTime since,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              KeptAnswerRowsCompanion.insert(
+            key: key,
+            body: body,
+            size: size,
+            since: since,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$KeptAnswerRowsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $KeptAnswerRowsTable,
+    KeptRow,
+    $$KeptAnswerRowsTableFilterComposer,
+    $$KeptAnswerRowsTableOrderingComposer,
+    $$KeptAnswerRowsTableAnnotationComposer,
+    $$KeptAnswerRowsTableCreateCompanionBuilder,
+    $$KeptAnswerRowsTableUpdateCompanionBuilder,
+    (KeptRow, BaseReferences<_$AppDatabase, $KeptAnswerRowsTable, KeptRow>),
+    KeptRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$CacheResponseTableTableManager get cacheResponse =>
       $$CacheResponseTableTableManager(_db, _db.cacheResponse);
+  $$KeptAnswerRowsTableTableManager get keptAnswerRows =>
+      $$KeptAnswerRowsTableTableManager(_db, _db.keptAnswerRows);
 }

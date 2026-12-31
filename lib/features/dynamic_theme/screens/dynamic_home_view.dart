@@ -282,8 +282,8 @@ class SectionBoundary extends StatelessWidget {
   Widget build(BuildContext context) {
     // Construction errors are caught by the registry's own try/catch. Errors thrown DEEPER —
     // inside a descendant's build, after this method has returned — can only be softened by the
-    // app-level ErrorWidget.builder installed at startup (release builds collapse the broken
-    // subtree to nothing; debug builds keep Flutter's red screen so developers see the error).
+    // app-level ErrorWidget.builder installed at startup (release builds put a small pane
+    // with a way to try again there; debug builds keep Flutter's red screen so developers see the error).
     // A builder swapped here and restored in a finally never covered them: descendants build
     // later in the frame, after the restore.
     final rendered = SectionStage(

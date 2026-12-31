@@ -3120,5 +3120,6 @@
   "nothing_in_this_shop_yet": "There is nothing in this shop now",
   "notices_of_orders": "Orders and wallet",
   "notices_of_chat": "Messages",
-  "notices_of_offers": "Offers and news"
+  "notices_of_offers": "Offers and news",
+  "this_part_did_not_open": "This part did not open"
 }

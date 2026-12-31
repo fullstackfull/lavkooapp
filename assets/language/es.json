@@ -1131,5 +1131,6 @@
   "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora",
   "notices_of_orders": "Pedidos y monedero",
   "notices_of_chat": "Mensajes",
-  "notices_of_offers": "Ofertas y novedades"
+  "notices_of_offers": "Ofertas y novedades",
+  "this_part_did_not_open": "Esta parte no se abrió"
 }

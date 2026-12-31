@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/part_that_failed.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/services/meta_tracking_service.dart';
 
@@ -19,6 +20,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
+import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/data/services/app_health_reporter.dart';
 import 'package:syriapharmacy/features/health/domain/models/news_model.dart';
 import 'package:syriapharmacy/features/auth/controllers/facebook_login_controller.dart';
@@ -100,12 +102,12 @@ Future<void> main() async {
   writeNothingInAStoreBuild();
 
   // A widget that throws while BUILDING shows Flutter's grey box to shoppers in release mode.
-  // Collapsing it to nothing is strictly better on a shop screen — a missing card beats a grey
-  // rectangle — and it is the only mechanism that truly isolates server-driven theme sections,
-  // because their descendants build after any scoped override has been restored. Debug builds
-  // keep the red screen so developers still see every error.
+  // A small quiet pane with a way to try again stands there instead, and it is the only mechanism
+  // that truly isolates server-driven theme sections, because their descendants build after any
+  // scoped override has been restored. Debug builds keep the red screen so developers still see
+  // every error.
   if (kReleaseMode) {
-    ErrorWidget.builder = (details) => const SizedBox.shrink();
+    ErrorWidget.builder = (details) => const PartThatFailed();
   }
 
   // No HttpOverrides is installed here on purpose. Accepting any server certificate -- which is what a
@@ -277,6 +279,9 @@ Future<void> main() async {
     },
     () => MetaTrackingService().initialize(
         dioClient: di.sl<DioClient>(), settings: di.sl<SharedPreferences>()),
+    // What earlier versions kept among the settings, and what has grown too old or too much since.
+    () => KeptAmongTheSettings(di.sl<SharedPreferences>()).forgetAll(),
+    () => KeptInTheDatabase(database).tidy(now: DateTime.now()),
     // This launch, plus any crash the previous one left behind.
     () => AppHealthReporter.reportLaunch(di.sl<DioClient>()),
     () async {
