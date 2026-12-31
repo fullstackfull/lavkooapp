@@ -39,6 +39,9 @@ abstract final class ReadsOfTheShop {
     AppConstants.notificationUri,
   };
 
+  /// Asked once: the phone keeps the last answer and goes by it, so the start is not held up by a second try.
+  static const Set<String> _once = <String>{'/api/v1/storefronts'};
+
   static bool include(String uri) {
     final String path = Uri.tryParse(uri)?.path ?? '';
 
@@ -53,7 +56,9 @@ abstract final class ReadsOfTheShop {
       );
 
   /// Whether nothing came back, where a second try may find the way: a connection that broke off, or one that led nowhere.
-  static bool mayBeAskedAgain(DioException error) => switch (error.type) {
+  static bool mayBeAskedAgain(DioException error) =>
+      !_once.contains(error.requestOptions.uri.path) &&
+      switch (error.type) {
         DioExceptionType.connectionTimeout ||
         DioExceptionType.receiveTimeout ||
         DioExceptionType.connectionError =>
