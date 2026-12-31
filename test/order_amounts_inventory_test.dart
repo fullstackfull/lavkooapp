@@ -99,10 +99,10 @@ const Map<String, _Looked> _looked = <String, _Looked>{
     reason: 'what was paid for the line that may go back',
   ),
   'lib/features/refund/widgets/refund_request_widget.dart': (
-    writers: <String, int>{'convertOrderPrice': 1},
-    markets: <String>['widget.line.order?.market'],
+    writers: <String, int>{'convertOrderPrice': 2},
+    markets: <String>['widget.line.order?.market', 'widget.line.order?.market'],
     reason:
-        'every amount of the reckoning of what comes back, through the one list of it: money of the order, not of the storefront the customer is on now',
+        'every amount of the reckoning of what comes back, through the one list of it, and what comes back for the pieces that were chosen: money of the order, not of the storefront the customer is on now',
   ),
   'lib/features/refund/widgets/refunded_details_widget.dart': (
     writers: <String, int>{'convertOrderPrice': 1},
