@@ -25,7 +25,7 @@ class CartGroup {
   /// Whether something of it has to be carried to the customer.
   bool get isCarried => chosen.any((line) => line.productType == 'physical');
 
-  double get worth => chosen.fold(0, (sum, line) => sum + _worthOf(line));
+  double get worth => chosen.fold(0, (sum, line) => sum + worthOf(line));
 
   /// A shop that is left out of the order asks for no least amount, as at the server.
   bool get isTooLittle =>
@@ -48,7 +48,8 @@ class CartGroup {
           ? shop.freeDeliveryOrderAmount
           : null;
 
-  static double _worthOf(CartModel line) =>
+  /// What a line comes to, with what is off it taken away.
+  static double worthOf(CartModel line) =>
       (line.price! - line.discount!) * line.quantity!;
 
   static List<CartGroup> of(List<CartModel> lines) {

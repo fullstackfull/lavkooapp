@@ -1117,5 +1117,16 @@
   "page_no_longer_here": "Esta página ya no está disponible",
   "watch_the_film": "Ver el vídeo",
   "share": "Compartir",
-  "video": "Vídeo"
+  "video": "Vídeo",
+  "shop_of_name": "La tienda de {name}",
+  "search_in_this_small_shop": "Buscar en esta tienda",
+  "in_your_basket": "En tu cesta",
+  "to_the_basket": "Ir a la cesta",
+  "your_order_is_with": "Tu pedido es con {shop}",
+  "back_to_the_shop_of": "Volver a la tienda de {name}",
+  "each_product_names_its_seller": "Cada producto dice quién lo vende.",
+  "results_for": "Resultados de {words}",
+  "nothing_of_this_name_here": "No hay nada con este nombre en esta tienda",
+  "small_shop_is_closed": "Esta tienda está cerrada ahora",
+  "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora"
 }

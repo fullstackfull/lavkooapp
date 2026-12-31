@@ -16,6 +16,8 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_r
 import 'package:syriapharmacy/features/dynamic_theme/widgets/around_the_screen.dart';
 import 'package:syriapharmacy/features/home/shimmers/product_details_shimmer.dart';
 import 'package:syriapharmacy/features/identities/widgets/chosen_by.dart';
+import 'package:syriapharmacy/features/identities/widgets/in_a_small_shop.dart';
+import 'package:syriapharmacy/features/identities/widgets/way_back_to_the_small_shop.dart';
 import 'package:syriapharmacy/features/product/controllers/product_controller.dart';
 import 'package:syriapharmacy/features/product/controllers/seller_product_controller.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
@@ -63,7 +65,8 @@ class ProductDetails extends StatefulWidget {
       this.isNotification = false,
       this.fromFlashDeals = false,
       this.heroTag,
-      this.image});
+      this.image,
+      this.inside});
 
   final int? productId;
   final String? slug;
@@ -74,6 +77,9 @@ class ProductDetails extends StatefulWidget {
 
   /// The photo it is opened from, which stands here until its own are there.
   final String? image;
+
+  /// The small shop it was opened in, to which it leads back.
+  final String? inside;
 
   @override
   State<ProductDetails> createState() => _ProductDetailsState();
@@ -190,7 +196,10 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => WearsASmallShop(
+      slug: widget.inside, child: Builder(builder: _whole));
+
+  Widget _whole(BuildContext context) {
     final details = context.watch<ProductDetailsController>();
     final isWaiting = _isWaiting(details);
     final answered = isWaiting ? null : details.productDetailsModel;
@@ -316,6 +325,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               choice: choice,
               heroTag: widget.heroTag,
               arrivedAs: widget.image),
+          if (widget.inside case final slug?) WayBackFromAProduct(slug: slug),
           if (widget.fromFlashDeals)
             FlashStrip(
                 words: getTranslated(

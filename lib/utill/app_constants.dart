@@ -352,6 +352,10 @@ class AppConstants {
   static const String privacyAnswer = 'privacy_answer';
   static const String signedOutAt = 'signed_out_at';
 
+  /// Which link of a person was opened, in the shop's own word, and the header it goes back in.
+  static const String creatorReference = 'creator_reference';
+  static const String creatorReferenceHeader = 'X-Creator-Ref';
+
   /// The number of the customer whose the answers are, whether it is being found out who signed in, and from when on an answer counts.
   static const String answersOf = 'privacy_answers_of';
   static const String answersWait = 'privacy_answers_wait';

@@ -11,6 +11,7 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
+import 'package:syriapharmacy/features/identities/widgets/way_back_to_the_small_shop.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriapharmacy/features/storefront/checkout_sale_gate.dart';
@@ -212,6 +213,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         SliverToBoxAdapter(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const WayBackToTheSmallShop(),
             ShippingDetailsWidget(
                 hasPhysical: widget.hasPhysical,
                 billingAddress: _billingAddress,

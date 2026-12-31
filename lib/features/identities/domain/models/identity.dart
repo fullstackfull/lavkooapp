@@ -229,7 +229,8 @@ class IdentityPage {
       {required this.identity,
       required this.lists,
       this.shareUrl,
-      this.shopSlug});
+      this.shopSlug,
+      this.smallShop});
 
   final Identity identity;
   final List<ChosenList> lists;
@@ -239,6 +240,9 @@ class IdentityPage {
 
   /// The shop whose goods it leads to.
   final String? shopSlug;
+
+  /// The small shop behind the page, or null while it is closed and from every older server.
+  final SmallShop? smallShop;
 
   static IdentityPage? fromJson(Object? json) {
     final identity = Identity.fromJson(json);
@@ -252,8 +256,80 @@ class IdentityPage {
       ],
       shareUrl: _address(json['share_url']),
       shopSlug: _words(json['shop_slug']),
+      smallShop: SmallShop.fromJson(json['storefront'], of: identity),
     );
   }
+}
+
+/// The page of somebody as a shop of its own. It has no prices, no basket and no goods but those of the shop itself.
+class SmallShop {
+  const SmallShop({
+    required this.identity,
+    this.hasWayBack = false,
+    this.sellsAll = false,
+    this.look = const {},
+    this.shareUrl,
+  });
+
+  final Identity identity;
+
+  /// Whether the basket and the checkout lead back to it.
+  final bool hasWayBack;
+
+  /// Whether everything a seller sells stands in it, beside the lists.
+  final bool sellsAll;
+
+  /// What it wears otherwise than the app does, in the groups of `Experience`.
+  final Map<String, dynamic> look;
+
+  /// Where the website shows the same small shop, or null where it may not be sent to anybody.
+  final String? shareUrl;
+
+  String get slug => identity.slug;
+  String get name => identity.name;
+
+  static SmallShop? fromJson(Object? json, {required Identity of}) =>
+      json is! Map || json['is_open'] != true
+          ? null
+          : SmallShop(
+              identity: of,
+              hasWayBack: json['way_back'] == true,
+              sellsAll: json['sells_all'] == true,
+              look: switch (json['look']) {
+                final Map<dynamic, dynamic> look =>
+                  Map<String, dynamic>.from(look),
+                _ => const {},
+              },
+              shareUrl: _address(json['share_url']),
+            );
+}
+
+/// One part of the products of a small shop.
+class SmallShopGoods {
+  const SmallShopGoods(
+      {required this.products,
+      required this.total,
+      required this.page,
+      required this.lastPage});
+
+  final List<Product> products;
+  final int total;
+  final int page;
+  final int lastPage;
+
+  static SmallShopGoods? fromJson(Object? json) =>
+      json is! Map || json['products'] is! List
+          ? null
+          : SmallShopGoods(
+              products: [
+                for (final one in json['products'] as List)
+                  if (ChosenProduct.fromJson({'product': one}) case final read?)
+                    read.product,
+              ],
+              total: int.tryParse('${json['total']}') ?? 0,
+              page: int.tryParse('${json['page']}') ?? 1,
+              lastPage: int.tryParse('${json['last_page']}') ?? 1,
+            );
 }
 
 String? _words(Object? said) {

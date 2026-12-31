@@ -76,10 +76,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 9 | 13 |
 | frame | 0 | 8 | 1 | 9 |
-| page | 0 | 72 | 32 | 104 |
+| page | 0 | 73 | 32 | 105 |
 | section | 0 | 63 | 0 | 63 |
 | sheet | 0 | 45 | 6 | 51 |
-| **all** | 0 | 192 | 48 | 240 |
+| **all** | 0 | 193 | 48 | 241 |
 
 44 of them are opened by nothing in the app.
 
@@ -104,7 +104,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [dynamic_theme](dynamic_theme.json) | 0 | 65 | 2 | 67 |
 | [health](health.json) | 0 | 0 | 40 | 40 |
 | [home](home.json) | 0 | 2 | 0 | 2 |
-| [identities](identities.json) | 0 | 4 | 0 | 4 |
+| [identities](identities.json) | 0 | 5 | 0 | 5 |
 | [location](location.json) | 0 | 0 | 2 | 2 |
 | [loyaltyPoint](loyaltyPoint.json) | 0 | 4 | 0 | 4 |
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |

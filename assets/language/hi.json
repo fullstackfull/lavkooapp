@@ -1119,5 +1119,16 @@
   "page_no_longer_here": "यह पेज अब उपलब्ध नहीं है",
   "watch_the_film": "वीडियो देखें",
   "share": "साझा करें",
-  "video": "वीडियो"
+  "video": "वीडियो",
+  "shop_of_name": "{name} की दुकान",
+  "search_in_this_small_shop": "इस दुकान में खोजें",
+  "in_your_basket": "आपकी टोकरी में",
+  "to_the_basket": "टोकरी पर जाएँ",
+  "your_order_is_with": "आपका ऑर्डर {shop} के साथ है",
+  "back_to_the_shop_of": "{name} की दुकान पर वापस जाएँ",
+  "each_product_names_its_seller": "हर उत्पाद पर विक्रेता का नाम लिखा है।",
+  "results_for": "{words} के परिणाम",
+  "nothing_of_this_name_here": "इस नाम का कुछ भी इस दुकान में नहीं है",
+  "small_shop_is_closed": "यह दुकान अभी बंद है",
+  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है"
 }

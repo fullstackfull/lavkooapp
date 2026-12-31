@@ -107,6 +107,16 @@ class Experience {
   static String _written(Color color) =>
       '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
+  /// This look with what [said] has otherwise laid over it. What the contract does not allow stays as it is here.
+  Experience wearing(Map<String, dynamic> said) => Experience._({
+        for (final group in ExperienceContract.groups.entries)
+          group.key: {
+            for (final field in group.value.entries)
+              field.key: field.value.accept(_at(said, group.key, field.key)) ??
+                  _values[group.key]![field.key]!,
+          },
+      });
+
   Experience _choosing(String group, String key, String? option) {
     final field = ExperienceContract.groups[group]![key]! as ChoiceField;
     return option == null || !field.options.contains(option)

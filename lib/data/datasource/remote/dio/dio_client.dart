@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/features/identities/domain/creator_reference.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
@@ -112,6 +113,7 @@ class DioClient {
               StorefrontConfig.resolve(sharedPreferences).code,
         ...guestHeaders,
         ...PrivacyConsent(sharedPreferences).headers,
+        ...CreatorReference(sharedPreferences).headers,
       };
 
   /// What proves that this installation is the guest it names. Nothing, for one whose guest came from a server or in a release that knew no
