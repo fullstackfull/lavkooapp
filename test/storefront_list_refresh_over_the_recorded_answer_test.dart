@@ -219,7 +219,7 @@ void main() {
   // update gate and routes four ways; `splash_sends_an_old_build_to_the_update_screen_test` and `push_topic_inventory_test` both read
   // that file's source for the same reason, so this follows them. It is a STRUCTURAL pin and says no more than that the call is
   // there, behind the flag, on both paths that start the app -- what the call then does is the behaviour above.
-  group('the two paths that start the app ask', () {
+  group('both ways to start the app ask', () {
     String sourceOf(String path) => File(path).readAsStringSync();
 
     test('the splash asks once the shop config has loaded', () {
@@ -242,15 +242,23 @@ void main() {
               'the ask is the switcher\'s, behind the build flag and a context: a build with storefronts off asks nothing');
     });
 
-    test('a launch from a link asks too, because it can skip the splash', () {
+    test('a launch from a link asks too, because it starts at the splash', () {
+      final String main = sourceOf('lib/main.dart');
+      final String router = sourceOf('lib/helper/route_healper.dart');
+
+      expect(main, contains('LaunchLink.isStarting = true;'),
+          reason: 'from the first frame a link waits for the start');
       expect(
-          RegExp(r'if \(StorefrontConfig\.enabled\) \{\s*unawaited\(\s*'
-                  r'Provider\.of<StorefrontSwitcher>\([\s\S]*?\)\.followTheServersList\(\),')
-              .hasMatch(sourceOf('lib/main.dart')),
+          RegExp(
+                  r'if \(LaunchLink\.isStarting && link\.path != splashScreen\) \{\s*'
+                  r'LaunchLink\.hold\(link\);\s*return splashScreen;')
+              .hasMatch(router),
           isTrue,
           reason:
-              'main.dart loads the config itself for a launch from a link and may never reach the splash, so the ask is in both '
-              'places and behind the same flag');
+              'a link the phone hands to the router during the start is held and the splash, which asks, comes first');
+      expect(main, isNot(contains('.initConfig(')),
+          reason:
+              'a start that loads the config beside the splash would have to ask for the list itself');
     });
   });
 

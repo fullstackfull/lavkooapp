@@ -1,4 +1,6 @@
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
+import 'package:syriapharmacy/features/deep_link/shop_paths.dart';
+import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/identities/domain/creator_reference.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
@@ -37,6 +39,12 @@ class ResolvedDeepLink {
   final String? webUrl;
   final Map<String, String> attribution;
 
+  /// The page itself in the words of the theme, from a server that says it: the app has more pages than [target] names.
+  final ThemeAction action;
+
+  /// The telephone of the order, where the link carries it.
+  final String? phone;
+
   const ResolvedDeepLink({
     required this.target,
     this.parameter,
@@ -45,6 +53,8 @@ class ResolvedDeepLink {
     this.subjectName,
     this.webUrl,
     this.attribution = const {},
+    this.action = ThemeAction.none,
+    this.phone,
   });
 
   bool get isCampaign => attribution['campaign_code'] != null;
@@ -77,6 +87,9 @@ class ResolvedDeepLink {
       attribution: attribution is Map
           ? attribution.map((key, value) => MapEntry('$key', '$value'))
           : const {},
+      action: json['action'] is Map<String, dynamic>
+          ? ThemeAction.fromJson(json['action'])
+          : ThemeAction.none,
     );
   }
 }
@@ -100,6 +113,10 @@ class DeepLinkResolver {
   static const Duration _timeout = Duration(seconds: 6);
 
   Future<ResolvedDeepLink> resolve(Uri uri) async {
+    final ResolvedDeepLink? order = orderOf(uri,
+        markets: StoredStorefronts(dioClient.sharedPreferences).read());
+    if (order != null) return order;
+
     try {
       final response = await dioClient.get(
         AppConstants.deepLinkResolveUri,
@@ -122,6 +139,32 @@ class DeepLinkResolver {
         markets: StoredStorefronts(dioClient.sharedPreferences).read());
   }
 
+  /// The order a link of a letter is about. The website names it in what the address asks (`/track-order/result?order_id=…`), and says of
+  /// that path that it is a page of its own.
+  static ResolvedDeepLink? orderOf(Uri uri,
+      {bool? storefronts,
+      List<StorefrontCountry> markets = const <StorefrontCountry>[]}) {
+    final List<String> parts =
+        uri.pathSegments.where((part) => part.isNotEmpty).toList();
+    final int at = parts.indexOf('track-order');
+    if (at < 0 || at > 1) return null;
+
+    final Map<String, String> asked = uri.queryParameters;
+    final String said = asked['order_id'] ??
+        asked['order'] ??
+        (at + 1 < parts.length ? parts[at + 1] : '');
+    if (int.tryParse(said) == null) return null;
+
+    return ResolvedDeepLink(
+      target: 'order_tracking',
+      parameter: said,
+      phone: asked['phone_number'] ?? asked['phone'],
+      storefront: at == 1 && (storefronts ?? StorefrontConfig.enabled)
+          ? _marketAt(parts.first, markets)
+          : null,
+    );
+  }
+
   /// The offline reading of a link: the published paths, and nothing invented.
   ///
   /// [storefronts] is whether the app knows about markets at all, and is the shop's own answer where
@@ -135,7 +178,7 @@ class DeepLinkResolver {
       {bool? storefronts,
       List<StorefrontCountry> markets = const <StorefrontCountry>[]}) {
     final segments =
-    uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+        uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
 
     // A market's own path prefix (`/ae/product/x`), which the six-market web publishes and which
     // the app read as an unknown first segment. The rest of the path is then read exactly as the
@@ -161,26 +204,29 @@ class DeepLinkResolver {
       'brand' when parameter != null => ResolvedDeepLink(
           target: 'brand', parameter: parameter, storefront: storefront),
       'products' =>
-          ResolvedDeepLink(target: 'product_list', storefront: storefront),
-    // An order id, and only an order id.
-    //
-    // This used to accept any second segment, and the shop serves `result`, `result-view`, `last`
-    // and `order-wise-result-view` under this prefix — the order identifier travels in the QUERY
-    // STRING, never as a path segment. So the Track Order button in the order-placed email, which
-    // links to /track-order/result?order_id=..., opened the app on an order called "result".
-    //
-    // Narrowed rather than removed: a numeric segment is unambiguous, so a link that really does
-    // carry an id still works, while every page under this prefix falls through to the web view
-    // where its query string means something.
+        ResolvedDeepLink(target: 'product_list', storefront: storefront),
+      // An order id, and only an order id.
+      //
+      // This used to accept any second segment, and the shop serves `result`, `result-view`, `last`
+      // and `order-wise-result-view` under this prefix — the order identifier travels in the QUERY
+      // STRING, never as a path segment. So the Track Order button in the order-placed email, which
+      // links to /track-order/result?order_id=..., opened the app on an order called "result".
+      //
+      // Narrowed rather than removed: a numeric segment is unambiguous, so a link that really does
+      // carry an id still works, while every page under this prefix falls through to the web view
+      // where its query string means something.
       'track-order' when parameter != null && int.tryParse(parameter) != null =>
-          ResolvedDeepLink(
-              target: 'order_tracking',
-              parameter: parameter,
-              storefront: storefront),
-    // A short link is a code, not a destination: only the shop knows where it points.
+        ResolvedDeepLink(
+            target: 'order_tracking',
+            parameter: parameter,
+            storefront: storefront),
+      // A short link is a code, not a destination: only the shop knows where it points.
       'go' => ResolvedDeepLink(target: 'home', storefront: storefront),
       _ => ResolvedDeepLink(
-          target: 'web', webUrl: uri.toString(), storefront: storefront),
+          target: 'web',
+          webUrl: uri.toString(),
+          storefront: storefront,
+          action: ShopPaths.actionOf(uri) ?? ThemeAction.none),
     };
   }
 

@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/order_details/controllers/order_details_c
 import 'package:syriapharmacy/features/review/domain/models/review_body.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_model.dart';
 import 'package:syriapharmacy/features/review/domain/models/review_response_model.dart';
+import 'package:syriapharmacy/features/review/domain/models/review_sort.dart';
 import 'package:syriapharmacy/features/review/domain/services/review_service_interface.dart';
 import 'package:syriapharmacy/helper/api_checker.dart';
 import 'package:syriapharmacy/helper/image_size_checker.dart';
@@ -38,9 +39,11 @@ class ReviewController extends ChangeNotifier {
   int _currentPage = 1;
   int _totalReviews = 0;
   String? _productSlug;
+  ReviewSort _sort = ReviewSort.newest;
 
   ReviewResponseModel? get reviewResponse => _reviewResponse;
   int get currentPage => _currentPage;
+  ReviewSort get sort => _sort;
   int get totalReviews => _totalReviews;
 
   /// How many reviews the shop answered with, or null until it did.
@@ -55,9 +58,16 @@ class ReviewController extends ChangeNotifier {
         0;
   }
 
+  Future<void> sortBy(ReviewSort sort) async {
+    if (sort == _sort) return;
+    _sort = sort;
+    await getReviewList(1);
+  }
+
   Future<void> getReviewList(int offset, {String? productSlug}) async {
     if (productSlug != null) {
       _productSlug = productSlug;
+      _sort = ReviewSort.newest;
     }
 
     if (offset == 1) {
@@ -68,11 +78,14 @@ class ReviewController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    final sort = _sort;
     ApiResponseModel reviewResponse = await reviewServiceInterface.get(
       _productSlug.toString(),
       offset: offset,
       limit: 10,
+      sort: sort,
     );
+    if (sort != _sort) return;
 
     if (reviewResponse.response != null &&
         reviewResponse.response!.statusCode == 200) {
@@ -89,8 +102,10 @@ class ReviewController extends ChangeNotifier {
         _reviewList = [...?_reviewList, ...?parsed.reviews];
       }
 
-      _reviewList!.sort((a, b) =>
-          DateTime.parse(b.createdAt!).compareTo(DateTime.parse(a.createdAt!)));
+      if (sort == ReviewSort.newest) {
+        _reviewList!.sort((a, b) => DateTime.parse(b.createdAt!)
+            .compareTo(DateTime.parse(a.createdAt!)));
+      }
     } else {
       ApiChecker.checkApi(reviewResponse);
     }

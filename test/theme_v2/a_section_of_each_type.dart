@@ -76,6 +76,7 @@ const Map<String, Map<String, dynamic>> _sources = {
   'editorial_collection': _products,
   'compare_products': _products,
   'vendor_showcase': _products,
+  'identity_feature': _products,
   'recently_viewed': {
     'kind': 'device',
     'endpoint': '/api/v1/products/by-ids',
@@ -116,7 +117,30 @@ const Map<String, dynamic> _brand = {
   'slug': 'lavkoo-care',
   'image': 'https://pictures.test/brand.png',
 };
+const Map<String, dynamic> _person = {
+  'slug': 'noura',
+  'name': 'Noura Al Salem',
+  'initial': 'N',
+  'type_label': 'Creator',
+  'headline': 'The little that stays beautiful',
+  'is_person': true,
+  'products': 3,
+  'card': 'influencer_portrait',
+  'shape': 'arch',
+  'ground': 'surface',
+  'align': 'centre',
+};
 final Map<String, Map<String, dynamic>> _found = {
+  'identity_rail': {
+    'people': [
+      for (var at = 1; at <= 3; at++)
+        {..._person, 'slug': 'person-$at', 'name': 'Person $at'},
+    ],
+    'people_kind': {'kind': 'creators', 'title': 'Creators'},
+  },
+  'identity_feature': {
+    'people': [_person],
+  },
   'social_links': {
     'accounts': [
       {'name': 'instagram', 'link': 'https://www.instagram.com/lavkoo'},

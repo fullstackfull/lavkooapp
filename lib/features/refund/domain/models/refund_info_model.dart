@@ -1,7 +1,10 @@
+import 'package:syriapharmacy/features/refund/domain/models/return_form.dart';
+
 class RefundInfoModel {
   bool? alreadyRequested;
   bool? expired;
   Refund? refund;
+  ReturnForm form = const ReturnForm();
 
   RefundInfoModel({this.alreadyRequested, this.expired, this.refund});
 
@@ -10,6 +13,7 @@ class RefundInfoModel {
     expired = json['expired'];
     refund =
     json['refund'] != null ? Refund.fromJson(json['refund']) : null;
+    form = ReturnForm.fromJson(json);
   }
 
   Map<String, dynamic> toJson() {

@@ -9,6 +9,7 @@ import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
+import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart'
@@ -23,6 +24,8 @@ import 'package:syriapharmacy/features/product/controllers/seller_product_contro
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/product_details/widgets/asked_about_it.dart';
+import 'package:syriapharmacy/features/product_details/widgets/bought_together.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_header.dart';
@@ -30,6 +33,7 @@ import 'package:syriapharmacy/features/product_details/widgets/product_image_wid
 import 'package:syriapharmacy/features/product_details/widgets/product_kinds.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_order.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_specification_widget.dart';
+import 'package:syriapharmacy/features/product_details/widgets/what_it_tells.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_title_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/promise_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/related_product_widget.dart';
@@ -104,6 +108,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   @override
   void initState() {
     super.initState();
+    AnalyticsReporter.productTaken(widget.productId);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
     HowFresh.isBack.addListener(_askForThePrice);
   }
@@ -158,7 +163,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   void _leave() {
-    if (widget.isNotification || !Navigator.of(context).canPop()) {
+    if (!Navigator.of(context).canPop()) {
       RouterHelper.getDashboardRoute(
           action: RouteAction.pushNamedAndRemoveUntil);
     } else {
@@ -196,8 +201,8 @@ class _ProductDetailsState extends State<ProductDetails> {
   }
 
   @override
-  Widget build(BuildContext context) => WearsASmallShop(
-      slug: widget.inside, child: Builder(builder: _whole));
+  Widget build(BuildContext context) =>
+      WearsASmallShop(slug: widget.inside, child: Builder(builder: _whole));
 
   Widget _whole(BuildContext context) {
     final details = context.watch<ProductDetailsController>();
@@ -207,7 +212,7 @@ class _ProductDetailsState extends State<ProductDetails> {
     final choice = product == null ? null : details.choiceOf(product);
 
     return PopScope(
-      canPop: Navigator.canPop(context) && !widget.isNotification,
+      canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (hasLeft, _) {
         if (!hasLeft) _leave();
       },
@@ -338,8 +343,12 @@ class _ProductDetailsState extends State<ProductDetails> {
             _Words(child: ProductKinds(product: product)),
           _Words(top: 20, child: ProductFacts(choice: choice)),
           _Words(top: 16, child: BuyNow(choice: choice, order: _order)),
+          if (product.slug case final slug? when widget.inside == null)
+            BoughtTogether(
+                key: ValueKey(slug), choice: choice, onAdded: () => _fly(product)),
           if (product.id case final id?) ChosenBy(product: id),
           if (product.productType == 'digital') _Makers(product: product),
+          if (product.facts.isNotEmpty) WhatItTells(facts: product.facts),
           if (words.trim().isNotEmpty)
             ProductSpecificationWidget(productSpecification: words),
           if (hasFilm)
@@ -352,6 +361,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               ),
             ),
           KeyedSubtree(key: _reviews, child: const ReviewSection()),
+          if (product.id case final id?) AskedAboutIt(key: ValueKey(id), product: id),
           ShopInfoWidget(sellerId: _shopOf(product)),
           if (!parts.holds('usp_strip')) const PromiseWidget(),
           const RelatedProductWidget(),

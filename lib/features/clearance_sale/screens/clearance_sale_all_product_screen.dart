@@ -74,7 +74,9 @@ class _ClearanceSaleAllProductScreenState
           FoundProducts(
             found: _found,
             scrolling: _scrolling,
-            offer: whatTheShopOffers,
+            offer: whatThisListOffers,
+            onQuestions: () => askWhatNarrows(context,
+                words: _found.words, offer: ProductController.clearanceOffer),
             nothing: NothingCleared(found: _found, written: _written),
             bones: ClearedProducts.bones(),
             list: (products) =>

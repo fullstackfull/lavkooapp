@@ -183,7 +183,7 @@ class ProductRepository extends DataSyncService
       String? priceMax,
       int offset,
       String? productType,
-      String? offerType) async {
+      String? offerType, {Map<String, String> further = const {}}) async {
     try {
       final response = await dioClient.post(AppConstants.searchUri, data: {
         'search': base64.encode(utf8.encode(query)),
@@ -199,6 +199,7 @@ class ProductRepository extends DataSyncService
         'guest_id': '1',
         'product_type': productType ?? 'all',
         'offer_type': offerType,
+        ...further,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_notice.dart';
+import 'package:syriapharmacy/helper/connection.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
@@ -22,10 +23,26 @@ class _ShopOutOfReachState extends State<ShopOutOfReach> {
   bool _isLooking = false;
   int _foundNone = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    Connection.isBack.addListener(_connectionIsBack);
+  }
+
+  @override
+  void dispose() {
+    Connection.isBack.removeListener(_connectionIsBack);
+    super.dispose();
+  }
+
+  void _connectionIsBack() {
+    if (mounted && !_isLooking) _tryAgain();
+  }
+
   Future<void> _tryAgain() async {
     setState(() => _isLooking = true);
     final found = await Connectivity().checkConnectivity();
-    if (found.any((one) => one != ConnectivityResult.none)) {
+    if (Connection.among(found)) {
       RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
       return;
     }

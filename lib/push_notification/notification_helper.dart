@@ -17,9 +17,11 @@ import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart
 import 'package:syriapharmacy/helper/only_https.dart';
 import 'package:syriapharmacy/helper/private_files.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
+import 'package:syriapharmacy/push_notification/push_channels.dart';
 import 'package:syriapharmacy/push_notification/push_market_maintenance.dart';
 import 'package:syriapharmacy/push_notification/push_storefront_target.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -29,20 +31,46 @@ import 'package:provider/provider.dart';
 class NotificationHelper {
   // {is_read: 0, image: , body: new-messages.demo_data_is_being_reset_to_default., type: demo_reset, title: Demo reset alert, order_id: }
 
+  /// An iPhone says nothing of a push while the app is open unless it is told to. An Android phone leaves it to [showNotification].
+  static Future<void> showWhileOpen() =>
+      FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+          alert: true, badge: true, sound: true);
+
+  static bool _hasAsked = false;
+
+  /// Asks the customer, once, whether the phone may show the notices of the shop, and tells the phone which kinds there are.
+  static Future<void> askToShow(FlutterLocalNotificationsPlugin notices) async {
+    if (_hasAsked) return;
+    _hasAsked = true;
+    try {
+      await PushChannel.make(notices, named: _nameOfWords);
+      await notices
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestNotificationsPermission();
+      await notices
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(alert: true, badge: true, sound: true);
+    } catch (fault) {
+      debugPrint('[push] the phone was not asked: $fault');
+    }
+  }
+
   static Future<void> initialize(
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
     var androidInitialize =
         const AndroidInitializationSettings('notification_icon');
+    // The phone is asked whether it may show anything once the shop is seen: `askToShow`.
     var iOSInitialize = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
         notificationCategories: <DarwinNotificationCategory>[
           NotificationService.medicineButtonsOnIos
         ]);
     var initializationsSettings =
         InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
-    flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
     flutterLocalNotificationsPlugin.initialize(
         settings: initializationsSettings,
         onDidReceiveNotificationResponse: (NotificationResponse load) async {
@@ -51,6 +79,7 @@ class NotificationHelper {
 
             if (load.payload!.isNotEmpty) {
               payload = NotificationBody.fromJson(jsonDecode(load.payload!));
+              LaunchPush.tellsItWasOpened(payload);
               // A push with no storefront to move to does not suspend here at all, so the routing below is reached in the same turn it
               // always was.
               final Future<void>? movingStorefront =
@@ -58,22 +87,23 @@ class NotificationHelper {
               if (movingStorefront != null) {
                 await movingStorefront;
               }
-              if (LaunchPush.opensTheOrderOfAGuest(payload,
-                  context: Get.context)) {
+              if (LaunchPush.opensTheBasket(payload) ||
+                  LaunchPush.opensItsLink(payload) ||
+                  LaunchPush.opensTheOrderOfAGuest(payload,
+                      context: Get.context)) {
                 return;
               }
               if (payload.type == 'order') {
                 RouterHelper.getOrderDetailsScreenRoute(
-                    action: RouteAction.pushReplacement,
+                    action: RouteAction.push,
                     orderId: payload.orderId!,
                     isNotification: true);
               } else if (payload.type == 'wallet') {
                 RouterHelper.getWalletRoute(
-                    action: RouteAction.pushReplacement,
-                    isBackButtonExist: true);
+                    action: RouteAction.push, isBackButtonExist: true);
               } else if (payload.type == 'chatting') {
                 RouterHelper.getInboxScreenRoute(
-                  action: RouteAction.pushReplacement,
+                  action: RouteAction.push,
                   isBackButtonExist: true,
                   initIndex:
                       payload.messageKey == 'message_from_delivery_man' ? 0 : 1,
@@ -81,14 +111,13 @@ class NotificationHelper {
                 );
               } else if (payload.type == 'product_restock_update') {
                 RouterHelper.getProductDetailsRoute(
-                    action: RouteAction.pushReplacement,
+                    action: RouteAction.push,
                     productId: int.tryParse('${payload.productId}'),
                     slug: payload.slug,
                     isNotification: true);
               } else {
                 RouterHelper.getNotificationRoute(
-                    action: RouteAction.pushReplacement,
-                    fromNotification: true);
+                    action: RouteAction.push, fromNotification: true);
               }
             }
           } catch (_) {}
@@ -196,29 +225,32 @@ class NotificationHelper {
       try {
         if (message.data.isNotEmpty) {
           NotificationBody notificationBody = convertNotification(message.data);
+          LaunchPush.tellsItWasOpened(notificationBody);
           final Future<void>? movingStorefront =
               PushStorefrontTarget.enter(notificationBody, Get.context);
           if (movingStorefront != null) {
             await movingStorefront;
           }
-          if (LaunchPush.opensTheOrderOfAGuest(notificationBody,
-              context: Get.context)) {
+          if (LaunchPush.opensTheBasket(notificationBody) ||
+              LaunchPush.opensItsLink(notificationBody) ||
+              LaunchPush.opensTheOrderOfAGuest(notificationBody,
+                  context: Get.context)) {
             return;
           }
           if (notificationBody.type == 'order') {
             RouterHelper.getOrderDetailsScreenRoute(
-                action: RouteAction.pushReplacement,
+                action: RouteAction.push,
                 orderId: notificationBody.orderId!,
                 isNotification: true);
           } else if (notificationBody.type == 'wallet') {
             RouterHelper.getWalletRoute(
-                action: RouteAction.pushReplacement, isBackButtonExist: true);
+                action: RouteAction.push, isBackButtonExist: true);
           } else if (notificationBody.type == 'notification') {
             RouterHelper.getNotificationRoute(
-                action: RouteAction.pushReplacement, fromNotification: true);
+                action: RouteAction.push, fromNotification: true);
           } else if (notificationBody.type == 'chatting') {
             RouterHelper.getInboxScreenRoute(
-              action: RouteAction.pushReplacement,
+              action: RouteAction.push,
               isBackButtonExist: true,
               fromNotification: true,
               initIndex:
@@ -228,13 +260,13 @@ class NotificationHelper {
             );
           } else if (notificationBody.type == 'product_restock_update') {
             RouterHelper.getProductDetailsRoute(
-                action: RouteAction.pushReplacement,
+                action: RouteAction.push,
                 productId: int.tryParse('${notificationBody.productId}'),
                 slug: notificationBody.slug,
                 isNotification: true);
           } else {
             RouterHelper.getNotificationRoute(
-                action: RouteAction.pushReplacement, fromNotification: true);
+                action: RouteAction.push, fromNotification: true);
           }
         }
       } catch (_) {}
@@ -332,66 +364,21 @@ class NotificationHelper {
     }
   }
 
-  static Future<void> showTextNotification(
-      String title,
-      String body,
-      String orderID,
-      NotificationBody? notificationBody,
-      FlutterLocalNotificationsPlugin fln) async {
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      '6valley',
-      AppConstants.appName,
-      playSound: true,
-      importance: Importance.max,
-      priority: Priority.max,
-      sound: RawResourceAndroidNotificationSound('notification'),
-    );
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-    await fln.show(
-        id: 0,
-        title: title,
-        body: body,
-        notificationDetails: platformChannelSpecifics,
-        payload: notificationBody != null
-            ? jsonEncode(notificationBody.toJson())
-            : null);
-  }
-
   static Future<void> showBigTextNotification(
-      String? title,
-      String body,
-      String? orderID,
-      NotificationBody? notificationBody,
-      FlutterLocalNotificationsPlugin fln) async {
-    BigTextStyleInformation bigTextStyleInformation = BigTextStyleInformation(
-      body,
-      htmlFormatBigText: true,
-      contentTitle: title,
-      htmlFormatContentTitle: true,
-    );
-    AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      '6valley',
-      AppConstants.appName,
-      importance: Importance.max,
-      styleInformation: bigTextStyleInformation,
-      priority: Priority.max,
-      playSound: true,
-      sound: const RawResourceAndroidNotificationSound('notification'),
-    );
-    NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-    await fln.show(
-        id: 0,
-        title: title,
-        body: body,
-        notificationDetails: platformChannelSpecifics,
-        payload: notificationBody != null
-            ? jsonEncode(notificationBody.toJson())
-            : null);
-  }
+          String? title,
+          String body,
+          String? orderID,
+          NotificationBody? notificationBody,
+          FlutterLocalNotificationsPlugin fln) =>
+      _show(fln, notificationBody,
+          title: title,
+          body: body,
+          style: BigTextStyleInformation(
+            body,
+            htmlFormatBigText: true,
+            contentTitle: title,
+            htmlFormatContentTitle: true,
+          ));
 
   static Future<void> showBigPictureNotificationHiddenLargeIcon(
       String? title,
@@ -403,37 +390,68 @@ class NotificationHelper {
     final String largeIconPath = await _downloadAndSaveFile(image, 'largeIcon');
     final String bigPicturePath =
         await _downloadAndSaveFile(image, 'bigPicture');
-    final BigPictureStyleInformation bigPictureStyleInformation =
-        BigPictureStyleInformation(
-      FilePathAndroidBitmap(bigPicturePath),
-      hideExpandedLargeIcon: true,
-      contentTitle: title,
-      htmlFormatContentTitle: true,
-      summaryText: body,
-      htmlFormatSummaryText: true,
-    );
-    final AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      '6valley',
-      AppConstants.appName,
-      largeIcon: FilePathAndroidBitmap(largeIconPath),
-      priority: Priority.max,
-      playSound: true,
-      styleInformation: bigPictureStyleInformation,
-      importance: Importance.max,
-      sound: const RawResourceAndroidNotificationSound('notification'),
-    );
-    final NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-    await fln.show(
-        id: 0,
+
+    await _show(fln, notificationBody,
         title: title,
         body: body,
-        notificationDetails: platformChannelSpecifics,
-        payload: notificationBody != null
-            ? jsonEncode(notificationBody.toJson())
-            : null);
+        largeIcon: FilePathAndroidBitmap(largeIconPath),
+        style: BigPictureStyleInformation(
+          FilePathAndroidBitmap(bigPicturePath),
+          hideExpandedLargeIcon: true,
+          contentTitle: title,
+          htmlFormatContentTitle: true,
+          summaryText: body,
+          htmlFormatSummaryText: true,
+        ));
   }
+
+  static Future<void> _show(
+      FlutterLocalNotificationsPlugin fln, NotificationBody? push,
+      {required String? title,
+      required String? body,
+      required StyleInformation style,
+      FilePathAndroidBitmap? largeIcon}) {
+    final PushChannel channel = PushChannel.of(push ?? NotificationBody());
+
+    return fln.show(
+        id: _numberOf(),
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+          channel.id,
+          _nameOf(channel),
+          groupKey: groupOf(push),
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          sound: PushChannel.sound,
+          styleInformation: style,
+          largeIcon: largeIcon,
+        )),
+        payload: push == null ? null : jsonEncode(push.toJson()));
+  }
+
+  /// What belongs together on the screen of the phone: the notices of one order, those of the chat.
+  @visibleForTesting
+  static String groupOf(NotificationBody? push) => push?.type == 'order'
+      ? 'order-${push?.orderId}'
+      : PushChannel.of(push ?? NotificationBody()).id;
+
+  static int _last = 0;
+
+  /// A number of its own for every notice, so that it does not take the place of the one before it.
+  static int _numberOf() {
+    final int now = DateTime.now().millisecondsSinceEpoch & 0x3FFFFFFF;
+
+    return _last = now > _last || _last - now > 1000 ? now : _last + 1;
+  }
+
+  static String _nameOf(PushChannel channel) => _nameOfWords(channel.words);
+
+  static String _nameOfWords(String words) => Get.context == null
+      ? AppConstants.appName
+      : getTranslated(words, Get.context!) ?? AppConstants.appName;
 
   static Future<String> _downloadAndSaveFile(
       String url, String fileName) async {
@@ -452,6 +470,9 @@ class NotificationHelper {
   static NotificationBody convertNotification(Map<String, dynamic> data) {
     final NotificationBody body = _bodyOf(data);
     body.storefront = NotificationBody.storefrontIn(data);
+    body.opens = data['opens'];
+    body.toldWhenOpened = data['told_when_opened'];
+    body.link = NotificationBody.linkIn(data);
 
     return body;
   }
@@ -486,7 +507,8 @@ class NotificationHelper {
           productId: data['product_id'].toString(),
           slug: data['slug'],
           status: data['status']);
-    } else if (data['type'] == 'chatting' || data['message_key'] != null) {
+    } else if (data['type'] == 'chatting' ||
+        ('${data['type'] ?? ''}'.isEmpty && data['message_key'] != null)) {
       return NotificationBody(
           type: 'chatting', messageKey: data['message_key']);
     } else {

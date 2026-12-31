@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_whole_words.dart';
+import 'package:syriapharmacy/helper/amount_in_words.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -45,12 +46,26 @@ class LavkooMoney extends StatelessWidget {
       RegExp(r'^[^\d]{0,8}[-−]?\d[\d,٬]*([.٫]\d+)?[^\d]{0,8}$');
   static final RegExp _fraction = RegExp(r'^[.٫]\d+');
 
+  /// The same where a comma stands before the decimals: "1 234,50 €", "1.234,50 €".
+  static final RegExp _figureWithAComma =
+      RegExp(r'[-−+]?(\d{1,3}([.\u00A0\u202F]\d{3})+|\d+)');
+  static final RegExp _amountWithAComma = RegExp(
+      r'^[^\d]{0,8}[-−]?(\d{1,3}([.\u00A0\u202F]\d{3})+|\d+)(,\d+)?[^\d]{0,8}$');
+  static final RegExp _fractionWithAComma = RegExp(r'^,\d+');
+
+  /// A share, "12.5%", and a bare count, "1,234", are written alike in every language.
+  static final RegExp _isNoAmount =
+      RegExp(r'\d\.\d{1,2}(?!\d)|^[1-9]\d{0,2}(,\d{3})+$');
+
+  static bool _hasAComma(String written, String? language) =>
+      AmountInWords.hasMarksOfItsOwn(language) && !_isNoAmount.hasMatch(written);
+
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     return LavkooWholeWords(
       Text.rich(
-        _inParts(look),
+        _inParts(look, AmountInWords.languageOf(context)),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         textAlign: textAlign,
@@ -66,7 +81,7 @@ class LavkooMoney extends StatelessWidget {
     final line = TextPainter(
       text: TextSpan(
           style: DefaultTextStyle.of(context).style.merge(_whole(look)),
-          children: [_inParts(look)]),
+          children: [_inParts(look, AmountInWords.languageOf(context))]),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -75,8 +90,8 @@ class LavkooMoney extends StatelessWidget {
     return width;
   }
 
-  TextSpan _inParts(LavkooLook look) => TextSpan(children: [
-        for (final (words, isWhole) in partsOf(written))
+  TextSpan _inParts(LavkooLook look, String? language) => TextSpan(children: [
+        for (final (words, isWhole) in partsOf(written, language: language))
           TextSpan(
               text: words,
               style:
@@ -93,24 +108,29 @@ class LavkooMoney extends StatelessWidget {
         color: smallColor ?? color ?? look.palette.text,
       );
 
-  /// Whether [written] is one amount and nothing more, with or without its currency.
-  static bool isAmount(String written) => _amount.hasMatch(written);
+  /// Whether [written] is one amount and nothing more, with or without its currency, as it is written in any language of the shop.
+  static bool isAmount(String written) =>
+      _amount.hasMatch(written) || _amountWithAComma.hasMatch(written);
 
-  static bool _isFigure(String words) => _fraction.hasMatch(words);
+  static bool _isFigure(String words) =>
+      _fraction.hasMatch(words) || _fractionWithAComma.hasMatch(words);
 
   /// The pieces of [written] in their order, each with whether it is the whole part of a figure.
   @visibleForTesting
-  static List<(String, bool)> partsOf(String written) {
+  static List<(String, bool)> partsOf(String written, {String? language}) {
     final parts = <(String, bool)>[];
+    final hasAComma = _hasAComma(written, language);
     var at = 0;
-    for (final figure in _figure.allMatches(written)) {
+    for (final figure
+        in (hasAComma ? _figureWithAComma : _figure).allMatches(written)) {
       if (figure.start < at) continue;
       if (figure.start > at) {
         parts.add((written.substring(at, figure.start), false));
       }
       parts.add((figure[0]!, true));
       at = figure.end;
-      final fraction = _fraction.firstMatch(written.substring(at));
+      final fraction = (hasAComma ? _fractionWithAComma : _fraction)
+          .firstMatch(written.substring(at));
       if (fraction != null) {
         parts.add((fraction[0]!, false));
         at += fraction.end;

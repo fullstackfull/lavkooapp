@@ -99,12 +99,14 @@ class _BrandAndCategoryProductScreenState
 
     return context.read<SearchProductController>().productsFor(
           query: words,
-          narrowing: widget.isBrand
-              ? narrowing.ofOneBrand(id)
-              : narrowing.inside(_placeIn(context.read())?.ids ?? [id]),
+          narrowing: _ofThisPage(narrowing),
           offset: offset,
         );
   }
+
+  Narrowing _ofThisPage(Narrowing narrowing) => widget.isBrand
+      ? narrowing.ofOneBrand(_id!)
+      : narrowing.inside(_placeIn(context.read())?.ids ?? [_id!]);
 
   void _goThrough(Department door) {
     if (door.id == _id) return;
@@ -169,8 +171,10 @@ class _BrandAndCategoryProductScreenState
           found: _found,
           scrolling: _scrolling,
           name: name,
-          offer: (context) => whatTheShopOffers(context)
+          offer: (context) => whatThisListOffers(context)
               .within(department: !widget.isBrand, brand: widget.isBrand),
+          onQuestions: () => askWhatNarrows(context,
+              words: _found.words, narrowing: _ofThisPage(const Narrowing())),
           before: FlashStrip(
               onTap: () => RouterHelper.getFlashDealScreenViewRoute(
                   action: RouteAction.push)),

@@ -1,4 +1,18 @@
 {
+  "lib/features/refund/screens/guest_order_screen.dart#GuestOrderScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "LavkooConfirm"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The code is asked for first and written into the niches of the door; then the order lies there thing by thing, each with its way back and what was said about it."
+  },
   "lib/features/refund/widgets/refund_request_widget.dart#RefundRequestWidget": {
     "family": "refund",
     "kind": "page",
@@ -19,5 +33,16 @@
     "old look": {},
     "state": "composed",
     "composed": "The refund is a slip with the amount and a stamp of its state, and what was said about it runs down a line."
+  },
+  "lib/features/refund/widgets/second_look_widget.dart#SecondLookWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The page says under its title whether the shop was silent, and holds one field and the pictures over one button."
   }
 }

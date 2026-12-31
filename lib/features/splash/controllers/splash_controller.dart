@@ -76,6 +76,15 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   ConfigModel? get configModel => _configModel;
   BaseUrls? get baseUrls => _baseUrls;
   CurrencyList? get myCurrency => _myCurrency;
+
+  /// Whether this shop writes its prices in the currency a customer chooses. In any other the choice would change nothing.
+  bool get mayChooseCurrency =>
+      _configModel?.currencyModel == 'multi_currency' &&
+      (_configModel?.currencyList ?? [])
+              .where((currency) => currency.status != false)
+              .length >
+          1;
+
   CurrencyList? get usdCurrency =>
       _usdCurrency ?? _myCurrency ?? _defaultCurrency;
   CurrencyList? get defaultCurrency => _defaultCurrency;
@@ -310,8 +319,19 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       _myCurrency = null;
       _currencyIndex = null;
 
+      // 0. Where the shop lets its customers choose among several, what they chose.
+      if (mayChooseCurrency) {
+        final int chosen = _configModel!.currencyList!.indexWhere((currency) =>
+            currency.code == currencyCode && currency.status != false);
+        if (chosen >= 0) {
+          _myCurrency = _configModel!.currencyList![chosen];
+          _currencyIndex = chosen;
+        }
+      }
+
       // 1. Priority: the currency the panel names as the shop's own. A Syrian shop shows the pound where its server lists it first.
       for (int i = 0; i < _configModel!.currencyList!.length; i++) {
+        if (_myCurrency != null) break;
         var currency = _configModel!.currencyList![i];
         if ((currency.code == 'SYP' && HomeCountry.current.currency == 'SYP') ||
             (currency.id != null &&
@@ -355,8 +375,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
         _currencyIndex = 0;
       }
 
-      // Always save resolved currency to SharedPreferences to purge old USD preference
-      if (_myCurrency != null) {
+      // Always save resolved currency to SharedPreferences to purge old USD preference. Where a customer may choose, only a choice is
+      // kept, so that whoever made none goes on with what the shop names.
+      if (_myCurrency != null && !mayChooseCurrency) {
         splashServiceInterface
             ?.setCurrency(_myCurrency!.code ?? HomeCountry.current.currency);
       }

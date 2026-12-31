@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/storefront/domain/models/storefront_count
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_money.dart';
+import 'package:syriapharmacy/helper/amount_in_words.dart';
 import 'package:syriapharmacy/utill/home_country.dart';
 
 class PriceConverter {
@@ -141,7 +142,8 @@ class PriceConverter {
         symbol: named?.symbol ?? _symbolOf(configModel, currencyCode),
         symbolOnRight: named?.symbolOnRight ??
             configModel?.currencySymbolPosition == 'right',
-        decimals: named?.decimals);
+        decimals: named?.decimals,
+        language: AmountInWords.languageOf(context));
   }
 
   // static String convertPrice(BuildContext context, double? price,
@@ -239,7 +241,9 @@ class PriceConverter {
     if (configModel == null ||
         splashController.myCurrency == null ||
         splashController.usdCurrency == null) {
-      return _beforeTheCurrencyIsKnown(splashController, price);
+      return AmountInWords.figure(
+          _beforeTheCurrencyIsKnown(splashController, price),
+          language: AmountInWords.languageOf(context));
     }
     bool singleCurrency =
         false; // configModel.currencyModel == 'single_currency';
@@ -256,7 +260,9 @@ class PriceConverter {
           _numberOfThePlatform(splashController, finalPrice);
 
       return StorefrontMoney.withMark(formattedPrice,
-          mark: splashController.myCurrency!.symbol ?? '', onRight: inRight);
+          mark: splashController.myCurrency!.symbol ?? '',
+          onRight: inRight,
+          language: AmountInWords.languageOf(context));
     } catch (e) {
       return price.toString();
     }
@@ -296,6 +302,15 @@ class PriceConverter {
         : StorefrontMoney.decimalsOf(own,
             named: _moneyNamedFor(splashController.configModel, own)?.decimals);
   }
+
+  /// [amount], already in the money the app writes, as it is read in a sentence: with its mark, and at no rate.
+  static String amountInWords(BuildContext context, double amount) =>
+      AmountInWords.besideItsMark(
+          AmountInWords.figure(amountToType(context, amount),
+              language: AmountInWords.languageOf(context)),
+          mark: currencySymbolToShow(context) ?? '',
+          language: AmountInWords.languageOf(context)) ??
+      '${amountToType(context, amount)} ${currencySymbolToShow(context) ?? ''}';
 
   /// [amount] as the digits of a box the customer types in: no mark and no comma, and an empty box while there is no amount.
   static String amountToType(BuildContext context, double? amount) =>
@@ -392,7 +407,7 @@ class PriceConverter {
         Provider.of<SplashController>(context, listen: false).configModel;
     // A share is not a price: 15% has no need of the places a currency is written with.
     String share(String? written) =>
-        '-${(written ?? '0').contains('.') ? written!.replaceFirst(RegExp(r'\.?0+$'), '') : written ?? '0'}%';
+        '-${AmountInWords.percent((written ?? '0').contains('.') ? written!.replaceFirst(RegExp(r'\.?0+$'), '') : written ?? '0', language: AmountInWords.languageOf(context))}';
     if (configModel == null) {
       return share(discount?.toStringAsFixed(2));
     }
@@ -440,7 +455,9 @@ class PriceConverter {
 
     final configModel = splashController.configModel;
     if (configModel == null || splashController.myCurrency == null) {
-      return _beforeTheCurrencyIsKnown(splashController, price);
+      return AmountInWords.figure(
+          _beforeTheCurrencyIsKnown(splashController, price),
+          language: AmountInWords.languageOf(context));
     }
     bool singleCurrency =
         false; // configModel.currencyModel == 'single_currency';
@@ -450,9 +467,11 @@ class PriceConverter {
         _numberOfThePlatform(
             splashController, (singleCurrency ? price : price!)!),
         mark: splashController.myCurrency!.symbol ?? '',
-        onRight: inRight);
+        onRight: inRight,
+        language: AmountInWords.languageOf(context));
   }
 
+  /// The figure alone, as it is sent to the shop: the same in every language.
   static String convertPriceWithoutSymbol(BuildContext context, double? price,
       {double? discount, String? discountType}) {
     if (discount != null && discountType != null) {

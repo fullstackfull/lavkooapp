@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/experience_contract.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 /// How much may move here, and how fast.
 ///
@@ -21,13 +22,15 @@ class LavkooMotion {
     required this.continuous,
     required ExperienceMotion theme,
     this.isReduced = false,
+    this.isSpared = false,
   }) : _theme = theme;
 
   static const Duration _reducedFade = Duration(milliseconds: 120);
 
   /// The website measures with the same table (`ExperienceMotion::measured`).
+  /// [isSpared] is a phone that cannot keep up: things still come and go, and nothing moves on its own.
   factory LavkooMotion.measured(ExperienceMotion theme,
-      {bool reduced = false}) {
+      {bool reduced = false, bool isSpared = false}) {
     if (reduced) {
       return LavkooMotion._(
         duration: theme.fadesWhenReduced && theme.level != 'off'
@@ -54,14 +57,16 @@ class LavkooMotion {
       distance: (theme.distance * rule.distance / 100).roundToDouble(),
       curve: ExperienceContract.easings[theme.easing]!,
       sharedImages: rule.sharedImages,
-      continuous: rule.continuous,
+      continuous: rule.continuous && !isSpared,
+      isSpared: isSpared,
       theme: theme,
     );
   }
 
   static LavkooMotion of(BuildContext context) =>
       LavkooMotion.measured(LavkooLook.of(context).experience.motion,
-          reduced: isReducedByDevice(context));
+          reduced: isReducedByDevice(context),
+          isSpared: PhoneStrength.instance.level == Strength.weak);
 
   /// What holds a drawing that plays for ever where nothing may move on its own: halfway through,
   /// where it is whole. Null lets it play.
@@ -96,11 +101,15 @@ class LavkooMotion {
 
   /// Whether the phone asked for less movement. Then nothing travels, whoever asks for it.
   final bool isReduced;
+
+  /// Whether the phone is too weak for what plays by itself.
+  final bool isSpared;
   final ExperienceMotion _theme;
 
   /// Whether a row may go on by itself once its merchant asked for that: the phone and the theme
   /// must both allow movement at all.
-  bool get allowsAutoplay => !isReduced && duration > Duration.zero;
+  bool get allowsAutoplay =>
+      !isReduced && !isSpared && duration > Duration.zero;
 
   bool allows(MotionFeature feature) =>
       duration > Duration.zero && _theme.allows(feature);

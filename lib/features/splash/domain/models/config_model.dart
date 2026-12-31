@@ -5,8 +5,12 @@ import 'package:syriapharmacy/features/storefront/storefront_gateways.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/currency_decimals.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_money_block.dart';
 import 'package:syriapharmacy/features/shop/domain/enums/vacation_duration_type.dart';
+import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
 
 class ConfigModel {
+  /// The features the owner has switched on for this app.
+  Capabilities capabilities = Capabilities.none;
+
   String? brandSetting;
   String? digitalProductSetting;
   int? systemDefaultCurrency;
@@ -348,6 +352,7 @@ class ConfigModel {
       decimalPointSettings = 1;
     }
 
+    capabilities = Capabilities.fromConfig(json);
     inhouseSelectedShippingType = json['inhouse_selected_shipping_type'];
     billingInputByCustomer = json['billing_input_by_customer'];
     minimumOrderLimit = json['minimum_order_limit'];
@@ -510,7 +515,15 @@ class ConfigModel {
         : null;
     final Object? sellsInSeveral = json['sells_in_several_countries'];
     sellsInSeveralCountries = sellsInSeveral is bool ? sellsInSeveral : null;
+    features = json['features'] is Map<String, dynamic>
+        ? json['features']
+        : const {};
   }
+
+  /// What works in this shop at the moment, by the names its panel has for it.
+  Map<String, dynamic> features = const {};
+
+  bool offers(String feature) => features[feature] == true;
 
   /// The gateways the screens may offer: the storefront's own where the server answered them, and the global list everywhere else
   /// (J-09.4). Every screen that offers a gateway reads THIS and not [paymentMethods], and `storefront_payment_methods_test` fails for a

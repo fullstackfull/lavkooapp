@@ -54,5 +54,5 @@ abstract class ProductRepositoryInterface extends RepositoryInterface {
       String? priceMax,
       int offset,
       String? productType,
-      String? offerType);
+      String? offerType, {Map<String, String> further});
 }

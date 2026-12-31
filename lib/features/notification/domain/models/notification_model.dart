@@ -42,6 +42,9 @@ class NotificationItem {
   String? updatedAt;
   NotificationSeenBy? seen;
 
+  /// The page its sender chose, where they chose one.
+  String? link;
+
   NotificationItem(
       {this.id,
       this.sentBy,
@@ -54,6 +57,7 @@ class NotificationItem {
       this.createdAt,
       this.updatedAt,
       this.seen,
+      this.link,
       this.imageFullUrl});
 
   NotificationItem.fromJson(Map<String, dynamic> json) {
@@ -68,6 +72,9 @@ class NotificationItem {
         ? ImageFullUrl.fromJson(json['image_full_url'])
         : null;
     status = json['status'];
+    link = json['link'] is String && (json['link'] as String).isNotEmpty
+        ? json['link']
+        : null;
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     seen = json['notification_seen_by'] != null

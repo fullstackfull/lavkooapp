@@ -66,10 +66,11 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (!StorefrontConfig.enabled ||
-                !StorefrontMoney.writesPricesOf(
-                    context.watch<StorefrontController>().current,
-                    enabled: true))
+            if (context.watch<SplashController>().mayChooseCurrency &&
+                (!StorefrontConfig.enabled ||
+                    !StorefrontMoney.writesPricesOf(
+                        context.watch<StorefrontController>().current,
+                        enabled: true)))
               TitleButton(
                   icon: Icons.payments_outlined,
                   title: getTranslated('currency', context),

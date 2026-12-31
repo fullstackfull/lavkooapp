@@ -21,6 +21,9 @@ class Identity {
     this.ground = 'none',
     this.isCentred = false,
     this.says,
+    this.followers,
+    this.networks = const [],
+    this.showsNetworksOnCard = false,
   });
 
   final String slug;
@@ -48,6 +51,13 @@ class Identity {
 
   /// What is said about the product it is told beside.
   final String? says;
+
+  /// How many customers follow them, where the shop tells it.
+  final int? followers;
+
+  /// Where else they are found.
+  final List<IdentityNetwork> networks;
+  final bool showsNetworksOnCard;
 
   String? get portrait => avatar ?? cover;
   String? get scene => cover ?? avatar;
@@ -80,12 +90,43 @@ class Identity {
       ground: _words(json['ground']) ?? 'none',
       isCentred: json['align'] == 'centre',
       says: _words(json['says']),
+      followers: int.tryParse('${json['followers']}'),
+      networks: [
+        if (json['networks'] case final List<dynamic> networks)
+          ...networks.map(IdentityNetwork.fromJson).nonNulls,
+      ],
+      showsNetworksOnCard: json['networks_on_card'] == true,
     );
   }
 
   static List<Identity> listFrom(Object? json) => [
         if (json is List) ...json.map(fromJson).nonNulls,
       ];
+}
+
+/// An account of somebody on a social network.
+class IdentityNetwork {
+  const IdentityNetwork(
+      {required this.network, required this.name, required this.address});
+
+  /// The word the server has for the network.
+  final String network;
+
+  /// What the network is called in the language of the app.
+  final String name;
+  final String address;
+
+  static IdentityNetwork? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final network = _words(json['network']);
+    final address = _address(json['address']);
+    return network == null || address == null
+        ? null
+        : IdentityNetwork(
+            network: network,
+            name: _words(json['name']) ?? network,
+            address: address);
+  }
 }
 
 /// The designs of a card the panel offers. One this build does not know is drawn as a portrait.
@@ -161,10 +202,14 @@ class IdentityList {
       this.text,
       required this.people,
       required this.page,
-      required this.lastPage});
+      required this.lastPage,
+      this.isOfFollowed});
 
   final String title;
   final String? text;
+
+  /// Whether only those this customer follows are in it, or null where that cannot be asked for.
+  final bool? isOfFollowed;
   final List<Identity> people;
   final int page;
   final int lastPage;
@@ -177,16 +222,60 @@ class IdentityList {
           people: Identity.listFrom(json['profiles']),
           page: int.tryParse('${json['page']}') ?? 1,
           lastPage: int.tryParse('${json['last_page']}') ?? 1,
+          isOfFollowed:
+              json['followed'] is bool ? json['followed'] as bool : null,
         );
+}
+
+/// A list of products of somebody, as a section of a page shows it.
+class IdentityProductList {
+  const IdentityProductList(
+      {required this.title,
+      required this.by,
+      required this.pictures,
+      required this.products});
+
+  final String title;
+  final Identity by;
+  final List<String> pictures;
+  final int products;
+
+  static IdentityProductList? fromJson(Object? json) {
+    final title = json is Map ? _words(json['title']) : null;
+    final by = json is Map ? Identity.fromJson(json['by']) : null;
+
+    return json is! Map || title == null || by == null
+        ? null
+        : IdentityProductList(
+            title: title,
+            by: by,
+            pictures: [
+              if (json['pictures'] case final List<dynamic> pictures)
+                for (final picture in pictures)
+                  if (_words(picture) case final address?) address,
+            ],
+            products: int.tryParse('${json['products']}') ?? 0,
+          );
+  }
+
+  static List<IdentityProductList> listFrom(Object? json) => [
+        if (json is List)
+          for (final one in json)
+            if (IdentityProductList.fromJson(one) case final list?) list,
+      ];
 }
 
 /// A product somebody chose, with the step it stands for and what they say about it.
 class ChosenProduct {
-  const ChosenProduct({required this.product, this.step, this.says});
+  const ChosenProduct(
+      {required this.product, this.step, this.says, this.beside});
 
   final Product product;
   final String? step;
   final String? says;
+
+  /// The picture or film they put beside it.
+  final BesideAProduct? beside;
 
   static ChosenProduct? fromJson(Object? json) {
     if (json is! Map || json['product'] is! Map) return null;
@@ -196,11 +285,39 @@ class ChosenProduct {
             Product.fromJson(Map<String, dynamic>.from(json['product'] as Map)),
         step: _words(json['step']),
         says: _words(json['says']),
+        beside: BesideAProduct.fromJson(json['beside']),
       );
     } catch (_) {
       return null;
     }
   }
+}
+
+enum BesideKind { picture, film, link }
+
+/// What somebody shows beside a product: a picture, a film this shop keeps, or a film on YouTube.
+class BesideAProduct {
+  const BesideAProduct({required this.kind, required this.address});
+
+  final BesideKind kind;
+  final String address;
+
+  /// Null for nothing, and for a kind this build does not know.
+  static BesideAProduct? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final kind = BesideKind.values.asNameMap()[json['kind']];
+    final address = _address(json['address']);
+    return kind == null || address == null
+        ? null
+        : BesideAProduct(kind: kind, address: address);
+  }
+
+  /// Where a film on YouTube is watched outside of the app.
+  Uri get watchedAt => switch (Uri.parse(address)) {
+        final frame when frame.pathSegments.firstOrNull == 'embed' => Uri.https(
+            'www.youtube.com', '/watch', {'v': frame.pathSegments.last}),
+        final other => other,
+      };
 }
 
 class ChosenList {
@@ -230,7 +347,9 @@ class IdentityPage {
       required this.lists,
       this.shareUrl,
       this.shopSlug,
-      this.smallShop});
+      this.smallShop,
+      this.isFollowed,
+      this.alike = const []});
 
   final Identity identity;
   final List<ChosenList> lists;
@@ -243,6 +362,12 @@ class IdentityPage {
 
   /// The small shop behind the page, or null while it is closed and from every older server.
   final SmallShop? smallShop;
+
+  /// Whether this customer follows them, or null where nobody can be followed.
+  final bool? isFollowed;
+
+  /// Others like them, none from an older server or while the shop does not show them.
+  final List<Identity> alike;
 
   static IdentityPage? fromJson(Object? json) {
     final identity = Identity.fromJson(json);
@@ -257,6 +382,8 @@ class IdentityPage {
       shareUrl: _address(json['share_url']),
       shopSlug: _words(json['shop_slug']),
       smallShop: SmallShop.fromJson(json['storefront'], of: identity),
+      isFollowed: json['follows'] is bool ? json['follows'] as bool : null,
+      alike: Identity.listFrom(json['alike']),
     );
   }
 }

@@ -120,14 +120,24 @@ void main() {
   group('the preferences', () {
     /// Every key written to the preferences, as the code writes it: `<file>::<key expression>`, and what was decided.
     final Map<String, String> keys = <String, String>{
-      'lib/data/datasource/remote/dio/dio_client.dart::\'api_cache_\$cacheKey\'':
-          'storefront-aware: the HTTP cache\'s answer, under a key that ends with the storefront (ApiCacheKey)',
-      'lib/data/datasource/remote/dio/dio_client.dart::\'api_cache_\${cacheKey}_time\'':
+      'lib/data/local/kept_answers.dart::\'\$_before\$key\'':
+          'storefront-aware: an answer the client keeps where the build has no database, under a key that ends with the storefront (ApiCacheKey)',
+      'lib/data/local/kept_answers.dart::\'\$_before\$key\$_time\'':
           'storefront-aware: the clock of the answer above',
+      'lib/data/datasource/local/session_secrets.dart::key':
+          'not storefront data: the token of the sign-in or the secret of the guest, on a phone whose secure store does not work',
+      'lib/data/datasource/local/session_secrets.dart::_markOf(key)':
+          'not storefront data: that the secure store holds that secret for this installation',
+      'lib/data/datasource/local/session_secrets.dart::_silence':
+          'not storefront data: that the secure store did not answer in one start of the app',
+      'lib/data/datasource/local/session_secrets.dart::AppConstants.userLogData':
+          'not storefront data: the name the sign-in remembers, written again without the password an older release kept beside it',
       'lib/data/datasource/remote/dio/dio_client.dart::AppConstants.analyticsClientId':
           'not storefront data: the install\'s own id',
       'lib/data/reposotories/data_sync_repo.dart::uri':
           'storefront-aware: a web build\'s answer, under the key the table would use (never reached on a phone)',
+      'lib/data/services/app_faults.dart::AppConstants.appFaults':
+          'not storefront data: where in its code the app broke, until the shop has been told',
       'lib/data/services/app_health_reporter.dart::AppConstants.pendingCrashCount':
           'not storefront data: a crash counter',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.appleLoginEmail':
@@ -136,16 +146,26 @@ void main() {
           'not storefront data: the id a guest\'s carts are asked for with; the server keeps the cart per storefront',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestId':
           'not storefront data: a guest\'s id, the same at every storefront',
-      'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestSecret':
-          'not storefront data: what proves that this install is that guest, at every storefront',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.userLogData':
-          'not storefront data: the sign-in',
-      'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.userLoginToken':
           'not storefront data: the sign-in',
       'lib/features/dynamic_theme/domain/services/recently_viewed.dart::_here':
           'storefront-aware: the numbers of the products looked at, under a key that ends with the storefront',
       'lib/features/dynamic_theme/renderers/campaign_section_renderer.dart::_closedUntil':
           'not storefront data: until when a strip the shopper closed stays closed, under the strip\'s own number',
+      'lib/features/identities/domain/creator_reference.dart::AppConstants.creatorReference':
+          'not storefront data: the word of the shop that says which link of a person was opened, sent with every request at every storefront',
+      'lib/features/privacy/privacy_consent.dart::AppConstants.privacyRule':
+          'the rule of the storefront the customer is on, taken away when they leave it (PrivacyConsent.forgetTheRule)',
+      'lib/features/privacy/privacy_consent.dart::AppConstants.privacyAnswer':
+          'not one storefront\'s data: the one yes or no of the customer to being measured, and when they said it; it stands at every storefront',
+      'lib/features/privacy/whose_answers.dart::AppConstants.answersOf':
+          'not storefront data: whose the answers on this phone are',
+      'lib/features/privacy/whose_answers.dart::AppConstants.answersWait':
+          'not storefront data: that it has to be found out who signed in',
+      'lib/features/privacy/whose_answers.dart::AppConstants.answersCountFrom':
+          'not storefront data: from when an answer counts for whoever is here now',
+      'lib/features/privacy/whose_answers.dart::AppConstants.signedOutAt':
+          'not storefront data: when the last customer signed out',
       'lib/features/search_product/domain/repositories/search_product_repository.dart::AppConstants.searchProductName':
           'not storefront data: what the customer typed in earlier searches',
       'lib/features/splash/controllers/splash_controller.dart::\'isNewPricingMode\'':
@@ -174,6 +194,8 @@ void main() {
           'storefront-aware: the colours, corners and movement of the last theme seen of that storefront, for the first frame of the next launch; no product, price or word',
       'lib/theme/controllers/experience_controller.dart::_motionKey':
           'not storefront data: how much the customer wants the app to move',
+      'lib/theme/experience/phone_strength.dart::key':
+          'not storefront data: how much this phone was seen to keep up with',
     };
 
     test('are written under exactly the keys that were looked at', () {
@@ -216,12 +238,13 @@ void main() {
             'lib/features/health/trackers/period_tracker_screen.dart',
             'lib/features/health/data/health_database_helper.dart',
             // Files written to be opened at once, not read before a network answer: a downloaded order PDF, a downloaded digital product, a
-            // chat attachment, from the talk and from the page of its pictures alike, a notification's picture.
+            // chat attachment, from the talk and from the page of its pictures alike.
             'lib/data/datasource/remote/dio/dio_client.dart',
             'lib/features/order_details/controllers/order_details_controller.dart',
             'lib/features/product_details/controllers/product_details_controller.dart',
             'lib/features/chat/widgets/download_from_talk.dart',
-            'lib/push_notification/notification_helper.dart',
+            // Says only which folder is private; the cached answers in it are the table above, the notices keep their pictures there.
+            'lib/helper/private_files.dart',
           },
           reason: 'a new store has to be looked at');
     });
@@ -303,6 +326,8 @@ void main() {
       'lib/theme/controllers/theme_controller.dart': 'dark mode',
       'lib/theme/controllers/experience_controller.dart':
           'the look of the last theme seen and the customer\'s own choice of movement',
+      'lib/theme/experience/phone_strength.dart':
+          'how much this phone keeps up with, the same at every storefront',
       'lib/theme/experience/glass_budget.dart':
           'which panes of glass on screen may blur',
       'lib/features/dynamic_theme/widgets/page_chapters.dart':

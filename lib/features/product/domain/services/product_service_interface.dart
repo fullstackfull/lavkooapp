@@ -38,7 +38,7 @@ abstract class ProductServiceInterface {
       String? priceMax,
       int offset,
       String? productType,
-      String? offerType);
+      String? offerType, {Map<String, String> further});
   Future<ApiResponseModel<T>> getProductModelByType<T>(
       {required int offset,
       required ProductType productType,

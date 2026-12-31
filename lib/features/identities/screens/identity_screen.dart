@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/di_container.dart';
 import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
 import 'package:syriapharmacy/features/identities/widgets/chosen_card.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_head.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_rail.dart';
 import 'package:syriapharmacy/features/identities/widgets/share_an_address.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_scene.dart';
@@ -71,6 +73,13 @@ class _IdentityScreenState extends State<IdentityScreen> {
               card: (product) => ChosenCard(list.products
                   .firstWhere((one) => identical(one.product, product))),
             ),
+          ],
+          if (page.alike.isNotEmpty) ...[
+            SliverToBoxAdapter(
+                child: LavkooHeading(
+                    getTranslated('others_like_them', context)!,
+                    padding: const EdgeInsets.fromLTRB(20, 26, 20, 12))),
+            SliverToBoxAdapter(child: IdentityRail(page.alike)),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ] else

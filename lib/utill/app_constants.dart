@@ -69,7 +69,7 @@ class AppConstants {
   static const String themeVersionUri = '/api/v1/theme/version';
   static const String themeSectionsUri = '/api/v1/theme/sections';
 
-  /// Self-reported app health: sessions/crashes counters only — no ids, no stack traces. The
+  /// Self-reported app health: sessions/crashes counters, no ids; places in the code only while the shop asks. The
   /// server's Monitoring panel cannot see a crash (a crash produces no request), so the app says
   /// "I ran" once per launch and owns up to any crash the previous run recorded.
   static const String appHealthUri = '/api/v1/app-health';
@@ -87,6 +87,9 @@ class AppConstants {
   static const String storefrontsUri = '/api/v1/storefronts';
 
   static const String pendingCrashCount = 'pending_crash_count';
+
+  /// Whether the shop asks where the app broke, and what waits to be told.
+  static const String appFaults = 'app_faults';
 
   static const String logOut = '/api/v1/auth/logout';
   static const String latestProductUri =
@@ -106,6 +109,9 @@ class AppConstants {
   static const String productDetailsUri = '/api/v1/products/details/';
   static const String productReviewUri = '/api/v1/products/reviews/';
   static const String searchUri = '/api/v1/products/filter';
+  static const String filterChoicesUri = '/api/v1/products/filter-choices';
+  static const String boughtTogetherUri = '/api/v1/products/bought-together/';
+  static const String productQuestionsUri = '/api/v1/products/questions/';
   static const String getSuggestionProductName =
       '/api/v1/products/suggestion-product?guest_id=1&name=';
   static const String productsByIdsUri =
@@ -141,6 +147,11 @@ class AppConstants {
       '/api/v1/customer/support-ticket/conv/';
   static const String supportTicketReplyUri =
       '/api/v1/customer/support-ticket/reply/';
+  static const String deleteSupportTicketUri =
+      '/api/v1/customer/support-ticket/delete/';
+  static const String parcelsOfAnOrderUri =
+      '/api/v1/customer/order/fulfillments';
+  static const String noticeOfParcelsUri = '/api/v1/cart/fulfillment-notice';
   static const String closeSupportTicketUri =
       '/api/v1/customer/support-ticket/close/';
   static const String submitReviewUri = '/api/v1/products/reviews/submit';
@@ -182,6 +193,9 @@ class AppConstants {
   static const String verifyOtpUri = '/api/v1/auth/verify-otp';
   static const String refundRequestUri = '/api/v1/customer/order/refund-store';
   static const String refundRequestPreReqUri = '/api/v1/customer/order/refund';
+  static const String secondLookUri =
+      '/api/v1/customer/order/refund-second-look';
+  static const String guestOrderUri = '/api/v1/order/guest/';
   static const String refundResultUri = '/api/v1/customer/order/refund-details';
   static const String cancelOrderUri = '/api/v1/order/cancel-order';
   static const String getSelectedShippingTypeUri =

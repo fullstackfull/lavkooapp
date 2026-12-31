@@ -45,6 +45,40 @@ class ProductDetailsRepository implements ProductDetailsRepositoryInterface {
   }
 
   @override
+  Future<ApiResponseModel> getBoughtTogether(String slug) async {
+    try {
+      final response = await dioClient!
+          .get('${AppConstants.boughtTogetherUri}$slug?guest_id=1');
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
+  Future<ApiResponseModel> getQuestions(int productId, int page) async {
+    try {
+      final response = await dioClient!.get(
+          '${AppConstants.productQuestionsUri}$productId?guest_id=1&limit=10&offset=$page');
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
+  Future<ApiResponseModel> ask(int productId, String question) async {
+    try {
+      final response = await dioClient!.post(
+          '${AppConstants.productQuestionsUri}$productId',
+          data: {'question': question});
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
   Future add(value) {
     // TODO: implement add
     throw UnimplementedError();

@@ -14,7 +14,10 @@
     "family": "identities",
     "kind": "page",
     "holds": {
-      "lists": 1
+      "lists": 2,
+      "opens": [
+        "NotLoggedInBottomSheetWidget"
+      ]
     },
     "old look": {},
     "state": "composed",
@@ -25,7 +28,10 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 3
+      "lists": 3,
+      "opens": [
+        "NotLoggedInBottomSheetWidget"
+      ]
     },
     "old look": {},
     "state": "composed",

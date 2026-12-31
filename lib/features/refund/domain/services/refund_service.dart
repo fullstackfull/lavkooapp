@@ -18,8 +18,20 @@ class RefundService implements RefundServiceInterface {
 
   @override
   Future refundRequest(int? orderDetailsId, double? amount, String refundReason,
-      List<XFile?> file) async {
+      List<XFile?> file,
+      {Map<String, String> more = const {}, bool isAGuest = false}) async {
     return await refundRepositoryInterface.refundRequest(
-        orderDetailsId, amount, refundReason, file);
+        orderDetailsId, amount, refundReason, file,
+        more: more, isAGuest: isAGuest);
   }
+
+  @override
+  Future askForASecondLook(
+          int refundId, String message, List<XFile?> images) async =>
+      await refundRepositoryInterface.askForASecondLook(
+          refundId, message, images);
+
+  @override
+  Future guestOrder(String what, Map<String, dynamic> asked) async =>
+      await refundRepositoryInterface.guestOrder(what, asked);
 }

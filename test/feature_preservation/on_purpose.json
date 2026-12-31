@@ -143,6 +143,7 @@
   "shared does searchProduct": "The page asks for its products together with its words and everything it is narrowed by, for the first part of them and every further one.",
   "shared does setFilterApply": "A list is narrowed on one sheet for the whole app now. The sheet hands its page what was chosen, and nothing is ticked off in a controller any more.",
   "shared does setFilterIndex": "A list is narrowed on one sheet for the whole app now. The sheet hands its page what was chosen, and nothing is ticked off in a controller any more.",
+  "shared does setFirstTimeConnectionCheck": "Connection knows itself how the network stood at the start and tells of every change after it, so nothing has to be ticked off in a controller.",
   "shared does setProductTypeIndex": "A list is narrowed on one sheet for the whole app now. The sheet hands its page what was chosen, and nothing is ticked off in a controller any more.",
   "shared says OPPS": "The title says what happened, no_internet_connection, instead of an exclamation.",
   "shared says add": "The word on the button of a product card, which is an icon with add_to_cart for a screen reader.",

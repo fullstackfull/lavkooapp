@@ -11,14 +11,19 @@ import 'package:syriapharmacy/data/datasource/local/session_secrets.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/api_cache_key.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/own_guest_interceptor.dart';
+import 'package:syriapharmacy/data/datasource/remote/dio/reads_of_the_shop.dart';
+import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/features/storefront/storefront_cache_key.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_scope.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 import 'dart:convert';
+
+typedef _Copy = ({Response answer, DateTime since});
 
 class DioClient {
   final String baseUrl;
@@ -27,6 +32,9 @@ class DioClient {
 
   /// Has the shop make a guest of this installation. It is handed in, for the sign-in code keeps the answer and is built on this client.
   final Future<dynamic> Function()? becomeAGuest;
+
+  /// Where answers outlive the app: its database, or its settings where none is given.
+  final KeptAnswers _kept;
 
   Dio? dio;
   String? token;
@@ -38,7 +46,8 @@ class DioClient {
     required this.loggingInterceptor,
     required this.sharedPreferences,
     this.becomeAGuest,
-  }) {
+    KeptAnswers? kept,
+  }) : _kept = kept ?? KeptAmongTheSettings(sharedPreferences) {
     token = _secrets.read(AppConstants.userLoginToken);
     countryCode = sharedPreferences.getString(AppConstants.countryCode) ??
         AppConstants.languages[0].countryCode;
@@ -156,7 +165,7 @@ class DioClient {
       'en';
 
   // In-memory cache for ultra-fast response of duplicate requests in the same session
-  static final Map<String, ({Response answer, DateTime since})> _memoryCache = {};
+  static final Map<String, _Copy> _memoryCache = {};
 
   // In-flight deduplication: if two callers ask for the same URL before the first
   // response arrives, the second one waits for the same Future instead of opening
@@ -216,20 +225,24 @@ class DioClient {
       ? dio!.options.headers[AppConstants.storefrontHeader]?.toString()
       : null;
 
-  /// The copy on the phone and when it was taken, or null where there is none.
-  ({Response answer, DateTime since})? _copyOf(String diskCacheKey, String uri) {
-    final String? data = sharedPreferences.getString(diskCacheKey);
-    final int? time = sharedPreferences.getInt('${diskCacheKey}_time');
-    if (data == null || time == null) return null;
+  /// The copy on the phone and when it was taken, or null where there is none. One that cannot be read is none.
+  Future<_Copy?> _copyOf(String cacheKey, String uri) async {
+    try {
+      final KeptAnswer? kept = await _kept.of(cacheKey);
+      if (kept == null) return null;
 
-    return (
-      answer: Response(
-        requestOptions: RequestOptions(path: uri),
-        data: jsonDecode(data),
-        statusCode: 200,
-      ),
-      since: DateTime.fromMillisecondsSinceEpoch(time),
-    );
+      return (
+        answer: Response(
+          requestOptions: RequestOptions(path: uri),
+          data: jsonDecode(kept.body),
+          statusCode: 200,
+        ),
+        since: kept.since,
+      );
+    } catch (fault) {
+      if (kDebugMode) print('[CACHE] The copy of $cacheKey is not readable: $fault');
+      return null;
+    }
   }
 
   Future<Response> get(
@@ -239,97 +252,117 @@ class DioClient {
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final bool canCache = _shouldCache(uri);
+    Future<Response> ask() => _read(uri,
+        queryParameters: queryParameters,
+        options: options,
+        cancelToken: cancelToken,
+        onReceiveProgress: onReceiveProgress);
+
+    if (!_shouldCache(uri)) {
+      final Response answer = await ask();
+      HowFresh.shownSince.value = null;
+      return answer;
+    }
 
     // Fetch dynamic cache duration once. It is awaited before the key is made, so that nothing that can change the storefront runs
     // between the key and the request: a storefront chosen while this waits would leave the key naming one storefront and the request
     // asking for another, and the answer would be filed under the wrong one.
-    if (canCache) {
-      await _ensureCacheDuration();
-    }
+    await _ensureCacheDuration();
 
-    final String cacheKey = ApiCacheKey.build(
-      uri: uri,
-      queryParameters: queryParameters,
-      languageCode: _language,
-      storefrontCode: _cacheStorefront,
-    );
+    String keyNow() => ApiCacheKey.build(
+          uri: uri,
+          queryParameters: queryParameters,
+          languageCode: _language,
+          storefrontCode: _cacheStorefront,
+        );
+    final String cacheKey = keyNow();
 
-    final String diskCacheKey = 'api_cache_$cacheKey';
+    // 1. Memory cache (instant)
+    final kept = _memoryCache[cacheKey];
+    if (kept != null && HowFresh.isFresh(kept.since)) return kept.answer;
 
-    if (canCache) {
-      // 1. Memory cache (instant)
-      final kept = _memoryCache[cacheKey];
-      if (kept != null && HowFresh.isFresh(kept.since)) {
-        if (kDebugMode) print("[CACHE HIT - MEMORY] Returning cached response for: $cacheKey");
-        return kept.answer;
-      }
+    // 2. In-flight deduplication: if someone else is already fetching this, wait for them
+    if (_inFlight[cacheKey] case final asked?) return asked;
 
-      // 2. Disk cache (SharedPreferences). What is too old stays where it is, for a phone that has no connection.
-      final copy = _copyOf(diskCacheKey, uri);
+    Future<Response> answer() async {
+      // 3. The copy on the phone. What is too old stays where it is, for a phone that has no connection.
+      final _Copy? copy = await _copyOf(cacheKey, uri);
       if (copy != null && HowFresh.isFresh(copy.since)) {
-        if (kDebugMode) print("[CACHE HIT - DISK] Returning cached response for: $cacheKey");
         _memoryCache[cacheKey] = copy;
         return copy.answer;
       }
 
-      // 3. In-flight deduplication: if someone else is already fetching this, wait for them
-      if (_inFlight.containsKey(cacheKey)) {
-        if (kDebugMode) print("[CACHE DEDUP] Waiting for in-flight request: $cacheKey");
-        return _inFlight[cacheKey]!;
-      }
-    }
-
-    Future<Response> doFetch() async {
+      // While the phone was read the shopper went to another storefront: the answer belongs there, and so does its key.
+      final String goesUnder = keyNow();
       final Response response;
       try {
-        response = await dio!.get(
-          uri,
-          queryParameters: queryParameters,
-          options: options,
-          cancelToken: cancelToken,
-          onReceiveProgress: onReceiveProgress,
-        );
+        response = await ask();
       } on DioException catch (error) {
         // The shop could not be asked: the last copy is better than nothing, and whoever draws it can say of when it is.
-        final copy = canCache &&
-                error.type != DioExceptionType.cancel &&
-                ApiErrorHandler.neverAnswered(error)
-            ? _copyOf(diskCacheKey, uri)
-            : null;
-        if (copy == null) rethrow;
+        if (copy == null ||
+            error.type == DioExceptionType.cancel ||
+            !ApiErrorHandler.neverAnswered(error)) {
+          rethrow;
+        }
         HowFresh.showsTheCopyOf(copy.since);
         return copy.answer;
       }
       HowFresh.shownSince.value = null;
 
-      if (canCache && response.statusCode == 200) {
+      if (response.statusCode == 200) {
         final DateTime now = HowFresh.now();
-        _memoryCache[cacheKey] = (answer: response, since: now);
-        sharedPreferences.setString('api_cache_$cacheKey', jsonEncode(response.data));
-        sharedPreferences.setInt('api_cache_${cacheKey}_time', now.millisecondsSinceEpoch);
+        _memoryCache[goesUnder] = (answer: response, since: now);
+        unawaited(_keep(goesUnder, response.data, since: now));
       }
 
       return response;
     }
 
+    final Future<Response> asked = answer();
+    _inFlight[cacheKey] = asked;
     try {
-      if (canCache) {
-        final future = doFetch();
-        _inFlight[cacheKey] = future;
-        try {
-          return await future;
-        } finally {
-          _inFlight.remove(cacheKey);
-        }
-      }
-      return await doFetch();
-    } on SocketException catch (e) {
-      throw SocketException(e.toString());
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
+      return await asked;
+    } finally {
+      _inFlight.remove(cacheKey);
+    }
+  }
+
+  Future<void> _keep(String cacheKey, Object? data,
+      {required DateTime since}) async {
+    try {
+      await _kept.keep(cacheKey, jsonEncode(data), since: since);
+    } catch (fault) {
+      if (kDebugMode) print('[CACHE] $cacheKey is not kept: $fault');
+    }
+  }
+
+  /// One GET. What only reads is given up on sooner than what may do something, and is asked once more where no answer came. An order and
+  /// a payment go by GET as well: those are asked once, and waited for as long as ever.
+  Future<Response> _read(
+    String uri, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final bool onlyReads = ReadsOfTheShop.include(uri);
+    final Options? patient = onlyReads ? ReadsOfTheShop.waitingLess(options) : options;
+    Future<Response> once() async {
+      final Stopwatch waited = Stopwatch()..start();
+      final Response answer = await dio!.get(uri,
+          queryParameters: queryParameters,
+          options: patient,
+          cancelToken: cancelToken,
+          onReceiveProgress: onReceiveProgress);
+      if (onlyReads) PhoneStrength.instance.wasAnsweredIn(waited.elapsed);
+      return answer;
+    }
+
+    try {
+      return await once();
+    } on DioException catch (error) {
+      if (!onlyReads || !ReadsOfTheShop.mayBeAskedAgain(error)) rethrow;
+      return await once();
     }
   }
 
@@ -437,32 +470,13 @@ class DioClient {
     if (kDebugMode) print("[CACHE] Memory cache cleared for refresh");
   }
 
-  void clearDiskCache() {
-    final keys = sharedPreferences.getKeys();
-    for (String key in keys) {
-      if (key.startsWith('api_cache_')) {
-        sharedPreferences.remove(key);
-      }
-    }
-    if (kDebugMode) print("[CACHE] Disk cache cleared for language switch");
-  }
+  void clearDiskCache() => unawaited(_kept.forgetAll());
 
   /// Forgets every answer cached for [storefrontCode], in memory and on disk, in whatever language it was asked for. The answers of
   /// every other storefront, and of a build made before storefronts were on, are left where they are.
   void clearStorefrontCache(String storefrontCode) {
     _memoryCache.removeWhere((String key, _) =>
         StorefrontCacheKey.isScopedTo(key, storefrontCode: storefrontCode));
-
-    for (final String key in sharedPreferences.getKeys().toList()) {
-      if (!key.startsWith('api_cache_')) continue;
-
-      final String answerKey = key.endsWith('_time')
-          ? key.substring(0, key.length - '_time'.length)
-          : key;
-      if (StorefrontCacheKey.isScopedTo(answerKey,
-          storefrontCode: storefrontCode)) {
-        sharedPreferences.remove(key);
-      }
-    }
+    unawaited(_kept.forgetStorefront(storefrontCode));
   }
 }

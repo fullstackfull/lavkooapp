@@ -20,6 +20,7 @@ class FoundProducts extends StatelessWidget {
     required this.scrolling,
     required this.offer,
     required this.nothing,
+    this.onQuestions,
     this.name,
     this.before,
     this.list,
@@ -31,6 +32,9 @@ class FoundProducts extends StatelessWidget {
   /// What scrolls the page.
   final ScrollController scrolling;
   final NarrowingOffer Function(BuildContext context) offer;
+
+  /// The questions are about to be seen: what the shop has to be asked for them is asked now.
+  final VoidCallback? onQuestions;
 
   /// Stands where the shop has none of what was asked for.
   final Widget nothing;
@@ -63,6 +67,7 @@ class FoundProducts extends StatelessWidget {
                 NarrowingButton(
                   now: found.narrowing,
                   offer: offer,
+                  onQuestions: onQuestions,
                   onAnswer: (answer) => found.askFor(narrowing: answer),
                 ),
               ]),

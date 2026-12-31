@@ -176,12 +176,10 @@ void main() {
     });
 
     test(
-        'forces no direction on what the router shows: the only Directionality is the left to right one of the splash at the launch',
+        'forces no direction on what the router shows: a start from a link has no splash of its own before the router any more, so there is no Directionality at all',
         () {
-      expect('Directionality('.allMatches(appSource).length, 1);
-      expect(appSource.indexOf('Directionality('),
-          lessThan(appSource.indexOf('MaterialApp.router(')),
-          reason: 'it is not inside the router');
+      expect(appSource, contains('MaterialApp.router('));
+      expect(appSource, isNot(contains('Directionality(')));
     });
 
     test(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/common/narrowing/further_questions.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/category/domain/models/category_model.dart';
 import 'package:syriapharmacy/features/search_product/domain/models/author_model.dart';
@@ -46,6 +47,10 @@ class Narrowing {
     this.brands = const [],
     this.authors = const [],
     this.houses = const [],
+    this.isInStock = false,
+    this.isOnOffer = false,
+    this.stars,
+    this.marks = const [],
   });
 
   /// The department the whole list is of, after every one it stands in: the server knows a part only together with its department.
@@ -69,6 +74,15 @@ class Narrowing {
   final List<AuthorModel> authors;
   final List<AuthorModel> houses;
 
+  final bool isInStock;
+  final bool isOnOffer;
+
+  /// From how many stars on.
+  final int? stars;
+
+  /// The shades, the options and whatever else a product is marked by.
+  final List<NarrowingMark> marks;
+
   bool get hasPrices => least != null || most != null;
 
   bool get isNone => count == 0;
@@ -82,7 +96,11 @@ class Narrowing {
       categories.where((one) => partsOf(one).isEmpty).length +
       brands.length +
       authors.length +
-      houses.length;
+      houses.length +
+      (isInStock ? 1 : 0) +
+      (isOnOffer ? 1 : 0) +
+      (stars == null ? 0 : 1) +
+      marks.length;
 
   List<SubCategory> partsOf(CategoryModel category) => [
         for (final part in parts)
@@ -137,6 +155,30 @@ class Narrowing {
   Narrowing turningHouse(AuthorModel house) =>
       _with(houses: _turned(houses, house, (one) => one.id));
 
+  Narrowing inStock(bool isInStock) => _with(isInStock: isInStock);
+
+  Narrowing onOffer(bool isOnOffer) => _with(isOnOffer: isOnOffer);
+
+  /// Of so many stars and more, or of any where that is what it was already.
+  Narrowing fromStars(int least) =>
+      _with(stars: (stars == least ? null : least,));
+
+  Narrowing turningMark(NarrowingMark mark) =>
+      _with(marks: _turned(marks, mark, (one) => one.hashCode));
+
+  /// What is asked further, by the names the server has for it. What was not chosen is not named, so that a server that does not know the
+  /// question is not asked it.
+  Map<String, String> get askedFurther => {
+        if (isInStock) 'in_stock': '1',
+        if (isOnOffer) 'on_offer': '1',
+        if (stars case final stars?) 'min_rating': '$stars',
+        for (final asks in {for (final mark in marks) mark.asks})
+          asks: jsonEncode([
+            for (final mark in marks)
+              if (mark.asks == asks) mark.value
+          ]),
+      };
+
   /// The server looks for a product among the parts that are named, whichever department they are of: beside a part of one department, another
   /// that is wanted whole names all of its own.
   String get askedCategories => jsonEncode([
@@ -175,6 +217,10 @@ class Narrowing {
     List<BrandModel>? brands,
     List<AuthorModel>? authors,
     List<AuthorModel>? houses,
+    bool? isInStock,
+    bool? isOnOffer,
+    (int?,)? stars,
+    List<NarrowingMark>? marks,
   }) =>
       Narrowing(
         within: within ?? this.within,
@@ -188,6 +234,10 @@ class Narrowing {
         brands: brands ?? this.brands,
         authors: authors ?? this.authors,
         houses: houses ?? this.houses,
+        isInStock: isInStock ?? this.isInStock,
+        isOnOffer: isOnOffer ?? this.isOnOffer,
+        stars: stars == null ? this.stars : stars.$1,
+        marks: marks ?? this.marks,
       );
 
   static List<T> _turned<T>(List<T> chosen, T one, int? Function(T) idOf) =>
@@ -207,6 +257,7 @@ class Narrowing {
         askedBrands,
         askedAuthors,
         askedHouses,
+        askedFurther,
       ].join(' ');
 
   @override
@@ -230,6 +281,7 @@ class NarrowingOffer {
     this.brands = const [],
     this.authors = const [],
     this.houses = const [],
+    this.further = const FurtherQuestions(),
   });
 
   final bool hasOrder;
@@ -243,18 +295,30 @@ class NarrowingOffer {
   final List<BrandModel> brands;
   final List<AuthorModel> authors;
   final List<AuthorModel> houses;
+  final FurtherQuestions further;
 
   /// The same for a list that is of one department already, or of one brand.
-  NarrowingOffer within({bool department = false, bool brand = false}) =>
+  NarrowingOffer within({bool department = false, bool brand = false}) => _with(
+      categories: department ? const [] : categories,
+      brands: brand ? const [] : brands);
+
+  NarrowingOffer asking(FurtherQuestions further) => _with(further: further);
+
+  NarrowingOffer _with({
+    List<CategoryModel>? categories,
+    List<BrandModel>? brands,
+    FurtherQuestions? further,
+  }) =>
       NarrowingOffer(
         hasOrder: hasOrder,
         hasPrices: hasPrices,
         hasKinds: hasKinds,
         lowest: lowest,
         highest: highest,
-        categories: department ? const [] : categories,
-        brands: brand ? const [] : brands,
+        categories: categories ?? this.categories,
+        brands: brands ?? this.brands,
         authors: authors,
         houses: houses,
+        further: further ?? this.further,
       );
 }

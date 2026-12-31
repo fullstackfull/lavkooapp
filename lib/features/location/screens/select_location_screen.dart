@@ -7,6 +7,7 @@ import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
 import 'package:syriapharmacy/features/location/controllers/location_controller.dart';
+import 'package:syriapharmacy/features/location/map_key.dart';
 import 'package:syriapharmacy/features/location/widgets/location_search_dialog_widget.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -32,12 +33,21 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
   void initState() {
     super.initState();
     Provider.of<LocationController>(context, listen: false).setPickData();
+    _lookForTheKey();
   }
 
   @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
+  }
+
+  /// Taken for granted until the phone says otherwise, so that a map with its key is there at once.
+  bool _hasKey = true;
+
+  Future<void> _lookForTheKey() async {
+    final bool isThere = await MapKey.isThere();
+    if (mounted && !isThere) setState(() => _hasKey = false);
   }
 
   void _search() => showModalBottomSheet(
@@ -64,7 +74,8 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
     final palette = LavkooLook.of(context).palette;
     final location = context.watch<LocationController>();
 
-    if (context.read<SplashController>().configModel!.mapApiStatus != 1) {
+    if (context.read<SplashController>().configModel!.mapApiStatus != 1 ||
+        !_hasKey) {
       return LavkooPage(
           title: getTranslated('select_delivery_address', context)!,
           slivers: [

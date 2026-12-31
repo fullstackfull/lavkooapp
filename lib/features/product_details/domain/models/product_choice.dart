@@ -28,6 +28,31 @@ class ProductChoice {
   final int file;
   final int quantity;
 
+  /// The first kind of [product] of which its least number is left. Null where there is none, or where a file is to be chosen.
+  static ProductChoice? firstThatIsThere(ProductDetailsModel product) {
+    var ways = [<int>[]];
+    for (final choice in product.choiceOptions ?? const <ChoiceOptions>[]) {
+      ways = [
+        for (final way in ways)
+          for (var at = 0; at < (choice.options?.length ?? 0); at++)
+            [...way, at]
+      ];
+    }
+    final shades = product.colors?.length ?? 0;
+    for (var shade = 0; shade < (shades == 0 ? 1 : shades); shade++) {
+      for (final way in ways) {
+        final choice = ProductChoice(product, shade: shade, options: way);
+        if (choice.files.isNotEmpty) return null;
+        if (choice.isOffered &&
+            (!choice.isPhysical || choice.stock >= choice.least)) {
+          return choice;
+        }
+      }
+    }
+
+    return null;
+  }
+
   ProductChoice copyWith(
           {int? shade,
           List<int>? options,

@@ -43,6 +43,13 @@ const Set<(String, String)> _answeredByTheServer = {
   ('category_showcase', 'subject_from'),
   ('product_slider', 'subject_from'),
   ('trending_searches', 'terms_from'),
+  // The people and their lists are sent, each with the card they are drawn on.
+  ('identity_rail', 'of_type'),
+  ('identity_rail', 'shows'),
+  ('identity_rail', 'order'),
+  ('identity_rail', 'card'),
+  ('identity_rail', 'limit'),
+  ('identity_feature', 'limit'),
   // They reach the app among the terms of their section.
   ('phrase', 'text'),
   ('phrase', 'link'),
@@ -107,6 +114,7 @@ const Map<String, Map<String, dynamic>> _beside = {
   'editorial_collection.columns': {'layout': 'wide'},
   'recently_viewed.columns': _aGrid,
   'vendor_showcase.columns': _aGrid,
+  'identity_rail.columns': _aGrid,
 };
 
 /// Where a clock runs, no two moments are painted alike.

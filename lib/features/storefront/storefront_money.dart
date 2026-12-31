@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
+import 'package:syriapharmacy/helper/amount_in_words.dart';
 
 /// How the prices of a storefront with its own currency are written (GCC-05, J-05).
 ///
@@ -72,27 +73,34 @@ class StorefrontMoney {
 
   /// [amount] with its currency mark on the left, or on the right when [symbolOnRight] is true. The mark is [symbol], or the currency
   /// code when the server sent none; a mark made of letters is set apart from the number by a space ("KWD 12.500", "12.500 KWD"), a
-  /// sign such as a dollar is not.
+  /// sign such as a dollar is not. A [language] that writes amounts in a way of its own keeps it, whichever side the server names.
   static String format(double? amount,
       {required String currencyCode,
       String? symbol,
       bool symbolOnRight = false,
-      int? decimals}) {
+      int? decimals,
+      String? language}) {
     final String number = formatWithoutSymbol(amount,
         currencyCode: currencyCode, decimals: decimals);
     final String trimmed = symbol?.trim() ?? '';
 
     return withMark(number,
         mark: trimmed.isEmpty ? currencyCode.trim().toUpperCase() : trimmed,
-        onRight: symbolOnRight);
+        onRight: symbolOnRight,
+        language: language);
   }
 
-  /// [number] beside [mark]: set apart by a space when the mark is made of letters, and against it when it is a sign.
+  /// [number], written as "1,234.50", beside [mark]: set apart by a space when the mark is made of letters, and against it when it is a sign;
+  /// or as [language] writes the two.
   static String withMark(String number,
-      {required String mark, required bool onRight}) {
+      {required String mark, required bool onRight, String? language}) {
     final String gap = _hasLetters.hasMatch(mark) ? ' ' : '';
 
-    return onRight ? '$number$gap$mark' : '$mark$gap$number';
+    return AmountInWords.besideItsMark(
+            AmountInWords.figure(number, language: language),
+            mark: mark,
+            language: language) ??
+        (onRight ? '$number$gap$mark' : '$mark$gap$number');
   }
 
   static String _groupThousands(String digits) {

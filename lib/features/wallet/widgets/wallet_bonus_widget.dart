@@ -5,6 +5,7 @@ import 'package:syriapharmacy/common/page/lavkoo_figures.dart';
 import 'package:syriapharmacy/common/page/lavkoo_ticket.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/domain/models/wallet_bonus_model.dart';
+import 'package:syriapharmacy/helper/amount_in_words.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -56,7 +57,7 @@ String worthOfBonus(BuildContext context, BonusList bonus) {
   final worth = bonus.bonusAmount ?? 0;
   return bonus.bonusType == 'fixed'
       ? PriceConverter.convertPrice(context, worth)
-      : '${worth.toStringAsFixed(worth % 1 == 0 ? 0 : 1)}%';
+      : AmountInWords.percent(worth.toStringAsFixed(worth % 1 == 0 ? 0 : 1), language: AmountInWords.languageOf(context));
 }
 
 class _BonusTicket extends StatelessWidget {

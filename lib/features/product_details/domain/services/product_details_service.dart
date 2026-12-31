@@ -23,6 +23,18 @@ class ProductDetailsService implements ProductDetailsServiceInterface {
   }
 
   @override
+  Future getBoughtTogether(String slug) =>
+      productDetailsRepositoryInterface.getBoughtTogether(slug);
+
+  @override
+  Future getQuestions(int productId, int page) =>
+      productDetailsRepositoryInterface.getQuestions(productId, page);
+
+  @override
+  Future ask(int productId, String question) =>
+      productDetailsRepositoryInterface.ask(productId, question);
+
+  @override
   Future<HttpClientResponse> previewDownload(String url) async {
     return await productDetailsRepositoryInterface.previewDownload(url);
   }

@@ -34,6 +34,13 @@ class _RestockSheetWidgetState extends State<RestockSheetWidget> {
 
   bool get _isBack => widget.notificationBody?.status == 'product_restocked';
 
+  /// The one good thing that happened to the product, in the words of the shop.
+  String get _whatHappened => switch (widget.notificationBody?.status) {
+        'product_restocked' => 'this_product_has_been_restock',
+        'price_dropped' => 'this_product_costs_less_now',
+        _ => 'this_product_has_been_updated',
+      };
+
   @override
   void initState() {
     super.initState();
@@ -84,12 +91,7 @@ class _RestockSheetWidgetState extends State<RestockSheetWidget> {
             ),
           ),
           const SizedBox(height: 28),
-          Text(
-              getTranslated(
-                  _isBack
-                      ? 'this_product_has_been_restock'
-                      : 'this_product_has_been_updated',
-                  context)!,
+          Text(getTranslated(_whatHappened, context)!,
               textAlign: TextAlign.center,
               style: textBold.copyWith(
                   fontSize: 15,

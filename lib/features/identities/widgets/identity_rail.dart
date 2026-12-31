@@ -26,13 +26,24 @@ class IdentityRail extends StatelessWidget {
 
 /// People under each other: as many beside each other as was asked for, and one where the cards are lines.
 class IdentityGrid extends StatelessWidget {
-  const IdentityGrid(this.people, {super.key, this.columns = 2});
+  const IdentityGrid(this.people,
+      {super.key, this.columns = 2, this.isFirstLarge = false});
 
   final List<Identity> people;
   final int columns;
 
+  /// Whether the first person stands across the whole width, before the others.
+  final bool isFirstLarge;
+
   @override
   Widget build(BuildContext context) {
+    if (isFirstLarge && people.length > 1) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        IdentityCard(people.first),
+        const SizedBox(height: 16),
+        IdentityGrid(people.sublist(1), columns: columns),
+      ]);
+    }
     final isRound =
         people.every((one) => one.design == IdentityDesign.circularStory);
     final beside = people.any((one) => one.design.isWide)

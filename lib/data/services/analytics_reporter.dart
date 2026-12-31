@@ -36,7 +36,52 @@ class AnalyticsReporter {
     if (bannerId == null || bannerId <= 0) return;
 
     _queue.add({'name': 'banner_clicked', 'entity_type': 'banner', 'entity_id': '$bannerId'});
+    _takeTheTap();
     _flush();
+  }
+
+  /// How long after a tap on a section what opens is still what was tapped.
+  static const Duration _tapLasts = Duration(seconds: 3);
+
+  /// How many products the app remembers the section of.
+  static const int _remembered = 50;
+
+  static ({String section, String? experiment, DateTime at})? _tapped;
+
+  /// The section a product was taken from: "12", or "12|an-experiment:b" where the section is a version of one.
+  static final Map<int, String> _cameFrom = {};
+
+  /// Somebody tapped inside a composed section. What it leads to is told when it opens.
+  static void sectionTapped(String section, {String? experiment}) =>
+      _tapped = (section: section, experiment: experiment, at: DateTime.now());
+
+  /// The page of a product was opened, or the product was put in the basket: from the section that was tapped a moment ago, or from none.
+  static void productTaken(int? productId) {
+    final from = _takeTheTap();
+    if (from == null || productId == null) return;
+
+    _cameFrom.remove(productId);
+    _cameFrom[productId] = from;
+    if (_cameFrom.length > _remembered) _cameFrom.remove(_cameFrom.keys.first);
+    _flush();
+  }
+
+  /// What the shop is told of a product that goes into the basket; null where no section led to it.
+  static String? cameFrom(int? productId) => _cameFrom[productId];
+
+  static String? _takeTheTap() {
+    final tap = _tapped;
+    _tapped = null;
+    if (tap == null || DateTime.now().difference(tap.at) > _tapLasts) return null;
+
+    final experiment = tap.experiment ?? '';
+    _queue.add({
+      'name': 'section_clicked',
+      'entity_type': 'theme_section',
+      'entity_id': tap.section,
+      if (experiment.isNotEmpty) 'properties': {'experiment': experiment},
+    });
+    return experiment.isEmpty ? tap.section : '${tap.section}|$experiment';
   }
 
   /// A composed section reached the shopper's screen.
@@ -72,6 +117,34 @@ class AnalyticsReporter {
 
     _timer?.cancel();
     _timer = Timer(const Duration(seconds: 2), _flush);
+  }
+
+  static const List<String> _checkoutSteps = ['checkout_started', 'checkout_address_set', 'checkout_shipping_set', 'checkout_payment_selected'];
+
+  /// How many steps of the open checkout have been told, or null while none is open: the ways to pay also fill a wallet.
+  static int? _stepsTold;
+
+  /// The checkout was opened: the first step, and the others can be told again.
+  static void checkoutOpened() {
+    _stepsTold = 0;
+    _tellSteps(upTo: 1);
+  }
+
+  static void checkoutClosed() => _stepsTold = null;
+
+  /// Where the order goes was chosen.
+  static void checkoutAddressChosen() => _tellSteps(upTo: 2);
+
+  /// How the order is paid was chosen. Whoever is there has an address and a delivery, also when both were filled in from the last time.
+  static void checkoutPaymentChosen() => _tellSteps(upTo: _checkoutSteps.length);
+
+  static void _tellSteps({required int upTo}) {
+    final told = _stepsTold;
+    if (told == null || told >= upTo) return;
+
+    _queue.addAll([for (final name in _checkoutSteps.sublist(told, upTo)) {'name': name}]);
+    _stepsTold = upTo;
+    _flush();
   }
 
   /// Forget what this session has seen — a new published theme is a new arrangement.

@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_re
 import 'package:syriapharmacy/features/dynamic_theme/widgets/first_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_taps.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
 import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
@@ -63,8 +64,13 @@ class HomeLead {
 /// Triggers a sync on first build (resume syncs come from the controller's own lifecycle
 /// observer), and renders header-page sections first so the announcement bar still lands on top
 /// of the content.
+///
+/// As a [DynamicHomeSections.sliver] a section is built, and what it shows asked for, a little before it is scrolled to, and stays built.
 class DynamicHomeSections extends StatefulWidget {
-  const DynamicHomeSections({super.key});
+  const DynamicHomeSections({super.key}) : isSliver = false;
+  const DynamicHomeSections.sliver({super.key}) : isSliver = true;
+
+  final bool isSliver;
 
   @override
   State<DynamicHomeSections> createState() => _DynamicHomeSectionsState();
@@ -193,7 +199,11 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
   Widget build(BuildContext context) {
     return Consumer<DynamicThemeController>(
       builder: (context, controller, _) {
-        if (!controller.hasPublishedTheme) return const SizedBox.shrink();
+        if (!controller.hasPublishedTheme) {
+          return widget.isSliver
+              ? const SliverToBoxAdapter()
+              : const SizedBox.shrink();
+        }
 
         final registry = context.read<SectionRendererRegistry>();
         final shown = HomeLead._shownBy(controller);
@@ -235,23 +245,59 @@ class _DynamicHomeSectionsState extends State<DynamicHomeSections> {
         final follow = shown.skip(lead == null ? 0 : first + 1).toList();
         final sold = lead == null ? null : FirstProducts.of(follow);
 
+        final top = [
+          if (lead == null)
+            ...before
+          else if (sold == null)
+            led(0)
+          else
+            FirstProducts(section: sold, overlap: _counter, lead: led),
+        ];
+
         return ThemeStyle(
           fallback: Theme.of(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (lead == null)
-                ...before
-              else if (sold == null)
-                led(0)
-              else
-                FirstProducts(section: sold, overlap: _counter, lead: led),
-              ...follow.map(part),
-            ],
-          ),
+          child: widget.isSliver
+              ? SliverList.builder(
+                  itemCount: top.length + follow.length,
+                  itemBuilder: (context, place) => _StaysBuilt(
+                    key: place < top.length
+                        ? ValueKey(-1 - place)
+                        : ValueKey('of ${follow[place - top.length].uuid}'),
+                    child: place < top.length
+                        ? top[place]
+                        : part(follow[place - top.length]),
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...top, ...follow.map(part)],
+                ),
         );
       },
     );
+  }
+}
+
+/// A part of a long page that was built once is not built again: what stands in it, such as the picture a slider is at, is still there when
+/// the reader comes back up.
+class _StaysBuilt extends StatefulWidget {
+  const _StaysBuilt({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_StaysBuilt> createState() => _StaysBuiltState();
+}
+
+class _StaysBuiltState extends State<_StaysBuilt>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
@@ -282,14 +328,17 @@ class SectionBoundary extends StatelessWidget {
   Widget build(BuildContext context) {
     // Construction errors are caught by the registry's own try/catch. Errors thrown DEEPER —
     // inside a descendant's build, after this method has returned — can only be softened by the
-    // app-level ErrorWidget.builder installed at startup (release builds collapse the broken
-    // subtree to nothing; debug builds keep Flutter's red screen so developers see the error).
+    // app-level ErrorWidget.builder installed at startup (release builds put a small pane
+    // with a way to try again there; debug builds keep Flutter's red screen so developers see the error).
     // A builder swapped here and restored in a finally never covered them: descendants build
     // later in the frame, after the restore.
-    final rendered = SectionStage(
+    final rendered = SectionTaps(
       section: section,
-      builder: (context, section) =>
-          registry.render(context, section) ?? const SizedBox.shrink(),
+      child: SectionStage(
+        section: section,
+        builder: (context, section) =>
+            registry.render(context, section) ?? const SizedBox.shrink(),
+      ),
     );
 
     // The anchor wraps rather than replaces: a KeyedSubtree adds no box and no layout, so a
