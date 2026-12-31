@@ -53,7 +53,8 @@ class SmallShopGoodsListState extends State<SmallShopGoodsList> {
   @override
   void didUpdateWidget(SmallShopGoodsList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.words == widget.words && oldWidget.slug == widget.slug) return;
+    if (oldWidget.words == widget.words && oldWidget.slug == widget.slug)
+      return;
     _products = const [];
     _last = null;
     _hasFailed = false;

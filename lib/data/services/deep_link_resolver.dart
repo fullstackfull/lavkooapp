@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
+import 'package:syriapharmacy/features/identities/domain/creator_reference.dart';
 import 'package:syriapharmacy/features/storefront/domain/models/storefront_country.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/stored_storefronts.dart';
@@ -107,6 +108,10 @@ class DeepLinkResolver {
 
       final data = response.data;
       if (response.statusCode == 200 && data is Map<String, dynamic>) {
+        if (data['creator'] != null) {
+          CreatorReference(dioClient.sharedPreferences).hear(data['creator']);
+          dioClient.updateHeader(null, null);
+        }
         return ResolvedDeepLink.fromJson(data);
       }
     } catch (_) {
