@@ -31,6 +31,7 @@ import 'package:syriapharmacy/features/product_details/widgets/product_image_wid
 import 'package:syriapharmacy/features/product_details/widgets/product_kinds.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_order.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_specification_widget.dart';
+import 'package:syriapharmacy/features/product_details/widgets/what_it_tells.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_title_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/promise_widget.dart';
 import 'package:syriapharmacy/features/product_details/widgets/related_product_widget.dart';
@@ -344,6 +345,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 key: ValueKey(slug), choice: choice, onAdded: () => _fly(product)),
           if (product.id case final id?) ChosenBy(product: id),
           if (product.productType == 'digital') _Makers(product: product),
+          if (product.facts.isNotEmpty) WhatItTells(facts: product.facts),
           if (words.trim().isNotEmpty)
             ProductSpecificationWidget(productSpecification: words),
           if (hasFilm)
