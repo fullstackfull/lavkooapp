@@ -55,6 +55,9 @@ import 'app_screen_harness.dart';
 /// The shop as the network shows it. [answers] says what it has at a path that ends so, whole where it is an answer
 /// of its own; everything else is an empty list.
 class AShopOnTheNetwork implements HttpClientAdapter {
+  /// Counts every question and every answer, so that a test can tell when nothing moves any more.
+  static int moves = 0;
+
   final Map<String, Object? Function(RequestOptions asked)> answers = {
     for (final String path in const <String>[
       'chat/list/delivery-man',
@@ -117,11 +120,13 @@ class AShopOnTheNetwork implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions options,
       Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     asked.add(options);
+    moves++;
     final Object? answer = answers.entries
         .where((entry) => options.uri.path.endsWith(entry.key))
         .lastOrNull
         ?.value(options);
     await hold?.future;
+    moves++;
     if (isOutOfReach) {
       throw DioException.connectionError(
           requestOptions: options, reason: 'no network');
@@ -251,12 +256,20 @@ class TheWholeApp {
         _of<RestockController>(),
       ];
 
-  /// The network and the files answer outside the clock of a test.
+  /// The network and the files answer outside the clock of a test. After its turns it waits, with that clock standing still, until nothing was
+  /// asked or answered for a while: on a busy machine the answers come later than the turns are over.
   static Future<void> letItRun(WidgetTester tester, {int turns = 10}) async {
+    Future<void> aMoment() => tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     for (int turn = 0; turn < turns; turn++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await aMoment();
       await tester.pump(const Duration(milliseconds: 60));
+    }
+    for (int quiet = 0, wait = 0; quiet < 12 && wait < 200; wait++) {
+      final int before = AShopOnTheNetwork.moves;
+      await aMoment();
+      await tester.pump();
+      quiet = before == AShopOnTheNetwork.moves ? quiet + 1 : 0;
     }
   }
 
