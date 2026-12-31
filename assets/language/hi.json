@@ -1198,5 +1198,11 @@
   "ask_about_this_product": "इस उत्पाद के बारे में पूछें",
   "write_your_question": "अपना सवाल लिखें",
   "your_question_was_sent": "आपका सवाल भेज दिया गया है",
-  "the_answer_comes_to_your_inbox": "जवाब आपके इनबॉक्स में आएगा"
+  "the_answer_comes_to_your_inbox": "जवाब आपके इनबॉक्स में आएगा",
+  "this_product_costs_less_now": "यह उत्पाद अब सस्ता है",
+  "newest_first": "नई पहले",
+  "most_stars_first": "ज़्यादा सितारे पहले",
+  "fewest_stars_first": "कम सितारे पहले",
+  "with_photos_first": "फ़ोटो वाली पहले",
+  "bought_here": "यहीं से खरीदा"
 }

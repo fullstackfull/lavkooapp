@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/checkout/checkout_attempt_key.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
@@ -596,6 +597,7 @@ class CheckoutController with ChangeNotifier {
     // The duty depends on where the order is going, so it is asked when that is chosen rather than when the screen opens -- which is also
     // the only moment at which there is an address to ask about (H1-09).
     _askWhatTheDutyComesTo(index);
+    AnalyticsReporter.checkoutAddressChosen();
   }
 
   /// Asks about the address at [index] of the customer's own list, which is the list the checkout screen reads.
@@ -787,6 +789,7 @@ class CheckoutController with ChangeNotifier {
 
       _paymentMethodIndex = -1;
     }
+    AnalyticsReporter.checkoutPaymentChosen();
 
     if (notify) {
       notifyListeners();
@@ -806,6 +809,7 @@ class CheckoutController with ChangeNotifier {
     _paymentMethodIndex = index;
 
     selectedDigitalPaymentMethodName = name;
+    AnalyticsReporter.checkoutPaymentChosen();
 
     isCODChecked = false;
 

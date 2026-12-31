@@ -104,6 +104,16 @@ class _Author extends StatelessWidget {
             Text(DateConverter.compareDates(day),
                 style: textRegular.copyWith(
                     fontSize: 13, height: 1.5, color: palette.mutedText)),
+          if (review.isBoughtHere)
+            Row(children: [
+              Icon(Icons.check_rounded, size: 15, color: palette.mutedText),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(getTranslated('bought_here', context) ?? '',
+                    style: textMedium.copyWith(
+                        fontSize: 13, height: 1.5, color: palette.mutedText)),
+              ),
+            ]),
         ]),
       ),
       const SizedBox(width: 10),

@@ -14,6 +14,7 @@ import 'package:syriapharmacy/features/dynamic_theme/renderers/banner_section_re
 import 'package:syriapharmacy/features/dynamic_theme/widgets/first_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/product_signs.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_stage.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_taps.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_draft_notice.dart';
 import 'package:syriapharmacy/features/home/widgets/lavkoo_home_header.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_lead.dart';
@@ -331,10 +332,13 @@ class SectionBoundary extends StatelessWidget {
     // with a way to try again there; debug builds keep Flutter's red screen so developers see the error).
     // A builder swapped here and restored in a finally never covered them: descendants build
     // later in the frame, after the restore.
-    final rendered = SectionStage(
+    final rendered = SectionTaps(
       section: section,
-      builder: (context, section) =>
-          registry.render(context, section) ?? const SizedBox.shrink(),
+      child: SectionStage(
+        section: section,
+        builder: (context, section) =>
+            registry.render(context, section) ?? const SizedBox.shrink(),
+      ),
     );
 
     // The anchor wraps rather than replaces: a KeyedSubtree adds no box and no layout, so a

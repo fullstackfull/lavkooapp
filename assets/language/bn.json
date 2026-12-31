@@ -1196,5 +1196,11 @@
   "ask_about_this_product": "এই পণ্য সম্পর্কে জিজ্ঞাসা করুন",
   "write_your_question": "আপনার প্রশ্ন লিখুন",
   "your_question_was_sent": "আপনার প্রশ্ন পাঠানো হয়েছে",
-  "the_answer_comes_to_your_inbox": "উত্তর আপনার ইনবক্সে আসবে"
+  "the_answer_comes_to_your_inbox": "উত্তর আপনার ইনবক্সে আসবে",
+  "this_product_costs_less_now": "এই পণ্যের দাম এখন কম",
+  "newest_first": "নতুনগুলো আগে",
+  "most_stars_first": "বেশি তারকা আগে",
+  "fewest_stars_first": "কম তারকা আগে",
+  "with_photos_first": "ছবিসহ আগে",
+  "bought_here": "এখান থেকে কেনা"
 }

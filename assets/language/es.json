@@ -1196,5 +1196,11 @@
   "ask_about_this_product": "Preguntar sobre este producto",
   "write_your_question": "Escriba su pregunta",
   "your_question_was_sent": "Su pregunta se ha enviado",
-  "the_answer_comes_to_your_inbox": "La respuesta llegará a sus mensajes"
+  "the_answer_comes_to_your_inbox": "La respuesta llegará a sus mensajes",
+  "this_product_costs_less_now": "Este producto cuesta menos ahora",
+  "newest_first": "Las más recientes primero",
+  "most_stars_first": "Con más estrellas primero",
+  "fewest_stars_first": "Con menos estrellas primero",
+  "with_photos_first": "Con fotos primero",
+  "bought_here": "Compra hecha aquí"
 }

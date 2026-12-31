@@ -55,6 +55,9 @@ class ReviewModel {
   Reply? get reply => _reply;
   List<ImageFullUrl>? get attachmentFullUrl => _attachmentFullUrl;
 
+  /// Whether the shop knows that its writer bought the product there.
+  bool isBoughtHere = false;
+
   ReviewModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'] != null ? int.tryParse(json['id'].toString()) : null;
     _productId = json['product_id'] != null
@@ -64,6 +67,7 @@ class ReviewModel {
         ? int.tryParse(json['customer_id'].toString())
         : null;
     _comment = json['comment']?.toString();
+    isBoughtHere = json['bought_here'] == true;
     if (json['attachment'] != null && json['attachment'] is List) {
       _attachment = json['attachment'].cast<String>();
     }

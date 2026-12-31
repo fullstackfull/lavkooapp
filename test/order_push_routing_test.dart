@@ -265,7 +265,7 @@ void main() {
         'route an order push to the order by its id, in the tap on a notification of the app and in the tap on one of the system',
         () {
       final RegExp orderBranch = RegExp(
-          r"\.type == 'order'\)\s*\{\s*RouterHelper\.getOrderDetailsScreenRoute\(\s*action: RouteAction\.pushReplacement,\s*orderId: (?:payload|notificationBody)\.orderId!,\s*isNotification: true\);");
+          r"\.type == 'order'\)\s*\{\s*RouterHelper\.getOrderDetailsScreenRoute\(\s*action: RouteAction\.push,\s*orderId: (?:payload|notificationBody)\.orderId!,\s*isNotification: true\);");
 
       expect(orderBranch.allMatches(helper).length, 2);
     });

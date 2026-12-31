@@ -71,6 +71,10 @@ void main() {
       'slug': 'a-cream'
     },
     'notice': <String, dynamic>{'type': 'notification'},
+    'basket that was left': <String, dynamic>{
+      'type': 'notification',
+      'opens': 'cart'
+    },
     'kind this version does not know': <String, dynamic>{'type': 'new_thing'},
     'order without a number': <String, dynamic>{'type': 'order'},
   };
@@ -85,6 +89,7 @@ void main() {
         'wallet': RouterHelper.walletScreen,
         'product': '${RouterHelper.productDetailsScreen}?id=12&slug=a-cream',
         'notice': RouterHelper.notificationScreen,
+        'basket that was left': RouterHelper.cartScreen,
         'kind this version does not know': RouterHelper.notificationScreen,
         'order without a number': RouterHelper.notificationScreen,
       };
@@ -118,6 +123,35 @@ void main() {
       });
     });
   }
+
+  test('the page a push leads to is not the address that counts its opening',
+      () {
+    final counted = NotificationBody.fromJson(const {
+      'type': 'order',
+      'told_when_opened': 'https://shop.test/message/7'
+    });
+    expect(counted.link, isNull);
+    expect(LaunchPush.opensItsLink(counted), isFalse);
+    expect(NotificationBody.fromJson(counted.toJson()).toldWhenOpened,
+        'https://shop.test/message/7');
+  });
+
+  test('only the shop itself is told that a push was opened', () {
+    const shop = 'https://shop.test';
+    expect(
+        LaunchPush.addressToTell('https://shop.test/message/7?signature=a',
+                shop: shop)
+            ?.path,
+        '/message/7');
+    for (final other in [
+      null,
+      '',
+      'http://shop.test/message/7',
+      'https://elsewhere.test/message/7'
+    ]) {
+      expect(LaunchPush.addressToTell(other, shop: shop), isNull);
+    }
+  });
 
   test('a notice the app showed itself is read when it started the app',
       () async {

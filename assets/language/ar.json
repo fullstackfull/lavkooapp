@@ -3238,5 +3238,11 @@
   "ask_about_this_product": "اسأل عن هذا المنتج",
   "write_your_question": "اكتب سؤالك",
   "your_question_was_sent": "أُرسل سؤالك",
-  "the_answer_comes_to_your_inbox": "سيصلك الجواب في رسائلك"
+  "the_answer_comes_to_your_inbox": "سيصلك الجواب في رسائلك",
+  "this_product_costs_less_now": "انخفض سعر هذا المنتج",
+  "newest_first": "الأحدث أولًا",
+  "most_stars_first": "الأعلى تقييمًا أولًا",
+  "fewest_stars_first": "الأقل تقييمًا أولًا",
+  "with_photos_first": "المرفقة بصور أولًا",
+  "bought_here": "اشترى من هنا"
 }

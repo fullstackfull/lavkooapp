@@ -79,6 +79,7 @@ class NotificationHelper {
 
             if (load.payload!.isNotEmpty) {
               payload = NotificationBody.fromJson(jsonDecode(load.payload!));
+              LaunchPush.tellsItWasOpened(payload);
               // A push with no storefront to move to does not suspend here at all, so the routing below is reached in the same turn it
               // always was.
               final Future<void>? movingStorefront =
@@ -86,7 +87,8 @@ class NotificationHelper {
               if (movingStorefront != null) {
                 await movingStorefront;
               }
-              if (LaunchPush.opensItsLink(payload) ||
+              if (LaunchPush.opensTheBasket(payload) ||
+                  LaunchPush.opensItsLink(payload) ||
                   LaunchPush.opensTheOrderOfAGuest(payload,
                       context: Get.context)) {
                 return;
@@ -223,12 +225,14 @@ class NotificationHelper {
       try {
         if (message.data.isNotEmpty) {
           NotificationBody notificationBody = convertNotification(message.data);
+          LaunchPush.tellsItWasOpened(notificationBody);
           final Future<void>? movingStorefront =
               PushStorefrontTarget.enter(notificationBody, Get.context);
           if (movingStorefront != null) {
             await movingStorefront;
           }
-          if (LaunchPush.opensItsLink(notificationBody) ||
+          if (LaunchPush.opensTheBasket(notificationBody) ||
+              LaunchPush.opensItsLink(notificationBody) ||
               LaunchPush.opensTheOrderOfAGuest(notificationBody,
                   context: Get.context)) {
             return;
@@ -466,6 +470,8 @@ class NotificationHelper {
   static NotificationBody convertNotification(Map<String, dynamic> data) {
     final NotificationBody body = _bodyOf(data);
     body.storefront = NotificationBody.storefrontIn(data);
+    body.opens = data['opens'];
+    body.toldWhenOpened = data['told_when_opened'];
     body.link = NotificationBody.linkIn(data);
 
     return body;

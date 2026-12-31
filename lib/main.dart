@@ -260,8 +260,7 @@ Future<void> main() async {
               changeNotifier: di.sl<StorefrontChangeNotifier>(),
               // I1-16: a market that does not present the language the customer is reading moves them to one it does. Dormant until a
               // server answers per-market languages, and the switcher refuses any language this build ships no strings for.
-              theLanguageTheyAreReading: () =>
-                  localization.locale.languageCode,
+              theLanguageTheyAreReading: () => localization.locale.languageCode,
               moveTheLanguageTo: localization.setLanguage,
             );
           },
@@ -359,6 +358,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     LaunchPush.body = widget.body;
     LaunchLink.isStarting = true;
     if (widget.route != null) LaunchLink.hold(Uri.parse(widget.route!));
+    if (widget.body case final push?) LaunchPush.tellsItWasOpened(push);
     WidgetsBinding.instance.addObserver(this);
     super.initState();
   }

@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/push_notification/notification_helper.dart';
+import 'package:syriapharmacy/utill/app_constants.dart';
 
 /// The push whose touch started the app. The start screen opens what it is about, once the shop is there and nothing stands before it.
 class LaunchPush {
@@ -58,6 +60,35 @@ class LaunchPush {
 
     RouterHelper.getGuestTrackOrderRoute(
         action: action, orderId: '${body.orderId}');
+    return true;
+  }
+
+  /// Says to the shop that the push was opened, which is all it learns of it. The answer changes nothing, and only the shop's own address is called.
+  static Future<void> tellsItWasOpened(NotificationBody body) async {
+    final address =
+        addressToTell(body.toldWhenOpened, shop: AppConstants.baseUrl);
+    if (address == null) return;
+    try {
+      await http.get(address, headers: const {
+        'Accept': 'application/json'
+      }).timeout(const Duration(seconds: 10));
+    } catch (_) {}
+  }
+
+  static Uri? addressToTell(String? link, {required String shop}) {
+    final address = Uri.tryParse(link ?? '');
+    return address != null &&
+            address.isScheme('https') &&
+            address.host == Uri.tryParse(shop)?.host
+        ? address
+        : null;
+  }
+
+  /// Opens the basket for a push about what was left in it. False for every other push.
+  static bool opensTheBasket(NotificationBody body) {
+    if (body.opens != 'cart') return false;
+
+    RouterHelper.getCartScreenRoute(action: RouteAction.pushReplacement);
     return true;
   }
 

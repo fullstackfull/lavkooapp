@@ -411,6 +411,7 @@
     "notification.[].image_full_url.key: null",
     "notification.[].image_full_url.path: null",
     "notification.[].image_full_url.status: int",
+    "notification.[].link: null",
     "notification.[].notification_count: int",
     "notification.[].notification_seen_by: null",
     "notification.[].sent_by: string",

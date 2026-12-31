@@ -3182,5 +3182,11 @@
   "ask_about_this_product": "Ask about this product",
   "write_your_question": "Write your question",
   "your_question_was_sent": "Your question was sent",
-  "the_answer_comes_to_your_inbox": "The answer will come to your inbox"
+  "the_answer_comes_to_your_inbox": "The answer will come to your inbox",
+  "this_product_costs_less_now": "This product costs less now",
+  "newest_first": "Newest first",
+  "most_stars_first": "Most stars first",
+  "fewest_stars_first": "Fewest stars first",
+  "with_photos_first": "With photos first",
+  "bought_here": "Bought here"
 }

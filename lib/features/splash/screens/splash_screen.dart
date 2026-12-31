@@ -150,8 +150,9 @@ class SplashScreenState extends State<SplashScreen> {
             if (movingStorefront != null) {
               await movingStorefront;
             }
-            if (LaunchPush.opensItsLink(widget.body!,
-                action: RouteAction.pushReplacement)) {
+            if (LaunchPush.opensTheBasket(widget.body!) ||
+                LaunchPush.opensItsLink(widget.body!,
+                    action: RouteAction.pushReplacement)) {
               return;
             }
             if (widget.body!.type == 'order') {
@@ -241,8 +242,9 @@ class SplashScreenState extends State<SplashScreen> {
           if (movingStorefront != null) {
             await movingStorefront;
           }
-          if (LaunchPush.opensItsLink(widget.body!,
-              action: RouteAction.pushReplacement)) {
+          if (LaunchPush.opensTheBasket(widget.body!) ||
+              LaunchPush.opensItsLink(widget.body!,
+                  action: RouteAction.pushReplacement)) {
             return;
           }
           if (widget.body!.type == 'order') {
@@ -333,7 +335,8 @@ class SplashScreenState extends State<SplashScreen> {
     final Future<void>? moving = PushStorefrontTarget.enter(push, Get.context);
     if (moving != null) await moving;
 
-    if (LaunchPush.opensItsLink(push, action: RouteAction.pushReplacement) ||
+    if (LaunchPush.opensTheBasket(push) ||
+        LaunchPush.opensItsLink(push, action: RouteAction.pushReplacement) ||
         LaunchPush.opensTheOrderOfAGuest(push,
             context: Get.context, action: RouteAction.pushReplacement)) {
       return;

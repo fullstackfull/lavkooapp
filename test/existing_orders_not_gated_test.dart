@@ -64,7 +64,8 @@ class _FakeRefundService implements RefundServiceInterface {
 
   @override
   Future<dynamic> refundRequest(int? orderDetailsId, double? amount,
-          String refundReason, List<XFile?> file) =>
+          String refundReason, List<XFile?> file,
+          {bool isAGuest = false, Map<String, String> more = const {}}) =>
       _requests.refused(#refundRequest);
 
   @override

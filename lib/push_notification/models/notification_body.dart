@@ -20,6 +20,12 @@ class NotificationBody {
   /// name, and that is not a storefront.
   String? storefront;
 
+  /// The page a push leads to where its [type], which every version of the app knows, does not say it: `cart`. Null for every other push.
+  String? opens;
+
+  /// The address of the shop that is told when the push is opened. Null for a push nobody counts.
+  String? toldWhenOpened;
+
   /// The page of the shop the push leads to, where its sender chose one: an address of the website, as a banner carries it.
   String? link;
 
@@ -33,6 +39,8 @@ class NotificationBody {
     this.slug,
     this.image,
     this.storefront,
+    this.opens,
+    this.toldWhenOpened,
     this.link,
   });
 
@@ -46,6 +54,8 @@ class NotificationBody {
     image = json['image'];
     status = json['status'];
     storefront = storefrontIn(json);
+    opens = json['opens'];
+    toldWhenOpened = json['told_when_opened'];
     link = linkIn(json);
   }
 
@@ -60,6 +70,8 @@ class NotificationBody {
     data['image'] = image;
     data['status'] = status;
     data['storefront'] = storefront;
+    data['opens'] = opens;
+    data['told_when_opened'] = toldWhenOpened;
     if (link != null) data['link'] = link;
     return data;
   }
