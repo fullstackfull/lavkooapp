@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -72,6 +73,9 @@ class CartRepository extends DataSyncService
         'digital_variation_price': cart.digitalVariantPrice
       });
     }
+    AnalyticsReporter.productTaken(cart.productId);
+    final cameFrom = AnalyticsReporter.cameFrom(cart.productId);
+    if (cameFrom != null) data['came_from'] = cameFrom;
 
     try {
       final response =

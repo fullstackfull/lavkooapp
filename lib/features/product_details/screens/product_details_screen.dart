@@ -9,6 +9,7 @@ import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_refresh.dart';
+import 'package:syriapharmacy/data/services/analytics_reporter.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/deal/widgets/flash_strip.dart';
 import 'package:syriapharmacy/features/dynamic_theme/renderers/product_section_renderer.dart'
@@ -104,6 +105,7 @@ class _ProductDetailsState extends State<ProductDetails> {
   @override
   void initState() {
     super.initState();
+    AnalyticsReporter.productTaken(widget.productId);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
     HowFresh.isBack.addListener(_askForThePrice);
   }
