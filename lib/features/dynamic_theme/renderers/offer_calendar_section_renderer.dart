@@ -39,11 +39,13 @@ class OfferCalendarSectionRenderer extends SectionRenderer {
       hasParts: true,
       child: isPhone
           ? SectionRail(inView: columns, gap: gap, foot: 14, children: cards)
-          : Padding(
-              padding:
-                  EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-              child: SectionColumns(
-                  columns: columns, gap: gap, isLevel: true, children: cards),
+          : Builder(
+              builder: (context) => Padding(
+                padding:
+                    EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+                child: SectionColumns(
+                    columns: columns, gap: gap, isLevel: true, children: cards),
+              ),
             ),
     );
   }

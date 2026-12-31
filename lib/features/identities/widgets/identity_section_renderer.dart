@@ -68,12 +68,14 @@ class _People extends StatelessWidget {
               width: width,
               item: (index) => IdentityListCard(lists[index]))
           : isGrid
-              ? Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-                  child: IdentityGrid(people,
-                      columns: isMosaic ? 2 : settings.integer('columns', 2),
-                      isFirstLarge: isMosaic),
+              ? Builder(
+                  builder: (context) => Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: SectionEdge.of(context)),
+                    child: IdentityGrid(people,
+                        columns: isMosaic ? 2 : settings.integer('columns', 2),
+                        isFirstLarge: isMosaic),
+                  ),
                 )
               : IdentityRail(people),
     );
@@ -91,12 +93,15 @@ class _Feature extends StatelessWidget {
         section: section,
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-            child: IdentityCard(identity,
-                design: identity.scene == null
-                    ? IdentityDesign.horizontalCompact
-                    : IdentityDesign.featuredCampaign),
+          Builder(
+            builder: (context) => Padding(
+              padding:
+                  EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+              child: IdentityCard(identity,
+                  design: identity.scene == null
+                      ? IdentityDesign.horizontalCompact
+                      : IdentityDesign.featuredCampaign),
+            ),
           ),
           if (section.source.isApi)
             SectionProducts(
