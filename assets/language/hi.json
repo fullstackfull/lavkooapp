@@ -1184,5 +1184,19 @@
   "send_me_the_code": "मुझे कोड भेजें",
   "open_the_order": "ऑर्डर खोलें",
   "we_send_a_code_first": "पहले हम इस ऑर्डर के फ़ोन और ई-मेल पर कोड भेजते हैं।",
-  "it_went_to": "यहाँ भेजा गया"
+  "it_went_to": "यहाँ भेजा गया",
+  "only_in_stock": "स्टॉक में",
+  "only_on_offer": "छूट पर",
+  "from_so_many_stars": "%s सितारों से",
+  "shade": "शेड",
+  "search_in_the_list": "सूची में खोजें",
+  "bought_together": "साथ में खरीदा जाता है",
+  "add_them_to_the_cart": "इन्हें कार्ट में डालें",
+  "this_product": "यह उत्पाद",
+  "questions_and_answers": "सवाल और जवाब",
+  "nobody_asked_about_it_yet": "अभी कोई सवाल नहीं",
+  "ask_about_this_product": "इस उत्पाद के बारे में पूछें",
+  "write_your_question": "अपना सवाल लिखें",
+  "your_question_was_sent": "आपका सवाल भेज दिया गया है",
+  "the_answer_comes_to_your_inbox": "जवाब आपके इनबॉक्स में आएगा"
 }

@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/shop/domain/models/seller_model.dart';
+import 'package:syriapharmacy/features/product_details/domain/models/told_fact.dart';
 
 class ProductDetailsModel {
   int? _id;
@@ -54,6 +55,8 @@ class ProductDetailsModel {
   double? _shippingCost;
   int? _multiplyQty;
   String? _code;
+  /// What the product tells in fields of its own: ingredients, how to use, skin type.
+  List<ToldFact> facts = const [];
   int? _reviewsCount;
   String? _averageReview;
   List<Reviews>? _reviews;
@@ -512,7 +515,7 @@ class ProductDetailsModel {
     _metaImage = json['meta_image'];
     _requestStatus = int.parse(json['request_status'].toString());
     _deniedNote = json['denied_note'];
-    _shippingCost = json['shipping_cost'].toDouble();
+    _shippingCost = (json['shipping_cost'] as num?)?.toDouble();
     _multiplyQty = json['multiply_qty'];
     _code = json['code'];
     if (json['reviews_count'] != null) {
@@ -522,6 +525,7 @@ class ProductDetailsModel {
     }
 
     _averageReview = json['average_review'].toString();
+    facts = ToldFact.listOf(json['facts']);
     if (json['reviews'] != null) {
       _reviews = <Reviews>[];
       json['reviews'].forEach((v) {

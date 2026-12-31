@@ -11,7 +11,9 @@ abstract class SearchProductRepositoryInterface implements RepositoryInterface {
       String? priceMin,
       String? priceMax,
       int offset,
-      String? productType);
+      String? productType,
+      {Map<String, String> further});
+  Future<dynamic> getFurtherQuestions(Map<String, String> asked);
   Future<dynamic> getSearchProductName(String name);
   Future<dynamic> getProductsByIds(List<int> ids);
   Future<dynamic> saveSearchProductName(String searchAddress);

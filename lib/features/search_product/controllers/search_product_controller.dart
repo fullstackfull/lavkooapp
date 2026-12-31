@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:syriapharmacy/common/narrowing/further_questions.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
@@ -49,7 +52,8 @@ class SearchProductController with ChangeNotifier, StorefrontChangeAware {
             narrowing.askedLeast,
             narrowing.askedMost,
             offset,
-            narrowing.kind.asked);
+            narrowing.kind.asked,
+            further: narrowing.askedFurther);
     if (answer.response?.statusCode != 200) {
       ApiChecker.checkApi(answer);
       return null;
@@ -59,6 +63,40 @@ class SearchProductController with ChangeNotifier, StorefrontChangeAware {
     }
 
     return ProductModel.fromJson(answer.response!.data);
+  }
+
+  FurtherQuestions _further = const FurtherQuestions();
+  Map<String, String>? _furtherAskedOf;
+
+  /// What the list that was asked about last can be narrowed by further.
+  FurtherQuestions get further => _further;
+
+  /// Asks what the products for [query] can be narrowed by. The list is known by what it is of, not by what was chosen in it.
+  Future<void> askWhatNarrows(
+      {String query = '',
+      Narrowing narrowing = const Narrowing(),
+      String? offer}) async {
+    final list = {
+      if (query.isNotEmpty) 'search': base64.encode(utf8.encode(query)),
+      if (offer != null) 'offer_type': offer,
+      'category': jsonEncode(narrowing.within),
+      'brand': jsonEncode([if (narrowing.ofBrand case final brand?) brand]),
+    };
+    if (mapEquals(list, _furtherAskedOf)) return;
+    _furtherAskedOf = list;
+    _further = const FurtherQuestions();
+    notifyListeners();
+
+    final ApiResponseModel answer =
+        await searchProductServiceInterface!.getFurtherQuestions(list);
+    if (!identical(list, _furtherAskedOf)) return;
+    if (answer.response?.data case final Map<String, dynamic> told
+        when answer.response?.statusCode == 200) {
+      _further = FurtherQuestions.fromJson(told);
+      notifyListeners();
+    } else {
+      _furtherAskedOf = null;
+    }
   }
 
   int _namesAsked = 0;
@@ -167,6 +205,8 @@ class SearchProductController with ChangeNotifier, StorefrontChangeAware {
     _publishingHouseList = null;
     _sellerAuthorsList = null;
     _sellerPublishingHouseList = null;
+    _further = const FurtherQuestions();
+    _furtherAskedOf = null;
     notifyListeners();
 
     await Future.wait(<Future<void>>[

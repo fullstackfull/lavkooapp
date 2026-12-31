@@ -3168,5 +3168,19 @@
   "send_me_the_code": "Send me the code",
   "open_the_order": "Open the order",
   "we_send_a_code_first": "First we send a code to the phone and e-mail of this order.",
-  "it_went_to": "It went to"
+  "it_went_to": "It went to",
+  "only_in_stock": "In stock",
+  "only_on_offer": "On offer",
+  "from_so_many_stars": "From %s stars",
+  "shade": "Shade",
+  "search_in_the_list": "Search the list",
+  "bought_together": "Bought together",
+  "add_them_to_the_cart": "Add them to the cart",
+  "this_product": "This product",
+  "questions_and_answers": "Questions and answers",
+  "nobody_asked_about_it_yet": "No questions yet",
+  "ask_about_this_product": "Ask about this product",
+  "write_your_question": "Write your question",
+  "your_question_was_sent": "Your question was sent",
+  "the_answer_comes_to_your_inbox": "The answer will come to your inbox"
 }

@@ -29,7 +29,8 @@ class _Shop extends Fake implements SearchProductServiceInterface {
       String? priceMin,
       String? priceMax,
       int offset,
-      String? productType) async {
+      String? productType,
+      {Map<String, String> further = const {}}) async {
     asked.add('$query $sort');
     return answered({
       'total_size': 0,

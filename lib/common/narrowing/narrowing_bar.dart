@@ -20,6 +20,7 @@ class NarrowingButton extends StatelessWidget {
     required this.now,
     required this.offer,
     required this.onAnswer,
+    this.onQuestions,
     this.isShort = false,
   });
 
@@ -28,11 +29,13 @@ class NarrowingButton extends StatelessWidget {
 
   /// Told only of an answer that differs from what the list is narrowed by.
   final ValueChanged<Narrowing> onAnswer;
+  final VoidCallback? onQuestions;
 
   /// Its mark alone, where other things share the line.
   final bool isShort;
 
   Future<void> _ask(BuildContext context) async {
+    onQuestions?.call();
     final answer = await askForNarrowing(context, now: now, offer: offer);
     if (answer != null && answer != now) onAnswer(answer);
   }
@@ -98,6 +101,13 @@ class NarrowedBy extends StatelessWidget {
             getTranslated(now.kind.words, context)!,
             now.ofKind(ProductKind.every)
           ),
+        if (now.isInStock)
+          (getTranslated('only_in_stock', context)!, now.inStock(false)),
+        if (now.isOnOffer)
+          (getTranslated('only_on_offer', context)!, now.onOffer(false)),
+        if (now.stars case final stars?)
+          (starsWritten(context, stars), now.fromStars(stars)),
+        for (final mark in now.marks) (mark.name, now.turningMark(mark)),
         for (final category in now.categories)
           if (now.partsOf(category) case final parts when parts.isNotEmpty)
             for (final part in parts)

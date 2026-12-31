@@ -1,5 +1,6 @@
 abstract class SearchProductServiceInterface{
-  Future<dynamic> getSearchProductList(String query, String? categoryIds, String? brandIds,  String? authorIds, String? publishingIds, String? sort, String? priceMin, String? priceMax, int offset, String? productType);
+  Future<dynamic> getSearchProductList(String query, String? categoryIds, String? brandIds,  String? authorIds, String? publishingIds, String? sort, String? priceMin, String? priceMax, int offset, String? productType, {Map<String, String> further});
+  Future<dynamic> getFurtherQuestions(Map<String, String> asked);
   Future<dynamic> getSearchProductName(String name);
   Future<dynamic> getProductsByIds(List<int> ids);
   Future<dynamic> saveSearchProductName(String searchAddress);

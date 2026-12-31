@@ -24,6 +24,25 @@ NarrowingOffer whatTheShopOffers(BuildContext context) {
   );
 }
 
+/// The same for a list whose own products are asked what it can be narrowed by further.
+NarrowingOffer whatThisListOffers(BuildContext context) =>
+    whatTheShopOffers(context)
+        .asking(context.watch<SearchProductController>().further);
+
+/// Asks the shop what its products for [words] can be narrowed by further, where it wants that to be asked.
+void askWhatNarrows(BuildContext context,
+    {String words = '',
+    Narrowing narrowing = const Narrowing(),
+    String? offer}) {
+  final isAsked =
+      context.read<SplashController>().configModel?.offers('more_filters') ??
+          false;
+  if (!isAsked) return;
+  context
+      .read<SearchProductController>()
+      .askWhatNarrows(query: words, narrowing: narrowing, offer: offer);
+}
+
 /// What the list of one seller can be narrowed by. The server neither orders it nor looks at its prices.
 NarrowingOffer whatASellerOffers(BuildContext context) {
   final names = context.watch<SearchProductController>();

@@ -177,7 +177,9 @@ class _SearchScreenState extends State<SearchScreen> {
               _Step.found => FoundProducts(
                   found: _found,
                   scrolling: _scrolling,
-                  offer: whatTheShopOffers,
+                  offer: whatThisListOffers,
+                  onQuestions: () =>
+                      askWhatNarrows(context, words: _found.words),
                   nothing: _Nothing(_found),
                 ),
             },

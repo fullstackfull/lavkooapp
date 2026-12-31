@@ -3224,5 +3224,19 @@
   "send_me_the_code": "أرسل لي الرمز",
   "open_the_order": "فتح الطلب",
   "we_send_a_code_first": "نرسل أولًا رمزًا إلى هاتف هذا الطلب وبريده الإلكتروني.",
-  "it_went_to": "أُرسل إلى"
+  "it_went_to": "أُرسل إلى",
+  "only_in_stock": "متوفر الآن",
+  "only_on_offer": "عليه خصم",
+  "from_so_many_stars": "من %s نجوم",
+  "shade": "الدرجة",
+  "search_in_the_list": "ابحث في القائمة",
+  "bought_together": "يُشترى معًا",
+  "add_them_to_the_cart": "أضفها إلى السلة",
+  "this_product": "هذا المنتج",
+  "questions_and_answers": "أسئلة وأجوبة",
+  "nobody_asked_about_it_yet": "لا أسئلة بعد",
+  "ask_about_this_product": "اسأل عن هذا المنتج",
+  "write_your_question": "اكتب سؤالك",
+  "your_question_was_sent": "أُرسل سؤالك",
+  "the_answer_comes_to_your_inbox": "سيصلك الجواب في رسائلك"
 }

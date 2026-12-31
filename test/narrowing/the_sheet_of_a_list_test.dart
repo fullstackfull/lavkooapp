@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/common/narrowing/found_products.dart';
+import 'package:syriapharmacy/common/narrowing/further_questions.dart';
 import 'package:syriapharmacy/common/narrowing/narrowed_products.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing.dart';
 import 'package:syriapharmacy/common/narrowing/narrowing_sheet.dart';
@@ -48,6 +49,23 @@ final NarrowingOffer _offer = NarrowingOffer(
   ],
 );
 
+const Map<String, dynamic> _furtherTold = {
+  'in_stock': true,
+  'on_offer': true,
+  'min_rating': [4, 3],
+  'colors': [
+    {'code': '#FF0066', 'name': 'Rose'},
+    {'code': '#C2B280', 'name': 'Sand'},
+  ],
+  'attributes': [
+    {
+      'id': 7,
+      'name': 'Size',
+      'options': ['50 ml', '100 ml']
+    },
+  ],
+};
+
 class _Names extends SearchProductController {
   _Names(this.names) : super(searchProductServiceInterface: null);
 
@@ -56,6 +74,9 @@ class _Names extends SearchProductController {
   @override
   List<AuthorModel>? get authorsList => names;
 }
+
+String starsIn(String language, int least) =>
+    words(language, 'from_so_many_stars').replaceFirst('%s', '$least');
 
 void main() {
   setUpAll(() async {
@@ -98,14 +119,15 @@ void main() {
       {Narrowing now = const Narrowing(),
       String language = 'en',
       Brightness light = Brightness.light,
-      double textScale = 1}) async {
+      double textScale = 1,
+      NarrowingOffer? offer}) async {
     late BuildContext page;
     await tester.pumpWidget(await inAShop(
         wearing(lookOf(const {}, light), Builder(builder: (context) {
       page = context;
       return const SizedBox.expand();
     }), language: language, textScale: textScale)));
-    answer = askForNarrowing(page, now: now, offer: (_) => _offer);
+    answer = askForNarrowing(page, now: now, offer: (_) => offer ?? _offer);
     await tester.pumpAndSettle();
   }
 
@@ -161,6 +183,46 @@ void main() {
     await tester.tapAt(const Offset(195, 10));
     await tester.pumpAndSettle();
     expect(await answer, isNull);
+    await leave(tester);
+  });
+
+  testWidgets('what the products of the list answer to is asked as well',
+      (tester) async {
+    phone(tester, width: 360);
+    await openTheSheet(tester,
+        language: 'ar',
+        textScale: 1.3,
+        offer: _offer.asking(FurtherQuestions.fromJson(_furtherTold)));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Size'), findsOneWidget);
+
+    await choose(tester, find.text(words('ar', 'only_in_stock')));
+    await choose(tester, find.text(starsIn('ar', 4)));
+    await choose(tester, find.text('Rose'));
+    await choose(tester, find.text('50 ml'));
+    await choose(tester, find.text('100 ml'));
+    await choose(tester, find.text('100 ml'));
+    await tester.tap(find.text(words('ar', 'show_results')));
+    await tester.pumpAndSettle();
+
+    final asked = (await answer)!;
+    expect(asked.askedFurther, {
+      'in_stock': '1',
+      'min_rating': '4',
+      'color_ids': '["#FF0066"]',
+      'attribute_options': '["7:50 ml"]',
+    });
+    expect(asked.count, 4);
+    await leave(tester);
+  });
+
+  testWidgets('a shop that says nothing further is asked as before',
+      (tester) async {
+    phone(tester);
+    await openTheSheet(tester);
+    expect(find.text(words('en', 'only_in_stock')), findsNothing);
+    expect(find.text(words('en', 'shade')), findsNothing);
+    expect(const Narrowing().askedFurther, isEmpty);
     await leave(tester);
   });
 

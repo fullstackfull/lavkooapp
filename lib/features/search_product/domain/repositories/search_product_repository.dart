@@ -23,7 +23,8 @@ class SearchProductRepository implements SearchProductRepositoryInterface {
       String? priceMin,
       String? priceMax,
       int offset,
-      String? productType) async {
+      String? productType,
+      {Map<String, String> further = const {}}) async {
     try {
       final response = await dioClient!.post(AppConstants.searchUri, data: {
         'search': base64.encode(utf8.encode(query)),
@@ -37,8 +38,21 @@ class SearchProductRepository implements SearchProductRepositoryInterface {
         'limit': '20',
         'offset': offset,
         'guest_id': '1',
-        'product_type': productType ?? 'all'
+        'product_type': productType ?? 'all',
+        ...further,
       });
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
+  Future<ApiResponseModel> getFurtherQuestions(
+      Map<String, String> asked) async {
+    try {
+      final response = await dioClient!.post(AppConstants.filterChoicesUri,
+          data: {...asked, 'guest_id': '1'});
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

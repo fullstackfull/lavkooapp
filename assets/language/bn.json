@@ -1182,5 +1182,19 @@
   "send_me_the_code": "কোড পাঠান",
   "open_the_order": "অর্ডার খুলুন",
   "we_send_a_code_first": "প্রথমে আমরা এই অর্ডারের ফোন ও ই-মেইলে একটি কোড পাঠাই।",
-  "it_went_to": "পাঠানো হয়েছে"
+  "it_went_to": "পাঠানো হয়েছে",
+  "only_in_stock": "স্টকে আছে",
+  "only_on_offer": "ছাড়ে আছে",
+  "from_so_many_stars": "%s তারা থেকে",
+  "shade": "শেড",
+  "search_in_the_list": "তালিকায় খুঁজুন",
+  "bought_together": "একসাথে কেনা হয়",
+  "add_them_to_the_cart": "কার্টে যোগ করুন",
+  "this_product": "এই পণ্য",
+  "questions_and_answers": "প্রশ্ন ও উত্তর",
+  "nobody_asked_about_it_yet": "এখনও কোনো প্রশ্ন নেই",
+  "ask_about_this_product": "এই পণ্য সম্পর্কে জিজ্ঞাসা করুন",
+  "write_your_question": "আপনার প্রশ্ন লিখুন",
+  "your_question_was_sent": "আপনার প্রশ্ন পাঠানো হয়েছে",
+  "the_answer_comes_to_your_inbox": "উত্তর আপনার ইনবক্সে আসবে"
 }

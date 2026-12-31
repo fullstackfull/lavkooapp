@@ -1,0 +1,34 @@
+name: Libraries
+
+# Asks on every pull request, and once a day because a fault is made known on a day of its own, whether a package the app is built with has a
+# known fault or was taken back by its publisher. It builds nothing and holds up no other job.
+on:
+  pull_request:
+  schedule:
+    - cron: '47 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libraries-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  known-faults:
+    name: No package of the app has a known fault
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: The packages
+        run: |
+          flutter pub outdated --json --show-all > "$RUNNER_TEMP/packages.json" || true
+          dart run tool/library_advisories.dart < "$RUNNER_TEMP/packages.json"

@@ -1182,5 +1182,19 @@
   "send_me_the_code": "Enviarme el código",
   "open_the_order": "Abrir el pedido",
   "we_send_a_code_first": "Primero enviamos un código al teléfono y al correo de este pedido.",
-  "it_went_to": "Se envió a"
+  "it_went_to": "Se envió a",
+  "only_in_stock": "En existencias",
+  "only_on_offer": "En oferta",
+  "from_so_many_stars": "Desde %s estrellas",
+  "shade": "Tono",
+  "search_in_the_list": "Buscar en la lista",
+  "bought_together": "Se compran juntos",
+  "add_them_to_the_cart": "Añadirlos al carrito",
+  "this_product": "Este producto",
+  "questions_and_answers": "Preguntas y respuestas",
+  "nobody_asked_about_it_yet": "Aún no hay preguntas",
+  "ask_about_this_product": "Preguntar sobre este producto",
+  "write_your_question": "Escriba su pregunta",
+  "your_question_was_sent": "Su pregunta se ha enviado",
+  "the_answer_comes_to_your_inbox": "La respuesta llegará a sus mensajes"
 }
