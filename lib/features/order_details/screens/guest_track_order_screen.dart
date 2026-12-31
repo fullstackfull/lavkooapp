@@ -101,11 +101,11 @@ class _GuestTrackOrderScreenState extends State<GuestTrackOrderScreen> {
     return PopScope(
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) {
-        if (widget.phone != null) _goHome();
+        if (!didPop) _goHome();
       },
       child: LavkooPage(
         title: getTranslated('track_order', context)!,
-        onBack: widget.phone != null ? _goHome : null,
+        onBack: Navigator.canPop(context) ? null : _goHome,
         bottom: LavkooActionBar(
           child: CustomButton(
               isLoading: tracking.searching,

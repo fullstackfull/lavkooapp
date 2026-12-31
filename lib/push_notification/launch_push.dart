@@ -40,14 +40,24 @@ class LaunchPush {
     return null;
   }
 
+  /// Opens the page the sender of the push chose, over the page that is open. False for a push without one.
+  static bool opensItsLink(NotificationBody body,
+      {RouteAction action = RouteAction.push}) {
+    final String? link = body.link;
+    if (link == null) return false;
+
+    RouterHelper.getDeepLinkRoute(action: action, link: link);
+    return true;
+  }
+
   /// Opens the order of somebody who is not signed in, which is followed on the page that asks for the telephone it was placed with. False
   /// for every other push, and for a customer, whose order opens as it is.
   static bool opensTheOrderOfAGuest(NotificationBody body,
-      {BuildContext? context}) {
+      {BuildContext? context, RouteAction action = RouteAction.push}) {
     if (body.type != 'order' || !_isAGuest(context)) return false;
 
     RouterHelper.getGuestTrackOrderRoute(
-        action: RouteAction.pushReplacement, orderId: '${body.orderId}');
+        action: action, orderId: '${body.orderId}');
     return true;
   }
 

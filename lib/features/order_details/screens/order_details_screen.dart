@@ -99,7 +99,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   void _leave() {
-    if (widget.isNotification || !Navigator.of(context).canPop()) {
+    if (!Navigator.of(context).canPop()) {
       RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
     } else {
       Navigator.of(context).pop();
@@ -122,7 +122,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         final details = context.read<OrderDetailsController>();
         WidgetsBinding.instance
             .addPostFrameCallback((_) => details.emptyOrderDetails());
-        if (widget.isNotification || !didPop) {
+        if (!didPop) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home');
         }

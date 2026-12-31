@@ -44,6 +44,9 @@ class TheShop implements HttpClientAdapter {
   /// A phone with no network: nothing it asks is answered.
   bool outOfReach = false;
 
+  /// What else the shop says of itself in its config.
+  Map<String, Object?> get more => const <String, Object?>{};
+
   /// Whether the shop is open, so that the start goes on to the page it leads to.
   bool isOpen = false;
 
@@ -118,6 +121,7 @@ class TheShop implements HttpClientAdapter {
               ? <String, Object?>{
                   ...config,
                   if (isOpen) 'maintenance_mode': null,
+                  ...more,
                   if (sellsInSeveralCountries != null)
                     'sells_in_several_countries': sellsInSeveralCountries,
                 }
