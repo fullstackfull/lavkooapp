@@ -29,11 +29,11 @@ An idea was taken, never a file, a picture, a layout or a line of code. Everythi
 | What | Terms |
 |---|---|
 | Tajawal, Montserrat (`assets/fonts`) | SIL Open Font License 1.1 |
-| `lottie`, `fl_chart`, `carousel_slider`, `flutter_slidable`, `flutter_zoom_drawer`, `readmore`, `just_the_tooltip`, `dotted_border`, `photo_view`, `chewie` | MIT |
+| `fl_chart`, `carousel_slider`, `flutter_slidable`, `flutter_zoom_drawer`, `readmore`, `just_the_tooltip`, `dotted_border`, `photo_view`, `chewie` | MIT |
 | `flutter_animate`, `shimmer`, `glass` | BSD |
 | `syncfusion_flutter_pdfviewer`, `syncfusion_flutter_datepicker` | Syncfusion's own licence: free of charge only for a company that meets the conditions of its Community License (income of the company, number of developers). The owner has to say whether LAVKOO does |
 
-**Not known:** where the older files in `assets/lottie`, `assets/onboarding`, `assets/music` and a part of `assets/images` came from, and under which terms. They were in the app before this work. Nothing new is built on them, and every screen that is composed anew takes LAVKOO's own scenes in their place.
+**Not known:** where the older files in `assets/music` and a part of `assets/images` came from, and under which terms. They were in the app before this work. Nothing new is built on them, and every screen that is composed anew takes LAVKOO's own scenes in their place.
 
 ## Rules for the next reference
 

@@ -42,6 +42,8 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/chat/controllers/chat_controller.dart';
 import 'package:syriapharmacy/common/basewidget/not_logged_in_bottom_sheet_widget.dart';
 import 'package:syriapharmacy/helper/shop_helper.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 
 
@@ -262,6 +264,9 @@ class _HomePageState extends State<HomePage> {
                   },
                   child: CustomScrollView(
                   controller: _scrollController,
+                  scrollCacheExtent: useThemedHome
+                      ? ScrollCacheExtent.viewport(PhoneStrength.instance.level.ahead)
+                      : null,
                   slivers: [
                     LavkooHomeHeader(
                         look: look,
@@ -269,7 +274,7 @@ class _HomePageState extends State<HomePage> {
                     // The Theme Builder controls the home CONTENT only: when a theme is published, the composed sections are the page, and
                     // the header, search, drawer and navigation stay the app's own.
                     if (useThemedHome) ...const [
-                      SliverToBoxAdapter(child: DynamicHomeSections()),
+                      DynamicHomeSections.sliver(),
                       SliverToBoxAdapter(child: SizedBox(height: 120)),
                     ] else
                       ..._ownHome(context, configModel),

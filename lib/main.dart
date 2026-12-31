@@ -1,8 +1,8 @@
-// assets/lottie copy/empty.json assets/lottie copy/fire.json assets/lottie copy/getnotification.json assets/lottie copy/succes.json assets/lottie copy/Whatsapp.json
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriapharmacy/common/page/part_that_failed.dart';
 import 'package:syriapharmacy/helper/how_fresh.dart';
 import 'package:syriapharmacy/services/meta_tracking_service.dart';
 
@@ -19,6 +19,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
+import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/data/services/app_health_reporter.dart';
 import 'package:syriapharmacy/features/health/domain/models/news_model.dart';
 import 'package:syriapharmacy/features/auth/controllers/facebook_login_controller.dart';
@@ -29,6 +30,7 @@ import 'package:syriapharmacy/features/compare/controllers/compare_controller.da
 import 'package:syriapharmacy/features/contact_us/controllers/contact_us_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
+import 'package:syriapharmacy/features/deep_link/launch_link.dart';
 import 'package:syriapharmacy/features/location/controllers/location_controller.dart';
 import 'package:syriapharmacy/features/loyaltyPoint/controllers/loyalty_point_controller.dart';
 import 'package:syriapharmacy/features/notification/controllers/notification_controller.dart';
@@ -48,14 +50,13 @@ import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_c
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer_registry.dart';
 import 'package:syriapharmacy/features/dynamic_theme/theme_preview.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
-import 'package:syriapharmacy/features/splash/screens/splash_screen.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
-import 'package:syriapharmacy/features/storefront/storefront_config.dart';
 import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/support/controllers/support_ticket_controller.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:syriapharmacy/helper/app_start.dart';
 import 'package:syriapharmacy/helper/store_log.dart';
 import 'package:syriapharmacy/helper/firebase_start.dart';
 import 'package:syriapharmacy/helper/private_files.dart';
@@ -87,9 +88,11 @@ import 'package:provider/provider.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'di_container.dart' as di;
-import 'features/splash/domain/models/config_model.dart';
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
+import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -101,12 +104,12 @@ Future<void> main() async {
   writeNothingInAStoreBuild();
 
   // A widget that throws while BUILDING shows Flutter's grey box to shoppers in release mode.
-  // Collapsing it to nothing is strictly better on a shop screen — a missing card beats a grey
-  // rectangle — and it is the only mechanism that truly isolates server-driven theme sections,
-  // because their descendants build after any scoped override has been restored. Debug builds
-  // keep the red screen so developers still see every error.
+  // A small quiet pane with a way to try again stands there instead, and it is the only mechanism
+  // that truly isolates server-driven theme sections, because their descendants build after any
+  // scoped override has been restored. Debug builds keep the red screen so developers still see
+  // every error.
   if (kReleaseMode) {
-    ErrorWidget.builder = (details) => const SizedBox.shrink();
+    ErrorWidget.builder = (details) => const PartThatFailed();
   }
 
   // No HttpOverrides is installed here on purpose. Accepting any server certificate -- which is what a
@@ -120,47 +123,25 @@ Future<void> main() async {
   // Monitoring panel never hears about otherwise.
   AppHealthReporter.install();
 
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  await Hive.initFlutter();
-  Hive.init((await PrivateFiles.directory()).path);
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['Montserrat'],
         await rootBundle.loadString('assets/fonts/Montserrat/OFL.txt'));
   });
 
-  if (Firebase.apps.isEmpty) {
-    await startFirebase(() => Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform));
-  }
-
-  if (!FlutterDownloader.initialized) {
-    await FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: false);
-  }
-  await di.init();
-  // Initialize Meta Tracking Service
-  MetaTrackingService().initialize(
-      dioClient: di.sl<DioClient>(), settings: di.sl<SharedPreferences>());
-
-  // Fire-and-forget: this launch, plus any crash the previous one left behind. Never awaited —
-  // the app must not wait on a monitoring counter to start.
-  unawaited(AppHealthReporter.reportLaunch(di.sl<DioClient>()));
-
-  flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.requestNotificationsPermission();
-  String? path;
-  final NotificationBody? body =
-      await LaunchPush.read(flutterLocalNotificationsPlugin);
-
-  try {
-    await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-    FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-    path = await initDynamicLinks();
-  } catch (_) {}
+  // Only what the first page is drawn from, and all of it at once. Everything else goes on beside the page.
+  final NotificationBody? body = await AppStart.untilTheFirstPage(
+    files: _openTheFiles,
+    services: di.init,
+    push: () async {
+      await _openFirebase();
+      return LaunchPush.read(flutterLocalNotificationsPlugin);
+    },
+    link: initDynamicLinks,
+  );
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
+  PhoneStrength.instance.remember(di.sl<SharedPreferences>());
   runApp(
     MultiProvider(
       providers: [
@@ -256,6 +237,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (context) => di.sl<StorefrontController>(),
         ),
+        Provider<ParcelsRepository>(create: (_) => di.sl<ParcelsRepository>()),
         // For what a page holds itself of the storefront the customer is on.
         Provider<StorefrontChangeNotifier>(
           create: (context) => di.sl<StorefrontChangeNotifier>(),
@@ -285,34 +267,77 @@ Future<void> main() async {
           },
         ),
       ],
-      child: MyApp(body: body, route: path),
+      child: MyApp(body: body),
     ),
   );
+
+  AppStart.besideTheFirstPage(<FutureOr<void> Function()>[
+    () => SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    () async {
+      await _openFirebase();
+      await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
+    },
+    () async {
+      await _openFirebase();
+      await NotificationHelper.showWhileOpen();
+    },
+    () => MetaTrackingService().initialize(
+        dioClient: di.sl<DioClient>(), settings: di.sl<SharedPreferences>()),
+    // What earlier versions kept among the settings, and what has grown too old or too much since.
+    () => KeptAmongTheSettings(di.sl<SharedPreferences>()).forgetAll(),
+    () => KeptInTheDatabase(database).tidy(now: DateTime.now()),
+    () async {
+      if (defaultTargetPlatform != TargetPlatform.android) return;
+      final phone = await DeviceInfoPlugin().androidInfo;
+      PhoneStrength.instance.hasMemory(phone.physicalRamSize);
+    },
+    // This launch, plus any crash the previous one left behind.
+    () => AppHealthReporter.reportLaunch(di.sl<DioClient>()),
+    () async {
+      if (!FlutterDownloader.initialized) {
+        await FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: false);
+      }
+    },
+  ]);
 }
 
-/// The path the app was opened on, when it was opened by a link.
+Future<void> _openTheFiles() async {
+  await Hive.initFlutter();
+  Hive.init((await PrivateFiles.directory()).path);
+}
+
+Future<void>? _firebase;
+
+Future<void> _openFirebase() => _firebase ??= _startFirebase();
+
+Future<void> _startFirebase() async {
+  if (Firebase.apps.isEmpty) {
+    await startFirebase(() => Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform));
+  }
+  FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+}
+
+/// Keeps the link the app was opened by for the start screen, which opens it when nothing stands before it.
 ///
-/// Navigation itself is not done here. Both platforms have `flutter_deeplinking_enabled`, so the
-/// engine hands the link to the router and `RouterHelper` matches it — a published path lands on
-/// the gateway, which asks the shop what the link means. Routing it a second time from this stream
-/// would open the screen twice. What is still needed here is the answer to "did a link start this
-/// launch", because the app has to finish loading its config before that screen can be built.
-Future<String?> initDynamicLinks() async {
-  final uri = await AppLinks().getInitialLink();
+/// Both platforms have `flutter_deeplinking_enabled`, so the engine hands the link to the router as well, where it is held the same way
+/// until the start is over ([RouterHelper.goRoutes]).
+Future<void> initDynamicLinks() async {
+  final Uri? link = await AppLinks().getInitialLink();
+  if (link == null) return;
 
-  // A merchant's theme preview link carries its token in the QUERY (`?theme_preview=…`), and only
-  // the PATH leaves this function, because navigation is the router's. The token is taken here,
-  // where the whole link is still in hand and before the first theme request is made, so the home
-  // page the app asks for on this launch is the draft the merchant opened (J-V1). A build that
-  // accepts no preview token holds nothing, and a link without one changes nothing.
-  if (uri != null) ThemePreview.show(ThemePreview.tokenIn(uri));
-
-  return uri?.path;
+  // A merchant's theme preview link carries its token in the query (`?theme_preview=…`). It is taken before the first theme request is
+  // made, so the home page the app asks for on this launch is the draft the merchant opened (J-V1). A build that accepts no preview token
+  // holds nothing, and a link without one changes nothing.
+  ThemePreview.show(ThemePreview.tokenIn(link));
+  LaunchLink.hold(link);
 }
 
 class MyApp extends StatefulWidget {
   /// The push that started the app.
   final NotificationBody? body;
+
+  /// The link that started the app, where the phone handed it over before the first page.
   final String? route;
   const MyApp({super.key, required this.body, this.route});
 
@@ -332,10 +357,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     // Before the start screen is built, which takes it from there.
     LaunchPush.body = widget.body;
+    LaunchLink.isStarting = true;
+    if (widget.route != null) LaunchLink.hold(Uri.parse(widget.route!));
     WidgetsBinding.instance.addObserver(this);
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _loadData();
-    });
     super.initState();
   }
 
@@ -391,45 +415,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         asked.clamp(1, 1.3) * WornLook.look.typography.scale);
   }
 
-  void _loadData() async {
-    if (widget.route != null) {
-      final AuthController authProvider = Provider.of<AuthController>(
-        context,
-        listen: false,
-      );
-
-      if (Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-        await Provider.of<ProfileController>(
-          context,
-          listen: false,
-        ).getUserInfo(context);
-      }
-
-      if (mounted) {
-        Provider.of<SplashController>(context, listen: false).initConfig(
-          context,
-          (_) {},
-          (ConfigModel? configModel) async {
-            if (configModel != null) {
-              // A launch from a link loads the config here and may never reach the splash screen, which asks at its own start.
-              if (StorefrontConfig.enabled) {
-                unawaited(
-                  Provider.of<StorefrontSwitcher>(
-                    context,
-                    listen: false,
-                  ).followTheServersList(),
-                );
-              }
-              if (authProvider.isLoggedIn()) {
-                await authProvider.updateToken(context);
-              }
-            }
-          },
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     List<Locale> locals = [];
@@ -441,64 +426,40 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     final isDark = context
         .select<ThemeController, bool>((controller) => controller.darkTheme);
 
-    return Consumer<SplashController>(
-      builder: (context, splashController, _) {
-        if ((widget.route != null && splashController.configModel == null)) {
-          return Theme(
-            data: _themeOf(
-              experience: experience,
-              isDark: isDark,
-              languageCode: Provider.of<LocalizationController>(
-                context,
-                listen: false,
-              ).locale.languageCode,
-            ),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: MediaQuery(
-                data: MediaQueryData.fromView(View.of(context)),
-                child: SplashWidget(),
+    return Consumer<LocalizationController>(
+      builder: (context, localizationController, _) {
+        final theme = _themeOf(
+          experience: experience,
+          isDark: isDark,
+          languageCode: localizationController.locale.languageCode,
+        );
+
+        return MaterialApp.router(
+          routerConfig: RouterHelper.goRoutes,
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          // The reveal is the movement; beneath it the colours change at once.
+          themeAnimationDuration: Duration.zero,
+          locale: localizationController.locale,
+          localizationsDelegates: [
+            AppLocalization.delegate,
+            NamesOfTheMonths.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            FallbackLocalizationDelegate(),
+          ],
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: _textScaler(context)),
+              child: ThemeReveal(
+                child: LavkooSafeGround(child: child!),
               ),
-            ),
-          );
-        }
-
-            return Consumer<LocalizationController>(
-              builder: (context, localizationController, _) {
-                final theme = _themeOf(
-                  experience: experience,
-                  isDark: isDark,
-                  languageCode: localizationController.locale.languageCode,
-                );
-
-                return MaterialApp.router(
-                  routerConfig: RouterHelper.goRoutes,
-                  title: AppConstants.appName,
-                  debugShowCheckedModeBanner: false,
-                  theme: theme,
-                  // The reveal is the movement; beneath it the colours change at once.
-                  themeAnimationDuration: Duration.zero,
-                  locale: localizationController.locale,
-                  localizationsDelegates: [
-                    AppLocalization.delegate,
-                    NamesOfTheMonths.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                    FallbackLocalizationDelegate(),
-                  ],
-                  builder: (context, child) {
-                    return MediaQuery(
-                      data: MediaQuery.of(context)
-                          .copyWith(textScaler: _textScaler(context)),
-                      child: ThemeReveal(
-                        child: LavkooSafeGround(child: child!),
-                      ),
-                    );
-                  },
-                  supportedLocales: locals,
-                );
-              },
             );
+          },
+          supportedLocales: locals,
+        );
       },
     );
   }

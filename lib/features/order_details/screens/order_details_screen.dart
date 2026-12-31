@@ -37,6 +37,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/features/parcels/order_parcels.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
   final bool isNotification;
@@ -99,7 +100,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   void _leave() {
-    if (widget.isNotification || !Navigator.of(context).canPop()) {
+    if (!Navigator.of(context).canPop()) {
       RouterHelper.getDashboardRoute(action: RouteAction.pushReplacement);
     } else {
       Navigator.of(context).pop();
@@ -122,7 +123,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         final details = context.read<OrderDetailsController>();
         WidgetsBinding.instance
             .addPostFrameCallback((_) => details.emptyOrderDetails());
-        if (widget.isNotification || !didPop) {
+        if (!didPop) {
           RouterHelper.getDashboardRoute(
               action: RouteAction.pushReplacement, page: 'home');
         }
@@ -196,6 +197,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         orderId: order.id.toString(),
       ),
       if (first != null) _receipt(orderProvider, first),
+      if (!isPos) OrderParcels(order),
       if (!isPos) ShippingAndBillingWidget(orderProvider: orderProvider),
       if (order.deliveryMan != null)
         OrderCourier(orderProvider)

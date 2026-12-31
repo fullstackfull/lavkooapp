@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/page/part_that_failed.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
 
@@ -42,10 +43,10 @@ class SectionRendererRegistry {
 
   /// The widget for one section, or null when it should not appear.
   ///
-  /// Four ways a section legitimately produces nothing, and none of them is an error the page has
-  /// to survive as an error: no renderer for the type, the renderer declining, the renderer
-  /// returning null, or the renderer throwing. The last one is the reason for the try/catch — a
-  /// malformed section from a hand-edited row must cost that section and nothing else.
+  /// Three ways a section legitimately produces nothing: no renderer for the type, the renderer
+  /// declining, or the renderer returning null. One that throws is the reason for the try/catch — a
+  /// malformed section from a hand-edited row must cost that section and nothing else, and its place
+  /// says so.
   Widget? render(BuildContext context, ThemeSectionSchema section) {
     final renderer = _renderers[section.type];
 
@@ -68,7 +69,7 @@ class SectionRendererRegistry {
         debugPrint('[theme] section "${section.type}" (${section.uuid}) failed to build: $error');
         debugPrintStack(stackTrace: stack);
       }
-      return null;
+      return const PartThatFailed();
     }
   }
 }

@@ -1135,5 +1135,16 @@
   "area_street_and_landmark": "इलाका / सड़क / सबसे नज़दीकी पहचान",
   "country_is_required": "देश आवश्यक है",
   "needed_for_the_order": "ऑर्डर आगे बढ़ाने के लिए चुनें",
-  "delivery_address_hint": "मकान, सड़क, इलाका"
+  "delivery_address_hint": "मकान, सड़क, इलाका",
+  "notices_of_orders": "ऑर्डर और वॉलेट",
+  "notices_of_chat": "संदेश",
+  "notices_of_offers": "ऑफ़र और समाचार",
+  "this_part_did_not_open": "यह हिस्सा नहीं खुला",
+  "your_shipments": "आपके पार्सल",
+  "shipment": "पार्सल",
+  "this_parcel_holds_a_part_of_your_order_only": "इस पार्सल में आपके ऑर्डर का केवल एक हिस्सा है।",
+  "follow_the_parcel": "इस पार्सल को ट्रैक करें",
+  "delete_request_title": "क्या आप यह अनुरोध हटाना चाहते हैं?",
+  "delete_request_note": "इसमें लिखी हर बात और तस्वीरें भी हट जाएँगी।",
+  "the_request_is_deleted": "अनुरोध हटा दिया गया है"
 }

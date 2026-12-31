@@ -188,6 +188,8 @@ import 'package:syriapharmacy/features/wishlist/domain/services/wishlist_service
 import 'package:syriapharmacy/features/wishlist/domain/services/wishlist_service_interface.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/helper/network_info.dart';
+import 'package:syriapharmacy/data/local/cache_response.dart'
+    show KeptInTheDatabase;
 import 'package:syriapharmacy/main.dart' show database;
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
@@ -207,6 +209,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/datasource/remote/dio/logging_interceptor.dart';
 import 'features/loyaltyPoint/domain/repositories/loyalty_point_repository.dart';
 import 'features/search_product/domain/repositories/search_product_repository.dart';
+import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -224,7 +227,12 @@ Future<void> init() async {
   sl.registerLazySingleton(() => DioClient(AppConstants.baseUrl, sl(),
       loggingInterceptor: sl(),
       sharedPreferences: sl(),
+      kept: KeptInTheDatabase(database),
       becomeAGuest: () => sl<AuthServiceInterface>().getGuestId()));
+
+  sl.registerLazySingleton(() => ParcelsRepository(
+      dioClient: sl(),
+      guestId: () => sl<AuthServiceInterface>().getGuestIdToken()));
 
   // What a change of storefront clears and whom it tells: the controllers below join it when they are built.
   sl.registerLazySingleton(() => StorefrontChangeNotifier(
