@@ -3175,13 +3175,13 @@
   "small_shop_is_closed": "هذا المتجر مغلق الآن",
   "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن",
   "how_many_go_back": "كم قطعة تريد إرجاعها؟",
-  "what_would_you_like_for_it": "ماذا تريد بدلاً منها؟",
+  "what_would_you_like_for_it": "ماذا تريد بدلًا منها؟",
   "the_money_back": "استرداد المبلغ",
   "another_one_of_it": "قطعة بديلة",
   "why_does_it_go_back": "ما سبب الإرجاع؟",
   "choose_why_it_goes_back": "اختر سبب الإرجاع",
   "pieces_that_go_back": "عدد القطع المرتجعة",
-  "wanted_for_it": "المطلوب بدلاً منها",
+  "wanted_for_it": "المطلوب بدلًا منها",
   "sent_with_order": "أُرسل البديل مع الطلب",
   "the_parcel_you_send_back": "شحنة الإرجاع",
   "the_shop_waits_for_it": "المتجر بانتظارها",
@@ -3204,6 +3204,6 @@
   "cancel_or_give_something_back": "إلغاء أو إرجاع",
   "send_me_the_code": "أرسل لي الرمز",
   "open_the_order": "فتح الطلب",
-  "we_send_a_code_first": "نرسل أولاً رمزاً إلى هاتف هذا الطلب وبريده الإلكتروني.",
+  "we_send_a_code_first": "نرسل أولًا رمزًا إلى هاتف هذا الطلب وبريده الإلكتروني.",
   "it_went_to": "أُرسل إلى"
 }
