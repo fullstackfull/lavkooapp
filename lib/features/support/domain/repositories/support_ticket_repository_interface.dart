@@ -12,4 +12,6 @@ abstract class SupportTicketRepositoryInterface
   Future<dynamic> sendReply(String ticketID, String message, List<XFile?> file);
 
   Future<dynamic> closeSupportTicket(String ticketID);
+
+  Future<dynamic> deleteSupportTicket(String ticketID);
 }

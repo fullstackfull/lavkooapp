@@ -3177,5 +3177,12 @@
   "notices_of_orders": "الطلبات والمحفظة",
   "notices_of_chat": "الرسائل",
   "notices_of_offers": "العروض والأخبار",
-  "this_part_did_not_open": "لم يُفتح هذا الجزء"
+  "this_part_did_not_open": "لم يُفتح هذا الجزء",
+  "your_shipments": "طرودك",
+  "shipment": "الطرد",
+  "this_parcel_holds_a_part_of_your_order_only": "يحتوي هذا الطرد على جزء من طلبك فقط.",
+  "follow_the_parcel": "تتبّع هذا الطرد",
+  "delete_request_title": "هل تريد حذف هذا الطلب؟",
+  "delete_request_note": "سيُحذف معه كل ما كُتب فيه وصوره.",
+  "the_request_is_deleted": "حُذف الطلب"
 }

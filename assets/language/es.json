@@ -1132,5 +1132,12 @@
   "notices_of_orders": "Pedidos y monedero",
   "notices_of_chat": "Mensajes",
   "notices_of_offers": "Ofertas y novedades",
-  "this_part_did_not_open": "Esta parte no se abrió"
+  "this_part_did_not_open": "Esta parte no se abrió",
+  "your_shipments": "Tus paquetes",
+  "shipment": "Paquete",
+  "this_parcel_holds_a_part_of_your_order_only": "Este paquete contiene solo una parte de tu pedido.",
+  "follow_the_parcel": "Seguir este paquete",
+  "delete_request_title": "¿Quieres eliminar esta solicitud?",
+  "delete_request_note": "También se eliminará todo lo escrito en ella y sus imágenes.",
+  "the_request_is_deleted": "La solicitud se ha eliminado"
 }

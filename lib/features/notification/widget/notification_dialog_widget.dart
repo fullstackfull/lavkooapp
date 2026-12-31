@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_round_glass.dart';
@@ -6,6 +7,8 @@ import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/notification/domain/models/notification_model.dart';
 import 'package:syriapharmacy/features/notification/widget/notification_item_widget.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/experience.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_motion.dart';
@@ -89,6 +92,16 @@ class NotificationDialogWidget extends StatelessWidget {
               textAlign: beginningOf(context),
               style: textRegular.copyWith(
                   fontSize: 16, height: 1.75, color: look.palette.text)),
+          if (notificationModel.link case final link?) ...[
+            const SizedBox(height: 20),
+            CustomButton(
+                buttonText: getTranslated('view_details', context),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  RouterHelper.getDeepLinkRoute(
+                      action: RouteAction.push, link: link);
+                }),
+          ],
         ]),
       ),
     );

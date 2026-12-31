@@ -37,6 +37,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
+import 'package:syriapharmacy/features/parcels/order_parcels.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
   final bool isNotification;
@@ -196,6 +197,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         orderId: order.id.toString(),
       ),
       if (first != null) _receipt(orderProvider, first),
+      if (!isPos) OrderParcels(order),
       if (!isPos) ShippingAndBillingWidget(orderProvider: orderProvider),
       if (order.deliveryMan != null)
         OrderCourier(orderProvider)

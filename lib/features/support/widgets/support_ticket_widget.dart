@@ -40,6 +40,47 @@ void _talkAbout(SupportTicketModel request) =>
     RouterHelper.getSupportConversationRoute(
         action: RouteAction.push, supportTicketModel: request);
 
+/// Asks once more before a request goes with everything that was written in it.
+void askToDelete(BuildContext context, SupportTicketModel request) {
+  final support = context.read<SupportTicketController>();
+
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (sheet) => LavkooConfirm(
+      scene: LavkooScene.chat,
+      title: getTranslated('delete_request_title', sheet)!,
+      note: getTranslated('delete_request_note', sheet),
+      confirm: getTranslated('delete', sheet)!,
+      isDanger: true,
+      onConfirm: () {
+        Navigator.of(sheet).pop();
+        support.deleteSupportTicket(request.id);
+      },
+    ),
+  );
+}
+
+/// The way to it, a small bin where the request ends.
+class _DeleteRequest extends StatelessWidget {
+  const _DeleteRequest(this.request);
+
+  final SupportTicketModel request;
+
+  @override
+  Widget build(BuildContext context) => LavkooPress(
+        onTap: () => askToDelete(context, request),
+        outline: RoundOutline.all(24),
+        label: getTranslated('delete', context),
+        child: SizedBox.square(
+          dimension: 48,
+          child: Icon(Icons.delete_outline_rounded,
+              size: 21, color: LavkooLook.of(context).palette.mutedText),
+        ),
+      );
+}
+
 /// A request the shop still looks after: what it is about, what was written, and how far it has come.
 class SupportTicketWidget extends StatelessWidget {
   final SupportTicketModel supportTicketModel;
@@ -147,6 +188,7 @@ class SupportTicketWidget extends StatelessWidget {
                           textBold.copyWith(fontSize: 14, color: palette.text)),
                 ),
               ),
+              _DeleteRequest(request),
             ]),
           ]),
         ),
@@ -171,7 +213,7 @@ class ClosedRequest extends StatelessWidget {
       onTap: () => _talkAbout(request),
       outline: RoundOutline(look.innerCorners),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 8, 12),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(
             padding: EdgeInsets.only(top: 3),
@@ -200,6 +242,7 @@ class ClosedRequest extends StatelessWidget {
                   ]),
                 ]),
           ),
+          _DeleteRequest(request),
         ]),
       ),
     );

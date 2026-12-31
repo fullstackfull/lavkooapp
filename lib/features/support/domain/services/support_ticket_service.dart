@@ -14,6 +14,10 @@ class SupportTicketService implements SupportTicketServiceInterface {
   }
 
   @override
+  Future deleteSupportTicket(String ticketID) =>
+      supportTicketRepositoryInterface.deleteSupportTicket(ticketID);
+
+  @override
   Future createNewSupportTicket(
       SupportTicketBody supportTicketModel, List<XFile?> file) async {
     return await supportTicketRepositoryInterface.createNewSupportTicket(

@@ -91,6 +91,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'di_container.dart' as di;
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
+import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -234,6 +235,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (context) => di.sl<StorefrontController>(),
         ),
+        Provider<ParcelsRepository>(create: (_) => di.sl<ParcelsRepository>()),
         // For what a page holds itself of the storefront the customer is on.
         Provider<StorefrontChangeNotifier>(
           create: (context) => di.sl<StorefrontChangeNotifier>(),
