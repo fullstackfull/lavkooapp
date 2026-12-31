@@ -121,6 +121,9 @@ class OrderDetailsModel {
   int? get shippingMethodId => _shippingMethodId;
   String? get variant => _variant;
   int? get refundReq => _refundReq;
+
+  /// Whether a guest may call this order off or send it back, after a code.
+  bool aGuestMayAsk = false;
   Seller? get seller => _seller;
   Review? get reviewModel => _reviewData;
   double? get bringChangeAmount => _bringChangeAmount;
@@ -153,6 +156,7 @@ class OrderDetailsModel {
     _shippingMethodId = json['shipping_method_id'];
     _variant = json['variant'];
     _refundReq = json['refund_request'];
+    aGuestMayAsk = json['a_guest_may_ask'] == true;
     _seller = json['seller'] != null ? Seller.fromJson(json['seller']) : null;
     if (json['verification_images'] != null) {
       verificationImages = <VerificationImages>[];

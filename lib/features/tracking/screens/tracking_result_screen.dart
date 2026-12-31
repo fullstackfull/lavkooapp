@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
@@ -11,6 +12,7 @@ import 'package:syriapharmacy/features/order_details/domain/models/order_details
 import 'package:syriapharmacy/features/order_details/domain/models/track_order_details_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_courier.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_details_widget.dart';
+import 'package:syriapharmacy/features/refund/screens/guest_order_screen.dart';
 import 'package:syriapharmacy/features/tracking/widgets/garden_road.dart';
 import 'package:syriapharmacy/features/tracking/widgets/garden_sheet.dart';
 import 'package:syriapharmacy/features/tracking/widgets/tracked_order.dart';
@@ -49,6 +51,14 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
     ]);
   }
 
+  void _openAsAGuest(OrderDetailsController tracking) => Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => GuestOrderScreen(
+              orderId: widget.orderID,
+              phone: tracking.trackedPhone!,
+              lines: _lines(tracking))));
+
   bool _isShown(int? orderId) => '$orderId' == widget.orderID;
 
   @override
@@ -74,6 +84,17 @@ class _TrackingResultScreenState extends State<TrackingResultScreen> {
         if (model != null) ...[
           if (_isWithTheCourier(tracking, model))
             SliverToBoxAdapter(child: OrderCourier(tracking)),
+          if (_lines(tracking).any((line) => line.aGuestMayAsk) &&
+              tracking.trackedPhone != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                child: CustomButton(
+                    buttonText:
+                        getTranslated('cancel_or_give_something_back', context),
+                    onTap: () => _openAsAGuest(tracking)),
+              ),
+            ),
           for (final (index, line) in _files(tracking).indexed)
             SliverToBoxAdapter(
               child: OrderDetailsWidget(

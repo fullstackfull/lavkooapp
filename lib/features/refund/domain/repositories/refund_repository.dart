@@ -20,29 +20,62 @@ class RefundRepository implements RefundRepositoryInterface {
 
   @override
   Future<http.StreamedResponse> refundRequest(int? orderDetailsId,
-      double? amount, String refundReason, List<XFile?> file) async {
-    http.MultipartRequest request = http.MultipartRequest('POST',
-        Uri.parse('${AppConstants.baseUrl}${AppConstants.refundRequestUri}'));
-    request.headers.addAll(<String, String>{
-      'Authorization':
-          'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'
-    });
+      double? amount, String refundReason, List<XFile?> file,
+      {Map<String, String> more = const {}, bool isAGuest = false}) async {
+    return _sendForm(
+        isAGuest
+            ? '${AppConstants.guestOrderUri}send-back'
+            : AppConstants.refundRequestUri,
+        fields: {
+          'order_details_id': orderDetailsId.toString(),
+          'amount': amount.toString(),
+          'refund_reason': refundReason,
+          ...more,
+        },
+        pictures: file,
+        isAGuest: isAGuest);
+  }
+
+  @override
+  Future<http.StreamedResponse> askForASecondLook(
+          int refundId, String message, List<XFile?> images) =>
+      _sendForm(AppConstants.secondLookUri,
+          fields: {'refund_request_id': '$refundId', 'message': message},
+          pictures: images);
+
+  @override
+  Future<ApiResponseModel> guestOrder(
+      String what, Map<String, dynamic> asked) async {
+    try {
+      return ApiResponseModel.withSuccess(await dioClient!
+          .post('${AppConstants.guestOrderUri}$what', data: asked));
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  Future<http.StreamedResponse> _sendForm(String address,
+      {required Map<String, String> fields,
+      required List<XFile?> pictures,
+      bool isAGuest = false}) async {
+    http.MultipartRequest request = http.MultipartRequest(
+        'POST', Uri.parse('${AppConstants.baseUrl}$address'));
+    if (!isAGuest) {
+      request.headers.addAll(<String, String>{
+        'Authorization':
+            'Bearer ${Provider.of<AuthController>(Get.context!, listen: false).getUserToken()}'
+      });
+    }
     request.headers
         .addAll(dioClient?.uploadHeaders ?? const <String, String>{});
-    for (int i = 0; i < file.length; i++) {
-      Uint8List list = await file[i]!.readAsBytes();
+    for (final picture in pictures.nonNulls) {
+      Uint8List list = await picture.readAsBytes();
       var part = http.MultipartFile(
-          'images[]', file[i]!.readAsBytes().asStream(), list.length,
-          filename: basename(file[i]!.path),
+          'images[]', picture.readAsBytes().asStream(), list.length,
+          filename: basename(picture.path),
           contentType: MediaType('image', 'jpg'));
       request.files.add(part);
     }
-    Map<String, String> fields = {};
-    fields.addAll(<String, String>{
-      'order_details_id': orderDetailsId.toString(),
-      'amount': amount.toString(),
-      'refund_reason': refundReason
-    });
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);
     return response;

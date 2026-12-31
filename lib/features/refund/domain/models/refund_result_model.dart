@@ -1,4 +1,5 @@
 import 'package:syriapharmacy/data/model/image_full_url.dart';
+import 'package:syriapharmacy/features/refund/domain/models/return_told.dart';
 
 class RefundResultModel {
   double? productPrice;
@@ -9,6 +10,13 @@ class RefundResultModel {
   double? couponDiscount;
   double? refundAmount;
   List<RefundRequest>? refundRequest;
+
+  /// Whether pieces of the line are left that may still go back.
+  bool mayAskForMore = false;
+  List<ReturnTold> told = const [];
+
+  ReturnTold? toldOf(RefundRequest request) =>
+      told.where((one) => one.id == request.id).firstOrNull;
 
   RefundResultModel(
       {this.productPrice,
@@ -28,6 +36,11 @@ class RefundResultModel {
     subtotal = json['subtotal'].toDouble();
     couponDiscount = json['coupon_discount'].toDouble();
     refundAmount = json['refund_amount'].toDouble();
+    mayAskForMore = json['may_ask_for_more'] == true;
+    told = [
+      for (final request in json['requests'] as List<dynamic>? ?? const [])
+        ReturnTold.fromJson(request)
+    ];
     if (json['refund_request'] != null) {
       refundRequest = <RefundRequest>[];
       json['refund_request'].forEach((v) {
