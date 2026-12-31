@@ -3124,5 +3124,6 @@
   "follow_them": "Follow",
   "you_follow_them": "You follow them, press to stop",
   "whom_i_follow": "Whom I follow",
-  "you_follow_nobody_here_yet": "You follow nobody here yet"
+  "you_follow_nobody_here_yet": "You follow nobody here yet",
+  "others_like_them": "Others like them"
 }

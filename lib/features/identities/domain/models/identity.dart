@@ -348,7 +348,8 @@ class IdentityPage {
       this.shareUrl,
       this.shopSlug,
       this.smallShop,
-      this.isFollowed});
+      this.isFollowed,
+      this.alike = const []});
 
   final Identity identity;
   final List<ChosenList> lists;
@@ -365,6 +366,9 @@ class IdentityPage {
   /// Whether this customer follows them, or null where nobody can be followed.
   final bool? isFollowed;
 
+  /// Others like them, none from an older server or while the shop does not show them.
+  final List<Identity> alike;
+
   static IdentityPage? fromJson(Object? json) {
     final identity = Identity.fromJson(json);
     if (identity == null) return null;
@@ -379,6 +383,7 @@ class IdentityPage {
       shopSlug: _words(json['shop_slug']),
       smallShop: SmallShop.fromJson(json['storefront'], of: identity),
       isFollowed: json['follows'] is bool ? json['follows'] as bool : null,
+      alike: Identity.listFrom(json['alike']),
     );
   }
 }

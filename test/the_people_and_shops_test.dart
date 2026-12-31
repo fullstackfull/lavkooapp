@@ -337,6 +337,27 @@ void main() {
       expect(find.byTooltip('Instagram'), findsNothing);
     });
 
+    testWidgets('others like them stand at the end of the page',
+        (tester) async {
+      for (final language in const ['en', 'ar']) {
+        server.more = {
+          'alike': [
+            {..._noura, 'slug': 'hind', 'name': 'Hind'},
+            {'name': 'Without an address'},
+          ]
+        };
+        await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'),
+            language: language);
+        final other = find.textContaining('Hind', findRichText: true);
+        await tester.scrollUntilVisible(other.first, 300,
+            scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull);
+        expect(find.text(words(language, 'others_like_them')), findsOneWidget);
+        expect(find.textContaining('Without an address', findRichText: true),
+            findsNothing);
+      }
+    });
+
     testWidgets('stands on the page, and a visitor is asked to sign in first',
         (tester) async {
       server.more = {
