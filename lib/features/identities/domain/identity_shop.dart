@@ -34,11 +34,12 @@ class IdentityShop {
   }
 
   Future<IdentityAnswer<IdentityList>> list(String kind,
-          {int page = 1, String words = ''}) =>
+          {int page = 1, String words = '', bool onlyFollowed = false}) =>
       _ask('', IdentityList.fromJson, {
         'kind': kind,
         'page': page,
         if (words.isNotEmpty) 'q': words,
+        if (onlyFollowed) 'followed': 1,
       });
 
   Future<IdentityAnswer<IdentityPage>> page(String slug) async {
@@ -48,6 +49,25 @@ class IdentityShop {
       SmallShops.hear(slug, answer.came?.smallShop);
     }
     return answer;
+  }
+
+  /// Follows somebody or does so no longer, and tells how it stands then. Null where the shop did not take it.
+  Future<({bool follows, int? followers})?> follow(String slug,
+      {required bool follows}) async {
+    try {
+      final answer = await dioClient.post(
+          '${AppConstants.identitiesUri}/${Uri.encodeComponent(slug)}/follow',
+          data: {'follow': follows ? 1 : 0});
+      final said = answer.data;
+      return said is Map && said['follows'] is bool
+          ? (
+              follows: said['follows'] as bool,
+              followers: int.tryParse('${said['followers']}')
+            )
+          : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The products of the small shop of [slug], or those [words] find in it. Gone while it is closed.

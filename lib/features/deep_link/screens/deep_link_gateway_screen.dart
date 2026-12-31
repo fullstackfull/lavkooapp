@@ -92,6 +92,9 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
             slug: resolved.parameter, isNotification: true, action: action);
       case 'brand':
         _openBrand(resolved, action);
+      case 'identity' when _personOf(resolved) != null:
+        RouterHelper.getIdentityRoute(
+            slug: _personOf(resolved)!, name: '', action: action);
       case 'product_list' || 'web' when _pageOf(resolved) != null:
         if (replacesGateway) Get.navigator?.pop();
         const ThemeActionResolver().go(Get.context!, _pageOf(resolved)!);
@@ -109,6 +112,13 @@ class _DeepLinkGatewayScreenState extends State<DeepLinkGatewayScreen> {
         }
         await _openInBrowser(resolved.webUrl ?? widget.link);
     }
+  }
+
+  /// The person or shop the shop's answer names. An address below their page, such as one list of theirs, is one the website shows.
+  static String? _personOf(ResolvedDeepLink resolved) {
+    final String slug = resolved.parameter ?? '';
+
+    return slug.isEmpty || slug.contains('/') ? null : slug;
   }
 
   /// The page of the app [resolved] leads to, where it is not one of the shop's older words for it. What the address says by itself goes

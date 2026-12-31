@@ -3,6 +3,7 @@ import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_arch.dart';
 import 'package:syriapharmacy/common/page/lavkoo_photo_tile.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_networks.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -237,6 +238,7 @@ class _Portrait extends StatelessWidget {
           _Words(headline, isCentred: isCentred, lines: isRead ? 4 : 2),
         if (_goodsOf(context, identity) case final goods? when !isRead)
           _Words(goods, isCentred: isCentred, lines: 1),
+        IdentityNetworks.onCard(identity, isCentred: isCentred),
       ],
     );
 
@@ -331,6 +333,7 @@ class _Sign extends StatelessWidget {
             _Words(words, isCentred: true),
           if (_goodsOf(context, identity) case final goods?)
             _Words(goods, isCentred: true, lines: 1, isBright: true),
+          IdentityNetworks.onCard(identity, isCentred: true),
         ]),
       );
 }
@@ -460,6 +463,7 @@ class _WithGoods extends StatelessWidget {
                 const Spacer(),
             ]),
           ],
+          IdentityNetworks.onCard(identity),
         ]),
       );
 }
@@ -523,6 +527,7 @@ class _OpeningState extends State<_Opening> {
             const SizedBox(height: 8),
             _Words(about, lines: 12, size: 15),
           ],
+          IdentityNetworks.onCard(widget.identity),
         ]),
       ),
     );

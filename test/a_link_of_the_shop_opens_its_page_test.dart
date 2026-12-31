@@ -130,6 +130,7 @@ void main() {
                 RouterHelper.trackOrder,
                 RouterHelper.brandCategoryScreen,
                 RouterHelper.searchScreen,
+                RouterHelper.identityScreen,
               ])
                 GoRoute(path: page, builder: (_, state) => said(state)),
             ],
@@ -168,6 +169,15 @@ void main() {
       expect(find.textContaining(RouterHelper.brandCategoryScreen),
           findsOneWidget);
       expect(find.textContaining('44'), findsOneWidget);
+    });
+
+    testWidgets('opens a person the shop found by their address',
+        (tester) async {
+      await open(tester, 'https://lavkoo.com/creators/noor',
+          const ResolvedDeepLink(target: 'identity', parameter: 'noor'));
+
+      expect(find.textContaining(RouterHelper.identityScreen), findsOneWidget);
+      expect(find.textContaining('slug: noor'), findsOneWidget);
     });
 
     testWidgets('keeps what a list of products is asked for', (tester) async {

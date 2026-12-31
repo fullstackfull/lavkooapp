@@ -8,15 +8,18 @@ import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/di_container.dart';
+import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
 import 'package:syriapharmacy/features/identities/screens/identities_screen.dart';
 import 'package:syriapharmacy/features/identities/screens/identity_screen.dart';
+import 'package:syriapharmacy/features/identities/widgets/beside_a_product.dart';
 import 'package:syriapharmacy/features/identities/widgets/chosen_by.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_card.dart';
 import 'package:syriapharmacy/features/identities/widgets/people_called.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_list_card.dart';
 
 import 'a_shop_of_fakes.dart';
 import 'app_screen_harness.dart';
@@ -44,17 +47,24 @@ void main() {
   });
 
   Future<void> show(WidgetTester tester, Widget screen,
-      {String language = 'en', double textScale = 1}) async {
+      {String language = 'en',
+      double textScale = 1,
+      bool isSignedIn = false}) async {
     tester.view.physicalSize = const Size(360, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(MultiProvider(
-      providers: aShopOfFakes(
-          DynamicThemeController(
-              dynamicThemeServiceInterface: FakeThemeService()),
-          ThemeEngine.buildRegistry(),
-          prefs),
+      providers: [
+        ...aShopOfFakes(
+            DynamicThemeController(
+                dynamicThemeServiceInterface: FakeThemeService()),
+            ThemeEngine.buildRegistry(),
+            prefs),
+        if (isSignedIn)
+          ChangeNotifierProvider(
+              create: (_) => AuthController(authServiceInterface: _SignedIn())),
+      ],
       child:
           wearing(lookOf(), screen, language: language, textScale: textScale),
     ));
@@ -151,6 +161,29 @@ void main() {
     await draw(tester, rail(null, const {'kind': 'k', 'title': 'Creators'}));
     expect(find.text('Creators'), findsNothing);
     expect(server.asked, isEmpty, reason: 'the section brought its people');
+  });
+
+  testWidgets('a mosaic shows the first person large, the others around',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await draw(
+        tester,
+        _section('identity_rail', {
+          'style': 'mosaic',
+          'people': [
+            for (final name in const ['Noura', 'Hind', 'Sara'])
+              {..._noura, 'slug': name.toLowerCase(), 'name': name},
+          ],
+        }));
+    expect(tester.takeException(), isNull);
+    final widths = [
+      for (final card in find.byType(IdentityCard).evaluate()) card.size!.width
+    ];
+    expect(widths, hasLength(3));
+    expect(widths.first, greaterThan(widths[1] * 1.9));
+    expect(widths[1], widths[2]);
   });
 
   testWidgets('a list goes on to its next page and is asked by name',
@@ -261,6 +294,172 @@ void main() {
     expect(server.asked, isEmpty);
   });
 
+  group('what a shop turned on later', () {
+    testWidgets('a section shows the lists of the people, each leading to them',
+        (tester) async {
+      await draw(
+          tester,
+          _section('identity_rail', {
+            'title': 'Lists',
+            'people': <Object>[],
+            'lists': [
+              {
+                'title': 'My evening',
+                'products': 4,
+                'pictures': ['https://x.test/1.webp', 'https://x.test/2.webp'],
+                'by': _noura
+              },
+              {'title': 'Of nobody', 'products': 2},
+            ],
+          }));
+
+      expect(find.byType(IdentityListCard), findsOneWidget);
+      expect(find.text('My evening'), findsOneWidget);
+      expect(find.text('${_noura['name']}'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('an address that is none, or of a kind nobody knows, is left out', () {
+      final page = IdentityPage.fromJson({
+        ..._noura,
+        'networks': [
+          {'network': 'instagram', 'address': 'javascript:alert(1)'},
+          {'network': 'of-next-year', 'address': 'https://next.test/noura'},
+        ],
+        'lists': [
+          {
+            'products': [
+              {
+                'product': _Server._product(1),
+                'beside': {'kind': 'hologram', 'address': 'https://x.test/1'}
+              },
+              {
+                'product': _Server._product(2),
+                'beside': {
+                  'kind': 'link',
+                  'address':
+                      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'
+                }
+              },
+            ]
+          }
+        ],
+      })!;
+      expect(page.identity.networks.single.network, 'of-next-year');
+      expect(page.isFollowed, isNull);
+      expect(page.lists.single.products.first.beside, isNull);
+      expect('${page.lists.single.products.last.beside!.watchedAt}',
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    });
+
+    testWidgets('is not on the page of a shop that says nothing of it',
+        (tester) async {
+      await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'));
+      expect(find.text(words('en', 'follow_them')), findsNothing);
+      expect(find.byType(BesideTheProduct), findsNothing);
+      expect(find.byTooltip('Instagram'), findsNothing);
+    });
+
+    testWidgets('others like them stand at the end of the page',
+        (tester) async {
+      for (final language in const ['en', 'ar']) {
+        server.more = {
+          'alike': [
+            {..._noura, 'slug': 'hind', 'name': 'Hind'},
+            {'name': 'Without an address'},
+          ]
+        };
+        await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'),
+            language: language);
+        final other = find.textContaining('Hind', findRichText: true);
+        await tester.scrollUntilVisible(other.first, 300,
+            scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull);
+        expect(find.text(words(language, 'others_like_them')), findsOneWidget);
+        expect(find.textContaining('Without an address', findRichText: true),
+            findsNothing);
+      }
+    });
+
+    testWidgets('stands on the page, and a visitor is asked to sign in first',
+        (tester) async {
+      server.more = {
+        'followers': 13,
+        'follows': false,
+        'networks': _networks,
+      };
+      server.beside = {'kind': 'picture', 'address': 'https://p.test/1.png'};
+      await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'));
+      expect(find.text('${words('en', 'followers')}: 13'), findsOneWidget);
+      expect(find.byTooltip('Instagram'), findsOneWidget);
+      expect(find.byType(BesideTheProduct), findsOneWidget);
+
+      await tester.tap(find.text(words('en', 'follow_them')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text(words('en', 'please_login')), findsOneWidget);
+      expect(server.asked, hasLength(1), reason: 'nothing was sent');
+    });
+
+    testWidgets('a customer follows and stops, by what the shop answers',
+        (tester) async {
+      server.more = {'follows': false, 'followers': 13};
+      await show(tester, const IdentityScreen(slug: 'noura', name: 'Noura'),
+          isSignedIn: true);
+      await tester.tap(find.text(words('en', 'follow_them')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(server.asked.last, '/api/v1/profiles/noura/follow {follow: 1}');
+      expect(find.text(words('en', 'you_follow_them')), findsOneWidget);
+      expect(find.text('${words('en', 'followers')}: 14'), findsOneWidget);
+
+      await tester.tap(find.text(words('en', 'you_follow_them')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(server.asked.last, '/api/v1/profiles/noura/follow {follow: 0}');
+      expect(find.text(words('en', 'follow_them')), findsOneWidget);
+    });
+
+    testWidgets('the list shows only those one follows where it may be asked',
+        (tester) async {
+      await show(tester,
+          const IdentitiesScreen(kind: 'influencers', title: 'Known faces'));
+      expect(find.text(words('en', 'whom_i_follow')), findsNothing);
+
+      server.mayAskForFollowed = true;
+      await tester.pumpWidget(const SizedBox());
+      await show(tester,
+          const IdentitiesScreen(kind: 'influencers', title: 'Known faces'));
+      await tester.tap(find.text(words('en', 'whom_i_follow')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(server.asked.last, contains('followed: 1'));
+      expect(
+          find.text(words('en', 'you_follow_nobody_here_yet')), findsOneWidget);
+    });
+
+    testWidgets('three networks at most stand on a card, in both directions',
+        (tester) async {
+      for (final design in IdentityDesign.values) {
+        for (final (language, scale) in const [('ar', 1.0), ('en', 1.6)]) {
+          await draw(
+              tester,
+              _section('identity_rail', {
+                'title': 'Known faces',
+                'people': [
+                  {
+                    ..._noura,
+                    'card': design.key,
+                    'networks': _networks,
+                    'networks_on_card': true,
+                  },
+                ],
+              }),
+              language: language,
+              textScale: scale);
+          expect(tester.takeException(), isNull, reason: design.key);
+          expect(find.byTooltip('LinkedIn'), findsNothing);
+        }
+      }
+    });
+  });
+
   testWidgets(
       'a page that is gone says so, and one that did not come asks again',
       (tester) async {
@@ -326,11 +525,40 @@ const Map<String, dynamic> _noura = {
   'card': 'influencer_portrait',
 };
 
+const _networks = [
+  {
+    'network': 'instagram',
+    'name': 'Instagram',
+    'address': 'https://www.instagram.com/noura'
+  },
+  {'network': 'x', 'name': 'X', 'address': 'https://x.com/noura'},
+  {
+    'network': 'tiktok',
+    'name': 'TikTok',
+    'address': 'https://www.tiktok.com/@noura'
+  },
+  {
+    'network': 'linkedin',
+    'name': 'LinkedIn',
+    'address': 'https://www.linkedin.com/in/noura'
+  },
+];
+
+class _SignedIn extends LooseAuthService {
+  @override
+  bool isLoggedIn() => true;
+}
+
 /// The shop, which writes down what it was asked for.
 class _Server implements DioClient {
   final asked = <String>[];
   int? fails;
   String? shares = 'https://shop.test/influencers/noura';
+
+  /// What the page says beside the rest.
+  Map<String, dynamic> more = const {};
+  Map<String, dynamic>? beside;
+  bool mayAskForFollowed = false;
 
   Object? _answer(String uri, Map<String, dynamic>? query) {
     if (uri.contains('/who-chose/')) {
@@ -343,6 +571,7 @@ class _Server implements DioClient {
     if (uri.endsWith('/noura')) {
       return {
         ..._noura,
+        ...more,
         'share_url': shares,
         'shop_slug': 'house',
         'lists': [
@@ -350,7 +579,7 @@ class _Server implements DioClient {
             'title': 'My evening',
             'intro': 'In this order',
             'products': [
-              {'step': 'First step', 'product': _product(1)},
+              {'step': 'First step', 'product': _product(1), 'beside': beside},
               {'says': 'I never travel without it', 'product': _product(2)},
             ],
           },
@@ -359,7 +588,15 @@ class _Server implements DioClient {
       };
     }
     final page = query?['page'] as int? ?? 1;
+    if (query?['followed'] == 1) {
+      return {
+        'title': 'Known faces',
+        'followed': true,
+        'profiles': <dynamic>[]
+      };
+    }
     return {
+      if (mayAskForFollowed) 'followed': false,
       'kind': 'influencers',
       'title': 'Known faces',
       'text': 'Who we listen to',
@@ -402,6 +639,22 @@ class _Server implements DioClient {
         requestOptions: request,
         statusCode: 200,
         data: _answer(uri, queryParameters));
+  }
+
+  @override
+  Future<Response<dynamic>> post(String uri,
+      {data,
+      Map<String, dynamic>? queryParameters,
+      Options? options,
+      CancelToken? cancelToken,
+      ProgressCallback? onSendProgress,
+      ProgressCallback? onReceiveProgress}) async {
+    asked.add('$uri $data');
+    final follows = (data as Map)['follow'] == 1;
+    return Response(
+        requestOptions: RequestOptions(path: uri),
+        statusCode: 200,
+        data: {'follows': follows, 'followers': follows ? 14 : 13});
   }
 
   @override
