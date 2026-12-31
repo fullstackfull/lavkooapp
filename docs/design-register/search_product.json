@@ -3,7 +3,8 @@
     "family": "search_product",
     "kind": "page",
     "holds": {
-      "fields": 1
+      "fields": 1,
+      "lists": 1
     },
     "old look": {},
     "state": "composed",

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/identities/domain/identity_shop.dart';
 import 'package:syriapharmacy/features/privacy/privacy_consent.dart';
 import 'package:syriapharmacy/push_notification/storefront_topic_subscriber.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
@@ -162,6 +163,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       }
 
       _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
+
+      IdentityShop.hear(apiResponse.response!.data['identities']);
 
       final settings = await SharedPreferences.getInstance();
       final bool isAnotherRule = await PrivacyConsent(settings)
