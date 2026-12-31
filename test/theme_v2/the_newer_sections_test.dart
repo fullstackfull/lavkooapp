@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/capability_registry.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/section_columns.dart';
 
 import '../the_apps_letters.dart';
 import 'a_film_that_plays.dart';
@@ -171,6 +172,20 @@ void main() {
     await tester.tap(find.textContaining('a door', findRichText: true));
     await tester.pump();
     expect(tester.takeException(), isNull);
+    await leave(tester);
+  });
+
+  testWidgets('a calendar of the whole width reaches both edges of a tablet',
+      (tester) async {
+    Future<double> widthOf(Map<String, dynamic> settings) async {
+      await draw(tester, aSection('offer_calendar', settings: settings),
+          screen: const Size(900, 1200));
+      expect(tester.takeException(), isNull);
+      return tester.getSize(find.byType(SectionColumns)).width;
+    }
+
+    expect(await widthOf(const {}), lessThan(900));
+    expect(await widthOf(const {'width': 'full'}), 900);
     await leave(tester);
   });
 

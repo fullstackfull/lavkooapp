@@ -186,6 +186,48 @@ void main() {
     expect(widths[1], widths[2]);
   });
 
+  for (final (type, style) in const [
+    ('identity_feature', null),
+    ('identity_rail', 'grid'),
+    ('identity_rail', 'mosaic'),
+  ]) {
+    testWidgets('$type ${style ?? ''} of the whole width reaches both edges',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      Future<(double, double)> edges(String? width) async {
+        await draw(
+            tester,
+            _section(type, {
+              if (style != null) 'style': style,
+              if (width != null) 'width': width,
+              'people': [
+                for (final name in const ['Noura', 'Hind'])
+                  {..._noura, 'slug': name.toLowerCase(), 'name': name},
+              ],
+            }));
+        expect(tester.takeException(), isNull);
+        final cards = [
+          for (var at = 0;
+              at < find.byType(IdentityCard).evaluate().length;
+              at++)
+            tester.getRect(find.byType(IdentityCard).at(at)),
+        ];
+        return (
+          cards.map((card) => card.left).reduce((a, b) => a < b ? a : b),
+          cards.map((card) => card.right).reduce((a, b) => a > b ? a : b),
+        );
+      }
+
+      final (left, right) = await edges(null);
+      expect(left, greaterThan(0));
+      expect(right, lessThan(360));
+      expect(await edges('full'), (0, 360));
+    });
+  }
+
   testWidgets('a list goes on to its next page and is asked by name',
       (tester) async {
     await show(
