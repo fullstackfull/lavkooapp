@@ -14,7 +14,8 @@ import 'worn.dart';
 const Map<int, List<String>> _byGeneration = {2: _ofTheSecond, 3: _ofTheThird};
 const List<String> _ofTheThird = [
   'blog_posts', 'brand_directory', 'campaign_takeover', 'compare_products', //
-  'editorial_collection', 'floating_strip', 'newsletter', 'offer_calendar',
+  'editorial_collection', 'floating_strip', 'identity_feature', 'identity_rail',
+  'newsletter', 'offer_calendar',
   'quote', 'recently_viewed',
   'ticker', 'trending_searches', 'vendor_showcase',
 ];
