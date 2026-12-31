@@ -19,6 +19,7 @@ import 'package:syriapharmacy/features/identities/widgets/beside_a_product.dart'
 import 'package:syriapharmacy/features/identities/widgets/chosen_by.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_card.dart';
 import 'package:syriapharmacy/features/identities/widgets/people_called.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_list_card.dart';
 
 import 'a_shop_of_fakes.dart';
 import 'app_screen_harness.dart';
@@ -271,6 +272,30 @@ void main() {
   });
 
   group('what a shop turned on later', () {
+    testWidgets('a section shows the lists of the people, each leading to them',
+        (tester) async {
+      await draw(
+          tester,
+          _section('identity_rail', {
+            'title': 'Lists',
+            'people': <Object>[],
+            'lists': [
+              {
+                'title': 'My evening',
+                'products': 4,
+                'pictures': ['https://x.test/1.webp', 'https://x.test/2.webp'],
+                'by': _noura
+              },
+              {'title': 'Of nobody', 'products': 2},
+            ],
+          }));
+
+      expect(find.byType(IdentityListCard), findsOneWidget);
+      expect(find.text('My evening'), findsOneWidget);
+      expect(find.text('${_noura['name']}'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     test('an address that is none, or of a kind nobody knows, is left out', () {
       final page = IdentityPage.fromJson({
         ..._noura,

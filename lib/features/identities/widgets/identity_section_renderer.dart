@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:syriapharmacy/features/dynamic_theme/domain/models/theme_schema.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/section_renderer.dart';
+import 'package:syriapharmacy/features/dynamic_theme/widgets/category_shelves.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/section_products.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_section_shell.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_card.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_list_card.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_rail.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 
@@ -18,30 +20,38 @@ class IdentitySectionRenderer extends SectionRenderer {
   static List<Identity> _peopleOf(ThemeSectionSchema section) =>
       Identity.listFrom(section.settings.raw['people']);
 
+  static List<IdentityProductList> _listsOf(ThemeSectionSchema section) =>
+      IdentityProductList.listFrom(section.settings.raw['lists']);
+
   @override
   List<String> get types => const ['identity_rail', 'identity_feature'];
 
   @override
-  bool canRender(ThemeSectionSchema section) => _peopleOf(section).isNotEmpty;
+  bool canRender(ThemeSectionSchema section) =>
+      _peopleOf(section).isNotEmpty || _listsOf(section).isNotEmpty;
 
   @override
   Widget build(BuildContext context, ThemeSectionSchema section) =>
       section.type == 'identity_feature'
           ? _Feature(section, _peopleOf(section).first)
-          : _People(section, _peopleOf(section));
+          : _People(section, _peopleOf(section), _listsOf(section));
 }
 
 class _People extends StatelessWidget {
-  const _People(this.section, this.people);
+  const _People(this.section, this.people, this.lists);
 
   final ThemeSectionSchema section;
   final List<Identity> people;
+
+  /// The lists of products of the people, where the section shows those.
+  final List<IdentityProductList> lists;
 
   @override
   Widget build(BuildContext context) {
     final settings = section.settings;
     final kind = IdentityKind.fromJson(settings.raw['people_kind']);
     final isGrid = settings.string('style') == 'grid';
+    final width = IdentityListCard.widthIn(MediaQuery.sizeOf(context).width);
 
     return ThemeSectionShell(
       section: section,
@@ -51,14 +61,19 @@ class _People extends StatelessWidget {
           : LavkooAll(
               onTap: () => RouterHelper.getIdentitiesRoute(
                   kind: kind.kind, title: kind.title)),
-      child: isGrid
-          ? Padding(
-              padding:
-                  EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-              child:
-                  IdentityGrid(people, columns: settings.integer('columns', 2)),
-            )
-          : IdentityRail(people),
+      child: lists.isNotEmpty
+          ? ShelfRail(
+              count: lists.length,
+              width: width,
+              item: (index) => IdentityListCard(lists[index]))
+          : isGrid
+              ? Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
+                  child: IdentityGrid(people,
+                      columns: settings.integer('columns', 2)),
+                )
+              : IdentityRail(people),
     );
   }
 }

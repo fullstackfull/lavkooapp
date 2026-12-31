@@ -227,6 +227,44 @@ class IdentityList {
         );
 }
 
+/// A list of products of somebody, as a section of a page shows it.
+class IdentityProductList {
+  const IdentityProductList(
+      {required this.title,
+      required this.by,
+      required this.pictures,
+      required this.products});
+
+  final String title;
+  final Identity by;
+  final List<String> pictures;
+  final int products;
+
+  static IdentityProductList? fromJson(Object? json) {
+    final title = json is Map ? _words(json['title']) : null;
+    final by = json is Map ? Identity.fromJson(json['by']) : null;
+
+    return json is! Map || title == null || by == null
+        ? null
+        : IdentityProductList(
+            title: title,
+            by: by,
+            pictures: [
+              if (json['pictures'] case final List<dynamic> pictures)
+                for (final picture in pictures)
+                  if (_words(picture) case final address?) address,
+            ],
+            products: int.tryParse('${json['products']}') ?? 0,
+          );
+  }
+
+  static List<IdentityProductList> listFrom(Object? json) => [
+        if (json is List)
+          for (final one in json)
+            if (IdentityProductList.fromJson(one) case final list?) list,
+      ];
+}
+
 /// A product somebody chose, with the step it stands for and what they say about it.
 class ChosenProduct {
   const ChosenProduct(
