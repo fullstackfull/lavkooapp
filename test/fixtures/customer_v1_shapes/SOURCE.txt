@@ -2,5 +2,5 @@ The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_cus
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
 backend branch: claude/stage2-rest
-backend commit: d70a9d0202d2e5f23cedce8e8c0d280a5f8c5624
+backend commit: bfccd23726572c08b17c919c2a0ff2b474afbd5f
 copied files:   12
