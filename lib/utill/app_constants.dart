@@ -182,6 +182,9 @@ class AppConstants {
   static const String verifyOtpUri = '/api/v1/auth/verify-otp';
   static const String refundRequestUri = '/api/v1/customer/order/refund-store';
   static const String refundRequestPreReqUri = '/api/v1/customer/order/refund';
+  static const String secondLookUri =
+      '/api/v1/customer/order/refund-second-look';
+  static const String guestOrderUri = '/api/v1/order/guest/';
   static const String refundResultUri = '/api/v1/customer/order/refund-details';
   static const String cancelOrderUri = '/api/v1/order/cancel-order';
   static const String getSelectedShippingTypeUri =

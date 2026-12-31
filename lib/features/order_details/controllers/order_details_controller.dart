@@ -186,6 +186,9 @@ class OrderDetailsController with ChangeNotifier {
   }
 
   bool searching = false;
+
+  /// The telephone an order was last opened with here.
+  String? trackedPhone;
   Future<ApiResponseModel> trackOrder(
       {String? orderId, String? phoneNumber, bool isUpdate = true}) async {
     searching = true;
@@ -198,6 +201,7 @@ class OrderDetailsController with ChangeNotifier {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       searching = false;
+      trackedPhone = phoneNumber;
       _orderDetails = [];
       apiResponse.response!.data.forEach(
           (order) => _orderDetails!.add(OrderDetailsModel.fromJson(order)));

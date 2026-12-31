@@ -16,8 +16,10 @@ import 'package:syriapharmacy/features/order_details/domain/models/order_details
 import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
 import 'package:syriapharmacy/features/refund/domain/models/refund_result_model.dart';
 import 'package:syriapharmacy/features/refund/widgets/change_log_widget.dart';
+import 'package:syriapharmacy/features/refund/widgets/refund_request_widget.dart';
 import 'package:syriapharmacy/features/refund/widgets/refund_stamp.dart';
 import 'package:syriapharmacy/features/refund/widgets/refunded_thing.dart';
+import 'package:syriapharmacy/features/refund/widgets/return_told_widget.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -47,19 +49,30 @@ class RefundDetailsWidgetState extends State<RefundDetailsWidget> {
   void _ask() => Provider.of<RefundController>(context, listen: false)
       .getRefundResult(context, widget.line.id);
 
+  Future<void> _more(RefundController refunds) async {
+    final answer = await refunds.getRefundReqInfo(widget.line.id);
+    if (!mounted || answer.response?.statusCode != 200) return;
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => RefundRequestWidget(line: widget.line)));
+    if (mounted) _ask();
+  }
+
   @override
   Widget build(BuildContext context) {
     final refunds = context.watch<RefundController>();
-    final asked = refunds.refundResultModel?.refundRequest?.firstOrNull;
+    final result = refunds.refundResultModel;
+    final requests = result?.refundRequest?.reversed.toList() ?? const [];
 
     return LavkooPage(
       title: getTranslated('refund_request_details', context)!,
       subtitle:
           '${getTranslated('order_id_refund_details', context)} ${numbered(context, widget.line.orderId)}',
       slivers: [
-        if (asked == null && refunds.isLoading)
+        if (requests.isEmpty && refunds.isLoading)
           const SliverToBoxAdapter(child: _WhileItIsAsked())
-        else if (asked == null)
+        else if (requests.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: LavkooEmpty(
@@ -72,10 +85,25 @@ class RefundDetailsWidgetState extends State<RefundDetailsWidget> {
           )
         else
           SliverList.list(children: [
-            _Paper(line: widget.line, asked: asked),
-            _Reason(asked),
-            if (asked.refundStatus?.isNotEmpty ?? false)
-              const ChangeLogWidget(),
+            for (final asked in requests) ...[
+              _Paper(line: widget.line, asked: asked),
+              if (result!.toldOf(asked) case final told?)
+                ReturnToldWidget(told,
+                    lineQuantity: widget.line.qty,
+                    isApproved:
+                        asked.status == 'approved' || told.parcel != null,
+                    onAsked: _ask),
+              _Reason(asked),
+              if (asked.refundStatus?.isNotEmpty ?? false)
+                ChangeLogWidget(asked),
+            ],
+            if (result?.mayAskForMore ?? false)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                child: CustomButton(
+                    buttonText: getTranslated('give_back_more_of_it', context),
+                    onTap: () => _more(refunds)),
+              ),
           ]),
       ],
     );

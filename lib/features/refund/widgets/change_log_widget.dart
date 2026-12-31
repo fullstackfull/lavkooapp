@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
-import 'package:syriapharmacy/features/refund/controllers/refund_controller.dart';
 import 'package:syriapharmacy/features/refund/domain/models/refund_result_model.dart';
 import 'package:syriapharmacy/helper/date_converter.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -10,22 +8,18 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// What was said to a request to give a thing back: each word on it, who said it, when and why.
 class ChangeLogWidget extends StatelessWidget {
-  const ChangeLogWidget({super.key});
+  const ChangeLogWidget(this.asked, {super.key});
+
+  final RefundRequest asked;
 
   @override
   Widget build(BuildContext context) {
-    final asked = context
-        .watch<RefundController>()
-        .refundResultModel
-        ?.refundRequest
-        ?.firstOrNull;
-
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LavkooHeading(getTranslated('refund_request_status', context)!),
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         child: LavkooSteps(steps: [
-          for (final change in asked?.refundStatus ?? const <RefundStatus>[])
+          for (final change in asked.refundStatus ?? const <RefundStatus>[])
             _said(context, change),
         ]),
       ),
