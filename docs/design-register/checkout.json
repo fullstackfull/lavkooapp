@@ -15,7 +15,8 @@
       "picture files": 1
     },
     "state": "composed",
-    "composed": "The door the order is brought to is the stage of the page, with what is brought before it; the choices follow under it and the bill is a torn slip."
+    "composed": "The door the order is brought to is the stage of the page, with what is brought before it; the choices follow under it and the bill is a torn slip.",
+    "keeps": "The picture file is the flag beside the telephone number, where the address is written in the page."
   },
   "lib/features/checkout/screens/digital_payment_order_place_screen.dart#DigitalPaymentScreen": {
     "family": "checkout",
@@ -49,7 +50,9 @@
     "old look": {
       "picture files": 1
     },
-    "state": "waits"
+    "state": "composed",
+    "composed": "The address is written on one panel in the page itself, with the way to a saved one at its head.",
+    "keeps": "The picture file is the flag beside the telephone number."
   },
   "lib/features/checkout/widgets/coupon_bottom_sheet_widget.dart#CouponBottomSheetWidget": {
     "family": "checkout",

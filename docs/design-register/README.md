@@ -75,10 +75,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 9 | 13 |
 | frame | 0 | 8 | 1 | 9 |
-| page | 3 | 73 | 32 | 108 |
+| page | 0 | 76 | 32 | 108 |
 | section | 0 | 63 | 0 | 63 |
-| sheet | 1 | 45 | 6 | 52 |
-| **all** | 4 | 193 | 48 | 245 |
+| sheet | 0 | 46 | 6 | 52 |
+| **all** | 0 | 197 | 48 | 245 |
 
 44 of them are opened by nothing in the app.
 
@@ -92,7 +92,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [cart](cart.json) | 0 | 1 | 0 | 1 |
 | [category](category.json) | 0 | 1 | 0 | 1 |
 | [chat](chat.json) | 0 | 4 | 0 | 4 |
-| [checkout](checkout.json) | 1 | 7 | 0 | 8 |
+| [checkout](checkout.json) | 0 | 8 | 0 | 8 |
 | [clearance_sale](clearance_sale.json) | 0 | 2 | 0 | 2 |
 | [compare](compare.json) | 0 | 2 | 0 | 2 |
 | [contact_us](contact_us.json) | 0 | 1 | 0 | 1 |
@@ -116,10 +116,10 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [order_details](order_details.json) | 0 | 8 | 0 | 8 |
 | [privacy](privacy.json) | 0 | 1 | 0 | 1 |
 | [product](product.json) | 0 | 2 | 0 | 2 |
-| [product_details](product_details.json) | 1 | 8 | 0 | 9 |
+| [product_details](product_details.json) | 0 | 9 | 0 | 9 |
 | [profile](profile.json) | 0 | 2 | 0 | 2 |
 | [refer_and_earn](refer_and_earn.json) | 0 | 1 | 0 | 1 |
-| [refund](refund.json) | 2 | 2 | 0 | 4 |
+| [refund](refund.json) | 0 | 4 | 0 | 4 |
 | [restock](restock.json) | 0 | 3 | 0 | 3 |
 | [review](review.json) | 0 | 1 | 1 | 2 |
 | [search_product](search_product.json) | 0 | 1 | 0 | 1 |

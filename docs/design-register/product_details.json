@@ -45,7 +45,8 @@
       "fields": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "One field on the sheet of the kit, with where the answer comes to above it and a refusal over the button."
   },
   "lib/features/product_details/widgets/cart_bottom_sheet_widget.dart#CartBottomSheetWidget": {
     "family": "product_details",
