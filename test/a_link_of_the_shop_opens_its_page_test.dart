@@ -25,21 +25,23 @@ void main() {
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
 
     test('is what the app has a page for, on every market', () {
-      for (final String market in [
-        '',
-        '/sa',
-        '/ae',
-        '/kw',
-        '/qa',
-        '/bh',
-        '/om'
-      ]) {
-        final Set<String> claimed = RegExp(
-                'android:pathPrefix="$market(/[^"]*)"')
-            .allMatches(manifest)
-            .map((match) => match.group(1)!)
-            .where((path) => !RegExp(r'^/(sa|ae|kw|qa|bh|om)/').hasMatch(path))
-            .toSet();
+      // The address of `/go/` is no market, though it has two letters.
+      final RegExp ofAMarket = RegExp(r'^/(?!go/)[a-z]{2}/');
+      final Set<String> markets =
+          RegExp('android:pathPrefix="((/[a-z]{2})/[^"]*)"')
+              .allMatches(manifest)
+              .where((match) => ofAMarket.hasMatch(match.group(1)!))
+              .map((match) => match.group(2)!)
+              .toSet();
+      expect(markets, containsAll(['/sa', '/ae', '/kw', '/qa', '/bh', '/om']));
+
+      for (final String market in ['', ...markets]) {
+        final Set<String> claimed =
+            RegExp('android:pathPrefix="$market(/[^"]*)"')
+                .allMatches(manifest)
+                .map((match) => match.group(1)!)
+                .where((path) => !ofAMarket.hasMatch(path))
+                .toSet();
 
         expect(claimed, ShopPaths.claimed.toSet(), reason: market);
       }
