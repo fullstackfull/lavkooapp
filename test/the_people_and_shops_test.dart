@@ -124,6 +124,7 @@ void main() {
               tester,
               _section(type, {
                 'title': 'Known faces',
+                'card': design.key,
                 'people': [
                   {..._noura, 'card': design.key},
                   {'slug': 'x', 'name': 'X', 'card': design.key},
@@ -138,6 +139,38 @@ void main() {
       }
     });
   }
+
+  testWidgets('one person stands on the card their merchant asked for',
+      (tester) async {
+    Future<(IdentityDesign?, double)> shown(String? card, double page) async {
+      await draw(
+          tester,
+          _section('identity_feature', {
+            if (card != null) 'card': card,
+            'people': [
+              {..._noura, 'card': 'store_logo'},
+            ],
+          }));
+      tester.view.physicalSize = Size(page, 2400);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final one = find.byType(IdentityCard);
+
+      return (
+        tester.widget<IdentityCard>(one).design,
+        tester.getSize(one).width
+      );
+    }
+
+    final (usual, _) = await shown(null, 360);
+    expect(usual, isNot(IdentityDesign.storeLogo));
+    expect((await shown('as_set', 360)).$1, usual);
+
+    final (asked, onAPhone) = await shown('store_logo', 360);
+    expect(asked, IdentityDesign.storeLogo);
+    expect(onAPhone, greaterThan(300));
+    expect((await shown('store_logo', 900)).$2, 420);
+  });
 
   testWidgets(
       'a section leads to its list, and one without people is not there',

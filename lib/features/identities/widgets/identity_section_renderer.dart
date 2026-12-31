@@ -88,6 +88,19 @@ class _Feature extends StatelessWidget {
   final ThemeSectionSchema section;
   final Identity identity;
 
+  static const String _asSet = 'as_set';
+
+  /// The most a card that is no line across the page grows to, as on the website.
+  static const double _widest = 420;
+
+  /// The one the merchant asked for, which the server put on [identity], or else one made for a place of its own.
+  IdentityDesign get _design =>
+      (section.settings.string('card') ?? _asSet) != _asSet
+          ? identity.design
+          : identity.scene == null
+              ? IdentityDesign.horizontalCompact
+              : IdentityDesign.featuredCampaign;
+
   @override
   Widget build(BuildContext context) => ThemeSectionShell(
         section: section,
@@ -97,10 +110,13 @@ class _Feature extends StatelessWidget {
             builder: (context) => Padding(
               padding:
                   EdgeInsets.symmetric(horizontal: SectionEdge.of(context)),
-              child: IdentityCard(identity,
-                  design: identity.scene == null
-                      ? IdentityDesign.horizontalCompact
-                      : IdentityDesign.featuredCampaign),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxWidth: _design.isWide ? double.infinity : _widest),
+                  child: IdentityCard(identity, design: _design),
+                ),
+              ),
             ),
           ),
           if (section.source.isApi)
