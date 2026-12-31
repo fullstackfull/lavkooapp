@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriapharmacy/common/basewidget/product_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
+import 'package:syriapharmacy/features/identities/widgets/beside_a_product.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
@@ -54,6 +55,11 @@ class ChosenCard extends StatelessWidget {
                   fontSize: 15, height: 1.4, color: look.garden.sandText)),
         ),
       ProductWidget(productModel: one.product, productNameLine: 2),
+      if (one.beside case final beside?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+          child: BesideTheProduct(beside),
+        ),
       if (one.says case final says?)
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 2, 10, 14),

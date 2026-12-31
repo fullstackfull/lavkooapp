@@ -1133,5 +1133,10 @@
   "area_street_and_landmark": "এলাকা / রাস্তা / নিকটতম পরিচিত স্থান",
   "country_is_required": "দেশ আবশ্যক",
   "needed_for_the_order": "অর্ডার চালিয়ে যেতে বেছে নিন",
-  "delivery_address_hint": "বাড়ি, রাস্তা, এলাকা"
+  "delivery_address_hint": "বাড়ি, রাস্তা, এলাকা",
+  "followers": "অনুসারী",
+  "follow_them": "অনুসরণ করুন",
+  "you_follow_them": "আপনি অনুসরণ করছেন, বন্ধ করতে চাপুন",
+  "whom_i_follow": "যাঁদের আমি অনুসরণ করি",
+  "you_follow_nobody_here_yet": "এখানে আপনি এখনো কাউকে অনুসরণ করছেন না"
 }

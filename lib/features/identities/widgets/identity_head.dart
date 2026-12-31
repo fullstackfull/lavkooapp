@@ -5,7 +5,9 @@ import 'package:syriapharmacy/common/basewidget/lavkoo_button.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_photo_tile.dart';
 import 'package:syriapharmacy/features/identities/domain/models/identity.dart';
+import 'package:syriapharmacy/features/identities/widgets/follow_them.dart';
 import 'package:syriapharmacy/features/identities/widgets/identity_card.dart';
+import 'package:syriapharmacy/features/identities/widgets/identity_networks.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
@@ -71,6 +73,8 @@ class IdentityHead extends StatelessWidget {
           const SizedBox(height: 14),
           _Who(identity, isCentred: true),
         ],
+        if (!isInSmallShop) FollowThem(page),
+        IdentityNetworks(identity.networks, isCentred: identity.cover == null),
         if (identity.about case final about? when !isInSmallShop)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),

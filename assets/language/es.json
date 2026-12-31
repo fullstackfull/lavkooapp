@@ -1133,5 +1133,10 @@
   "area_street_and_landmark": "Zona / calle / punto de referencia más cercano",
   "country_is_required": "El país es obligatorio",
   "needed_for_the_order": "Elija para continuar con su pedido",
-  "delivery_address_hint": "Casa, calle, barrio"
+  "delivery_address_hint": "Casa, calle, barrio",
+  "followers": "Seguidores",
+  "follow_them": "Seguir",
+  "you_follow_them": "Le sigues, pulsa para dejar de seguir",
+  "whom_i_follow": "A quienes sigo",
+  "you_follow_nobody_here_yet": "Aún no sigues a nadie aquí"
 }

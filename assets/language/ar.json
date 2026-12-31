@@ -3175,5 +3175,10 @@
   "small_shop_is_closed": "هذا المتجر مغلق الآن",
   "nothing_in_this_shop_yet": "لا توجد منتجات في هذا المتجر الآن",
   "use_a_saved_address": "استخدام عنوان محفوظ",
-  "area_street_and_landmark": "المنطقة / الشارع / أقرب علامة مميزة"
+  "area_street_and_landmark": "المنطقة / الشارع / أقرب علامة مميزة",
+  "followers": "المتابعون",
+  "follow_them": "متابعة",
+  "you_follow_them": "تتابعه، اضغط للإلغاء",
+  "whom_i_follow": "من أتابعهم",
+  "you_follow_nobody_here_yet": "لا تتابع أحدًا هنا بعد"
 }

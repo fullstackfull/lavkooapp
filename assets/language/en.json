@@ -3119,5 +3119,10 @@
   "small_shop_is_closed": "This shop is closed now",
   "nothing_in_this_shop_yet": "There is nothing in this shop now",
   "use_a_saved_address": "Use a saved address",
-  "area_street_and_landmark": "Area / street / nearest landmark"
+  "area_street_and_landmark": "Area / street / nearest landmark",
+  "followers": "Followers",
+  "follow_them": "Follow",
+  "you_follow_them": "You follow them, press to stop",
+  "whom_i_follow": "Whom I follow",
+  "you_follow_nobody_here_yet": "You follow nobody here yet"
 }

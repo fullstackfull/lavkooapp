@@ -3,6 +3,7 @@ import 'package:syriapharmacy/common/page/lavkoo_ask_again.dart';
 import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_empty.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
+import 'package:syriapharmacy/common/page/lavkoo_parts.dart';
 import 'package:syriapharmacy/common/page/lavkoo_products.dart';
 import 'package:syriapharmacy/common/page/lavkoo_search_field.dart';
 import 'package:syriapharmacy/di_container.dart';
@@ -33,6 +34,10 @@ class _IdentitiesScreenState extends State<IdentitiesScreen> {
   String _words = '';
   List<Identity> _people = const [];
   IdentityList? _last;
+  bool _onlyFollowed = false;
+
+  /// Whether the shop lets this customer ask for only those they follow.
+  bool _mayAskForFollowed = false;
   bool _hasFailed = false;
 
   @override
@@ -50,15 +55,18 @@ class _IdentitiesScreenState extends State<IdentitiesScreen> {
 
   /// Whether that part came.
   Future<bool> _ask([int page = 1]) async {
-    final words = _words;
-    final answer =
-        await sl<IdentityShop>().list(widget.kind, page: page, words: words);
-    if (!mounted || words != _words) return true;
+    final (words, onlyFollowed) = (_words, _onlyFollowed);
+    final answer = await sl<IdentityShop>().list(widget.kind,
+        page: page, words: words, onlyFollowed: onlyFollowed);
+    if (!mounted || words != _words || onlyFollowed != _onlyFollowed) {
+      return true;
+    }
     final came = answer.came;
     setState(() {
       _hasFailed = came == null && !answer.isGone;
       if (came != null) {
         _last = came;
+        _mayAskForFollowed = came.isOfFollowed != null;
         _people = page == 1 ? came.people : [..._people, ...came.people];
       } else if (answer.isGone && page == 1) {
         _people = const [];
@@ -73,6 +81,16 @@ class _IdentitiesScreenState extends State<IdentitiesScreen> {
     if (words.trim() == _words) return;
     setState(() {
       _words = words.trim();
+      _last = null;
+      _people = const [];
+    });
+    _ask();
+  }
+
+  void _show({required bool onlyFollowed}) {
+    if (onlyFollowed == _onlyFollowed) return;
+    setState(() {
+      _onlyFollowed = onlyFollowed;
       _last = null;
       _people = const [];
     });
@@ -113,6 +131,18 @@ class _IdentitiesScreenState extends State<IdentitiesScreen> {
                     onSearch: _lookFor,
                     onClear: () => _lookFor(''),
                   ),
+                  if (_mayAskForFollowed) ...[
+                    const SizedBox(height: 14),
+                    LavkooSegments(
+                      margin: EdgeInsets.zero,
+                      labels: [
+                        getTranslated('all', context)!,
+                        getTranslated('whom_i_follow', context)!,
+                      ],
+                      index: _onlyFollowed ? 1 : 0,
+                      onSelect: (index) => _show(onlyFollowed: index == 1),
+                    ),
+                  ],
                 ]),
           ),
         ),
@@ -124,9 +154,13 @@ class _IdentitiesScreenState extends State<IdentitiesScreen> {
           SliverToBoxAdapter(
             child: LavkooEmpty(
               scene: LavkooScene.searchNone,
-              title: _words.isEmpty
-                  ? getTranslated('nobody_here_yet', context)!
-                  : getTranslated('no_name_like_that', context)!,
+              title: getTranslated(
+                  _words.isNotEmpty
+                      ? 'no_name_like_that'
+                      : _onlyFollowed
+                          ? 'you_follow_nobody_here_yet'
+                          : 'nobody_here_yet',
+                  context)!,
             ),
           )
         else
