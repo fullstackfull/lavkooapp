@@ -22,6 +22,9 @@ class NotificationBody {
   /// name, and that is not a storefront.
   String? storefront;
 
+  /// The page a push leads to where its [type], which every version of the app knows, does not say it: `cart`. Null for every other push.
+  String? opens;
+
   NotificationBody({
     this.orderId,
     this.type,
@@ -32,6 +35,7 @@ class NotificationBody {
     this.slug,
     this.image,
     this.storefront,
+    this.opens,
   });
 
   NotificationBody.fromJson(Map<String, dynamic> json) {
@@ -44,6 +48,7 @@ class NotificationBody {
     image = json['image'];
     status = json['status'];
     storefront = storefrontIn(json);
+    opens = json['opens'];
   }
 
   Map<String, dynamic> toJson() {
@@ -57,6 +62,7 @@ class NotificationBody {
     data['image'] = image;
     data['status'] = status;
     data['storefront'] = storefront;
+    data['opens'] = opens;
     return data;
   }
 

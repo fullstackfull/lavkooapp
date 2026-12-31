@@ -71,6 +71,10 @@ void main() {
       'slug': 'a-cream'
     },
     'notice': <String, dynamic>{'type': 'notification'},
+    'basket that was left': <String, dynamic>{
+      'type': 'notification',
+      'opens': 'cart'
+    },
     'kind this version does not know': <String, dynamic>{'type': 'new_thing'},
     'order without a number': <String, dynamic>{'type': 'order'},
   };
@@ -85,6 +89,7 @@ void main() {
         'wallet': RouterHelper.walletScreen,
         'product': '${RouterHelper.productDetailsScreen}?id=12&slug=a-cream',
         'notice': RouterHelper.notificationScreen,
+        'basket that was left': RouterHelper.cartScreen,
         'kind this version does not know': RouterHelper.notificationScreen,
         'order without a number': RouterHelper.notificationScreen,
       };

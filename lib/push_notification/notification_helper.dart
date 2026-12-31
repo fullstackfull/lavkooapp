@@ -58,6 +58,7 @@ class NotificationHelper {
               if (movingStorefront != null) {
                 await movingStorefront;
               }
+              if (LaunchPush.opensTheBasket(payload)) return;
               if (LaunchPush.opensTheOrderOfAGuest(payload,
                   context: Get.context)) {
                 return;
@@ -201,6 +202,7 @@ class NotificationHelper {
           if (movingStorefront != null) {
             await movingStorefront;
           }
+          if (LaunchPush.opensTheBasket(notificationBody)) return;
           if (LaunchPush.opensTheOrderOfAGuest(notificationBody,
               context: Get.context)) {
             return;
@@ -452,6 +454,7 @@ class NotificationHelper {
   static NotificationBody convertNotification(Map<String, dynamic> data) {
     final NotificationBody body = _bodyOf(data);
     body.storefront = NotificationBody.storefrontIn(data);
+    body.opens = data['opens'];
 
     return body;
   }

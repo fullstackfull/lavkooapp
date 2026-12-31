@@ -51,6 +51,14 @@ class LaunchPush {
     return true;
   }
 
+  /// Opens the basket for a push about what was left in it. False for every other push.
+  static bool opensTheBasket(NotificationBody body) {
+    if (body.opens != 'cart') return false;
+
+    RouterHelper.getCartScreenRoute(action: RouteAction.pushReplacement);
+    return true;
+  }
+
   static bool _isAGuest(BuildContext? context) {
     try {
       return !Provider.of<AuthController>(context!, listen: false).isLoggedIn();

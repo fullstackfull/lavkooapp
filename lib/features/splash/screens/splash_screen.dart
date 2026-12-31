@@ -140,6 +140,7 @@ class SplashScreenState extends State<SplashScreen> {
                 if (movingStorefront != null) {
                   await movingStorefront;
                 }
+                if (LaunchPush.opensTheBasket(widget.body!)) return;
                 if (widget.body!.type == 'order') {
                   RouterHelper.getOrderDetailsScreenRoute(
                     action: RouteAction.pushReplacement,
@@ -225,7 +226,8 @@ class SplashScreenState extends State<SplashScreen> {
               if (movingStorefront != null) {
                 await movingStorefront;
               }
-              if (widget.body!.type == 'order') {
+              if (LaunchPush.opensTheBasket(widget.body!)) return;
+                if (widget.body!.type == 'order') {
                 RouterHelper.getOrderDetailsScreenRoute(
                   action: RouteAction.pushReplacement,
                   orderId: widget.body!.orderId!,
@@ -315,6 +317,7 @@ class SplashScreenState extends State<SplashScreen> {
     final Future<void>? moving = PushStorefrontTarget.enter(push, Get.context);
     if (moving != null) await moving;
 
+    if (LaunchPush.opensTheBasket(push)) return;
     if (LaunchPush.opensTheOrderOfAGuest(push, context: Get.context)) return;
     switch (push.type) {
       case 'wallet':

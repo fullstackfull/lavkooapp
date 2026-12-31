@@ -1128,5 +1128,6 @@
   "results_for": "{words} এর ফলাফল",
   "nothing_of_this_name_here": "এই নামে এই দোকানে কিছু নেই",
   "small_shop_is_closed": "এই দোকানটি এখন বন্ধ",
-  "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই"
+  "nothing_in_this_shop_yet": "এই দোকানে এখন কিছু নেই",
+  "this_product_costs_less_now": "এই পণ্যের দাম এখন কম"
 }

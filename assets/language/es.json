@@ -1128,5 +1128,6 @@
   "results_for": "Resultados de {words}",
   "nothing_of_this_name_here": "No hay nada con este nombre en esta tienda",
   "small_shop_is_closed": "Esta tienda está cerrada ahora",
-  "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora"
+  "nothing_in_this_shop_yet": "No hay nada en esta tienda ahora",
+  "this_product_costs_less_now": "Este producto cuesta menos ahora"
 }

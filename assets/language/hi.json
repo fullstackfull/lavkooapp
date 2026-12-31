@@ -1130,5 +1130,6 @@
   "results_for": "{words} के परिणाम",
   "nothing_of_this_name_here": "इस नाम का कुछ भी इस दुकान में नहीं है",
   "small_shop_is_closed": "यह दुकान अभी बंद है",
-  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है"
+  "nothing_in_this_shop_yet": "इस दुकान में अभी कुछ नहीं है",
+  "this_product_costs_less_now": "यह उत्पाद अब सस्ता है"
 }

@@ -3117,5 +3117,6 @@
   "results_for": "Results for {words}",
   "nothing_of_this_name_here": "Nothing of this name is in this shop",
   "small_shop_is_closed": "This shop is closed now",
-  "nothing_in_this_shop_yet": "There is nothing in this shop now"
+  "nothing_in_this_shop_yet": "There is nothing in this shop now",
+  "this_product_costs_less_now": "This product costs less now"
 }
