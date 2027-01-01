@@ -12,7 +12,7 @@ import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Every payment of every company, one under the other: today, then the rest with their days, how many, the total, the fees, how long and
+/// Every plan of every company, one under the other: today, then the rest with their days, how many, the total, the fees, how long and
 /// where the terms are read.
 class PlansSheet extends StatelessWidget {
   const PlansSheet({super.key, required this.companies});
@@ -31,7 +31,7 @@ class PlansSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LavkooSheet(
         title: getTranslated(
-            companies.length == 1
+            companies.length == 1 && companies.single.plans.length < 2
                 ? 'pay_plan_how_it_works'
                 : 'pay_plan_compare_the_plans',
             context),
@@ -41,9 +41,15 @@ class PlansSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (index, company) in companies.indexed) ...[
+            for (final (index, (company, plan)) in [
+              for (final company in companies)
+                if (company.plans.isEmpty)
+                  (company, null)
+                else
+                  for (final plan in company.plans) (company, plan)
+            ].indexed) ...[
               if (index > 0) const SizedBox(height: 12),
-              _WholePlan(company: company),
+              _WholePlan(company: company, plan: plan),
             ],
           ]),
         ),
@@ -51,14 +57,19 @@ class PlansSheet extends StatelessWidget {
 }
 
 class _WholePlan extends StatelessWidget {
-  const _WholePlan({required this.company});
+  const _WholePlan({required this.company, required this.plan});
 
   final PayLaterCompany company;
+
+  /// Null where the company shows its plans only while one pays.
+  final PayLaterPlan? plan;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     String words(String key) => getTranslated(key, context)!;
+    final quiet = textRegular.copyWith(
+        fontSize: 14, height: 1.5, color: look.palette.mutedText);
 
     return LavkooPane(
       kind: PaneKind.inset,
@@ -71,16 +82,28 @@ class _WholePlan extends StatelessWidget {
               child: PayLaterMark(company)),
         ),
         const SizedBox(height: 8),
-        _Fact(words('pay_plan_today'), company.first.amount, isStrong: true),
-        for (final payment in company.later)
-          _Fact(payment.day ?? words('pay_plan_then'), payment.amount),
-        Divider(height: 18, color: look.garden.line),
-        _Fact(words('pay_plan_number_of_payments'), company.number),
-        _Fact(words('pay_plan_total'), company.total),
-        _Fact(words('pay_plan_fees'), company.fees),
-        _Fact(words('pay_plan_length'),
-            company.lasts ?? words('pay_plan_the_provider_does_not_say')),
-        if (company.termsToRead case final terms?)
+        if (plan case final plan?) ...[
+          _Fact(words('pay_plan_today'), plan.first.amount, isStrong: true),
+          if (plan.areLaterAlike && plan.later.first.day == null)
+            _Fact(
+                [words('pay_plan_then'), plan.laterNumber, plan.rhythm]
+                    .nonNulls
+                    .join(' · '),
+                plan.later.first.amount)
+          else
+            for (final payment in plan.later)
+              _Fact(payment.day ?? words('pay_plan_then'), payment.amount),
+          Divider(height: 18, color: look.garden.line),
+          _Fact(words('pay_plan_number_of_payments'), plan.number),
+          _Fact(words('pay_plan_total'), plan.total),
+          _Fact(words('pay_plan_fees'), plan.fees),
+          _Fact(words('pay_plan_length'),
+              plan.lasts ?? words('pay_plan_the_provider_does_not_say')),
+          if (plan.until case final day?) _Fact(words('pay_plan_until'), day),
+        ] else
+          Text(words('pay_plan_see_the_plans_when_you_pay'), style: quiet),
+        if (plan?.decides case final decides?) Text(decides, style: quiet),
+        if (plan?.terms ?? company.terms case final terms?)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(

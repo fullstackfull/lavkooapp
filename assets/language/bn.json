@@ -1216,5 +1216,9 @@
   "pay_plan_read_the_terms": "শর্তাবলি পড়ুন",
   "pay_plan_number_of_payments": "কিস্তির সংখ্যা",
   "pay_plan_the_provider_does_not_say": "কোম্পানি জানায়নি",
-  "pay_plan_for_all_of_it": "আপনার বাছাই করা পণ্যের জন্য"
+  "pay_plan_for_all_of_it": "আপনার বাছাই করা পণ্যের জন্য",
+  "pay_plan_see_the_plans_when_you_pay": "দাম দেওয়ার সময় প্ল্যান দেখুন",
+  "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "এটি আপনার আগে বেছে নেওয়া প্ল্যান নয়। দাম দেওয়ার আগে আবার দেখুন।",
+  "pay_plan_i_have_seen_the_new_plan": "নতুন প্ল্যানটি দেখেছি",
+  "pay_plan_until": "যে তারিখ পর্যন্ত চলবে"
 }

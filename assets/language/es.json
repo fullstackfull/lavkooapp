@@ -1216,5 +1216,9 @@
   "pay_plan_read_the_terms": "Leer las condiciones",
   "pay_plan_number_of_payments": "Número de pagos",
   "pay_plan_the_provider_does_not_say": "La empresa no lo indica",
-  "pay_plan_for_all_of_it": "Por lo que has elegido"
+  "pay_plan_for_all_of_it": "Por lo que has elegido",
+  "pay_plan_see_the_plans_when_you_pay": "Verás los planes al pagar",
+  "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "Este plan no es el que elegiste antes. Míralo otra vez antes de pagar.",
+  "pay_plan_i_have_seen_the_new_plan": "He visto el plan nuevo",
+  "pay_plan_until": "Válido hasta"
 }

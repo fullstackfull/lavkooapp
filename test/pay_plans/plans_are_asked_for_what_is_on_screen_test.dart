@@ -34,7 +34,12 @@ void main() {
   test(
       'every figure is the one the shop wrote, and the first is not in the rest',
       () {
-    final plan = PayPlans.fromJson(answerOf([moon()])).companies.values.single;
+    final plan = PayPlans.fromJson(answerOf([moon()]))
+        .companies
+        .values
+        .single
+        .plans
+        .single;
     expect(plan.first.amount, '9.000 KWD');
     expect([for (final one in plan.later) one.amount],
         ['5.000 KWD', '5.000 KWD', '5.000 KWD']);
@@ -44,7 +49,7 @@ void main() {
   test('a company without a plan of its own for an app is left out', () {
     final answer = answerOf([
       four(),
-      {'key': 'trial_widget', 'name': 'Trial', 'plan': null, 'widget': {}}
+      {'key': 'trial_widget', 'name': 'Trial', 'plans': [], 'widget': {}}
     ]);
     expect(PayPlans.fromJson(answer).companies.keys, ['trial_four']);
   });
@@ -53,8 +58,8 @@ void main() {
     final plan = PayPlans.fromJson(answerOf([
       company('trial_four', 'Trial', '',
           payments: ['1.000'], total: '1.000', terms: 'javascript:alert(1)')
-    ])).companies.values.single;
-    expect(plan.termsToRead, isNull);
+    ])).companies.values.single.plans.single;
+    expect(plan.terms, isNull);
   });
 
   testWidgets('a late answer of a kind already left is thrown away',

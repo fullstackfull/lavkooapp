@@ -1218,5 +1218,9 @@
   "pay_plan_read_the_terms": "शर्तें पढ़ें",
   "pay_plan_number_of_payments": "भुगतानों की संख्या",
   "pay_plan_the_provider_does_not_say": "कंपनी ने नहीं बताया",
-  "pay_plan_for_all_of_it": "आपके चुने हुए सामान के लिए"
+  "pay_plan_for_all_of_it": "आपके चुने हुए सामान के लिए",
+  "pay_plan_see_the_plans_when_you_pay": "प्लान भुगतान के समय देखें",
+  "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "यह वह प्लान नहीं है जो आपने पहले चुना था। भुगतान से पहले इसे फिर देखें।",
+  "pay_plan_i_have_seen_the_new_plan": "मैंने नया प्लान देख लिया",
+  "pay_plan_until": "इस तारीख तक मान्य"
 }

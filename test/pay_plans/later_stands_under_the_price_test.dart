@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/dynamic_theme/controllers/dynamic_theme_controller.dart';
 import 'package:syriapharmacy/features/dynamic_theme/engine/theme_engine.dart';
 import 'package:syriapharmacy/features/pay_plans/controllers/plans_asking.dart';
+import 'package:syriapharmacy/features/pay_plans/domain/models/pay_plans.dart';
 import 'package:syriapharmacy/features/pay_plans/domain/repositories/pay_plans_repository.dart';
 import 'package:syriapharmacy/features/pay_plans/pay_later_preference.dart';
 import 'package:syriapharmacy/features/pay_plans/widgets/later_under_a_price.dart';
@@ -54,7 +55,7 @@ void main() {
   setUpAll(readTheAppsLetters);
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    PayLaterPreference.gateway = null;
+    PayLaterPreference.gateway = PayLaterPreference.plan = null;
   });
   tearDown(di.sl.reset);
 
@@ -123,16 +124,16 @@ void main() {
         final shop = await open(tester, both(language),
             language: language, textScale: scale, brightness: brightness);
         expect(tester.takeException(), isNull);
-        expect(find.text(four(language: language)['plan']['line']),
+        expect(find.text(four(language: language)['plans'][0]['line']),
             findsOneWidget);
 
         await tester.tap(
             find.bySemanticsLabel(moon(language: language)['name'] as String));
         await tester.pumpAndSettle();
-        expect(find.text(moon(language: language)['plan']['line']),
+        expect(find.text(moon(language: language)['plans'][0]['line']),
             findsOneWidget);
-        expect(
-            find.text(four(language: language)['plan']['line']), findsNothing);
+        expect(find.text(four(language: language)['plans'][0]['line']),
+            findsNothing);
         expect(PayLaterPreference.gateway, 'trial_moon');
         expect(shop.asked.length, 1, reason: 'looking starts nothing');
 
@@ -164,9 +165,97 @@ void main() {
 
     expect(shop.asked.last.$1.variant, '100 ml');
     expect(shop.asked.last.$1.quantity, 2);
-    expect(find.text(moon()['plan']['line']), findsOneWidget);
+    expect(find.text(moon()['plans'][0]['line']), findsOneWidget);
     expect(find.textContaining('24.000 KWD'), findsOneWidget,
         reason: 'what two of them cost is said, for the price is of one');
+    await tester.pump(PlansAsking.patience);
+  });
+
+  for (final (language, scale) in [('en', 1.0), ('ar', 2.0)]) {
+    testWidgets(
+        'one lender has several plans, a bank stands apart, $language at $scale',
+        (tester) async {
+      await open(
+          tester,
+          TrialPlans((_, __) =>
+              answerOf(inPounds(language: language), amount: '2400.00 EGP')),
+          language: language,
+          textScale: scale);
+      final all = inPounds(language: language);
+      expect(tester.takeException(), isNull);
+      expect(find.text(all[0]['name']), findsOneWidget);
+      expect(find.byType(Divider), findsOneWidget,
+          reason: 'between the lenders and the bank');
+      expect(find.text(all[0]['plans'][0]['line']), findsOneWidget);
+
+      final longer = find.text(all[0]['plans'][1]['payments_words']);
+      await tester.ensureVisible(longer);
+      await tester.tap(longer);
+      await tester.pumpAndSettle();
+      expect(find.text(all[0]['plans'][1]['line']), findsOneWidget);
+      expect(PayLaterPreference.gateway, 'pay_later:valu');
+      expect(PayLaterPreference.plan, all[0]['plans'][1]['promise']);
+
+      await tester.ensureVisible(find.text(all[2]['name']));
+      await tester.tap(find.text(all[2]['name']));
+      await tester.pumpAndSettle();
+      final later = words(language, 'pay_plan_see_the_plans_when_you_pay');
+      expect(find.text(later), findsOneWidget);
+
+      final compare = find.text(words(language, 'pay_plan_compare_the_plans'));
+      await tester.ensureVisible(compare);
+      await tester.tap(compare);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(words(language, 'pay_plan_today')), findsNWidgets(4));
+      expect(find.text(later), findsNWidgets(2));
+      await tester.pump(PlansAsking.patience);
+    });
+  }
+
+  testWidgets(
+      'the basket keeps the length that was chosen and says that its plan is another',
+      (tester) async {
+    PayLaterPreference.gateway = 'pay_later:valu';
+    PayLaterPreference.plan = inPounds()[0]['plans'][1]['promise'];
+    di.sl.registerSingleton<PayPlansRepositoryInterface>(TrialPlans(
+        (asked, _) => answerOf(inPounds(
+            pieces: asked.seen == 'one' ? 1 : 2,
+            isTheLongOneGone: asked.seen == 'gone'))));
+    Future<void> show(String seen) async {
+      await tester.pumpWidget(MultiProvider(
+          providers: aShopOfFakes(
+              DynamicThemeController(
+                  dynamicThemeServiceInterface: FakeThemeService()),
+              ThemeEngine.buildRegistry(),
+              await SharedPreferences.getInstance()),
+          child: wearing(
+              lookOf(),
+              SingleChildScrollView(
+                  child: LaterUnderAPrice(
+                      asked: PlansAsked.basket(seen: seen))))));
+      await tester.pumpAndSettle();
+    }
+
+    final notice = find.text(words(
+        'en', 'pay_plan_this_plan_is_another_than_the_one_you_looked_at'));
+    await show('one');
+    expect(notice, findsNothing);
+
+    await show('two');
+    final twice = inPounds(pieces: 2)[0]['plans'] as List;
+    expect(find.text(twice[1]['line']), findsOneWidget);
+    expect(notice, findsOneWidget);
+
+    await tester
+        .tap(find.text(words('en', 'pay_plan_i_have_seen_the_new_plan')));
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+    expect(PayLaterPreference.plan, twice[1]['promise']);
+
+    await show('gone');
+    expect(find.text(twice[0]['line']), findsOneWidget);
+    expect(notice, findsOneWidget, reason: 'the plan that was chosen ended');
     await tester.pump(PlansAsking.patience);
   });
 

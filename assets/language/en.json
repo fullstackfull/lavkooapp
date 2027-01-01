@@ -3202,5 +3202,9 @@
   "pay_plan_read_the_terms": "Read the terms",
   "pay_plan_number_of_payments": "Number of payments",
   "pay_plan_the_provider_does_not_say": "The company does not say",
-  "pay_plan_for_all_of_it": "For what you chose"
+  "pay_plan_for_all_of_it": "For what you chose",
+  "pay_plan_see_the_plans_when_you_pay": "See the plans when you pay",
+  "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "This plan is not the one you chose before. Look at it again before you pay.",
+  "pay_plan_i_have_seen_the_new_plan": "I have seen the new plan",
+  "pay_plan_until": "Good until"
 }

@@ -146,10 +146,21 @@ class _LaterUnderAPriceState extends State<LaterUnderAPrice> {
     return open;
   }
 
-  void _choose(PayLaterCompany company) {
+  void _choose(PayLaterCompany company, [PayLaterPlan? plan]) {
     LavkooTouch.selection();
-    PayLaterPreference.gateway = company.key;
-    setState(() => _shown = company.key);
+    setState(() {
+      PayLaterPreference.gateway = _shown = company.key;
+      PayLaterPreference.plan = (plan ?? company.plans.firstOrNull)?.promise;
+    });
+  }
+
+  /// In the basket, where a plan that was chosen under a price may cost something else now.
+  bool _isAnotherThanChosen(PayLaterCompany company) {
+    final chosen = PayLaterPreference.plan;
+    return (widget.asked?.isOfTheBasket ?? false) &&
+        PayLaterPreference.gateway == company.key &&
+        chosen != null &&
+        company.planLike(chosen)?.promise != chosen;
   }
 
   @override
@@ -164,7 +175,8 @@ class _LaterUnderAPriceState extends State<LaterUnderAPrice> {
 
   Widget _plans(BuildContext context) {
     final companies = _asking.companies;
-    if (companies.isEmpty && !_asking.isWaiting) {
+    final open = companies.isEmpty ? null : _openOf(companies);
+    if (open == null && !_asking.isWaiting) {
       return const SizedBox(width: double.infinity);
     }
 
@@ -173,11 +185,15 @@ class _LaterUnderAPriceState extends State<LaterUnderAPrice> {
       child: LavkooPane(
         kind: PaneKind.inset,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-        child: companies.isEmpty
+        child: open == null
             ? const _Bones()
             : _Plan(
                 companies: companies,
-                open: _openOf(companies),
+                open: open,
+                plan: open.planLike(PayLaterPreference.gateway == open.key
+                    ? PayLaterPreference.plan
+                    : null),
+                isAnother: _isAnotherThanChosen(open),
                 priceOfAll:
                     (widget.asked?.quantity ?? 1) > 1 ? _asking.amount : null,
                 onChoose: _choose),
@@ -190,21 +206,32 @@ class _Plan extends StatelessWidget {
   const _Plan(
       {required this.companies,
       required this.open,
+      required this.plan,
+      required this.isAnother,
       required this.priceOfAll,
       required this.onChoose});
 
   final List<PayLaterCompany> companies;
   final PayLaterCompany open;
 
+  /// Null where the company shows its plans only while one pays.
+  final PayLaterPlan? plan;
+
+  /// Whether it asks for other money than the plan that was chosen before.
+  final bool isAnother;
+
   /// What the plan is of as the shop wrote it, with its currency, where it is more than the price above it.
   final String? priceOfAll;
-  final void Function(PayLaterCompany company) onChoose;
+  final void Function(PayLaterCompany company, [PayLaterPlan? plan]) onChoose;
 
   @override
   Widget build(BuildContext context) {
     final look = LavkooLook.of(context);
     final quiet = textRegular.copyWith(
         fontSize: 14, height: 1.5, color: look.palette.mutedText);
+    final strong = textBold.copyWith(
+        fontSize: 15.5, height: 1.5, color: look.palette.text);
+    String words(String key) => getTranslated(key, context)!;
 
     return Semantics(
       container: true,
@@ -216,59 +243,108 @@ class _Plan extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: PayLaterMark(open))
         else
+          for (final (index, group) in [
+            companies.where((one) => !one.isABank),
+            companies.where((one) => one.isABank)
+          ].where((group) => group.isNotEmpty).indexed) ...[
+            if (index > 0) Divider(height: 17, color: look.garden.line),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final company in group)
+                _Choice(
+                    label: company.name,
+                    isOpen: company.key == open.key,
+                    onTap: () => onChoose(company),
+                    child: PayLaterMark(company)),
+            ]),
+          ],
+        if (open.plans.length > 1) ...[
+          const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final company in companies)
+            for (final one in open.plans)
               _Choice(
-                  company: company,
-                  isOpen: company.key == open.key,
-                  onTap: () => onChoose(company)),
+                  label: one.number,
+                  isOpen: identical(one, plan),
+                  onTap: () => onChoose(open, one),
+                  child: Text(one.number,
+                      style: textRegular.copyWith(
+                          fontSize: 14, color: look.palette.text))),
           ]),
+        ],
         const SizedBox(height: 10),
         Semantics(
           liveRegion: true,
-          child: Text(open.line,
-              style: textBold.copyWith(
-                  fontSize: 15.5, height: 1.5, color: look.palette.text)),
+          child: Text(
+              plan?.line ?? words('pay_plan_see_the_plans_when_you_pay'),
+              style: strong),
         ),
-        const SizedBox(height: 8),
-        _Payments(plan: open),
-        const SizedBox(height: 8),
-        if (priceOfAll case final written? when written.isNotEmpty)
-          Text('${getTranslated('pay_plan_for_all_of_it', context)}: $written',
-              style: quiet),
-        Text(open.feesLine, style: quiet),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            style: TextButton.styleFrom(
-                minimumSize: const Size(44, 48),
-                padding: EdgeInsets.zero,
-                foregroundColor: look.palette.text),
-            onPressed: () => unawaited(PlansSheet.show(context, companies)),
-            child: Text(
-                getTranslated(
-                    companies.length == 1
-                        ? 'pay_plan_how_it_works'
-                        : 'pay_plan_compare_the_plans',
-                    context)!,
-                style: textBold.copyWith(
-                    fontSize: 14,
-                    decoration: TextDecoration.underline,
-                    color: look.palette.text)),
-          ),
-        ),
+        if (plan case final plan?) ...[
+          const SizedBox(height: 8),
+          _Payments(plan: plan),
+          const SizedBox(height: 8),
+          if (priceOfAll case final written? when written.isNotEmpty)
+            Text('${words('pay_plan_for_all_of_it')}: $written', style: quiet),
+          Text(plan.feesLine, style: quiet),
+          if (isAnother) ...[
+            Divider(height: 17, color: look.garden.line),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                  words(
+                      'pay_plan_this_plan_is_another_than_the_one_you_looked_at'),
+                  style: quiet.copyWith(color: look.palette.text)),
+            ),
+            _Link(words('pay_plan_i_have_seen_the_new_plan'),
+                onTap: () => onChoose(open, plan)),
+          ],
+        ],
+        _Link(
+            words(companies.length == 1 && open.plans.length < 2
+                ? 'pay_plan_how_it_works'
+                : 'pay_plan_compare_the_plans'),
+            onTap: () => unawaited(PlansSheet.show(context, companies))),
       ]),
     );
   }
 }
 
-/// A company to look at. A touch opens its plan and starts nothing.
+class _Link extends StatelessWidget {
+  const _Link(this.words, {required this.onTap});
+
+  final String words;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = LavkooLook.of(context).palette.text;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        style: TextButton.styleFrom(
+            minimumSize: const Size(44, 48),
+            padding: EdgeInsets.zero,
+            foregroundColor: color),
+        onPressed: onTap,
+        child: Text(words,
+            style: textBold.copyWith(
+                fontSize: 14,
+                decoration: TextDecoration.underline,
+                color: color)),
+      ),
+    );
+  }
+}
+
+/// A company or one of its plans to look at. A touch shows it and starts nothing.
 class _Choice extends StatelessWidget {
   const _Choice(
-      {required this.company, required this.isOpen, required this.onTap});
+      {required this.label,
+      required this.isOpen,
+      required this.onTap,
+      required this.child});
 
-  final PayLaterCompany company;
+  final String label;
   final bool isOpen;
+  final Widget child;
   final VoidCallback onTap;
 
   @override
@@ -278,7 +354,7 @@ class _Choice extends StatelessWidget {
 
     return LavkooPress(
       onTap: onTap,
-      label: company.name,
+      label: label,
       isSelected: isOpen,
       outline: RoundOutline.all(corners),
       child: Container(
@@ -291,8 +367,7 @@ class _Choice extends StatelessWidget {
                 width: isOpen ? 1.6 : 1,
                 color: isOpen ? look.palette.text : look.garden.strongLine)),
         child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [Flexible(child: PayLaterMark(company))]),
+            mainAxisSize: MainAxisSize.min, children: [Flexible(child: child)]),
       ),
     );
   }
@@ -302,7 +377,7 @@ class _Choice extends StatelessWidget {
 class _Payments extends StatelessWidget {
   const _Payments({required this.plan});
 
-  final PayLaterCompany plan;
+  final PayLaterPlan plan;
 
   static int _lengthOf(PlanRow payment) =>
       (payment.share * 1000).round().clamp(1, 1 << 30);

@@ -3258,5 +3258,9 @@
   "pay_plan_read_the_terms": "اقرأ الشروط",
   "pay_plan_number_of_payments": "عدد الدفعات",
   "pay_plan_the_provider_does_not_say": "لم تذكره الشركة",
-  "pay_plan_for_all_of_it": "لكل ما اخترته"
+  "pay_plan_for_all_of_it": "لكل ما اخترته",
+  "pay_plan_see_the_plans_when_you_pay": "تعرف على الخطط عند الدفع",
+  "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "هذه الخطة تختلف عن التي اخترتها قبل ذلك. راجعها قبل أن تدفع.",
+  "pay_plan_i_have_seen_the_new_plan": "اطلعت على الخطة الجديدة",
+  "pay_plan_until": "سارية حتى"
 }
