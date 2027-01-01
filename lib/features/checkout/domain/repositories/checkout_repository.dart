@@ -258,6 +258,32 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'current_currency_code': PriceConverter.currencyCodeToSend(Get.context!),
       });
 
+  /// Sent and not read, because the shop keeps what the carrier answered. Empty wherever the customer does not choose.
+  @override
+  Future<ApiResponseModel> waysOfDelivery(String addressId) =>
+      _sayOfDelivery(AppConstants.waysOfDelivery, <String, dynamic>{'address_id': addressId});
+
+  @override
+  Future<ApiResponseModel> chooseWayOfDelivery(String addressId,
+          {required String cartGroupId, required int wayId, String? time}) =>
+      _sayOfDelivery(AppConstants.chooseWayOfDelivery, <String, dynamic>{
+        'address_id': addressId,
+        'cart_group_id': cartGroupId,
+        'way_id': wayId,
+        if (time != null) 'time': time,
+      });
+
+  Future<ApiResponseModel> _sayOfDelivery(String uri, Map<String, dynamic> about) async {
+    try {
+      return ApiResponseModel.withSuccess(await dioClient!.post(uri, data: <String, dynamic>{
+        ...about,
+        'guest_id': Provider.of<AuthController>(Get.context!, listen: false).getGuestToken(),
+      }));
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e), responseValue: e is DioException ? e.response : null);
+    }
+  }
+
   /// Sent and not read, because the shop refreshes the basket on the way. What is in it is no part of the address.
   @override
   Future<ApiResponseModel> plansOf(String way,

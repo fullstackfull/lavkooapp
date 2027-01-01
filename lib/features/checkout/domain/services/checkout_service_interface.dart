@@ -27,6 +27,10 @@ abstract class CheckoutServiceInterface{
   Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet});
 
   /// What became of a payment that was started before.
+  Future<dynamic> waysOfDelivery(String addressId);
+
+  Future<dynamic> chooseWayOfDelivery(String addressId, {required String cartGroupId, required int wayId, String? time});
+
   Future<dynamic> plansOf(String way, {String? paymentSeen, String? addressId, String? couponCode});
 
   Future<dynamic> stateOfPayment(String paymentId);

@@ -37,6 +37,7 @@ import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/choose_payment_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/customs_duty_amount_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/how_it_is_brought.dart';
 import 'package:syriapharmacy/features/checkout/widgets/order_tax_note_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/wallet_payment_widget.dart';
@@ -259,6 +260,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   hasPhysical: widget.hasPhysical,
                   products: widget.cartList,
                   passwordFormKey: passwordFormKey),
+              HowItIsBrought(basket: widget.cartList),
               _waysToPayHere(checkout),
             ] else ...[
               ShippingDetailsWidget(
@@ -266,6 +268,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   billingAddress: _billingAddress,
                   products: widget.cartList,
                   passwordFormKey: passwordFormKey),
+              HowItIsBrought(basket: widget.cartList),
               ChoosePaymentWidget(
                   onlyDigital: widget.onlyDigital,
                   isMissing: _hasAskedWithoutPayment && !_hasPayment(checkout),
@@ -306,7 +309,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     if (now == _askedFor) return;
     _askedFor = now;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) checkout.askHowToPay();
+      if (!mounted) return;
+      checkout.askHowToPay();
+      if (widget.hasPhysical) {
+        checkout.askHowItIsBrought(basket: widget.cartList.map((CartModel line) => '${line.id}x${line.quantity}').join(','));
+      }
     });
   }
 

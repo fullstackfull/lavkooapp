@@ -74,6 +74,13 @@ class CheckoutService implements CheckoutServiceInterface {
           addressId: addressId, couponCode: couponCode, orderId: orderId, isForTheWallet: isForTheWallet);
 
   @override
+  Future waysOfDelivery(String addressId) => checkoutRepositoryInterface.waysOfDelivery(addressId);
+
+  @override
+  Future chooseWayOfDelivery(String addressId, {required String cartGroupId, required int wayId, String? time}) =>
+      checkoutRepositoryInterface.chooseWayOfDelivery(addressId, cartGroupId: cartGroupId, wayId: wayId, time: time);
+
+  @override
   Future plansOf(String way, {String? paymentSeen, String? addressId, String? couponCode}) =>
       checkoutRepositoryInterface.plansOf(way,
           paymentSeen: paymentSeen, addressId: addressId, couponCode: couponCode);

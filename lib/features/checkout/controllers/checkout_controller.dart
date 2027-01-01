@@ -10,6 +10,7 @@ import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_sh
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/plan_to_pay_by.dart';
+import 'package:syriapharmacy/features/checkout/controllers/delivery_of_the_parts.dart';
 import 'package:syriapharmacy/features/checkout/controllers/plans_of_the_way.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
@@ -753,6 +754,22 @@ class CheckoutController with ChangeNotifier {
     final CouponController? coupon = Get.context?.read<CouponController?>();
     return (coupon?.isApplied ?? false) ? coupon?.couponCode : null;
   }
+
+  /// Who brings each part of the basket, where the shop lets the customer say so.
+  late final DeliveryOfTheParts deliveryOfTheParts = DeliveryOfTheParts(
+      ask: (String address) async {
+        final ApiResponseModel answer = await checkoutServiceInterface.waysOfDelivery(address);
+        return answer.response?.statusCode == 200 ? answer.response?.data : null;
+      },
+      tell: (String address, {required String part, required int way, String? time}) async {
+        final ApiResponseModel answer =
+            await checkoutServiceInterface.chooseWayOfDelivery(address, cartGroupId: part, wayId: way, time: time);
+        return answer.response?.statusCode == 200;
+      },
+      onAnswer: notifyListeners);
+
+  void askHowItIsBrought({required String basket}) =>
+      deliveryOfTheParts.lookAt(deliveryAddress?.id?.toString(), basket: basket);
 
   /// The plans of the company that is chosen, where the shop has any.
   late final PlansOfTheWay plansOfTheWay = PlansOfTheWay(
