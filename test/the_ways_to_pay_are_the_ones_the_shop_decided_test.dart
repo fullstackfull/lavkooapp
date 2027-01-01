@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
+import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 
@@ -166,5 +168,41 @@ void main() {
           reason: 'the shop did not name it');
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final String language in <String>['ar', 'en']) {
+    for (final bool isOfThis in <bool>[true, false]) {
+      testWidgets(
+          'an open payment fits a small phone in its own money, in $language, ${isOfThis ? 'for this basket' : 'for another'}',
+          (WidgetTester tester) async {
+        await ScreenHarness.open(
+          tester,
+          screenSize: const Size(320, 568),
+          locale: Locale(language),
+          screen: Scaffold(
+            body: SingleChildScrollView(
+              child: OpenPaymentNotice(
+                OpenPayment.fromJson(const <String, dynamic>{
+                  'payment_id': 'p-1',
+                  'amount': '1234567.505',
+                  'currency': 'ZZD',
+                  'market': 'EG',
+                })!,
+                isOfThis: isOfThis,
+                onDecided: (_) async {},
+              ),
+            ),
+          ),
+        );
+
+        expect(find.textContaining('505'), findsOneWidget,
+            reason: 'with the decimals the shop wrote it with');
+        expect(find.textContaining(words(language, 'storefront_name_eg')),
+            findsOneWidget);
+        expect(find.byType(CustomButton),
+            isOfThis ? findsOneWidget : findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 }
