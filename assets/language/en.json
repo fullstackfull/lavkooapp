@@ -3016,5 +3016,20 @@
   "we_write_to_you_about_this_payment_at": "We write to you about this payment at",
   "a_payment_of_yours_is_waiting": "You have a payment to finish",
   "choose_the_plan_you_pay_by": "Choose your payment plan",
-  "we_ask_the_company_for_its_plans": "We are asking the company for its plans"
+  "we_ask_the_company_for_its_plans": "We are asking the company for its plans",
+  "find_your_area": "Find your area quickly",
+  "find_your_area_hint": "A name in Arabic or English",
+  "places_are_not_loaded": "The places here are not in our lists yet. Write yours by hand.",
+  "country_has_no_such_level": "This country does not divide its addresses this way.",
+  "places_did_not_come": "The places could not be loaded. Check your connection and try again.",
+  "no_delivery_to_this_country": "We do not deliver to this country. Choose another one.",
+  "place_is_offered_no_more": "This place is no longer in our lists. Choose it again.",
+  "my_area_is_not_listed": "My area is not listed",
+  "write_your_area_yourself": "Write the name of your area below.",
+  "choose_what_your_area_lies_in": "Choose the nearest listed place, and name your area in the street line.",
+  "name_of_the_missing_area": "Name of the missing area",
+  "tell_the_shop_it_is_missing": "Suggest adding it",
+  "missing_area_noted": "Thank you. We noted the name and will look at it.",
+  "postcode_looks_wrong": "Write the postcode in the form of this country",
+  "national_address_looks_wrong": "Four letters, then four numbers"
 }

@@ -1267,5 +1267,20 @@
   "we_write_to_you_about_this_payment_at": "इस भुगतान के बारे में हम आपको यहाँ लिखते हैं",
   "a_payment_of_yours_is_waiting": "आपका एक भुगतान अधूरा है",
   "choose_the_plan_you_pay_by": "अपनी भुगतान योजना चुनें",
-  "we_ask_the_company_for_its_plans": "हम कंपनी से उसकी योजनाएँ पूछ रहे हैं"
+  "we_ask_the_company_for_its_plans": "हम कंपनी से उसकी योजनाएँ पूछ रहे हैं",
+  "find_your_area": "अपना इलाका जल्दी ढूँढें",
+  "find_your_area_hint": "अरबी या अंग्रेज़ी में नाम",
+  "places_are_not_loaded": "यहाँ की जगहें अभी हमारी सूची में नहीं हैं। अपनी जगह खुद लिखें।",
+  "country_has_no_such_level": "इस देश में पते इस तरह नहीं बाँटे जाते।",
+  "places_did_not_come": "जगहें लोड नहीं हो सकीं। अपना कनेक्शन देखें और फिर कोशिश करें।",
+  "no_delivery_to_this_country": "हम इस देश में डिलीवरी नहीं करते। कोई दूसरा देश चुनें।",
+  "place_is_offered_no_more": "यह जगह अब हमारी सूची में नहीं है। फिर से चुनें।",
+  "my_area_is_not_listed": "मेरा इलाका सूची में नहीं है",
+  "write_your_area_yourself": "नीचे अपने इलाके का नाम लिखें।",
+  "choose_what_your_area_lies_in": "सूची में सबसे पास की जगह चुनें और सड़क के साथ अपने इलाके का नाम लिखें।",
+  "name_of_the_missing_area": "छूटे हुए इलाके का नाम",
+  "tell_the_shop_it_is_missing": "जोड़ने का सुझाव दें",
+  "missing_area_noted": "धन्यवाद। हमने नाम लिख लिया है और इसे देखेंगे।",
+  "postcode_looks_wrong": "इस देश के रूप में पिनकोड लिखें",
+  "national_address_looks_wrong": "चार अक्षर, फिर चार अंक"
 }

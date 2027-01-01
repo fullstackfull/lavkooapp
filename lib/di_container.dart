@@ -57,6 +57,7 @@ import 'package:syriapharmacy/features/coupon/domain/repositories/coupon_reposit
 import 'package:syriapharmacy/features/coupon/domain/repositories/coupon_repository_interface.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:syriapharmacy/features/address/domain/repositories/address_places_repository.dart';
 import 'package:syriapharmacy/features/address/domain/repositories/address_repository.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
@@ -297,6 +298,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => DynamicThemeRepository(dioClient: sl()));
   sl.registerLazySingleton(() => SupportTicketRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AddressRepository(dioClient: sl()));
+  sl.registerLazySingleton<AddressPlacesSource>(
+      () => AddressPlacesRepository(dioClient: sl()));
   sl.registerLazySingleton(() => WalletRepository(dioClient: sl()));
   sl.registerLazySingleton(() => CompareRepository(dioClient: sl()));
   sl.registerLazySingleton(() => LoyaltyPointRepository(dioClient: sl()));

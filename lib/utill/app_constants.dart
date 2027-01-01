@@ -265,6 +265,16 @@ class AppConstants {
   /// The central address catalogue (J-14): the regions and the cities an address is built from, by their ids.
   static const String addressRegionsUri = '/api/v1/address/regions';
   static const String addressCitiesUri = '/api/v1/address/cities';
+
+  /// The countries a parcel may go to, how an address is written in each, and its places a page at a time. Asked only of a shop whose
+  /// settings offer them.
+  static const String addressCountriesUri = '/api/v1/address/countries';
+  static const String addressFormUri = '/api/v1/address/form';
+  static const String addressPlacesUri = '/api/v1/address/places';
+  static const String addressMissingPlacesUri = '/api/v1/address/missing-places';
+
+  /// The country and the number of the place of an address that is being written, and nothing else of it.
+  static const String addressDraft = 'address_draft';
   static const String orderDetailsTrack =
       '/api/v1/order/track-order-details?order_id=';
 

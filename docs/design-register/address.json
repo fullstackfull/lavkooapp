@@ -3,8 +3,9 @@
     "family": "address",
     "kind": "page",
     "holds": {
-      "fields": 7,
+      "fields": 10,
       "opens": [
+        "PlaceSheet",
         "_CountrySheet"
       ]
     },
@@ -47,6 +48,17 @@
     "old look": {},
     "state": "composed",
     "composed": "The road of places once more for the bill, with the light in the one it goes to."
+  },
+  "lib/features/address/widgets/place_sheet.dart#PlaceSheet": {
+    "family": "address",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One line to write in over the places as they come, a page at a time; each says its other name and where it lies, and a line that was cut says so in their place."
   },
   "lib/features/address/widgets/remove_address_bottom_sheet_widget.dart#RemoveFromAddressBottomSheet": {
     "family": "address",

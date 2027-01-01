@@ -13,7 +13,9 @@ import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_catalog_models.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
+import 'package:syriapharmacy/features/address/domain/models/address_place_models.dart';
 import 'package:syriapharmacy/features/address/domain/models/label_model.dart';
+import 'package:syriapharmacy/features/address/domain/repositories/address_places_repository.dart';
 import 'package:syriapharmacy/features/address/domain/services/address_service_interface.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/domain/services/auth_service_interface.dart';
@@ -213,6 +215,55 @@ class _Addresses implements AddressServiceInterface {
   dynamic noSuchMethod(Invocation invocation) => answeredWithNothing();
 }
 
+/// The places of Iraq as this shop holds them: one invented governorate with one district.
+class _PlacesOfTheShop implements AddressPlacesSource {
+  @override
+  Future<List<DeliveryCountry>> countries() async => DeliveryCountry.listFrom({
+        'countries': [
+          {'code': 'IQ', 'name': 'Iraq', 'name_en': 'Iraq'}
+        ]
+      });
+
+  @override
+  Future<AddressFormOfACountry> form(String country) async =>
+      AddressFormOfACountry.fromJson({
+        'levels': [
+          {'level': 'region', 'label': 'Governorate'},
+          {'level': 'city', 'label': 'Town'},
+        ],
+        'has_places': true,
+        'fields': const {
+          'national_address': {'state': 'hidden'}
+        },
+      });
+
+  @override
+  Future<AddressPlacePage> places(
+          {required String country,
+          int? parentId,
+          String? level,
+          String words = '',
+          String? after}) async =>
+      AddressPlacePage.fromJson({
+        'places': [
+          {
+            'id': 77,
+            'level': 'city',
+            'name': 'Sample Town',
+            'path': [
+              {'id': 1000000005, 'level': 'region', 'name': 'Sample Province'}
+            ],
+            'region_id': 5,
+            'city_id': 77,
+            'has_children': false,
+          }
+        ]
+      });
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class _Profile implements ProfileServiceInterface {
   @override
   Future<dynamic> getProfileInfo() async => answered(const <String, dynamic>{
@@ -274,6 +325,7 @@ void main() {
     List<PayLaterMethod> payLater = const [],
     bool isOnOnePage = true,
     Future<Map<String, dynamic>> Function()? howToPay,
+    bool offersPlaces = false,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await SharedPreferences.getInstance();
@@ -285,6 +337,7 @@ void main() {
         screenSize: const Size(600, 3200),
         config: shopConfig(systemTaxIncludeStatus: 1)
           ..countryCode = 'IQ'
+          ..offersPlaces = offersPlaces
           ..capabilities = Capabilities.fromConfig({
             'capabilities': {
               'version': 1,
@@ -315,6 +368,7 @@ void main() {
             onlyDigital: !hasPhysical,
             hasPhysical: hasPhysical),
         providers: <SingleChildWidget>[
+          Provider<AddressPlacesSource>.value(value: _PlacesOfTheShop()),
           ChangeNotifierProvider<CartController>.value(
               value: CartController(cartServiceInterface: _Cart())),
           ChangeNotifierProvider<ShippingController>.value(
@@ -379,6 +433,34 @@ void main() {
     expect(find.byType(ChoosePaymentWidget), findsOneWidget);
     expect(find.byType(ChangeAmountField), findsNothing);
     expect(checkout.isCODChecked, isFalse);
+  });
+
+  testWidgets(
+      'where the shop serves its places, the address is kept with theirs',
+      (tester) async {
+    await open(tester, offersPlaces: true);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(field('city'), findsNothing);
+    await write(tester, 'first_name', 'Zainab');
+    await write(tester, 'phone', '07701234567');
+    await write(tester, 'area_street_and_landmark', 'Sample Street');
+    await confirm(tester);
+    expect(addresses.added, isEmpty, reason: 'no place was chosen yet');
+
+    await tester.tap(find.text(words('en', 'find_your_area')),
+        warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(TextField).last, 'Sample');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Sample Town'));
+    await tester.pump(const Duration(seconds: 1));
+    await confirm(tester);
+
+    final kept = addresses.added.single;
+    expect((kept.country, kept.regionId, kept.cityId, kept.city),
+        ('Iraq', 5, 77, 'Sample Town'));
   });
 
   testWidgets('a customer with an address has only to confirm', (tester) async {

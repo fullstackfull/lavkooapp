@@ -1265,5 +1265,20 @@
   "we_write_to_you_about_this_payment_at": "Te escribimos sobre este pago a",
   "a_payment_of_yours_is_waiting": "Tienes un pago por terminar",
   "choose_the_plan_you_pay_by": "Elige tu plan de pago",
-  "we_ask_the_company_for_its_plans": "Preguntamos a la empresa por sus planes"
+  "we_ask_the_company_for_its_plans": "Preguntamos a la empresa por sus planes",
+  "find_your_area": "Busca tu zona rápidamente",
+  "find_your_area_hint": "Un nombre en árabe o inglés",
+  "places_are_not_loaded": "Los lugares de aquí aún no están en nuestras listas. Escribe el tuyo a mano.",
+  "country_has_no_such_level": "Este país no divide así sus direcciones.",
+  "places_did_not_come": "No se pudieron cargar los lugares. Revisa tu conexión e inténtalo de nuevo.",
+  "no_delivery_to_this_country": "No entregamos en este país. Elige otro.",
+  "place_is_offered_no_more": "Este lugar ya no está en nuestras listas. Elígelo de nuevo.",
+  "my_area_is_not_listed": "Mi zona no aparece",
+  "write_your_area_yourself": "Escribe abajo el nombre de tu zona.",
+  "choose_what_your_area_lies_in": "Elige el lugar más cercano de la lista y nombra tu zona junto a la calle.",
+  "name_of_the_missing_area": "Nombre de la zona que falta",
+  "tell_the_shop_it_is_missing": "Sugerir que se añada",
+  "missing_area_noted": "Gracias. Hemos anotado el nombre y lo revisaremos.",
+  "postcode_looks_wrong": "Escribe el código postal con el formato de este país",
+  "national_address_looks_wrong": "Cuatro letras y luego cuatro números"
 }
