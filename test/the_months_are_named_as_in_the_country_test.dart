@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PictureRecorder;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -149,11 +150,28 @@ void main() {
     expect(find.textContaining('كانون الأول'), findsWidgets);
     expect(find.textContaining('ديسمبر'), findsNothing);
 
+    // Left open, it lies over the other calendar and answers in its place.
+    Navigator.of(page).pop();
+    await tester.pumpAndSettle();
+
     await ScreenHarness.open(tester,
         screen: Scaffold(body: CustomCalendarWidget(onSubmit: (_) {})),
         locale: const Locale('ar'));
     final thisMonth = _ofTheLevant[DateTime.now().month - 1];
-    expect(find.bySemanticsLabel(RegExp(thisMonth)), findsWidgets);
+    // The calendar paints its heading, and a painter knows its words once it has painted: it is asked to paint once more, and then for them.
+    const size = Size(300, 52);
+    final headings = <String?>[];
+    for (final paint in tester.widgetList<CustomPaint>(find.descendant(
+        of: find.byType(CustomCalendarWidget),
+        matching: find.byType(CustomPaint)))) {
+      paint.painter?.paint(Canvas(PictureRecorder()), size);
+      headings.addAll([
+        for (final said in paint.painter?.semanticsBuilder?.call(size) ??
+            const <CustomPainterSemantics>[])
+          said.properties.label
+      ]);
+    }
+    expect(headings, contains(startsWith(thisMonth)));
   });
 
   testWidgets('the page of an order in Iraq says كانون الأول', (tester) async {
