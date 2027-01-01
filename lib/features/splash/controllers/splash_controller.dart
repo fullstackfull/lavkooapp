@@ -105,6 +105,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   List<BusinessPageModel>? _businessPages;
   List<BusinessPageModel>? get businessPages => _businessPages;
 
+  void _hearWhosePrices() => DioClient.pricesDependOnWhoAsks =
+      _configModel?.offers('wholesale_prices') ?? false;
+
   Future<bool> initConfig(
     BuildContext context,
     Function(ConfigModel? configModel)? onLocalDataReceived,
@@ -124,6 +127,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
     if (configLocalData != null) {
       _configModel = ConfigModel.fromJson(jsonDecode(configLocalData.response));
+      _hearWhosePrices();
 
       localMaintainanceMode =
           (_configModel?.maintenanceModeData?.maintenanceStatus == 1 &&
@@ -163,6 +167,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       isSuccess = true;
       final bool nothingIsShownYet = _configModel == null;
       _configModel = ConfigModel.fromJson(apiResponse.response!.data);
+      _hearWhosePrices();
       isConfigCall = true;
 
       final bool? inSeveralCountries = _configModel!.sellsInSeveralCountries;

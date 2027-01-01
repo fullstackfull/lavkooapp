@@ -210,6 +210,7 @@ import 'data/datasource/remote/dio/logging_interceptor.dart';
 import 'features/loyaltyPoint/domain/repositories/loyalty_point_repository.dart';
 import 'features/search_product/domain/repositories/search_product_repository.dart';
 import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -228,11 +229,14 @@ Future<void> init() async {
       loggingInterceptor: sl(),
       sharedPreferences: sl(),
       kept: KeptInTheDatabase(database),
+      forgetThePages: database.clearCacheResponses,
       becomeAGuest: () => sl<AuthServiceInterface>().getGuestId()));
 
   sl.registerLazySingleton(() => ParcelsRepository(
       dioClient: sl(),
       guestId: () => sl<AuthServiceInterface>().getGuestIdToken()));
+
+  sl.registerLazySingleton(() => WholesaleRepository(dioClient: sl()));
 
   // What a change of storefront clears and whom it tells: the controllers below join it when they are built.
   sl.registerLazySingleton(() => StorefrontChangeNotifier(
