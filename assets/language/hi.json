@@ -1148,6 +1148,7 @@
   "your_shipments": "आपके पार्सल",
   "shipment": "पार्सल",
   "this_parcel_holds_a_part_of_your_order_only": "इस पार्सल में आपके ऑर्डर का केवल एक हिस्सा है।",
+  "sent_by": "डिलीवरी कंपनी",
   "follow_the_parcel": "इस पार्सल को ट्रैक करें",
   "delete_request_title": "क्या आप यह अनुरोध हटाना चाहते हैं?",
   "delete_request_note": "इसमें लिखी हर बात और तस्वीरें भी हट जाएँगी।",

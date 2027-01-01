@@ -2898,6 +2898,7 @@
   "your_shipments": "Your parcels",
   "shipment": "Parcel",
   "this_parcel_holds_a_part_of_your_order_only": "This parcel holds only a part of your order.",
+  "sent_by": "Delivery company",
   "follow_the_parcel": "Follow this parcel",
   "delete_request_title": "Do you want to delete this request?",
   "delete_request_note": "What was written in it and its pictures go with it.",

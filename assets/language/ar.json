@@ -2954,6 +2954,7 @@
   "your_shipments": "طرودك",
   "shipment": "الطرد",
   "this_parcel_holds_a_part_of_your_order_only": "يحتوي هذا الطرد على جزء من طلبك فقط.",
+  "sent_by": "شركة التوصيل",
   "follow_the_parcel": "تتبّع هذا الطرد",
   "delete_request_title": "هل تريد حذف هذا الطلب؟",
   "delete_request_note": "سيُحذف معه كل ما كُتب فيه وصوره.",

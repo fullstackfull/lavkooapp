@@ -1146,6 +1146,7 @@
   "your_shipments": "আপনার পার্সেলগুলো",
   "shipment": "পার্সেল",
   "this_parcel_holds_a_part_of_your_order_only": "এই পার্সেলে আপনার অর্ডারের কেবল একটি অংশ আছে।",
+  "sent_by": "ডেলিভারি কোম্পানি",
   "follow_the_parcel": "এই পার্সেলটি অনুসরণ করুন",
   "delete_request_title": "আপনি কি এই অনুরোধটি মুছে ফেলতে চান?",
   "delete_request_note": "এতে যা লেখা হয়েছে এবং এর ছবিগুলোও মুছে যাবে।",
