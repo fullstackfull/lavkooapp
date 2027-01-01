@@ -136,7 +136,7 @@ void main() {
     expect(theYear().last, 'كانون الأول 2020');
   });
 
-  testWidgets('both calendars of the app go by the same names', (tester) async {
+  testWidgets('the calendar of one day goes by the same names', (tester) async {
     beIn('SY');
     final page = await openAPage(tester);
 
@@ -148,12 +148,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('كانون الأول'), findsWidgets);
     expect(find.textContaining('ديسمبر'), findsNothing);
+  });
 
+  testWidgets('the calendar of a stretch of days goes by the same names',
+      (tester) async {
+    beIn('SY');
     await ScreenHarness.open(tester,
         screen: Scaffold(body: CustomCalendarWidget(onSubmit: (_) {})),
         locale: const Locale('ar'));
     final thisMonth = _ofTheLevant[DateTime.now().month - 1];
-    expect(find.bySemanticsLabel(RegExp(thisMonth)), findsWidgets);
+    // It is painted and is no widget, so it is looked for in what is read aloud.
+    expect(find.semantics.byLabel(RegExp(thisMonth)), findsOne);
   });
 
   testWidgets('the page of an order in Iraq says كانون الأول', (tester) async {
