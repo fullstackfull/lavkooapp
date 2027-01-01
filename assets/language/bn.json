@@ -1202,5 +1202,21 @@
   "most_stars_first": "বেশি তারকা আগে",
   "fewest_stars_first": "কম তারকা আগে",
   "with_photos_first": "ছবিসহ আগে",
-  "bought_here": "এখান থেকে কেনা"
+  "bought_here": "এখান থেকে কেনা",
+  "who_sells_it": "কে কে বিক্রি করেন",
+  "sellers_one": "%s জন বিক্রেতা",
+  "sellers_two": "%s জন বিক্রেতা",
+  "sellers_few": "%s জন বিক্রেতা",
+  "sellers_many": "%s জন বিক্রেতা",
+  "sellers_hundred": "%s জন বিক্রেতা",
+  "average_at_all_sellers": "সব বিক্রেতা মিলিয়ে গড় রেটিং",
+  "card_order_price": "ডেলিভারিসহ সবচেয়ে কম দাম",
+  "card_order_rating": "সবচেয়ে ভালো রেটিংয়ের বিক্রেতা",
+  "card_order_age": "সবচেয়ে পুরোনো অফার",
+  "first_what_can_be_bought": "এখন যা কেনা যায় তা আগে থাকে।",
+  "then_counts": "এরপর গণ্য হয়: %s।",
+  "no_paid_place": "কোনো বিক্রেতা টাকা দিয়ে স্থান কিনতে পারেন না।",
+  "not_in_this_kind": "এই ধরনটি বিক্রি করেন না",
+  "shop_is_closed_now": "তাঁর দোকান এখন বন্ধ",
+  "delivery_from": "%s থেকে ডেলিভারি"
 }

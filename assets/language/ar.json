@@ -3244,5 +3244,20 @@
   "most_stars_first": "الأعلى تقييمًا أولًا",
   "fewest_stars_first": "الأقل تقييمًا أولًا",
   "with_photos_first": "المرفقة بصور أولًا",
-  "bought_here": "اشترى من هنا"
+  "bought_here": "اشترى من هنا",
+  "who_sells_it": "من يبيعه",
+  "sellers_one": "بائع واحد",
+  "sellers_two": "بائعان",
+  "sellers_few": "%s بائعين",
+  "sellers_many": "%s بائعًا",
+  "sellers_hundred": "%s بائع",
+  "average_at_all_sellers": "متوسط تقييمه عند كل البائعين",
+  "card_order_price": "أقل سعر مع التوصيل",
+  "card_order_rating": "أعلى تقييم للبائع",
+  "card_order_age": "العرض الأقدم",
+  "first_what_can_be_bought": "يظهر أولًا ما يمكن شراؤه الآن.",
+  "then_counts": "ثم يُحسب: %s.",
+  "no_paid_place": "لا يستطيع أي بائع أن يدفع مقابل ترتيبه.",
+  "not_in_this_kind": "لا يبيع هذا الخيار",
+  "shop_is_closed_now": "متجره مغلق الآن"
 }

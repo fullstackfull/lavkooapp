@@ -13,6 +13,9 @@ class Capabilities {
   /// The order is made on one page: the address, the way to pay and the order itself.
   static const String orderOnOnePage = 'order_on_one_page';
 
+  /// An article of several sellers is one card, and its page lets the customer choose the seller.
+  static const String productCards = 'product_cards';
+
   final Map<String, bool> _isOn;
 
   factory Capabilities.fromConfig(dynamic config) {
