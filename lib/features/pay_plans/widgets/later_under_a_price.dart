@@ -49,7 +49,7 @@ class LaterForAProduct extends StatelessWidget {
               variant: choice.kindOfTheShop,
               file: choice.fileKey,
               quantity: choice.quantity,
-              currency: PriceConverter.currencyCodeToSend(context),
+              currency: PriceConverter.analyticsCurrencyCode(context),
               seen: _seen(context, writtenTotalOf(context, choice))),
     );
   }
@@ -76,7 +76,7 @@ class LaterForTheBasket extends StatelessWidget {
           ? null
           : PlansAsked.basket(
               coupon: coupon,
-              currency: PriceConverter.currencyCodeToSend(context),
+              currency: PriceConverter.analyticsCurrencyCode(context),
               seen: _seen(
                   context,
                   [
@@ -178,7 +178,7 @@ class _LaterUnderAPriceState extends State<LaterUnderAPrice> {
             : _Plan(
                 companies: companies,
                 open: _openOf(companies),
-                amount:
+                priceOfAll:
                     (widget.asked?.quantity ?? 1) > 1 ? _asking.amount : null,
                 onChoose: _choose),
       ),
@@ -190,14 +190,14 @@ class _Plan extends StatelessWidget {
   const _Plan(
       {required this.companies,
       required this.open,
-      required this.amount,
+      required this.priceOfAll,
       required this.onChoose});
 
   final List<PayLaterCompany> companies;
   final PayLaterCompany open;
 
-  /// What the plan is of, where it is more than the price above it.
-  final String? amount;
+  /// What the plan is of as the shop wrote it, with its currency, where it is more than the price above it.
+  final String? priceOfAll;
   final void Function(PayLaterCompany company) onChoose;
 
   @override
@@ -233,8 +233,8 @@ class _Plan extends StatelessWidget {
         const SizedBox(height: 8),
         _Payments(plan: open),
         const SizedBox(height: 8),
-        if (amount case final amount? when amount.isNotEmpty)
-          Text('${getTranslated('pay_plan_for_all_of_it', context)}: $amount',
+        if (priceOfAll case final written? when written.isNotEmpty)
+          Text('${getTranslated('pay_plan_for_all_of_it', context)}: $written',
               style: quiet),
         Text(open.feesLine, style: quiet),
         Align(
