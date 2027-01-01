@@ -23,6 +23,7 @@ class Parcel {
     required this.state,
     required this.stateInWords,
     required this.holds,
+    this.sentBy,
     this.trackingNumber,
     this.trackingPage,
   });
@@ -39,6 +40,7 @@ class Parcel {
                 quantity: int.tryParse('${item['quantity']}') ?? 1
               )
         ],
+        sentBy: _said(told['sent_by']),
         trackingNumber: _said(told['tracking_number']),
         trackingPage: _pageOf(told['tracking_url']),
       );
@@ -47,6 +49,9 @@ class Parcel {
   final ParcelState state;
   final String stateInWords;
   final List<({String name, int quantity})> holds;
+
+  /// The company at the door, where the shop wants its customers to know it.
+  final String? sentBy;
   final String? trackingNumber;
   final Uri? trackingPage;
 
