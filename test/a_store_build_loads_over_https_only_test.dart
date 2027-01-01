@@ -36,9 +36,7 @@ void main() {
         r'Image\.network\(|CachedNetworkImage\(|CachedNetworkImageProvider\(|networkUrl\(|\.getUrl\(|http\.get\(|FlutterDownloader\.enqueue\(');
     for (final FileSystemEntity file
         in Directory('lib').listSync(recursive: true)) {
-      if (file is! File ||
-          !file.path.endsWith('.dart') ||
-          file.path.contains('features/health/')) {
+      if (file is! File || !file.path.endsWith('.dart')) {
         continue;
       }
       final String code = file

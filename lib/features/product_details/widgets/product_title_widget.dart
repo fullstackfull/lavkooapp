@@ -8,6 +8,7 @@ import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/widgets/choice_price.dart';
+import 'package:syriapharmacy/features/wholesale/widgets/wholesale_prices.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/counted_words.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
@@ -47,6 +48,7 @@ class ProductTitleWidget extends StatelessWidget {
       _Taken(product: choice, onReviews: onReviews),
       const SizedBox(height: 10),
       ChoicePrice(choice: choice),
+      WholesalePrices(choice: choice),
     ]);
   }
 }

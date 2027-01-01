@@ -21,7 +21,6 @@ import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/local/cache_response.dart';
 import 'package:syriapharmacy/data/local/kept_answers.dart';
 import 'package:syriapharmacy/data/services/app_health_reporter.dart';
-import 'package:syriapharmacy/features/health/domain/models/news_model.dart';
 import 'package:syriapharmacy/features/auth/controllers/facebook_login_controller.dart';
 import 'package:syriapharmacy/features/auth/controllers/google_login_controller.dart';
 import 'package:syriapharmacy/features/banner/controllers/banner_controller.dart';
@@ -85,12 +84,12 @@ import 'package:syriapharmacy/theme/experience/theme_reveal.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'di_container.dart' as di;
 import 'helper/custom_delegate.dart';
 import 'localization/app_localization.dart';
 import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_repository.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:syriapharmacy/theme/experience/phone_strength.dart';
 
@@ -145,7 +144,6 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => NewsProvider()),
         ChangeNotifierProvider(
           create: (context) => di.sl<CategoryController>(),
         ),
@@ -238,6 +236,8 @@ Future<void> main() async {
           create: (context) => di.sl<StorefrontController>(),
         ),
         Provider<ParcelsRepository>(create: (_) => di.sl<ParcelsRepository>()),
+        Provider<WholesaleRepository>(
+            create: (_) => di.sl<WholesaleRepository>()),
         // For what a page holds itself of the storefront the customer is on.
         Provider<StorefrontChangeNotifier>(
           create: (context) => di.sl<StorefrontChangeNotifier>(),
@@ -301,8 +301,7 @@ Future<void> main() async {
 }
 
 Future<void> _openTheFiles() async {
-  await Hive.initFlutter();
-  Hive.init((await PrivateFiles.directory()).path);
+  await PrivateFiles.directory();
 }
 
 Future<void>? _firebase;

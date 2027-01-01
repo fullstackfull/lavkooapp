@@ -48,8 +48,6 @@ These places open something out of a variable or lay something over the page. `T
 asks for a word on every new one:
 
 * `lib/common/basewidget/show_custom_snakbar_widget.dart#showOverlaySnackBar`: a short message over the page; it draws the CustomToast of the design system.
-* `lib/features/health/health_home_screen.dart#build`: the tools of the health page out of a list; each of them has its row by its name.
-* `lib/features/health/health_home_screen.dart#_buildSliverGrid`: the tools of the health page out of a list; each of them has its row by its name.
 * `lib/features/splash/screens/splash_screen.dart#_showLaunchOverlay`: the moving picture the app opens with, LavkooLaunch; it belongs to SplashScreen.
 
 ## The shared parts
@@ -73,14 +71,14 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 
 | Kind | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| dialog | 0 | 4 | 9 | 13 |
+| dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 8 | 1 | 9 |
-| page | 0 | 76 | 32 | 108 |
+| page | 0 | 77 | 6 | 83 |
 | section | 0 | 63 | 0 | 63 |
-| sheet | 0 | 46 | 6 | 52 |
-| **all** | 0 | 197 | 48 | 245 |
+| sheet | 0 | 46 | 1 | 47 |
+| **all** | 0 | 198 | 8 | 206 |
 
-44 of them are opened by nothing in the app.
+4 of them are opened by nothing in the app.
 
 | Family | Waits | Composed | Apart | All |
 |---|---|---|---|---|
@@ -101,7 +99,6 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [deal](deal.json) | 0 | 2 | 0 | 2 |
 | [deep_link](deep_link.json) | 0 | 2 | 0 | 2 |
 | [dynamic_theme](dynamic_theme.json) | 0 | 65 | 2 | 67 |
-| [health](health.json) | 0 | 0 | 40 | 40 |
 | [home](home.json) | 0 | 2 | 0 | 2 |
 | [identities](identities.json) | 0 | 5 | 0 | 5 |
 | [location](location.json) | 0 | 0 | 2 | 2 |
@@ -133,4 +130,5 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [tracking](tracking.json) | 0 | 1 | 0 | 1 |
 | [update](update.json) | 0 | 1 | 0 | 1 |
 | [wallet](wallet.json) | 0 | 3 | 1 | 4 |
+| [wholesale](wholesale.json) | 0 | 1 | 0 | 1 |
 | [wishlist](wishlist.json) | 0 | 1 | 0 | 1 |

@@ -203,9 +203,8 @@ void main() {
           r'\.set(?:String|StringList|Int|Bool|Double)\(\s*([^,]+?)\s*,');
       final Set<String> found = <String>{
         for (final MapEntry<String, String> source in sources.entries)
-          if (!source.key.startsWith('lib/features/health/'))
-            for (final RegExpMatch match in write.allMatches(source.value))
-              '${source.key}::${match.group(1)}',
+          for (final RegExpMatch match in write.allMatches(source.value))
+            '${source.key}::${match.group(1)}',
       };
 
       expect(found, keys.keys.toSet(),
@@ -216,7 +215,7 @@ void main() {
 
   group('the other stores', () {
     test(
-        'are the health trackers, which hold the customer\'s own readings and nothing a storefront decides',
+        'are the files a customer opens at once and the private folder, and nothing a storefront decides',
         () {
       final RegExp opensStore = RegExp(
           r'Hive\.openBox|openDatabase\(|getApplicationDocumentsDirectory|getApplicationSupportDirectory');
@@ -228,15 +227,6 @@ void main() {
       expect(
           found,
           <String>{
-            // Hive boxes and a local database of the health trackers: the customer's own readings.
-            'lib/features/health/reminders/medication_reminder_screen.dart',
-            'lib/features/health/reminders/water_reminder_screen.dart',
-            'lib/features/health/calculators/bmi_calculator_screen.dart',
-            'lib/features/health/misc/health_challenges_screen.dart',
-            'lib/features/health/trackers/blood_sugar_screen.dart',
-            'lib/features/health/trackers/sleep_tracker_screen.dart',
-            'lib/features/health/trackers/period_tracker_screen.dart',
-            'lib/features/health/data/health_database_helper.dart',
             // Files written to be opened at once, not read before a network answer: a downloaded order PDF, a downloaded digital product, a
             // chat attachment, from the talk and from the page of its pictures alike.
             'lib/data/datasource/remote/dio/dio_client.dart',
@@ -295,8 +285,6 @@ void main() {
           'what the customer chose for the order in progress; the cart and the shipping it reads are dropped and loaded by their own controllers, and the sale gate reads the storefront when the checkout is drawn',
       'lib/features/contact_us/controllers/contact_us_controller.dart':
           'a form',
-      'lib/features/health/domain/models/news_model.dart':
-          'the health feature\'s news feed, which is not the shop',
       'lib/features/location/controllers/location_controller.dart':
           'the map and the places searched',
       'lib/features/notification/controllers/notification_controller.dart':

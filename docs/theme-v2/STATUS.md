@@ -50,7 +50,7 @@ What a button does, what is asked, checked and sent is as it was.
 | Shops | All shops, one shop, its products and coupons, the wishlist |
 
 Not laid out anew, and reached: the viewer of a picture or a video in a conversation, and the frame around the web page of the blog. They wear the colours and letters of the look.
-The pages of the health part (`lib/features/health`) are as they were: no customer can reach them, and `no_screen_opens_the_health_records_test.dart` keeps them shut.
+The health part, which no customer could reach, is out of the app by the owner's word of 2026-12-31.
 
 ## What was kept
 

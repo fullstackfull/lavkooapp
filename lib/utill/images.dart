@@ -13,7 +13,6 @@ class Images {
   static const String moreImage = 'assets/images/more.png';
   static const String shoppingImage = 'assets/images/order.png';
   static const String wishImage = 'assets/images/wish.png';
-  static const String healthCenterIcon = 'assets/images/health/icon-heartthin.webp';
   static const String background = 'assets/images/background.jpg';
   static const String couponBannerImage = 'assets/images/coupon_banner.png';
   static const String chatImage = 'assets/images/chat.png';

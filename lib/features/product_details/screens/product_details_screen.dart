@@ -27,6 +27,7 @@ import 'package:syriapharmacy/features/product_details/domain/models/product_det
 import 'package:syriapharmacy/features/product_details/widgets/asked_about_it.dart';
 import 'package:syriapharmacy/features/product_details/widgets/bought_together.dart';
 import 'package:syriapharmacy/features/product_details/widgets/lavkoo_gallery.dart';
+import 'package:syriapharmacy/features/product_details/widgets/other_sellers.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_header.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_image_widget.dart';
@@ -44,6 +45,7 @@ import 'package:syriapharmacy/features/review/widgets/review_section.dart';
 import 'package:syriapharmacy/features/shop/controllers/shop_controller.dart';
 import 'package:syriapharmacy/features/shop/widgets/shop_more_product_view_list.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
 import 'package:syriapharmacy/helper/product_helper.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/helper/shops_answer.dart';
@@ -270,6 +272,14 @@ class _ProductDetailsState extends State<ProductDetails> {
       product?.name ?? '',
       context.watch<BrandController>().makerOf(product?.brandId)?.name ?? '');
 
+  bool get _sellersAreChosen =>
+      context
+          .read<SplashController>()
+          .configModel
+          ?.capabilities
+          .has(Capabilities.productCards) ??
+      false;
+
   /// The slug of the shop that sells [product].
   String _shopOf(ProductDetailsModel product) =>
       (product.addedBy == 'seller'
@@ -343,6 +353,11 @@ class _ProductDetailsState extends State<ProductDetails> {
             _Words(child: ProductKinds(product: product)),
           _Words(top: 20, child: ProductFacts(choice: choice)),
           _Words(top: 16, child: BuyNow(choice: choice, order: _order)),
+          if (product.card case final card?
+              when card.offers.length > 1 &&
+                  widget.inside == null &&
+                  _sellersAreChosen)
+            OtherSellers(card: card, choice: choice),
           if (product.slug case final slug? when widget.inside == null)
             BoughtTogether(
                 key: ValueKey(slug), choice: choice, onAdded: () => _fly(product)),

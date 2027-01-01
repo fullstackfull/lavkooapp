@@ -51,7 +51,7 @@ The reading is of the source, not of the behaviour: it knows that the button sti
 | `clearance_sale does changeSelectedIndex` | The dot under a slideshow of clearance products; they stand in a row that is swiped. |
 | `clearance_sale says save_more` | A decoration beside the title of the clearance row; the discount of each product is on its card. |
 | `dashboard does toggleThemeSilent` | Light or dark is switched on the More page and in the settings by toggleTheme. |
-| `dashboard says health_center` | The name of a tab the bottom bar never built: the health pages are kept shut by a test of their own. |
+| `dashboard says health_center` | The name of a tab the bottom bar never built: the health pages are taken out by the owner's word of 2026-12-31. |
 | `deal does changeSelectedIndex` | The dot under a slideshow of featured deals; they stand in a row that is swiped. |
 | `home says flash_sale_fore_any_item` | A second slogan of the home of another template; the deal says how long it lasts. |
 | `home says most_demanded` | A second title over the most demanded product; the section keeps most_demanded_product. |

@@ -1,14 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_ce/hive.dart';
-import 'package:syriapharmacy/features/health/calculators/bmi_calculator_screen.dart';
 import 'package:syriapharmacy/helper/private_files.dart';
-
-import 'app_screen_harness.dart';
 
 /// The documents of an iPhone are open in Files. An earlier version kept the readings there beside the invoices.
 void main() {
@@ -31,8 +26,7 @@ void main() {
                     : documents.path);
   });
 
-  tearDown(() async {
-    await Hive.close();
+  tearDown(() {
     PrivateFiles.forget();
     phone.deleteSync(recursive: true);
   });
@@ -48,36 +42,21 @@ void main() {
   Future<Directory> start() =>
       PrivateFiles.moved(from: documents, into: support);
 
-  testWidgets('a reading of before is on its page, and no longer in Files',
-      (tester) async {
+  test('a reading of before is no longer in Files, and nothing of it is lost',
+      () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    try {
-      await tester.runAsync(() async {
-        Hive.init(documents.path);
-        final Box<dynamic> before = await Hive.openBox('bmi');
-        await before.put('height', 183.0);
-        await Hive.close();
-        write('invoice-7.pdf');
-        Hive.init((await PrivateFiles.directory()).path);
-        await Hive.openBox<dynamic>('bmi');
-      });
-      await ScreenHarness.open(tester,
-          screen: const BMICalculatorScreen(),
-          screenSize: const Size(560, 1800),
-          providers: const []);
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump(const Duration(seconds: 2));
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    write('bmi.hive', '183');
+    write('invoice-7.pdf');
 
-      expect(find.textContaining('183'), findsWidgets);
-      expect(names(documents), <String>{'invoice-7.pdf'});
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
+    final Directory own = await PrivateFiles.directory();
+    expect(own.path, isNot(documents.path));
+    expect(File('${own.path}/bmi.hive').readAsStringSync(), '183');
+    expect(names(documents), <String>{'invoice-7.pdf'});
   });
 
-  testWidgets('an iPhone that names no private folder still opens the readings',
-      (tester) async {
+  test('an iPhone that names no private folder goes on with its documents',
+      () async {
     TestWidgetsFlutterBinding.ensureInitialized()
         .defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -87,25 +66,11 @@ void main() {
                     ? throw PlatformException(code: 'no folder')
                     : documents.path);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    try {
-      await tester.runAsync(() async {
-        Hive.init(documents.path);
-        await (await Hive.openBox<dynamic>('bmi')).put('height', 183.0);
-        await Hive.close();
-        Hive.init((await PrivateFiles.directory()).path);
-        await Hive.openBox<dynamic>('bmi');
-      });
-      await ScreenHarness.open(tester,
-          screen: const BMICalculatorScreen(),
-          screenSize: const Size(560, 1800),
-          providers: const []);
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump(const Duration(seconds: 2));
-      expect(find.textContaining('183'), findsWidgets);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-    }
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    write('bmi.hive', '183');
+
+    expect((await PrivateFiles.directory()).path, documents.path);
+    expect(File('${documents.path}/bmi.hive').readAsStringSync(), '183');
   });
 
   test('what people look for in Files stays there, and all else goes',
