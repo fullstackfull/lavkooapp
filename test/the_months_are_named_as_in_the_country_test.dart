@@ -65,6 +65,20 @@ class _Shop extends Fake implements OrderDetailsServiceInterface {
           }));
 }
 
+/// The calendar draws its heading on a canvas, and can say what it reads only once it has drawn it.
+String? _headingOfTheCalendar(WidgetTester tester) {
+  final heading = tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((paint) => paint.painter)
+      .whereType<CustomPainter>()
+      .singleWhere(
+          (painter) => '${painter.runtimeType}' == '_PickerHeaderPainter');
+  const size = Size(300, 52);
+  heading.paint(Canvas(PictureRecorder()), size);
+
+  return heading.semanticsBuilder!(size).single.properties.label;
+}
+
 /// Iraq and the countries of the Levant say كانون الأول where the Gulf says ديسمبر, and the app of one shop may sell in both.
 void main() {
   void beIn(String home, {String? market}) {
@@ -149,29 +163,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('كانون الأول'), findsWidgets);
     expect(find.textContaining('ديسمبر'), findsNothing);
-
-    // Left open, it lies over the other calendar and answers in its place.
-    Navigator.of(page).pop();
+    Navigator.of(page, rootNavigator: true).pop();
     await tester.pumpAndSettle();
+    expect(find.textContaining('كانون الأول'), findsNothing);
 
     await ScreenHarness.open(tester,
         screen: Scaffold(body: CustomCalendarWidget(onSubmit: (_) {})),
         locale: const Locale('ar'));
-    final thisMonth = _ofTheLevant[DateTime.now().month - 1];
-    // The calendar paints its heading, and a painter knows its words once it has painted: it is asked to paint once more, and then for them.
-    const size = Size(300, 52);
-    final headings = <String?>[];
-    for (final paint in tester.widgetList<CustomPaint>(find.descendant(
-        of: find.byType(CustomCalendarWidget),
-        matching: find.byType(CustomPaint)))) {
-      paint.painter?.paint(Canvas(PictureRecorder()), size);
-      headings.addAll([
-        for (final said in paint.painter?.semanticsBuilder?.call(size) ??
-            const <CustomPainterSemantics>[])
-          said.properties.label
-      ]);
-    }
-    expect(headings, contains(startsWith(thisMonth)));
+    final now = DateTime.now();
+    expect(_headingOfTheCalendar(tester),
+        '${_ofTheLevant[now.month - 1]} ${now.year}');
   });
 
   testWidgets('the page of an order in Iraq says كانون الأول', (tester) async {
