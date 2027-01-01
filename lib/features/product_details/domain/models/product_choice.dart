@@ -106,6 +106,9 @@ class ProductChoice {
   bool get isOffered =>
       (product.variation?.isEmpty ?? true) || _offered != null;
 
+  /// The chosen kind as the shop writes it in its list; null where the product has no such list.
+  String? get kindOfTheShop => _offered?.type;
+
   /// What one of it costs before anything is taken off.
   double? get price {
     if (fileKey case final key?) {

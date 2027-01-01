@@ -107,6 +107,7 @@ import 'package:syriapharmacy/features/product/domain/services/product_service.d
 import 'package:syriapharmacy/features/product/domain/services/product_service_interface.dart';
 import 'package:syriapharmacy/features/product/domain/services/seller_product_service.dart';
 import 'package:syriapharmacy/features/product/domain/services/seller_product_service_interface.dart';
+import 'package:syriapharmacy/features/pay_plans/domain/repositories/pay_plans_repository.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/repositories/product_details_repository.dart';
 import 'package:syriapharmacy/features/product_details/domain/repositories/product_details_repository_interface.dart';
@@ -272,6 +273,8 @@ Future<void> init() async {
   sl.registerLazySingleton(
       () => AuthRepository(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => ProductDetailsRepository(dioClient: sl()));
+  sl.registerLazySingleton<PayPlansRepositoryInterface>(
+      () => PayPlansRepository(dioClient: sl()));
   sl.registerLazySingleton(
       () => SearchProductRepository(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => OrderRepository(dioClient: sl()));
