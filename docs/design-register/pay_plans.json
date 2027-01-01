@@ -1,0 +1,10 @@
+{
+  "lib/features/pay_plans/widgets/plans_sheet.dart#PlansSheet": {
+    "family": "pay_plans",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Every payment of every company that is paid later, one pane for each: today strong at the top, the rest with their days under it, then how many, the total, the fees, how long and where the terms are read. The amounts lie under each other at the end of their lines."
+  }
+}

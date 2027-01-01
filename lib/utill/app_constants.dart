@@ -162,6 +162,8 @@ class AppConstants {
   static const String flashDealUri = '/api/v1/flash-deals';
   static const String featuredDealUri = '/api/v1/deals/featured';
   static const String flashDealProductUri = '/api/v1/flash-deals/products/';
+  static const String payPlansOfAProductUri = '/api/v1/pay-plans/product/';
+  static const String payPlansOfTheBasketUri = '/api/v1/pay-plans/basket';
   static const String counterUri = '/api/v1/products/counter/';
   static const String socialLinkUri = '/api/v1/products/social-share-link/';
   static const String shippingUri = '/api/v1/products/shipping-methods';

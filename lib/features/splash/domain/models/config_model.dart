@@ -98,6 +98,10 @@ class ConfigModel {
   /// that has paying later switched off. The checkout alone reads it, through [checkoutPaymentMethods].
   List<PayLaterMethod>? storefrontPayLaterMethods;
 
+  /// Where the shop shows what may be paid later under a price. False from a server that says nothing of it, and then it is asked nothing.
+  bool showsPlansOfAProduct = false;
+  bool showsPlansOfTheBasket = false;
+
   OfflinePayment? offlinePayment;
   String? paymentMethodImagePath;
   String? refEarningStatus;
@@ -396,6 +400,10 @@ class ConfigModel {
         storefrontPayLaterMethods!.add(PayLaterMethod.fromJson(v));
       });
     }
+    if (json['pay_plans'] case {'product': final product, 'cart': final cart}) {
+      showsPlansOfAProduct = product == true;
+      showsPlansOfTheBasket = cart == true;
+    }
     offlinePayment = json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
         : null;
@@ -545,7 +553,10 @@ class ConfigModel {
   /// The checkout keeps the customer's choice as an index into this list, so it is one list whatever the order comes to; the sheet that offers
   /// it leaves out the ways the order is too small or too large for ([PayLaterMethod.takes]).
   List<PaymentMethods> get checkoutPaymentMethods => <PaymentMethods>[
-        ...?offeredPaymentMethods,
+        for (final method in offeredPaymentMethods ?? const <PaymentMethods>[])
+          if (!(storefrontPayLaterMethods ?? const <PayLaterMethod>[])
+              .any((later) => later.keyName == method.keyName))
+            method,
         ...?storefrontPayLaterMethods,
       ];
 }
