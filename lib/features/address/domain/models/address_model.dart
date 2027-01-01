@@ -48,6 +48,9 @@ class AddressModel {
   String? district;
   String? nationalAddress;
 
+  /// The number of the deepest place the address names, where the shop serves its places. An answer of the shop, never sent back.
+  int? placeId;
+
   /// Whether the storefront the customer is on may be sent a parcel here, and the reason when it may not: what the server answers per
   /// address once the cross-border engine is on (J-14). Null means the server answered nothing, which is not a refusal -- see
   /// [AddressDeliveryEligibility], the one place that reads them.
@@ -94,6 +97,7 @@ class AddressModel {
     email = json['email'];
     regionId = _identifier(json['region_id']);
     cityId = _identifier(json['city_id']);
+    placeId = _identifier(json['place_id']);
     district = _text(json['district']);
     nationalAddress = _text(json['national_address']);
     storefrontCanDeliver = json['storefront_can_deliver'] is bool

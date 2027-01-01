@@ -26,6 +26,9 @@ class ConfigModel {
   String? companyName;
   int? deliveryCountryRestriction;
   int? deliveryZipCodeAreaRestriction;
+
+  /// Whether the shop serves the countries, the levels and the places an address is built from.
+  bool offersPlaces = false;
   BaseUrls? baseUrls;
   StaticUrls? staticUrls;
   String? aboutUs;
@@ -271,6 +274,8 @@ class ConfigModel {
     } else {
       deliveryZipCodeAreaRestriction = 0;
     }
+    final address = json['unified_address'];
+    offersPlaces = address is Map && address['places'] is Map;
 
     baseUrls =
         json['base_urls'] != null ? BaseUrls.fromJson(json['base_urls']) : null;

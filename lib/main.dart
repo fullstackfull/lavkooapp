@@ -66,6 +66,7 @@ import 'package:syriapharmacy/localization/names_of_the_months.dart';
 import 'package:syriapharmacy/push_notification/launch_push.dart';
 import 'package:syriapharmacy/push_notification/models/notification_body.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
+import 'package:syriapharmacy/features/address/domain/repositories/address_places_repository.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
@@ -207,6 +208,8 @@ Future<void> main() async {
           create: (context) => di.sl<FacebookLoginController>(),
         ),
         ChangeNotifierProvider(create: (context) => di.sl<AddressController>()),
+        Provider<AddressPlacesSource>(
+            create: (context) => di.sl<AddressPlacesSource>()),
         ChangeNotifierProvider(create: (context) => di.sl<WalletController>()),
         ChangeNotifierProvider(create: (context) => di.sl<CompareController>()),
         ChangeNotifierProvider(
