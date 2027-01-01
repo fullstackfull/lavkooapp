@@ -24,7 +24,8 @@ class _Till implements CheckoutServiceInterface {
           ])
             <String, dynamic>{
               'chosen_by': 'P$payments~mark',
-              'line': '$payments دفعات، كل دفعة $each EGP، كل شهر، الأولى اليوم',
+              'line':
+                  '$payments دفعات، كل دفعة $each EGP، كل شهر، الأولى اليوم',
               'total': <String, dynamic>{'text': '13,266.00 EGP'},
               'fees_line': 'يشمل المجموع رسومًا قدرها 766.00 EGP',
               'valid_until_words': '3 يناير 2027',
@@ -39,7 +40,8 @@ class _Till implements CheckoutServiceInterface {
 
 void main() {
   for (final String language in <String>['ar', 'en']) {
-    testWidgets('the plans stand under their company on 320 points, in $language',
+    testWidgets(
+        'the plans stand under their company on 320 points, in $language',
         (WidgetTester tester) async {
       final checkout = CheckoutController(checkoutServiceInterface: _Till());
       final company = PaymentMethods.fromJson(<String, dynamic>{

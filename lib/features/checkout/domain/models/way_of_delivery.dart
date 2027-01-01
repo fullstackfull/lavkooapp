@@ -2,25 +2,35 @@
 class PartToBring {
   PartToBring._(Map<dynamic, dynamic> told)
       : cartGroupId = '${told['cart_group_id']}',
-        ways = <WayOfDelivery>[for (final Map<dynamic, dynamic> one in _maps(told['ways'])) WayOfDelivery._(one)],
-        times = <TimeOfDelivery>[for (final Map<dynamic, dynamic> one in _maps(told['times'])) TimeOfDelivery._(one)];
+        ways = <WayOfDelivery>[
+          for (final Map<dynamic, dynamic> one in _maps(told['ways']))
+            WayOfDelivery._(one)
+        ],
+        times = <TimeOfDelivery>[
+          for (final Map<dynamic, dynamic> one in _maps(told['times']))
+            TimeOfDelivery._(one)
+        ];
 
   final String cartGroupId;
   final List<WayOfDelivery> ways;
   final List<TimeOfDelivery> times;
 
   /// The way the shop holds as chosen; null leaves it to the shop.
-  int? get chosenWay => ways.where((WayOfDelivery way) => way.isChosen).firstOrNull?.id;
+  int? get chosenWay =>
+      ways.where((WayOfDelivery way) => way.isChosen).firstOrNull?.id;
 
-  String? get chosenTime => times.where((TimeOfDelivery time) => time.isChosen).firstOrNull?.key;
+  String? get chosenTime =>
+      times.where((TimeOfDelivery time) => time.isChosen).firstOrNull?.key;
 
   static List<PartToBring> listOf(dynamic told) => <PartToBring>[
-        for (final Map<dynamic, dynamic> one in _maps(told is Map ? told['parts'] : null))
+        for (final Map<dynamic, dynamic> one
+            in _maps(told is Map ? told['parts'] : null))
           if (_maps(one['ways']).isNotEmpty) PartToBring._(one),
       ];
 
-  static Iterable<Map<dynamic, dynamic>> _maps(dynamic told) =>
-      told is List ? told.whereType<Map<dynamic, dynamic>>() : const <Map<dynamic, dynamic>>[];
+  static Iterable<Map<dynamic, dynamic>> _maps(dynamic told) => told is List
+      ? told.whereType<Map<dynamic, dynamic>>()
+      : const <Map<dynamic, dynamic>>[];
 }
 
 class WayOfDelivery {
@@ -33,7 +43,9 @@ class WayOfDelivery {
         takesCash = told['takes_cash'] != false,
         isChosen = told['is_chosen'] == true,
         points = <PointOfACarrier>[
-          for (final Map<dynamic, dynamic> one in PartToBring._maps(told['points'])) PointOfACarrier._(one)
+          for (final Map<dynamic, dynamic> one
+              in PartToBring._maps(told['points']))
+            PointOfACarrier._(one)
         ];
 
   final int id;
@@ -51,7 +63,8 @@ class WayOfDelivery {
 
   static (String, String)? _between(String time) {
     final RegExpMatch? found =
-        RegExp(r'^(\d+)\s*to\s*(\d+)\s*working\s*days$', caseSensitive: false).firstMatch(time.trim());
+        RegExp(r'^(\d+)\s*to\s*(\d+)\s*working\s*days$', caseSensitive: false)
+            .firstMatch(time.trim());
     return found == null ? null : (found[1]!, found[2]!);
   }
 }
