@@ -65,14 +65,12 @@ class OrderDetailsService implements OrderDetailsServiceInterface {
   }
 
   @override
-  Future duePaymentByDigitalPayment(
-      int orderId,
-      String paymentMethod,
-      String? guestId,
-      String? orderDuePaymentNote,
-      String? currencyCode) async {
+  Future duePaymentByDigitalPayment(int orderId, String paymentMethod,
+      String? guestId, String? orderDuePaymentNote, String? currencyCode,
+      {String? paymentSeen}) async {
     return await orderDetailsRepositoryInterface.duePaymentByDigitalPayment(
-        orderId, paymentMethod, guestId, orderDuePaymentNote, currencyCode);
+        orderId, paymentMethod, guestId, orderDuePaymentNote, currencyCode,
+        paymentSeen: paymentSeen);
   }
 
   @override

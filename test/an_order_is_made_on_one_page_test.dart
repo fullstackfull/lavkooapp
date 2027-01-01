@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -74,6 +78,47 @@ class _Places extends _Answering implements LocationServiceInterface {
 /// The till: what was ordered, and how. It answers without an order, so that the page stays where it can be looked at.
 class _Till implements CheckoutServiceInterface {
   final List<({String? address, String? bill, double? change})> byCash = [];
+
+  /// What the shop answers to how a basket may be paid, and the addresses it was asked for.
+  Future<Map<String, dynamic>> Function()? howToPay;
+  final List<String?> askedFor = [];
+
+  String paymentStands = 'waiting';
+
+  /// What a start through a gateway is answered with, and what was sent with each.
+  Map<String, dynamic> refusal = const {'message': 'no'};
+  final List<(String?, String?)> started = [];
+
+  @override
+  Future<dynamic> waysToPay(
+      {String? addressId, String? couponCode, String? orderId}) async {
+    askedFor.add(addressId);
+    return answered(await howToPay!());
+  }
+
+  @override
+  Future<dynamic> stateOfPayment(String paymentId) async =>
+      answered(<String, dynamic>{'state': paymentStands});
+
+  @override
+  Future<dynamic> digitalPaymentPlaceOrder(
+      String? orderNote,
+      String? customerId,
+      String? addressId,
+      String? billingAddressId,
+      String? couponCode,
+      String? couponDiscount,
+      String? paymentMethod,
+      bool? isCheckCreateAccount,
+      String? password,
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{},
+      String? paymentSeen}) async {
+    started.add((paymentMethod, paymentSeen));
+    return ApiResponseModel<Response<dynamic>>.withError('no',
+        responseValue: Response<dynamic>(
+            requestOptions: RequestOptions(), statusCode: 403, data: refusal));
+  }
 
   @override
   Future<dynamic> getReferralAmount(String? amount) async =>
@@ -210,10 +255,11 @@ void main() {
     bool takesCash = true,
     List<PayLaterMethod> payLater = const [],
     bool isOnOnePage = true,
+    Future<Map<String, dynamic>> Function()? howToPay,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await SharedPreferences.getInstance();
-    till = _Till();
+    till = _Till()..howToPay = howToPay;
     addresses = _Addresses([...saved]);
     checkout = CheckoutController(checkoutServiceInterface: till);
 
@@ -228,6 +274,7 @@ void main() {
             },
           })
           ..cashOnDelivery = takesCash
+          ..asksForTheWaysToPay = howToPay != null
           ..digitalPayment = true
           ..paymentMethodImagePath = 'https://shop.example/gateway'
           ..paymentMethods = <PaymentMethods>[
@@ -492,5 +539,161 @@ void main() {
 
     await confirm(tester);
     expect(till.byCash, hasLength(1));
+  });
+
+  group('where the shop decides how a basket is paid', () {
+    Map<String, dynamic> way(String key, {bool isDefault = false}) =>
+        <String, dynamic>{
+          'key_name': key,
+          'additional_datas': <String, dynamic>{
+            'gateway_title': 'The $key',
+            'gateway_image': '',
+          },
+          'is_default': isDefault,
+        };
+    Map<String, dynamic> told(List<Map<String, dynamic>> ways,
+            {bool isBeingPaid = false}) =>
+        <String, dynamic>{
+          'seen': 'ZZ:ZZD:21.000',
+          'methods': ways,
+          'in_order': <String>[for (final row in ways) '${row['key_name']}'],
+          'is_being_paid': isBeingPaid,
+          'open_payment': isBeingPaid
+              ? <String, dynamic>{
+                  'payment_id': 'p-1',
+                  'amount': '21.000',
+                  'currency': 'ZZD',
+                }
+              : null,
+        };
+
+    testWidgets(
+        'its ways stand there with its own marked, and cash it left out is gone',
+        (tester) async {
+      await open(tester,
+          saved: [home],
+          howToPay: () async => told([
+                way('zigzag_pay'),
+                way('other_pay', isDefault: true),
+              ]));
+      await tester.pump();
+
+      expect(find.text('The zigzag_pay'), findsOneWidget);
+      expect(find.text('By card'), findsNothing);
+      expect(find.text(words('en', 'cash_on_delivery')), findsNothing);
+      expect(checkout.isCODChecked, isFalse);
+      expect(checkout.selectedDigitalPaymentMethodName, 'other_pay');
+      expect(till.askedFor.last, '12');
+    });
+
+    testWidgets(
+        'a right choice stands when the list is read anew, and only a wrong one goes',
+        (tester) async {
+      var ways = [way('other_pay', isDefault: true), way('zigzag_pay')];
+      await open(tester, saved: [home], howToPay: () async => told(ways));
+      await tester.pump();
+      await tester.tap(find.text('The zigzag_pay'));
+      await tester.pump();
+
+      ways = [
+        way('zigzag_pay'),
+        way('third_pay'),
+        way('other_pay', isDefault: true)
+      ];
+      await checkout.askHowToPay();
+      expect((
+        checkout.selectedDigitalPaymentMethodName,
+        checkout.paymentMethodIndex
+      ), (
+        'zigzag_pay',
+        0
+      ));
+
+      ways = [way('third_pay'), way('other_pay', isDefault: true)];
+      await checkout.askHowToPay();
+      expect((
+        checkout.selectedDigitalPaymentMethodName,
+        checkout.paymentMethodIndex
+      ), (
+        'other_pay',
+        1
+      ));
+    });
+
+    testWidgets('on a slow network the answer to an older question is not read',
+        (tester) async {
+      await open(tester,
+          saved: [home], howToPay: () async => told([way('zigzag_pay')]));
+      final slow = Completer<Map<String, dynamic>>();
+      till.howToPay = () => slow.future;
+      final older = checkout.askHowToPay();
+      till.howToPay = () async => told([way('other_pay')]);
+      await checkout.askHowToPay();
+      slow.complete(told([way('zigzag_pay')]));
+      await older;
+
+      expect(checkout.waysOfTheBasket!.inOrder, ['other_pay']);
+    });
+
+    testWidgets('no way to pay is said, and nothing else stands in for it',
+        (tester) async {
+      await open(tester, saved: [home], howToPay: () async => told([]));
+      await tester.pump();
+
+      expect(find.text(words('en', 'no_payment_method_available_right_now')),
+          findsOneWidget);
+      expect(find.text('By card'), findsNothing);
+      await confirm(tester);
+      expect(till.byCash, isEmpty);
+      expect(till.started, isEmpty);
+    });
+
+    testWidgets(
+        'an old choice is refused with what there is now, and nothing is paid',
+        (tester) async {
+      var ways = [way('zigzag_pay', isDefault: true)];
+      await open(tester, saved: [home], howToPay: () async => told(ways));
+      await tester.pump();
+      ways = [way('other_pay')];
+      till.refusal = <String, dynamic>{
+        'message': 'This way is not available',
+        'errors': [
+          {'code': 'payment-method', 'message': 'This way is not available'}
+        ],
+        'methods_available_now': ways,
+      };
+      await confirm(tester);
+
+      expect(till.started, [('zigzag_pay', 'ZZ:ZZD:21.000')]);
+      expect(find.text('The other_pay'), findsOneWidget);
+      expect(find.text('The zigzag_pay'), findsNothing);
+      expect(checkout.paymentMethodIndex, -1);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets(
+        'a payment that is undecided is waited for, and the page opens again when it failed',
+        (tester) async {
+      var isBeingPaid = true;
+      await open(tester,
+          saved: [home],
+          howToPay: () async => isBeingPaid
+              ? told([], isBeingPaid: true)
+              : told([way('zigzag_pay')]));
+      await tester.pump();
+
+      expect(find.byType(OpenPaymentNotice), findsOneWidget);
+      expect(find.textContaining('21.000'), findsOneWidget);
+      await confirm(tester);
+      expect(till.started, isEmpty);
+      expect(till.byCash, isEmpty);
+
+      isBeingPaid = false;
+      till.paymentStands = 'not_paid';
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.byType(OpenPaymentNotice), findsNothing);
+      expect(find.text('The zigzag_pay'), findsOneWidget);
+    });
   });
 }

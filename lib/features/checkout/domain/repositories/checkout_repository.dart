@@ -5,6 +5,7 @@ import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/checkout/domain/repositories/checkout_repository_interface.dart';
+import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/main.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
@@ -200,7 +201,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       bool? isCheckCreateAccount,
       String? password,
       {String? acceptedDocuments,
-      Map<String, String> marketingConsent = const <String, String>{}}) async {
+      Map<String, String> marketingConsent = const <String, String>{},
+      String? paymentSeen}) async {
     try {
       int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
       final response =
@@ -225,12 +227,45 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         // The order is made when the money arrives, so what was accepted has to start with the payment.
         if (acceptedDocuments != null && acceptedDocuments.isNotEmpty)
           'accepted_documents': acceptedDocuments,
+        if (paymentSeen != null) 'payment_seen': paymentSeen,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       final error = e as DioException;
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
           responseValue: (error.response));
+    }
+  }
+
+  @override
+  Future<ApiResponseModel> waysToPay(
+          {String? addressId, String? couponCode, String? orderId}) =>
+      _askAboutPaying(AppConstants.paymentOptions, <String, dynamic>{
+        'for': orderId == null ? 'basket' : 'order',
+        if (orderId != null) 'order_id': orderId,
+        if ((addressId ?? '').isNotEmpty) 'address_id': addressId,
+        if ((couponCode ?? '').isNotEmpty) 'coupon_code': couponCode,
+        'current_currency_code': PriceConverter.currencyCodeToSend(Get.context!),
+      });
+
+  @override
+  Future<ApiResponseModel> stateOfPayment(String paymentId) => _askAboutPaying(
+      '${AppConstants.paymentOptions}/payment/$paymentId',
+      const <String, dynamic>{});
+
+  /// Never out of the cache: what may be paid and what has been paid are of this moment.
+  Future<ApiResponseModel> _askAboutPaying(
+      String uri, Map<String, dynamic> about) async {
+    try {
+      return ApiResponseModel.withSuccess(
+          await dioClient!.get(uri, queryParameters: <String, dynamic>{
+        ...about,
+        'guest_id': Provider.of<AuthController>(Get.context!, listen: false)
+            .getGuestToken(),
+      }));
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e),
+          responseValue: e is DioException ? e.response : null);
     }
   }
 

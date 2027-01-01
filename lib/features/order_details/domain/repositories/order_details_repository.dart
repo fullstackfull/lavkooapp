@@ -215,7 +215,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
       String paymentMethod,
       String? guestId,
       String? orderDuePaymentNote,
-      String? currencyCode) async {
+      String? currencyCode,
+      {String? paymentSeen}) async {
     try {
       final response =
           await dioClient!.post(AppConstants.duePaymentByDigitalPayment, data: {
@@ -226,6 +227,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
         'order_due_payment_note': orderDuePaymentNote,
         'payment_request_from': 'app',
         'current_currency_code': currencyCode,
+        if (paymentSeen != null) 'payment_seen': paymentSeen,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {

@@ -4,6 +4,7 @@ import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_stage.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
@@ -31,7 +32,11 @@ class PaymentChoices extends StatelessWidget {
     this.amount,
     this.amountLabel,
     this.what,
+    this.inOrder,
   });
+
+  /// Every way by its key as the shop puts them, where it has said so; else the order this page has always had.
+  final List<String>? inOrder;
 
   /// What is to be paid, as it is written; null where the page says it itself.
   final String? amount;
@@ -79,9 +84,7 @@ class PaymentChoices extends StatelessWidget {
     String words(String key) => getTranslated(key, context) ?? key;
     Widget sign(IconData icon) => Icon(icon, size: 24, color: palette.primary);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (amount case final amount?)
-        PaymentStage(amount: amount, way: _way, label: amountLabel, what: what),
+    final cash = <Widget>[
       if (onCash != null) ...[
         LavkooChoice(
             title: words('cash_on_delivery'),
@@ -90,6 +93,8 @@ class PaymentChoices extends StatelessWidget {
             onTap: onCash),
         if (isCash && cashDetails != null) cashDetails!,
       ],
+    ];
+    final wallet = <Widget>[
       if (onWallet != null)
         LavkooChoice(
             title: words('pay_via_wallet'),
@@ -97,22 +102,8 @@ class PaymentChoices extends StatelessWidget {
             isChosen: isWallet,
             leading: sign(Icons.account_balance_wallet_outlined),
             onTap: onWallet),
-      if (online.isNotEmpty) ...[
-        if (onCash != null || onWallet != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-            child: Text(words('pay_via_online'),
-                style:
-                    tajawalHeavy.copyWith(fontSize: 15, color: palette.text)),
-          ),
-        for (final (place, method) in online)
-          LavkooChoice(
-            title: method.additionalDatas?.gatewayTitle ?? '',
-            isChosen: chosenOnline == place,
-            leading: GatewaySign(method, imagePath: imagePath),
-            onTap: () => onOnline?.call(place, method.keyName!),
-          ),
-      ],
+    ];
+    final transfer = <Widget>[
       if (offline.isNotEmpty) ...[
         LavkooChoice(
             title: words('pay_offline'),
@@ -130,8 +121,50 @@ class PaymentChoices extends StatelessWidget {
             ]),
           ),
       ],
+    ];
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (amount case final amount?)
+        PaymentStage(amount: amount, way: _way, label: amountLabel, what: what),
+      if (inOrder case final inOrder?)
+        for (final way in inOrder) ...?_named(way, cash, wallet, transfer)
+      else ...[
+        ...cash,
+        ...wallet,
+        if (online.isNotEmpty) ...[
+          if (onCash != null || onWallet != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+              child: Text(words('pay_via_online'),
+                  style:
+                      tajawalHeavy.copyWith(fontSize: 15, color: palette.text)),
+            ),
+          for (final (place, method) in online) _gateway(place, method),
+        ],
+        ...transfer,
+      ],
     ]);
   }
+
+  Widget _gateway(int place, PaymentMethods method) => LavkooChoice(
+        title: method.additionalDatas?.gatewayTitle ?? '',
+        isChosen: chosenOnline == place,
+        leading: GatewaySign(method, imagePath: imagePath),
+        onTap: () => onOnline?.call(place, method.keyName!),
+      );
+
+  /// What is drawn for one key of [inOrder]; nothing for a way this page was not given.
+  List<Widget>? _named(String way, List<Widget> cash, List<Widget> wallet,
+          List<Widget> transfer) =>
+      switch (way) {
+        PaymentOptions.cash => cash,
+        PaymentOptions.wallet => wallet,
+        PaymentOptions.transfer => transfer,
+        _ => [
+            for (final (place, method) in online)
+              if (method.keyName == way) _gateway(place, method),
+          ],
+      };
 }
 
 /// The mark of a way to pay online, on a small card of its own.
@@ -140,6 +173,11 @@ class GatewaySign extends StatelessWidget {
 
   final PaymentMethods method;
   final String? imagePath;
+
+  String get _image {
+    final String own = method.additionalDatas?.gatewayImage ?? '';
+    return own.isEmpty ? method.logoUrl ?? '$imagePath/' : '$imagePath/$own';
+  }
 
   @override
   Widget build(BuildContext context) => Container(
@@ -152,8 +190,6 @@ class GatewaySign extends StatelessWidget {
             borderRadius: BorderRadius.circular(9),
             border: Border.all(color: LavkooLook.of(context).garden.line)),
         child: CustomImageWidget(
-            image: '$imagePath/${method.additionalDatas?.gatewayImage ?? ''}',
-            drawnWidth: 52,
-            fit: BoxFit.contain),
+            image: _image, drawnWidth: 52, fit: BoxFit.contain),
       );
 }

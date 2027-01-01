@@ -121,6 +121,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   SplashController splashController =
       Provider.of<SplashController>(Get.context!, listen: false);
 
+  /// What the shop was asked about last: the address, the sum, the coupon and the money.
+  (int?, double, String, String?)? _askedFor;
+
   bool get _isTaxInside =>
       splashController.configModel?.systemTaxIncludeStatus == 1;
 
@@ -156,7 +159,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     // The payment list comes from the admin panel and the app caches the config, so it is re-read here.
     // Without this, a gateway switched off in the admin panel keeps appearing on the payment sheet
     // until the cache happens to expire, and the customer picks a method the server will refuse.
-    splashController.refreshPaymentMethods();
+    splashController.refreshPaymentMethods().then((_) {
+      if (!mounted) return;
+      _askedFor = null;
+      checkout.keepWhatWasChosen();
+    });
     Provider.of<ShippingController>(context, listen: false)
         .getChosenShippingMethod(context);
     if (splashController.configModel?.offlinePayment != null) {
@@ -201,6 +208,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final isAnother = !_isTaken && _isAnotherBasket(cart, checkout);
     if (!_isTaken && !isAnother) _reckon(cart, checkout, coupon);
     final isGuest = !Provider.of<AuthController>(context).isLoggedIn();
+    _askWhereItChanged(checkout, cart, coupon);
 
     return LavkooPage(
       screen: 'shop-checkout',
@@ -278,6 +286,23 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ],
     );
+  }
+
+  /// How it may be paid hangs on where it goes, what it comes to, its coupon and the money it is paid in: a change of one of them is a new question.
+  void _askWhereItChanged(CheckoutController checkout, CartController cart,
+      CouponController coupon) {
+    if (cart.cartLoading || checkout.isLoading) return;
+    final now = (
+      (checkout.deliveryAddress ?? checkout.billAddress)?.id,
+      _payableAmount,
+      coupon.isApplied ? coupon.couponCode : '',
+      PriceConverter.currencyCodeToSend(context),
+    );
+    if (now == _askedFor) return;
+    _askedFor = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkout.askHowToPay();
+    });
   }
 
   Widget _waysToPayHere(CheckoutController checkout) {
@@ -387,6 +412,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     if (_isLookingAgain || (!_isOnOnePage && !_isAddressed())) return;
 
     final checkout = Provider.of<CheckoutController>(context, listen: false);
+    if (checkout.waysOfTheBasket?.isBeingPaid ?? false) {
+      _warn('we_are_confirming_your_payment_do_not_pay_again');
+      return;
+    }
     if (checkout.isCheckCreateAccount &&
         !(passwordFormKey.currentState?.validate() ?? false)) {
       return;

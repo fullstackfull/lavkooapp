@@ -146,6 +146,21 @@ class PriceConverter {
         language: AmountInWords.languageOf(context));
   }
 
+  /// A sum the server wrote out in a currency of its own, such as a payment that was started in another shop: with the decimals it was written
+  /// with, because this market's money says nothing of that one.
+  static String sumAsTold(
+      BuildContext context, String sum, String currencyCode) {
+    final ConfigModel? configModel =
+        Provider.of<SplashController>(context, listen: false).configModel;
+
+    return StorefrontMoney.format(double.tryParse(sum),
+        currencyCode: currencyCode,
+        symbol: _symbolOf(configModel, currencyCode),
+        symbolOnRight: configModel?.currencySymbolPosition == 'right',
+        decimals: sum.contains('.') ? sum.split('.').last.length : 0,
+        language: AmountInWords.languageOf(context));
+  }
+
   // static String convertPrice(BuildContext context, double? price,
   //     {double? discount, String? discountType}) {
   //   if (discount != null && discountType != null) {

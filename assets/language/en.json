@@ -3188,5 +3188,9 @@
   "most_stars_first": "Most stars first",
   "fewest_stars_first": "Fewest stars first",
   "with_photos_first": "With photos first",
-  "bought_here": "Bought here"
+  "bought_here": "Bought here",
+  "storefront_name_eg": "Egypt",
+  "an_earlier_payment_is_still_being_confirmed": "An earlier payment is still being confirmed",
+  "do_not_pay_for_it_again": "Do not pay for it again.",
+  "check_again_now": "Check again now"
 }

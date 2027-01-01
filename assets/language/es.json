@@ -1202,5 +1202,9 @@
   "most_stars_first": "Con más estrellas primero",
   "fewest_stars_first": "Con menos estrellas primero",
   "with_photos_first": "Con fotos primero",
-  "bought_here": "Compra hecha aquí"
+  "bought_here": "Compra hecha aquí",
+  "storefront_name_eg": "Egipto",
+  "an_earlier_payment_is_still_being_confirmed": "Un pago anterior aún se está confirmando",
+  "do_not_pay_for_it_again": "No lo pagues otra vez.",
+  "check_again_now": "Comprobar ahora"
 }

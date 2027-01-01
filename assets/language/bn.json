@@ -1202,5 +1202,9 @@
   "most_stars_first": "বেশি তারকা আগে",
   "fewest_stars_first": "কম তারকা আগে",
   "with_photos_first": "ছবিসহ আগে",
-  "bought_here": "এখান থেকে কেনা"
+  "bought_here": "এখান থেকে কেনা",
+  "storefront_name_eg": "মিশর",
+  "an_earlier_payment_is_still_being_confirmed": "আগের একটি পেমেন্ট এখনও নিশ্চিত করা হচ্ছে",
+  "do_not_pay_for_it_again": "এর জন্য আবার পেমেন্ট করবেন না।",
+  "check_again_now": "এখন আবার দেখুন"
 }

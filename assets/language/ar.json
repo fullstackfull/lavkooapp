@@ -3244,5 +3244,9 @@
   "most_stars_first": "الأعلى تقييمًا أولًا",
   "fewest_stars_first": "الأقل تقييمًا أولًا",
   "with_photos_first": "المرفقة بصور أولًا",
-  "bought_here": "اشترى من هنا"
+  "bought_here": "اشترى من هنا",
+  "storefront_name_eg": "مصر",
+  "an_earlier_payment_is_still_being_confirmed": "دفعة سابقة ما زالت قيد التأكيد",
+  "do_not_pay_for_it_again": "لا تدفعها مرة أخرى.",
+  "check_again_now": "تحقق الآن"
 }

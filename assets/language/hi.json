@@ -1204,5 +1204,9 @@
   "most_stars_first": "ज़्यादा सितारे पहले",
   "fewest_stars_first": "कम सितारे पहले",
   "with_photos_first": "फ़ोटो वाली पहले",
-  "bought_here": "यहीं से खरीदा"
+  "bought_here": "यहीं से खरीदा",
+  "storefront_name_eg": "मिस्र",
+  "an_earlier_payment_is_still_being_confirmed": "पिछले एक भुगतान की पुष्टि अभी हो रही है",
+  "do_not_pay_for_it_again": "इसके लिए दोबारा भुगतान न करें।",
+  "check_again_now": "अभी फिर देखें"
 }
