@@ -54,6 +54,7 @@ final _twoParcels = {
         'shipment_number': 1,
         'status': 'delivered',
         'status_label': 'Delivered',
+        'sent_by': 'Bosta',
         'tracking_number': 'TR-771',
         'tracking_url': 'https://courier.test/TR-771',
         'items': [
@@ -107,6 +108,9 @@ void main() {
 
     expect(shop.asked.single.queryParameters,
         {'order_id': '100012', 'guest_id': '77'});
+    expect(find.text('Bosta'), findsOneWidget);
+    expect(find.text('Delivery company'), findsOneWidget,
+        reason: 'the second parcel names nobody');
     expect(find.byType(LavkooStatus), findsNWidgets(2));
     expect(find.text('Delivered'), findsOneWidget);
     expect(find.text('On the way'), findsOneWidget);
