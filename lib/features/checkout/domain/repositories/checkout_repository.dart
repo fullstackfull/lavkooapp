@@ -205,7 +205,8 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
       String? password,
       {String? acceptedDocuments,
       Map<String, String> marketingConsent = const <String, String>{},
-      String? paymentSeen}) async {
+      String? paymentSeen,
+      String? paymentPlan}) async {
     try {
       int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
       final response =
@@ -232,6 +233,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         if (acceptedDocuments != null && acceptedDocuments.isNotEmpty)
           'accepted_documents': acceptedDocuments,
         if (paymentSeen != null) 'payment_seen': paymentSeen,
+        if (paymentPlan != null) 'payment_plan': paymentPlan,
       });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
@@ -255,6 +257,26 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         if ((couponCode ?? '').isNotEmpty) 'coupon_code': couponCode,
         'current_currency_code': PriceConverter.currencyCodeToSend(Get.context!),
       });
+
+  /// Sent and not read, because the shop refreshes the basket on the way. What is in it is no part of the address.
+  @override
+  Future<ApiResponseModel> plansOf(String way,
+      {String? paymentSeen, String? addressId, String? couponCode}) async {
+    try {
+      return ApiResponseModel.withSuccess(await dioClient!
+          .post(AppConstants.plansToPayBy, data: <String, dynamic>{
+        'payment_method': way,
+        if (paymentSeen != null) 'payment_seen': paymentSeen,
+        if ((addressId ?? '').isNotEmpty) 'address_id': addressId,
+        if ((couponCode ?? '').isNotEmpty) 'coupon_code': couponCode,
+        'current_currency_code': PriceConverter.currencyCodeToSend(Get.context!),
+        'guest_id': Provider.of<AuthController>(Get.context!, listen: false)
+            .getGuestToken(),
+      }));
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
 
   @override
   Future<ApiResponseModel> stateOfPayment(String paymentId) => _askAboutPaying(

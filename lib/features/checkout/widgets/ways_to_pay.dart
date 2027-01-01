@@ -6,6 +6,7 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
+import 'package:syriapharmacy/features/checkout/widgets/plans_to_choose.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
@@ -127,6 +128,7 @@ class WaysToPay extends StatelessWidget {
       imagePath: config?.paymentMethodImagePath,
       chosenOnline: checkout.paymentMethodIndex,
       onOnline: checkout.setDigitalPaymentMethodName,
+      underTheChosen: const PlansToChoose(),
       offline: offline,
       isOffline: checkout.isOfflineChecked,
       onOffline: () => checkout.setOfflineChecked('offline'),

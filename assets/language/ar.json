@@ -3254,5 +3254,9 @@
   "your_email_address": "بريدك الإلكتروني",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "نرسل إليه الإيصال وأي جديد عن الدفعة.",
   "we_write_to_you_about_this_payment_at": "نراسلك بخصوص هذه الدفعة على",
-  "a_payment_of_yours_is_waiting": "لديك دفعة لم تكتمل"
+  "a_payment_of_yours_is_waiting": "لديك دفعة لم تكتمل",
+  "choose_the_plan_you_pay_by": "اختر خطة السداد",
+  "we_ask_the_company_for_its_plans": "نسأل الشركة عن خططها",
+  "pay_plan_total": "مجموع ما تدفعه",
+  "pay_plan_read_the_terms": "اقرأ الشروط"
 }

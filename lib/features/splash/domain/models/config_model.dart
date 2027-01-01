@@ -802,6 +802,9 @@ class PaymentMethods {
   /// What choosing it means, in one sentence of the shop.
   String? text;
 
+  /// Whether the shop may have plans of it to choose between.
+  bool hasPlans = false;
+
   /// Whether it is a wallet of the customer's and nothing else.
   bool get isAWallet => kinds.length == 1 && kinds.single == 'mobile_wallet';
 
@@ -815,6 +818,7 @@ class PaymentMethods {
       for (final dynamic kind in json['kinds'] as List? ?? const []) '$kind'
     ];
     text = json['text']?.toString();
+    hasPlans = json['has_plans'] == true;
     additionalDatas = json['additional_datas'] != null
         ? AdditionalDatas.fromJson(json['additional_datas'])
         : null;

@@ -3198,5 +3198,9 @@
   "your_email_address": "Your email address",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "We send you the receipt and any news about the payment.",
   "we_write_to_you_about_this_payment_at": "We write to you about this payment at",
-  "a_payment_of_yours_is_waiting": "You have a payment to finish"
+  "a_payment_of_yours_is_waiting": "You have a payment to finish",
+  "choose_the_plan_you_pay_by": "Choose your payment plan",
+  "we_ask_the_company_for_its_plans": "We are asking the company for its plans",
+  "pay_plan_total": "Total you pay",
+  "pay_plan_read_the_terms": "Read the terms"
 }

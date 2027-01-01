@@ -435,6 +435,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       }
       return;
     }
+    if (_hasPayment(checkout) && !await _hasItsPlan(checkout)) return;
     if (_isOnOnePage) {
       final isSettled = await _settleThePage(checkout);
       if (!isSettled || !mounted || !_isAddressed()) return;
@@ -449,9 +450,34 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       setState(() => _isLookingAgain = false);
       if (_isAnotherBasket(cart, checkout) || !_isAddressed()) return;
+      // An address that was written on this page may have brought another sum, and another sum has plans of its own.
+      if (!await _hasItsPlan(checkout)) return;
     }
 
     _pay(checkout);
+  }
+
+  /// A company with plans to choose between is not paid with before one is chosen. The customer is brought to them.
+  Future<bool> _hasItsPlan(CheckoutController checkout) async {
+    if (checkout.plansOfTheWay.isAsking) {
+      setState(() => _isLookingAgain = true);
+    }
+    final bool isSettled = await checkout.plansOfTheWay.areSettled();
+    if (!mounted) return false;
+    if (_isLookingAgain) setState(() => _isLookingAgain = false);
+    if (isSettled) return true;
+
+    _warn('choose_the_plan_you_pay_by');
+    if (_isOnOnePage) {
+      if (_waysToPay.currentContext case final ways?) {
+        await Scrollable.ensureVisible(ways,
+            duration: const Duration(milliseconds: 300));
+      }
+    } else {
+      _openSheet(PaymentMethodBottomSheetWidget(
+          onlyDigital: widget.onlyDigital, payableAmount: _payableAmount));
+    }
+    return false;
   }
 
   /// The one button does here what the pages of an address and of a way to pay do elsewhere. The way to pay is looked at first, so that no

@@ -24,6 +24,7 @@ class PaymentChoices extends StatelessWidget {
     this.imagePath,
     this.chosenOnline = -1,
     this.onOnline,
+    this.underTheChosen,
     this.offline = const [],
     this.isOffline = false,
     this.onOffline,
@@ -61,6 +62,9 @@ class PaymentChoices extends StatelessWidget {
   final String? imagePath;
   final int chosenOnline;
   final void Function(int place, String name)? onOnline;
+
+  /// What the chosen gateway still asks, right under its plate.
+  final Widget? underTheChosen;
 
   final List<OfflineMethods> offline;
   final bool isOffline;
@@ -183,13 +187,21 @@ class PaymentChoices extends StatelessWidget {
     return wallets.first.$1;
   }
 
-  Widget _gateway(int place, PaymentMethods method) => LavkooChoice(
-        title: method.additionalDatas?.gatewayTitle ?? '',
-        subtitle: method.text,
-        isChosen: chosenOnline == place,
-        leading: GatewaySign(method, imagePath: imagePath),
-        onTap: () => onOnline?.call(place, method.keyName!),
-      );
+  Widget _gateway(int place, PaymentMethods method) {
+    final Widget plate = LavkooChoice(
+      title: method.additionalDatas?.gatewayTitle ?? '',
+      subtitle: method.text,
+      isChosen: chosenOnline == place,
+      leading: GatewaySign(method, imagePath: imagePath),
+      onTap: () => onOnline?.call(place, method.keyName!),
+    );
+
+    return underTheChosen == null || chosenOnline != place
+        ? plate
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [plate, underTheChosen!]);
+  }
 
   /// What is drawn for one key of [inOrder]; nothing for a way this page was not given.
   List<Widget>? _named(String way, List<Widget> cash, List<Widget> wallet,

@@ -9,6 +9,8 @@ import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/plan_to_pay_by.dart';
+import 'package:syriapharmacy/features/checkout/controllers/plans_of_the_way.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
@@ -698,6 +700,7 @@ class CheckoutController with ChangeNotifier {
     _isChosenByTheCustomer = false;
     _questionsAboutPaying++;
     _config?.waysOfTheBasket = null;
+    plansOfTheWay.forget();
 
     isCODChecked = false;
     isWalletChecked = false;
@@ -729,10 +732,9 @@ class CheckoutController with ChangeNotifier {
     }
 
     final int question = ++_questionsAboutPaying;
-    final CouponController? coupon = Get.context?.read<CouponController?>();
     final ApiResponseModel answer = await checkoutServiceInterface.waysToPay(
-      addressId: (deliveryAddress ?? billAddress)?.id?.toString(),
-      couponCode: (coupon?.isApplied ?? false) ? coupon?.couponCode : null,
+      addressId: _addressToAskWith,
+      couponCode: _couponToAskWith,
     );
     if (question != _questionsAboutPaying) return;
 
@@ -743,6 +745,39 @@ class CheckoutController with ChangeNotifier {
       keepWhatWasChosen();
     }
   }
+
+  String? get _addressToAskWith =>
+      (deliveryAddress ?? billAddress)?.id?.toString();
+
+  String? get _couponToAskWith {
+    final CouponController? coupon = Get.context?.read<CouponController?>();
+    return (coupon?.isApplied ?? false) ? coupon?.couponCode : null;
+  }
+
+  /// The plans of the company that is chosen, where the shop has any.
+  late final PlansOfTheWay plansOfTheWay = PlansOfTheWay(
+      ask: (String way) async {
+        final ApiResponseModel answer = await checkoutServiceInterface.plansOf(
+            way,
+            paymentSeen: waysOfTheBasket?.seen,
+            addressId: _addressToAskWith,
+            couponCode: _couponToAskWith);
+        return answer.response?.statusCode == 200
+            ? answer.response?.data
+            : null;
+      },
+      onAnswer: notifyListeners);
+
+  void choosePlan(PlanToPayBy plan) {
+    plansOfTheWay.chosen = plan;
+    notifyListeners();
+  }
+
+  void _lookAtThePlans() => plansOfTheWay.lookAt(
+      waysOfTheBasket?.methods
+          ?.where((PaymentMethods way) => way.keyName == chosenWay)
+          .firstOrNull,
+      seen: waysOfTheBasket?.seen);
 
   /// The choice is kept as a place in a list, and the list may have been read anew: it is looked for by its name, and let go only where the shop
   /// no longer offers it.
@@ -762,6 +797,7 @@ class CheckoutController with ChangeNotifier {
           isOfflineChecked && options!.lets(PaymentOptions.transfer);
       if (!_isChosenByTheCustomer || !_hasAWay) _markTheWayOfTheShop(options!);
     }
+    _lookAtThePlans();
     notifyListeners();
   }
 
@@ -956,6 +992,7 @@ class CheckoutController with ChangeNotifier {
       _paymentMethodIndex = -1;
     }
     _isChosenByTheCustomer = notify;
+    _lookAtThePlans();
     AnalyticsReporter.checkoutPaymentChosen();
 
     if (notify) {
@@ -984,6 +1021,7 @@ class CheckoutController with ChangeNotifier {
     isWalletChecked = false;
 
     isOfflineChecked = false;
+    _lookAtThePlans();
 
     notifyListeners();
   }
@@ -1142,6 +1180,7 @@ class CheckoutController with ChangeNotifier {
       acceptedDocuments: _acceptedDocuments(),
       marketingConsent: marketingAnswer,
       paymentSeen: waysOfTheBasket?.seen,
+      paymentPlan: plansOfTheWay.chosen?.chosenBy,
     );
 
     final String? storefrontRefusal =
@@ -1220,6 +1259,9 @@ class CheckoutController with ChangeNotifier {
         snackBarType: SnackBarType.error,
       );
     }
+
+    // A plan that was refused is not sent a second time: the plans are asked for anew with the ways.
+    if (apiResponse.response?.statusCode == 403) plansOfTheWay.forget();
 
     // The shop refused what is no longer so and said what there is now: the page shows that, and the customer chooses again.
     if (PaymentOptions.ofARefusal(apiResponse.response?.data)

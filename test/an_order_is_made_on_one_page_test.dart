@@ -88,6 +88,18 @@ class _Till implements CheckoutServiceInterface {
   /// What a start through a gateway is answered with, and what was sent with each.
   Map<String, dynamic> refusal = const {'message': 'no'};
   final List<(String?, String?)> started = [];
+  final List<String?> withThePlan = [];
+
+  /// What the shop says of the plans of a way, and for which way and sum it was asked.
+  Future<Object?> Function()? plansAre;
+  final List<(String, String?)> askedForPlansOf = [];
+
+  @override
+  Future<dynamic> plansOf(String way,
+      {String? paymentSeen, String? addressId, String? couponCode}) async {
+    askedForPlansOf.add((way, paymentSeen));
+    return answered(await plansAre!());
+  }
 
   @override
   Future<dynamic> waysToPay(
@@ -116,8 +128,10 @@ class _Till implements CheckoutServiceInterface {
       String? password,
       {String? acceptedDocuments,
       Map<String, String> marketingConsent = const <String, String>{},
-      String? paymentSeen}) async {
+      String? paymentSeen,
+      String? paymentPlan}) async {
     started.add((paymentMethod, paymentSeen));
+    withThePlan.add(paymentPlan);
     return ApiResponseModel<Response<dynamic>>.withError('no',
         responseValue: Response<dynamic>(
             requestOptions: RequestOptions(), statusCode: 403, data: refusal));
@@ -657,6 +671,134 @@ void main() {
       await confirm(tester);
       expect(till.started, hasLength(1));
       expect(checkout.emailToSend, 'zainab@example.com');
+    });
+
+    group('a company that lends', () {
+      Map<String, dynamic> lender() => <String, dynamic>{
+            ...way('pay_later:zigzag'),
+            'has_plans': true,
+          };
+      Map<String, dynamic> plan(String number, {String? terms}) =>
+          <String, dynamic>{
+            'chosen_by': '$number~mark',
+            'line': '$number payments',
+            'total': <String, dynamic>{'text': 'ZZD 21.000'},
+            'fees_line': 'No fees',
+            'terms_url': terms,
+          };
+      Future<Object?> plans() async => <String, dynamic>{
+            'plans': [plan('4', terms: 'https://z.example/terms'), plan('6')]
+          };
+      Future<void> chooseIt(WidgetTester tester) async {
+        await tester.tap(find.text('The pay_later:zigzag'));
+        await tester.pump();
+        await tester.pump();
+      }
+
+      testWidgets(
+          'is not paid with before one of its plans is chosen, and that one goes with the payment',
+          (tester) async {
+        await open(tester,
+            saved: [home],
+            howToPay: () async => told([way('zigzag_pay'), lender()]));
+        till.plansAre = plans;
+        await tester.pump();
+        expect(till.askedForPlansOf, isEmpty, reason: 'nobody chose it yet');
+
+        await chooseIt(tester);
+        expect(till.askedForPlansOf, [('pay_later:zigzag', 'ZZ:ZZD:21.000')]);
+        expect(find.text('4 payments'), findsOneWidget);
+        expect(find.textContaining('No fees'), findsNWidgets(2));
+        expect(
+            find.text(words('en', 'pay_plan_read_the_terms')), findsOneWidget);
+        await confirm(tester);
+        expect(till.started, isEmpty);
+        expect(find.text(words('en', 'choose_the_plan_you_pay_by')),
+            findsNWidgets(2));
+        await tester.pump(const Duration(seconds: 5));
+
+        await tester.tap(find.text('6 payments'));
+        await tester.pump();
+        await confirm(tester);
+        expect(till.withThePlan, ['6~mark']);
+
+        await tester.pump();
+        expect(checkout.plansOfTheWay.chosen, isNull,
+            reason: 'the shop refused it');
+        expect(till.askedForPlansOf, hasLength(2));
+        await tester.pump(const Duration(seconds: 5));
+      });
+
+      testWidgets('lets its plan go with another way and with another sum',
+          (tester) async {
+        var sum = '21.000';
+        await open(tester,
+            saved: [home],
+            howToPay: () async => <String, dynamic>{
+                  ...told([way('zigzag_pay'), lender()]),
+                  'seen': 'ZZ:ZZD:$sum'
+                });
+        till.plansAre = plans;
+        await tester.pump();
+        await chooseIt(tester);
+        await tester.tap(find.text('6 payments'));
+        await tester.pump();
+        await checkout.askHowToPay();
+        expect(checkout.plansOfTheWay.chosen, isNotNull,
+            reason: 'the same sum keeps it');
+
+        sum = '19.000';
+        await checkout.askHowToPay();
+        await tester.pump();
+        expect(checkout.plansOfTheWay.chosen, isNull);
+        expect(
+            till.askedForPlansOf.last, ('pay_later:zigzag', 'ZZ:ZZD:19.000'));
+
+        await tester.tap(find.text('The zigzag_pay'));
+        await tester.pump();
+        expect(find.text('6 payments'), findsNothing);
+        await confirm(tester);
+        expect(till.withThePlan, [null]);
+      });
+
+      for (final (String why, Object? said) in <(String, Object?)>[
+        ('without plans', <String, dynamic>{'plans': <dynamic>[]}),
+        ('without an answer', null)
+      ]) {
+        testWidgets('$why is paid with on its own page', (tester) async {
+          await open(tester,
+              saved: [home], howToPay: () async => told([lender()]));
+          till.plansAre = () async => said;
+          await tester.pump();
+          await chooseIt(tester);
+          expect(find.text(words('en', 'choose_the_plan_you_pay_by')),
+              findsNothing);
+          await confirm(tester);
+          expect(till.started.single.$1, 'pay_later:zigzag');
+          expect(till.withThePlan, [null]);
+          await tester.pump(const Duration(seconds: 5));
+        });
+      }
+
+      testWidgets('is waited for where the customer is quicker',
+          (tester) async {
+        await open(tester,
+            saved: [home], howToPay: () async => told([lender()]));
+        final answer = Completer<Object?>();
+        till.plansAre = () => answer.future;
+        await tester.pump();
+        await chooseIt(tester);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        await confirm(tester);
+        expect(till.started, isEmpty);
+
+        answer.complete(await plans());
+        await tester.pump();
+        await tester.pump();
+        expect(till.started, isEmpty, reason: 'there is something to choose');
+        expect(find.text('4 payments'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 15));
+      });
     });
 
     testWidgets('no way to pay is said, and nothing else stands in for it',
