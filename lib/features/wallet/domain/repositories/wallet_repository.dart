@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:syriapharmacy/features/checkout/domain/email_with_the_payment.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -65,6 +66,7 @@ class WalletRepository implements WalletRepositoryInterface {
         'payment_method': paymentMethod,
         'payment_request_from': 'app',
         'amount': amount,
+        ...EmailWithThePayment.fields,
         'current_currency_code': PriceConverter.ownCurrencyCode(Get.context!) ??
             Provider.of<SplashController>(Get.context!, listen: false)
                 .myCurrency!

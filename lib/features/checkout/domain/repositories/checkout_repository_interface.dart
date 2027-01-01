@@ -60,7 +60,7 @@ abstract class CheckoutRepositoryInterface implements RepositoryInterface {
       {String? acceptedDocuments, Map<String, String> marketingConsent,
       String? paymentSeen});
 
-  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId});
+  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet});
 
   Future<dynamic> stateOfPayment(String paymentId);
 

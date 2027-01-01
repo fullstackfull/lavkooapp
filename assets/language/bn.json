@@ -1206,5 +1206,10 @@
   "storefront_name_eg": "মিশর",
   "an_earlier_payment_is_still_being_confirmed": "আগের একটি পেমেন্ট এখনও নিশ্চিত করা হচ্ছে",
   "do_not_pay_for_it_again": "এর জন্য আবার পেমেন্ট করবেন না।",
-  "check_again_now": "এখন আবার দেখুন"
+  "check_again_now": "এখন আবার দেখুন",
+  "all_wallets": "মোবাইল ওয়ালেট",
+  "go_on_with_it": "চালিয়ে যান",
+  "your_email_address": "আপনার ইমেইল ঠিকানা",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "আমরা আপনাকে রসিদ ও পেমেন্টের খবর পাঠাই।",
+  "we_write_to_you_about_this_payment_at": "এই পেমেন্ট সম্পর্কে আমরা আপনাকে লিখি"
 }

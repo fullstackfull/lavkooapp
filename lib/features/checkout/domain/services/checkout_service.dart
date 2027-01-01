@@ -67,9 +67,9 @@ class CheckoutService implements CheckoutServiceInterface {
   }
 
   @override
-  Future waysToPay({String? addressId, String? couponCode, String? orderId}) =>
+  Future waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet = false}) =>
       checkoutRepositoryInterface.waysToPay(
-          addressId: addressId, couponCode: couponCode, orderId: orderId);
+          addressId: addressId, couponCode: couponCode, orderId: orderId, isForTheWallet: isForTheWallet);
 
   @override
   Future stateOfPayment(String paymentId) =>

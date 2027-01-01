@@ -796,12 +796,25 @@ class PaymentMethods {
   /// Whether the shop marks it for a customer who has chosen none.
   bool isDefault = false;
 
+  /// What can be paid with through it, as the shop names it. Empty where the shop does not say.
+  List<String> kinds = const <String>[];
+
+  /// What choosing it means, in one sentence of the shop.
+  String? text;
+
+  /// Whether it is a wallet of the customer's and nothing else.
+  bool get isAWallet => kinds.length == 1 && kinds.single == 'mobile_wallet';
+
   PaymentMethods({this.keyName, this.additionalDatas});
 
   PaymentMethods.fromJson(Map<String, dynamic> json) {
     keyName = json['key_name'];
     logoUrl = json['logo_url']?.toString();
     isDefault = json['is_default'] == true;
+    kinds = <String>[
+      for (final dynamic kind in json['kinds'] as List? ?? const []) '$kind'
+    ];
+    text = json['text']?.toString();
     additionalDatas = json['additional_datas'] != null
         ? AdditionalDatas.fromJson(json['additional_datas'])
         : null;

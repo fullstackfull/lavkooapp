@@ -9,8 +9,10 @@ import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
+import 'package:syriapharmacy/features/checkout/widgets/email_of_the_customer.dart';
 import 'package:syriapharmacy/features/checkout/widgets/address_in_the_page.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
@@ -82,6 +84,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   final GlobalKey<AddressInThePageState> _address =
       GlobalKey<AddressInThePageState>();
   final GlobalKey _waysToPay = GlobalKey();
+  final GlobalKey _email = GlobalKey();
 
   /// Whether the address is written and the way to pay is chosen in this very page. It stays what it was when the page opened, whatever the
   /// shop says meanwhile.
@@ -268,6 +271,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   isMissing: _hasAskedWithoutPayment && !_hasPayment(checkout),
                   payableAmount: () => _payableAmount),
             ],
+            EmailOfTheCustomer(_emailAsked(checkout),
+                key: _email, way: checkout.chosenWay),
             if (!isGuest)
               CouponApplyWidget(
                   couponController: _couponField, orderAmount: _order),
@@ -420,6 +425,16 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         !(passwordFormKey.currentState?.validate() ?? false)) {
       return;
     }
+    if (_hasPayment(checkout) &&
+        !checkout.hasTheEmailFor(
+            _emailAsked(checkout), checkout.chosenWay)) {
+      _warn(checkout.emailFault!);
+      if (_email.currentContext case final email?) {
+        await Scrollable.ensureVisible(email,
+            alignment: .3, duration: const Duration(milliseconds: 300));
+      }
+      return;
+    }
     if (_isOnOnePage) {
       final isSettled = await _settleThePage(checkout);
       if (!isSettled || !mounted || !_isAddressed()) return;
@@ -492,6 +507,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     }
     return true;
   }
+
+  /// A guest who writes the address on this page writes an e-mail address in it, and is not asked for a second one.
+  EmailAsked? _emailAsked(CheckoutController checkout) => _isOnOnePage &&
+          _isGuest &&
+          checkout.deliveryAddress == null &&
+          checkout.billAddress == null
+      ? null
+      : checkout.waysOfTheBasket?.email;
 
   void _warn(String key) =>
       showCustomSnackBarWidget(getTranslated(key, Get.context!), Get.context!,

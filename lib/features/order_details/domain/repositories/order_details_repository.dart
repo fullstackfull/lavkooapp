@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:syriapharmacy/features/checkout/domain/email_with_the_payment.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -201,6 +202,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
         'order_id': orderId,
         'payment_method': paymentMethod,
         'bring_change_amount': bringChangeAmount,
+        ...EmailWithThePayment.fields,
         'guest_id': _guest,
       });
       return ApiResponseModel.withSuccess(response);
@@ -227,6 +229,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
         'order_due_payment_note': orderDuePaymentNote,
         'payment_request_from': 'app',
         'current_currency_code': currencyCode,
+        ...EmailWithThePayment.fields,
         if (paymentSeen != null) 'payment_seen': paymentSeen,
       });
       return ApiResponseModel.withSuccess(response);
@@ -247,6 +250,7 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
         'order_due_payment_note': orderDueNote,
         'method_id': methodId,
         'method_informations': base64.encode(utf8.encode(jsonEncode(written))),
+        ...EmailWithThePayment.fields,
         'guest_id': _guest,
       });
       return ApiResponseModel.withSuccess(response);
@@ -260,7 +264,11 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface {
       int orderId, String paymentMethod) async {
     try {
       final response = await dioClient!.post(AppConstants.duePaymentByWallet,
-          data: {'order_id': orderId, 'payment_method': paymentMethod});
+          data: <String, dynamic>{
+            'order_id': orderId,
+            'payment_method': paymentMethod,
+            ...EmailWithThePayment.fields,
+          });
       return ApiResponseModel.withSuccess(response);
     } catch (e) {
       return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));

@@ -68,7 +68,7 @@
     "family": "order_details",
     "kind": "sheet",
     "holds": {
-      "fields": 1,
+      "fields": 2,
       "opens": [
         "WalletPaymentWidget"
       ]

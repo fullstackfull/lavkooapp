@@ -139,15 +139,53 @@ class PaymentChoices extends StatelessWidget {
                   style:
                       tajawalHeavy.copyWith(fontSize: 15, color: palette.text)),
             ),
-          for (final (place, method) in online) _gateway(place, method),
+          for (final (place, method) in online)
+            ...?_gatewayOrItsGroup(place, method),
         ],
         ...transfer,
       ],
     ]);
   }
 
+  List<(int, PaymentMethods)> get _wallets => <(int, PaymentMethods)>[
+        for (final way in online)
+          if (way.$2.isAWallet) way,
+      ];
+
+  /// Wallets stand together under one name from the second on, where the first of them stands.
+  List<Widget>? _gatewayOrItsGroup(int place, PaymentMethods method) {
+    final wallets = _wallets;
+    if (!method.isAWallet || wallets.length < 2) {
+      return [_gateway(place, method)];
+    }
+    if (_firstOf(wallets) != place) return null;
+
+    return [
+      _Wallets(
+        isOneChosen: wallets.any((way) => way.$1 == chosenOnline),
+        signs: [
+          for (final (_, method) in wallets)
+            GatewaySign(method, imagePath: imagePath),
+        ],
+        children: [
+          for (final (place, method) in wallets) _gateway(place, method),
+        ],
+      ),
+    ];
+  }
+
+  int _firstOf(List<(int, PaymentMethods)> wallets) {
+    for (final String key in inOrder ?? const <String>[]) {
+      for (final (place, method) in wallets) {
+        if (method.keyName == key) return place;
+      }
+    }
+    return wallets.first.$1;
+  }
+
   Widget _gateway(int place, PaymentMethods method) => LavkooChoice(
         title: method.additionalDatas?.gatewayTitle ?? '',
+        subtitle: method.text,
         isChosen: chosenOnline == place,
         leading: GatewaySign(method, imagePath: imagePath),
         onTap: () => onOnline?.call(place, method.keyName!),
@@ -162,9 +200,77 @@ class PaymentChoices extends StatelessWidget {
         PaymentOptions.transfer => transfer,
         _ => [
             for (final (place, method) in online)
-              if (method.keyName == way) _gateway(place, method),
+              if (method.keyName == way) ...?_gatewayOrItsGroup(place, method),
           ],
       };
+}
+
+/// The wallets of the customer under one name, with the marks of all of them. Opening it chooses nothing.
+class _Wallets extends StatefulWidget {
+  const _Wallets(
+      {required this.isOneChosen, required this.signs, required this.children});
+
+  final bool isOneChosen;
+  final List<Widget> signs;
+  final List<Widget> children;
+
+  @override
+  State<_Wallets> createState() => _WalletsState();
+}
+
+class _WalletsState extends State<_Wallets> {
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = LavkooLook.of(context);
+    final bool isOpen = _isOpen || widget.isOneChosen;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      decoration: BoxDecoration(
+          color: look.garden.fill,
+          borderRadius: look.innerCorners,
+          border: Border.all(color: look.garden.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          button: true,
+          expanded: isOpen,
+          child: InkWell(
+            borderRadius: look.innerCorners,
+            onTap: widget.isOneChosen
+                ? null
+                : () => setState(() => _isOpen = !_isOpen),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(getTranslated('all_wallets', context)!,
+                            style: textBold.copyWith(
+                                fontSize: 15,
+                                height: 1.4,
+                                color: look.palette.text)),
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 6, runSpacing: 6, children: widget.signs),
+                      ]),
+                ),
+                const SizedBox(width: 10),
+                Icon(
+                    isOpen
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: look.palette.primary),
+              ]),
+            ),
+          ),
+        ),
+        if (isOpen) ...widget.children,
+      ]),
+    );
+  }
 }
 
 /// The mark of a way to pay online, on a small card of its own.

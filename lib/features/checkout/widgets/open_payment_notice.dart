@@ -7,6 +7,7 @@ import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/storefront/widgets/storefront_chooser_sheet.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
+import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_pane.dart';
@@ -17,12 +18,18 @@ import 'package:syriapharmacy/utill/custom_themes.dart';
 /// It asks the shop by itself, ever more seldom, and lets the page ask anew once the answer is there.
 class OpenPaymentNotice extends StatefulWidget {
   const OpenPaymentNotice(this.payment,
-      {super.key, required this.isOfThis, required this.onDecided});
+      {super.key,
+      required this.isOfThis,
+      required this.onDecided,
+      this.orderId});
 
   final OpenPayment payment;
 
   /// Whether it is for the basket on this page, which then offers no other way to pay. Another basket's only stands beside the ways.
   final bool isOfThis;
+
+  /// The order that is still to be paid, where it is for one.
+  final String? orderId;
 
   /// Its end is known: told whether it was paid, and the page asks the shop anew.
   final Future<void> Function(bool isPaid) onDecided;
@@ -120,6 +127,15 @@ class _OpenPaymentNoticeState extends State<OpenPaymentNotice> {
             Text(words('do_not_pay_for_it_again'),
                 style: textRegular.copyWith(
                     fontSize: 14, height: 1.6, color: palette.mutedText)),
+            if (widget.payment.page case final page?) ...[
+              const SizedBox(height: 12),
+              CustomButton(
+                  buttonText: words('go_on_with_it'),
+                  onTap: () => RouterHelper.getDigitalPaymentScreenRoute(
+                      url: page,
+                      orderId: widget.orderId,
+                      action: RouteAction.push)),
+            ],
             if (widget.isOfThis) ...[
               const SizedBox(height: 12),
               CustomButton(

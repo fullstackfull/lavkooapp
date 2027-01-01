@@ -24,7 +24,7 @@ abstract class CheckoutServiceInterface{
   Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password, {String? acceptedDocuments, Map<String, String> marketingConsent, String? paymentSeen});
 
   /// How this basket, or [orderId], may be paid here and now.
-  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId});
+  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet});
 
   /// What became of a payment that was started before.
   Future<dynamic> stateOfPayment(String paymentId);

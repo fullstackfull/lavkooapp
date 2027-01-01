@@ -25,7 +25,10 @@ class _Till implements CheckoutServiceInterface {
 
   @override
   Future<dynamic> waysToPay(
-      {String? addressId, String? couponCode, String? orderId}) async {
+      {String? addressId,
+      String? couponCode,
+      String? orderId,
+      bool isForTheWallet = false}) async {
     askedFor.add(orderId);
     return answered(told);
   }

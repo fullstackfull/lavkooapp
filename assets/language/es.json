@@ -1206,5 +1206,10 @@
   "storefront_name_eg": "Egipto",
   "an_earlier_payment_is_still_being_confirmed": "Un pago anterior aún se está confirmando",
   "do_not_pay_for_it_again": "No lo pagues otra vez.",
-  "check_again_now": "Comprobar ahora"
+  "check_again_now": "Comprobar ahora",
+  "all_wallets": "Monederos electrónicos",
+  "go_on_with_it": "Continuar",
+  "your_email_address": "Su correo electrónico",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "Te enviamos el recibo y cualquier novedad del pago.",
+  "we_write_to_you_about_this_payment_at": "Te escribimos sobre este pago a"
 }

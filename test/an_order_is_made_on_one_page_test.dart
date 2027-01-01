@@ -91,7 +91,10 @@ class _Till implements CheckoutServiceInterface {
 
   @override
   Future<dynamic> waysToPay(
-      {String? addressId, String? couponCode, String? orderId}) async {
+      {String? addressId,
+      String? couponCode,
+      String? orderId,
+      bool isForTheWallet = false}) async {
     askedFor.add(addressId);
     return answered(await howToPay!());
   }
@@ -633,6 +636,27 @@ void main() {
       await older;
 
       expect(checkout.waysOfTheBasket!.inOrder, ['other_pay']);
+    });
+
+    testWidgets(
+        'nothing starts before the e-mail address the shop asks for is written',
+        (tester) async {
+      await open(tester,
+          saved: [home],
+          howToPay: () async => <String, dynamic>{
+                ...told([way('zigzag_pay', isDefault: true)]),
+                'customer_email': <String, dynamic>{'for_every_way': true},
+              });
+      await tester.pump();
+      await confirm(tester);
+
+      expect(till.started, isEmpty);
+      expect(find.text(words('en', 'email_is_required')), findsWidgets);
+
+      await write(tester, 'your_email_address', 'zainab@example.com');
+      await confirm(tester);
+      expect(till.started, hasLength(1));
+      expect(checkout.emailToSend, 'zainab@example.com');
     });
 
     testWidgets('no way to pay is said, and nothing else stands in for it',

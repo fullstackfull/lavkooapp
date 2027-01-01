@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:syriapharmacy/features/checkout/domain/email_with_the_payment.dart';
 import 'package:syriapharmacy/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriapharmacy/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
@@ -47,6 +48,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
         'password': password,
         'bring_change_amount': cashChangeAmount,
         'current_currency_code': currentCurrencyCode,
+        ...EmailWithThePayment.fields,
         ...marketingConsent,
       };
 
@@ -140,6 +142,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
             : '1',
         'is_check_create_account': isCheckAccount.toString(),
         'password': password ?? '',
+        ...EmailWithThePayment.fields,
         ...marketingConsent,
       });
       if (acceptedDocuments != null && acceptedDocuments.isNotEmpty) {
@@ -168,7 +171,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     int isCheckAccount = isCheckCreateAccount! ? 1 : 0;
     try {
       final response = await dioClient!.get(
-        '${AppConstants.walletPayment}?address_id=$addressID&coupon_code=$couponCode&coupon_discount=$couponDiscountAmount&billing_address_id=$billingAddressId&order_note=$orderNote&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}&is_guest=${Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn() ? 0 : 1}&is_check_create_account=$isCheckAccount&password=$password${(acceptedDocuments == null || acceptedDocuments.isEmpty) ? '' : '&accepted_documents=${Uri.encodeQueryComponent(acceptedDocuments)}'}',
+        '${AppConstants.walletPayment}?address_id=$addressID&coupon_code=$couponCode&coupon_discount=$couponDiscountAmount&billing_address_id=$billingAddressId&order_note=$orderNote&guest_id=${Provider.of<AuthController>(Get.context!, listen: false).getGuestToken()}&is_guest=${Provider.of<AuthController>(Get.context!, listen: false).isLoggedIn() ? 0 : 1}&is_check_create_account=$isCheckAccount&password=$password${(acceptedDocuments == null || acceptedDocuments.isEmpty) ? '' : '&accepted_documents=${Uri.encodeQueryComponent(acceptedDocuments)}'}${EmailWithThePayment.inTheAddress}',
         options: _attempt(idempotencyKey),
       );
       return _whatBecameOfTheOrder(response);
@@ -223,6 +226,7 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
             .isLoggedIn(),
         'is_check_create_account': isCheckAccount.toString(),
         'password': password,
+        ...EmailWithThePayment.fields,
         ...marketingConsent,
         // The order is made when the money arrives, so what was accepted has to start with the payment.
         if (acceptedDocuments != null && acceptedDocuments.isNotEmpty)
@@ -239,9 +243,13 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
 
   @override
   Future<ApiResponseModel> waysToPay(
-          {String? addressId, String? couponCode, String? orderId}) =>
+          {String? addressId, String? couponCode, String? orderId, bool isForTheWallet = false}) =>
       _askAboutPaying(AppConstants.paymentOptions, <String, dynamic>{
-        'for': orderId == null ? 'basket' : 'order',
+        'for': isForTheWallet
+            ? 'wallet'
+            : orderId == null
+                ? 'basket'
+                : 'order',
         if (orderId != null) 'order_id': orderId,
         if ((addressId ?? '').isNotEmpty) 'address_id': addressId,
         if ((couponCode ?? '').isNotEmpty) 'coupon_code': couponCode,

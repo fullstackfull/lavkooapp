@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
@@ -511,6 +512,8 @@ class CheckoutController with ChangeNotifier {
       _endAttempt();
 
       ApiChecker.checkApi(apiResponse);
+      // What the shop asks for before one pays may have changed since this page was opened.
+      unawaited(askHowToPay());
     }
 
     notifyListeners();
@@ -779,6 +782,60 @@ class CheckoutController with ChangeNotifier {
         options.methods!.indexWhere((way) => way.keyName == marked);
     selectedDigitalPaymentMethodName = _paymentMethodIndex == -1 ? '' : marked;
     _isChosenByTheCustomer = false;
+  }
+
+  /// What is written where the market asks for an e-mail address. It goes with the payment and is kept nowhere else.
+  final TextEditingController emailController = TextEditingController();
+
+  String? _emailFault;
+
+  /// What is wrong with it, by its key.
+  String? get emailFault => _emailFault;
+
+  String? _emailToSend;
+
+  /// What goes with the payment that starts next; null where the shop asks for none or has it.
+  String? get emailToSend => _emailToSend;
+
+  void forgetTheFaultOfTheEmail() {
+    if (_emailFault == null) return;
+    _emailFault = null;
+    notifyListeners();
+  }
+
+  /// Whether paying by [way] may start, as far as the e-mail address goes. Where it may not, the field says why.
+  bool hasTheEmailFor(EmailAsked? asked, String? way) {
+    final bool isToBeWritten =
+        asked != null && asked.known == null && asked.isFor(way);
+    final String written = emailController.text.trim();
+    _emailFault = isToBeWritten ? EmailAsked.faultOf(written) : null;
+    _emailToSend = isToBeWritten && _emailFault == null ? written : null;
+    notifyListeners();
+
+    return _emailFault == null;
+  }
+
+  /// The way that is chosen for this basket, by its key.
+  String? get chosenWay => isCODChecked
+      ? PaymentOptions.cash
+      : isWalletChecked
+          ? PaymentOptions.wallet
+          : isOfflineChecked
+              ? PaymentOptions.transfer
+              : _paymentMethodIndex == -1
+                  ? null
+                  : selectedDigitalPaymentMethodName;
+
+  /// What money may be added to the wallet with. Null where the market is not asked, or the answer did not come.
+  Future<PaymentOptions?> waysOfTheWallet() async {
+    if (!(_config?.asksForTheWaysToPay ?? false)) return null;
+    final ApiResponseModel answer =
+        await checkoutServiceInterface.waysToPay(isForTheWallet: true);
+    final dynamic told = answer.response?.data;
+
+    return answer.response?.statusCode == 200 && told is Map
+        ? PaymentOptions.fromJson(told)
+        : null;
   }
 
   /// How what is still owed of an order may be paid. Null where the market is not asked, or the answer did not come.
@@ -1205,6 +1262,10 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void clearData() {
+    emailController.clear();
+    _emailFault = null;
+    _emailToSend = null;
+
     orderNoteController.clear();
 
     passwordController.clear();

@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 
 /// A payment the customer has started and nobody can say the end of yet, in the money and the shop it was started in.
@@ -14,6 +15,10 @@ class OpenPayment {
   String get currency => '${_told['currency'] ?? ''}';
 
   String? get market => _told['market']?.toString();
+
+  /// Where it can still be paid: the same code, the same number or the same request again. Null where there is nothing to open.
+  String? get page =>
+      '${_told['page'] ?? ''}'.isEmpty ? null : '${_told['page']}';
 
   static OpenPayment? fromJson(dynamic told) =>
       told is Map && '${told['payment_id'] ?? ''}'.isNotEmpty
@@ -32,6 +37,7 @@ class PaymentOptions {
     this.marked,
     this.seen,
     this.openPayment,
+    this.email,
     this.isBeingPaid = false,
   });
 
@@ -54,6 +60,9 @@ class PaymentOptions {
   final String? seen;
 
   final OpenPayment? openPayment;
+
+  /// Null where the market asks for no e-mail address.
+  final EmailAsked? email;
 
   /// Whether [openPayment] is for this very basket or order, which is then not paid a second time.
   final bool isBeingPaid;
@@ -78,6 +87,7 @@ class PaymentOptions {
           ?.keyName,
       seen: json['seen']?.toString(),
       openPayment: OpenPayment.fromJson(json['open_payment']),
+      email: EmailAsked.fromJson(json['customer_email']),
       isBeingPaid: json['is_being_paid'] == true,
     );
   }
