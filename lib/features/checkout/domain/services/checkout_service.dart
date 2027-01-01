@@ -49,7 +49,9 @@ class CheckoutService implements CheckoutServiceInterface {
       bool? isCheckCreateAccount,
       String? password,
       {String? acceptedDocuments,
-      Map<String, String> marketingConsent = const <String, String>{}}) async {
+      Map<String, String> marketingConsent = const <String, String>{},
+      String? paymentSeen,
+      String? paymentPlan}) async {
     return await checkoutRepositoryInterface.digitalPaymentPlaceOrder(
         orderNote,
         customerId,
@@ -61,8 +63,24 @@ class CheckoutService implements CheckoutServiceInterface {
         isCheckCreateAccount,
         password,
         acceptedDocuments: acceptedDocuments,
-        marketingConsent: marketingConsent);
+        marketingConsent: marketingConsent,
+        paymentSeen: paymentSeen,
+        paymentPlan: paymentPlan);
   }
+
+  @override
+  Future waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet = false}) =>
+      checkoutRepositoryInterface.waysToPay(
+          addressId: addressId, couponCode: couponCode, orderId: orderId, isForTheWallet: isForTheWallet);
+
+  @override
+  Future plansOf(String way, {String? paymentSeen, String? addressId, String? couponCode}) =>
+      checkoutRepositoryInterface.plansOf(way,
+          paymentSeen: paymentSeen, addressId: addressId, couponCode: couponCode);
+
+  @override
+  Future stateOfPayment(String paymentId) =>
+      checkoutRepositoryInterface.stateOfPayment(paymentId);
 
   @override
   Future offlinePaymentList() async {

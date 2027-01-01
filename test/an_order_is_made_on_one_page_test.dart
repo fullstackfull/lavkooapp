@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
+import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -74,6 +79,64 @@ class _Places extends _Answering implements LocationServiceInterface {
 /// The till: what was ordered, and how. It answers without an order, so that the page stays where it can be looked at.
 class _Till implements CheckoutServiceInterface {
   final List<({String? address, String? bill, double? change})> byCash = [];
+
+  /// What the shop answers to how a basket may be paid, and the addresses it was asked for.
+  Future<Map<String, dynamic>> Function()? howToPay;
+  final List<String?> askedFor = [];
+
+  String paymentStands = 'waiting';
+
+  /// What a start through a gateway is answered with, and what was sent with each.
+  Map<String, dynamic> refusal = const {'message': 'no'};
+  final List<(String?, String?)> started = [];
+  final List<String?> withThePlan = [];
+
+  /// What the shop says of the plans of a way, and for which way and sum it was asked.
+  Future<Object?> Function()? plansAre;
+  final List<(String, String?)> askedForPlansOf = [];
+
+  @override
+  Future<dynamic> plansOf(String way,
+      {String? paymentSeen, String? addressId, String? couponCode}) async {
+    askedForPlansOf.add((way, paymentSeen));
+    return answered(await plansAre!());
+  }
+
+  @override
+  Future<dynamic> waysToPay(
+      {String? addressId,
+      String? couponCode,
+      String? orderId,
+      bool isForTheWallet = false}) async {
+    askedFor.add(addressId);
+    return answered(await howToPay!());
+  }
+
+  @override
+  Future<dynamic> stateOfPayment(String paymentId) async =>
+      answered(<String, dynamic>{'state': paymentStands});
+
+  @override
+  Future<dynamic> digitalPaymentPlaceOrder(
+      String? orderNote,
+      String? customerId,
+      String? addressId,
+      String? billingAddressId,
+      String? couponCode,
+      String? couponDiscount,
+      String? paymentMethod,
+      bool? isCheckCreateAccount,
+      String? password,
+      {String? acceptedDocuments,
+      Map<String, String> marketingConsent = const <String, String>{},
+      String? paymentSeen,
+      String? paymentPlan}) async {
+    started.add((paymentMethod, paymentSeen));
+    withThePlan.add(paymentPlan);
+    return ApiResponseModel<Response<dynamic>>.withError('no',
+        responseValue: Response<dynamic>(
+            requestOptions: RequestOptions(), statusCode: 403, data: refusal));
+  }
 
   @override
   Future<dynamic> getReferralAmount(String? amount) async =>
@@ -210,10 +273,11 @@ void main() {
     bool takesCash = true,
     List<PayLaterMethod> payLater = const [],
     bool isOnOnePage = true,
+    Future<Map<String, dynamic>> Function()? howToPay,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await SharedPreferences.getInstance();
-    till = _Till();
+    till = _Till()..howToPay = howToPay;
     addresses = _Addresses([...saved]);
     checkout = CheckoutController(checkoutServiceInterface: till);
 
@@ -228,6 +292,7 @@ void main() {
             },
           })
           ..cashOnDelivery = takesCash
+          ..asksForTheWaysToPay = howToPay != null
           ..digitalPayment = true
           ..paymentMethodImagePath = 'https://shop.example/gateway'
           ..paymentMethods = <PaymentMethods>[
@@ -492,5 +557,310 @@ void main() {
 
     await confirm(tester);
     expect(till.byCash, hasLength(1));
+  });
+
+  group('where the shop decides how a basket is paid', () {
+    Map<String, dynamic> way(String key, {bool isDefault = false}) =>
+        <String, dynamic>{
+          'key_name': key,
+          'additional_datas': <String, dynamic>{
+            'gateway_title': 'The $key',
+            'gateway_image': '',
+          },
+          'is_default': isDefault,
+        };
+    Map<String, dynamic> told(List<Map<String, dynamic>> ways,
+            {bool isBeingPaid = false}) =>
+        <String, dynamic>{
+          'seen': 'ZZ:ZZD:21.000',
+          'methods': ways,
+          'in_order': <String>[for (final row in ways) '${row['key_name']}'],
+          'is_being_paid': isBeingPaid,
+          'open_payment': isBeingPaid
+              ? <String, dynamic>{
+                  'payment_id': 'p-1',
+                  'amount': '21.000',
+                  'currency': 'ZZD',
+                }
+              : null,
+        };
+
+    testWidgets(
+        'its ways stand there with its own marked, and cash it left out is gone',
+        (tester) async {
+      await open(tester,
+          saved: [home],
+          howToPay: () async => told([
+                way('zigzag_pay'),
+                way('other_pay', isDefault: true),
+              ]));
+      await tester.pump();
+
+      expect(find.text('The zigzag_pay'), findsOneWidget);
+      expect(find.text('By card'), findsNothing);
+      expect(find.text(words('en', 'cash_on_delivery')), findsNothing);
+      expect(checkout.isCODChecked, isFalse);
+      expect(checkout.selectedDigitalPaymentMethodName, 'other_pay');
+      expect(till.askedFor.last, '12');
+    });
+
+    testWidgets(
+        'a right choice stands when the list is read anew, and only a wrong one goes',
+        (tester) async {
+      var ways = [way('other_pay', isDefault: true), way('zigzag_pay')];
+      await open(tester, saved: [home], howToPay: () async => told(ways));
+      await tester.pump();
+      await tester.tap(find.text('The zigzag_pay'));
+      await tester.pump();
+
+      ways = [
+        way('zigzag_pay'),
+        way('third_pay'),
+        way('other_pay', isDefault: true)
+      ];
+      await checkout.askHowToPay();
+      expect((
+        checkout.selectedDigitalPaymentMethodName,
+        checkout.paymentMethodIndex
+      ), (
+        'zigzag_pay',
+        0
+      ));
+
+      ways = [way('third_pay'), way('other_pay', isDefault: true)];
+      await checkout.askHowToPay();
+      expect((
+        checkout.selectedDigitalPaymentMethodName,
+        checkout.paymentMethodIndex
+      ), (
+        'other_pay',
+        1
+      ));
+    });
+
+    testWidgets('on a slow network the answer to an older question is not read',
+        (tester) async {
+      await open(tester,
+          saved: [home], howToPay: () async => told([way('zigzag_pay')]));
+      final slow = Completer<Map<String, dynamic>>();
+      till.howToPay = () => slow.future;
+      final older = checkout.askHowToPay();
+      till.howToPay = () async => told([way('other_pay')]);
+      await checkout.askHowToPay();
+      slow.complete(told([way('zigzag_pay')]));
+      await older;
+
+      expect(checkout.waysOfTheBasket!.inOrder, ['other_pay']);
+    });
+
+    testWidgets(
+        'nothing starts before the e-mail address the shop asks for is written',
+        (tester) async {
+      await open(tester,
+          saved: [home],
+          howToPay: () async => <String, dynamic>{
+                ...told([way('zigzag_pay', isDefault: true)]),
+                'customer_email': <String, dynamic>{'for_every_way': true},
+              });
+      await tester.pump();
+      await confirm(tester);
+
+      expect(till.started, isEmpty);
+      expect(find.text(words('en', 'email_is_required')), findsWidgets);
+
+      await write(tester, 'your_email_address', 'zainab@example.com');
+      await confirm(tester);
+      expect(till.started, hasLength(1));
+      expect(checkout.emailToSend, 'zainab@example.com');
+    });
+
+    group('a company that lends', () {
+      Map<String, dynamic> lender() => <String, dynamic>{
+            ...way('pay_later:zigzag'),
+            'has_plans': true,
+          };
+      Map<String, dynamic> plan(String number, {String? terms}) =>
+          <String, dynamic>{
+            'chosen_by': '$number~mark',
+            'line': '$number payments',
+            'total': <String, dynamic>{'text': 'ZZD 21.000'},
+            'fees_line': 'No fees',
+            'terms_url': terms,
+          };
+      Future<Object?> plans() async => <String, dynamic>{
+            'plans': [plan('4', terms: 'https://z.example/terms'), plan('6')]
+          };
+      Future<void> chooseIt(WidgetTester tester) async {
+        await tester.tap(find.text('The pay_later:zigzag'));
+        await tester.pump();
+        await tester.pump();
+      }
+
+      testWidgets(
+          'is not paid with before one of its plans is chosen, and that one goes with the payment',
+          (tester) async {
+        await open(tester,
+            saved: [home],
+            howToPay: () async => told([way('zigzag_pay'), lender()]));
+        till.plansAre = plans;
+        await tester.pump();
+        expect(till.askedForPlansOf, isEmpty, reason: 'nobody chose it yet');
+
+        await chooseIt(tester);
+        expect(till.askedForPlansOf, [('pay_later:zigzag', 'ZZ:ZZD:21.000')]);
+        expect(find.text('4 payments'), findsOneWidget);
+        expect(find.textContaining('No fees'), findsNWidgets(2));
+        expect(
+            find.text(words('en', 'pay_plan_read_the_terms')), findsOneWidget);
+        await confirm(tester);
+        expect(till.started, isEmpty);
+        expect(find.text(words('en', 'choose_the_plan_you_pay_by')),
+            findsNWidgets(2));
+        await tester.pump(const Duration(seconds: 5));
+
+        await tester.tap(find.text('6 payments'));
+        await tester.pump();
+        await confirm(tester);
+        expect(till.withThePlan, ['6~mark']);
+
+        await tester.pump();
+        expect(checkout.plansOfTheWay.chosen, isNull,
+            reason: 'the shop refused it');
+        expect(till.askedForPlansOf, hasLength(2));
+        await tester.pump(const Duration(seconds: 5));
+      });
+
+      testWidgets('lets its plan go with another way and with another sum',
+          (tester) async {
+        var sum = '21.000';
+        await open(tester,
+            saved: [home],
+            howToPay: () async => <String, dynamic>{
+                  ...told([way('zigzag_pay'), lender()]),
+                  'seen': 'ZZ:ZZD:$sum'
+                });
+        till.plansAre = plans;
+        await tester.pump();
+        await chooseIt(tester);
+        await tester.tap(find.text('6 payments'));
+        await tester.pump();
+        await checkout.askHowToPay();
+        expect(checkout.plansOfTheWay.chosen, isNotNull,
+            reason: 'the same sum keeps it');
+
+        sum = '19.000';
+        await checkout.askHowToPay();
+        await tester.pump();
+        expect(checkout.plansOfTheWay.chosen, isNull);
+        expect(
+            till.askedForPlansOf.last, ('pay_later:zigzag', 'ZZ:ZZD:19.000'));
+
+        await tester.tap(find.text('The zigzag_pay'));
+        await tester.pump();
+        expect(find.text('6 payments'), findsNothing);
+        await confirm(tester);
+        expect(till.withThePlan, [null]);
+      });
+
+      for (final (String why, Object? said) in <(String, Object?)>[
+        ('without plans', <String, dynamic>{'plans': <dynamic>[]}),
+        ('without an answer', null)
+      ]) {
+        testWidgets('$why is paid with on its own page', (tester) async {
+          await open(tester,
+              saved: [home], howToPay: () async => told([lender()]));
+          till.plansAre = () async => said;
+          await tester.pump();
+          await chooseIt(tester);
+          expect(find.text(words('en', 'choose_the_plan_you_pay_by')),
+              findsNothing);
+          await confirm(tester);
+          expect(till.started.single.$1, 'pay_later:zigzag');
+          expect(till.withThePlan, [null]);
+          await tester.pump(const Duration(seconds: 5));
+        });
+      }
+
+      testWidgets('is waited for where the customer is quicker',
+          (tester) async {
+        await open(tester,
+            saved: [home], howToPay: () async => told([lender()]));
+        final answer = Completer<Object?>();
+        till.plansAre = () => answer.future;
+        await tester.pump();
+        await chooseIt(tester);
+        expect(find.byType(LavkooBones), findsOneWidget);
+        await confirm(tester);
+        expect(till.started, isEmpty);
+
+        answer.complete(await plans());
+        await tester.pump();
+        await tester.pump();
+        expect(till.started, isEmpty, reason: 'there is something to choose');
+        expect(find.text('4 payments'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 15));
+      });
+    });
+
+    testWidgets('no way to pay is said, and nothing else stands in for it',
+        (tester) async {
+      await open(tester, saved: [home], howToPay: () async => told([]));
+      await tester.pump();
+
+      expect(find.text(words('en', 'no_payment_method_available_right_now')),
+          findsOneWidget);
+      expect(find.text('By card'), findsNothing);
+      await confirm(tester);
+      expect(till.byCash, isEmpty);
+      expect(till.started, isEmpty);
+    });
+
+    testWidgets(
+        'an old choice is refused with what there is now, and nothing is paid',
+        (tester) async {
+      var ways = [way('zigzag_pay', isDefault: true)];
+      await open(tester, saved: [home], howToPay: () async => told(ways));
+      await tester.pump();
+      ways = [way('other_pay')];
+      till.refusal = <String, dynamic>{
+        'message': 'This way is not available',
+        'errors': [
+          {'code': 'payment-method', 'message': 'This way is not available'}
+        ],
+        'methods_available_now': ways,
+      };
+      await confirm(tester);
+
+      expect(till.started, [('zigzag_pay', 'ZZ:ZZD:21.000')]);
+      expect(find.text('The other_pay'), findsOneWidget);
+      expect(find.text('The zigzag_pay'), findsNothing);
+      expect(checkout.paymentMethodIndex, -1);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets(
+        'a payment that is undecided is waited for, and the page opens again when it failed',
+        (tester) async {
+      var isBeingPaid = true;
+      await open(tester,
+          saved: [home],
+          howToPay: () async => isBeingPaid
+              ? told([], isBeingPaid: true)
+              : told([way('zigzag_pay')]));
+      await tester.pump();
+
+      expect(find.byType(OpenPaymentNotice), findsOneWidget);
+      expect(find.textContaining('21.000'), findsOneWidget);
+      await confirm(tester);
+      expect(till.started, isEmpty);
+      expect(till.byCash, isEmpty);
+
+      isBeingPaid = false;
+      till.paymentStands = 'not_paid';
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.byType(OpenPaymentNotice), findsNothing);
+      expect(find.text('The zigzag_pay'), findsOneWidget);
+    });
   });
 }

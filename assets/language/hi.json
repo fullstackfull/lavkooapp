@@ -1204,5 +1204,19 @@
   "most_stars_first": "ज़्यादा सितारे पहले",
   "fewest_stars_first": "कम सितारे पहले",
   "with_photos_first": "फ़ोटो वाली पहले",
-  "bought_here": "यहीं से खरीदा"
+  "bought_here": "यहीं से खरीदा",
+  "storefront_name_eg": "मिस्र",
+  "an_earlier_payment_is_still_being_confirmed": "पिछले एक भुगतान की पुष्टि अभी हो रही है",
+  "do_not_pay_for_it_again": "इसके लिए दोबारा भुगतान न करें।",
+  "check_again_now": "अभी फिर देखें",
+  "all_wallets": "मोबाइल वॉलेट",
+  "go_on_with_it": "जारी रखें",
+  "your_email_address": "आपका ईमेल पता",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "हम आपको रसीद और भुगतान की जानकारी भेजते हैं।",
+  "we_write_to_you_about_this_payment_at": "इस भुगतान के बारे में हम आपको यहाँ लिखते हैं",
+  "a_payment_of_yours_is_waiting": "आपका एक भुगतान अधूरा है",
+  "choose_the_plan_you_pay_by": "अपनी भुगतान योजना चुनें",
+  "we_ask_the_company_for_its_plans": "हम कंपनी से उसकी योजनाएँ पूछ रहे हैं",
+  "pay_plan_total": "आपका कुल भुगतान",
+  "pay_plan_read_the_terms": "शर्तें पढ़ें"
 }

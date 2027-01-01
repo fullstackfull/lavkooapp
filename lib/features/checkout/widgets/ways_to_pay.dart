@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
+import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
+import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
+import 'package:syriapharmacy/features/checkout/widgets/plans_to_choose.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/order_details/widgets/order_payment_bottomsheet_widget.dart';
 import 'package:syriapharmacy/features/profile/controllers/profile_contrroller.dart';
@@ -40,7 +44,9 @@ class WaysToPay extends StatelessWidget {
 
   /// Whether the shop takes cash for an order. Nothing is handed over at the door for one that ships nothing.
   static bool takesCash(ConfigModel? config, {required bool onlyDigital}) =>
-      (config?.cashOnDelivery ?? false) && !onlyDigital;
+      (config?.cashOnDelivery ?? false) &&
+      !onlyDigital &&
+      config!.letsTheBasketPayBy(PaymentOptions.cash);
 
   String? _balance(BuildContext context) {
     final balance = Provider.of<ProfileController>(context).balance;
@@ -67,6 +73,15 @@ class WaysToPay extends StatelessWidget {
     ];
   }
 
+  /// What was paid for is no longer in the basket, so the basket is read before the shop is asked.
+  Future<void> _askAnew(BuildContext context, bool isPaid) async {
+    final CheckoutController checkout = context.read<CheckoutController>();
+    if (isPaid) {
+      await context.read<CartController>().getCartData(context, reload: false);
+    }
+    await checkout.askHowToPay();
+  }
+
   @override
   Widget build(BuildContext context) {
     final config =
@@ -75,22 +90,31 @@ class WaysToPay extends StatelessWidget {
         Provider.of<AuthController>(context, listen: false).isLoggedIn();
     final checkout = Provider.of<CheckoutController>(context);
     final takesCash = WaysToPay.takesCash(config, onlyDigital: onlyDigital);
-    final hasWallet = config?.walletStatus == 1 && isLoggedIn;
+    final hasWallet = config?.walletStatus == 1 &&
+        isLoggedIn &&
+        config!.letsTheBasketPayBy(PaymentOptions.wallet);
     final online = [
       if (config?.digitalPayment ?? false)
         for (final place in onlineFor(context, payableAmount))
           (place, config!.checkoutPaymentMethods[place]),
     ];
-    final offline = config?.offlinePayment == null
+    final offline = config?.offlinePayment == null ||
+            !config!.letsTheBasketPayBy(PaymentOptions.transfer)
         ? const <OfflineMethods>[]
         : checkout.offlinePaymentModel?.offlineMethods ??
             const <OfflineMethods>[];
+
+    final options = config?.waysOfTheBasket;
+    if (options != null && options.isBeingPaid && options.openPayment != null) {
+      return OpenPaymentNotice(options.openPayment!,
+          isOfThis: true, onDecided: (isPaid) => _askAnew(context, isPaid));
+    }
 
     if (!takesCash && !hasWallet && online.isEmpty && offline.isEmpty) {
       return whenNone;
     }
 
-    return PaymentChoices(
+    final choices = PaymentChoices(
       amount: saysTheAmount
           ? PriceConverter.convertPrice(context, payableAmount)
           : null,
@@ -104,11 +128,22 @@ class WaysToPay extends StatelessWidget {
       imagePath: config?.paymentMethodImagePath,
       chosenOnline: checkout.paymentMethodIndex,
       onOnline: checkout.setDigitalPaymentMethodName,
+      underTheChosen: const PlansToChoose(),
       offline: offline,
       isOffline: checkout.isOfflineChecked,
       onOffline: () => checkout.setOfflineChecked('offline'),
       chosenOffline: checkout.offlineMethodSelectedIndex,
       onOfflineMethod: checkout.setOfflinePaymentMethodSelectedIndex,
+      inOrder: options?.methods == null ? null : options!.inOrder,
     );
+
+    return options?.openPayment == null
+        ? choices
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            OpenPaymentNotice(options!.openPayment!,
+                isOfThis: false,
+                onDecided: (isPaid) => _askAnew(context, isPaid)),
+            choices,
+          ]);
   }
 }

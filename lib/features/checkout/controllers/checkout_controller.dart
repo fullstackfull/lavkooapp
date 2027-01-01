@@ -5,10 +5,16 @@ import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/cart/controllers/cart_controller.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/checkout/domain/services/checkout_service_interface.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/legal_documents_shown.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/plan_to_pay_by.dart';
+import 'package:syriapharmacy/features/checkout/controllers/plans_of_the_way.dart';
 import 'package:syriapharmacy/features/marketing_consent/marketing_consent_answer.dart';
+import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
 import 'package:syriapharmacy/features/storefront/controllers/storefront_controller.dart';
@@ -508,6 +514,8 @@ class CheckoutController with ChangeNotifier {
       _endAttempt();
 
       ApiChecker.checkApi(apiResponse);
+      // What the shop asks for before one pays may have changed since this page was opened.
+      unawaited(askHowToPay());
     }
 
     notifyListeners();
@@ -689,10 +697,204 @@ class CheckoutController with ChangeNotifier {
 
   void resetPaymentMethod() {
     _paymentMethodIndex = -1;
+    _isChosenByTheCustomer = false;
+    _questionsAboutPaying++;
+    _config?.waysOfTheBasket = null;
+    plansOfTheWay.forget();
 
     isCODChecked = false;
     isWalletChecked = false;
     isOfflineChecked = false;
+  }
+
+  // ============================================================
+  // HOW THIS BASKET MAY BE PAID
+  // ============================================================
+
+  /// Whether the way that is marked was chosen, and not marked for the customer. What they chose is never changed for another.
+  bool _isChosenByTheCustomer = false;
+
+  /// An answer that arrives after a later question was asked says nothing about the basket as it is now.
+  int _questionsAboutPaying = 0;
+
+  ConfigModel? get _config =>
+      Get.context?.read<SplashController?>()?.configModel;
+
+  PaymentOptions? get waysOfTheBasket => _config?.waysOfTheBasket;
+
+  /// Asks the shop how this basket may be paid, where the market answers that. An answer that does not come leaves what is shown: the start of a
+  /// payment asks once more, and refuses what is no longer so.
+  Future<void> askHowToPay() async {
+    final ConfigModel? config = _config;
+    if (config == null || !config.asksForTheWaysToPay) {
+      keepWhatWasChosen();
+      return;
+    }
+
+    final int question = ++_questionsAboutPaying;
+    final ApiResponseModel answer = await checkoutServiceInterface.waysToPay(
+      addressId: _addressToAskWith,
+      couponCode: _couponToAskWith,
+    );
+    if (question != _questionsAboutPaying) return;
+
+    final dynamic told = answer.response?.data;
+    if (answer.response?.statusCode == 200 && told is Map) {
+      final PaymentOptions options = PaymentOptions.fromJson(told);
+      _config?.waysOfTheBasket = options;
+      keepWhatWasChosen();
+    }
+  }
+
+  String? get _addressToAskWith =>
+      (deliveryAddress ?? billAddress)?.id?.toString();
+
+  String? get _couponToAskWith {
+    final CouponController? coupon = Get.context?.read<CouponController?>();
+    return (coupon?.isApplied ?? false) ? coupon?.couponCode : null;
+  }
+
+  /// The plans of the company that is chosen, where the shop has any.
+  late final PlansOfTheWay plansOfTheWay = PlansOfTheWay(
+      ask: (String way) async {
+        final ApiResponseModel answer = await checkoutServiceInterface.plansOf(
+            way,
+            paymentSeen: waysOfTheBasket?.seen,
+            addressId: _addressToAskWith,
+            couponCode: _couponToAskWith);
+        return answer.response?.statusCode == 200
+            ? answer.response?.data
+            : null;
+      },
+      onAnswer: notifyListeners);
+
+  void choosePlan(PlanToPayBy plan) {
+    plansOfTheWay.chosen = plan;
+    notifyListeners();
+  }
+
+  void _lookAtThePlans() => plansOfTheWay.lookAt(
+      waysOfTheBasket?.methods
+          ?.where((PaymentMethods way) => way.keyName == chosenWay)
+          .firstOrNull,
+      seen: waysOfTheBasket?.seen);
+
+  /// The choice is kept as a place in a list, and the list may have been read anew: it is looked for by its name, and let go only where the shop
+  /// no longer offers it.
+  void keepWhatWasChosen() {
+    final PaymentOptions? options = waysOfTheBasket;
+
+    if (_paymentMethodIndex != -1) {
+      _paymentMethodIndex = _config?.checkoutPaymentMethods.indexWhere(
+              (PaymentMethods way) =>
+                  way.keyName == selectedDigitalPaymentMethodName) ??
+          -1;
+    }
+    if (options?.methods != null) {
+      isCODChecked = isCODChecked && options!.lets(PaymentOptions.cash);
+      isWalletChecked = isWalletChecked && options!.lets(PaymentOptions.wallet);
+      isOfflineChecked =
+          isOfflineChecked && options!.lets(PaymentOptions.transfer);
+      if (!_isChosenByTheCustomer || !_hasAWay) _markTheWayOfTheShop(options!);
+    }
+    _lookAtThePlans();
+    notifyListeners();
+  }
+
+  bool get _hasAWay =>
+      _paymentMethodIndex != -1 ||
+      isCODChecked ||
+      isWalletChecked ||
+      isOfflineChecked;
+
+  void _markTheWayOfTheShop(PaymentOptions options) {
+    final String? marked = options.marked;
+    if (marked == null) return;
+
+    isCODChecked = marked == PaymentOptions.cash;
+    isWalletChecked = marked == PaymentOptions.wallet;
+    isOfflineChecked = marked == PaymentOptions.transfer;
+    _paymentMethodIndex =
+        options.methods!.indexWhere((way) => way.keyName == marked);
+    selectedDigitalPaymentMethodName = _paymentMethodIndex == -1 ? '' : marked;
+    _isChosenByTheCustomer = false;
+  }
+
+  /// What is written where the market asks for an e-mail address. It goes with the payment and is kept nowhere else.
+  final TextEditingController emailController = TextEditingController();
+
+  String? _emailFault;
+
+  /// What is wrong with it, by its key.
+  String? get emailFault => _emailFault;
+
+  String? _emailToSend;
+
+  /// What goes with the payment that starts next; null where the shop asks for none or has it.
+  String? get emailToSend => _emailToSend;
+
+  void forgetTheFaultOfTheEmail() {
+    if (_emailFault == null) return;
+    _emailFault = null;
+    notifyListeners();
+  }
+
+  /// Whether paying by [way] may start, as far as the e-mail address goes. Where it may not, the field says why.
+  bool hasTheEmailFor(EmailAsked? asked, String? way) {
+    final bool isToBeWritten =
+        asked != null && asked.known == null && asked.isFor(way);
+    final String written = emailController.text.trim();
+    _emailFault = isToBeWritten ? EmailAsked.faultOf(written) : null;
+    _emailToSend = isToBeWritten && _emailFault == null ? written : null;
+    notifyListeners();
+
+    return _emailFault == null;
+  }
+
+  /// The way that is chosen for this basket, by its key.
+  String? get chosenWay => isCODChecked
+      ? PaymentOptions.cash
+      : isWalletChecked
+          ? PaymentOptions.wallet
+          : isOfflineChecked
+              ? PaymentOptions.transfer
+              : _paymentMethodIndex == -1
+                  ? null
+                  : selectedDigitalPaymentMethodName;
+
+  /// What money may be added to the wallet with. Null where the market is not asked, or the answer did not come.
+  Future<PaymentOptions?> waysOfTheWallet() async {
+    if (!(_config?.asksForTheWaysToPay ?? false)) return null;
+    final ApiResponseModel answer =
+        await checkoutServiceInterface.waysToPay(isForTheWallet: true);
+    final dynamic told = answer.response?.data;
+
+    return answer.response?.statusCode == 200 && told is Map
+        ? PaymentOptions.fromJson(told)
+        : null;
+  }
+
+  /// How what is still owed of an order may be paid. Null where the market is not asked, or the answer did not come.
+  Future<PaymentOptions?> waysOfAnOrder(String orderId) async {
+    if (!(_config?.asksForTheWaysToPay ?? false)) return null;
+    final ApiResponseModel answer =
+        await checkoutServiceInterface.waysToPay(orderId: orderId);
+    final dynamic told = answer.response?.data;
+
+    return answer.response?.statusCode == 200 && told is Map
+        ? PaymentOptions.fromJson(told)
+        : null;
+  }
+
+  /// What became of a payment that was still open. Null where the shop could not be asked.
+  Future<String?> stateOfAPayment(String payment) async {
+    final ApiResponseModel answer =
+        await checkoutServiceInterface.stateOfPayment(payment);
+    final dynamic told = answer.response?.data;
+
+    return answer.response?.statusCode == 200 && told is Map
+        ? told['state']?.toString()
+        : null;
   }
 
   // ============================================================
@@ -789,6 +991,8 @@ class CheckoutController with ChangeNotifier {
 
       _paymentMethodIndex = -1;
     }
+    _isChosenByTheCustomer = notify;
+    _lookAtThePlans();
     AnalyticsReporter.checkoutPaymentChosen();
 
     if (notify) {
@@ -809,6 +1013,7 @@ class CheckoutController with ChangeNotifier {
     _paymentMethodIndex = index;
 
     selectedDigitalPaymentMethodName = name;
+    _isChosenByTheCustomer = true;
     AnalyticsReporter.checkoutPaymentChosen();
 
     isCODChecked = false;
@@ -816,6 +1021,7 @@ class CheckoutController with ChangeNotifier {
     isWalletChecked = false;
 
     isOfflineChecked = false;
+    _lookAtThePlans();
 
     notifyListeners();
   }
@@ -973,6 +1179,8 @@ class CheckoutController with ChangeNotifier {
       passwordController.text.trim(),
       acceptedDocuments: _acceptedDocuments(),
       marketingConsent: marketingAnswer,
+      paymentSeen: waysOfTheBasket?.seen,
+      paymentPlan: plansOfTheWay.chosen?.chosenBy,
     );
 
     final String? storefrontRefusal =
@@ -1052,6 +1260,17 @@ class CheckoutController with ChangeNotifier {
       );
     }
 
+    // A plan that was refused is not sent a second time: the plans are asked for anew with the ways.
+    if (apiResponse.response?.statusCode == 403) plansOfTheWay.forget();
+
+    // The shop refused what is no longer so and said what there is now: the page shows that, and the customer chooses again.
+    if (PaymentOptions.ofARefusal(apiResponse.response?.data)
+        case final PaymentOptions now?) {
+      _config?.waysOfTheBasket = now;
+      keepWhatWasChosen();
+    }
+    if (apiResponse.response?.statusCode == 403) unawaited(askHowToPay());
+
     notifyListeners();
 
     return apiResponse;
@@ -1085,6 +1304,10 @@ class CheckoutController with ChangeNotifier {
   // ============================================================
 
   void clearData() {
+    emailController.clear();
+    _emailFault = null;
+    _emailToSend = null;
+
     orderNoteController.clear();
 
     passwordController.clear();

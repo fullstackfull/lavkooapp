@@ -1202,5 +1202,19 @@
   "most_stars_first": "Con más estrellas primero",
   "fewest_stars_first": "Con menos estrellas primero",
   "with_photos_first": "Con fotos primero",
-  "bought_here": "Compra hecha aquí"
+  "bought_here": "Compra hecha aquí",
+  "storefront_name_eg": "Egipto",
+  "an_earlier_payment_is_still_being_confirmed": "Un pago anterior aún se está confirmando",
+  "do_not_pay_for_it_again": "No lo pagues otra vez.",
+  "check_again_now": "Comprobar ahora",
+  "all_wallets": "Monederos electrónicos",
+  "go_on_with_it": "Continuar",
+  "your_email_address": "Su correo electrónico",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "Te enviamos el recibo y cualquier novedad del pago.",
+  "we_write_to_you_about_this_payment_at": "Te escribimos sobre este pago a",
+  "a_payment_of_yours_is_waiting": "Tienes un pago por terminar",
+  "choose_the_plan_you_pay_by": "Elige tu plan de pago",
+  "we_ask_the_company_for_its_plans": "Preguntamos a la empresa por sus planes",
+  "pay_plan_total": "Total que pagas",
+  "pay_plan_read_the_terms": "Leer las condiciones"
 }

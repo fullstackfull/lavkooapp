@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
@@ -99,6 +100,13 @@ class ConfigModel {
   List<PayLaterMethod>? storefrontPayLaterMethods;
 
   OfflinePayment? offlinePayment;
+  /// Whether this market answers, for one basket or one order, how it may be paid. Without it the lists above are all there is to know: an older
+  /// server, or a market that still runs on its old settings.
+  bool asksForTheWaysToPay = false;
+
+  /// What was answered for the basket at hand. It belongs to one checkout and is never kept with the config.
+  PaymentOptions? waysOfTheBasket;
+
   String? paymentMethodImagePath;
   String? refEarningStatus;
   String? activeTheme;
@@ -396,6 +404,7 @@ class ConfigModel {
         storefrontPayLaterMethods!.add(PayLaterMethod.fromJson(v));
       });
     }
+    asksForTheWaysToPay = json['payment_options'] is Map;
     offlinePayment = json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
         : null;
@@ -544,10 +553,18 @@ class ConfigModel {
   ///
   /// The checkout keeps the customer's choice as an index into this list, so it is one list whatever the order comes to; the sheet that offers
   /// it leaves out the ways the order is too small or too large for ([PayLaterMethod.takes]).
-  List<PaymentMethods> get checkoutPaymentMethods => <PaymentMethods>[
+  ///
+  /// Where the shop was asked about the basket itself, its answer is the whole list, the empty one included.
+  List<PaymentMethods> get checkoutPaymentMethods =>
+      waysOfTheBasket?.methods ??
+      <PaymentMethods>[
         ...?offeredPaymentMethods,
         ...?storefrontPayLaterMethods,
       ];
+
+  /// Whether a way that is the shop's own may be shown for the basket at hand, beside what the settings say of it.
+  bool letsTheBasketPayBy(String ownWay) =>
+      waysOfTheBasket?.lets(ownWay) ?? true;
 }
 
 class BaseUrls {
@@ -773,10 +790,35 @@ class PaymentMethods {
   String? keyName;
   AdditionalDatas? additionalDatas;
 
+  /// Where its mark is, for a gateway that has no picture of its own in the shop.
+  String? logoUrl;
+
+  /// Whether the shop marks it for a customer who has chosen none.
+  bool isDefault = false;
+
+  /// What can be paid with through it, as the shop names it. Empty where the shop does not say.
+  List<String> kinds = const <String>[];
+
+  /// What choosing it means, in one sentence of the shop.
+  String? text;
+
+  /// Whether the shop may have plans of it to choose between.
+  bool hasPlans = false;
+
+  /// Whether it is a wallet of the customer's and nothing else.
+  bool get isAWallet => kinds.length == 1 && kinds.single == 'mobile_wallet';
+
   PaymentMethods({this.keyName, this.additionalDatas});
 
   PaymentMethods.fromJson(Map<String, dynamic> json) {
     keyName = json['key_name'];
+    logoUrl = json['logo_url']?.toString();
+    isDefault = json['is_default'] == true;
+    kinds = <String>[
+      for (final dynamic kind in json['kinds'] as List? ?? const []) '$kind'
+    ];
+    text = json['text']?.toString();
+    hasPlans = json['has_plans'] == true;
     additionalDatas = json['additional_datas'] != null
         ? AdditionalDatas.fromJson(json['additional_datas'])
         : null;

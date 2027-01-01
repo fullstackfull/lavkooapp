@@ -36,7 +36,8 @@ class DigitalPaymentScreen extends StatefulWidget {
   DigitalPaymentScreenState createState() => DigitalPaymentScreenState();
 }
 
-class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
+class DigitalPaymentScreenState extends State<DigitalPaymentScreen>
+    with WidgetsBindingObserver {
   late final WebViewController controller;
   bool _isLoading = true;
   bool _canRedirect = true;
@@ -70,11 +71,40 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   /// The customer closed the page before any gateway sent them back.
   bool _isClosedByHand = false;
 
+  /// The address the page stands on.
+  String _standsOn = '';
+
+  /// The customer went on in the app of a wallet or a bank.
+  bool _isInAnotherApp = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     controller = WebViewController();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the app of the bank. It may have sent the customer's browser home and not this page, so the shop is asked whether the money is
+  /// there. Where it is not, nothing is said and the page stays as it was: it is still being paid on.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_isInAnotherApp) return;
+    _isInAnotherApp = false;
+    if (!_isMyFatoorah) unawaited(_goOnIfItIsPaid());
+  }
+
+  Future<void> _goOnIfItIsPaid() async {
+    final List<int>? paid = await _whatIsPaid();
+    if (paid == null || !mounted || !_canRedirect) return;
+    _canRedirect = false;
+    _onPaid(paid);
   }
 
   @override
@@ -131,6 +161,10 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
               _onReturn(back);
               return NavigationDecision.prevent;
             }
+            if (request.isMainFrame && PaymentReturn.leadsToAnApp(request.url, from: _standsOn, startedAt: widget.url)) {
+              unawaited(_openInItsApp(request.url));
+              return NavigationDecision.prevent;
+            }
             return NavigationDecision.navigate;
           },
         ),
@@ -144,6 +178,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
 
   /// Every URL the WebView visits, from either lifecycle callback.
   void _onUrl(String url) {
+    _standsOn = url;
     if (_isMyFatoorah && MyFatoorahPaymentService.isReturnUrl(url)) {
       _handleMyFatoorahReturn(url);
       return;
@@ -168,6 +203,7 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   Future<void> _launchExternally(String url) async {
     try {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      _isInAnotherApp = true;
     } catch (_) {
       // The exception is not logged: a wallet hand-off URL can carry a payment token, and the
       // message embeds the URL.
@@ -178,6 +214,22 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
         context,
         snackBarType: SnackBarType.warning,
       );
+    }
+  }
+
+  /// The shop's own page of a payment leads on to the app of a bank by an address of the web. The app is opened where it is on this phone;
+  /// where it is not, the same address is read here.
+  Future<void> _openInItsApp(String url) async {
+    final Uri address = Uri.parse(url);
+    try {
+      _isInAnotherApp = await launchUrl(address,
+          mode: LaunchMode.externalNonBrowserApplication);
+    } catch (_) {
+      _isInAnotherApp = false;
+    }
+    if (!_isInAnotherApp && mounted) {
+      _standsOn = url;
+      await controller.loadRequest(address);
     }
   }
 
@@ -365,24 +417,29 @@ class DigitalPaymentScreenState extends State<DigitalPaymentScreen> {
   /// order, a new one of this customer is looked for; a guest has no list to look in.
   Future<bool> _hasPaidAfterAll() async {
     _cover();
-    const List<Duration> waits = WhetherItIsPaid.onceMore;
-    final List<int> orders;
-    final bool isPaid;
-    if (widget.fromWallet) {
-      orders = const <int>[];
-      isPaid =
-          await _server.isTheTopUp(before: await _topUpBefore, waits: waits);
-    } else if (_orderStillToBePaid case final int order?) {
-      orders = <int>[order];
-      isPaid = await _server.areTheOrders(orders, waits: waits);
-    } else {
-      orders =
-          await _server.newOrders(before: await _orderBefore, waits: waits);
-      isPaid = orders.isNotEmpty;
-    }
-    if (isPaid && mounted) _onPaid(orders);
+    final List<int>? paid = await _whatIsPaid();
+    if (paid != null && mounted) _onPaid(paid);
 
-    return isPaid;
+    return paid != null;
+  }
+
+  /// The orders this payment has paid by now, none of them for the wallet; null where the server knows of no money.
+  Future<List<int>?> _whatIsPaid() async {
+    const List<Duration> waits = WhetherItIsPaid.onceMore;
+    if (widget.fromWallet) {
+      return await _server.isTheTopUp(before: await _topUpBefore, waits: waits)
+          ? const <int>[]
+          : null;
+    }
+    if (_orderStillToBePaid case final int order?) {
+      return await _server.areTheOrders(<int>[order], waits: waits)
+          ? <int>[order]
+          : null;
+    }
+    final List<int> orders =
+        await _server.newOrders(before: await _orderBefore, waits: waits);
+
+    return orders.isEmpty ? null : orders;
   }
 
   void _cover() {
