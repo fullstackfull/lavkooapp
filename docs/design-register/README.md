@@ -75,14 +75,14 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | frame | 0 | 8 | 1 | 9 |
 | page | 0 | 77 | 6 | 83 |
 | section | 0 | 63 | 0 | 63 |
-| sheet | 0 | 46 | 1 | 47 |
-| **all** | 0 | 198 | 8 | 206 |
+| sheet | 0 | 48 | 1 | 49 |
+| **all** | 0 | 200 | 8 | 208 |
 
 4 of them are opened by nothing in the app.
 
 | Family | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| [address](address.json) | 0 | 5 | 0 | 5 |
+| [address](address.json) | 0 | 6 | 0 | 6 |
 | [auth](auth.json) | 0 | 9 | 1 | 10 |
 | [banner](banner.json) | 0 | 1 | 0 | 1 |
 | [blog](blog.json) | 0 | 1 | 1 | 2 |
@@ -111,6 +111,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [onboarding](onboarding.json) | 0 | 1 | 0 | 1 |
 | [order](order.json) | 0 | 1 | 0 | 1 |
 | [order_details](order_details.json) | 0 | 8 | 0 | 8 |
+| [pay_plans](pay_plans.json) | 0 | 1 | 0 | 1 |
 | [privacy](privacy.json) | 0 | 1 | 0 | 1 |
 | [product](product.json) | 0 | 2 | 0 | 2 |
 | [product_details](product_details.json) | 0 | 9 | 0 | 9 |
