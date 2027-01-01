@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
@@ -169,6 +170,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a way without a mark stands by its name and asks for no picture',
+      (WidgetTester tester) async {
+    for (final Map<String, dynamic> marks in <Map<String, dynamic>>[
+      <String, dynamic>{'logo_url': null},
+      <String, dynamic>{'logo_url': ''},
+    ]) {
+      await ScreenHarness.open(tester,
+          screen: Scaffold(
+              body: GatewaySign(
+                  PaymentMethods.fromJson(<String, dynamic>{
+                    'key_name': 'zigzag_pay',
+                    'additional_datas': <String, dynamic>{
+                      'gateway_title': 'The zigzag_pay',
+                      'gateway_image': '',
+                    },
+                    ...marks,
+                  }),
+                  imagePath: 'https://shop.example/payment')));
+
+      expect(find.byType(CustomImageWidget), findsNothing);
+      expect(find.byIcon(Icons.credit_card_rounded), findsOneWidget);
+    }
+  });
 
   for (final String language in <String>['ar', 'en']) {
     for (final bool isOfThis in <bool>[true, false]) {

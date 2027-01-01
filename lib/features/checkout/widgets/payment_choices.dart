@@ -280,9 +280,12 @@ class GatewaySign extends StatelessWidget {
   final PaymentMethods method;
   final String? imagePath;
 
-  String get _image {
+  /// Null where the shop has no mark to show: the name stands beside it all the same.
+  String? get _image {
     final String own = method.additionalDatas?.gatewayImage ?? '';
-    return own.isEmpty ? method.logoUrl ?? '$imagePath/' : '$imagePath/$own';
+    final String ofTheProvider = method.logoUrl ?? '';
+    if (own.isNotEmpty) return '$imagePath/$own';
+    return ofTheProvider.isEmpty ? null : ofTheProvider;
   }
 
   @override
@@ -295,7 +298,11 @@ class GatewaySign extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(9),
             border: Border.all(color: LavkooLook.of(context).garden.line)),
-        child: CustomImageWidget(
-            image: _image, drawnWidth: 52, fit: BoxFit.contain),
+        child: switch (_image) {
+          final String image => CustomImageWidget(
+              image: image, drawnWidth: 52, fit: BoxFit.contain),
+          null => const Icon(Icons.credit_card_rounded,
+              size: 24, color: Color(0xFF10261D)),
+        },
       );
 }

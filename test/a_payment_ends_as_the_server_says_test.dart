@@ -21,6 +21,10 @@ import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/utill/app_constants.dart';
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/link.dart';
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:webview_flutter/webview_flutter.dart' show NavigationDecision;
 
 import 'a_gateway_page.dart';
@@ -298,6 +302,78 @@ void main() {
       });
     });
 
+    group('goes on in the app of a bank', () {
+      const String shown =
+          '$_shop/pay/attempt/4b6f0a52-7c1d-4e0e-9a57-2f6d0c8be913/back';
+      const String bank = 'https://bank.example/pay/17';
+
+      Future<List<Map<dynamic, dynamic>>> phone(WidgetTester tester,
+          {required bool hasTheApp}) async {
+        final _Phone phone = _Phone(hasTheApp: hasTheApp);
+        final UrlLauncherPlatform before = UrlLauncherPlatform.instance;
+        UrlLauncherPlatform.instance = phone;
+        addTearDown(() => UrlLauncherPlatform.instance = before);
+        return phone.asked;
+      }
+
+      Future<void> comeBackToTheApp(WidgetTester tester) async {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        for (int second = 0; second < 5; second++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+      }
+
+      testWidgets('and the order that was paid there is thanked for',
+          (tester) async {
+        final asked = await phone(tester, hasTheApp: true);
+        await open(tester, token: 'a-token', before: {6: 'paid'});
+        page.standsOn(shown);
+        expect(await page.goTo(bank), NavigationDecision.prevent);
+        await tester.pump();
+        expect(asked.single['url'], bank);
+        expect(asked.single['mode'],
+            PreferredLaunchMode.externalNonBrowserApplication);
+
+        server.orders[7] = <String, dynamic>{'payment_status': 'paid'};
+        await comeBackToTheApp(tester);
+        expect(checkout.placedOrder.numbers, <int>[7]);
+      });
+
+      testWidgets('and stays on its page where nothing was paid',
+          (tester) async {
+        await phone(tester, hasTheApp: true);
+        await open(tester, token: 'a-token', before: {6: 'paid'});
+        page.standsOn(shown);
+        await page.goTo(bank);
+        await comeBackToTheApp(tester);
+
+        expect(checkout.placedOrder.numbers, isEmpty);
+        expect(find.byType(DigitalPaymentScreen), findsOneWidget);
+        expect(await page.goTo('$_shop/payment/x'), NavigationDecision.navigate);
+      });
+
+      testWidgets('or reads the address here where the phone has no such app',
+          (tester) async {
+        await phone(tester, hasTheApp: false);
+        await open(tester);
+        page.standsOn(shown);
+        await page.goTo(bank);
+        await tester.pump();
+
+        expect(page.opened, <String>[_started, bank]);
+      });
+
+      test('from the page of the shop alone', () {
+        bool leads(String url, String from) =>
+            PaymentReturn.leadsToAnApp(url, from: from, startedAt: _started);
+        expect(leads(bank, shown), isTrue);
+        expect(leads(bank, 'https://bank.example/login'), isFalse);
+        expect(leads(bank, shown.replaceFirst('/back', '')), isFalse);
+        expect(leads('$_shop/payment-success?token=x', shown), isFalse);
+      });
+    });
+
     testWidgets('is asked about where the server ended it, too',
         (tester) async {
       await open(tester, orderId: '7', before: <int, String>{7: 'unpaid'});
@@ -394,6 +470,22 @@ class _Server implements DioClient {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _Phone extends UrlLauncherPlatform {
+  _Phone({required this.hasTheApp});
+
+  final bool hasTheApp;
+  final List<Map<dynamic, dynamic>> asked = <Map<dynamic, dynamic>>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    asked.add(<String, dynamic>{'url': url, 'mode': options.mode});
+    return hasTheApp;
+  }
 }
 
 class _Checkout implements CheckoutServiceInterface {
