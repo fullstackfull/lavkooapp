@@ -18,6 +18,7 @@ import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart
 import 'package:syriapharmacy/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriapharmacy/features/identities/widgets/way_back_to_the_small_shop.dart';
 import 'package:syriapharmacy/features/order/order_stage.dart';
+import 'package:syriapharmacy/features/pay_plans/widgets/later_under_a_price.dart';
 import 'package:syriapharmacy/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
 import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
@@ -218,6 +219,12 @@ class CartScreenState extends State<CartScreen> {
       if (context.read<AuthController>().isLoggedIn())
         CouponApplyWidget(couponController: _coupon, orderAmount: bill.amount),
       if (bill.hasMoreThanProducts) CartSums(bill: bill),
+      LaterForTheBasket(
+          bill: bill,
+          coupon: bill.coupon > 0
+              ? context.read<CouponController>().couponCode
+              : null,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 20)),
     ];
   }
 

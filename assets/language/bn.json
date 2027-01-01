@@ -1202,5 +1202,19 @@
   "most_stars_first": "বেশি তারকা আগে",
   "fewest_stars_first": "কম তারকা আগে",
   "with_photos_first": "ছবিসহ আগে",
-  "bought_here": "এখান থেকে কেনা"
+  "bought_here": "এখান থেকে কেনা",
+  "pay_plan_pay_later": "পরে পরিশোধ",
+  "pay_plan_how_it_works": "এটি কীভাবে কাজ করে",
+  "pay_plan_compare_the_plans": "পরিকল্পনাগুলো তুলনা করুন",
+  "pay_plan_the_provider_decides_when_you_pay": "পরিশোধের সময় কোম্পানি আপনার অনুরোধের সিদ্ধান্ত নেয়। এখানে দেখলে কিছু শুরু হয় না।",
+  "pay_plan_today": "আজ আপনি দেবেন",
+  "pay_plan_then": "তারপর",
+  "pay_plan_total": "আপনার মোট পরিশোধ",
+  "pay_plan_fees": "কোম্পানির ফি",
+  "pay_plan_length": "মেয়াদ",
+  "pay_plan_terms": "শর্তাবলি",
+  "pay_plan_read_the_terms": "শর্তাবলি পড়ুন",
+  "pay_plan_number_of_payments": "কিস্তির সংখ্যা",
+  "pay_plan_the_provider_does_not_say": "কোম্পানি জানায়নি",
+  "pay_plan_for_all_of_it": "আপনার বাছাই করা পণ্যের জন্য"
 }

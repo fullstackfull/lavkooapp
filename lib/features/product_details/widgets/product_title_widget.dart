@@ -5,6 +5,7 @@ import 'package:syriapharmacy/features/brand/controllers/brand_controller.dart';
 import 'package:syriapharmacy/features/brand/domain/models/brand_model.dart';
 import 'package:syriapharmacy/features/dynamic_theme/widgets/theme_view_all.dart'
     show forwardChevron;
+import 'package:syriapharmacy/features/pay_plans/widgets/later_under_a_price.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/widgets/choice_price.dart';
@@ -17,7 +18,7 @@ import 'package:syriapharmacy/theme/experience/lavkoo_press.dart';
 import 'package:syriapharmacy/theme/experience/words_direction.dart';
 import 'package:syriapharmacy/utill/custom_themes.dart';
 
-/// Who makes it, what it is, what others gave it and what it costs, in this order.
+/// Who makes it, what it is, what others gave it what it costs and what it may be paid in, in this order.
 class ProductTitleWidget extends StatelessWidget {
   const ProductTitleWidget({super.key, required this.choice, this.onReviews});
 
@@ -47,6 +48,7 @@ class ProductTitleWidget extends StatelessWidget {
       _Taken(product: choice, onReviews: onReviews),
       const SizedBox(height: 10),
       ChoicePrice(choice: choice),
+      LaterForAProduct(choice: choice),
     ]);
   }
 }

@@ -3244,5 +3244,19 @@
   "most_stars_first": "الأعلى تقييمًا أولًا",
   "fewest_stars_first": "الأقل تقييمًا أولًا",
   "with_photos_first": "المرفقة بصور أولًا",
-  "bought_here": "اشترى من هنا"
+  "bought_here": "اشترى من هنا",
+  "pay_plan_pay_later": "الدفع لاحقًا",
+  "pay_plan_how_it_works": "كيف يعمل؟",
+  "pay_plan_compare_the_plans": "قارن بين الخطط",
+  "pay_plan_the_provider_decides_when_you_pay": "تقرر الشركة بشأن طلبك عند الدفع. ما تراه هنا لا يبدأ شيئًا.",
+  "pay_plan_today": "تدفع اليوم",
+  "pay_plan_then": "ثم",
+  "pay_plan_total": "مجموع ما تدفعه",
+  "pay_plan_fees": "رسوم الشركة",
+  "pay_plan_length": "المدة",
+  "pay_plan_terms": "الشروط",
+  "pay_plan_read_the_terms": "اقرأ الشروط",
+  "pay_plan_number_of_payments": "عدد الدفعات",
+  "pay_plan_the_provider_does_not_say": "لم تذكره الشركة",
+  "pay_plan_for_all_of_it": "لكل ما اخترته"
 }
