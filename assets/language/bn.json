@@ -1211,5 +1211,6 @@
   "go_on_with_it": "চালিয়ে যান",
   "your_email_address": "আপনার ইমেইল ঠিকানা",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "আমরা আপনাকে রসিদ ও পেমেন্টের খবর পাঠাই।",
-  "we_write_to_you_about_this_payment_at": "এই পেমেন্ট সম্পর্কে আমরা আপনাকে লিখি"
+  "we_write_to_you_about_this_payment_at": "এই পেমেন্ট সম্পর্কে আমরা আপনাকে লিখি",
+  "a_payment_of_yours_is_waiting": "আপনার একটি পেমেন্ট বাকি আছে"
 }

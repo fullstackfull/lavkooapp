@@ -1213,5 +1213,6 @@
   "go_on_with_it": "जारी रखें",
   "your_email_address": "आपका ईमेल पता",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "हम आपको रसीद और भुगतान की जानकारी भेजते हैं।",
-  "we_write_to_you_about_this_payment_at": "इस भुगतान के बारे में हम आपको यहाँ लिखते हैं"
+  "we_write_to_you_about_this_payment_at": "इस भुगतान के बारे में हम आपको यहाँ लिखते हैं",
+  "a_payment_of_yours_is_waiting": "आपका एक भुगतान अधूरा है"
 }

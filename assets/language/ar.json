@@ -3253,5 +3253,6 @@
   "go_on_with_it": "أكملها",
   "your_email_address": "بريدك الإلكتروني",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "نرسل إليه الإيصال وأي جديد عن الدفعة.",
-  "we_write_to_you_about_this_payment_at": "نراسلك بخصوص هذه الدفعة على"
+  "we_write_to_you_about_this_payment_at": "نراسلك بخصوص هذه الدفعة على",
+  "a_payment_of_yours_is_waiting": "لديك دفعة لم تكتمل"
 }

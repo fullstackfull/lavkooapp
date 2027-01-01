@@ -107,9 +107,11 @@ class _OpenPaymentNoticeState extends State<OpenPaymentNotice> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                    words(widget.isOfThis
-                        ? 'confirming_your_payment'
-                        : 'an_earlier_payment_is_still_being_confirmed'),
+                    words(widget.payment.page != null
+                        ? 'a_payment_of_yours_is_waiting'
+                        : widget.isOfThis
+                            ? 'confirming_your_payment'
+                            : 'an_earlier_payment_is_still_being_confirmed'),
                     style: tajawalHeavy.copyWith(
                         fontSize: 16, height: 1.5, color: palette.text)),
               ),
@@ -124,9 +126,10 @@ class _OpenPaymentNoticeState extends State<OpenPaymentNotice> {
                       ]),
                 style: textMedium.copyWith(
                     fontSize: 14, height: 1.6, color: palette.text)),
-            Text(words('do_not_pay_for_it_again'),
-                style: textRegular.copyWith(
-                    fontSize: 14, height: 1.6, color: palette.mutedText)),
+            if (widget.payment.page == null)
+              Text(words('do_not_pay_for_it_again'),
+                  style: textRegular.copyWith(
+                      fontSize: 14, height: 1.6, color: palette.mutedText)),
             if (widget.payment.page case final page?) ...[
               const SizedBox(height: 12),
               CustomButton(

@@ -1211,5 +1211,6 @@
   "go_on_with_it": "Continuar",
   "your_email_address": "Su correo electrónico",
   "we_send_you_the_receipt_and_what_becomes_of_the_payment": "Te enviamos el recibo y cualquier novedad del pago.",
-  "we_write_to_you_about_this_payment_at": "Te escribimos sobre este pago a"
+  "we_write_to_you_about_this_payment_at": "Te escribimos sobre este pago a",
+  "a_payment_of_yours_is_waiting": "Tienes un pago por terminar"
 }

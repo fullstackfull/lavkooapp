@@ -290,6 +290,8 @@ void main() {
 
       expect(find.text(words('en', 'go_on_with_it')),
           page == null ? findsNothing : findsOneWidget);
+      expect(find.text(words('en', 'do_not_pay_for_it_again')),
+          page == null ? findsOneWidget : findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
