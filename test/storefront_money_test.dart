@@ -56,6 +56,24 @@ void main() {
           '100,000.00');
     });
 
+    test('a whole number of Iraqi dinars has no fraction, and a fraction is never hidden', () {
+      expect(StorefrontMoney.formatWithoutSymbol(25000, currencyCode: 'IQD'),
+          '25,000');
+      expect(StorefrontMoney.formatWithoutSymbol(25000, currencyCode: 'iqd', decimals: 3),
+          '25,000');
+      expect(StorefrontMoney.formatWithoutSymbol(-5000, currencyCode: 'IQD'),
+          '-5,000');
+      expect(StorefrontMoney.formatWithoutSymbol(0, currencyCode: 'IQD'), '0');
+      expect(StorefrontMoney.formatWithoutSymbol(24999.5, currencyCode: 'IQD'),
+          '24,999.500');
+      expect(StorefrontMoney.formatWithoutSymbol(25000, currencyCode: 'IQD', decimals: 2),
+          '25,000.00');
+      expect(StorefrontMoney.format(25000, currencyCode: 'IQD', symbol: 'د.ع', symbolOnRight: true),
+          '25,000 د.ع');
+      expect(StorefrontMoney.formatWithoutSymbol(25, currencyCode: 'KWD'),
+          '25.000');
+    });
+
     test('an amount rounds to the decimals of its currency', () {
       expect(StorefrontMoney.formatWithoutSymbol(3.5054, currencyCode: 'KWD'),
           '3.505');
