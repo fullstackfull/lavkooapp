@@ -1,0 +1,49 @@
+diff --git a/test/customer_v1_answer_shapes_test.dart b/test/customer_v1_answer_shapes_test.dart
+index 438a7f7..7bd26ed 100644
+--- a/test/customer_v1_answer_shapes_test.dart
++++ b/test/customer_v1_answer_shapes_test.dart
+@@ -322,9 +322,11 @@ const List<_Binding> _bindings = <_Binding>[
+     model: 'lib/features/address/domain/models/address_model.dart',
+     endpoints: <String>['address-list'],
+     noRowOfThatKindReason:
+-        'the two keys the server adds only while the shipping-eligibility switch is ON, which it is not: '
+-        '`StorefrontAddressService` asks `ShippingEligibility::isOn()` before adding either',
++        'two keys the server adds only while the shipping-eligibility switch is ON, which it is not: '
++        '`StorefrontAddressService` asks `ShippingEligibility::isOn()` before adding either. And the place of the directory, '
++        'which an address has only where the shop serves its places',
+     noRowOfThatKind: <String>[
++      'place_id',
+       'storefront_can_deliver',
+       'storefront_delivery_refusal',
+     ],
+diff --git a/test/storefront_cache_inventory_test.dart b/test/storefront_cache_inventory_test.dart
+index c71fc06..202c214 100644
+--- a/test/storefront_cache_inventory_test.dart
++++ b/test/storefront_cache_inventory_test.dart
+@@ -140,6 +140,8 @@ void main() {
+           'not storefront data: where in its code the app broke, until the shop has been told',
+       'lib/data/services/app_health_reporter.dart::AppConstants.pendingCrashCount':
+           'not storefront data: a crash counter',
++      'lib/features/address/controllers/address_places_controller.dart::AppConstants.addressDraft':
++          'not storefront data: the country and the place of an address that is being written, filed with its country',
+       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.appleLoginEmail':
+           'not storefront data: the sign-in',
+       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestCartId':
+@@ -256,6 +258,8 @@ void main() {
+       'lib/features/deal/controllers/flash_deal_controller.dart': null,
+       'lib/features/dynamic_theme/controllers/dynamic_theme_controller.dart':
+           null,
++      'lib/features/pay_plans/controllers/plans_asking.dart':
++          'the plans under one price, kept a minute for one product or basket in one currency and gone with the page',
+       'lib/features/product/controllers/product_controller.dart': null,
+       'lib/features/product/controllers/seller_product_controller.dart': null,
+       'lib/features/product_details/controllers/product_details_controller.dart':
+@@ -273,6 +277,8 @@ void main() {
+       // not told, and why
+       'lib/features/address/controllers/address_controller.dart':
+           'the customer\'s saved addresses; the home reloads them on every refresh',
++      'lib/features/address/controllers/address_places_controller.dart':
++          'the places of one form of an address, gone with the form; each is asked for under the country the form shows',
+       'lib/features/auth/controllers/auth_controller.dart':
+           'the sign-in, the same at every storefront',
+       'lib/features/auth/controllers/facebook_login_controller.dart':
