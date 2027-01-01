@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:syriapharmacy/common/basewidget/show_custom_snakbar_widget.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/offline_payment/domain/models/offline_payment_model.dart';
 import 'package:syriapharmacy/features/order/domain/models/order_model.dart';
@@ -565,6 +566,31 @@ class OrderDetailsController with ChangeNotifier {
     notifyListeners();
   }
 
+  /// What is chosen is looked for by its name among the ways the shop now answers, and let go where it is not one of them.
+  void keepWhatIsStillOffered(PaymentOptions options) {
+    if (options.methods == null) return;
+    if (_paymentMethodIndex != -1) {
+      _paymentMethodIndex = options.methods!
+          .indexWhere((way) => way.keyName == selectedDigitalPaymentMethodName);
+    }
+    isCODChecked = isCODChecked && options.lets(PaymentOptions.cash);
+    isWalletChecked = isWalletChecked && options.lets(PaymentOptions.wallet);
+    isOfflineChecked =
+        isOfflineChecked && options.lets(PaymentOptions.transfer);
+
+    final int marked =
+        options.methods!.indexWhere((way) => way.keyName == options.marked);
+    final bool hasAWay = _paymentMethodIndex != -1 ||
+        isCODChecked ||
+        isWalletChecked ||
+        isOfflineChecked;
+    if (!hasAWay && marked != -1) {
+      _paymentMethodIndex = marked;
+      selectedDigitalPaymentMethodName = options.marked!;
+    }
+    notifyListeners();
+  }
+
   List<TextEditingController> inputFieldControllerList = [];
   List<String?> keyList = [];
   int offlineMethodSelectedIndex = -1;
@@ -624,11 +650,9 @@ class OrderDetailsController with ChangeNotifier {
     return apiResponse;
   }
 
-  Future<ApiResponseModel> duePaymentByDigitalPayment(
-      int orderId,
-      String paymentMethod,
-      String? guestId,
-      String? orderDuePaymentNote) async {
+  Future<ApiResponseModel> duePaymentByDigitalPayment(int orderId,
+      String paymentMethod, String? guestId, String? orderDuePaymentNote,
+      {String? paymentSeen}) async {
     _isLoading = true;
     notifyListeners();
     ApiResponseModel apiResponse =
@@ -637,7 +661,8 @@ class OrderDetailsController with ChangeNotifier {
             paymentMethod,
             guestId,
             orderDuePaymentNote,
-            PriceConverter.currencyCodeToSend(Get.context!));
+            PriceConverter.currencyCodeToSend(Get.context!),
+            paymentSeen: paymentSeen);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       RouterHelper.getDigitalPaymentScreenRoute(

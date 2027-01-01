@@ -1253,5 +1253,17 @@
   "pay_plan_see_the_plans_when_you_pay": "দাম দেওয়ার সময় প্ল্যান দেখুন",
   "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "এটি আপনার আগে বেছে নেওয়া প্ল্যান নয়। দাম দেওয়ার আগে আবার দেখুন।",
   "pay_plan_i_have_seen_the_new_plan": "নতুন প্ল্যানটি দেখেছি",
-  "pay_plan_until": "যে তারিখ পর্যন্ত চলবে"
+  "pay_plan_until": "যে তারিখ পর্যন্ত চলবে",
+  "storefront_name_eg": "মিশর",
+  "an_earlier_payment_is_still_being_confirmed": "আগের একটি পেমেন্ট এখনও নিশ্চিত করা হচ্ছে",
+  "do_not_pay_for_it_again": "এর জন্য আবার পেমেন্ট করবেন না।",
+  "check_again_now": "এখন আবার দেখুন",
+  "all_wallets": "মোবাইল ওয়ালেট",
+  "go_on_with_it": "চালিয়ে যান",
+  "your_email_address": "আপনার ইমেইল ঠিকানা",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "আমরা আপনাকে রসিদ ও পেমেন্টের খবর পাঠাই।",
+  "we_write_to_you_about_this_payment_at": "এই পেমেন্ট সম্পর্কে আমরা আপনাকে লিখি",
+  "a_payment_of_yours_is_waiting": "আপনার একটি পেমেন্ট বাকি আছে",
+  "choose_the_plan_you_pay_by": "আপনার পরিশোধের পরিকল্পনা বেছে নিন",
+  "we_ask_the_company_for_its_plans": "আমরা কোম্পানির কাছে তার পরিকল্পনাগুলো জানতে চাইছি"
 }

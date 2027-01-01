@@ -3060,5 +3060,17 @@
   "pay_plan_see_the_plans_when_you_pay": "تعرف على الخطط عند الدفع",
   "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "هذه الخطة تختلف عن التي اخترتها قبل ذلك. راجعها قبل أن تدفع.",
   "pay_plan_i_have_seen_the_new_plan": "اطلعت على الخطة الجديدة",
-  "pay_plan_until": "سارية حتى"
+  "pay_plan_until": "سارية حتى",
+  "storefront_name_eg": "مصر",
+  "an_earlier_payment_is_still_being_confirmed": "دفعة سابقة ما زالت قيد التأكيد",
+  "do_not_pay_for_it_again": "لا تدفعها مرة أخرى.",
+  "check_again_now": "تحقق الآن",
+  "all_wallets": "المحافظ الإلكترونية",
+  "go_on_with_it": "أكملها",
+  "your_email_address": "بريدك الإلكتروني",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "نرسل إليه الإيصال وأي جديد عن الدفعة.",
+  "we_write_to_you_about_this_payment_at": "نراسلك بخصوص هذه الدفعة على",
+  "a_payment_of_yours_is_waiting": "لديك دفعة لم تكتمل",
+  "choose_the_plan_you_pay_by": "اختر خطة السداد",
+  "we_ask_the_company_for_its_plans": "نسأل الشركة عن خططها"
 }

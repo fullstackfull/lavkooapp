@@ -22,7 +22,7 @@ abstract class OrderDetailsServiceInterface {
 
   Future<dynamic> duePaymentByCod(int orderId, String paymentMethod, String? bringChangeAmount);
 
-  Future<dynamic> duePaymentByDigitalPayment(int orderId, String paymentMethod, String? guestId, String? orderDuePaymentNote, String? currencyCode);
+  Future<dynamic> duePaymentByDigitalPayment(int orderId, String paymentMethod, String? guestId, String? orderDuePaymentNote, String? currencyCode, {String? paymentSeen});
 
   Future<dynamic> duePaymentByWallet(int orderId, String paymentMethod);
 

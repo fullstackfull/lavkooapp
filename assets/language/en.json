@@ -3004,5 +3004,17 @@
   "pay_plan_see_the_plans_when_you_pay": "See the plans when you pay",
   "pay_plan_this_plan_is_another_than_the_one_you_looked_at": "This plan is not the one you chose before. Look at it again before you pay.",
   "pay_plan_i_have_seen_the_new_plan": "I have seen the new plan",
-  "pay_plan_until": "Good until"
+  "pay_plan_until": "Good until",
+  "storefront_name_eg": "Egypt",
+  "an_earlier_payment_is_still_being_confirmed": "An earlier payment is still being confirmed",
+  "do_not_pay_for_it_again": "Do not pay for it again.",
+  "check_again_now": "Check again now",
+  "all_wallets": "Mobile wallets",
+  "go_on_with_it": "Go on with it",
+  "your_email_address": "Your email address",
+  "we_send_you_the_receipt_and_what_becomes_of_the_payment": "We send you the receipt and any news about the payment.",
+  "we_write_to_you_about_this_payment_at": "We write to you about this payment at",
+  "a_payment_of_yours_is_waiting": "You have a payment to finish",
+  "choose_the_plan_you_pay_by": "Choose your payment plan",
+  "we_ask_the_company_for_its_plans": "We are asking the company for its plans"
 }

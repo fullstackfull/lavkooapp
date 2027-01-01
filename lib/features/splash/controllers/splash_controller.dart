@@ -435,6 +435,7 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       _configModel!.storefrontPayLaterMethods = fresh.storefrontPayLaterMethods;
       _configModel!.showsPlansOfAProduct = fresh.showsPlansOfAProduct;
       _configModel!.showsPlansOfTheBasket = fresh.showsPlansOfTheBasket;
+      _configModel!.asksForTheWaysToPay = fresh.asksForTheWaysToPay;
       _configModel!.digitalPayment = fresh.digitalPayment;
       _configModel!.cashOnDelivery = fresh.cashOnDelivery;
       _configModel!.offlinePayment = fresh.offlinePayment;

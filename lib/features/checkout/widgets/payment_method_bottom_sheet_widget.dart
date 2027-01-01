@@ -41,7 +41,9 @@ class PaymentMethodBottomSheetWidgetState
         context,
         Provider.of<CheckoutController>(context, listen: false)
             .cashChangesAmount);
-    if ((configModel?.cashOnDelivery ?? false) &&
+    // Where the shop marks a way itself, nothing is marked here over what stands chosen.
+    if (checkoutController.waysOfTheBasket?.methods == null &&
+        (configModel?.cashOnDelivery ?? false) &&
         !widget.onlyDigital &&
         !checkoutController.isCODChecked) {
       checkoutController.setOfflineChecked('cod', notify: false);

@@ -9,7 +9,9 @@ import 'package:syriapharmacy/features/storefront/storefront_switcher.dart';
 import 'package:syriapharmacy/features/storefront/widgets/market_flag.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
 import 'package:syriapharmacy/localization/language_constrants.dart';
+import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
+import 'package:syriapharmacy/utill/custom_themes.dart';
 
 /// The sheet in which the customer chooses the country whose store they shop in: every storefront the server lists, with whether it takes
 /// orders yet or is open for browsing only. It looks like the language and currency sheets next to it in the settings.
@@ -47,6 +49,7 @@ class StorefrontChooserSheet extends StatefulWidget {
     'SY': 'storefront_name_sy',
     'IT': 'storefront_name_it',
     'FR': 'storefront_name_fr',
+    'EG': 'storefront_name_eg',
   };
 
   /// The name of the country with [code] in the language of the app: the one the shop gives it, then the one this app has, and the code itself
@@ -136,7 +139,7 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
         for (final storefront in storefronts)
           _StorefrontOption(
             name: _nameOf(storefront),
-            code: storefront.code,
+            storefront: storefront,
             sells: controller.canSell(storefront),
             selected: storefront.code == _selectedCode,
             onTap: _switching
@@ -152,20 +155,21 @@ class _StorefrontChooserSheetState extends State<StorefrontChooserSheet> {
 class _StorefrontOption extends StatelessWidget {
   const _StorefrontOption({
     required this.name,
-    required this.code,
+    required this.storefront,
     required this.sells,
     required this.selected,
     required this.onTap,
   });
 
   final String name;
-  final String code;
+  final StorefrontCountry storefront;
   final bool sells;
   final bool selected;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final String currency = storefront.currency;
     final String status = getTranslated(
             sells
                 ? 'storefront_orders_available'
@@ -176,7 +180,7 @@ class _StorefrontOption extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$name, $status',
+      label: currency.isEmpty ? '$name, $status' : '$name, $currency, $status',
       excludeSemantics: true,
       onTap: onTap,
       child: LavkooChoice(
@@ -187,7 +191,21 @@ class _StorefrontOption extends StatelessWidget {
           child: LavkooNiche(
               width: 46,
               height: 56,
-              child: Center(child: MarketFlag(code, width: 29))),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    MarketFlag(storefront.code, width: 29),
+                    if (currency.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(currency,
+                            textDirection: TextDirection.ltr,
+                            style: textMedium.copyWith(
+                                fontSize: 12,
+                                height: 1.4,
+                                color: LavkooLook.of(context).palette.text)),
+                      ),
+                  ])),
         ),
         isChosen: selected,
         onTap: onTap,

@@ -12,6 +12,13 @@ class GatewayPage extends WebViewPlatform {
   }
 
   late NavigationRequestCallback _onNavigation;
+  late PageEventCallback _onStarted;
+
+  /// The addresses the app itself opened in the web view.
+  final List<String> opened = <String>[];
+
+  /// The page now stands on [address].
+  void standsOn(String address) => _onStarted(address);
 
   /// What the app answers: whether the page may go there, or the app takes the customer over.
   FutureOr<NavigationDecision> goTo(String address) =>
@@ -20,13 +27,15 @@ class GatewayPage extends WebViewPlatform {
   @override
   PlatformWebViewController createPlatformWebViewController(
           PlatformWebViewControllerCreationParams params) =>
-      _GatewayController(params);
+      _GatewayController(params, opened);
 
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
           PlatformNavigationDelegateCreationParams params) =>
       _GatewayNavigation(
-          params, (NavigationRequestCallback asked) => _onNavigation = asked);
+          params,
+          (NavigationRequestCallback asked) => _onNavigation = asked,
+          (PageEventCallback started) => _onStarted = started);
 
   @override
   PlatformWebViewWidget createPlatformWebViewWidget(
@@ -35,7 +44,9 @@ class GatewayPage extends WebViewPlatform {
 }
 
 class _GatewayController extends PlatformWebViewController {
-  _GatewayController(super.params) : super.implementation();
+  _GatewayController(super.params, this._opened) : super.implementation();
+
+  final List<String> _opened;
 
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
@@ -48,11 +59,15 @@ class _GatewayController extends PlatformWebViewController {
       PlatformNavigationDelegate handler) async {}
 
   @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
+  Future<void> loadRequest(LoadRequestParams params) async =>
+      _opened.add('${params.uri}');
 }
 
 class _GatewayNavigation extends PlatformNavigationDelegate {
-  _GatewayNavigation(super.params, this._listen) : super.implementation();
+  _GatewayNavigation(super.params, this._listen, this._listenToStarts)
+      : super.implementation();
+
+  final void Function(PageEventCallback started) _listenToStarts;
 
   final void Function(NavigationRequestCallback asked) _listen;
 
@@ -62,7 +77,8 @@ class _GatewayNavigation extends PlatformNavigationDelegate {
       _listen(onNavigationRequest);
 
   @override
-  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async {}
+  Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
+      _listenToStarts(onPageStarted);
 
   @override
   Future<void> setOnPageFinished(PageEventCallback onPageFinished) async {}

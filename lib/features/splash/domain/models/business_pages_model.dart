@@ -17,16 +17,16 @@ class BusinessPageModel {
 
   BusinessPageModel(
       {this.id,
-        this.title,
-        this.slug,
-        this.description,
-        this.status,
-        this.defaultStatus,
-        this.createdAt,
-        this.updatedAt,
-        this.bannerFullUrl,
-        this.banner,
-        this.legalText});
+      this.title,
+      this.slug,
+      this.description,
+      this.status,
+      this.defaultStatus,
+      this.createdAt,
+      this.updatedAt,
+      this.bannerFullUrl,
+      this.banner,
+      this.legalText});
 
   BusinessPageModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -40,8 +40,7 @@ class BusinessPageModel {
     bannerFullUrl = json['banner_full_url'] != null
         ? BannerFullUrl.fromJson(json['banner_full_url'])
         : null;
-    banner =
-    json['banner'] != null ? Banner.fromJson(json['banner']) : null;
+    banner = json['banner'] != null ? Banner.fromJson(json['banner']) : null;
     legalText = LegalTextShown.fromJson(json['legal_text']);
   }
 
@@ -102,13 +101,13 @@ class Banner {
 
   Banner(
       {this.id,
-        this.attachableType,
-        this.attachableId,
-        this.fileType,
-        this.fileName,
-        this.storageDisk,
-        this.createdAt,
-        this.updatedAt});
+      this.attachableType,
+      this.attachableId,
+      this.fileType,
+      this.fileName,
+      this.storageDisk,
+      this.createdAt,
+      this.updatedAt});
 
   Banner.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -134,4 +133,3 @@ class Banner {
     return data;
   }
 }
-

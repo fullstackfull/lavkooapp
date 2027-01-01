@@ -3,7 +3,7 @@
     "family": "checkout",
     "kind": "page",
     "holds": {
-      "fields": 12,
+      "fields": 13,
       "opens": [
         "CouponBottomSheetWidget",
         "PaymentMethodBottomSheetWidget",

@@ -224,6 +224,8 @@ class AppConstants {
   static const String sellerWiseCouponListApi = '/api/v1/coupons/';
   static const String sellerWiseBestSellingProduct = '/api/v1/seller/';
   static const String digitalPayment = '/api/v1/digital-payment';
+  static const String paymentOptions = '/api/v1/payment-options';
+  static const String plansToPayBy = '$paymentOptions/plans';
 
   /// What the app asks after a MyFatoorah payment, instead of reading the result out of the redirect
   /// URL. The server checks with MyFatoorah server-to-server; the app never decides this itself.
