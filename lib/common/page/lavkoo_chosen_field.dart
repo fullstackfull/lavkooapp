@@ -18,9 +18,10 @@ class LavkooChosenField<T extends Object> extends StatelessWidget {
   const LavkooChosenField({
     super.key,
     required this.label,
-    required this.choices,
+    this.choices = const [],
     required this.nameOf,
     required this.onChoose,
+    this.askWith,
     this.chosen,
     this.whenMissing,
     this.icon,
@@ -29,6 +30,9 @@ class LavkooChosenField<T extends Object> extends StatelessWidget {
 
   final String label;
   final List<T> choices;
+
+  /// A sheet of the page's own in place of the one of [choices], where there are too many of them to be held here.
+  final Future<T?> Function(BuildContext context)? askWith;
   final String Function(T choice) nameOf;
   final T? chosen;
 
@@ -41,13 +45,15 @@ class LavkooChosenField<T extends Object> extends StatelessWidget {
   final bool isRequired;
 
   Future<void> _ask(BuildContext context, FormFieldState<T> field) async {
-    final taken = await showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _Choices(
-          title: label, choices: choices, nameOf: nameOf, chosen: chosen),
-    );
+    final taken = askWith != null
+        ? await askWith!(context)
+        : await showModalBottomSheet<T>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (_) => _Choices(
+                title: label, choices: choices, nameOf: nameOf, chosen: chosen),
+          );
     if (taken == null) return;
     onChoose!(taken);
     if (context.mounted) field.didChange(taken);

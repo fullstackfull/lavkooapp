@@ -77,14 +77,14 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | frame | 0 | 8 | 1 | 9 |
 | page | 0 | 76 | 32 | 108 |
 | section | 0 | 63 | 0 | 63 |
-| sheet | 0 | 46 | 6 | 52 |
-| **all** | 0 | 197 | 48 | 245 |
+| sheet | 0 | 47 | 6 | 53 |
+| **all** | 0 | 198 | 48 | 246 |
 
 44 of them are opened by nothing in the app.
 
 | Family | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| [address](address.json) | 0 | 5 | 0 | 5 |
+| [address](address.json) | 0 | 6 | 0 | 6 |
 | [auth](auth.json) | 0 | 9 | 1 | 10 |
 | [banner](banner.json) | 0 | 1 | 0 | 1 |
 | [blog](blog.json) | 0 | 1 | 1 | 2 |

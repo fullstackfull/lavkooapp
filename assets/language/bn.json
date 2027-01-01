@@ -1202,5 +1202,20 @@
   "most_stars_first": "বেশি তারকা আগে",
   "fewest_stars_first": "কম তারকা আগে",
   "with_photos_first": "ছবিসহ আগে",
-  "bought_here": "এখান থেকে কেনা"
+  "bought_here": "এখান থেকে কেনা",
+  "find_your_area": "দ্রুত আপনার এলাকা খুঁজুন",
+  "find_your_area_hint": "আরবি বা ইংরেজিতে নাম",
+  "places_are_not_loaded": "এখানকার জায়গাগুলো এখনও আমাদের তালিকায় নেই। আপনারটি নিজে লিখুন।",
+  "country_has_no_such_level": "এই দেশে ঠিকানা এভাবে ভাগ করা হয় না।",
+  "places_did_not_come": "জায়গাগুলো আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+  "no_delivery_to_this_country": "আমরা এই দেশে পৌঁছে দিই না। অন্য একটি বেছে নিন।",
+  "place_is_offered_no_more": "এই জায়গাটি আর আমাদের তালিকায় নেই। আবার বেছে নিন।",
+  "my_area_is_not_listed": "আমার এলাকা তালিকায় নেই",
+  "write_your_area_yourself": "নিচে আপনার এলাকার নাম লিখুন।",
+  "choose_what_your_area_lies_in": "তালিকার সবচেয়ে কাছের জায়গাটি বেছে নিন এবং রাস্তার সঙ্গে এলাকার নাম লিখুন।",
+  "name_of_the_missing_area": "অনুপস্থিত এলাকার নাম",
+  "tell_the_shop_it_is_missing": "যোগ করার পরামর্শ দিন",
+  "missing_area_noted": "ধন্যবাদ। আমরা নামটি লিখে রেখেছি এবং দেখব।",
+  "postcode_looks_wrong": "এই দেশের নিয়মে পোস্টকোড লিখুন",
+  "national_address_looks_wrong": "চারটি অক্ষর, তারপর চারটি সংখ্যা"
 }

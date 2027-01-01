@@ -14,7 +14,20 @@
 /// server that cannot store it would lose the part it could not keep. So the
 /// app follows the server rather than deciding: this switch says "this build
 /// knows how to", and the server's mode says whether it should.
+///
+/// The form that begins with the country is another thing: it asks the server's
+/// newer contract, and only where the settings of the shop say that it is
+/// served (`unified_address.places`). There the server decides, so a build need
+/// not say anything; `--dart-define=GCC_UNIFIED_ADDRESS=false` keeps a build
+/// from ever using it.
 class AddressCatalogConfig {
-  static const bool enabled =
-      bool.fromEnvironment('GCC_UNIFIED_ADDRESS', defaultValue: false);
+  static const bool followsTheShop = bool.fromEnvironment(
+    'GCC_UNIFIED_ADDRESS',
+    defaultValue: true,
+  );
+
+  static const bool enabled = bool.fromEnvironment(
+    'GCC_UNIFIED_ADDRESS',
+    defaultValue: false,
+  );
 }
