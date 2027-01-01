@@ -258,6 +258,7 @@ class TheWholeApp {
 
   /// The network and the files answer outside the clock of a test. After its turns it waits, with that clock standing still, until nothing was
   /// asked or answered for a while: on a busy machine the answers come later than the turns are over.
+  /// A pump of no time at all still runs the timers of no length, which the next question may hang on; a pump without a time runs none.
   static Future<void> letItRun(WidgetTester tester, {int turns = 10}) async {
     Future<void> aMoment() => tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
@@ -268,7 +269,7 @@ class TheWholeApp {
     for (int quiet = 0, wait = 0; quiet < 12 && wait < 200; wait++) {
       final int before = AShopOnTheNetwork.moves;
       await aMoment();
-      await tester.pump();
+      await tester.pump(Duration.zero);
       quiet = before == AShopOnTheNetwork.moves ? quiet + 1 : 0;
     }
   }
