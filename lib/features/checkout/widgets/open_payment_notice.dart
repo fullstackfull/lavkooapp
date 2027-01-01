@@ -111,7 +111,10 @@ class _OpenPaymentNoticeState extends State<OpenPaymentNotice> {
             Text(
                 market == null
                     ? sum
-                    : '${StorefrontChooserSheet.nameOf(context, market)} · $sum',
+                    : oneAfterAnother(context, [
+                        StorefrontChooserSheet.nameOf(context, market),
+                        keptApart(sum)
+                      ]),
                 style: textMedium.copyWith(
                     fontSize: 14, height: 1.6, color: palette.text)),
             Text(words('do_not_pay_for_it_again'),
