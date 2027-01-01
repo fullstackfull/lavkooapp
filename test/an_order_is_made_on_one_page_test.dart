@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/checkout/widgets/open_payment_notice.dart';
 import 'package:flutter/material.dart';
@@ -788,7 +789,7 @@ void main() {
         till.plansAre = () => answer.future;
         await tester.pump();
         await chooseIt(tester);
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(LavkooBones), findsOneWidget);
         await confirm(tester);
         expect(till.started, isEmpty);
 

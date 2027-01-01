@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriapharmacy/common/page/lavkoo_bones.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/plan_to_pay_by.dart';
@@ -27,7 +28,12 @@ class PlansToChoose extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(28, 0, 28, 14),
         child: Semantics(
             label: words('we_ask_the_company_for_its_plans'),
-            child: const LinearProgressIndicator(minHeight: 3)),
+            child: const LavkooBones(
+                child: Column(children: [
+              LavkooBone(height: 96),
+              SizedBox(height: 8),
+              LavkooBone(height: 96),
+            ]))),
       );
     }
     if (plans.plans.isEmpty) return const SizedBox.shrink();
