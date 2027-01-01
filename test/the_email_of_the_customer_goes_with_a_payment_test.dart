@@ -103,7 +103,7 @@ void main() {
   test('what is written is looked over, and the shop has the last word', () {
     expect(EmailAsked.faultOf(''), 'email_is_required');
     expect(EmailAsked.faultOf('mona@'), 'enter_valid_email_address');
-    expect(EmailAsked.faultOf('mona@my-shop.co.uk'), isNull);
+    expect(EmailAsked.faultOf('mona@my-shop.example.com'), isNull);
   });
 
   late _Till till;
