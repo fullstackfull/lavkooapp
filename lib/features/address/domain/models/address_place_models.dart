@@ -29,9 +29,11 @@ class AddressPlace {
   final bool isOffered;
   final bool hasChildren;
 
-  /// The numbers an address keeps of the place.
+  /// The numbers an address keeps of a place of the older lists. A place of the directory has neither: it is told by its [id].
   final int? regionId;
   final int? cityId;
+
+  bool get isATown => level == 'city';
 
   /// Null for a row without a number: an address that kept it would match no carrier.
   static AddressPlace? fromJson(Object? row) {

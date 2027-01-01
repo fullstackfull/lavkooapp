@@ -48,7 +48,7 @@ class AddressModel {
   String? district;
   String? nationalAddress;
 
-  /// The number of the deepest place the address names, where the shop serves its places. An answer of the shop, never sent back.
+  /// The number of the deepest place the address names, where the shop serves its places.
   int? placeId;
 
   /// Whether the storefront the customer is on may be sent a parcel here, and the reason when it may not: what the server answers per
@@ -75,6 +75,7 @@ class AddressModel {
     this.email,
     this.regionId,
     this.cityId,
+    this.placeId,
     this.district,
     this.nationalAddress,
   });
@@ -128,6 +129,7 @@ class AddressModel {
     // migrations have not run must see exactly the request it has always seen.
     if (regionId != null) data['region_id'] = regionId;
     if (cityId != null) data['city_id'] = cityId;
+    if (placeId != null) data['place_id'] = placeId;
     if (district != null) data['district'] = district;
     if (nationalAddress != null) data['national_address'] = nationalAddress;
     // `storefront_can_deliver` and its reason are deliberately absent: they are the server's answer about this address, not a field the

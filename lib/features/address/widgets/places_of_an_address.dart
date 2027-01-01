@@ -78,11 +78,11 @@ class _PlacesOfAnAddressState extends State<PlacesOfAnAddress> {
 
   /// A district belongs to the city it was written for.
   void _choose(AddressPlace place) {
-    final before = _places.cityId;
+    final before = _places.town?.id;
     _thanks = null;
     _places.choose(place);
-    if (before != null && before != _places.cityId) widget.district.clear();
-    if (_places.cityId != null) widget.city.clear();
+    if (before != null && before != _places.town?.id) widget.district.clear();
+    if (_places.town != null) widget.city.clear();
   }
 
   Future<void> _propose() async {

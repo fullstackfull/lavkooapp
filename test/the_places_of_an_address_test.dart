@@ -149,7 +149,12 @@ class _Shop implements AddressPlacesSource {
     final row = [
       ..._regions,
       ..._cities,
-      _city(500, 1, 'Old Town', 'البلدة القديمة')
+      _city(500, 1, 'Old Town', 'البلدة القديمة'),
+      {
+        ..._city(2000000007, 1, 'World Town', 'بلدة العالم'),
+        'region_id': null,
+        'city_id': null,
+      },
     ].where((row) => row['id'] == id).firstOrNull;
     if (row == null) {
       final request = RequestOptions(path: '/');
@@ -307,6 +312,23 @@ void main() {
     expect(form.currentState!.validate(), isTrue);
     expect(settings.getString(AppConstants.addressDraft), isNull,
         reason: 'an address that is changed is no draft');
+  });
+
+  testWidgets(
+      'a town of the directory is told by its own number and never as a city',
+      (tester) async {
+    const town = 2000000007;
+    await open(tester,
+        existing: AddressModel(id: 4, country: 'Egypt', placeId: town));
+
+    expect((places.placeId, places.regionId, places.cityId, places.cityName),
+        (town, null, null, 'World Town'));
+    expect(places.isMissing, isFalse);
+    expect(form.currentState!.validate(), isTrue);
+    final sent = AddressModel(placeId: places.placeId).toJson();
+    expect(sent['place_id'], town);
+    expect(sent.keys, isNot(contains('city_id')));
+    expect(AddressModel().toJson().keys, isNot(contains('place_id')));
   });
 
   testWidgets(

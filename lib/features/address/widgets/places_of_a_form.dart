@@ -80,6 +80,7 @@ class PlacesOfAForm {
           (city.text.trim().isEmpty ? places.deepest?.name : city.text.trim())
       ..regionId = places.regionId
       ..cityId = places.cityId
+      ..placeId = places.placeId
       ..district = form.district.isShown ? _written(_district) : null
       ..nationalAddress = form.nationalAddress.isShown
           ? _written(_nationalAddress)?.toUpperCase()

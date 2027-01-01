@@ -59,8 +59,14 @@ class AddressPlacesController with ChangeNotifier {
 
   int? get cityId => deepest?.cityId;
 
+  /// The number of the place itself: what the shop is told. The two above are of its older lists, and a place of its directory has neither.
+  int? get placeId => deepest?.id;
+
+  /// The town that is chosen, or null while it is a wider place or none.
+  AddressPlace? get town => deepest?.isATown ?? false ? deepest : null;
+
   /// What the address keeps as the name of its city beside the number.
-  String? get cityName => cityId == null ? null : deepest?.name;
+  String? get cityName => town?.name;
 
   /// What a list of this level lies under, or null where the level above it is not chosen yet.
   int? parentOf(int level) => level == 0 ? null : _chosen[level - 1]?.id;
@@ -147,7 +153,7 @@ class AddressPlacesController with ChangeNotifier {
     if (level == -1) return;
     _chosen[level] = place;
     _isPutAway = !place.isOffered && level == _chosen.length - 1;
-    _isMissing = _isMissing || place.cityId == null;
+    _isMissing = _isMissing || !place.isATown;
   }
 
   int _levelOf(AddressPlace place) =>
