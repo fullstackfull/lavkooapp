@@ -21,7 +21,19 @@ abstract class CheckoutServiceInterface{
 
   Future<dynamic> walletPaymentPlaceOrder(String? addressID, String? couponCode,String? couponDiscountAmount, String? billingAddressId, String? orderNote, bool? isCheckCreateAccount, String? password, String? idempotencyKey, {String? acceptedDocuments});
 
-  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password, {String? acceptedDocuments, Map<String, String> marketingConsent});
+  Future<dynamic> digitalPaymentPlaceOrder(String? orderNote, String? customerId, String? addressId, String? billingAddressId, String? couponCode, String? couponDiscount, String? paymentMethod, bool? isCheckCreateAccount, String? password, {String? acceptedDocuments, Map<String, String> marketingConsent, String? paymentSeen, String? paymentPlan});
+
+  /// How this basket, or [orderId], may be paid here and now.
+  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet});
+
+  /// What became of a payment that was started before.
+  Future<dynamic> waysOfDelivery(String addressId);
+
+  Future<dynamic> chooseWayOfDelivery(String addressId, {required String cartGroupId, required int wayId, String? time});
+
+  Future<dynamic> plansOf(String way, {String? paymentSeen, String? addressId, String? couponCode});
+
+  Future<dynamic> stateOfPayment(String paymentId);
 
   Future<dynamic> offlinePaymentList();
 

@@ -97,6 +97,9 @@ class _MoreScreenState extends State<MoreScreen> {
               'blog',
               () => RouterHelper.getBlogScreenRoute(
                   action: RouteAction.push, url: config?.blogUrl ?? '')),
+        if (isSignedIn && (config?.offers('wholesale_prices') ?? false))
+          row(Icons.price_change_outlined, 'prices_for_businesses',
+              () => RouterHelper.getWholesaleRoute(action: RouteAction.push)),
         row(
             Icons.storefront_outlined,
             'becomeMerchant',

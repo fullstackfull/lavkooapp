@@ -5,8 +5,11 @@ import 'package:syriapharmacy/common/basewidget/custom_button_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_page.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
+import 'package:syriapharmacy/features/checkout/widgets/email_of_the_customer.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_choices.dart';
 import 'package:syriapharmacy/features/splash/controllers/splash_controller.dart';
+import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriapharmacy/features/wallet/widgets/wallet_pocket.dart';
 import 'package:syriapharmacy/helper/price_converter.dart';
@@ -38,10 +41,21 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
   String? _fault;
   int _refusals = 0;
 
+  /// What the shop answered for the wallet; null where the market is not asked, and then the list of the config stands.
+  PaymentOptions? _told;
+
+  List<PaymentMethods> get _ways =>
+      _told?.methods ??
+      context.read<SplashController>().configModel?.offeredPaymentMethods ??
+      const <PaymentMethods>[];
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _chooseTheFirstWay());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _chooseTheFirstWay();
+      _askHowToPay();
+    });
   }
 
   @override
@@ -53,13 +67,25 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
   void _chooseTheFirstWay() {
     if (!mounted) return;
     final checkout = context.read<CheckoutController>();
-    final ways =
-        context.read<SplashController>().configModel?.offeredPaymentMethods;
-    if (checkout.selectedDigitalPaymentMethodName.isEmpty &&
-        ways != null &&
-        ways.isNotEmpty) {
+    final ways = _ways;
+    if (checkout.selectedDigitalPaymentMethodName.isEmpty && ways.isNotEmpty) {
       checkout.setDigitalPaymentMethodName(0, ways.first.keyName!);
     }
+  }
+
+  /// The choice is kept as a place in the list, so it is looked for by its name in the one the shop answered with.
+  Future<void> _askHowToPay() async {
+    if (!mounted) return;
+    final checkout = context.read<CheckoutController>();
+    final told = await checkout.waysOfTheWallet();
+    if (!mounted || told == null) return;
+    setState(() => _told = told);
+    if (told.methods == null) return;
+    final name = checkout.selectedDigitalPaymentMethodName;
+    final kept = _ways.indexWhere((way) => way.keyName == name);
+    final place = kept == -1 && _ways.isNotEmpty ? 0 : kept;
+    checkout.setDigitalPaymentMethodName(
+        place, place == -1 ? '' : _ways[place].keyName!);
   }
 
   void _refuse(String key) => setState(() {
@@ -75,6 +101,11 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
     }
     if (checkout.paymentMethodIndex == -1) {
       return _refuse('please_select_any_payment_type');
+    }
+
+    if (!checkout.hasTheEmailFor(
+        _told?.email, checkout.selectedDigitalPaymentMethodName)) {
+      return _refuse(checkout.emailFault!);
     }
 
     setState(() => _fault = null);
@@ -130,10 +161,12 @@ class _AddFundDialogueWidgetState extends State<AddFundDialogueWidget> {
               style: tajawalHeavy.copyWith(fontSize: 16, color: palette.text)),
         ),
         PaymentChoices(
-            online: [...?config?.offeredPaymentMethods?.indexed],
+            online: [..._ways.indexed],
             imagePath: config?.paymentMethodImagePath,
             chosenOnline: checkout.paymentMethodIndex,
             onOnline: checkout.setDigitalPaymentMethodName),
+        EmailOfTheCustomer(_told?.email,
+            way: checkout.selectedDigitalPaymentMethodName),
       ]),
     );
   }

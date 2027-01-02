@@ -26,6 +26,11 @@ class StorefrontMoney {
     4: <String>{'CLF', 'UYW'},
   };
 
+  /// The currencies whose coins are used by nobody: an amount without a fraction is written without one, "25,000" and never "25,000.000". It
+  /// is about writing alone. An amount that does hold a fraction shows it, so that what is read is what is charged, and a shop that writes its
+  /// money with a number of its own keeps that number.
+  static const Set<String> _writtenWhole = <String>{'IQD'};
+
   static final RegExp _hasLetters = RegExp(r'[A-Za-z؀-ۿ]');
 
   /// Whether the prices of [storefront] are written by this class: storefronts are on and it is not the default storefront.
@@ -66,7 +71,11 @@ class StorefrontMoney {
     final String fixed = value.abs().toStringAsFixed(places);
     final List<String> parts = fixed.split('.');
     final String whole = _groupThousands(parts.first);
-    final String number = parts.length > 1 ? '$whole.${parts[1]}' : whole;
+    final bool showsItsFraction = parts.length > 1 &&
+        !(_writtenWhole.contains(currencyCode.trim().toUpperCase()) &&
+            places == decimalsOf(currencyCode) &&
+            double.parse(parts[1]) == 0);
+    final String number = showsItsFraction ? '$whole.${parts[1]}' : whole;
 
     return value < 0 && double.parse(fixed) != 0 ? '-$number' : number;
   }

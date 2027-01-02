@@ -9,8 +9,10 @@ import 'package:syriapharmacy/features/order/order_stage.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
+import 'package:syriapharmacy/features/checkout/domain/models/email_asked.dart';
 import 'package:syriapharmacy/features/checkout/controllers/checkout_controller.dart';
 import 'package:syriapharmacy/features/checkout/domain/models/placed_order.dart';
+import 'package:syriapharmacy/features/checkout/widgets/email_of_the_customer.dart';
 import 'package:syriapharmacy/features/checkout/widgets/address_in_the_page.dart';
 import 'package:syriapharmacy/features/checkout/widgets/checkout_condition_checkbox.dart';
 import 'package:syriapharmacy/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
@@ -35,6 +37,7 @@ import 'package:syriapharmacy/common/basewidget/custom_textfield_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/choose_payment_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/coupon_apply_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/customs_duty_amount_widget.dart';
+import 'package:syriapharmacy/features/checkout/widgets/how_it_is_brought.dart';
 import 'package:syriapharmacy/features/checkout/widgets/order_tax_note_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/shipping_details_widget.dart';
 import 'package:syriapharmacy/features/checkout/widgets/wallet_payment_widget.dart';
@@ -82,6 +85,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   final GlobalKey<AddressInThePageState> _address =
       GlobalKey<AddressInThePageState>();
   final GlobalKey _waysToPay = GlobalKey();
+  final GlobalKey _email = GlobalKey();
 
   /// Whether the address is written and the way to pay is chosen in this very page. It stays what it was when the page opened, whatever the
   /// shop says meanwhile.
@@ -121,6 +125,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   SplashController splashController =
       Provider.of<SplashController>(Get.context!, listen: false);
 
+  /// What the shop was asked about last: the address, the sum, the coupon and the money.
+  (int?, double, String, String?)? _askedFor;
+
   bool get _isTaxInside =>
       splashController.configModel?.systemTaxIncludeStatus == 1;
 
@@ -156,7 +163,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     // The payment list comes from the admin panel and the app caches the config, so it is re-read here.
     // Without this, a gateway switched off in the admin panel keeps appearing on the payment sheet
     // until the cache happens to expire, and the customer picks a method the server will refuse.
-    splashController.refreshPaymentMethods();
+    splashController.refreshPaymentMethods().then((_) {
+      if (!mounted) return;
+      _askedFor = null;
+      checkout.keepWhatWasChosen();
+    });
     Provider.of<ShippingController>(context, listen: false)
         .getChosenShippingMethod(context);
     if (splashController.configModel?.offlinePayment != null) {
@@ -201,6 +212,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     final isAnother = !_isTaken && _isAnotherBasket(cart, checkout);
     if (!_isTaken && !isAnother) _reckon(cart, checkout, coupon);
     final isGuest = !Provider.of<AuthController>(context).isLoggedIn();
+    _askWhereItChanged(checkout, cart, coupon);
 
     return LavkooPage(
       screen: 'shop-checkout',
@@ -248,6 +260,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   hasPhysical: widget.hasPhysical,
                   products: widget.cartList,
                   passwordFormKey: passwordFormKey),
+              HowItIsBrought(basket: widget.cartList),
               _waysToPayHere(checkout),
             ] else ...[
               ShippingDetailsWidget(
@@ -255,11 +268,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                   billingAddress: _billingAddress,
                   products: widget.cartList,
                   passwordFormKey: passwordFormKey),
+              HowItIsBrought(basket: widget.cartList),
               ChoosePaymentWidget(
                   onlyDigital: widget.onlyDigital,
                   isMissing: _hasAskedWithoutPayment && !_hasPayment(checkout),
                   payableAmount: () => _payableAmount),
             ],
+            EmailOfTheCustomer(_emailAsked(checkout),
+                key: _email, way: checkout.chosenWay),
             if (!isGuest)
               CouponApplyWidget(
                   couponController: _couponField, orderAmount: _order),
@@ -278,6 +294,27 @@ class CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ],
     );
+  }
+
+  /// How it may be paid hangs on where it goes, what it comes to, its coupon and the money it is paid in: a change of one of them is a new question.
+  void _askWhereItChanged(CheckoutController checkout, CartController cart,
+      CouponController coupon) {
+    if (cart.cartLoading || checkout.isLoading) return;
+    final now = (
+      (checkout.deliveryAddress ?? checkout.billAddress)?.id,
+      _payableAmount,
+      coupon.isApplied ? coupon.couponCode : '',
+      PriceConverter.currencyCodeToSend(context),
+    );
+    if (now == _askedFor) return;
+    _askedFor = now;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      checkout.askHowToPay();
+      if (widget.hasPhysical) {
+        checkout.askHowItIsBrought(basket: widget.cartList.map((CartModel line) => '${line.id}x${line.quantity}').join(','));
+      }
+    });
   }
 
   Widget _waysToPayHere(CheckoutController checkout) {
@@ -387,10 +424,25 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     if (_isLookingAgain || (!_isOnOnePage && !_isAddressed())) return;
 
     final checkout = Provider.of<CheckoutController>(context, listen: false);
+    if (checkout.waysOfTheBasket?.isBeingPaid ?? false) {
+      _warn('we_are_confirming_your_payment_do_not_pay_again');
+      return;
+    }
     if (checkout.isCheckCreateAccount &&
         !(passwordFormKey.currentState?.validate() ?? false)) {
       return;
     }
+    if (_hasPayment(checkout) &&
+        !checkout.hasTheEmailFor(
+            _emailAsked(checkout), checkout.chosenWay)) {
+      _warn(checkout.emailFault!);
+      if (_email.currentContext case final email?) {
+        await Scrollable.ensureVisible(email,
+            alignment: .3, duration: const Duration(milliseconds: 300));
+      }
+      return;
+    }
+    if (_hasPayment(checkout) && !await _hasItsPlan(checkout)) return;
     if (_isOnOnePage) {
       final isSettled = await _settleThePage(checkout);
       if (!isSettled || !mounted || !_isAddressed()) return;
@@ -405,9 +457,34 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       setState(() => _isLookingAgain = false);
       if (_isAnotherBasket(cart, checkout) || !_isAddressed()) return;
+      // An address that was written on this page may have brought another sum, and another sum has plans of its own.
+      if (!await _hasItsPlan(checkout)) return;
     }
 
     _pay(checkout);
+  }
+
+  /// A company with plans to choose between is not paid with before one is chosen. The customer is brought to them.
+  Future<bool> _hasItsPlan(CheckoutController checkout) async {
+    if (checkout.plansOfTheWay.isAsking) {
+      setState(() => _isLookingAgain = true);
+    }
+    final bool isSettled = await checkout.plansOfTheWay.areSettled();
+    if (!mounted) return false;
+    if (_isLookingAgain) setState(() => _isLookingAgain = false);
+    if (isSettled) return true;
+
+    _warn('choose_the_plan_you_pay_by');
+    if (_isOnOnePage) {
+      if (_waysToPay.currentContext case final ways?) {
+        await Scrollable.ensureVisible(ways,
+            duration: const Duration(milliseconds: 300));
+      }
+    } else {
+      _openSheet(PaymentMethodBottomSheetWidget(
+          onlyDigital: widget.onlyDigital, payableAmount: _payableAmount));
+    }
+    return false;
   }
 
   /// The one button does here what the pages of an address and of a way to pay do elsewhere. The way to pay is looked at first, so that no
@@ -463,6 +540,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
     }
     return true;
   }
+
+  /// A guest who writes the address on this page writes an e-mail address in it, and is not asked for a second one.
+  EmailAsked? _emailAsked(CheckoutController checkout) => _isOnOnePage &&
+          _isGuest &&
+          checkout.deliveryAddress == null &&
+          checkout.billAddress == null
+      ? null
+      : checkout.waysOfTheBasket?.email;
 
   void _warn(String key) =>
       showCustomSnackBarWidget(getTranslated(key, Get.context!), Get.context!,

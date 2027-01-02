@@ -3,10 +3,11 @@
     "family": "checkout",
     "kind": "page",
     "holds": {
-      "fields": 12,
+      "fields": 16,
       "opens": [
         "CouponBottomSheetWidget",
         "PaymentMethodBottomSheetWidget",
+        "PlaceSheet",
         "WalletPaymentWidget",
         "_CountrySheet"
       ]
@@ -42,8 +43,9 @@
     "family": "checkout",
     "kind": "page",
     "holds": {
-      "fields": 10,
+      "fields": 13,
       "opens": [
+        "PlaceSheet",
         "_CountrySheet"
       ]
     },

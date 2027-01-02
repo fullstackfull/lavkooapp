@@ -21,14 +21,7 @@ class PaymentReturn {
   /// address. The shop is where the app talks to, and where the server started this payment ([startedAt]).
   static PaymentReturn? of(String url, {required String startedAt}) {
     final Uri? page = Uri.tryParse(url);
-    if (page == null || !(page.isScheme('https') || page.isScheme('http'))) {
-      return null;
-    }
-    final Set<String?> shop = <String?>{
-      Uri.parse(AppConstants.baseUrl).host,
-      Uri.tryParse(startedAt)?.host,
-    };
-    if (page.host.isEmpty || !shop.contains(page.host)) return null;
+    if (page == null || !_isOfTheShop(page, startedAt)) return null;
 
     final Map<String, String> told = page.queryParameters;
     final String last = page.pathSegments
@@ -42,6 +35,34 @@ class PaymentReturn {
       isNewUser: told['new_user'] == '1',
       orders: _ordersIn(told['order_ids']),
     );
+  }
+
+  /// Whether the customer leaves the shop's own page of a payment ([from]) for the app they pay with. Every other step between pages is one of
+  /// the provider, and stays where it is.
+  static bool leadsToAnApp(String url,
+      {required String from, required String startedAt}) {
+    final Uri? to = Uri.tryParse(url);
+    final Uri? page = Uri.tryParse(from);
+
+    return to != null &&
+        page != null &&
+        to.isScheme('https') &&
+        !_isOfTheShop(to, startedAt) &&
+        _isOfTheShop(page, startedAt) &&
+        _pageOfAPayment.hasMatch(page.path);
+  }
+
+  static final RegExp _pageOfAPayment = RegExp(r'/pay/attempt/[0-9a-f-]{36}/back$');
+
+  static bool _isOfTheShop(Uri page, String startedAt) {
+    final Set<String?> shop = <String?>{
+      Uri.parse(AppConstants.baseUrl).host,
+      Uri.tryParse(startedAt)?.host,
+    };
+
+    return (page.isScheme('https') || page.isScheme('http')) &&
+        page.host.isNotEmpty &&
+        shop.contains(page.host);
   }
 
   static const Set<String> _endings = <String>{

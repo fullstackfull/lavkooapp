@@ -33,6 +33,9 @@ class DioClient {
   /// Has the shop make a guest of this installation. It is handed in, for the sign-in code keeps the answer and is built on this client.
   final Future<dynamic> Function()? becomeAGuest;
 
+  /// Forgets the pages and lists the app keeps beside this client, such as the composed home.
+  final Future<dynamic> Function()? forgetThePages;
+
   /// Where answers outlive the app: its database, or its settings where none is given.
   final KeptAnswers _kept;
 
@@ -46,6 +49,7 @@ class DioClient {
     required this.loggingInterceptor,
     required this.sharedPreferences,
     this.becomeAGuest,
+    this.forgetThePages,
     KeptAnswers? kept,
   }) : _kept = kept ?? KeptAmongTheSettings(sharedPreferences) {
     token = _secrets.read(AppConstants.userLoginToken);
@@ -71,7 +75,22 @@ class DioClient {
     StorefrontScope.publish(_cacheStorefront);
   }
 
+  /// Whether the shop answers one customer with other prices than the next. What is kept on the phone then belongs to who asked for it.
+  static bool pricesDependOnWhoAsks = false;
+
+  /// Somebody else asks from now on: nothing that was kept for the one before is shown again, and what is on screen is asked for anew.
+  Future<void> _somebodyElseAsks() async {
+    if (!pricesDependOnWhoAsks) return;
+    clearMemoryCache();
+    _inFlight.clear();
+    HowFresh.askAgain();
+    await _kept.forgetAll();
+    await forgetThePages?.call();
+    HowFresh.isBack.value++;
+  }
+
   void updateHeader(String? token, String? countryCode) {
+    final bool isSomebodyElse = token != null && token != this.token;
     this.token = token ?? this.token;
     this.countryCode = countryCode ?? this.countryCode;
     final String? left = _cacheStorefront;
@@ -82,13 +101,25 @@ class DioClient {
     }
     dio!.options.headers = _headers();
     StorefrontScope.publish(_cacheStorefront);
+    if (isSomebodyElse) unawaited(_somebodyElseAsks());
+  }
+
+  bool _showsCardsOnce = false;
+
+  /// The shop said whether an article of several sellers is one card. Where it is, the lists are asked for in that shape.
+  void showCardsOnce(bool isOn) {
+    if (isOn == _showsCardsOnce) return;
+    _showsCardsOnce = isOn;
+    dio!.options.headers = _headers();
   }
 
   /// Nobody is signed in any more. [updateHeader] keeps the token where it is given none, and every request went on in the name of
   /// whoever had left.
   void clearToken() {
+    final bool isSomebodyElse = token != null;
     token = null;
     dio!.options.headers = _headers();
+    if (isSomebodyElse) unawaited(_somebodyElseAsks());
   }
 
   /// Every request's headers, built in one place.
@@ -108,6 +139,7 @@ class DioClient {
         'X-Platform': Platform.isIOS ? 'ios' : 'android',
         'X-App-Version': AppConstants.appVersion,
         'X-Client-Id': _clientId,
+        if (_showsCardsOnce) 'X-Product-Cards': '1',
         AppConstants.langKey: _language,
         ...uploadHeaders,
       };
@@ -294,6 +326,7 @@ class DioClient {
 
       // While the phone was read the shopper went to another storefront: the answer belongs there, and so does its key.
       final String goesUnder = keyNow();
+      final String? asksAs = token;
       final Response response;
       try {
         response = await ask();
@@ -309,7 +342,9 @@ class DioClient {
       }
       HowFresh.shownSince.value = null;
 
-      if (response.statusCode == 200) {
+      final bool belongsToWhoIsHere =
+          !pricesDependOnWhoAsks || asksAs == token;
+      if (response.statusCode == 200 && belongsToWhoIsHere) {
         final DateTime now = HowFresh.now();
         _memoryCache[goesUnder] = (answer: response, since: now);
         unawaited(_keep(goesUnder, response.data, since: now));

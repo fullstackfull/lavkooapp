@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:syriapharmacy/common/basewidget/demo_reset_dialog_widget.dart';
 import 'package:syriapharmacy/features/address/controllers/address_controller.dart';
-import 'package:syriapharmacy/features/health/domain/services/notification_service.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/restock/controllers/restock_controller.dart';
 import 'package:syriapharmacy/features/restock/widgets/restock_bottom_sheet.dart';
@@ -65,10 +64,7 @@ class NotificationHelper {
     var iOSInitialize = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
-        requestSoundPermission: false,
-        notificationCategories: <DarwinNotificationCategory>[
-          NotificationService.medicineButtonsOnIos
-        ]);
+        requestSoundPermission: false);
     var initializationsSettings =
         InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
     flutterLocalNotificationsPlugin.initialize(

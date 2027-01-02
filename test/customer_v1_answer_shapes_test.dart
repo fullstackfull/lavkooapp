@@ -322,9 +322,11 @@ const List<_Binding> _bindings = <_Binding>[
     model: 'lib/features/address/domain/models/address_model.dart',
     endpoints: <String>['address-list'],
     noRowOfThatKindReason:
-        'the two keys the server adds only while the shipping-eligibility switch is ON, which it is not: '
-        '`StorefrontAddressService` asks `ShippingEligibility::isOn()` before adding either',
+        'two keys the server adds only while the shipping-eligibility switch is ON, which it is not: '
+        '`StorefrontAddressService` asks `ShippingEligibility::isOn()` before adding either. And the place of the directory, '
+        'which an address has only where the shop serves its places',
     noRowOfThatKind: <String>[
+      'place_id',
       'storefront_can_deliver',
       'storefront_delivery_refusal',
     ],

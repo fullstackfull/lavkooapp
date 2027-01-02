@@ -29,7 +29,7 @@
     "family": "wallet",
     "kind": "sheet",
     "holds": {
-      "fields": 1
+      "fields": 2
     },
     "old look": {},
     "state": "composed",

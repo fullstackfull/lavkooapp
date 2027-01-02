@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:syriapharmacy/features/product/domain/models/shared_card.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_steps.dart';
 
 class ProductModel {
   int? totalSize;
@@ -94,6 +96,9 @@ class Product {
   String? _createdAt;
   String? _updatedAt;
   List<Rating>? _rating;
+
+  /// The card it shares with the products of other sellers: a list shows the card once, by this product.
+  SharedCard? card;
   double? _shippingCost;
   int? _isMultiPly;
   int? _reviewCount;
@@ -282,6 +287,7 @@ class Product {
 
   Product.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
+    card = SharedCard.of(json['card']);
     _addedBy = json['added_by'];
     _userId = json['user_id'];
     _name = json['name'];
@@ -461,6 +467,7 @@ class Product {
     clearanceSale = json['clearance_sale'] != null
         ? ClearanceSale.fromJson(json['clearance_sale'])
         : null;
+    _sellToABusiness(WholesaleSteps.fromAnswer(json['wholesale']));
 
     _status = json['status'];
     if (json['reviews'] != null) {
@@ -470,6 +477,16 @@ class Product {
       });
     }
     _reviewsAvgRating = json['reviews_avg_rating']?.toString();
+  }
+
+  /// One of it for a business that buys at prices of its own: what is taken off for it stands in place of what is taken off for everybody.
+  void _sellToABusiness(WholesaleSteps steps) {
+    final step = steps.at(1);
+    final unitPrice = _unitPrice;
+    if (step == null || unitPrice == null) return;
+    _discount = unitPrice - step.price;
+    _discountType = 'flat';
+    clearanceSale = null;
   }
 
   Map<String, dynamic> toJson() {

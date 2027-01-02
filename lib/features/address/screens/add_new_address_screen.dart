@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/address/widgets/address_catalog_fields_wi
 import 'package:syriapharmacy/features/address/widgets/address_label.dart';
 import 'package:syriapharmacy/features/address/widgets/address_type_widget.dart';
 import 'package:syriapharmacy/features/address/widgets/delivery_postcode_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/places_of_a_form.dart';
 import 'package:syriapharmacy/features/address/widgets/where_i_am.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_picker_widget.dart';
@@ -51,6 +52,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _zipCodeController = TextEditingController();
   final TextEditingController _countryCodeController = TextEditingController();
+  late final PlacesOfAForm? _places = PlacesOfAForm.where(context,
+      city: _cityController, postcode: _zipCodeController);
   final FocusNode _addressNode = FocusNode();
   final FocusNode _nameNode = FocusNode();
   final FocusNode _emailNode = FocusNode();
@@ -71,6 +74,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
         .read<AuthController>()
         .setCountryCode(country.dialCode!, notify: false);
     _countryCodeController.text = country.name ?? '';
+    _places?.open(country: country.code!, existing: widget.address);
     addresses.getAddressType();
     addresses.getRestrictedDeliveryCountryList();
     addresses.getRestrictedDeliveryZipList();
@@ -86,6 +90,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
 
   @override
   void dispose() {
+    _places?.dispose();
     for (final field in [
       _contactPersonNameController,
       _contactPersonEmailController,
@@ -216,24 +221,29 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                               validator: (value) =>
                                   ValidateCheck.validateEmptyText(
                                       value, 'address_is_required')),
-                          CustomTextFieldWidget(
-                              labelText: getTranslated('city', context),
-                              inputType: TextInputType.streetAddress,
-                              focusNode: _cityNode,
-                              required: true,
-                              nextFocus: _nameNode,
-                              controller: _cityController,
-                              validator: (value) =>
-                                  ValidateCheck.validateEmptyText(
-                                      value, 'city_is_required')),
-                          _country(addressController),
-                          if (_hasFixedPostcodes) ...[
-                            DeliveryPostcodeWidget(
-                                postcode: _zipCodeController),
+                          if (_places case final places?)
+                            places.fields(hasFixedPostcodes: _hasFixedPostcodes)
+                          else ...[
+                            CustomTextFieldWidget(
+                                labelText: getTranslated('city', context),
+                                inputType: TextInputType.streetAddress,
+                                focusNode: _cityNode,
+                                required: true,
+                                nextFocus: _nameNode,
+                                controller: _cityController,
+                                validator: (value) =>
+                                    ValidateCheck.validateEmptyText(
+                                        value, 'city_is_required')),
+                            _country(addressController),
+                            if (_hasFixedPostcodes) ...[
+                              DeliveryPostcodeWidget(
+                                  postcode: _zipCodeController),
+                            ],
+                            // The central catalogue's region, city, district and National Address (J-14). Draws nothing at all unless this
+                            // build asks for the catalogue and the store has rows in it.
+                            AddressCatalogFieldsWidget(
+                                existing: widget.address),
                           ],
-                          // The central catalogue's region, city, district and National Address (J-14). Draws nothing at all unless this
-                          // build asks for the catalogue and the store has rows in it.
-                          AddressCatalogFieldsWidget(existing: widget.address),
                         ]),
                     LavkooFieldGroup(getTranslated('who_receives_it', context)!,
                         padding: EdgeInsets.zero,
@@ -390,6 +400,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       nationalAddress: addresses.nationalAddress,
     );
 
+    _places?.writeInto(address);
+
     if (widget.isEnableUpdate) {
       address.id = widget.address!.id;
       await addresses.updateAddress(context,
@@ -399,9 +411,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     final known = {for (final one in addresses.addressList ?? const []) one.id};
     final answer = await addresses.addAddress(address);
     if (answer.response?.statusCode != 200 || !mounted) return;
-    final written = addresses.addressList
-            ?.indexWhere((one) => !known.contains(one.id)) ??
-        -1;
+    _places?.isKept();
+    final written =
+        addresses.addressList?.indexWhere((one) => !known.contains(one.id)) ??
+            -1;
     if (widget.fromCheckout && written != -1) {
       context.read<CheckoutController>().setAddressIndex(written);
     }

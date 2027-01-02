@@ -1,7 +1,6 @@
 import 'package:syriapharmacy/features/splash/domain/repositories/splash_repository_interface.dart';
 import 'package:syriapharmacy/features/splash/domain/services/splash_service_interface.dart';
 
-
 class SplashService implements SplashServiceInterface {
   SplashRepositoryInterface splashRepositoryInterface;
 

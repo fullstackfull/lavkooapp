@@ -58,13 +58,27 @@ class ProductDetailsController extends ChangeNotifier
     notifyListeners();
   }
 
+  /// The kind of a product that is chosen as soon as it is there: the same one was chosen at another seller.
+  ({int productId, String kind})? _wished;
+
+  void wish({required int productId, required String kind}) {
+    _choices.remove(productId);
+    _wished = (productId: productId, kind: kind);
+  }
+
   /// What is chosen of [product], wherever it was chosen.
   ProductChoice choiceOf(ProductDetailsModel product) {
     final chosen = _choices[product.id];
     if (identical(chosen?.product, product)) return chosen!;
 
     final options = List.filled(product.choiceOptions?.length ?? 0, 0);
-    return _choices[product.id] = ProductChoice(product, options: options);
+    final wished = switch (_wished) {
+      final wish? when wish.productId == product.id =>
+        ProductChoice.called(product, wish.kind),
+      _ => null,
+    };
+    return _choices[product.id] =
+        wished ?? ProductChoice(product, options: options);
   }
 
   /// What is chosen from here on is chosen of [product]: a sheet for another one may have been open

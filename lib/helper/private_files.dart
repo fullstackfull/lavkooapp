@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
-/// Where the app keeps what is nobody's business but the customer's: the health readings, the answers it keeps of the shop, the pictures of
-/// its notices.
+/// Where the app keeps what is nobody's business but the customer's: the answers it keeps of the shop, the pictures of its notices, and the
+/// readings an earlier version wrote, which no page opens any more.
 ///
 /// The documents of an iPhone are open in its Files, where people look for their invoices and for what they bought, so nothing else lies
 /// there. What an earlier version left there is moved once. On every other phone no one but the app sees either folder, and all stays where

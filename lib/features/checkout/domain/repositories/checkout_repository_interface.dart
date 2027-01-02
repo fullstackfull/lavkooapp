@@ -57,7 +57,19 @@ abstract class CheckoutRepositoryInterface implements RepositoryInterface {
       String? paymentMethod,
       bool? isCheckCreateAccount,
       String? password,
-      {String? acceptedDocuments, Map<String, String> marketingConsent});
+      {String? acceptedDocuments, Map<String, String> marketingConsent,
+      String? paymentSeen,
+      String? paymentPlan});
+
+  Future<dynamic> waysToPay({String? addressId, String? couponCode, String? orderId, bool isForTheWallet});
+
+  Future<dynamic> waysOfDelivery(String addressId);
+
+  Future<dynamic> chooseWayOfDelivery(String addressId, {required String cartGroupId, required int wayId, String? time});
+
+  Future<dynamic> plansOf(String way, {String? paymentSeen, String? addressId, String? couponCode});
+
+  Future<dynamic> stateOfPayment(String paymentId);
 
   Future<dynamic> offlinePaymentList();
 

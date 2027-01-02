@@ -1,3 +1,4 @@
+import 'package:syriapharmacy/features/checkout/domain/models/payment_options.dart';
 import 'package:syriapharmacy/data/model/image_full_url.dart';
 import 'package:syriapharmacy/features/marketing/domain/models/marketing_consent_block.dart';
 import 'package:syriapharmacy/features/storefront/storefront_config.dart';
@@ -26,6 +27,9 @@ class ConfigModel {
   String? companyName;
   int? deliveryCountryRestriction;
   int? deliveryZipCodeAreaRestriction;
+
+  /// Whether the shop serves the countries, the levels and the places an address is built from.
+  bool offersPlaces = false;
   BaseUrls? baseUrls;
   StaticUrls? staticUrls;
   String? aboutUs;
@@ -98,7 +102,19 @@ class ConfigModel {
   /// that has paying later switched off. The checkout alone reads it, through [checkoutPaymentMethods].
   List<PayLaterMethod>? storefrontPayLaterMethods;
 
+  /// Where the shop shows what may be paid later under a price. False from a server that says nothing of it, and then it is asked nothing.
+  bool showsPlansOfAProduct = false;
+  bool showsPlansOfTheBasket = false;
+
   OfflinePayment? offlinePayment;
+
+  /// Whether this market answers, for one basket or one order, how it may be paid. Without it the lists above are all there is to know: an older
+  /// server, or a market that still runs on its old settings.
+  bool asksForTheWaysToPay = false;
+
+  /// What was answered for the basket at hand. It belongs to one checkout and is never kept with the config.
+  PaymentOptions? waysOfTheBasket;
+
   String? paymentMethodImagePath;
   String? refEarningStatus;
   String? activeTheme;
@@ -271,6 +287,8 @@ class ConfigModel {
     } else {
       deliveryZipCodeAreaRestriction = 0;
     }
+    final address = json['unified_address'];
+    offersPlaces = address is Map && address['places'] is Map;
 
     baseUrls =
         json['base_urls'] != null ? BaseUrls.fromJson(json['base_urls']) : null;
@@ -396,6 +414,11 @@ class ConfigModel {
         storefrontPayLaterMethods!.add(PayLaterMethod.fromJson(v));
       });
     }
+    if (json['pay_plans'] case {'product': final product, 'cart': final cart}) {
+      showsPlansOfAProduct = product == true;
+      showsPlansOfTheBasket = cart == true;
+    }
+    asksForTheWaysToPay = json['payment_options'] is Map;
     offlinePayment = json['offline_payment'] != null
         ? OfflinePayment.fromJson(json['offline_payment'])
         : null;
@@ -515,9 +538,8 @@ class ConfigModel {
         : null;
     final Object? sellsInSeveral = json['sells_in_several_countries'];
     sellsInSeveralCountries = sellsInSeveral is bool ? sellsInSeveral : null;
-    features = json['features'] is Map<String, dynamic>
-        ? json['features']
-        : const {};
+    features =
+        json['features'] is Map<String, dynamic> ? json['features'] : const {};
   }
 
   /// What works in this shop at the moment, by the names its panel has for it.
@@ -544,10 +566,21 @@ class ConfigModel {
   ///
   /// The checkout keeps the customer's choice as an index into this list, so it is one list whatever the order comes to; the sheet that offers
   /// it leaves out the ways the order is too small or too large for ([PayLaterMethod.takes]).
-  List<PaymentMethods> get checkoutPaymentMethods => <PaymentMethods>[
-        ...?offeredPaymentMethods,
+  ///
+  /// Where the shop was asked about the basket itself, its answer is the whole list, the empty one included.
+  List<PaymentMethods> get checkoutPaymentMethods =>
+      waysOfTheBasket?.methods ??
+      <PaymentMethods>[
+        for (final method in offeredPaymentMethods ?? const <PaymentMethods>[])
+          if (!(storefrontPayLaterMethods ?? const <PayLaterMethod>[])
+              .any((later) => later.keyName == method.keyName))
+            method,
         ...?storefrontPayLaterMethods,
       ];
+
+  /// Whether a way that is the shop's own may be shown for the basket at hand, beside what the settings say of it.
+  bool letsTheBasketPayBy(String ownWay) =>
+      waysOfTheBasket?.lets(ownWay) ?? true;
 }
 
 class BaseUrls {
@@ -773,10 +806,35 @@ class PaymentMethods {
   String? keyName;
   AdditionalDatas? additionalDatas;
 
+  /// Where its mark is, for a gateway that has no picture of its own in the shop.
+  String? logoUrl;
+
+  /// Whether the shop marks it for a customer who has chosen none.
+  bool isDefault = false;
+
+  /// What can be paid with through it, as the shop names it. Empty where the shop does not say.
+  List<String> kinds = const <String>[];
+
+  /// What choosing it means, in one sentence of the shop.
+  String? text;
+
+  /// Whether the shop may have plans of it to choose between.
+  bool hasPlans = false;
+
+  /// Whether it is a wallet of the customer's and nothing else.
+  bool get isAWallet => kinds.length == 1 && kinds.single == 'mobile_wallet';
+
   PaymentMethods({this.keyName, this.additionalDatas});
 
   PaymentMethods.fromJson(Map<String, dynamic> json) {
     keyName = json['key_name'];
+    logoUrl = json['logo_url']?.toString();
+    isDefault = json['is_default'] == true;
+    kinds = <String>[
+      for (final dynamic kind in json['kinds'] as List? ?? const []) '$kind'
+    ];
+    text = json['text']?.toString();
+    hasPlans = json['has_plans'] == true;
     additionalDatas = json['additional_datas'] != null
         ? AdditionalDatas.fromJson(json['additional_datas'])
         : null;
@@ -964,18 +1022,20 @@ class MaintenanceMode {
   MaintenanceMode.fromJson(Map<String, dynamic> json) {
     maintenanceStatus = int.tryParse(json['maintenance_status'].toString());
     // A shop that never set these sends an empty list where the others send a map.
-    selectedMaintenanceSystem = json['selected_maintenance_system'] is Map<String, dynamic>
-        ? SelectedMaintenanceSystem.fromJson(
-            json['selected_maintenance_system'])
-        : null;
+    selectedMaintenanceSystem =
+        json['selected_maintenance_system'] is Map<String, dynamic>
+            ? SelectedMaintenanceSystem.fromJson(
+                json['selected_maintenance_system'])
+            : null;
     maintenanceMessages = json['maintenance_messages'] is Map<String, dynamic>
         ? MaintenanceMessages.fromJson(json['maintenance_messages'])
         : null;
 
-    maintenanceTypeAndDuration = json['maintenance_type_and_duration'] is Map<String, dynamic>
-        ? MaintenanceTypeAndDuration.fromJson(
-            json['maintenance_type_and_duration'])
-        : null;
+    maintenanceTypeAndDuration =
+        json['maintenance_type_and_duration'] is Map<String, dynamic>
+            ? MaintenanceTypeAndDuration.fromJson(
+                json['maintenance_type_and_duration'])
+            : null;
   }
 
   Map<String, dynamic> toJson() {

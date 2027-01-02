@@ -309,6 +309,34 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
+  testWidgets('a further part of a kind waits for the first one that is late',
+      (tester) async {
+    await open(tester);
+    app.shop.answers['products/latest'] = (RequestOptions asked) {
+      final int offset = int.parse(asked.uri.queryParameters['offset']!);
+      return AShopOnTheNetwork.aPageOf(
+          <Object>[product(offset, 'Cream $offset')],
+          offset: offset, of: 2);
+    };
+    askedAnew();
+    final ProductController products = app.held<ProductController>();
+    final Completer<void> late = app.shop.hold = Completer<void>();
+    products.getAllProductModelByType(
+        offset: 1, type: ProductType.latestProduct);
+    await TheWholeApp.letItRun(tester);
+    app.shop.hold = null;
+    products.getAllProductModelByType(
+        offset: 2, type: ProductType.latestProduct);
+    await TheWholeApp.letItRun(tester);
+    late.complete();
+    await TheWholeApp.letItRun(tester);
+
+    expect(products.allProductModel?.products?.map((one) => one.name),
+        <String>['Cream 1', 'Cream 2']);
+    expect(products.allProductModel?.offset, 2);
+    await tester.pump(const Duration(seconds: 11));
+  });
+
   testWidgets('nothing that was there is gone while the shop does not answer',
       (tester) async {
     await open(tester);
@@ -364,7 +392,8 @@ void main() {
     hold.complete();
     await TheWholeApp.letItRun(tester);
     expect(there(), all, reason: 'no answer came');
-    await tester.pump(const Duration(seconds: 6));
+    // The store of the pictures tidies up ten seconds after it was read.
+    await tester.pump(const Duration(seconds: 11));
   });
 }
 

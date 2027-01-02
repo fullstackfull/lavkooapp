@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriapharmacy/common/basewidget/custom_image_widget.dart';
 import 'package:syriapharmacy/common/page/lavkoo_name.dart';
 import 'package:syriapharmacy/common/page/lavkoo_sheet.dart';
+import 'package:syriapharmacy/features/pay_plans/widgets/later_under_a_price.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_choice.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
@@ -10,6 +11,7 @@ import 'package:syriapharmacy/features/product_details/widgets/choice_price.dart
 import 'package:syriapharmacy/features/product_details/widgets/product_facts.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_kinds.dart';
 import 'package:syriapharmacy/features/product_details/widgets/product_order.dart';
+import 'package:syriapharmacy/features/wholesale/widgets/wholesale_prices.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_look.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_outline.dart';
 import 'package:syriapharmacy/theme/experience/lavkoo_window.dart';
@@ -71,6 +73,7 @@ class _CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _WhatItIs(choice: choice),
+          LaterForAProduct(choice: choice),
           if (ProductKinds.isOneOf(_product)) ...[
             const SizedBox(height: 22),
             ProductKinds(product: _product),
@@ -113,6 +116,7 @@ class _WhatItIs extends StatelessWidget {
                   fontSize: 16, height: 1.4, color: palette.text)),
           const SizedBox(height: 6),
           ChoicePrice(choice: choice, size: 26),
+          WholesalePrices(choice: choice),
         ]),
       ),
     ]);

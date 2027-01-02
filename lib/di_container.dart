@@ -57,6 +57,7 @@ import 'package:syriapharmacy/features/coupon/domain/repositories/coupon_reposit
 import 'package:syriapharmacy/features/coupon/domain/repositories/coupon_repository_interface.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service.dart';
 import 'package:syriapharmacy/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:syriapharmacy/features/address/domain/repositories/address_places_repository.dart';
 import 'package:syriapharmacy/features/address/domain/repositories/address_repository.dart';
 import 'package:syriapharmacy/features/deal/controllers/featured_deal_controller.dart';
 import 'package:syriapharmacy/features/deal/controllers/flash_deal_controller.dart';
@@ -107,6 +108,7 @@ import 'package:syriapharmacy/features/product/domain/services/product_service.d
 import 'package:syriapharmacy/features/product/domain/services/product_service_interface.dart';
 import 'package:syriapharmacy/features/product/domain/services/seller_product_service.dart';
 import 'package:syriapharmacy/features/product/domain/services/seller_product_service_interface.dart';
+import 'package:syriapharmacy/features/pay_plans/domain/repositories/pay_plans_repository.dart';
 import 'package:syriapharmacy/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriapharmacy/features/product_details/domain/repositories/product_details_repository.dart';
 import 'package:syriapharmacy/features/product_details/domain/repositories/product_details_repository_interface.dart';
@@ -210,6 +212,7 @@ import 'data/datasource/remote/dio/logging_interceptor.dart';
 import 'features/loyaltyPoint/domain/repositories/loyalty_point_repository.dart';
 import 'features/search_product/domain/repositories/search_product_repository.dart';
 import 'package:syriapharmacy/features/parcels/parcels_repository.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -228,11 +231,14 @@ Future<void> init() async {
       loggingInterceptor: sl(),
       sharedPreferences: sl(),
       kept: KeptInTheDatabase(database),
+      forgetThePages: database.clearCacheResponses,
       becomeAGuest: () => sl<AuthServiceInterface>().getGuestId()));
 
   sl.registerLazySingleton(() => ParcelsRepository(
       dioClient: sl(),
       guestId: () => sl<AuthServiceInterface>().getGuestIdToken()));
+
+  sl.registerLazySingleton(() => WholesaleRepository(dioClient: sl()));
 
   // What a change of storefront clears and whom it tells: the controllers below join it when they are built.
   sl.registerLazySingleton(() => StorefrontChangeNotifier(
@@ -272,6 +278,8 @@ Future<void> init() async {
   sl.registerLazySingleton(
       () => AuthRepository(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => ProductDetailsRepository(dioClient: sl()));
+  sl.registerLazySingleton<PayPlansRepositoryInterface>(
+      () => PayPlansRepository(dioClient: sl()));
   sl.registerLazySingleton(
       () => SearchProductRepository(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => OrderRepository(dioClient: sl()));
@@ -290,6 +298,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => DynamicThemeRepository(dioClient: sl()));
   sl.registerLazySingleton(() => SupportTicketRepository(dioClient: sl()));
   sl.registerLazySingleton(() => AddressRepository(dioClient: sl()));
+  sl.registerLazySingleton<AddressPlacesSource>(
+      () => AddressPlacesRepository(dioClient: sl()));
   sl.registerLazySingleton(() => WalletRepository(dioClient: sl()));
   sl.registerLazySingleton(() => CompareRepository(dioClient: sl()));
   sl.registerLazySingleton(() => LoyaltyPointRepository(dioClient: sl()));

@@ -162,6 +162,8 @@ class AppConstants {
   static const String flashDealUri = '/api/v1/flash-deals';
   static const String featuredDealUri = '/api/v1/deals/featured';
   static const String flashDealProductUri = '/api/v1/flash-deals/products/';
+  static const String payPlansOfAProductUri = '/api/v1/pay-plans/product/';
+  static const String payPlansOfTheBasketUri = '/api/v1/pay-plans/basket';
   static const String counterUri = '/api/v1/products/counter/';
   static const String socialLinkUri = '/api/v1/products/social-share-link/';
   static const String shippingUri = '/api/v1/products/shipping-methods';
@@ -222,6 +224,10 @@ class AppConstants {
   static const String sellerWiseCouponListApi = '/api/v1/coupons/';
   static const String sellerWiseBestSellingProduct = '/api/v1/seller/';
   static const String digitalPayment = '/api/v1/digital-payment';
+  static const String paymentOptions = '/api/v1/payment-options';
+  static const String plansToPayBy = '$paymentOptions/plans';
+  static const String waysOfDelivery = '/api/v1/shipping-method/ways-of-delivery';
+  static const String chooseWayOfDelivery = '/api/v1/shipping-method/choose-way-of-delivery';
 
   /// What the app asks after a MyFatoorah payment, instead of reading the result out of the redirect
   /// URL. The server checks with MyFatoorah server-to-server; the app never decides this itself.
@@ -261,6 +267,16 @@ class AppConstants {
   /// The central address catalogue (J-14): the regions and the cities an address is built from, by their ids.
   static const String addressRegionsUri = '/api/v1/address/regions';
   static const String addressCitiesUri = '/api/v1/address/cities';
+
+  /// The countries a parcel may go to, how an address is written in each, and its places a page at a time. Asked only of a shop whose
+  /// settings offer them.
+  static const String addressCountriesUri = '/api/v1/address/countries';
+  static const String addressFormUri = '/api/v1/address/form';
+  static const String addressPlacesUri = '/api/v1/address/places';
+  static const String addressMissingPlacesUri = '/api/v1/address/missing-places';
+
+  /// The country and the number of the place of an address that is being written, and nothing else of it.
+  static const String addressDraft = 'address_draft';
   static const String orderDetailsTrack =
       '/api/v1/order/track-order-details?order_id=';
 
@@ -289,6 +305,7 @@ class AppConstants {
   static const String moreStore = '/api/v1/seller/more';
   static const String justForYou = '/api/v1/products/just-for-you?guest_id=1';
   static const String mostSearching = '/api/v1/products/most-searching';
+  static const String wholesaleUri = '/api/v1/customer/wholesale';
   static const String contactUsUri = '/api/v1/contact-us';
   static const String mediaSpecificationsUri = '/api/v1/media-specifications';
   static const String attributeUri = '/api/v1/attributes';

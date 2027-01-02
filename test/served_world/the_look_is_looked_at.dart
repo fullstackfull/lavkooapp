@@ -47,7 +47,9 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
   await moveToTheEmirates(customer);
   await signIn(customer);
   await customer.hearItOut();
-  await customer.see(find.byType(ProductWidget));
+  await customer.see(homePageOf('AE'));
+  await _comeToAProduct(customer);
+  _homeScroll().jumpTo(0);
   await customer.wait(3000);
   await seen('home');
   await _scrollThrough(customer, _homeScroll, (step) => seen('home-$step'),
@@ -57,6 +59,7 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
   _homeScroll().jumpTo(0);
   await customer.wait(500);
 
+  await _comeToAProduct(customer);
   await customer.tap(find.byType(ProductWidget));
   await customer.see(find.text(customer.words('add_to_cart')));
   await customer.wait(2500);
@@ -65,6 +68,7 @@ Future<void> lookAtTheLook(WidgetTester tester, AWitness witness) async {
 
   await putInTheCart(customer, seen: seen);
   await customer.goBack();
+  _homeScroll().jumpTo(0);
   await customer.see(homePageOf('AE'));
 
   for (final (String tab, IconData icon) in const [
@@ -186,6 +190,19 @@ Future<void> _scrollThrough(ACustomer customer, ScrollPosition Function() page,
     await customer.wait(2200);
     await seen(step);
   }
+}
+
+/// Down the home page to its first product. How far that is depends on the picture a shop opens with, so a page may start without one.
+Future<void> _comeToAProduct(ACustomer customer) async {
+  final Stopwatch watch = Stopwatch()..start();
+  while (find.byType(ProductWidget).evaluate().isEmpty &&
+      watch.elapsed.inSeconds < 40) {
+    final ScrollPosition page = _homeScroll();
+    page.jumpTo((page.pixels + page.viewportDimension * .3)
+        .clamp(0, page.maxScrollExtent));
+    await customer.wait(500);
+  }
+  await customer.see(find.byType(ProductWidget), seconds: 1);
 }
 
 /// The bar floats over the page, so the page has to end above it, and the button that opens a conversation lies neither on it nor on a product.

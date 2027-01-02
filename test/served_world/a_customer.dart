@@ -114,10 +114,13 @@ class ACustomer {
   int _asked = 0;
 
   /// Counts what the app asks its server, from the moment it was opened. To be called right after `main()`: each opening builds its own client.
+  /// It stands before the app's own: a question turned away at the door is asked again there, and nobody after hears how the first one ended.
   void listenToTheApp() {
     _asked = 0;
     void answered() => _asked--;
-    di.sl<Dio>().interceptors.add(InterceptorsWrapper(
+    di.sl<Dio>().interceptors.insert(
+        0,
+        InterceptorsWrapper(
           onRequest: (request, handler) {
             _asked++;
             handler.next(request);

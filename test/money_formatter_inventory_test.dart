@@ -2,16 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-enum _Use {
-  formatter,
-  rating,
-  health,
-  fileSize,
-  points,
-  rounding,
-  count,
-  percent
-}
+enum _Use { formatter, rating, fileSize, points, rounding, count, percent }
 
 /// What was decided about the uses of `toStringAsFixed` in one file: how many there are and what they write, so why none of them is an
 /// amount of money written the way a screen should write it, through PriceConverter.
@@ -52,24 +43,6 @@ const Map<String, _Looked> _looked = <String, _Looked>{
           reason: 'what customers gave a product that is compared'),
   'lib/features/dynamic_theme/widgets/shop_shelves.dart':
       _Looked(count: 2, use: _Use.rating, reason: 'the rating of a shop'),
-  'lib/features/health/calculators/bmi_calculator_screen.dart': _Looked(
-      count: 3,
-      use: _Use.health,
-      reason: 'a body mass index and a weight in kilograms'),
-  'lib/features/health/calculators/dosage_converter_screen.dart':
-      _Looked(count: 1, use: _Use.health, reason: 'a dosage in milligrams'),
-  'lib/features/health/calculators/kids_dosage_screen.dart':
-      _Looked(count: 1, use: _Use.health, reason: 'a dose of a medicine'),
-  'lib/features/health/health_home_screen.dart': _Looked(
-      count: 2,
-      use: _Use.health,
-      reason: 'the water drunk, in litres, and the sleep, in hours'),
-  'lib/features/health/reminders/water_reminder_screen.dart': _Looked(
-      count: 2,
-      use: _Use.health,
-      reason: 'the water drunk and its goal, in litres'),
-  'lib/features/health/trackers/sleep_tracker_screen.dart':
-      _Looked(count: 1, use: _Use.health, reason: 'the hours of rest'),
   'lib/features/loyaltyPoint/widget/loyalty_point_converter_dialogue_widget.dart':
       _Looked(
           count: 2,

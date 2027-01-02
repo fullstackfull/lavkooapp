@@ -125,6 +125,13 @@ class _ParcelRow extends StatelessWidget {
             Text('${keptApart(item.name)} × ${item.quantity}',
                 textAlign: beginningOf(context),
                 style: quiet.copyWith(color: palette.text)),
+          if (parcel.sentBy case final company?) ...[
+            const SizedBox(height: 8),
+            Text(getTranslated('sent_by', context)!, style: quiet),
+            Text(company,
+                textAlign: beginningOf(context),
+                style: textBold.copyWith(fontSize: 15, color: palette.text)),
+          ],
           if (parcel.trackingNumber case final number?) ...[
             const SizedBox(height: 8),
             Text(getTranslated('tracking_id', context)!, style: quiet),

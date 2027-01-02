@@ -1,6 +1,7 @@
 import 'package:syriapharmacy/features/cart/domain/models/cart_model.dart';
 import 'package:syriapharmacy/features/product/domain/models/product_model.dart';
 import 'package:syriapharmacy/features/product_details/domain/models/product_details_model.dart';
+import 'package:syriapharmacy/features/wholesale/domain/wholesale_steps.dart';
 
 /// One kind of a product as it is chosen: its shade, its options or its file, and how many of it.
 /// All the shop says of that very kind is read here, for the product's page and for the sheet a card
@@ -29,7 +30,21 @@ class ProductChoice {
   final int quantity;
 
   /// The first kind of [product] of which its least number is left. Null where there is none, or where a file is to be chosen.
-  static ProductChoice? firstThatIsThere(ProductDetailsModel product) {
+  static ProductChoice? firstThatIsThere(ProductDetailsModel product) =>
+      _firstOf(
+          product,
+          (choice) =>
+              choice.isOffered &&
+              (!choice.isPhysical || choice.stock >= choice.least));
+
+  /// The kind of [product] the shop calls [kind], where it has one of that name.
+  static ProductChoice? called(ProductDetailsModel product, String kind) {
+    final name = kind.replaceAll(' ', '');
+    return _firstOf(product, (choice) => choice.kind == name);
+  }
+
+  static ProductChoice? _firstOf(ProductDetailsModel product,
+      bool Function(ProductChoice choice) isMeant) {
     var ways = [<int>[]];
     for (final choice in product.choiceOptions ?? const <ChoiceOptions>[]) {
       ways = [
@@ -43,10 +58,7 @@ class ProductChoice {
       for (final way in ways) {
         final choice = ProductChoice(product, shade: shade, options: way);
         if (choice.files.isNotEmpty) return null;
-        if (choice.isOffered &&
-            (!choice.isPhysical || choice.stock >= choice.least)) {
-          return choice;
-        }
+        if (isMeant(choice)) return choice;
       }
     }
 
@@ -106,6 +118,9 @@ class ProductChoice {
   bool get isOffered =>
       (product.variation?.isEmpty ?? true) || _offered != null;
 
+  /// The chosen kind as the shop writes it in its list; null where the product has no such list.
+  String? get kindOfTheShop => _offered?.type;
+
   /// What one of it costs before anything is taken off.
   double? get price {
     if (fileKey case final key?) {
@@ -122,14 +137,29 @@ class ProductChoice {
 
   bool get isGone => isPhysical && stock <= 0;
 
+  String get _kindOfItsPrice => fileKey ?? (_offered == null ? '' : kind);
+
+  /// What this kind costs a business that buys at prices of its own, from so many pieces on.
+  List<WholesaleStep> get wholesaleSteps =>
+      product.wholesale.of(_kindOfItsPrice);
+
+  /// The step that counts for as many as are chosen.
+  WholesaleStep? get wholesaleStep =>
+      product.wholesale.at(quantity, kind: _kindOfItsPrice);
+
   bool get _isCleared => (product.clearanceSale?.discountAmount ?? 0) > 0;
 
-  double get discount =>
-      (_isCleared ? product.clearanceSale?.discountAmount : product.discount) ??
-      0;
+  double get discount {
+    if (wholesaleStep case final step?) return (price ?? 0) - step.price;
+    return (_isCleared
+            ? product.clearanceSale?.discountAmount
+            : product.discount) ??
+        0;
+  }
 
-  String? get discountType =>
-      _isCleared ? product.clearanceSale?.discountType : product.discountType;
+  String? get discountType => wholesaleStep != null
+      ? 'flat'
+      : _isCleared ? product.clearanceSale?.discountType : product.discountType;
 
   /// How much is taken off as a share of its price, in whole hundredths. Null where that would be
   /// nothing, or all of it.

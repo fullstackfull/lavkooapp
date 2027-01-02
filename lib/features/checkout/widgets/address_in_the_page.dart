@@ -13,6 +13,7 @@ import 'package:syriapharmacy/features/address/controllers/address_controller.da
 import 'package:syriapharmacy/features/address/domain/models/address_model.dart';
 import 'package:syriapharmacy/features/address/widgets/address_catalog_fields_widget.dart';
 import 'package:syriapharmacy/features/address/widgets/delivery_postcode_widget.dart';
+import 'package:syriapharmacy/features/address/widgets/places_of_a_form.dart';
 import 'package:syriapharmacy/features/address/widgets/where_i_am.dart';
 import 'package:syriapharmacy/features/auth/controllers/auth_controller.dart';
 import 'package:syriapharmacy/features/auth/widgets/code_picker_widget.dart';
@@ -62,6 +63,8 @@ class AddressInThePageState extends State<AddressInThePage> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _city = TextEditingController();
   final TextEditingController _postcode = TextEditingController();
+  late final PlacesOfAForm? _places =
+      PlacesOfAForm.where(context, city: _city, postcode: _postcode);
   final FocusNode _lastNameNode = FocusNode();
   final FocusNode _phoneNode = FocusNode();
   final FocusNode _emailNode = FocusNode();
@@ -105,6 +108,7 @@ class AddressInThePageState extends State<AddressInThePage> {
     CountryCodeHelper.readNames();
     _auth.setCountryCode(country.dialCode ?? '', notify: false);
     _location.setLocationController('');
+    _places?.open(country: country.code ?? HomeCountry.current.code);
     if (_hasFixedCountries) _addresses.getRestrictedDeliveryCountryList();
     if (_hasFixedPostcodes) _addresses.getRestrictedDeliveryZipList();
 
@@ -117,6 +121,7 @@ class AddressInThePageState extends State<AddressInThePage> {
   void dispose() {
     _profile.removeListener(_fillWithTheCustomer);
     _addresses.removeListener(_knowTheSavedOnes);
+    _places?.dispose();
     for (final field in [
       _firstName,
       _lastName,
@@ -224,7 +229,7 @@ class AddressInThePageState extends State<AddressInThePage> {
     final kinds = _addresses.addressTypeList;
     final kind = _addresses.selectAddressIndex;
 
-    return AddressModel(
+    final address = AddressModel(
       addressType: kind < kinds.length ? kinds[kind].title : 'Home',
       contactPersonName:
           '${_firstName.text.trim()} ${_lastName.text.trim()}'.trim(),
@@ -244,6 +249,9 @@ class AddressInThePageState extends State<AddressInThePage> {
       district: _addresses.addressDistrict,
       nationalAddress: _addresses.nationalAddress,
     );
+    _places?.writeInto(address);
+
+    return address;
   }
 
   /// The number the shop gave the address, or null where it did not take it; the customer has been told why by then.
@@ -253,6 +261,7 @@ class AddressInThePageState extends State<AddressInThePage> {
       ApiChecker.checkApi(answer);
       return null;
     }
+    _places?.isKept();
     await _addresses.getAddressList();
     final numbers = [
       for (final saved in _saved)
@@ -345,16 +354,20 @@ class AddressInThePageState extends State<AddressInThePage> {
               focusNode: _emailNode,
               nextFocus: _cityNode,
               validator: ValidateCheck.validateEmail),
-        _countryField(addresses),
-        CustomTextFieldWidget(
-            required: true,
-            labelText: words('city'),
-            inputType: TextInputType.streetAddress,
-            controller: _city,
-            focusNode: _cityNode,
-            nextFocus: _streetNode,
-            validator: (value) =>
-                ValidateCheck.validateEmptyText(value, 'city_is_required')),
+        if (_places case final places?)
+          places.fields(hasFixedPostcodes: _hasFixedPostcodes)
+        else ...[
+          _countryField(addresses),
+          CustomTextFieldWidget(
+              required: true,
+              labelText: words('city'),
+              inputType: TextInputType.streetAddress,
+              controller: _city,
+              focusNode: _cityNode,
+              nextFocus: _streetNode,
+              validator: (value) =>
+                  ValidateCheck.validateEmptyText(value, 'city_is_required')),
+        ],
         CustomTextFieldWidget(
             required: true,
             labelText: words('area_street_and_landmark'),
@@ -366,9 +379,11 @@ class AddressInThePageState extends State<AddressInThePage> {
             validator: (value) =>
                 ValidateCheck.validateEmptyText(value, 'address_is_required')),
         const WhereIAm(),
-        if (_hasFixedPostcodes) DeliveryPostcodeWidget(postcode: _postcode),
-        // The region and the city of the central catalogue. It draws nothing where the shop has none.
-        const AddressCatalogFieldsWidget(),
+        if (_places == null) ...[
+          if (_hasFixedPostcodes) DeliveryPostcodeWidget(postcode: _postcode),
+          // The region and the city of the central catalogue. It draws nothing where the shop has none.
+          const AddressCatalogFieldsWidget(),
+        ],
       ],
     );
   }

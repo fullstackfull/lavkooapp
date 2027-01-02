@@ -13,6 +13,7 @@ import 'package:syriapharmacy/di_container.dart' as di;
 import 'package:syriapharmacy/data/model/api_response.dart';
 import 'package:syriapharmacy/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriapharmacy/helper/route_healper.dart';
+import 'package:syriapharmacy/features/splash/domain/models/capabilities.dart';
 import 'package:syriapharmacy/features/splash/domain/models/config_model.dart';
 import 'package:syriapharmacy/features/splash/domain/services/splash_service_interface.dart';
 import 'package:syriapharmacy/features/storefront/storefront_change_notifier.dart';
@@ -73,6 +74,13 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   bool get onOff => _onOff;
   bool isConfigCall = false;
 
+  void _askForCardsInTheirShape() {
+    if (di.sl.isRegistered<DioClient>()) {
+      di.sl<DioClient>().showCardsOnce(
+          _configModel!.capabilities.has(Capabilities.productCards));
+    }
+  }
+
   ConfigModel? get configModel => _configModel;
   BaseUrls? get baseUrls => _baseUrls;
   CurrencyList? get myCurrency => _myCurrency;
@@ -105,6 +113,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
   List<BusinessPageModel>? _businessPages;
   List<BusinessPageModel>? get businessPages => _businessPages;
 
+  void _hearWhosePrices() => DioClient.pricesDependOnWhoAsks =
+      _configModel?.offers('wholesale_prices') ?? false;
+
   Future<bool> initConfig(
     BuildContext context,
     Function(ConfigModel? configModel)? onLocalDataReceived,
@@ -124,6 +135,8 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
 
     if (configLocalData != null) {
       _configModel = ConfigModel.fromJson(jsonDecode(configLocalData.response));
+      _hearWhosePrices();
+      _askForCardsInTheirShape();
 
       localMaintainanceMode =
           (_configModel?.maintenanceModeData?.maintenanceStatus == 1 &&
@@ -163,7 +176,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       isSuccess = true;
       final bool nothingIsShownYet = _configModel == null;
       _configModel = ConfigModel.fromJson(apiResponse.response!.data);
+      _hearWhosePrices();
       isConfigCall = true;
+      _askForCardsInTheirShape();
 
       final bool? inSeveralCountries = _configModel!.sellsInSeveralCountries;
       if (inSeveralCountries != null) {
@@ -418,6 +433,9 @@ class SplashController extends ChangeNotifier with StorefrontChangeAware {
       // The storefront's own list is per market, so a cached one is exactly what goes stale when the customer changes storefront.
       _configModel!.storefrontPaymentMethods = fresh.storefrontPaymentMethods;
       _configModel!.storefrontPayLaterMethods = fresh.storefrontPayLaterMethods;
+      _configModel!.showsPlansOfAProduct = fresh.showsPlansOfAProduct;
+      _configModel!.showsPlansOfTheBasket = fresh.showsPlansOfTheBasket;
+      _configModel!.asksForTheWaysToPay = fresh.asksForTheWaysToPay;
       _configModel!.digitalPayment = fresh.digitalPayment;
       _configModel!.cashOnDelivery = fresh.cashOnDelivery;
       _configModel!.offlinePayment = fresh.offlinePayment;
