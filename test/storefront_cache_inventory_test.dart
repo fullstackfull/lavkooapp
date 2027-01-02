@@ -140,6 +140,8 @@ void main() {
           'not storefront data: where in its code the app broke, until the shop has been told',
       'lib/data/services/app_health_reporter.dart::AppConstants.pendingCrashCount':
           'not storefront data: a crash counter',
+      'lib/features/address/controllers/address_places_controller.dart::AppConstants.addressDraft':
+          'not storefront data: the country and the place of an address that is being written, filed with its country',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.appleLoginEmail':
           'not storefront data: the sign-in',
       'lib/features/auth/domain/repositories/auth_repository.dart::AppConstants.guestCartId':
@@ -256,6 +258,8 @@ void main() {
       'lib/features/deal/controllers/flash_deal_controller.dart': null,
       'lib/features/dynamic_theme/controllers/dynamic_theme_controller.dart':
           null,
+      'lib/features/pay_plans/controllers/plans_asking.dart':
+          'the plans under one price, kept a minute for one product or basket in one currency and gone with the page',
       'lib/features/product/controllers/product_controller.dart': null,
       'lib/features/product/controllers/seller_product_controller.dart': null,
       'lib/features/product_details/controllers/product_details_controller.dart':
@@ -273,6 +277,8 @@ void main() {
       // not told, and why
       'lib/features/address/controllers/address_controller.dart':
           'the customer\'s saved addresses; the home reloads them on every refresh',
+      'lib/features/address/controllers/address_places_controller.dart':
+          'the places of one form of an address, gone with the form; each is asked for under the country the form shows',
       'lib/features/auth/controllers/auth_controller.dart':
           'the sign-in, the same at every storefront',
       'lib/features/auth/controllers/facebook_login_controller.dart':
